@@ -81,21 +81,6 @@ func build_opening(root: Control) -> void:
 	dos_label.add_theme_font_size_override("font_size", 16)
 	dos_label.add_theme_color_override("font_color", Color(0.35, 1.0, 0.4))
 	dos_root.add_child(dos_label)
-	# TODO: Remove this
-	var dos_face := TextureRect.new()
-	dos_face.texture = ui_assets.tex("res://resources/ui/face_base.png")
-	dos_face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	dos_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	dos_face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	dos_face.self_modulate = Color(0.35, 1.0, 0.4)
-	dos_face.anchor_left = 1.0
-	dos_face.anchor_right = 1.0
-	dos_face.offset_left = -56
-	dos_face.offset_top = 8
-	dos_face.offset_right = -8
-	dos_face.offset_bottom = 48
-	dos_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dos_root.add_child(dos_face)
 	root.add_child(dos_root)
 
 	# Tutorial sign button.

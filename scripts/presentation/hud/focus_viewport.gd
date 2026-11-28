@@ -21,10 +21,6 @@ var on_feature_anim: Callable
 var on_prop_frame: Callable
 ## Host hook appending one sorted iso draw dict to a list.
 var on_push_iso: Callable
-## Host hook for glitch building/tree fume overlays in the focus view.
-var on_push_glitch_fumes: Callable
-## Host hook for anomaly ray animation in the focus view.
-var on_push_anomaly_ray: Callable
 ## Host hook for ground item draw anchors.
 var on_item_draw_at: Callable
 ## Host hook for egg wobble strip state on focus items.
@@ -241,8 +237,6 @@ func focus_draws() -> Array:
 		if sim.building_sim._ore_tier(int(feat.kind)) > 0:
 			feat_sort_y = -1000000.0
 		on_push_iso.call(draws, feat_at, feat_frame, Color.WHITE, 0.0, feat_scale, feat_sort_y, Color.TRANSPARENT, feat_off, feat_rot)
-		on_push_glitch_fumes.call(draws, int(feat.kind), feat_at, time)
-		on_push_anomaly_ray.call(draws, int(feat.kind), feat_at, time)
 	for it in sim.items:
 		if it.dead or it.held:
 			continue

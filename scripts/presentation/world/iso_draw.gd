@@ -219,24 +219,6 @@ func effect_look_lift(tune: Dictionary, time: float, phase: float = 0.0) -> floa
 		return absf(sin(time * bob + phase)) * 1.5
 	return sin(time * bob + phase) * amp
 
-## Draws anomaly ray overlay when [param kind] is FEAT_ANOMALY.
-func push_anomaly_ray(draws: Array, kind: int, at: Vector2, time: float) -> void:
-	if kind != Catalog.FEAT_ANOMALY:
-		return
-	var idx := posmod(host.anim_frames.anim_tick("anomaly_ray", time), maxi(AssetFrames.ANOMALY_RAY_N, 1))
-	var frame := AssetFrames.frame(AssetFrames.ANOMALY_RAY, AssetFrames.ANOMALY_RAY_N, idx)
-	push_iso(draws, at, frame, Color.WHITE, 0.0, AnimTune.frame_scale("anomaly_ray", idx), NAN, Color.TRANSPARENT, AnimTune.frame_offset("anomaly_ray", idx), AnimTune.frame_rot("anomaly_ray", idx))
-	draws[draws.size() - 1]["sy"] = float(draws[draws.size() - 1].get("sy", 0.0)) + 0.5
-
-## Draws glitch building/tree fume puffs at [param at].
-func push_glitch_fumes(draws: Array, kind: int, at: Vector2, time: float) -> void:
-	if kind != Catalog.FEAT_GLITCH_HOUSE and kind != Catalog.FEAT_GLITCH_TREE:
-		return
-	var idx := posmod(host.anim_frames.anim_tick("fumes", time), maxi(AssetFrames.FUMES_N, 1))
-	var frame := AssetFrames.frame(AssetFrames.FUMES, AssetFrames.FUMES_N, idx)
-	if frame >= 0:
-		push_iso(draws, at + Vector2(0, -18), frame, Color.WHITE, 0.0, AnimTune.frame_scale("fumes", idx), NAN, Color.TRANSPARENT, AnimTune.frame_offset("fumes", idx), AnimTune.frame_rot("fumes", idx))
-
 ## Screen-space polyline for a world circle using the shared ellipse sampler.
 func iso_circle_points(world_center: Vector2, radius: float, steps: int) -> PackedVector2Array:
 	return iso_ellipse_points(world_center, radius, radius, steps)

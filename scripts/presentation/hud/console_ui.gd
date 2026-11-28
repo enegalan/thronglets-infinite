@@ -351,13 +351,13 @@ func sync_gaze() -> void:
 			host.gaze_face.visible = not line_talk
 			host.gaze_face.custom_minimum_size = Vector2.ZERO if line_talk else Vector2(72, 72)
 			if not line_talk:
-				var face_key := "epilogue_caretaker"
+				var face_key := "base"
 				if host.ui_assets.POP_FACES.has(sim.mood_face):
 					face_key = sim.mood_face
 				elif bool(sim.mutations.get("care", false)):
-					face_key = "epilogue_caretaker"
+					face_key = "happy"
 				elif bool(sim.mutations.get("numb", false)) or bool(sim.mutations.get("hard", false)):
-					face_key = "epilogue_angry"
+					face_key = "suspicious"
 				host.gaze_face.texture = host.ui_assets.tex(host.ui_assets.POP_FACES[face_key])
 		var choices: Array = [] if line_talk else DialogueBook.choices_of(session)
 		var naming := event == "player_name"

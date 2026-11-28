@@ -86,7 +86,6 @@ const SPECIALS := [
 const META := {
 	"FIRE": {"id": "fire", "label": "FUEGO", "group": "EFECTOS", "fps": 8.0, "where": "Main.anim_frames.feature_frame for FEAT_FIRE uses AssetFrames.frame(AssetFrames.FIRE, AssetFrames.FIRE_N, int(time * 8))."},
 	"FIRE_BLOB": {"id": "fire_blob", "label": "FUEGO BOLAS", "group": "EFECTOS", "fps": 8.0, "where": "On odd seconds, FEAT_FIRE also draws AssetFrames.frame(AssetFrames.FIRE_BLOB, AssetFrames.FIRE_BLOB_N, int(time * 8))."},
-	"FUMES": {"id": "fumes", "label": "HUMOS", "group": "EFECTOS", "fps": 8.0, "where": "Main.iso_draw.push_glitch_fumes uses AssetFrames.frame(AssetFrames.FUMES, AssetFrames.FUMES_N, int(time * 8))."},
 	"CLEAN": {"id": "clean", "label": "CHISPA", "group": "EFECTOS", "fps": 10.0, "where": "ACT_WASH draws AssetFrames.frame(AssetFrames.CLEAN, AssetFrames.CLEAN_N, int(time * 10))."},
 	"SPLASH": {"id": "splash", "label": "SALPICADURA", "group": "EFECTOS", "fps": 8.0, "where": "ACT_BATH, when the thronglet is not seated and the suds frame is missing, draws AssetFrames.frame(AssetFrames.SPLASH, AssetFrames.SPLASH_N, int(time * 8))."},
 	"HAND": {"id": "hand", "label": "MANO", "group": "EFECTOS", "fps": 8.0, "where": "A held thronglet draws AssetFrames.frame(AssetFrames.HAND, AssetFrames.HAND_N, int(time * 8))."},
@@ -98,21 +97,6 @@ const META := {
 	"AURA": {"id": "aura", "label": "AURA", "group": "EFECTOS"},
 	"SPARK": {"id": "spark", "label": "CHISPA FX", "group": "EFECTOS"},
 	"SUDS": {"id": "suds", "label": "JABON", "group": "EFECTOS"},
-	"ANOMALY": {"id": "anomaly", "label": "ANOMALIA", "group": "BIOMAS"},
-	"ANOMALY_RAY": {"id": "anomaly_ray", "label": "RAYO", "group": "BIOMAS"},
-	"GLITCH_HOUSE": {"id": "glitch_house", "label": "CASA GLITCH", "group": "BIOMAS"},
-	"GLITCH_TREE": {"id": "glitch_tree", "label": "ARBOL GLITCH", "group": "BIOMAS"},
-	"GLITCH_TREE_C": {"id": "glitch_tree_c", "label": "ARBOL GLITCH C", "group": "BIOMAS"},
-	"GLITCH_TREE_D": {"id": "glitch_tree_d", "label": "ARBOL GLITCH D", "group": "BIOMAS"},
-	"WASTE_TREE": {"id": "waste_tree", "label": "ARBOL YERMO", "group": "BIOMAS"},
-	"WASTE_TREE_B": {"id": "waste_tree_b", "label": "ARBOL YERMO B", "group": "BIOMAS"},
-	"EPILOGUE": {"id": "epilogue", "label": "EPILOGO", "group": "BIOMAS"},
-	"ROTTEN_APPLE": {"id": "rotten_apple", "label": "MANZANA PODRE", "group": "BIOMAS"},
-	"EPI_APPLE": {"id": "epi_apple", "label": "MANZANA EPI", "group": "BIOMAS"},
-	"MOUNT_BIG": {"id": "mount_big", "label": "MONTE GRANDE", "group": "BIOMAS"},
-	"MOUNT_SMALL": {"id": "mount_small", "label": "MONTE PEQUE", "group": "BIOMAS"},
-	"MOUNT_GLITCH": {"id": "mount_glitch", "label": "MONTE GLITCH", "group": "BIOMAS"},
-	"GRASS_PATCH": {"id": "grass_patch", "label": "HIERBA", "group": "BIOMAS"},
 }
 
 ## Runtime world animation tune edits not yet saved.

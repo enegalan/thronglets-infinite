@@ -1266,6 +1266,7 @@ THRONG_SKIP = (
     "Thronglet2",
     "Throng_UI_",
     "Thronglet_Counter",
+    "Throng_Egg",
 )
 THRONG_BASE = 144
 
@@ -1546,22 +1547,7 @@ ASSET_FRAME_DOC = {
     "TILE_GLITCH": "World-sheet start frame for corrupted ground tile glitches.",
     "HAND": "World-sheet start frame for the player grabber hand cursor.",
     "FIRE": "World-sheet start frame for burning hazard animations.",
-    "GLITCH_HOUSE": "World-sheet start frame for corrupted house spectacle art.",
-    "GLITCH_TREE": "World-sheet start frame for corrupted tree spectacle art.",
-    "WASTE_TREE": "World-sheet start frame for dead wasteland tree variants.",
-    "ANOMALY": "World-sheet start frame for the anomaly centerpiece prop.",
-    "ANOMALY_RAY": "World-sheet start frame for anomaly beam accents.",
-    "EPILOGUE": "World-sheet start frame for endgame epilogue montage strips.",
-    "ROTTEN_APPLE": "World-sheet start frame for spoiled apple gag art.",
     "SUDS": "World-sheet start frame for bathtub soap suds accents.",
-    "GLITCH_TREE_C": "World-sheet start frame for alternate glitch tree variant C.",
-    "GLITCH_TREE_D": "World-sheet start frame for alternate glitch tree variant D.",
-    "WASTE_TREE_B": "World-sheet start frame for alternate wasteland tree variant B.",
-    "EPI_APPLE": "World-sheet start frame for epilogue apple motif stills.",
-    "MOUNT_BIG": "World-sheet start frame for large mountain landmark sprites.",
-    "MOUNT_SMALL": "World-sheet start frame for small mountain landmark sprites.",
-    "MOUNT_GLITCH": "World-sheet start frame for glitched mountain spectacle art.",
-    "GRASS_PATCH": "World-sheet start frame for ground grass regrowth decals.",
     "FUMES": "World-sheet start frame for factory fume puff loops.",
     "FIRE_BLOB": "World-sheet start frame for large fire blob hazard loops.",
 }
@@ -1745,34 +1731,10 @@ def _stamp_fx_and_biomes(sheet, cols, index):
     take("TILE_GLITCH", "Tile_Glitch_Anim_Spritesheet.png", (40, 40))
     take("HAND", "Hand_PickUp_Spritesheet.png", (36, 36), 4)
     take("FIRE", "T_FireSprites_Color_16x1.png", (32, 24), 16)
-    take("GLITCH_HOUSE", "Prop_Dwelling_Glitchy_Act3.png", (CELL_W, CELL_H))
-    take("GLITCH_TREE", "Prop_Tree_B_Glitchy_Act3.png", (40, 48))
-    take("WASTE_TREE", "Props_Wasteland_Tree_A.png", (40, 48))
-    take("ANOMALY", "Map_Anomaly_Pile_Sprite.png", (44, 36))
-    take("ANOMALY_RAY", "Map_AnomalyPile_Ray_Idle_Sprite.png", (40, 44))
-    take("EPILOGUE", "T_Epilogue_Thronglet.png", (40, 40))
-    for extra in ("T_Epilogue_Thronglet2.png", "T_Epilogue_Thronglet3.png", "T_Epilogue_Thronglet4.png", "T_Epilogue_Thronglet5.png"):
-        frame = _tex(extra)
-        if frame is None or not slots or slots[-1][0] != "EPILOGUE":
-            continue
-        shown = _fit(_trim_frame(frame), 40, 40)
-        _stamp_frame(sheet, cols, index, shown)
-        index += 1
-        _name, start, count = slots[-1]
-        slots[-1] = (_name, start, count + 1)
-    take("ROTTEN_APPLE", "T_Epilogue_Apple_rot.png", (20, 20))
     suds = _fit(_ref("fx_suds.png"), 24, 24)
     _stamp_frame(sheet, cols, index, suds)
     slots.append(("SUDS", index, 1))
     index += 1
-    take("GLITCH_TREE_C", "Prop_Tree_C_Glitchy_Act3.png", (40, 48))
-    take("GLITCH_TREE_D", "Prop_Tree_D_Glitchy_Act3.png", (40, 48))
-    take("WASTE_TREE_B", "Props_Wasteland_Tree_B.png", (40, 48))
-    take("EPI_APPLE", "T_Epilogue_Apple.png", (20, 20))
-    take("MOUNT_BIG", "Map_Mountain_Big.png", (112, 80))
-    take("MOUNT_SMALL", "Map_Mountain_Small_A.png", (56, 48))
-    take("MOUNT_GLITCH", "Map_Mountain_Big_Glitch.png", (112, 80))
-    take("GRASS_PATCH", "Grass_Patch.png", (32, 20))
     take("FUMES", "T_PollutionFumes_8x1.png", (28, 24), 8, 22)
     take("FIRE_BLOB", "T_FireBlob_8x1.png", (24, 20), 8, 18)
     _write_asset_frames(slots)

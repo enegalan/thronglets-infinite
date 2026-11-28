@@ -94,8 +94,6 @@ func sync() -> void:
 				# Mine zones (ore nodes) are ground zones: above ground, below sprites on top.
 				feat_sort_y = -1000000.0
 			iso.push_iso(draws, feat_at, feat_frame, Color.WHITE, 0.0, feat_scale, feat_sort_y, feat_outline, feat_off, feat_rot)
-			iso.push_glitch_fumes(draws, feat_kind, feat_at, time_pre)
-			iso.push_anomaly_ray(draws, feat_kind, feat_at, time_pre)
 	for it in sim.items:
 		if it.dead or it.held:
 			continue

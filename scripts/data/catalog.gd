@@ -194,16 +194,6 @@ const FEAT_CURER := 16
 const FEAT_MSTUMP := 18
 ## World feature kind id for monolith-tier mutant nodes.
 const FEAT_MNODE := 19
-## World feature kind id for glitch-story corrupted trees.
-const FEAT_GLITCH_TREE := 20
-## World feature kind id for glitch-story corrupted houses.
-const FEAT_GLITCH_HOUSE := 21
-## World feature kind id for the anomaly spectacle prop.
-const FEAT_ANOMALY := 22
-## World feature kind id for endgame epilogue scenery.
-const FEAT_EPILOGUE := 23
-## World feature kind id for scripted mountain landmarks.
-const FEAT_MOUNTAIN := 24
 
 ## Loose item kind id for edible apples on the ground.
 const ITEM_APPLE := 1
@@ -596,8 +586,6 @@ static func footprint_for_feature(kind: int) -> Vector2i:
 			return Vector2i(4, 4)
 		FEAT_SUPER:
 			return Vector2i(4, 4)
-		FEAT_GLITCH_HOUSE:
-			return Vector2i(3, 3)
 		_:
 			return Vector2i(1, 1)
 
@@ -707,7 +695,7 @@ static func building_has_goo(kind: int) -> bool:
 	)
 
 
-## World sprite nudge for features including ore and glitch variants.
+## World sprite nudge for features including ore variants.
 static func feature_draw_off(kind: int, ore: int = 0) -> Vector2:
 	match kind:
 		FEAT_STUMP, FEAT_MSTUMP:
@@ -720,22 +708,6 @@ static func feature_draw_off(kind: int, ore: int = 0) -> Vector2:
 			return Vector2(1.0, -1.0)
 		FEAT_COSMETIC_BAD:
 			return Vector2(-2.0, 0.0)
-		FEAT_GLITCH_TREE:
-			match ore:
-				0:
-					return Vector2(4.0, 4.0)
-				1:
-					return Vector2(6.0, 4.0)
-				2:
-					return Vector2(7.0, 7.0)
-				3:
-					return Vector2(3.0, 3.0)
-				4:
-					return Vector2(3.0, 5.0)
-				_:
-					return Vector2.ZERO
-		FEAT_GLITCH_HOUSE:
-			return Vector2(22.0, 25.0)
 		_:
 			return Vector2.ZERO
 
