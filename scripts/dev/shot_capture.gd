@@ -1545,19 +1545,7 @@ func build_asset_shot() -> void:
 		["hand", AssetFrames.frame(AssetFrames.HAND, AssetFrames.HAND_N, 1), 0.0],
 		["fire", AssetFrames.FIRE, 0.0],
 		["blob", AssetFrames.FIRE_BLOB, 0.0],
-		["house", AssetFrames.GLITCH_HOUSE, 0.0],
-		["gtree", AssetFrames.GLITCH_TREE, 0.0],
-		["treec", AssetFrames.GLITCH_TREE_C, 0.0],
-		["treed", AssetFrames.GLITCH_TREE_D, 0.0],
-		["waste", AssetFrames.WASTE_TREE, 0.0],
-		["wasteb", AssetFrames.WASTE_TREE_B, 0.0],
-		["anomaly", AssetFrames.ANOMALY, 0.0],
-		["ray", AssetFrames.ANOMALY_RAY, 0.0],
-		["epilogue", AssetFrames.EPILOGUE, 0.0],
-		["rotten", AssetFrames.ROTTEN_APPLE, 0.0],
-		["mount", AssetFrames.MOUNT_BIG, 0.0],
 		["fumes", AssetFrames.FUMES, 0.0],
-		["grass", AssetFrames.GRASS_PATCH, 0.0],
 		["suds", AssetFrames.SUDS, 0.0],
 	]
 	var draws: Array = []
@@ -1616,7 +1604,7 @@ func build_asset_shot() -> void:
 	quote.text = line if line != "" else "SIN LINEA"
 	margin.add_child(quote)
 	root.add_child(panel)
-	var faces := ["epilogue_angry", "epilogue_bewildered", "epilogue_caretaker", "epilogue_birthday", "epilogue_capitalist"]
+	var faces := ["base", "happy", "cry", "suspicious", "freak", "trance"]
 	for i in faces.size():
 		var face := TextureRect.new()
 		face.texture = main.ui_assets.tex(main.ui_assets.POP_FACES[faces[i]])

@@ -158,8 +158,6 @@ var learn_talked := false
 
 ## Super-island expansion chapter is active.
 var part_two := false
-## Player has been shown the mountain landmark beat.
-var mountain_seen := false
 ## Biome ids already spawned on this save.
 var special_biomes := {}
 ## Lifetime trees felled; gates axe and pollution talks.
@@ -196,8 +194,6 @@ const SANDBOX_START_TIER := 2
 const SANDBOX_GEMS := 99999
 ## Re-entrancy guard while island geometry is being rebuilt.
 var _shaping_island := false
-## Story glitch spectacle has already triggered once.
-var glitch_seen := false
 ## Countdown or hold timer during the glitch presentation.
 var glitch_t := 0.0
 ## Saved camera framing to restore after a gaze sequence.

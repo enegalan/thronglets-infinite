@@ -10,11 +10,6 @@ const POP_FACES := {
 	"suspicious": "res://resources/ui/face_suspicious.png",
 	"freak": "res://resources/ui/face_freak.png",
 	"trance": "res://resources/ui/face_trance.png",
-	"epilogue_angry": "res://resources/ui/face_Epilogue_Angry.png",
-	"epilogue_bewildered": "res://resources/ui/face_Epilogue_Bewildered.png",
-	"epilogue_caretaker": "res://resources/ui/face_Epilogue_Caretaker.png",
-	"epilogue_birthday": "res://resources/ui/face_Epilogue_Birthday.png",
-	"epilogue_capitalist": "res://resources/ui/face_Epilogue_Capitalist.png",
 }
 
 ## Path-keyed texture cache so HUD widgets reuse one load per asset.

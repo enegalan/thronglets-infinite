@@ -897,7 +897,6 @@ func _reset_world() -> void:
 	sim.sandbox_mode = false
 	sim._shaping_island = false
 	sim.special_biomes = {}
-	sim.glitch_seen = false
 	sim.glitch_t = 0.0
 	sim.gaze_home.clear()
 	sim.barks.clear()
@@ -910,7 +909,6 @@ func _reset_world() -> void:
 	sim.tnt_used = 0
 	sim.goo_count = 0
 	sim.part_two = false
-	sim.mountain_seen = false
 	sim.cap_told = false
 	sim.frozen = false
 	sim.game_over = false
@@ -1118,7 +1116,7 @@ func _fill_tiles(cx: int, cy: int, biome: String) -> PackedByteArray:
 	var tiles = PackedByteArray()
 	tiles.resize(Catalog.CHUNK * Catalog.CHUNK)
 	var base = Catalog.TILE_GRASS
-	if biome == "hills" or biome == "mountain":
+	if biome == "hills":
 		base = Catalog.TILE_DIRT
 	elif biome == "bloom":
 		base = Catalog.TILE_BLOOM
@@ -1130,10 +1128,6 @@ func _fill_tiles(cx: int, cy: int, biome: String) -> PackedByteArray:
 				tiles[ly * Catalog.CHUNK + lx] = base
 	elif sim.special_biomes.has(sim.spatial._ck(cx, cy)):
 		var paint = Catalog.TILE_GRASS
-		if biome == "mountain":
-			paint = Catalog.TILE_DIRT
-		elif biome == "glitch":
-			paint = Catalog.TILE_GOO
 		var mid = float(Catalog.CHUNK) * 0.5
 		for ly in Catalog.CHUNK:
 			for lx in Catalog.CHUNK:
@@ -1232,7 +1226,6 @@ func _scatter(cx: int, cy: int, biome: String) -> void:
 	if sim.island_gen.is_island_chunk(cx, cy):
 		sim.island_gen.scatter_island(cx, cy)
 		return
-	_scatter_biome_props(cx, cy, biome)
 	var spec: Dictionary = sim.biome_by_id.get(biome, {})
 	var ck = sim.spatial._ck(cx, cy)
 	for ly in Catalog.CHUNK:
@@ -1956,31 +1949,6 @@ func _biome_formula(cx: int, cy: int) -> String:
 	if sim.island_gen.is_island_chunk(cx, cy):
 		return "grove"
 	return "sea"
-
-
-
-## Scatters glitch, anomaly, epilogue, and mountain décor when those biomes generate.
-func _scatter_biome_props(cx: int, cy: int, biome: String) -> void:
-	if biome != "glitch" and biome != "anomaly" and biome != "epilogue" and biome != "mountain":
-		return
-	var count = 4 if biome == "mountain" else 5
-	for n in count:
-		var lx = int(sim.spatial._rand(cx, cy, n, 0, 90) * float(Catalog.CHUNK))
-		var ly = int(sim.spatial._rand(cx, cy, n, 1, 91) * float(Catalog.CHUNK))
-		var wx = float((cx * Catalog.CHUNK + lx) * Catalog.TILE + 8)
-		var wy = float((cy * Catalog.CHUNK + ly) * Catalog.TILE + 8)
-		var kind = Catalog.FEAT_EPILOGUE
-		var ore = n % 2
-		if biome == "glitch":
-			kind = Catalog.FEAT_GLITCH_HOUSE if n % 2 == 0 else Catalog.FEAT_GLITCH_TREE
-			ore = 0 if kind == Catalog.FEAT_GLITCH_HOUSE else n % 5
-		elif biome == "anomaly":
-			kind = Catalog.FEAT_ANOMALY
-			ore = n % 5
-		elif biome == "mountain":
-			kind = Catalog.FEAT_MOUNTAIN
-			ore = n % 4
-		_add_feature(kind, wx, wy, 1, ore, true)
 
 
 

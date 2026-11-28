@@ -290,24 +290,6 @@ func anim_tick(tune_id: String, time: float) -> int:
 
 ## Animated feature frame metadata for [param kind] and variant [param ore].
 func feature_anim(kind: int, time: float, ore: int = 0) -> Dictionary:
-	if kind == Catalog.FEAT_GLITCH_TREE:
-		var rows := [
-			[AssetFrames.GLITCH_TREE, AssetFrames.GLITCH_TREE_N, "glitch_tree"],
-			[AssetFrames.WASTE_TREE, AssetFrames.WASTE_TREE_N, "waste_tree"],
-			[AssetFrames.GLITCH_TREE_C, AssetFrames.GLITCH_TREE_C_N, "glitch_tree_c"],
-			[AssetFrames.GLITCH_TREE_D, AssetFrames.GLITCH_TREE_D_N, "glitch_tree_d"],
-			[AssetFrames.WASTE_TREE_B, AssetFrames.WASTE_TREE_B_N, "waste_tree_b"],
-		]
-		var row: Array = rows[posmod(ore, rows.size())]
-		var tune_id := str(row[2])
-		var idx := posmod(anim_tick(tune_id, time), maxi(int(row[1]), 1))
-		return {"frame": AssetFrames.frame(int(row[0]), int(row[1]), idx), "id": tune_id, "idx": idx}
-	if kind == Catalog.FEAT_GLITCH_HOUSE:
-		var idx := posmod(anim_tick("glitch_house", time), maxi(AssetFrames.GLITCH_HOUSE_N, 1))
-		return {"frame": AssetFrames.frame(AssetFrames.GLITCH_HOUSE, AssetFrames.GLITCH_HOUSE_N, idx), "id": "glitch_house", "idx": idx}
-	if kind == Catalog.FEAT_ANOMALY:
-		var idx := posmod(anim_tick("anomaly", time), maxi(AssetFrames.ANOMALY_N, 1))
-		return {"frame": AssetFrames.frame(AssetFrames.ANOMALY, AssetFrames.ANOMALY_N, idx), "id": "anomaly", "idx": idx}
 	if kind == Catalog.FEAT_FIRE:
 		if int(time) % 2 == 1:
 			var bidx := posmod(anim_tick("fire_blob", time), maxi(AssetFrames.FIRE_BLOB_N, 1))
@@ -316,26 +298,6 @@ func feature_anim(kind: int, time: float, ore: int = 0) -> Dictionary:
 				return {"frame": blob, "id": "fire_blob", "idx": bidx}
 		var fidx := posmod(anim_tick("fire", time), maxi(AssetFrames.FIRE_N, 1))
 		return {"frame": AssetFrames.frame(AssetFrames.FIRE, AssetFrames.FIRE_N, fidx), "id": "fire", "idx": fidx}
-	if kind == Catalog.FEAT_EPILOGUE:
-		var rows := [
-			[AssetFrames.EPILOGUE, AssetFrames.EPILOGUE_N, "epilogue"],
-			[AssetFrames.ROTTEN_APPLE, AssetFrames.ROTTEN_APPLE_N, "rotten_apple"],
-		]
-		var row: Array = rows[posmod(ore, rows.size())]
-		var tune_id := str(row[2])
-		var idx := posmod(anim_tick(tune_id, time), maxi(int(row[1]), 1))
-		return {"frame": AssetFrames.frame(int(row[0]), int(row[1]), idx), "id": tune_id, "idx": idx}
-	if kind == Catalog.FEAT_MOUNTAIN:
-		var rows := [
-			[AssetFrames.MOUNT_BIG, AssetFrames.MOUNT_BIG_N, "mount_big"],
-			[AssetFrames.MOUNT_SMALL, AssetFrames.MOUNT_SMALL_N, "mount_small"],
-			[AssetFrames.MOUNT_GLITCH, AssetFrames.MOUNT_GLITCH_N, "mount_glitch"],
-			[AssetFrames.GRASS_PATCH, AssetFrames.GRASS_PATCH_N, "grass_patch"],
-		]
-		var row: Array = rows[posmod(ore, rows.size())]
-		var tune_id := str(row[2])
-		var idx := posmod(anim_tick(tune_id, time), maxi(int(row[1]), 1))
-		return {"frame": AssetFrames.frame(int(row[0]), int(row[1]), idx), "id": tune_id, "idx": idx}
 	return {}
 
 

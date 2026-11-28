@@ -404,8 +404,6 @@ func _ready() -> void:
 	focus_viewport.on_feature_anim = anim_frames.feature_anim
 	focus_viewport.on_prop_frame = anim_frames.prop_frame
 	focus_viewport.on_push_iso = iso_draw.push_iso
-	focus_viewport.on_push_glitch_fumes = iso_draw.push_glitch_fumes
-	focus_viewport.on_push_anomaly_ray = iso_draw.push_anomaly_ray
 	focus_viewport.on_item_draw_at = iso_draw.item_draw_at
 	focus_viewport.on_egg_anim = anim_frames.egg_anim
 	focus_viewport.on_apple_frame = anim_frames.apple_frame
@@ -755,9 +753,6 @@ func _sync_hud(delta: float) -> void:
 		face_key = "cry" if sim.peak > 0 else "base"
 	elif sim.frozen:
 		face_key = "trance"
-	elif cam_rig.camera_biome(is_inside_tree()) == "epilogue":
-		var faces := ["epilogue_caretaker", "epilogue_bewildered", "epilogue_angry", "epilogue_birthday", "epilogue_capitalist"]
-		face_key = faces[int(anim_time * 1000.0 / 2400.0) % faces.size()]
 	elif ui_assets.POP_FACES.has(sim.mood_face):
 		face_key = sim.mood_face
 	if face_key != pop_face_key:

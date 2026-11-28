@@ -94,7 +94,6 @@ const SCALE := {
 	"ThrongE_TalkToOtherThronglet_Spritesheet": 0.4,
 	"ThrongE_TalkToOtherThronglet_Spritesheet2": 0.4,
 	"Throng_Anim_Flying_Spritesheet": 0.4,
-	"Throng_Egg_B_WiggleRight": 0.4,
 	"Throng_FallInBath_Spritesheet": 0.4,
 	"Throng_Grumpy3": 0.4,
 	"Throng_Grumpy_Sheet": 0.4,

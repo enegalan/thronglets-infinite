@@ -838,11 +838,6 @@ func _paint_inst(draws: Array, row: Dictionary, origin: Vector2, alpha: float, u
 	var last: Dictionary = draws[draws.size() - 1]
 	last["sy"] = float(last.get("sy", last.p.y)) + float(tune.z)
 	last["rot"] = float(tune.rot)
-	if str(row.group) == "feature" and int(row.kind) == Catalog.FEAT_ANOMALY:
-		main.iso_draw.push_iso(draws, at, AssetFrames.ANOMALY_RAY, Color(1, 1, 1, alpha), 0.0, float(tune.scale))
-		var ray: Dictionary = draws[draws.size() - 1]
-		ray["sy"] = float(last.sy) + 0.5
-		ray["rot"] = float(tune.rot)
 
 
 ## World anchor point for a prop given tune offsets and frame.
@@ -1302,10 +1297,7 @@ func _section(text: String) -> void:
 ## Appends one prop toggle button to the palette list.
 func _add_palette(row: Dictionary) -> void:
 	var button := Button.new()
-	if str(row.group) == "feature" and int(row.kind) == Catalog.FEAT_ANOMALY:
-		button.icon = main.world_drawer.cell_tex(AssetFrames.ANOMALY)
-	else:
-		button.icon = main.world_marks_ui.atlas_icon(int(row.icon))
+	button.icon = main.world_marks_ui.atlas_icon(int(row.icon))
 	button.tooltip_text = str(row.label)
 	button.custom_minimum_size = Vector2(32, 32)
 	button.expand_icon = true

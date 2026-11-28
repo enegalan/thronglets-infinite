@@ -2885,108 +2885,18 @@
    "name": "fire_fx_14",
    "path": "res://resources/sprites/world/world_cells/0774.png"
   },
-  "775": {
-   "dirt": "res://resources/sprites/world/world_cells_dirt/0775.png",
-   "name": "glitch_house",
-   "path": "res://resources/sprites/world/world_cells/0775.png"
-  },
-  "776": {
-   "dirt": "res://resources/sprites/world/world_cells_dirt/0776.png",
-   "name": "glitch_tree",
-   "path": "res://resources/sprites/world/world_cells/0776.png"
-  },
-  "777": {
-   "dirt": "res://resources/sprites/world/world_cells_dirt/0777.png",
-   "name": "waste_tree",
-   "path": "res://resources/sprites/world/world_cells/0777.png"
-  },
-  "778": {
-   "dirt": "res://resources/sprites/world/world_cells_dirt/0778.png",
-   "name": "anomaly",
-   "path": "res://resources/sprites/world/world_cells/0778.png"
-  },
-  "779": {
-   "dirt": "res://resources/sprites/world/world_cells_dirt/0779.png",
-   "name": "anomaly_ray",
-   "path": "res://resources/sprites/world/world_cells/0779.png"
-  },
   "78": {
    "dirt": "res://resources/sprites/world/world_cells_dirt/0078.png",
    "path": "res://resources/sprites/world/world_cells/0078.png"
-  },
-  "780": {
-   "dirt": "res://resources/sprites/world/world_cells_dirt/0780.png",
-   "name": "epilogue_0",
-   "path": "res://resources/sprites/world/world_cells/0780.png"
-  },
-  "781": {
-   "dirt": "res://resources/sprites/world/world_cells_dirt/0781.png",
-   "name": "epilogue_1",
-   "path": "res://resources/sprites/world/world_cells/0781.png"
-  },
-  "782": {
-   "dirt": "res://resources/sprites/world/world_cells_dirt/0782.png",
-   "name": "epilogue_2",
-   "path": "res://resources/sprites/world/world_cells/0782.png"
-  },
-  "783": {
-   "dirt": "res://resources/sprites/world/world_cells_dirt/0783.png",
-   "name": "epilogue_3",
-   "path": "res://resources/sprites/world/world_cells/0783.png"
-  },
-  "785": {
-   "dirt": "res://resources/sprites/world/world_cells_dirt/0785.png",
-   "name": "rotten_apple",
-   "path": "res://resources/sprites/world/world_cells/0785.png"
   },
   "786": {
    "dirt": "res://resources/sprites/world/world_cells_dirt/0786.png",
    "name": "suds",
    "path": "res://resources/sprites/world/world_cells/0786.png"
   },
-  "787": {
-   "dirt": "res://resources/sprites/world/world_cells_dirt/0787.png",
-   "name": "glitch_tree_c",
-   "path": "res://resources/sprites/world/world_cells/0787.png"
-  },
-  "788": {
-   "dirt": "res://resources/sprites/world/world_cells_dirt/0788.png",
-   "name": "glitch_tree_d",
-   "path": "res://resources/sprites/world/world_cells/0788.png"
-  },
-  "789": {
-   "dirt": "res://resources/sprites/world/world_cells_dirt/0789.png",
-   "name": "waste_tree_b",
-   "path": "res://resources/sprites/world/world_cells/0789.png"
-  },
   "79": {
    "dirt": "res://resources/sprites/world/world_cells_dirt/0079.png",
    "path": "res://resources/sprites/world/world_cells/0079.png"
-  },
-  "790": {
-   "dirt": "res://resources/sprites/world/world_cells_dirt/0790.png",
-   "name": "epi_apple",
-   "path": "res://resources/sprites/world/world_cells/0790.png"
-  },
-  "791": {
-   "dirt": "res://resources/sprites/world/world_cells_dirt/0791.png",
-   "name": "mount_big",
-   "path": "res://resources/sprites/world/world_cells/0791.png"
-  },
-  "792": {
-   "dirt": "res://resources/sprites/world/world_cells_dirt/0792.png",
-   "name": "mount_small",
-   "path": "res://resources/sprites/world/world_cells/0792.png"
-  },
-  "793": {
-   "dirt": "res://resources/sprites/world/world_cells_dirt/0793.png",
-   "name": "mount_glitch",
-   "path": "res://resources/sprites/world/world_cells/0793.png"
-  },
-  "794": {
-   "dirt": "res://resources/sprites/world/world_cells_dirt/0794.png",
-   "name": "grass_patch",
-   "path": "res://resources/sprites/world/world_cells/0794.png"
   },
   "795": {
    "dirt": "res://resources/sprites/world/world_cells_dirt/0795.png",

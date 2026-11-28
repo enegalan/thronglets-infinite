@@ -183,8 +183,6 @@ func _fill_bank() -> void:
 	sfx_bank["gameover"].append_array(_clips(_seq("sfx_data_overload_gameOver_popUp_other_", 1, 6)))
 	sfx_bank["monolith_reveal"] = _clips(PackedStringArray(["monolith_reveal_nobeat_nobar.ogg"]))
 	sfx_bank["nuked"] = _clips(PackedStringArray(["thronglets_nuked_nobpm_nobar.ogg"]))
-	sfx_bank["artifact_finale"] = _clips(PackedStringArray(["artifact_finale_140bpm_44bar.ogg"]))
-	sfx_bank["finale_outro"] = _clips(PackedStringArray(["finale_outro.ogg"]))
 	sfx_bank["code_layer"] = _clips(PackedStringArray([
 		"code_layer_in_a.ogg",
 		"code_layer_loop_120bpm_23bar.ogg",
@@ -193,7 +191,6 @@ func _fill_bank() -> void:
 	# --- Ambiences ---
 	sfx_bank["amb_spot_market_lp"] = _clips(PackedStringArray(["amb_spot_market_lp.ogg"]))
 	sfx_bank["amb_spot_mine_lp"] = _clips(PackedStringArray(["amb_spot_mine_lp.wav"]))
-	sfx_bank["amb_spot_mountainVoidOpening_lp"] = _clips(PackedStringArray(["amb_spot_mountainVoidOpening_lp.wav"]))
 	sfx_bank["amb_spot_pollution"] = _clips(PackedStringArray(["amb_spot_pollution.ogg"]))
 	sfx_bank["ambBed_act1n2_barrenWind"] = _clips(PackedStringArray(["ambBed_act1n2_barrenWind.ogg"]))
 	sfx_bank["ambBed_act1n2_softWindBirds_lp"] = _clips(PackedStringArray(["ambBed_act1n2_softWindBirds_lp.ogg"]))
@@ -203,19 +200,8 @@ func _fill_bank() -> void:
 
 	# --- Music and stingers ---
 	sfx_bank["music_title"] = _clips(PackedStringArray(["thronglets_title_theme_180bpm_24bar.ogg"]))
-	sfx_bank["music_megafm_a"] = _clips(PackedStringArray(["thronglets_megafm_a_140bpm_72bar.ogg"]))
-	sfx_bank["music_megafm_b"] = _clips(PackedStringArray(["thronglets_megafm_b_140bpm_88bar.ogg"]))
 	sfx_bank["music_fieldwork"] = _clips(PackedStringArray(["fieldwork_140bpm_108bar.ogg"]))
 	sfx_bank["music_wasteland_one"] = _clips(PackedStringArray(["wasteland_one_160bpm_134bar.ogg"]))
-	sfx_bank["music_wasteland_two"] = _clips(PackedStringArray(["wasteland_part_two_160bpm_156bar.ogg"]))
-	sfx_bank["music_toward_artifact"] = _clips(PackedStringArray(["toward_the_artifact_140bpm_208bar.ogg"]))
-	sfx_bank["music_finale"] = _clips(PackedStringArray(["thronglets_finale_76bpm_74bar.ogg"]))
-	sfx_bank["music_artifact_finale"] = _clips(PackedStringArray(["artifact_finale_140bpm_44bar.ogg"]))
-	sfx_bank["music_actIII_millions_A"] = _clips(PackedStringArray(["actIII_millions_oneshot_A.ogg"]))
-	sfx_bank["music_actIII_millions_B"] = _clips(PackedStringArray(["actIII_millions_oneshot_B.ogg"]))
-	sfx_bank["music_actIII_millions_C"] = _clips(PackedStringArray(["actIII_millions_oneshot_C.ogg"]))
-	sfx_bank["music_artifact_reveal"] = _clips(PackedStringArray(["artifact_reveal_140bpm_10bar.ogg"]))
-	sfx_bank["music_artifact_hum"] = _clips(PackedStringArray(["artifact_hum_loop.ogg"]))
 	sfx_bank["music_nuked"] = _clips(PackedStringArray(["thronglets_nuked_nobpm_nobar.ogg"]))
 	sfx_bank["music_actii_intro"] = _clips(PackedStringArray(["act_ii_intro_welcome_progress_nobpm_nobar.ogg"]))
 	sfx_bank["music_wasteland_intro"] = _clips(PackedStringArray(["wasteland_intro_oneshot.ogg"]))
@@ -223,7 +209,6 @@ func _fill_bank() -> void:
 	sfx_bank["music_code_layer_loop"] = _clips(PackedStringArray(["code_layer_loop_120bpm_23bar.ogg"]))
 	sfx_bank["music_code_layer_out"] = _clips(PackedStringArray(["code_layer_out_a.ogg"]))
 	sfx_bank["music_tnt_multmel"] = _clips(PackedStringArray(["tnt_multmel_108bbpm_88bar.ogg"]))
-	sfx_bank["music_finale_outro"] = _clips(PackedStringArray(["finale_outro.ogg"]))
 
 	# --- UI ---
 	sfx_bank["ui_button_click"] = _clips(PackedStringArray(["code_layer_in_a.ogg"]))
@@ -307,7 +292,6 @@ func _fill_tools_and_misc() -> void:
 	sfx_bank["sfx_mop_grab_01"] = _clips(PackedStringArray(["sfx_mop_grab_01.wav"]))
 	sfx_bank["sfx_mop_unlock"] = _clips(PackedStringArray(["sfx_mop_unlock.wav"]))
 	sfx_bank["sfx_mop_use"] = _clips(_seq("sfx_mop_use_", 1, 6))
-	sfx_bank["sfx_mountain_explode_st"] = _clips(PackedStringArray(["sfx_mountain_explode_st.wav"]))
 	sfx_bank["sfx_nuke_countdown_lp"] = _clips(PackedStringArray(["sfx_nuke_countdown_lp.wav"]))
 	sfx_bank["sfx_nuke_explode"] = _clips(PackedStringArray(["sfx_nuke_explode.wav"]))
 	sfx_bank["sfx_nuke_place"] = _clips(PackedStringArray(["sfx_nuke_place.wav"]))
@@ -372,7 +356,6 @@ func _fill_tools_and_misc() -> void:
 	sfx_bank["thronglet_jump_megafm"] = _clips(PackedStringArray(["thronglet_jump_megafm.wav"]))
 	sfx_bank["thronglet_scrub_a"] = _clips(PackedStringArray(["thronglet_scrub_a.wav"]))
 	sfx_bank["WaterSplashBeep"] = _clips(PackedStringArray(["WaterSplashBeep.wav"]))
-	sfx_bank["artifact_hum_loop"] = _clips(PackedStringArray(["artifact_hum_loop.ogg"]))
 	sfx_bank["hatch_success_stinger"] = _clips(PackedStringArray(["hatch_success_stinger.wav"]))
 	sfx_bank["monolith_reveal_nobeat_nobar"] = _clips(PackedStringArray(["monolith_reveal_nobeat_nobar.ogg"]))
 
@@ -644,21 +627,11 @@ func _on_video_finished() -> void:
 
 ## Plays first-time biome narrative videos.
 func maybe_play_sequence(mode: String) -> void:
-	var clips := {
-		"mountain": "SEQ_2.1",
-		"glitch": "ConsoleText",
-		"anomaly": "SEQ_7.3",
-		"epilogue": "SEQ_8.3",
-	}
+	var clips := {}
 	if not clips.has(mode) or video_played.has(mode):
 		return
 	if play_video(str(clips[mode]), false):
 		video_played[mode] = true
-		if mode == "glitch":
-			play_file("code_layer_in_a.ogg", false)
-		elif mode == "epilogue":
-			play("artifact_finale")
-			play("finale_outro")
 
 
 ## Loads an array of streams from file names.
@@ -798,18 +771,6 @@ func _play_biome_bed(mode: String) -> void:
 	if mode == "title":
 		_loop_bed(music, "thronglets_title_theme_180bpm_24bar.ogg")
 		amb.stop()
-	elif mode == "mountain":
-		_loop_bed(music, "thronglets_megafm_b_140bpm_88bar.ogg")
-		_loop_bed(amb, "amb_spot_mountainVoidOpening_lp.wav")
-	elif mode == "glitch":
-		_loop_bed(music, "wasteland_one_160bpm_134bar.ogg")
-		_loop_bed(amb, "ambBed_act3_lp.ogg")
-	elif mode == "anomaly":
-		_loop_bed(music, "wasteland_part_two_160bpm_156bar.ogg")
-		_loop_bed(amb, "amb_spot_pollution.ogg")
-	elif mode == "epilogue":
-		_loop_bed(music, "toward_the_artifact_140bpm_208bar.ogg")
-		_loop_bed(amb, "artifact_hum_loop.ogg")
 	elif mode == "waste":
 		_loop_bed(music, "wasteland_one_160bpm_134bar.ogg")
 		_loop_bed(amb, "ambBed_act1n2_barrenWind.ogg")
@@ -822,19 +783,14 @@ func _play_biome_bed(mode: String) -> void:
 func _play_biome_stinger(mode: String, previous: String) -> void:
 	if previous == "":
 		return
-	var once := {
-		"mountain": "thronglets_megafm_a_140bpm_72bar.ogg",
-		"glitch": "actIII_millions_oneshot_A.ogg",
-		"anomaly": "artifact_reveal_140bpm_10bar.ogg",
-		"epilogue": "thronglets_finale_76bpm_74bar.ogg",
-	}
+	var once := {}
 	if once.has(mode):
 		play_file(str(once[mode]), false)
 
 
 ## Spot ambients for mine, market, or pollution.
 func _sync_spot_amb(in_title: bool) -> void:
-	if in_title or music_mode == "mountain" or music_mode == "glitch" or music_mode == "anomaly" or music_mode == "epilogue":
+	if in_title:
 		return
 	var spot := ""
 	if on_near_spot.is_valid():

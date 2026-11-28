@@ -245,7 +245,6 @@ func save_game() -> bool:
 		"deaths_total": sim.deaths_total,
 		"land_tier": sim.land_tier,
 		"sandbox_mode": sim.sandbox_mode,
-		"glitch_seen": sim.glitch_seen,
 		"unlocks": sim.unlocks.duplicate(true),
 		"ethics": sim.ethics.duplicate(true),
 		"moral": sim.moral,
@@ -253,7 +252,6 @@ func save_game() -> bool:
 		"talked_trees": sim.talked_trees.duplicate(true),
 		"learn_talked": sim.learn_talked,
 		"part_two": sim.part_two,
-		"mountain_seen": sim.mountain_seen,
 		"trees_chopped": sim.trees_chopped,
 		"stumps_cleared": sim.stumps_cleared,
 		"bug_uses": sim.bug_uses,
@@ -338,7 +336,6 @@ func load_game() -> bool:
 	sim.land_tier = int(data.get("land_tier", 0))
 	sim.sandbox_mode = bool(data.get("sandbox_mode", false))
 	sim.unlocks = data.get("unlocks", sim.unlocks)
-	sim.glitch_seen = bool(data.get("glitch_seen", false))
 	sim.ethics = data.get("ethics", [])
 	sim.moral = int(data.get("moral", 0))
 	sim.mutations = data.get("mutations", {})
@@ -349,7 +346,6 @@ func load_game() -> bool:
 		sim.talked_trees = {}
 	sim.learn_talked = bool(data.get("learn_talked", false))
 	sim.part_two = bool(data.get("part_two", false))
-	sim.mountain_seen = bool(data.get("mountain_seen", false))
 	sim.trees_chopped = int(data.get("trees_chopped", 0))
 	sim.stumps_cleared = int(data.get("stumps_cleared", 0))
 	sim.bug_uses = int(data.get("bug_uses", 0))
