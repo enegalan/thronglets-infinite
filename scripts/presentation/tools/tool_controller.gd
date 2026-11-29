@@ -17,13 +17,13 @@ func setup(p_host: Node2D, p_cam_rig: CameraRig) -> void:
 func world_click() -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	var aim = aim_thronglet(false)
-	host.selected = sim.spatial.find_thronglet(aim.x, aim.y, 14.0, false)
-	if host.selected >= 0:
-		if sim.mito_t[host.selected] > 0.0 or sim.mito_charge[host.selected] > 0.0:
-			host.selected = -1
-	host.selected_bld = -1
-	if host.selected >= 0 and host.selected < sim.slot_count and sim.state[host.selected] != Catalog.ST_VACANT:
-		host.camera.position = host.cam_rig.to_iso(Vector2(sim.pos_x[host.selected], sim.pos_y[host.selected]))
+	var tid = sim.spatial.find_thronglet(aim.x, aim.y, 14.0, false)
+	if tid >= 0 and (sim.mito_t[tid] > 0.0 or sim.mito_charge[tid] > 0.0):
+		tid = -1
+	if tid >= 0:
+		select_thronglet(tid)
+	else:
+		clear_selection()
 	var used = host.tool
 	if used == Catalog.TOOL_SPONGE:
 		return
@@ -38,6 +38,41 @@ func world_click() -> void:
 	sim.player_tools.use_tool(used, at.x, at.y)
 	if used != Catalog.TOOL_EYE:
 		host.tool = Catalog.TOOL_EYE
+
+
+## Selects [param tid], centers the camera, and eases zoom in.
+func select_thronglet(tid: int) -> void:
+	var sim: ThrongletSim = ThrongletSimServer
+	host.selected = tid
+	host.selected_bld = -1
+	if tid < 0 or tid >= sim.slot_count or sim.state[tid] == Catalog.ST_VACANT:
+		return
+	host.camera.position = host.cam_rig.to_iso(Vector2(sim.pos_x[tid], sim.pos_y[tid]))
+	host.cam_rig.request_zoom_in()
+
+
+## Selects building [param bid] and centers the camera without changing zoom.
+func select_building(bid: int) -> void:
+	var sim: ThrongletSim = ThrongletSimServer
+	var bld: Dictionary = sim.building_by_id.get(bid, {})
+	if bld.is_empty() or bool(bld.get("dead", false)) or not Catalog.building_selectable(int(bld.kind)):
+		clear_selection()
+		return
+	var had_throng: bool = host.selected >= 0
+	host.selected = -1
+	host.selected_bld = bid
+	host.camera.position = host.cam_rig.to_iso(Vector2(float(bld.x), float(bld.y)))
+	if had_throng:
+		host.cam_rig.request_zoom_restore()
+
+
+## Clears throng/building selection and eases zoom back out when either was selected.
+func clear_selection() -> void:
+	var had_focus: bool = host.selected >= 0 or host.selected_bld >= 0
+	host.selected = -1
+	host.selected_bld = -1
+	if had_focus:
+		host.cam_rig.request_zoom_restore()
 
 
 ## Whether the tool uses hold-to-charge.
@@ -128,8 +163,7 @@ func tick_hand_hold(delta: float) -> void:
 	var id = host.hand_pending_id
 	clear_hand_pending()
 	if sim.player_tools.grab_thronglet(id):
-		host.selected = -1
-		host.selected_bld = -1
+		clear_selection()
 
 
 ## Begins grab, scoop, or selection on press.
@@ -149,29 +183,23 @@ func hand_press() -> void:
 		host.hand_hold_t = 0.0
 		return
 	if sim.player_tools.grab_at(at.x, at.y):
-		host.selected_bld = -1
-		host.selected = -1
+		clear_selection()
 		return
 	var hit: Dictionary = sim.player_tools.eye_use(at.x, at.y)
 	var kind = str(hit.get("type", ""))
 	if kind == "thronglet":
 		var tid = int(hit.id)
 		if tid >= 0 and tid < sim.slot_count and sim.state[tid] == Catalog.ST_LIVING and (sim.mito_t[tid] > 0.0 or sim.mito_charge[tid] > 0.0):
-			host.selected = -1
-			host.selected_bld = -1
+			clear_selection()
 		else:
-			host.selected = tid
-			host.selected_bld = -1
+			select_thronglet(tid)
 	elif kind == "market":
 		host.market_open = true
-		host.selected = -1
-		host.selected_bld = int(hit.get("id", -1))
+		clear_selection()
 	elif kind == "building" or kind == "factory":
-		host.selected = -1
-		host.selected_bld = int(hit.id)
+		select_building(int(hit.id))
 	else:
-		host.selected = -1
-		host.selected_bld = -1
+		clear_selection()
 
 
 ## Drops held items or confirms short click select.
@@ -183,12 +211,9 @@ func hand_release() -> void:
 		if pending_click_id >= 0:
 			var short_click = host.get_viewport().get_mouse_position().distance_to(host.hand_from) < 12.0
 			if short_click and pending_click_id < sim.slot_count and sim.state[pending_click_id] != Catalog.ST_VACANT:
-				host.selected = pending_click_id
-				host.selected_bld = -1
-				host.camera.position = host.cam_rig.to_iso(Vector2(sim.pos_x[host.selected], sim.pos_y[host.selected]))
+				select_thronglet(pending_click_id)
 			else:
-				host.selected = -1
-				host.selected_bld = -1
+				clear_selection()
 		return
 	var short_click = host.get_viewport().get_mouse_position().distance_to(host.hand_from) < 12.0
 	if not drop_on_island():
@@ -206,18 +231,14 @@ func hand_release() -> void:
 	var hit: Dictionary = sim.player_tools.release_at(at.x, at.y, short_click, true, throw_v.x, throw_v.y)
 	var kind = str(hit.get("type", ""))
 	if kind == "thronglet":
-		host.selected = int(hit.id)
-		host.selected_bld = -1
+		select_thronglet(int(hit.id))
 	elif kind == "market":
 		host.market_open = true
-		host.selected = -1
-		host.selected_bld = -1
+		clear_selection()
 	elif held_thronglet:
-		host.selected = -1
-		host.selected_bld = -1
+		clear_selection()
 	else:
-		host.selected = -1
-		host.selected_bld = -1
+		clear_selection()
 
 
 

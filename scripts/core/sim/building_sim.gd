@@ -461,6 +461,7 @@ func _tick_buildings(dt: float) -> void:
 			_tick_visit(b, dt)
 			b.active = _live_guests(b) > 0
 		elif kind == Catalog.BLD_FACTORY or kind == Catalog.BLD_FACTORY2:
+			_factory_clamp_queue(b)
 			var cycle = _factory_cycle_time(kind)
 			var buffered = int(b.get("buffer", 0))
 			if buffered > 0:
@@ -930,18 +931,163 @@ func factory_process_progress(b: Dictionary) -> float:
 
 
 
-## Pushes ore tokens onto the factory pile and starts the timer when idle.
-func _factory_stack(b: Dictionary, n: int) -> void:
+## Drops pile entries past FACTORY_QUEUE_CAP and keeps buffer equal to the stored queue.
+func _factory_clamp_queue(b: Dictionary) -> void:
+	var cap = sim.FACTORY_QUEUE_CAP
 	var pile = _factory_pile(b)
+	if pile.size() > cap:
+		pile.resize(cap)
+		b.pile = pile
+	if not pile.is_empty():
+		b.buffer = pile.size()
+		return
+	b.buffer = mini(maxi(0, int(b.get("buffer", 0))), cap)
+
+
+
+## Ore waiting in the factory, including a legacy buffer that has no pile tokens yet.
+func _factory_queued(b: Dictionary) -> int:
+	var pile = _factory_pile(b)
+	if not pile.is_empty():
+		return pile.size()
+	return maxi(0, int(b.get("buffer", 0)))
+
+
+
+## True for a factory that can still accept a delivery.
+func _factory_open(b: Dictionary) -> bool:
+	if b.is_empty() or bool(b.get("dead", false)) or bool(b.get("lifted", false)):
+		return false
+	var kind = int(b.kind)
+	if kind != Catalog.BLD_FACTORY and kind != Catalog.BLD_FACTORY2:
+		return false
+	return not building_is_polluted(b)
+
+
+
+## Units this agent has already reserved on a factory.
+func _factory_claim_n(i: int, bid: int) -> int:
+	if int(sim.factory_haul_bid.get(i, -1)) != bid:
+		return 0
+	return maxi(0, int(sim.factory_haul_n.get(i, 0)))
+
+
+
+## Queued ore plus other haulers' reservations. Excludes this agent's own claim.
+func _factory_load_for(b: Dictionary, i: int) -> int:
+	var bid = int(b.id)
+	var inbound = maxi(0, int(sim.factory_inbound.get(bid, 0)) - _factory_claim_n(i, bid))
+	return _factory_queued(b) + inbound
+
+
+
+## Free queue slots for this agent, ignoring ore they already reserved.
+func _factory_room(b: Dictionary, i: int) -> int:
+	return maxi(0, sim.FACTORY_QUEUE_CAP - _factory_load_for(b, i))
+
+
+
+## Drops this agent's factory reservation.
+func _factory_haul_release(i: int) -> void:
+	var bid = int(sim.factory_haul_bid.get(i, -1))
+	if bid < 0:
+		return
+	var n = maxi(0, int(sim.factory_haul_n.get(i, 0)))
+	sim.factory_haul_bid.erase(i)
+	sim.factory_haul_n.erase(i)
+	if n <= 0:
+		return
+	var left = int(sim.factory_inbound.get(bid, 0)) - n
+	if left <= 0:
+		sim.factory_inbound.erase(bid)
+	else:
+		sim.factory_inbound[bid] = left
+
+
+
+## Points the agent's reservation at one factory, replacing any previous claim.
+func _factory_claim_set(i: int, b: Dictionary, n: int) -> void:
+	var bid = int(b.id)
+	if int(sim.factory_haul_bid.get(i, -1)) == bid and int(sim.factory_haul_n.get(i, 0)) == n:
+		return
+	_factory_haul_release(i)
+	if n <= 0:
+		return
+	sim.factory_haul_bid[i] = bid
+	sim.factory_haul_n[i] = n
+	sim.factory_inbound[bid] = int(sim.factory_inbound.get(bid, 0)) + n
+
+
+
+## Factory with the smallest committed queue. Distance breaks ties.
+func _factory_pick_best(i: int) -> Dictionary:
+	var best := {}
+	var best_load := 1 << 30
+	var best_d := INF
+	var x = sim.pos_x[i]
+	var y = sim.pos_y[i]
+	for b in sim.buildings:
+		if not _factory_open(b):
+			continue
+		if _factory_room(b, i) <= 0:
+			continue
+		var load = _factory_load_for(b, i)
+		var d = sim.spatial._dist_point(x, y, float(b.x), float(b.y))
+		if load < best_load or (load == best_load and d < best_d):
+			best = b
+			best_load = load
+			best_d = d
+	return best
+
+
+
+## Reserves space on the least-loaded factory that can take this haul.
+## Stays on the current factory while its queue, ignoring this haul, is not above the others.
+func _factory_destination(i: int) -> Dictionary:
+	var units = maxi(1, int(sim.carry_value[i]))
+	var prev_id = int(sim.factory_haul_bid.get(i, -1))
+	var prev: Dictionary = sim.building_by_id.get(prev_id, {})
+	var best = _factory_pick_best(i)
+	var chosen: Dictionary = best
+	if _factory_open(prev) and _factory_room(prev, i) > 0 and (best.is_empty() or _factory_load_for(prev, i) <= _factory_load_for(best, i)):
+		chosen = prev
+	if chosen.is_empty():
+		_factory_haul_release(i)
+		return {}
+	_factory_claim_set(i, chosen, mini(units, _factory_room(chosen, i)))
+	return chosen
+
+
+
+## Moves this agent's reserved ore into the factory pile. Returns units accepted.
+func _factory_haul_take(i: int, b: Dictionary) -> int:
+	var units = maxi(1, int(sim.carry_value[i]))
+	var reserved = _factory_claim_n(i, int(b.id))
+	return _factory_stack(b, mini(units, reserved))
+
+
+
+## Pushes ore tokens onto the factory pile and starts the timer when idle.
+## Returns how many units fit under FACTORY_QUEUE_CAP.
+func _factory_stack(b: Dictionary, n: int) -> int:
+	if n <= 0:
+		return 0
+	_factory_clamp_queue(b)
+	var pile = _factory_pile(b)
+	var room = sim.FACTORY_QUEUE_CAP - _factory_queued(b)
+	if room <= 0:
+		return 0
+	var add = mini(n, room)
 	var was_empty = pile.is_empty() and int(b.get("buffer", 0)) <= 0
 	var start = pile.size()
-	for k in n:
+	for k in add:
 		pile.append(start + k + 1)
 	b.pile = pile
 	b.buffer = pile.size()
 	# First ore in an idle factory starts a fresh process cycle.
-	if was_empty and n > 0:
+	if was_empty and add > 0:
 		b.timer = _factory_cycle_time(int(b.kind))
+	return add
 
 
 

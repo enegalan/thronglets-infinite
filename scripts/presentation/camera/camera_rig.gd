@@ -12,9 +12,21 @@ const ZOOM_MIN := 0.55
 const ZOOM_MAX := 4.5
 ## Multiplier applied per wheel notch or zoom hotkey step.
 const ZOOM_STEP := 1.12
+## Comfortable close zoom when the player taps a thronglet.
+const SELECT_ZOOM := 3.2
+## World HUD (bubbles, building info) matches this zoom; inverse-scaled otherwise.
+const HUD_ZOOM_REF := 0.5
+## Per-frame blend toward [member zoom_goal] during select zoom animation.
+const ZOOM_LERP := 0.12
+## Absolute delta under which an animated zoom is considered finished.
+const ZOOM_SNAP_EPS := 0.01
 
 ## Current uniform zoom factor pushed to the Camera2D each frame.
 var zoom_level := 2.0
+## Target zoom while animating; negative means no animation.
+var zoom_goal := -1.0
+## Zoom to restore after deselect; negative means none saved.
+var zoom_restore := -1.0
 ## True while the player is click-dragging to pan the view.
 var dragging := false
 ## Viewport mouse position where the current drag began.
@@ -65,6 +77,7 @@ func zoom_by(direction: float, modal_open: bool = false) -> void:
 func zoom_factor(factor: float, modal_open: bool = false) -> void:
 	if factor <= 0.0 or modal_open:
 		return
+	clear_zoom_anim()
 	zoom_level = clampf(zoom_level * factor, ZOOM_MIN, ZOOM_MAX)
 	_apply_zoom()
 
@@ -88,8 +101,54 @@ func is_dragging() -> bool:
 
 ## Sets absolute zoom [param level] within min/max bounds.
 func set_zoom(level: float) -> void:
+	clear_zoom_anim()
 	zoom_level = clampf(level, ZOOM_MIN, ZOOM_MAX)
 	_apply_zoom()
+
+
+## Cancels the active zoom lerp without dropping a saved restore level.
+func clear_zoom_goal() -> void:
+	zoom_goal = -1.0
+
+
+## Cancels zoom animation and forgets the post-select restore level.
+func clear_zoom_anim() -> void:
+	zoom_goal = -1.0
+	zoom_restore = -1.0
+
+
+## World-space HUD scale so overlays stay readable: smaller when zoomed in, larger when zoomed out.
+func hud_zoom_scale() -> float:
+	return HUD_ZOOM_REF / maxf(zoom_level, ZOOM_MIN)
+
+
+## Smoothly zooms in toward [param level] if the view is currently wider.
+func request_zoom_in(level: float = SELECT_ZOOM) -> void:
+	var target := clampf(level, ZOOM_MIN, ZOOM_MAX)
+	if zoom_restore < 0.0:
+		# Keep the wider intent if a restore-out was already in progress.
+		if zoom_goal > 0.0 and zoom_goal < zoom_level:
+			zoom_restore = zoom_goal
+		else:
+			zoom_restore = zoom_level
+	if zoom_level >= target - ZOOM_SNAP_EPS:
+		clear_zoom_goal()
+		return
+	zoom_goal = target
+
+
+## Smoothly returns to the zoom saved before the last select zoom-in.
+func request_zoom_restore() -> void:
+	if zoom_restore < 0.0:
+		clear_zoom_goal()
+		return
+	var target := clampf(zoom_restore, ZOOM_MIN, ZOOM_MAX)
+	if absf(zoom_level - target) <= ZOOM_SNAP_EPS:
+		zoom_level = target
+		clear_zoom_anim()
+		_apply_zoom()
+		return
+	zoom_goal = target
 
 
 ## Centers the camera on [param world_pos] in world space.
@@ -114,6 +173,13 @@ func move(delta: float, typing: bool, dev_on: bool) -> void:
 	if dragging:
 		var drag := Vector2(_get_mouse_viewport.call()) - drag_from
 		_camera.position = cam_from - drag / zoom_level
+	if zoom_goal > 0.0:
+		zoom_level = lerpf(zoom_level, zoom_goal, ZOOM_LERP)
+		if absf(zoom_level - zoom_goal) <= ZOOM_SNAP_EPS:
+			zoom_level = zoom_goal
+			if zoom_restore > 0.0 and absf(zoom_goal - zoom_restore) <= ZOOM_SNAP_EPS:
+				zoom_restore = -1.0
+			clear_zoom_goal()
 	_apply_zoom()
 	_snap()
 

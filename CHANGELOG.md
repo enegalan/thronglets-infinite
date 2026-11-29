@@ -2,6 +2,13 @@
 
 ## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v3.0.0...HEAD)
 
+### 2026-11-28
+
+- Tapping a thronglet eases the camera zoom in (`CameraRig.SELECT_ZOOM`); deselecting eases back. Buildings stay focused without zoom and show an i-tooltip from `Sprites-Tooltip`. Speech bubbles and that card scale inversely with camera zoom. ([#30](https://github.com/enegalan/thronglets-infinite/issues/30))
+- Buildings now displays an information card on tap
+- Goo probability has been decreased from 0.25% to 0.025%
+- Tree spawn decreased
+
 ### 2026-11-27
 
 - Worn paths use blob-aware tiles: thin trails stay on the 4-neighbor set, while solid patches (2x2, 2xN, 4x4, stepped stubs) pick fill corners, edges, T junctions, and interiors from the unused atlas tiles (including tile 9 / 14).

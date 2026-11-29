@@ -304,10 +304,10 @@ func wants_tree(cx: int, cy: int, lx: int, ly: int) -> bool:
 	var inner := 85.0 + float(sim.spatial._rand(cx, cy, lx, ly, 23)) * 50.0
 	var outer := 120.0 + float(sim.spatial._rand(cx, cy, lx, ly, 29)) * 50.0
 	if near < inner:
-		return float(sim.spatial._rand(cx, cy, lx, ly, 1)) < 0.31 * jitter
+		return float(sim.spatial._rand(cx, cy, lx, ly, 1)) < 0.15 * jitter
 	if near < outer:
-		return float(sim.spatial._rand(cx, cy, lx, ly, 1)) < 0.14 * jitter
-	return float(sim.spatial._rand(cx, cy, lx, ly, 1)) < 0.02 * jitter
+		return float(sim.spatial._rand(cx, cy, lx, ly, 1)) < 0.07 * jitter
+	return float(sim.spatial._rand(cx, cy, lx, ly, 1)) < 0.01 * jitter
 
 
 ## Counts live features of one kind on a chunk.
@@ -366,7 +366,7 @@ func prop_targets(cx: int, cy: int) -> Dictionary:
 		for lx in Catalog.CHUNK:
 			if open_ground(cx, cy, lx, ly):
 				inland += 1
-	var trees_want := mini(45, maxi(6, inland / 8))
+	var trees_want := mini(22, maxi(3, inland / 16))
 	var stones_want := mini(50, maxi(8, inland / 8))
 	var ore_want := mini(28, maxi(4, inland / 12))
 	return {"trees": trees_want, "stones": stones_want, "ore": ore_want}
@@ -431,7 +431,7 @@ func decorate_fresh(spots: Array[Vector2]) -> void:
 		var lx: int = int(sim.spatial._cell_of(spot.x)) - c.x * Catalog.CHUNK
 		var ly: int = int(sim.spatial._cell_of(spot.y)) - c.y * Catalog.CHUNK
 		var roll := float(sim.spatial._rand(c.x, c.y, lx, ly, 41))
-		var tree_cut := 0.26 * tree_jitter(c.x, c.y, lx, ly)
+		var tree_cut := 0.13 * tree_jitter(c.x, c.y, lx, ly)
 		if roll < tree_cut:
 			sim.world_entities._add_feature(Catalog.FEAT_TREE, spot.x, spot.y, 1, 0, true)
 		elif roll < tree_cut + 0.20:
@@ -464,9 +464,9 @@ func scatter_island(cx: int, cy: int) -> void:
 			var jitter := tree_jitter(cx, cy, lx, ly)
 			var inner := 85.0 + float(sim.spatial._rand(cx, cy, lx, ly, 23)) * 50.0
 			var outer := 120.0 + float(sim.spatial._rand(cx, cy, lx, ly, 29)) * 50.0
-			if grove < inner and float(sim.spatial._rand(cx, cy, lx, ly, 1)) < 0.36 * jitter:
+			if grove < inner and float(sim.spatial._rand(cx, cy, lx, ly, 1)) < 0.18 * jitter:
 				sim.world_entities._add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, true)
-			elif grove < outer and float(sim.spatial._rand(cx, cy, lx, ly, 1)) < 0.18 * jitter:
+			elif grove < outer and float(sim.spatial._rand(cx, cy, lx, ly, 1)) < 0.09 * jitter:
 				sim.world_entities._add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, true)
 			elif rock < 64.0 and sim.spatial._rand(cx, cy, lx, ly, 2) < 0.48:
 				sim.world_entities._add_feature(Catalog.FEAT_ROCK, wx, wy, 2, 1, true)
