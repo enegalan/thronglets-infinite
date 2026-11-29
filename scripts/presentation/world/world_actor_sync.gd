@@ -320,30 +320,14 @@ func sync() -> void:
 				sprite_tex = host.structure_tex.idle_structure_texture(b_kind)
 			if sprite_tex != null:
 				var bid = int(b.id)
-				var b_outline = Color.TRANSPARENT
-				if host.outlined_bld_ids.has(bid):
-					b_outline = Color(0.35, 1.0, 0.45, 1.0)
-				elif (
-					host.tool_charge > 0.02
-					and str(host.tool_charge_key).begins_with("bld:")
-					and int(str(host.tool_charge_key).substr(4)) == bid
-				):
-					b_outline = Color(0.35, 1.0, 0.45, 1.0)
+				var b_outline = _building_outline_color(bid)
 				sync_active_building_sprite(
 					bid, b_kind, p3, b_scale, b_sort_y, sprite_tex, b_tint, b_outline, b_off, b_rot
 				)
 			else:
 				hide_active_building_sprite(int(b.id))
-				var b_outline = Color.TRANSPARENT
 				var bid = int(b.id)
-				if host.outlined_bld_ids.has(bid):
-					b_outline = Color(0.35, 1.0, 0.45, 1.0)
-				elif (
-					host.tool_charge > 0.02
-					and str(host.tool_charge_key).begins_with("bld:")
-					and int(str(host.tool_charge_key).substr(4)) == bid
-				):
-					b_outline = Color(0.35, 1.0, 0.45, 1.0)
+				var b_outline = _building_outline_color(bid)
 				iso.push_iso(
 					draws,
 					draw_at,
@@ -963,6 +947,21 @@ func sync_monolith(id: int, world_pos: Vector2, feat: Dictionary, t: float) -> v
 		node.sync_state(feat, t)
 
 
+## Orange for selected buildings, green for tool-target outlines.
+func _building_outline_color(bid: int) -> Color:
+	if int(host.selected_bld) == bid:
+		return Color(1.0, 0.55, 0.08, 1.0)
+	if host.outlined_bld_ids.has(bid):
+		return Color(0.35, 1.0, 0.45, 1.0)
+	if (
+		host.tool_charge > 0.02
+		and str(host.tool_charge_key).begins_with("bld:")
+		and int(str(host.tool_charge_key).substr(4)) == bid
+	):
+		return Color(0.35, 1.0, 0.45, 1.0)
+	return Color.TRANSPARENT
+
+
 ## Shows an animated or active building Sprite2D.
 func sync_active_building_sprite(
 	id: int,
@@ -991,7 +990,7 @@ func sync_active_building_sprite(
 	node.texture = tex
 	node.scale = Vector2(sprite_scale, sprite_scale)
 	node.rotation_degrees = rot
-	node.modulate = tint if outline.a <= 0.0 else outline
+	node.modulate = tint
 	var anchor = iso.building_active_draw_at(kind, origin)
 	var screen_p = cam_rig.to_iso(anchor + offset)
 	node.position = screen_p + host.structure_tex.structure_sprite_lift(tex, sprite_scale)
@@ -999,6 +998,7 @@ func sync_active_building_sprite(
 	node.set_meta("sy", sy)
 	node.visible = true
 	node.set_meta("seen", true)
+	_sync_building_outline_sprites(id, node, tex, outline, sprite_scale, rot)
 
 
 ## Clears the loose PNG building overlay when the sim falls back to multimesh props.
@@ -1009,6 +1009,74 @@ func hide_active_building_sprite(id: int) -> void:
 	if is_instance_valid(node):
 		node.visible = false
 		node.set_meta("seen", false)
+	_hide_building_outline_sprites(id)
+
+
+## Eight offset silhouette copies behind an active building sprite.
+func _sync_building_outline_sprites(
+	id: int,
+	body: Sprite2D,
+	tex: Texture2D,
+	outline: Color,
+	sprite_scale: float,
+	_rot: float
+) -> void:
+	const OUTLINE_OFFS := [
+		Vector2(-1, 0),
+		Vector2(1, 0),
+		Vector2(0, -1),
+		Vector2(0, 1),
+		Vector2(-1, -1),
+		Vector2(1, -1),
+		Vector2(-1, 1),
+		Vector2(1, 1),
+		Vector2(-2, 0),
+		Vector2(2, 0),
+		Vector2(0, -2),
+		Vector2(0, 2),
+	]
+	var pack: Dictionary = {}
+	if host.has_meta("bld_outline_sprites"):
+		var raw = host.get_meta("bld_outline_sprites")
+		if typeof(raw) == TYPE_DICTIONARY:
+			pack = raw
+	var sprites: Array = pack.get(id, [])
+	if outline.a <= 0.0:
+		for spr in sprites:
+			if is_instance_valid(spr):
+				spr.visible = false
+		return
+	while sprites.size() < OUTLINE_OFFS.size():
+		var edge := Sprite2D.new()
+		edge.centered = true
+		edge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		edge.z_as_relative = true
+		edge.z_index = -1
+		edge.show_behind_parent = true
+		body.add_child(edge)
+		sprites.append(edge)
+	pack[id] = sprites
+	host.set_meta("bld_outline_sprites", pack)
+	var px := 1.0 / maxf(sprite_scale, 0.001)
+	for i in OUTLINE_OFFS.size():
+		var edge: Sprite2D = sprites[i]
+		edge.texture = tex
+		edge.position = OUTLINE_OFFS[i] * px
+		edge.rotation_degrees = 0.0
+		edge.scale = Vector2.ONE
+		edge.modulate = outline
+		edge.visible = true
+		edge.show_behind_parent = true
+
+
+## Hides outline copies when the active building sprite is culled.
+func _hide_building_outline_sprites(id: int) -> void:
+	var pack = host.get_meta("bld_outline_sprites", {})
+	if typeof(pack) != TYPE_DICTIONARY or not pack.has(id):
+		return
+	for spr in pack[id]:
+		if is_instance_valid(spr):
+			spr.visible = false
 
 
 ## Preview placement as a structure Sprite2D.

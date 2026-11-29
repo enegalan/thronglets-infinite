@@ -415,7 +415,7 @@ Situation → animation for issue #37 is **shipped** in [`thronglet-animations.m
 - [ ] Red mailbox on the grass with an `i` blue button that opens a window with some mechanics' info. (capturas: [35:00](video-frames/t035-00.jpg), [37:00](video-frames/t037-00.jpg))
   - [ ] Window screenshot is missing.
 - [x] White card for one clicked thronglet instead of 3 bars on its head: `FED`, `AMUSED`, `CLEAN`. (capturas: [68:00](video-frames/t068-00.jpg), [68:30](video-frames/t068-30.jpg); shots: `needs_low.png`, `needs_card.png`)
-- [X] **CANCELLED** In-game news banner, `UK Network News`, over the world. (capturas: [114:30](video-frames/t114-30.jpg))
+- [X] **CANCELLED** ~~In-game news banner, `UK Network News`, over the world. (capturas: [114:30](video-frames/t114-30.jpg))~~
   - [X] This is not part of our game history, we are not implementing it.
 - [x] Save icon (floppy disk) in the top bar, next to the menu. (capturas: [55:30](video-frames/t055-30.jpg))
 - [ ] Yellow level box at the left of the screen, with a number. (capturas: [64:30](video-frames/t064-30.jpg), [78:30](video-frames/t078-30.jpg), [79:30](video-frames/t079-30.jpg))
@@ -449,12 +449,12 @@ Situation → animation for issue #37 is **shipped** in [`thronglet-animations.m
   - [x] The order of the cards is now known: five in the first twenty minutes, then a gap of almost forty minutes with no card at all, then three in a row, and the last one much later. (capturas: [8:24](video-frames/t008-24.jpg), [10:26](video-frames/t010-26.jpg), [14:34](video-frames/t014-34.jpg), [20:00](video-frames/t020-00.jpg), [59:00](video-frames/t059-00.jpg), [59:46](video-frames/t059-46.jpg), [60:21](video-frames/t060-21.jpg), [89:15](video-frames/t089-15.jpg))
     - [ ] Before the first card the tutorial gives the tray: `BALL`, `APPLE` and `SPONGE` (the card at the end of the run names them: `THE BEGINNING / BALL, APPLE, SPONGE / CHOOSE`). The tray already shows a hammer at 3:30, but the hammer has its own card at 10:26. (capturas: [3:30](video-frames/t003-30.jpg), [10:26](video-frames/t010-26.jpg))
     - [ ] `BUG` is the buggy one: its card is still scrolling when it is caught, and its button reads `&&continue` instead of `Continue`. (capturas: [20:00](video-frames/t020-00.jpg))
-    - [ ] `ORBITAL CANNON` is the one with a different layout: no red title, and the card sits to the left of the screen. (capturas: [89:15](video-frames/t089-15.jpg))
-- [ ] Market card: icon, name, description, and a price that if user has not enough energy will be with red background. (partial: market list + cart sign + costs; missing picture card, orange select border, blue/red afford badge). (capturas: [46:00](video-frames/t046-00.jpg))
-  - [ ] Revise market listing, so it has sense with how the game evolves.
+    - [x] **CANCELLED** ~~`ORBITAL CANNON` is the one with a different layout: no red title, and the card sits to the left of the screen. (capturas: [89:15](video-frames/t089-15.jpg))~~
+- [x] Market card: icon, name, description, and a price that if user has not enough energy will be with red background. (partial: market list + cart sign + costs; missing picture card, orange select border, blue/red afford badge). (capturas: [46:00](video-frames/t046-00.jpg))
+  - [x] Revise market listing, so it has sense with how the game evolves.
   - [x] The building is with a cart icon above it. (capturas: [43:30](video-frames/t043-30.jpg))
-  - [ ] The building sprite is orange bordered when it is selected. (capturas: [43:30](video-frames/t043-30.jpg))
-  - [ ] The price badge is blue when it can be paid and red when it cannot. (capturas: [37:33](video-frames/t037-33.jpg), [43:31](video-frames/t043-31.jpg))
+  - [x] The building sprite is orange bordered when it is selected. (capturas: [43:30](video-frames/t043-30.jpg))
+  - [x] The price badge is blue when it can be paid and red when it cannot. (capturas: [37:33](video-frames/t037-33.jpg), [43:31](video-frames/t043-31.jpg))
 
   #### Order of the market
 

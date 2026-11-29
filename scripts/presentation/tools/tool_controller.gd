@@ -45,6 +45,8 @@ func world_click() -> void:
 ## Selects [param tid], centers the camera, and eases zoom in.
 func select_thronglet(tid: int) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
+	host.market_open = false
+	host.market_sig = ""
 	host.selected = tid
 	host.selected_bld = -1
 	if tid < 0 or tid >= sim.slot_count or sim.state[tid] == Catalog.ST_VACANT:
@@ -65,6 +67,8 @@ func select_building(bid: int) -> void:
 		clear_selection()
 		return
 	var had_throng: bool = host.selected >= 0
+	host.market_open = false
+	host.market_sig = ""
 	host.selected = -1
 	host.selected_bld = bid
 	host.camera.position = host.cam_rig.to_iso(Vector2(float(bld.x), float(bld.y)))
@@ -72,11 +76,27 @@ func select_building(bid: int) -> void:
 		host.cam_rig.request_zoom_restore()
 
 
+## Opens the gem market card and keeps the market building orange-selected.
+func open_market(bid: int) -> void:
+	var sim: ThrongletSim = ThrongletSimServer
+	var bld: Dictionary = sim.building_by_id.get(bid, {})
+	if bld.is_empty() or bool(bld.get("dead", false)) or int(bld.kind) != Catalog.BLD_MARKET:
+		clear_selection()
+		return
+	host.selected = -1
+	host.selected_bld = bid
+	host.market_open = true
+	host.market_sig = ""
+	host.camera.position = host.cam_rig.to_iso(Vector2(float(bld.x), float(bld.y)))
+
+
 ## Clears throng/building selection and eases zoom back out when either was selected.
 func clear_selection() -> void:
-	var had_focus: bool = host.selected >= 0 or host.selected_bld >= 0
+	var had_focus: bool = host.selected >= 0 or host.selected_bld >= 0 or host.market_open
 	host.selected = -1
 	host.selected_bld = -1
+	host.market_open = false
+	host.market_sig = ""
 	if had_focus:
 		host.cam_rig.request_zoom_restore()
 
@@ -214,8 +234,7 @@ func hand_press() -> void:
 		else:
 			select_thronglet(tid)
 	elif kind == "market":
-		host.market_open = true
-		clear_selection()
+		open_market(int(hit.id))
 	elif kind == "building" or kind == "factory":
 		select_building(int(hit.id))
 	else:
@@ -261,8 +280,7 @@ func hand_release() -> void:
 	if kind == "thronglet":
 		select_thronglet(int(hit.id))
 	elif kind == "market":
-		host.market_open = true
-		clear_selection()
+		open_market(int(hit.id))
 	elif held_thronglet:
 		clear_selection()
 	else:

@@ -236,6 +236,8 @@ var shot_wash := false
 var shot_bld_goo := false
 ## Capture pass highlights selected-building i-tooltip and HUD zoom scale.
 var shot_bld_info := false
+## Capture pass highlights the market card, orange select, and afford badges.
+var shot_market := false
 ## Capture pass highlights violent death residue.
 var shot_blood := false
 ## World point the marketing camera orbits.
@@ -641,6 +643,7 @@ func _ready() -> void:
 		or args.has("--shot-wash")
 		or args.has("--shot-bld-goo")
 		or args.has("--shot-bld-info")
+		or args.has("--shot-market")
 		or args.has("--shot-blood")
 	)
 	var pick_zoom_repro := args.has("--pick-zoom-repro")
@@ -667,6 +670,8 @@ func _ready() -> void:
 		shot_bld_goo = true
 	if args.has("--shot-bld-info"):
 		shot_bld_info = true
+	if args.has("--shot-market"):
+		shot_market = true
 	if args.has("--shot-blood"):
 		shot_blood = true
 	if testing and not save_perf_mode:
@@ -735,6 +740,8 @@ func _begin_smoke() -> void:
 			harness._prep_shot_bld_goo()
 		elif shot_bld_info:
 			harness._prep_shot_bld_info()
+		elif shot_market:
+			harness._prep_shot_market()
 		elif shot_blood:
 			harness._prep_shot_blood()
 		else:

@@ -268,7 +268,11 @@ func sync_marks() -> void:
 		panel.visible = true
 	sync_capacity_marks(sim, view)
 	var bld: Dictionary = sim.building_by_id.get(host.selected_bld, {})
-	var show_ring := not bld.is_empty() and not bool(bld.get("dead", true))
+	var show_ring := (
+		not bld.is_empty()
+		and not bool(bld.get("dead", true))
+		and Catalog.building_selectable(int(bld.kind))
+	)
 	if show_ring:
 		var size := Catalog.footprint_for_building(int(bld.kind))
 		var center := Vector2(float(bld.x), float(bld.y)) + Catalog.footprint_center(size)

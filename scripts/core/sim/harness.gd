@@ -268,6 +268,39 @@ func _prep_shot_bld_info() -> void:
 	)
 
 
+## Screenshot setup: market stall open with mixed afford badges and orange select.
+func _prep_shot_market() -> void:
+	_clear_shot_props()
+	sim.unlocks.market = true
+	sim.unlocks.hammer = true
+	sim.unlocks.axe = true
+	sim.gems = 20
+	var taken := {}
+	var size: Vector2i = Catalog.footprint_for_building(Catalog.BLD_MARKET)
+	var at: Vector2 = _shot_spot(taken, size, 1, 24.0, 0)
+	if at.x < 0.0:
+		print("SHOT MARKET FAIL market spot")
+		sim.smoke_hold = true
+		return
+	var market: Dictionary = sim.world_entities._add_building(Catalog.BLD_MARKET, at.x, at.y)
+	if market.is_empty():
+		print("SHOT MARKET FAIL market place")
+		sim.smoke_hold = true
+		return
+	sim.shot_factory = int(market.id)
+	sim.shot_focus = at
+	sim.shot_span = 110.0
+	sim.view_rect = Rect2(
+		sim.shot_focus.x - sim.shot_span,
+		sim.shot_focus.y - sim.shot_span,
+		sim.shot_span * 2.0,
+		sim.shot_span * 2.0
+	)
+	sim.spatial._rebuild_hash()
+	sim.smoke_hold = true
+	print("SHOT MARKET READY market=%s at=%s gems=%s" % [sim.shot_factory, at, sim.gems])
+
+
 ## Screenshot setup: unlocks major buildings and frames the goo comparison scene.
 func _prep_shot_bld_goo() -> void:
 	# Capture harness places each idle|active|goo row and the mop pair.

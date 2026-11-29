@@ -276,9 +276,11 @@ var sponge_last := Vector2.ZERO
 ## Whether sponge stroke distance should contribute scrub sim calls.
 var sponge_tracking := false
 ## Centered modal PanelContainer listing gem unlock purchases.
-var market_panel: PanelContainer
+var market_panel: Control
 ## VBoxContainer of dynamic market offer rows inside the market panel.
 var market_list: VBoxContainer
+## Title plank + Mercado label layered over the top frame rail.
+var market_title: Control
 ## Root control stacking the green dialogue console and side chrome.
 var gaze_panel: Control
 ## Console frame control receiving gaze clicks and glyph borders.
@@ -894,34 +896,202 @@ func _sync_market() -> void:
 	market_panel.visible = market_open and sim.building_sim.has_building_kind(Catalog.BLD_MARKET)
 	if not market_panel.visible:
 		return
-	var sig := "%d:%d" % [sim.gems, sim.unlock_serial]
+	var stock: Array = Catalog.market_stock(sim.unlocks)
+	var sig := "%d:%d:%s" % [sim.gems, sim.unlock_serial, ",".join(stock)]
 	if sig == market_sig:
 		return
 	market_sig = sig
 	for child in market_list.get_children():
 		child.queue_free()
+	var shown := 0
+	for key in stock:
+		market_list.add_child(_market_offer_row(str(key), sim))
+		shown += 1
+	while shown < Catalog.MARKET_VISIBLE:
+		market_list.add_child(_market_empty_row())
+		shown += 1
+
+
+## Wooden title plank with white Mercado label, sitting on the top frame rail.
+func _build_market_title(host: Control) -> void:
+	market_title = Control.new()
+	market_title.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	market_title.offset_left = -72
+	market_title.offset_right = 72
+	market_title.offset_top = -10
+	market_title.offset_bottom = 16
+	market_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var plank := NinePatchRect.new()
+	plank.texture = ui_assets.tex("res://resources/ui/market/title_plank.png")
+	plank.patch_margin_left = 16
+	plank.patch_margin_right = 16
+	plank.patch_margin_top = 4
+	plank.patch_margin_bottom = 4
+	plank.set_anchors_preset(Control.PRESET_FULL_RECT)
+	plank.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	plank.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	market_title.add_child(plank)
 	var title := Label.new()
-	title.text = "MERCADO  %d GEMAS" % sim.gems
-	market_list.add_child(title)
-	for key in Catalog.MARKET.keys():
-		var row: Dictionary = Catalog.MARKET[key]
-		var button := Button.new()
-		var owned := bool(sim.unlocks.get(key, false))
-		button.text = "%s  %d" % [str(row.label), int(row.cost)]
-		button.disabled = owned or sim.gems < int(row.cost)
-		if owned:
-			button.text += "  LISTO"
-		var buy_key := str(key)
-		button.pressed.connect(
-			func():
-				ThrongletSimServer.player_tools.buy(buy_key)
+	title.text = "Mercado"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.set_anchors_preset(Control.PRESET_FULL_RECT)
+	title.add_theme_font_size_override("font_size", 15)
+	title.add_theme_color_override("font_color", Color.WHITE)
+	title.add_theme_color_override("font_outline_color", Color(0.12, 0.06, 0.02))
+	title.add_theme_constant_override("outline_size", 2)
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	market_title.add_child(title)
+	host.add_child(market_title)
+
+
+## One offer: icon behind wood frame, price badge on the bottom rail, name + blurb.
+func _market_offer_row(key: String, sim: ThrongletSim) -> Control:
+	var row: Dictionary = Catalog.MARKET[key]
+	var cost := int(row.cost)
+	var pc: Dictionary = ProgressionCatalog.by_id(key)
+	if not pc.is_empty():
+		cost = maxi(cost, int(pc.get("baseGemCost", cost)))
+	var can_buy := sim.gems >= cost
+	var wrap := HBoxContainer.new()
+	wrap.add_theme_constant_override("separation", 6)
+	wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	const PIC_W := 48.0
+	const PIC_H := 52.0
+	const HOLE := Vector2(8, 9)
+	const HOLE_SIZE := Vector2(32, 34)
+	const BADGE_W := 36.0
+	const BADGE_H := 12.0
+	var pic_slot := Control.new()
+	pic_slot.custom_minimum_size = Vector2(PIC_W, PIC_H + 4.0)
+	pic_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var icon_bg := ColorRect.new()
+	icon_bg.color = Color(0.20, 0.145, 0.086)
+	icon_bg.position = HOLE
+	icon_bg.custom_minimum_size = HOLE_SIZE
+	icon_bg.size = HOLE_SIZE
+	icon_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon_bg.z_index = 0
+	pic_slot.add_child(icon_bg)
+	var icon_hole := Control.new()
+	icon_hole.z_index = 0
+	icon_hole.position = HOLE
+	icon_hole.size = HOLE_SIZE
+	icon_hole.custom_minimum_size = HOLE_SIZE
+	icon_hole.clip_contents = true
+	icon_hole.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var icon := TextureRect.new()
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.set_anchors_preset(Control.PRESET_FULL_RECT)
+	icon.offset_left = 3
+	icon.offset_top = 3
+	icon.offset_right = -3
+	icon.offset_bottom = -3
+	var icon_id := int(row.get("icon", Catalog.ICON_GEM))
+	var icon_path := Catalog.menu_icon_path(icon_id)
+	if icon_path != "":
+		icon.texture = ui_assets.tex(icon_path)
+	icon_hole.add_child(icon)
+	pic_slot.add_child(icon_hole)
+	var frame := TextureRect.new()
+	frame.texture = ui_assets.tex("res://resources/ui/market/icon_frame.png")
+	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	frame.stretch_mode = TextureRect.STRETCH_SCALE
+	frame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.z_index = 1
+	frame.position = Vector2.ZERO
+	frame.size = Vector2(PIC_W, PIC_H)
+	pic_slot.add_child(frame)
+	var price := Button.new()
+	price.focus_mode = Control.FOCUS_NONE
+	price.disabled = not can_buy
+	price.z_index = 2
+	price.custom_minimum_size = Vector2(BADGE_W, BADGE_H)
+	price.position = Vector2((PIC_W - BADGE_W) * 0.5, PIC_H - 9.0)
+	price.size = Vector2(BADGE_W, BADGE_H)
+	var badge := StyleBoxTexture.new()
+	badge.texture = ui_assets.tex("res://resources/ui/market/price_badge.png")
+	badge.texture_margin_left = 10
+	badge.texture_margin_right = 10
+	badge.texture_margin_top = 8
+	badge.texture_margin_bottom = 8
+	badge.content_margin_left = 3
+	badge.content_margin_right = 4
+	badge.content_margin_top = 0
+	badge.content_margin_bottom = 0
+	if not can_buy:
+		badge.modulate_color = Color(1.35, 0.35, 0.32, 1.0)
+	price.add_theme_stylebox_override("normal", badge)
+	price.add_theme_stylebox_override("hover", badge)
+	price.add_theme_stylebox_override("pressed", badge)
+	price.add_theme_stylebox_override("disabled", badge)
+	var price_row := HBoxContainer.new()
+	price_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	price_row.add_theme_constant_override("separation", 1)
+	price_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	price_row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var gem := TextureRect.new()
+	gem.texture = ui_assets.tex("res://resources/ui/gem_icon.png")
+	gem.custom_minimum_size = Vector2(6, 7)
+	gem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	gem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	gem.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	gem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	price_row.add_child(gem)
+	var cost_lbl := Label.new()
+	cost_lbl.text = str(cost)
+	cost_lbl.add_theme_font_size_override("font_size", 9)
+	cost_lbl.add_theme_color_override("font_color", Color.WHITE)
+	cost_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	price_row.add_child(cost_lbl)
+	price.add_child(price_row)
+	var buy_key := key
+	price.pressed.connect(
+		func():
+			if ThrongletSimServer.player_tools.buy(buy_key):
 				market_sig = ""
-		)
-		market_list.add_child(button)
-	var close := Button.new()
-	close.text = "CERRAR"
-	close.pressed.connect(func(): market_open = false)
-	market_list.add_child(close)
+	)
+	pic_slot.add_child(price)
+	wrap.add_child(pic_slot)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 1)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var name_lbl := Label.new()
+	name_lbl.text = Catalog.market_title(key)
+	name_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	name_lbl.clip_text = true
+	name_lbl.add_theme_font_size_override("font_size", 12)
+	name_lbl.add_theme_color_override("font_color", Color(0.55, 0.22, 0.12))
+	col.add_child(name_lbl)
+	var blurb := Label.new()
+	blurb.text = Catalog.market_blurb(key)
+	blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	blurb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	blurb.add_theme_font_size_override("font_size", 9)
+	blurb.add_theme_color_override("font_color", Color(0.12, 0.1, 0.08))
+	col.add_child(blurb)
+	wrap.add_child(col)
+	return wrap
+
+
+## Placeholder row when the market stock is empty or short.
+func _market_empty_row() -> Control:
+	var wrap := HBoxContainer.new()
+	wrap.add_theme_constant_override("separation", 6)
+	var spacer := Control.new()
+	spacer.custom_minimum_size = Vector2(48, 56)
+	wrap.add_child(spacer)
+	var label := Label.new()
+	label.text = Catalog.market_empty_label()
+	label.add_theme_font_size_override("font_size", 10)
+	label.add_theme_color_override("font_color", Color(0.35, 0.25, 0.16))
+	wrap.add_child(label)
+	return wrap
 
 
 ## Construct CanvasLayer HUD, focus stack, console, title roots, and wire modules.
@@ -959,13 +1129,10 @@ func _build_ui() -> void:
 	top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_top.add_child(top_row)
 	var badge := Control.new()
-	# Native ThrongletCounter cell is 60x60; keep 1:1 so the cream ring is not cropped.
 	badge.custom_minimum_size = Vector2(60, 60)
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var ring := TextureRect.new()
 	ring.texture = ui_assets.tex("res://resources/ui/thronglet_counter.png")
-	# Atlas Sprites-ThrongletCounter ships FilterMode bilinear; nearest makes the
-	# cream ring look thin and the face eyes read as white plates.
 	ring.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	ring.custom_minimum_size = Vector2(60, 60)
 	ring.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -979,7 +1146,6 @@ func _build_ui() -> void:
 	pop_face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	pop_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pop_face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	# Face + count sit as one tight cluster in the dark well.
 	pop_face.position = Vector2(22, 17)
 	pop_face.size = Vector2(16, 13)
 	pop_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -999,7 +1165,6 @@ func _build_ui() -> void:
 	pop_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge.add_child(pop_label)
 	top_row.add_child(badge)
-	# Plaque scales above the native 28px cell; badge is 60px so keep SHRINK_CENTER.
 	gem_panel = Control.new()
 	gem_panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	gem_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1058,7 +1223,6 @@ func _build_ui() -> void:
 	gem_row.add_child(gem_label_slot)
 	gem_panel.add_child(gem_row)
 	top_row.add_child(gem_panel)
-	# Banner is positioned beside the badge (not inside the HBox) so it keeps original height.
 	var goal_wrap := Control.new()
 	goal_wrap.position = Vector2(72, 18)
 	goal_wrap.size = Vector2(380, 34)
@@ -1181,15 +1345,45 @@ func _build_ui() -> void:
 	kit_button.pressed.connect(kit_toolbar.toggle_kit)
 	root.add_child(kit_button)
 
-	market_panel = PanelContainer.new()
+	market_panel = Control.new()
 	market_panel.set_anchors_preset(Control.PRESET_CENTER)
-	market_panel.offset_left = -90
-	market_panel.offset_top = -80
-	market_panel.offset_right = 90
-	market_panel.offset_bottom = 80
+	market_panel.offset_left = -110
+	market_panel.offset_top = -120
+	market_panel.offset_right = 110
+	market_panel.offset_bottom = 120
 	market_panel.visible = false
+	market_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	market_panel.z_index = 20
+	market_panel.clip_contents = false
+	market_panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var market_stack := Control.new()
+	market_stack.set_anchors_preset(Control.PRESET_FULL_RECT)
+	market_stack.clip_contents = false
+	market_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	market_panel.add_child(market_stack)
+	var market_frame := NinePatchRect.new()
+	market_frame.texture = ui_assets.tex("res://resources/ui/market/frame.png")
+	market_frame.patch_margin_left = 21
+	market_frame.patch_margin_right = 21
+	market_frame.patch_margin_top = 23
+	market_frame.patch_margin_bottom = 22
+	market_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	market_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	market_frame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	market_stack.add_child(market_frame)
+	var market_body := MarginContainer.new()
+	market_body.set_anchors_preset(Control.PRESET_FULL_RECT)
+	market_body.add_theme_constant_override("margin_left", 22)
+	market_body.add_theme_constant_override("margin_right", 22)
+	market_body.add_theme_constant_override("margin_top", 28)
+	market_body.add_theme_constant_override("margin_bottom", 22)
+	market_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	market_list = VBoxContainer.new()
-	market_panel.add_child(market_list)
+	market_list.add_theme_constant_override("separation", 8)
+	market_list.clip_contents = false
+	market_body.add_child(market_list)
+	market_stack.add_child(market_body)
+	_build_market_title(market_stack)
 	root.add_child(market_panel)
 	world_marks_ui.build_need_card(root)
 	world_marks_ui.build_task_panel(root)

@@ -67,6 +67,8 @@ var bld_goo_mop_id := -1
 var blood_phase := 0
 ## Selected-building i-tooltip / bubble zoom comparison phase.
 var bld_info_phase := 0
+## Market card afford / empty comparison phase.
+var market_phase := 0
 
 
 ## Caches Main and ThrongletSimServer references for shot runs.
@@ -94,6 +96,9 @@ func tick_shot() -> void:
 		return
 	if sim.shot_bld_info:
 		_tick_shot_bld_info()
+		return
+	if sim.shot_market:
+		_tick_shot_market()
 		return
 	if sim.shot_blood:
 		_tick_shot_blood()
@@ -530,6 +535,80 @@ func _tick_shot_bld_info() -> void:
 				main.get_tree().quit(1)
 				return
 			print("SHOT BLD INFO DONE theatre=%s throng=%s" % [sim.shot_factory, sim.shot_throng])
+			done = true
+			main.get_tree().quit(0)
+
+
+## Captures market card with blue/red badges, then emptied stock.
+func _tick_shot_market() -> void:
+	if main.ui != null:
+		main.ui.visible = true
+	main.kit_open = false
+	main.kit_toolbar.set_kit_shown(false)
+	main._set_hud_shown(true)
+	if main.gaze_panel != null:
+		main.gaze_panel.visible = false
+	if main.task_panel != null:
+		main.task_panel.visible = false
+	main.prefs.crt_on = false
+	main.prefs.apply_crt()
+	main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
+	main.cam_rig.set_zoom(1.6)
+	frames += 1
+	match market_phase:
+		0:
+			sim.gems = 20
+			for key in Catalog.MARKET.keys():
+				sim.unlocks[str(key)] = false
+			main.selected = -1
+			main.selected_bld = sim.shot_factory
+			main.market_open = true
+			main.market_sig = ""
+			main._sync_market()
+			main.world_marks_ui.sync_marks()
+			if frames < 12:
+				return
+			RenderingServer.force_draw()
+			if not save_shot(main.get_viewport(), "res://shots/market_afford.png"):
+				main.get_tree().quit(1)
+				return
+			market_phase = 1
+			frames = 0
+		1:
+			sim.gems = 250
+			sim.unlocks.pickaxe = true
+			sim.unlocks.mine = true
+			main.selected = -1
+			main.selected_bld = sim.shot_factory
+			main.market_open = true
+			main.market_sig = ""
+			main._sync_market()
+			main.world_marks_ui.sync_marks()
+			if frames < 10:
+				return
+			RenderingServer.force_draw()
+			if not save_shot(main.get_viewport(), "res://shots/market_mid.png"):
+				main.get_tree().quit(1)
+				return
+			market_phase = 2
+			frames = 0
+		_:
+			sim.gems = 0
+			for key in Catalog.MARKET.keys():
+				sim.unlocks[str(key)] = true
+			main.selected = -1
+			main.selected_bld = sim.shot_factory
+			main.market_open = true
+			main.market_sig = ""
+			main._sync_market()
+			main.world_marks_ui.sync_marks()
+			if frames < 10:
+				return
+			RenderingServer.force_draw()
+			if not save_shot(main.get_viewport(), "res://shots/market_empty.png"):
+				main.get_tree().quit(1)
+				return
+			print("SHOT MARKET DONE market=%s" % sim.shot_factory)
 			done = true
 			main.get_tree().quit(0)
 

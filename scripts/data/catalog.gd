@@ -976,16 +976,59 @@ static func cell_world(cell: Vector2i) -> Vector2:
 	return Vector2(float(cell.x) * float(TILE) + half, float(cell.y) * float(TILE) + half)
 
 
-## Gem shop price table for catalog unlock purchases.
+## Gem shop offers in run order. name_row/desc_row index SYS.MARKET lines.
 const MARKET := {
-	"pickaxe": {"cost": 15, "label": "PICO"},
-	"dwelling": {"cost": 200, "label": "VIVIENDA"},
-	"chainsaw": {"cost": 400, "label": "MOTOSIERRA"},
-	"theatre": {"cost": 1000, "label": "TEATRO"},
-	"factory2": {"cost": 5000, "label": "FABRICA II"},
-	"mine2": {"cost": 120000, "label": "MINA II"},
-	"fancy": {"cost": 200000, "label": "VIVIENDA DE LUJO"},
+	"pickaxe": {"cost": 15, "label": "Piqueta", "name_row": 14, "desc_row": 33, "icon": ICON_PICK},
+	"mine": {"cost": 50, "label": "Mina", "name_row": 16, "desc_row": 34, "icon": ICON_MINE},
+	"dwelling": {"cost": 200, "label": "Vivienda", "name_row": 6, "desc_row": 35, "icon": ICON_DWELL},
+	"factory": {"cost": 300, "label": "Fábrica", "name_row": 10, "desc_row": 11, "icon": ICON_FACTORY},
+	"chainsaw": {"cost": 400, "label": "Motosierra", "name_row": 2, "desc_row": 36, "icon": ICON_SAW},
+	"theatre": {"cost": 1000, "label": "Teatro", "name_row": 22, "desc_row": 23, "icon": ICON_THEATRE},
+	"factory2": {"cost": 5000, "label": "Fábrica, modelo II", "name_row": 28, "desc_row": 29, "icon": ICON_FACTORY2},
+	"mine2": {"cost": 120000, "label": "Mina dos, más minera", "name_row": 18, "desc_row": 19, "icon": ICON_MINE2},
+	"fancy": {"cost": 200000, "label": "Vivienda elegante", "name_row": 8, "desc_row": 9, "icon": ICON_FANCY},
 }
+
+## How many unowned offers the market card shows at once.
+const MARKET_VISIBLE := 2
+
+## SYS.MARKET row for an empty offer slot.
+const MARKET_EMPTY_ROW := 32
+
+
+## Next unowned market keys in catalog order, capped at MARKET_VISIBLE.
+static func market_stock(unlocks: Dictionary) -> Array:
+	var stock: Array = []
+	for key in MARKET.keys():
+		if bool(unlocks.get(str(key), false)):
+			continue
+		stock.append(str(key))
+		if stock.size() >= MARKET_VISIBLE:
+			break
+	return stock
+
+
+## Localized market offer title from SYS.MARKET, falling back to the catalog label.
+static func market_title(key: String) -> String:
+	var row: Dictionary = MARKET.get(key, {})
+	if row.is_empty():
+		return ""
+	var text := LineBook.row("SYS.MARKET", int(row.get("name_row", -1)))
+	return text if text != "" else str(row.get("label", key))
+
+
+## Localized market offer description from SYS.MARKET.
+static func market_blurb(key: String) -> String:
+	var row: Dictionary = MARKET.get(key, {})
+	if row.is_empty():
+		return ""
+	return LineBook.row("SYS.MARKET", int(row.get("desc_row", -1)))
+
+
+## Empty-slot caption shown when the market has nothing left to sell.
+static func market_empty_label() -> String:
+	var text := LineBook.row("SYS.MARKET", MARKET_EMPTY_ROW)
+	return text if text != "" else "[Vacío]"
 
 ## Talk events point at DialogueBook trees. allow gates confirm actions by final choice index.
 const GAZE := {
