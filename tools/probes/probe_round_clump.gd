@@ -1,6 +1,5 @@
 extends SceneTree
 
-
 ## Headless check that roundabout riders clump and release cleanly.
 
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
@@ -56,12 +55,25 @@ func _run() -> void:
 	var ids: Array = []
 	# Crowd approaching from the same side — the live clump case.
 	for n in 6:
-		var id = sim.world_entities._push_slot(mid.x + 40.0 + float(n) * 3.0, mid.y + 8.0 + float(n) * 2.0, 95.0, 30.0 + float(n), 95.0, 0.0, n)
+		var id = sim.world_entities._push_slot(
+			mid.x + 40.0 + float(n) * 3.0,
+			mid.y + 8.0 + float(n) * 2.0,
+			95.0,
+			30.0 + float(n),
+			95.0,
+			0.0,
+			n
+		)
 		if id >= 0:
 			ids.append(id)
 	sim.spatial._rebuild_hash()
 	sim.view_rect = Rect2(at - Vector2(200, 200), Vector2(400, 400))
-	print("PROBE clump round at=(%.1f,%.1f) mid=(%.1f,%.1f) ids=%s" % [at.x, at.y, mid.x, mid.y, str(ids)])
+	print(
+		(
+			"PROBE clump round at=(%.1f,%.1f) mid=(%.1f,%.1f) ids=%s"
+			% [at.x, at.y, mid.x, mid.y, str(ids)]
+		)
+	)
 	var dt = 1.0 / 30.0
 	var worst_gap = 9999.0
 	var clump_frames = 0
@@ -81,7 +93,9 @@ func _run() -> void:
 			var gaps: Array = []
 			for i in on.size():
 				for j in range(i + 1, on.size()):
-					var g = _dist(sim.pos_x[on[i]], sim.pos_y[on[i]], sim.pos_x[on[j]], sim.pos_y[on[j]])
+					var g = _dist(
+						sim.pos_x[on[i]], sim.pos_y[on[i]], sim.pos_x[on[j]], sim.pos_y[on[j]]
+					)
 					gaps.append(g)
 					worst_gap = minf(worst_gap, g)
 			var min_g = 9999.0
@@ -91,22 +105,45 @@ func _run() -> void:
 			if min_g < Catalog.ROUND_RIDE_RADIUS * 1.1:
 				clump_frames += 1
 				if clump_frames <= 5 or frame % 30 == 0:
-					var line = "CLUMP t=%.1f min_gap=%.2f slots=%s" % [float(frame) * dt, min_g, str(round_b.get("ride_slot", {}))]
+					var line = (
+						"CLUMP t=%.1f min_gap=%.2f slots=%s"
+						% [float(frame) * dt, min_g, str(round_b.get("ride_slot", {}))]
+					)
 					for id2 in on:
 						line += " | %d(%.1f,%.1f)" % [id2, sim.pos_x[id2], sim.pos_y[id2]]
 					print(line)
 		if frame % 30 == 0:
-			var line2 = "SHOT t=%.1f riders=%d spin=%.2f active=%s" % [
-				float(frame) * dt, on.size(), float(round_b.get("spin", 0.0)), round_b.get("active", false)
-			]
-			for id3 in on:
-				line2 += " | %d s=%s (%.1f,%.1f)" % [
-					id3, str(sim.agent_tick._ride_slot_of(round_b, id3)), sim.pos_x[id3], sim.pos_y[id3]
+			var line2 = (
+				"SHOT t=%.1f riders=%d spin=%.2f active=%s"
+				% [
+					float(frame) * dt,
+					on.size(),
+					float(round_b.get("spin", 0.0)),
+					round_b.get("active", false)
 				]
+			)
+			for id3 in on:
+				line2 += (
+					" | %d s=%s (%.1f,%.1f)"
+					% [
+						id3,
+						str(sim.agent_tick._ride_slot_of(round_b, id3)),
+						sim.pos_x[id3],
+						sim.pos_y[id3]
+					]
+				)
 			print(line2)
-	print("PROBE summary riders_final=%s slots=%s worst_gap=%.2f clump_frames=%d" % [
-		str(round_b.get("riders", [])), str(round_b.get("ride_slot", {})), worst_gap, clump_frames
-	])
+	print(
+		(
+			"PROBE summary riders_final=%s slots=%s worst_gap=%.2f clump_frames=%d"
+			% [
+				str(round_b.get("riders", [])),
+				str(round_b.get("ride_slot", {})),
+				worst_gap,
+				clump_frames
+			]
+		)
+	)
 	var mounted = 0
 	for raw in round_b.get("riders", []):
 		if int(raw) >= 0:

@@ -1,6 +1,5 @@
 extends SceneTree
 
-
 ## Loads slot_0 and verifies throngs can reach and work assigned mines.
 
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
@@ -39,16 +38,30 @@ func _run() -> void:
 	sim.talk_pending = {}
 	sim.gaze_queue.clear()
 	sim.dialogue._restore_gaze()
-	print("SAVE living=%d peak=%d gems=%d gems_peak=%d part_two=%s" % [
-		sim.living, sim.peak, sim.gems, sim.gems_peak, str(sim.part_two),
-	])
-	print("UNLOCK mine=%s mine2=%s pickaxe=%s market=%s factory=%s" % [
-		str(bool(sim.unlocks.get("mine", false))),
-		str(bool(sim.unlocks.get("mine2", false))),
-		str(bool(sim.unlocks.get("pickaxe", false))),
-		str(bool(sim.unlocks.get("market", false))),
-		str(bool(sim.unlocks.get("factory", false))),
-	])
+	print(
+		(
+			"SAVE living=%d peak=%d gems=%d gems_peak=%d part_two=%s"
+			% [
+				sim.living,
+				sim.peak,
+				sim.gems,
+				sim.gems_peak,
+				str(sim.part_two),
+			]
+		)
+	)
+	print(
+		(
+			"UNLOCK mine=%s mine2=%s pickaxe=%s market=%s factory=%s"
+			% [
+				str(bool(sim.unlocks.get("mine", false))),
+				str(bool(sim.unlocks.get("mine2", false))),
+				str(bool(sim.unlocks.get("pickaxe", false))),
+				str(bool(sim.unlocks.get("market", false))),
+				str(bool(sim.unlocks.get("factory", false))),
+			]
+		)
+	)
 	var mines = 0
 	var factories = 0
 	for b in sim.buildings:
@@ -57,12 +70,28 @@ func _run() -> void:
 		var k = int(b.kind)
 		if k == Catalog.BLD_MINE or k == Catalog.BLD_MINE2:
 			mines += 1
-			print("MINE id=%s kind=%s at=(%.1f,%.1f) active=%s node=%s lifted=%s" % [
-				str(b.id), str(k), float(b.x), float(b.y), str(b.get("active", false)), str(b.get("node", -1)), str(b.get("lifted", false)),
-			])
+			print(
+				(
+					"MINE id=%s kind=%s at=(%.1f,%.1f) active=%s node=%s lifted=%s"
+					% [
+						str(b.id),
+						str(k),
+						float(b.x),
+						float(b.y),
+						str(b.get("active", false)),
+						str(b.get("node", -1)),
+						str(b.get("lifted", false)),
+					]
+				)
+			)
 		elif k == Catalog.BLD_FACTORY or k == Catalog.BLD_FACTORY2:
 			factories += 1
-			print("FACTORY id=%s at=(%.1f,%.1f) buffer=%s" % [str(b.id), float(b.x), float(b.y), str(b.get("buffer", 0))])
+			print(
+				(
+					"FACTORY id=%s at=(%.1f,%.1f) buffer=%s"
+					% [str(b.id), float(b.x), float(b.y), str(b.get("buffer", 0))]
+				)
+			)
 	var wood = 0
 	var ore = 0
 	var bone = 0
@@ -76,9 +105,18 @@ func _run() -> void:
 				ore += 1
 			Catalog.ITEM_BONE:
 				bone += 1
-	print("ITEMS wood=%d ore=%d bone=%d mines=%d factories=%d" % [
-		wood, ore, bone, mines, factories,
-	])
+	print(
+		(
+			"ITEMS wood=%d ore=%d bone=%d mines=%d factories=%d"
+			% [
+				wood,
+				ore,
+				bone,
+				mines,
+				factories,
+			]
+		)
+	)
 	var ready = 0
 	var hungry = 0
 	var dirty = 0
@@ -105,18 +143,44 @@ func _run() -> void:
 			mining_job += 1
 		if int(sim.carry[i]) != Catalog.CARRY_NONE:
 			hauling += 1
-		var mine = sim.building_sim._nearest_building_kinds(sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_MINE, Catalog.BLD_MINE2], 360.0)
+		var mine = sim.building_sim._nearest_building_kinds(
+			sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_MINE, Catalog.BLD_MINE2], 360.0
+		)
 		if not mine.is_empty():
 			near_mine += 1
 		if sample < 8:
 			var why = _why_not_mine(sim, i)
-			print("T%d fed=%.0f fun=%.0f clean=%.0f act=%d carry=%d job=%d why=%s" % [
-				i, sim.fed[i], sim.amused[i], sim.clean[i], int(sim.act[i]), int(sim.carry[i]), int(sim.mine_job[i]), why,
-			])
+			print(
+				(
+					"T%d fed=%.0f fun=%.0f clean=%.0f act=%d carry=%d job=%d why=%s"
+					% [
+						i,
+						sim.fed[i],
+						sim.amused[i],
+						sim.clean[i],
+						int(sim.act[i]),
+						int(sim.carry[i]),
+						int(sim.mine_job[i]),
+						why,
+					]
+				)
+			)
 			sample += 1
-	print("STATS ready=%d hungry=%d dirty=%d bored=%d working=%d mine_jobs=%d hauling=%d in_mine_range=%d" % [
-		ready, hungry, dirty, bored, working, mining_job, hauling, near_mine,
-	])
+	print(
+		(
+			"STATS ready=%d hungry=%d dirty=%d bored=%d working=%d mine_jobs=%d hauling=%d in_mine_range=%d"
+			% [
+				ready,
+				hungry,
+				dirty,
+				bored,
+				working,
+				mining_job,
+				hauling,
+				near_mine,
+			]
+		)
+	)
 	# Simulate 10s and watch mine jobs / ore / gems.
 	var gems0: int = int(sim.gems)
 	var ore0: int = ore
@@ -137,7 +201,9 @@ func _run() -> void:
 	for it in sim.items:
 		if not it.dead and not it.held and int(it.kind) == Catalog.ITEM_ORE:
 			ore1 += 1
-	print("AFTER10s mine_jobs_max=%d ore %d->%d gems %d->%d" % [jobs_max, ore0, ore1, gems0, sim.gems])
+	print(
+		"AFTER10s mine_jobs_max=%d ore %d->%d gems %d->%d" % [jobs_max, ore0, ore1, gems0, sim.gems]
+	)
 	# Force one ready thronglet to seek if any mine exists.
 	var forced = false
 	for b in sim.buildings:
@@ -161,9 +227,18 @@ func _run() -> void:
 			sim.act_t[i] = 0.0
 			sim.mine_job[i] = -1
 			var ok = sim.agent_tick._seek_mine(i, 26.0, 0.2)
-			print("FORCE seek throng=%d mine=%s ok=%s act=%d job=%d" % [
-				i, str(b.id), str(ok), int(sim.act[i]), int(sim.mine_job[i]),
-			])
+			print(
+				(
+					"FORCE seek throng=%d mine=%s ok=%s act=%d job=%d"
+					% [
+						i,
+						str(b.id),
+						str(ok),
+						int(sim.act[i]),
+						int(sim.mine_job[i]),
+					]
+				)
+			)
 			forced = true
 			break
 		if forced:
@@ -189,7 +264,9 @@ func _why_not_mine(sim, i: int) -> String:
 		var ore_it = sim.agent_tick._nearest_free_item(i, Catalog.ITEM_ORE, Catalog.NEAR_BUILDING)
 		if not ore_it.is_empty():
 			return "haul_ore"
-	var mine = sim.building_sim._nearest_building_kinds(sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_MINE, Catalog.BLD_MINE2], 360.0)
+	var mine = sim.building_sim._nearest_building_kinds(
+		sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_MINE, Catalog.BLD_MINE2], 360.0
+	)
 	if mine.is_empty():
 		return "mine_too_far_or_missing"
 	var cap = 6 if int(mine.kind) == Catalog.BLD_MINE2 else 2

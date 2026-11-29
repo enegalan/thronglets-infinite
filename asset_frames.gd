@@ -76,9 +76,9 @@ const SLOTS := [
 	["FIRE_BLOB", FIRE_BLOB, FIRE_BLOB_N],
 ]
 
+
 ## Cycles a world atlas clip by tick using start index and frame count.
 static func frame(start: int, count: int, tick: int) -> int:
 	if count <= 0:
 		return -1
 	return start + posmod(tick, count)
-

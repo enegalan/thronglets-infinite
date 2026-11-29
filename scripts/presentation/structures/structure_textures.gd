@@ -144,4 +144,3 @@ func structure_anim_texture(kind: int, idx: int) -> Texture2D:
 	var tex: Texture2D = load(path)
 	_structure_anim_tex[key] = tex
 	return tex
-

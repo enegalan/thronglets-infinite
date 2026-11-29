@@ -26,8 +26,22 @@ const NW := 8
 
 ## Thin trail defaults (old PATH_PIECE). Used when no counted diagonal is set.
 const DEFAULT_THIN := [
-	"0h", "6rv", "6h", "5h", "6r", "4rv", "5hv", "2rrr",
-	"6", "5", "4", "2", "5r", "2rv", "2rrh", "1",
+	"0h",
+	"6rv",
+	"6h",
+	"5h",
+	"6r",
+	"4rv",
+	"5hv",
+	"2rrr",
+	"6",
+	"5",
+	"4",
+	"2",
+	"5r",
+	"2rv",
+	"2rrh",
+	"1",
 ]
 
 ## Fill / blob defaults. Tile 9 = outer corner (dirt NW, grass SE) + rotations.
@@ -71,13 +85,34 @@ const DEFAULT_FILL := {
 ## Ordered fill type ids shown in the lab.
 const FILL_IDS := [
 	"fill_solid",
-	"fill_outer_se", "fill_outer_sw", "fill_outer_nw", "fill_outer_ne",
-	"fill_edge_n", "fill_edge_e", "fill_edge_s", "fill_edge_w",
-	"fill_t_n_se", "fill_t_n_sw", "fill_t_e_nw", "fill_t_e_sw",
-	"fill_t_s_ne", "fill_t_s_nw", "fill_t_w_ne", "fill_t_w_se",
-	"fill_bend_nw", "fill_bend_ne", "fill_bend_se", "fill_bend_sw",
-	"fill_pipe_w", "fill_pipe_e", "fill_pipe_n", "fill_pipe_s",
-	"fill_inner_se", "fill_inner_sw", "fill_inner_nw", "fill_inner_ne",
+	"fill_outer_se",
+	"fill_outer_sw",
+	"fill_outer_nw",
+	"fill_outer_ne",
+	"fill_edge_n",
+	"fill_edge_e",
+	"fill_edge_s",
+	"fill_edge_w",
+	"fill_t_n_se",
+	"fill_t_n_sw",
+	"fill_t_e_nw",
+	"fill_t_e_sw",
+	"fill_t_s_ne",
+	"fill_t_s_nw",
+	"fill_t_w_ne",
+	"fill_t_w_se",
+	"fill_bend_nw",
+	"fill_bend_ne",
+	"fill_bend_se",
+	"fill_bend_sw",
+	"fill_pipe_w",
+	"fill_pipe_e",
+	"fill_pipe_n",
+	"fill_pipe_s",
+	"fill_inner_se",
+	"fill_inner_sw",
+	"fill_inner_nw",
+	"fill_inner_ne",
 ]
 
 const FILL_LABELS := {
@@ -162,22 +197,32 @@ static var _cache_mtime: int = -1
 static func defaults() -> Dictionary:
 	var thin: Array = []
 	for mask in range(16):
-		thin.append({
-			"mask": mask,
-			"id": thin_id(mask),
-			"label": MASK_LABELS[mask],
-			"kind": MASK_KINDS[mask],
-			"dirs": mask_dirs(mask),
-			"piece": DEFAULT_THIN[mask],
-		})
+		(
+			thin
+			. append(
+				{
+					"mask": mask,
+					"id": thin_id(mask),
+					"label": MASK_LABELS[mask],
+					"kind": MASK_KINDS[mask],
+					"dirs": mask_dirs(mask),
+					"piece": DEFAULT_THIN[mask],
+				}
+			)
+		)
 	var fill: Array = []
 	for id in FILL_IDS:
-		fill.append({
-			"id": id,
-			"label": str(FILL_LABELS.get(id, id)),
-			"kind": "relleno",
-			"piece": str(DEFAULT_FILL.get(id, "8")),
-		})
+		(
+			fill
+			. append(
+				{
+					"id": id,
+					"label": str(FILL_LABELS.get(id, id)),
+					"kind": "relleno",
+					"piece": str(DEFAULT_FILL.get(id, "8")),
+				}
+			)
+		)
 	return {
 		"sheet": SHEET,
 		"tile_count": TILE_COUNT,

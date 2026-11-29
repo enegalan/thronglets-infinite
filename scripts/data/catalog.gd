@@ -451,9 +451,11 @@ const MENU_ICON := {
 	ICON_FIRE: "res://resources/ui/icons/fire.png",
 }
 
+
 ## Resolves a catalog icon index to an optional HQ PNG toolbar path.
 static func menu_icon_path(icon: int) -> String:
 	return str(MENU_ICON.get(icon, ""))
+
 
 ## Cosmetic body tint palette colors for thronglet variants.
 const TINTS := [
@@ -500,38 +502,229 @@ const UNLOCK_TALK := {
 ## Toolbar metadata rows mapping tool ids to labels, icons, and hints.
 const TOOL_INFO := [
 	{"tool": TOOL_EYE, "label": "", "icon": -1, "hint": ""},
-	{"tool": TOOL_APPLE, "unlock": "apple", "label": "MANZANA", "icon": ICON_APPLE, "hint": "SUELTA UNA MANZANA. SE LA COMEN Y DESAPARECE."},
-	{"tool": TOOL_BALL, "unlock": "ball", "label": "BALON", "icon": ICON_BALL, "hint": "EL BALON ENTRETIENE A POCOS A LA VEZ."},
-	{"tool": TOOL_SPONGE, "unlock": "sponge", "label": "ESPONJA", "icon": ICON_SPONGE, "hint": "FROTA PARA LAVAR A VARIOS A LA VEZ. PARA AL 100%."},
-	{"tool": TOOL_AXE, "unlock": "axe", "label": "HACHA", "icon": ICON_AXE, "hint": "MANTEN SOBRE UN ARBOL. CARGA Y TALA. MATA MULTIS CERCA."},
-	{"tool": TOOL_HAMMER, "unlock": "hammer", "label": "MARTILLO", "icon": ICON_HAMMER, "hint": "MANTEN SOBRE TOCON, ROCA O ESTRUCTURA. CARGA Y PICA."},
-	{"tool": TOOL_BUG, "unlock": "bug", "label": "BICHO", "icon": ICON_BUG, "hint": "DESUELLA A UNO, VIVO O MUERTO, Y DEJA HUESO."},
-	{"tool": TOOL_PICK, "unlock": "pickaxe", "label": "PICO", "icon": ICON_PICK, "hint": "MANTEN: CARGA Y ROMPE ROCAS Y TOCONES DEL ÁREA. NO MATA MULTIS."},
-	{"tool": TOOL_SAW, "unlock": "chainsaw", "label": "MOTOSIERRA", "icon": ICON_SAW, "hint": "MANTEN: VE EL ÁREA, CARGA Y TALA TODO. MATA MULTIS."},
-	{"tool": TOOL_GRAB, "unlock": "grabber", "label": "MANO", "icon": ICON_GRAB, "hint": "MANTEN: CARGA, JUNTA LO DEL SUELO Y MUEVELO. AL SOLTAR SE ESPARCE."},
-	{"tool": TOOL_MOP, "unlock": "mop", "label": "FREGONA", "icon": ICON_MOP, "hint": "LIMPIA SUELO MORADO Y THRONGLETS EN UN RADIO."},
-	{"tool": TOOL_SWARM, "unlock": "swarm", "label": "ENJAMBRE", "icon": ICON_SWARM, "hint": "DESUELLA EN UN RADIO."},
-	{"tool": TOOL_TNT, "unlock": "tnt", "label": "TNT", "icon": ICON_TNT, "hint": "COLOCA UNA CARGA. PULSALA PARA VOLAR ESCOMBROS."},
-	{"tool": TOOL_NUKE, "unlock": "nuke", "label": "TERMAL", "icon": ICON_NUKE, "hint": "LIMPIA EL SECTOR. LA PARTIDA SIGUE."},
+	{
+		"tool": TOOL_APPLE,
+		"unlock": "apple",
+		"label": "MANZANA",
+		"icon": ICON_APPLE,
+		"hint": "SUELTA UNA MANZANA. SE LA COMEN Y DESAPARECE."
+	},
+	{
+		"tool": TOOL_BALL,
+		"unlock": "ball",
+		"label": "BALON",
+		"icon": ICON_BALL,
+		"hint": "EL BALON ENTRETIENE A POCOS A LA VEZ."
+	},
+	{
+		"tool": TOOL_SPONGE,
+		"unlock": "sponge",
+		"label": "ESPONJA",
+		"icon": ICON_SPONGE,
+		"hint": "FROTA PARA LAVAR A VARIOS A LA VEZ. PARA AL 100%."
+	},
+	{
+		"tool": TOOL_AXE,
+		"unlock": "axe",
+		"label": "HACHA",
+		"icon": ICON_AXE,
+		"hint": "MANTEN SOBRE UN ARBOL. CARGA Y TALA. MATA MULTIS CERCA."
+	},
+	{
+		"tool": TOOL_HAMMER,
+		"unlock": "hammer",
+		"label": "MARTILLO",
+		"icon": ICON_HAMMER,
+		"hint": "MANTEN SOBRE TOCON, ROCA O ESTRUCTURA. CARGA Y PICA."
+	},
+	{
+		"tool": TOOL_BUG,
+		"unlock": "bug",
+		"label": "BICHO",
+		"icon": ICON_BUG,
+		"hint": "DESUELLA A UNO, VIVO O MUERTO, Y DEJA HUESO."
+	},
+	{
+		"tool": TOOL_PICK,
+		"unlock": "pickaxe",
+		"label": "PICO",
+		"icon": ICON_PICK,
+		"hint": "MANTEN: CARGA Y ROMPE ROCAS Y TOCONES DEL ÁREA. NO MATA MULTIS."
+	},
+	{
+		"tool": TOOL_SAW,
+		"unlock": "chainsaw",
+		"label": "MOTOSIERRA",
+		"icon": ICON_SAW,
+		"hint": "MANTEN: VE EL ÁREA, CARGA Y TALA TODO. MATA MULTIS."
+	},
+	{
+		"tool": TOOL_GRAB,
+		"unlock": "grabber",
+		"label": "MANO",
+		"icon": ICON_GRAB,
+		"hint": "MANTEN: CARGA, JUNTA LO DEL SUELO Y MUEVELO. AL SOLTAR SE ESPARCE."
+	},
+	{
+		"tool": TOOL_MOP,
+		"unlock": "mop",
+		"label": "FREGONA",
+		"icon": ICON_MOP,
+		"hint": "LIMPIA SUELO MORADO Y THRONGLETS EN UN RADIO."
+	},
+	{
+		"tool": TOOL_SWARM,
+		"unlock": "swarm",
+		"label": "ENJAMBRE",
+		"icon": ICON_SWARM,
+		"hint": "DESUELLA EN UN RADIO."
+	},
+	{
+		"tool": TOOL_TNT,
+		"unlock": "tnt",
+		"label": "TNT",
+		"icon": ICON_TNT,
+		"hint": "COLOCA UNA CARGA. PULSALA PARA VOLAR ESCOMBROS."
+	},
+	{
+		"tool": TOOL_NUKE,
+		"unlock": "nuke",
+		"label": "TERMAL",
+		"icon": ICON_NUKE,
+		"hint": "LIMPIA EL SECTOR. LA PARTIDA SIGUE."
+	},
 ]
 
 ## Placement metadata for buildings: unlock key, wood cost, label, and icon.
 const BUILD_INFO := {
-	BLD_APPLE: {"unlock": "apple_tree", "wood": 0, "label": "MANZANO", "icon": ICON_APPLE_TREE, "title": "Manzano", "blurb": "Crecen manzanas que alimentan a los multis"},
-	BLD_TUB: {"unlock": "bathtub", "wood": 0, "label": "BANERA", "icon": ICON_TUB, "title": "Banera", "blurb": "Limpia a quien se mete"},
-	BLD_ROUND: {"unlock": "roundabout", "wood": 0, "label": "TIOVIVO", "icon": ICON_ROUND, "title": "Tiovivo", "blurb": "Los multis giran alrededor"},
-	BLD_DWELL: {"unlock": "dwelling", "wood": 0, "label": "VIVIENDA", "icon": ICON_DWELL, "title": "Vivienda", "blurb": "Alimenta y asea a varios multis a la vez"},
-	BLD_FANCY: {"unlock": "fancy", "wood": 3, "label": "VIVIENDA DE LUJO", "icon": ICON_FANCY, "title": "Vivienda de lujo", "blurb": "Alimenta y asea a un número mayor de multis"},
-	BLD_MINE: {"unlock": "mine", "wood": 0, "label": "MINA", "icon": ICON_MINE, "title": "Mina", "blurb": "Extrae mineral de las profundidades"},
-	BLD_MINE2: {"unlock": "mine2", "wood": 3, "label": "MINA II", "icon": ICON_MINE2, "title": "Mina II", "blurb": "Extrae mineral más potente de las profundidades"},
-	BLD_FACTORY: {"unlock": "factory", "wood": 0, "label": "FABRICA", "icon": ICON_FACTORY, "title": "Fabrica", "blurb": "Convierte el mineral en gemas"},
-	BLD_FACTORY2: {"unlock": "factory2", "wood": 4, "label": "FABRICA II", "icon": ICON_FACTORY2, "title": "Fabrica II", "blurb": "Convierte el mineral en gemas a mayor velocidad"},
-	BLD_THEATRE: {"unlock": "theatre", "wood": 0, "label": "TEATRO", "icon": ICON_THEATRE, "title": "Teatro", "blurb": "Entretiene a muchos multis y aplica un efecto de velocidad"},
-	BLD_MARKET: {"unlock": "market", "wood": 0, "label": "MERCADO", "icon": ICON_MARKET, "title": "Mercado", "blurb": "Compra herramientas y estructuras con gemas"},
-	BLD_FLOWER: {"unlock": "flower", "wood": 0, "label": "FLOR", "icon": ICON_FLOWER, "title": "Flor", "blurb": "Es bonita"},
-	BLD_STATUE: {"unlock": "sculpture", "wood": 0, "label": "ESCULTURA", "icon": ICON_STATUE, "title": "Escultura", "blurb": "Escultura simbólica para los multis"},
-	BLD_WOOD: {"unlock": "sculpture", "wood": 0, "label": "TALLA", "icon": ICON_WOOD_STATUE, "title": "Talla", "blurb": "Escultura simbólica para los multis"},
+	BLD_APPLE:
+	{
+		"unlock": "apple_tree",
+		"wood": 0,
+		"label": "MANZANO",
+		"icon": ICON_APPLE_TREE,
+		"title": "Manzano",
+		"blurb": "Crecen manzanas que alimentan a los multis"
+	},
+	BLD_TUB:
+	{
+		"unlock": "bathtub",
+		"wood": 0,
+		"label": "BANERA",
+		"icon": ICON_TUB,
+		"title": "Banera",
+		"blurb": "Limpia a quien se mete"
+	},
+	BLD_ROUND:
+	{
+		"unlock": "roundabout",
+		"wood": 0,
+		"label": "TIOVIVO",
+		"icon": ICON_ROUND,
+		"title": "Tiovivo",
+		"blurb": "Los multis giran alrededor"
+	},
+	BLD_DWELL:
+	{
+		"unlock": "dwelling",
+		"wood": 0,
+		"label": "VIVIENDA",
+		"icon": ICON_DWELL,
+		"title": "Vivienda",
+		"blurb": "Alimenta y asea a varios multis a la vez"
+	},
+	BLD_FANCY:
+	{
+		"unlock": "fancy",
+		"wood": 3,
+		"label": "VIVIENDA DE LUJO",
+		"icon": ICON_FANCY,
+		"title": "Vivienda de lujo",
+		"blurb": "Alimenta y asea a un número mayor de multis"
+	},
+	BLD_MINE:
+	{
+		"unlock": "mine",
+		"wood": 0,
+		"label": "MINA",
+		"icon": ICON_MINE,
+		"title": "Mina",
+		"blurb": "Extrae mineral de las profundidades"
+	},
+	BLD_MINE2:
+	{
+		"unlock": "mine2",
+		"wood": 3,
+		"label": "MINA II",
+		"icon": ICON_MINE2,
+		"title": "Mina II",
+		"blurb": "Extrae mineral más potente de las profundidades"
+	},
+	BLD_FACTORY:
+	{
+		"unlock": "factory",
+		"wood": 0,
+		"label": "FABRICA",
+		"icon": ICON_FACTORY,
+		"title": "Fabrica",
+		"blurb": "Convierte el mineral en gemas"
+	},
+	BLD_FACTORY2:
+	{
+		"unlock": "factory2",
+		"wood": 4,
+		"label": "FABRICA II",
+		"icon": ICON_FACTORY2,
+		"title": "Fabrica II",
+		"blurb": "Convierte el mineral en gemas a mayor velocidad"
+	},
+	BLD_THEATRE:
+	{
+		"unlock": "theatre",
+		"wood": 0,
+		"label": "TEATRO",
+		"icon": ICON_THEATRE,
+		"title": "Teatro",
+		"blurb": "Entretiene a muchos multis y aplica un efecto de velocidad"
+	},
+	BLD_MARKET:
+	{
+		"unlock": "market",
+		"wood": 0,
+		"label": "MERCADO",
+		"icon": ICON_MARKET,
+		"title": "Mercado",
+		"blurb": "Compra herramientas y estructuras con gemas"
+	},
+	BLD_FLOWER:
+	{
+		"unlock": "flower",
+		"wood": 0,
+		"label": "FLOR",
+		"icon": ICON_FLOWER,
+		"title": "Flor",
+		"blurb": "Es bonita"
+	},
+	BLD_STATUE:
+	{
+		"unlock": "sculpture",
+		"wood": 0,
+		"label": "ESCULTURA",
+		"icon": ICON_STATUE,
+		"title": "Escultura",
+		"blurb": "Escultura simbólica para los multis"
+	},
+	BLD_WOOD:
+	{
+		"unlock": "sculpture",
+		"wood": 0,
+		"label": "TALLA",
+		"icon": ICON_WOOD_STATUE,
+		"title": "Talla",
+		"blurb": "Escultura simbólica para los multis"
+	},
 }
+
 
 ## Tiles the sprite stands on. Measured against the thronglet (18px) and the rock
 ## (13px): one tile is the 32px diamond. The sprite is drawn at the pad center.
@@ -556,6 +749,7 @@ static func footprint_for_building(kind: int) -> Vector2i:
 		_:
 			return Vector2i(1, 1)
 
+
 ## World ellipse axes for thronglet approach / enter. Centered on the footprint mid.
 static func building_reach(kind: int) -> Vector2:
 	match kind:
@@ -574,10 +768,8 @@ static func building_reach(kind: int) -> Vector2:
 			pad = 10.0
 		_:
 			pad = 10.0
-	return Vector2(
-		float(size.x) * float(TILE) * 0.5 + pad,
-		float(size.y) * float(TILE) * 0.5 + pad
-	)
+	return Vector2(float(size.x) * float(TILE) * 0.5 + pad, float(size.y) * float(TILE) * 0.5 + pad)
+
 
 ## Iso tile footprint size for large world feature props.
 static func footprint_for_feature(kind: int) -> Vector2i:
@@ -680,27 +872,39 @@ static func active_building_draw_off(kind: int) -> Vector2:
 ## Whether a building kind shows an occupied/active visual state.
 static func building_has_active(kind: int) -> bool:
 	return (
-		kind == BLD_DWELL or kind == BLD_FANCY or kind == BLD_THEATRE
-		or kind == BLD_MINE or kind == BLD_MINE2
-		or kind == BLD_FACTORY or kind == BLD_FACTORY2
+		kind == BLD_DWELL
+		or kind == BLD_FANCY
+		or kind == BLD_THEATRE
+		or kind == BLD_MINE
+		or kind == BLD_MINE2
+		or kind == BLD_FACTORY
+		or kind == BLD_FACTORY2
 	)
 
 
 ## Whether a building kind can accumulate pollution goo overlays.
 static func building_has_goo(kind: int) -> bool:
 	return (
-		kind == BLD_DWELL or kind == BLD_FANCY or kind == BLD_THEATRE
-		or kind == BLD_MINE or kind == BLD_MINE2
-		or kind == BLD_FACTORY or kind == BLD_FACTORY2
+		kind == BLD_DWELL
+		or kind == BLD_FANCY
+		or kind == BLD_THEATRE
+		or kind == BLD_MINE
+		or kind == BLD_MINE2
+		or kind == BLD_FACTORY
+		or kind == BLD_FACTORY2
 	)
 
 
 ## Whether tapping the building should focus/select it (market opens its UI without an i-card).
 static func building_selectable(kind: int) -> bool:
 	return (
-		kind == BLD_DWELL or kind == BLD_FANCY or kind == BLD_THEATRE
-		or kind == BLD_MINE or kind == BLD_MINE2
-		or kind == BLD_FACTORY or kind == BLD_FACTORY2
+		kind == BLD_DWELL
+		or kind == BLD_FANCY
+		or kind == BLD_THEATRE
+		or kind == BLD_MINE
+		or kind == BLD_MINE2
+		or kind == BLD_FACTORY
+		or kind == BLD_FACTORY2
 	)
 
 
@@ -745,6 +949,7 @@ static func item_draw_off(kind: int) -> Vector2:
 		_:
 			return Vector2.ZERO
 
+
 ## World offset from the snap cell to the center of the pad. 1x1 stays put.
 static func footprint_center(size: Vector2i) -> Vector2:
 	var ox0 := -((size.x - 1) >> 1)
@@ -752,6 +957,7 @@ static func footprint_center(size: Vector2i) -> Vector2:
 	var cx := float(ox0) + float(size.x - 1) * 0.5
 	var cy := float(oy0) + float(size.y - 1) * 0.5
 	return Vector2(cx, cy) * float(TILE)
+
 
 ## List of tile offsets occupied by a rectangular footprint.
 static func footprint_offsets(size: Vector2i) -> Array[Vector2i]:
@@ -763,10 +969,12 @@ static func footprint_offsets(size: Vector2i) -> Array[Vector2i]:
 			out.append(Vector2i(ox0 + ox, oy0 + oy))
 	return out
 
+
 ## Converts an iso cell coordinate to world-space center.
 static func cell_world(cell: Vector2i) -> Vector2:
 	var half := float(TILE) * 0.5
 	return Vector2(float(cell.x) * float(TILE) + half, float(cell.y) * float(TILE) + half)
+
 
 ## Gem shop price table for catalog unlock purchases.
 const MARKET := {
@@ -818,6 +1026,7 @@ const GAZE := {
 	"act3_maw": {"kind": "reflect", "tree": "ACT3_S020_GAPINGMAW", "allow": [0, 1, 2]},
 }
 
+
 ## Maps a world feature kind (and ore tier) to a toolbar atlas icon.
 static func icon_for_feature(kind: int, ore: int) -> int:
 	if kind == FEAT_TREE:
@@ -858,6 +1067,7 @@ static func icon_for_feature(kind: int, ore: int) -> int:
 		return ICON_MNODE
 	return ICON_ROCK
 
+
 ## Maps a loose item kind to its HUD and world icon index.
 static func icon_for_item(kind: int) -> int:
 	if kind == ITEM_APPLE:
@@ -876,24 +1086,62 @@ static func icon_for_item(kind: int) -> int:
 		return ICON_EGG
 	return ICON_APPLE
 
+
 ## Maps a building kind to its placement and UI icon index.
 static func icon_for_building(kind: int) -> int:
 	if BUILD_INFO.has(kind):
 		return int(BUILD_INFO[kind].icon)
 	return ICON_MARKET
 
+
 ## Returns whether a feature kind blocks walking on its cells.
 static func feature_blocks(kind: int) -> bool:
-	return kind == FEAT_TREE or kind == FEAT_ROCK or kind == FEAT_BIGROCK or kind == FEAT_NODE or kind == FEAT_SUPER or kind == FEAT_MNODE or kind == FEAT_COSMETIC or kind == FEAT_COSMETIC_BAD or kind == FEAT_ORE_MEGA or kind == FEAT_ORE_SUPER or kind == FEAT_ORE_ULTRA or kind == FEAT_MONOLITH or kind == FEAT_TOTEM
+	return (
+		kind == FEAT_TREE
+		or kind == FEAT_ROCK
+		or kind == FEAT_BIGROCK
+		or kind == FEAT_NODE
+		or kind == FEAT_SUPER
+		or kind == FEAT_MNODE
+		or kind == FEAT_COSMETIC
+		or kind == FEAT_COSMETIC_BAD
+		or kind == FEAT_ORE_MEGA
+		or kind == FEAT_ORE_SUPER
+		or kind == FEAT_ORE_ULTRA
+		or kind == FEAT_MONOLITH
+		or kind == FEAT_TOTEM
+	)
+
 
 ## Returns whether a placed building occupies blocking footprint cells.
 static func building_blocks(kind: int) -> bool:
 	# Mine footprints are walkable ground pads; they still occupy cells for placement.
-	return kind == BLD_TUB or kind == BLD_APPLE or kind == BLD_ROUND or kind == BLD_DWELL or kind == BLD_FANCY or kind == BLD_FACTORY or kind == BLD_FACTORY2 or kind == BLD_THEATRE or kind == BLD_MARKET or kind == BLD_FLOWER or kind == BLD_STATUE or kind == BLD_WOOD
+	return (
+		kind == BLD_TUB
+		or kind == BLD_APPLE
+		or kind == BLD_ROUND
+		or kind == BLD_DWELL
+		or kind == BLD_FANCY
+		or kind == BLD_FACTORY
+		or kind == BLD_FACTORY2
+		or kind == BLD_THEATRE
+		or kind == BLD_MARKET
+		or kind == BLD_FLOWER
+		or kind == BLD_STATUE
+		or kind == BLD_WOOD
+	)
+
 
 ## Returns whether a terrain tile id is impassable for pathing.
 static func tile_blocks(tile: int) -> bool:
-	return tile == TILE_WATER or tile == TILE_MOUNTAIN or tile == TILE_RUBBLE or tile == TILE_FOG or tile == TILE_VOID
+	return (
+		tile == TILE_WATER
+		or tile == TILE_MOUNTAIN
+		or tile == TILE_RUBBLE
+		or tile == TILE_FOG
+		or tile == TILE_VOID
+	)
+
 
 ## Snaps world X/Y to the center of the nearest iso tile.
 static func snap_world(x: float, y: float) -> Vector2:
@@ -901,9 +1149,11 @@ static func snap_world(x: float, y: float) -> Vector2:
 	var half := size * 0.5
 	return Vector2(floor(x / size) * size + half, floor(y / size) * size + half)
 
+
 ## Vector2 wrapper around snap_world for cursor placement.
 static func snap_vec(pos: Vector2) -> Vector2:
 	return snap_world(pos.x, pos.y)
+
 
 ## Whether an item kind uses grid snapping instead of free cursor drop.
 static func item_snaps_grid(kind: int) -> bool:

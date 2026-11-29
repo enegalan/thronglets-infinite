@@ -1,6 +1,5 @@
 extends SceneTree
 
-
 ## Headless check that a full roundabout is skipped and campers abandon.
 
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
@@ -61,13 +60,21 @@ func _run() -> void:
 		riders.append(id)
 		sim.agent_tick._do_roundabout_ride(id, round_b, 0.2)
 	if not sim.building_sim.structure_full(round_b):
-		print("PROBE FAIL not full after seat riders taken=%s need=%s" % [
-			sim.agent_tick._taken_ride_slots(round_b).size(), slots_n,
-		])
+		print(
+			(
+				"PROBE FAIL not full after seat riders taken=%s need=%s"
+				% [
+					sim.agent_tick._taken_ride_slots(round_b).size(),
+					slots_n,
+				]
+			)
+		)
 		quit(1)
 		return
 	var rim = sim.collision._approach_building(round_b, -1)
-	var seeker = sim.world_entities._push_slot(float(rim.x), float(rim.y), 95.0, 15.0, 95.0, 0.0, 99)
+	var seeker = sim.world_entities._push_slot(
+		float(rim.x), float(rim.y), 95.0, 15.0, 95.0, 0.0, 99
+	)
 	if seeker < 0:
 		print("PROBE FAIL seeker spawn")
 		quit(1)
@@ -111,15 +118,30 @@ func _run() -> void:
 		var has_slot = sim.agent_tick._ride_slot_of(round_b, seeker) >= 0
 		var walking = absf(sim.dir_x[seeker]) + absf(sim.dir_y[seeker]) > 0.15
 		var near_rim = d < sim.agent_tick._ride_radius(round_b) + 36.0
-		if near_rim and walking and not on_ride and not has_slot and sim.amused[seeker] < Catalog.NEED_FUN:
+		if (
+			near_rim
+			and walking
+			and not on_ride
+			and not has_slot
+			and sim.amused[seeker] < Catalog.NEED_FUN
+		):
 			camp += 1
 	var after = Vector2(sim.pos_x[seeker], sim.pos_y[seeker])
 	var moved = before.distance_to(after)
 	var fun_now: float = float(sim.amused[seeker])
 	var fun_gain: float = fun_now - 15.0
-	print("PROBE round_full_abandon camp=%s moved=%.1f fun=%.1f full=%s nearest_empty=%s" % [
-		camp, moved, fun_now, sim.building_sim.structure_full(round_b), sim._nearest_roundabout(seeker, 320.0).is_empty(),
-	])
+	print(
+		(
+			"PROBE round_full_abandon camp=%s moved=%.1f fun=%.1f full=%s nearest_empty=%s"
+			% [
+				camp,
+				moved,
+				fun_now,
+				sim.building_sim.structure_full(round_b),
+				sim._nearest_roundabout(seeker, 320.0).is_empty(),
+			]
+		)
+	)
 	# Must not camp the rim; should leave or play elsewhere.
 	var ok: bool = camp < 45 and (moved > 8.0 or fun_gain > 1.0 or fun_now >= Catalog.NEED_FUN)
 	if not ok:

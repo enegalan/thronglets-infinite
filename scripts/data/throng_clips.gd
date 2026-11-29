@@ -114,110 +114,110 @@ const CLIPS := {
 
 ## Situation pools. Prefer these over ad-hoc Main literals.
 const IDLE_CALM := [
-		"ThrongA_Default",
-		"ThrongA_Default Blink",
-		"ThrongA_Happy",
-		"ThrongA_EarWiggleLow",
-		"Throng_Idle_AntennaSpin_Spritesheet",
-		"Throng_Idle_EyesDirection_Spritesheet",
-		"Throng_Idle_EarsUp",
-		"Throng_Idle_BackTurned",
-		"Throng_Think_Spritesheet",
+	"ThrongA_Default",
+	"ThrongA_Default Blink",
+	"ThrongA_Happy",
+	"ThrongA_EarWiggleLow",
+	"Throng_Idle_AntennaSpin_Spritesheet",
+	"Throng_Idle_EyesDirection_Spritesheet",
+	"Throng_Idle_EarsUp",
+	"Throng_Idle_BackTurned",
+	"Throng_Think_Spritesheet",
 ]
 
 ## Clip names used while a thronglet dozes with eyes closed.
 const IDLE_SLEEP := [
-		"Throng_Idle_AntennaSpin_EyesClosed_Spritesheet",
+	"Throng_Idle_AntennaSpin_EyesClosed_Spritesheet",
 ]
 
 ## Clip names played when amusement is low or grumpy.
 const MOOD_BORED := [
-		"ThrongA_Bored_KickRock",
-		"Throng_Grumpy_Sheet",
-		"Throng_Grumpy3",
-		"ThrongA_Grumpy",
-		"ThrongA_PuppyDogEyes",
+	"ThrongA_Bored_KickRock",
+	"Throng_Grumpy_Sheet",
+	"Throng_Grumpy3",
+	"ThrongA_Grumpy",
+	"ThrongA_PuppyDogEyes",
 ]
 
 ## Clip names played for sad emotional presentation.
 const MOOD_SAD := [
-		"ThrongA_Sad",
+	"ThrongA_Sad",
 ]
 
 ## Thought-bubble bark: random Sing B–E while the bocadillo is up (not peer duet).
 const BARK_SING := [
-		"Throng_SingB_Spritesheet",
-		"Throng_SingC_Spritesheet",
-		"Throng_SingD_Spritesheet",
-		"Throng_SingE_Spritesheet",
+	"Throng_SingB_Spritesheet",
+	"Throng_SingC_Spritesheet",
+	"Throng_SingD_Spritesheet",
+	"Throng_SingE_Spritesheet",
 ]
 
 ## Sing clips used when two thronglets perform a duet.
 const SING_PEER := [
-		"Throng_Sing_Spritesheet",
-		"Throng_SingB_Spritesheet",
-		"Throng_SingC_Spritesheet",
-		"Throng_SingD_Spritesheet",
-		"Throng_SingE_Spritesheet",
-		"ThrongA_SingToThronglet_Spritesheet2",
-		"ThrongB_SingToThronglet_Spritesheet2",
-		"ThrongC_SingToThronglet_Spritesheet2",
-		"ThrongD_SingToThronglet_Spritesheet2",
-		"ThrongE_SingToThronglet_Spriesheet2",
+	"Throng_Sing_Spritesheet",
+	"Throng_SingB_Spritesheet",
+	"Throng_SingC_Spritesheet",
+	"Throng_SingD_Spritesheet",
+	"Throng_SingE_Spritesheet",
+	"ThrongA_SingToThronglet_Spritesheet2",
+	"ThrongB_SingToThronglet_Spritesheet2",
+	"ThrongC_SingToThronglet_Spritesheet2",
+	"ThrongD_SingToThronglet_Spritesheet2",
+	"ThrongE_SingToThronglet_Spriesheet2",
 ]
 
 ## Talk clips used for thronglet-to-thronglet conversations.
 const TALK_PEER := [
-		"ThrongA_TalkToOtherThronglet_Spritesheet2",
-		"ThrongB_TalkToOtherThronglet_Spritesheet2",
-		"ThrongC_TalkToOtherThronglet_Spritesheet2",
-		"ThrongD_TalkToOtherThronglet_Spritesheet2",
-		"ThrongE_TalkToOtherThronglet_Spritesheet",
-		"ThrongE_TalkToOtherThronglet_Spritesheet2",
+	"ThrongA_TalkToOtherThronglet_Spritesheet2",
+	"ThrongB_TalkToOtherThronglet_Spritesheet2",
+	"ThrongC_TalkToOtherThronglet_Spritesheet2",
+	"ThrongD_TalkToOtherThronglet_Spritesheet2",
+	"ThrongE_TalkToOtherThronglet_Spritesheet",
+	"ThrongE_TalkToOtherThronglet_Spritesheet2",
 ]
 
 ## Talk clips used when addressing the player console.
 const TALK_CONSOLE := [
-		"ThrongA_Talk",
-		"ThrongA_Talk_Blink_Spritesheet",
-		"ThrongA_Talk_EarOffset_Spritesheet",
-		"ThrongA_Talk_EyeRoll_Spritesheet",
-		"ThrongA_Talk_HandsBack_Spritesheet",
-		"ThrongA_Talk_Low_Spritesheet",
-		"ThrongA_Talk_OffCenter",
-		"ThrongA_Talk_ScratchArm_Spritesheet",
-		"ThrongA_Talk_Tall_Spritesheet",
+	"ThrongA_Talk",
+	"ThrongA_Talk_Blink_Spritesheet",
+	"ThrongA_Talk_EarOffset_Spritesheet",
+	"ThrongA_Talk_EyeRoll_Spritesheet",
+	"ThrongA_Talk_HandsBack_Spritesheet",
+	"ThrongA_Talk_Low_Spritesheet",
+	"ThrongA_Talk_OffCenter",
+	"ThrongA_Talk_ScratchArm_Spritesheet",
+	"ThrongA_Talk_Tall_Spritesheet",
 ]
 
 ## Reactive talk clips for player prompts and explanations.
 const TALK_REACT := [
-		"ThrongA_LooktAtPlayerHappyNod_Spritesheet",
-		"ThrongA_SkepticalToPlayer_Spritesheet",
-		"ThrongA_AngryAtPlayer_Spritesheet",
-		"ThrongA_DeepThought_Spritesheet",
-		"ThrongA_ImpactfulExplanation_Spritesheet",
-		"ThrongA_Shrug",
-		"ThrongA_InAwe",
+	"ThrongA_LooktAtPlayerHappyNod_Spritesheet",
+	"ThrongA_SkepticalToPlayer_Spritesheet",
+	"ThrongA_AngryAtPlayer_Spritesheet",
+	"ThrongA_DeepThought_Spritesheet",
+	"ThrongA_ImpactfulExplanation_Spritesheet",
+	"ThrongA_Shrug",
+	"ThrongA_InAwe",
 ]
 
 ## Possessed-state antenna spin and ear raise animations.
 const POSSESSED := [
-		"ThrongA_Possessed_AntennaSpin_Spritesheet",
-		"ThrongA_Possessed_AntennaSpinTalk_Spritesheet",
-		"ThrongA_Possessed_AntennaSpinEar_Spritesheet",
-		"ThrongA_Possessed_EarRaise_Spritesheet",
+	"ThrongA_Possessed_AntennaSpin_Spritesheet",
+	"ThrongA_Possessed_AntennaSpinTalk_Spritesheet",
+	"ThrongA_Possessed_AntennaSpinEar_Spritesheet",
+	"ThrongA_Possessed_EarRaise_Spritesheet",
 ]
 
 ## Celebration clips after mitosis or positive events.
 const CELEBRATE := [
-		"ThrongA_Celebrate_Spritesheet",
+	"ThrongA_Celebrate_Spritesheet",
 ]
 
 ## Panic run and freak-out clips for danger reactions.
 const PANIC := [
-		"ThrongA_FreakOut",
-		"ThrongA_PanicRunFire",
-		"ThrongA_ReactToKill",
+	"ThrongA_FreakOut",
+	"ThrongA_PanicRunFire",
+	"ThrongA_ReactToKill",
 ]
 
 ## Resource folder holding per-clip PNG animation strips.
@@ -236,14 +236,17 @@ static var _strip_tex: Dictionary = {}
 ## Parsed manifest metadata keyed by clip name.
 static var _strip_meta: Dictionary = {}
 
+
 ## Returns whether a named animation exists in the CLIPS table.
 static func has_clip(clip: String) -> bool:
 	return CLIPS.has(clip)
+
 
 ## Frame count for a clip from CLIPS or strip manifest metadata.
 static func frame_count(clip: String) -> int:
 	var box: Vector2i = CLIPS.get(clip, Vector2i(20, 1))
 	return maxi(box.y, 1)
+
 
 ## Absolute sheet frame index for a clip at a simulation tick.
 static func frame_at(clip: String, tick: int) -> int:
@@ -252,11 +255,13 @@ static func frame_at(clip: String, tick: int) -> int:
 		return box.x
 	return box.x + posmod(tick, box.y)
 
+
 ## Frame index from normalized along value for timed cutscenes.
 static func frame_along(clip: String, along: float) -> int:
 	var box: Vector2i = CLIPS.get(clip, Vector2i(20, 1))
 	var n := maxi(box.y, 1)
 	return box.x + clampi(int(clampf(along, 0.0, 0.999) * float(n)), 0, n - 1)
+
 
 ## Chooses a pooled clip frame based on agent index and held time.
 static func pick(pool: Array, index: int, time: float, hold: float) -> int:
@@ -267,13 +272,16 @@ static func pick(pool: Array, index: int, time: float, hold: float) -> int:
 	var local := time - float(int(time / hold)) * hold
 	return frame_at(name, int(local * 8.0))
 
+
 ## Filename for a clip's standalone strip PNG.
 static func strip_file(clip: String) -> String:
 	return str(clip).replace(" ", "_").replace("/", "_") + ".png"
 
+
 ## Full res:// path to a clip's strip texture.
 static func strip_path(clip: String) -> String:
 	return STRIP_DIR + strip_file(clip)
+
 
 ## Loads strip manifest metadata once for frame sizing.
 static func _ensure_strip_meta() -> void:
@@ -289,6 +297,7 @@ static func _ensure_strip_meta() -> void:
 	if typeof(clips) != TYPE_DICTIONARY:
 		return
 	_strip_meta = clips
+
 
 ## Loads and caches the strip texture for a clip name.
 static func strip_tex(clip: String) -> Texture2D:
@@ -306,6 +315,7 @@ static func strip_tex(clip: String) -> Texture2D:
 				tex = ImageTexture.create_from_image(img)
 	_strip_tex[clip] = tex
 	return tex
+
 
 ## Builds an AtlasTexture frame from a strip clip and tick.
 static func strip_frame(clip: String, tick: int) -> AtlasTexture:
@@ -332,6 +342,7 @@ static func strip_frame(clip: String, tick: int) -> AtlasTexture:
 	atlas.filter_clip = true
 	return atlas
 
+
 ## Builds reverse maps from absolute frames to clip names.
 static func _ensure_frame_map() -> void:
 	if _frame_map_ready:
@@ -354,12 +365,14 @@ static func _ensure_frame_map() -> void:
 			_frame_index[f] = i
 	_frame_map_ready = true
 
+
 ## Reverse lookup: animation name for an absolute frame index.
 static func clip_name_at(frame: int) -> String:
 	_ensure_frame_map()
 	if frame < 0 or frame >= _frame_clip.size():
 		return ""
 	return _frame_clip[frame]
+
 
 ## Local frame index inside a clip for an absolute frame index.
 static func clip_index_at(frame: int) -> int:
@@ -368,10 +381,10 @@ static func clip_index_at(frame: int) -> int:
 		return -1
 	return _frame_index[frame]
 
+
 ## Returns clip name and local index dict for an absolute frame.
 static func info_at(frame: int) -> Dictionary:
 	var clip := clip_name_at(frame)
 	if clip.is_empty():
 		return {}
 	return {"clip": clip, "index": clip_index_at(frame)}
-

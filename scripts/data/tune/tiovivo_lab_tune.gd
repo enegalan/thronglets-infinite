@@ -10,25 +10,28 @@ static var _cache: Dictionary = {}
 ## Internal cache backing tiovivo lab tune tune lookups.
 static var _cache_mtime: int = -1
 
+
 ## Shipped carousel timing and spacing defaults.
 static func defaults() -> Dictionary:
 	return {
-		"carousel": {
+		"carousel":
+		{
 			"cell": [8, 16],
 			"center_offset": [18.0, 18.0],
 			"seat_spacing": 0.0,
 			"slots": 4,
 			"spin_speed": -2.8,
 			"slot_base_deg": 0.0,
-			"face_mode": "inward", # inward, outward, tangent, spin
+			"face_mode": "inward",  # inward, outward, tangent, spin
 			"sprite_dir_offset": 4,
 			"sprite_dir_follow": true,
 			"min_stay": 8.0,
 			"ride_fun_rate": 2.5,
 			"ride_done": 95.0,
 		},
-		"sync": {
-			"mode": "continuous", # continuous, interval, wave
+		"sync":
+		{
+			"mode": "continuous",  # continuous, interval, wave
 			"interval": 2.0,
 			"wave_size": 1,
 			"wave_pause": 4.0,
@@ -37,7 +40,8 @@ static func defaults() -> Dictionary:
 			"queue": true,
 			"reenter": true,
 		},
-		"spawn": {
+		"spawn":
+		{
 			"count": 6,
 			"ring_radius": 80.0,
 			"initial_fun": 20.0,

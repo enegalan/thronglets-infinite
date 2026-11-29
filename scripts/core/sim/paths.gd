@@ -10,6 +10,7 @@ var sim
 func _init(sim_ref) -> void:
 	sim = sim_ref
 
+
 ## Footstep wear on grass until a path forms and neighbor chunks need redraw.
 func _wear_ground(i: int) -> void:
 	var cell = sim.spatial._cell_vec(sim.pos_x[i], sim.pos_y[i])
@@ -27,11 +28,9 @@ func _wear_ground(i: int) -> void:
 		_mark_path(cell)
 
 
-
 ## Whether a map cell has been worn into a walked trail.
 func path_at(cx: int, cy: int) -> bool:
 	return int(sim.wear.get("%d,%d" % [cx, cy], 0)) >= sim.WEAR_NEED
-
 
 
 ## Dirty path cell plus cardinals and diagonals so trail art updates.
@@ -48,5 +47,9 @@ func _mark_path(cell: Vector2i) -> void:
 		cell + Vector2i(-1, -1),
 	]
 	for spot in spots:
-		sim.spatial._mark_dirty(sim.spatial._ck(sim.spatial._floor_div(spot.x, Catalog.CHUNK), sim.spatial._floor_div(spot.y, Catalog.CHUNK)))
-
+		sim.spatial._mark_dirty(
+			sim.spatial._ck(
+				sim.spatial._floor_div(spot.x, Catalog.CHUNK),
+				sim.spatial._floor_div(spot.y, Catalog.CHUNK)
+			)
+		)

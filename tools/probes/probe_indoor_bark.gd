@@ -1,14 +1,15 @@
 extends SceneTree
 
-
 ## Headless check for indoor bark building placement and guest behavior.
 
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
+
 ## Defers probe execution until the SceneTree root is ready.
 func _init() -> void:
 	call_deferred("_run")
+
 
 ## Boots the sim, runs assertions, and quits with pass/fail status.
 func _run() -> void:
@@ -25,7 +26,9 @@ func _run() -> void:
 	sim.frozen = false
 	if not sim.chunks.has("0,0"):
 		sim.world_entities._bootstrap_new()
-	for key in ["dwelling", "bathtub", "theatre", "mine", "roundabout", "ball", "apple", "flower", "pickaxe"]:
+	for key in [
+		"dwelling", "bathtub", "theatre", "mine", "roundabout", "ball", "apple", "flower", "pickaxe"
+	]:
 		sim.unlocks[key] = true
 	sim.modal = {}
 	sim.talk_pending = {}
@@ -39,7 +42,12 @@ func _run() -> void:
 	var home = _place(sim, Catalog.BLD_DWELL, mid)
 	var show_b = _place(sim, Catalog.BLD_THEATRE, mid + Vector2(64, 0))
 	var mine = _place(sim, Catalog.BLD_MINE, mid + Vector2(-64, 0))
-	print("placed home=%s theatre=%s mine=%s" % [not home.is_empty(), not show_b.is_empty(), not mine.is_empty()])
+	print(
+		(
+			"placed home=%s theatre=%s mine=%s"
+			% [not home.is_empty(), not show_b.is_empty(), not mine.is_empty()]
+		)
+	)
 	var cases = [
 		{"name": "home", "b": home, "fed": 90.0, "fun": 90.0, "clean": 90.0},
 		{"name": "theatre", "b": show_b, "fed": 90.0, "fun": 40.0, "clean": 90.0},
@@ -54,7 +62,9 @@ func _run() -> void:
 			print(c.name, " SKIP no building")
 			continue
 		var rim = sim.collision._approach_building(b, -1)
-		var id = sim.world_entities._push_slot(rim.x, rim.y, float(c.fed), float(c.fun), float(c.clean), 0.0, 0)
+		var id = sim.world_entities._push_slot(
+			rim.x, rim.y, float(c.fed), float(c.fun), float(c.clean), 0.0, 0
+		)
 		sim.spatial._rebuild_hash()
 		sim.view_rect = Rect2(mid - Vector2(300, 300), Vector2(600, 600))
 		if sim.building_sim._is_guest(b, id):
@@ -71,9 +81,12 @@ func _run() -> void:
 		var icon = sim.dialogue._thought_icon(id)
 		var can_sing = sim.dialogue.bark_can_sing(id)
 		var indoors = sim.building_sim.indoors(id)
-		print("%s entered=%s indoors=%s act=%d icon=%d can_sing=%s" % [
-			c.name, entered, indoors, int(sim.act[id]), icon, can_sing
-		])
+		print(
+			(
+				"%s entered=%s indoors=%s act=%d icon=%d can_sing=%s"
+				% [c.name, entered, indoors, int(sim.act[id]), icon, can_sing]
+			)
+		)
 		sim.barks.clear()
 		sim.bark_cool[id] = 0.0
 		var got = false
@@ -89,6 +102,7 @@ func _run() -> void:
 		if sim.building_sim._is_guest(b, id):
 			sim.building_sim._drop_guest(b, id)
 	quit(1 if failed > 0 else 0)
+
 
 ## Places a building kind near a world point and returns the slot dict.
 func _place(sim, kind: int, around: Vector2) -> Dictionary:

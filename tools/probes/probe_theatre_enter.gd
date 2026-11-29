@@ -1,6 +1,5 @@
 extends SceneTree
 
-
 ## Headless check that throngs enter theatres and gain fun inside the rim.
 
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
@@ -50,11 +49,24 @@ func _run() -> void:
 	var door_stuck = rim + away * 15.0
 	if sim.collision._move_blocked(door_stuck.x, door_stuck.y):
 		door_stuck = rim
-	var inside = sim.collision._inside_building_reach(float(door_stuck.x), float(door_stuck.y), show_b)
-	print("PROBE theatre=(%.1f,%.1f) rim=(%.1f,%.1f) stuck=(%.1f,%.1f) stuck_inside=%s d_rim=%.1f" % [
-		float(show_b.x), float(show_b.y), float(rim.x), float(rim.y),
-		door_stuck.x, door_stuck.y, str(inside), door_stuck.distance_to(rim)
-	])
+	var inside = sim.collision._inside_building_reach(
+		float(door_stuck.x), float(door_stuck.y), show_b
+	)
+	print(
+		(
+			"PROBE theatre=(%.1f,%.1f) rim=(%.1f,%.1f) stuck=(%.1f,%.1f) stuck_inside=%s d_rim=%.1f"
+			% [
+				float(show_b.x),
+				float(show_b.y),
+				float(rim.x),
+				float(rim.y),
+				door_stuck.x,
+				door_stuck.y,
+				str(inside),
+				door_stuck.distance_to(rim)
+			]
+		)
+	)
 	var seeker = sim.world_entities._push_slot(door_stuck.x, door_stuck.y, 95.0, 20.0, 95.0, 0.0, 0)
 	if seeker < 0:
 		print("PROBE FAIL spawn")
@@ -99,20 +111,34 @@ func _run() -> void:
 		if float(sim.amused[seeker]) > start_fun + 2.0:
 			fun_up = true
 		if frame % 30 == 0:
-			print("SHOT t=%.1f act=%d amused=%.0f guest=%s indoors=%s" % [
-				float(frame) * dt,
-				int(sim.act[seeker]),
-				sim.amused[seeker],
-				str(sim.building_sim._is_guest(show_b, seeker)),
-				str(sim.building_sim.indoors(seeker)),
-			])
+			print(
+				(
+					"SHOT t=%.1f act=%d amused=%.0f guest=%s indoors=%s"
+					% [
+						float(frame) * dt,
+						int(sim.act[seeker]),
+						sim.amused[seeker],
+						str(sim.building_sim._is_guest(show_b, seeker)),
+						str(sim.building_sim.indoors(seeker)),
+					]
+				)
+			)
 		if entered and fun_up and stay_ok and hidden:
 			break
 	var rule_stay = float(sim.building_sim._visit_rule(Catalog.BLD_THEATRE).get("stay", 0.0))
-	print("PROBE entered=%s fun_up=%s stay_ok=%s hidden=%s rule_stay=%.0f active=%s" % [
-		str(entered), str(fun_up), str(stay_ok), str(hidden), rule_stay,
-		str(bool(show_b.get("active", false)))
-	])
+	print(
+		(
+			"PROBE entered=%s fun_up=%s stay_ok=%s hidden=%s rule_stay=%.0f active=%s"
+			% [
+				str(entered),
+				str(fun_up),
+				str(stay_ok),
+				str(hidden),
+				rule_stay,
+				str(bool(show_b.get("active", false)))
+			]
+		)
+	)
 	var ok = entered and fun_up and stay_ok and hidden and rule_stay >= 30.0
 	print("PROBE result=%s" % ("PASS" if ok else "FAIL"))
 	quit(0 if ok else 1)

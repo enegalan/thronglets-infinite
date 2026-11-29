@@ -1,6 +1,5 @@
 extends SceneTree
 
-
 ## Headless check that mitosis throngs hold still while splitting.
 
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
@@ -64,7 +63,10 @@ func _run() -> void:
 		elif frozen_at != Vector2.INF:
 			break
 	var ok = saw_split and frozen_at != Vector2.INF and drift < 0.01
-	print("PROBE mitosis still split=%s frozen=%s drift=%.3f result=%s" % [
-		str(saw_split), str(frozen_at != Vector2.INF), drift, "PASS" if ok else "FAIL"
-	])
+	print(
+		(
+			"PROBE mitosis still split=%s frozen=%s drift=%.3f result=%s"
+			% [str(saw_split), str(frozen_at != Vector2.INF), drift, "PASS" if ok else "FAIL"]
+		)
+	)
 	quit(0 if ok else 1)

@@ -22,10 +22,12 @@ var on_drop_on_island: Callable
 ## Host hook that returns an atlas Texture2D for icons without HQ PNGs.
 var on_atlas_icon: Callable
 
+
 ## Wires host and camera references used for kit drag placement.
 func setup(p_host: Node2D, p_cam_rig: CameraRig) -> void:
 	host = p_host
 	cam_rig = p_cam_rig
+
 
 ## Sets control offsets from a screen Rect2.
 func set_box(node: Control, rect: Rect2) -> void:
@@ -39,21 +41,80 @@ func set_box(node: Control, rect: Rect2) -> void:
 ## Tab metadata for tools, builds, and sandbox props.
 func kit_tabs() -> Array:
 	var tabs: Array = [
-		{"label": "CUIDA", "title": "CUIDADOS", "tools": [Catalog.TOOL_APPLE, Catalog.TOOL_BALL, Catalog.TOOL_SPONGE], "builds": [], "props": []},
-		{"label": "UTIL", "title": "HERRAMIENTAS", "tools": [Catalog.TOOL_AXE, Catalog.TOOL_HAMMER, Catalog.TOOL_PICK, Catalog.TOOL_SAW, Catalog.TOOL_GRAB, Catalog.TOOL_MOP], "builds": [], "props": []},
-		{"label": "HOGAR", "title": "CUIDADOS EXTRA", "tools": [], "builds": [Catalog.BLD_TUB, Catalog.BLD_APPLE, Catalog.BLD_ROUND], "props": []},
-		{"label": "OBRA", "title": "CONSTRUCCION", "tools": [], "builds": [Catalog.BLD_DWELL, Catalog.BLD_FANCY, Catalog.BLD_MINE, Catalog.BLD_MINE2, Catalog.BLD_FACTORY, Catalog.BLD_FACTORY2, Catalog.BLD_THEATRE, Catalog.BLD_MARKET], "props": []},
-		{"label": "DECOR", "title": "DECORACION", "tools": [], "builds": [Catalog.BLD_FLOWER, Catalog.BLD_STATUE], "props": []},
-		{"label": "BUGS", "title": "ESPECIALES", "tools": [Catalog.TOOL_BUG, Catalog.TOOL_SWARM, Catalog.TOOL_TNT, Catalog.TOOL_NUKE], "builds": [], "props": []},
+		{
+			"label": "CUIDA",
+			"title": "CUIDADOS",
+			"tools": [Catalog.TOOL_APPLE, Catalog.TOOL_BALL, Catalog.TOOL_SPONGE],
+			"builds": [],
+			"props": []
+		},
+		{
+			"label": "UTIL",
+			"title": "HERRAMIENTAS",
+			"tools":
+			[
+				Catalog.TOOL_AXE,
+				Catalog.TOOL_HAMMER,
+				Catalog.TOOL_PICK,
+				Catalog.TOOL_SAW,
+				Catalog.TOOL_GRAB,
+				Catalog.TOOL_MOP
+			],
+			"builds": [],
+			"props": []
+		},
+		{
+			"label": "HOGAR",
+			"title": "CUIDADOS EXTRA",
+			"tools": [],
+			"builds": [Catalog.BLD_TUB, Catalog.BLD_APPLE, Catalog.BLD_ROUND],
+			"props": []
+		},
+		{
+			"label": "OBRA",
+			"title": "CONSTRUCCION",
+			"tools": [],
+			"builds":
+			[
+				Catalog.BLD_DWELL,
+				Catalog.BLD_FANCY,
+				Catalog.BLD_MINE,
+				Catalog.BLD_MINE2,
+				Catalog.BLD_FACTORY,
+				Catalog.BLD_FACTORY2,
+				Catalog.BLD_THEATRE,
+				Catalog.BLD_MARKET
+			],
+			"props": []
+		},
+		{
+			"label": "DECOR",
+			"title": "DECORACION",
+			"tools": [],
+			"builds": [Catalog.BLD_FLOWER, Catalog.BLD_STATUE],
+			"props": []
+		},
+		{
+			"label": "BUGS",
+			"title": "ESPECIALES",
+			"tools": [Catalog.TOOL_BUG, Catalog.TOOL_SWARM, Catalog.TOOL_TNT, Catalog.TOOL_NUKE],
+			"builds": [],
+			"props": []
+		},
 	]
 	if ThrongletSimServer.sandbox_mode:
-		tabs.append({
-			"label": "MAPA",
-			"title": "TERRENO",
-			"tools": [],
-			"builds": [],
-			"props": ["tree", "rock", "ore", "flower", "water", "grass", "thronglet"],
-		})
+		(
+			tabs
+			. append(
+				{
+					"label": "MAPA",
+					"title": "TERRENO",
+					"tools": [],
+					"builds": [],
+					"props": ["tree", "rock", "ore", "flower", "water", "grass", "thronglet"],
+				}
+			)
+		)
 	return tabs
 
 
@@ -95,7 +156,13 @@ func tab_ready(tab: Dictionary) -> bool:
 		var entry := tool_entry(int(id))
 		if not entry.is_empty():
 			var ukey := str(entry.get("unlock", ""))
-			if ukey == "" or (bool(sim.unlocks.get(ukey, false)) and not ProgressionManager.replaced_by_unlocked(sim, ukey)):
+			if (
+				ukey == ""
+				or (
+					bool(sim.unlocks.get(ukey, false))
+					and not ProgressionManager.replaced_by_unlocked(sim, ukey)
+				)
+			):
 				return true
 	for id in tab.builds:
 		var info: Dictionary = Catalog.BUILD_INFO.get(int(id), {})
@@ -196,7 +263,9 @@ func tray_style(path: String, src_frame: int) -> StyleBoxTexture:
 
 
 ## Panel plus icon and invisible press button.
-func tray_cell(icon: int, wide: float, tall: float, kind: String, glyph: Texture2D = null) -> Button:
+func tray_cell(
+	icon: int, wide: float, tall: float, kind: String, glyph: Texture2D = null
+) -> Button:
 	var cell := Panel.new()
 	cell.custom_minimum_size = Vector2(wide, tall)
 	cell.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -275,7 +344,13 @@ func rebuild_bars() -> void:
 		if entry.is_empty():
 			continue
 		var ukey := str(entry.get("unlock", ""))
-		if not (ukey == "" or (bool(sim.unlocks.get(ukey, false)) and not ProgressionManager.replaced_by_unlocked(sim, ukey))):
+		if not (
+			ukey == ""
+			or (
+				bool(sim.unlocks.get(ukey, false))
+				and not ProgressionManager.replaced_by_unlocked(sim, ukey)
+			)
+		):
 			continue
 		pending.append({"kind": "tool", "id": int(entry.tool), "icon": int(entry.icon)})
 		count += 1
@@ -287,7 +362,10 @@ func rebuild_bars() -> void:
 		if not (bkey == "" or bool(sim.unlocks.get(bkey, false))):
 			continue
 		var build_id := int(id)
-		if build_id == Catalog.BLD_MARKET and sim.building_sim.has_building_kind(Catalog.BLD_MARKET):
+		if (
+			build_id == Catalog.BLD_MARKET
+			and sim.building_sim.has_building_kind(Catalog.BLD_MARKET)
+		):
 			continue
 		pending.append({"kind": "build", "id": build_id, "icon": int(info.icon)})
 		count += 1
@@ -306,7 +384,9 @@ func rebuild_bars() -> void:
 			var tab: Dictionary = tabs[i]
 			var tab_i := int(i)
 			var tab_kind := "on" if tab_i == host.kit_tab else "border"
-			var tab_button := tray_cell(0, 44.0, 44.0, tab_kind, host.ui_assets.tex(tab_icon(str(tab.label))))
+			var tab_button := tray_cell(
+				0, 44.0, 44.0, tab_kind, host.ui_assets.tex(tab_icon(str(tab.label)))
+			)
 			tab_button.pressed.connect(set_kit_tab.bind(tab_i))
 			host.kit_tabs.add_child(tab_button.get_parent())
 	if host.kit_tabs.visible and tab_w > item_w:
@@ -560,7 +640,16 @@ func mark_selected() -> void:
 ## Digit hotkeys select unlocked tools in order.
 func hotkey(code: int) -> void:
 	var order := [
-		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0,
+		KEY_1,
+		KEY_2,
+		KEY_3,
+		KEY_4,
+		KEY_5,
+		KEY_6,
+		KEY_7,
+		KEY_8,
+		KEY_9,
+		KEY_0,
 	]
 	var tools: Array = []
 	for entry in Catalog.TOOL_INFO:
@@ -568,7 +657,13 @@ func hotkey(code: int) -> void:
 		if tid == Catalog.TOOL_EYE:
 			continue
 		var ukey := str(entry.get("unlock", ""))
-		if ukey == "" or (bool(ThrongletSimServer.unlocks.get(ukey, false)) and not ProgressionManager.replaced_by_unlocked(ThrongletSimServer, ukey)):
+		if (
+			ukey == ""
+			or (
+				bool(ThrongletSimServer.unlocks.get(ukey, false))
+				and not ProgressionManager.replaced_by_unlocked(ThrongletSimServer, ukey)
+			)
+		):
 			tools.append(tid)
 	for i in order.size():
 		if code == order[i] and i < tools.size():

@@ -10,6 +10,7 @@ var sim
 func _init(sim_ref) -> void:
 	sim = sim_ref
 
+
 ## Cheat spawn of living agents around a point for stress tests and local population bursts.
 func debug_spawn(amount: int, around: Vector2) -> void:
 	var rx = 360.0 + sqrt(float(maxi(0, amount))) * 8.0
@@ -25,7 +26,6 @@ func debug_spawn(amount: int, around: Vector2) -> void:
 		sim.world_entities._push_slot(x, y, 80.0, 80.0, 80.0, 8.0, randi() % Catalog.TINTS.size())
 	sim.spatial._rebuild_hash()
 	sim.notes.append("ENJAMBRE DE PRUEBA: %d" % sim.living)
-
 
 
 ## Fills the island with buildings, loot, and worn paths to benchmark rendering and pathfinding load.
@@ -111,9 +111,10 @@ func debug_perf_busy(around: Vector2, scale: int = 1) -> Dictionary:
 	sim.world_entities._rebuild_kind_indexes()
 	sim.spatial._rebuild_hash()
 	sim.paint_epoch += 1
-	sim.notes.append("PERF BUSY x%d: bld=%d item=%d path=%d" % [scale, placed_bld, placed_item, placed_path])
+	sim.notes.append(
+		"PERF BUSY x%d: bld=%d item=%d path=%d" % [scale, placed_bld, placed_item, placed_path]
+	)
 	return {"scale": scale, "buildings": placed_bld, "items": placed_item, "paths": placed_path}
-
 
 
 ## Building kind rows used by the goo comparison screenshot harness.
@@ -129,7 +130,6 @@ func _shot_bld_goo_kinds() -> Array:
 	]
 
 
-
 ## Paints grass under a building footprint for clean capture staging.
 func _shot_force_pad(kind: int, x: float, y: float) -> Vector2:
 	var at = Catalog.snap_world(x, y)
@@ -138,29 +138,32 @@ func _shot_force_pad(kind: int, x: float, y: float) -> Vector2:
 	return at
 
 
-
 ## Marks a staged building footprint with pollution goo tiles.
 func _shot_paint_building_goo(b: Dictionary) -> void:
-	for cell in sim.building_sim._footprint_cells(float(b.x), float(b.y), Catalog.footprint_for_building(int(b.kind))):
+	for cell in sim.building_sim._footprint_cells(
+		float(b.x), float(b.y), Catalog.footprint_for_building(int(b.kind))
+	):
 		sim.collision._set_world_cell(cell.x, cell.y, Catalog.TILE_GOO, false)
 	sim.goo_count = sim.world_entities._count_goo()
-
 
 
 ## Runs mop over every footprint cell of a staged building for capture.
 func _shot_mop_building(b: Dictionary) -> void:
 	# Sweep the mop over every footprint cell (mines exceed one MOP_RADIUS).
-	for cell in sim.building_sim._footprint_cells(float(b.x), float(b.y), Catalog.footprint_for_building(int(b.kind))):
+	for cell in sim.building_sim._footprint_cells(
+		float(b.x), float(b.y), Catalog.footprint_for_building(int(b.kind))
+	):
 		var at = sim.world_entities._cell_world(cell)
 		sim.player_tools._mop(at.x, at.y)
-
 
 
 ## Activates a staged building with guests, factory ore, or mine buffer for shots.
 func _shot_activate_building(b: Dictionary) -> void:
 	var kind = int(b.kind)
 	if kind == Catalog.BLD_DWELL or kind == Catalog.BLD_FANCY or kind == Catalog.BLD_THEATRE:
-		var tid = sim.world_entities._push_slot_quiet(float(b.x) + 400.0, float(b.y) + 400.0, 90.0, 90.0, 90.0, 90.0, 0)
+		var tid = sim.world_entities._push_slot_quiet(
+			float(b.x) + 400.0, float(b.y) + 400.0, 90.0, 90.0, 90.0, 90.0, 0
+		)
 		if tid < 0:
 			b.active = true
 			return
@@ -175,7 +178,6 @@ func _shot_activate_building(b: Dictionary) -> void:
 		b.timer = sim.building_sim._factory_cycle_time(kind) * 0.4
 	elif sim.building_sim._is_mine_kind(kind):
 		b.buffer = maxi(1, int(b.get("buffer", 0)))
-
 
 
 ## Places idle, active, and goo columns of one kind for overlay alignment captures.
@@ -214,11 +216,15 @@ func _shot_place_bld_row(kind: int) -> Dictionary:
 	var span = gap + float(size.x) * float(Catalog.TILE) * 0.75
 	sim.shot_focus = out.focus
 	sim.shot_span = maxf(120.0, span)
-	sim.view_rect = Rect2(sim.shot_focus.x - sim.shot_span, sim.shot_focus.y - sim.shot_span, sim.shot_span * 2.0, sim.shot_span * 2.0)
+	sim.view_rect = Rect2(
+		sim.shot_focus.x - sim.shot_span,
+		sim.shot_focus.y - sim.shot_span,
+		sim.shot_span * 2.0,
+		sim.shot_span * 2.0
+	)
 	sim.spatial._rebuild_hash()
 	sim.smoke_hold = true
 	return out
-
 
 
 ## Stages a selectable theatre plus a bark bubble for i-tooltip / HUD zoom shots.
@@ -239,7 +245,9 @@ func _prep_shot_bld_info() -> void:
 		return
 	sim.shot_factory = int(theatre.id)
 	var throng_at := at + Vector2(48.0, 16.0)
-	sim.shot_throng = sim.world_entities._push_slot(throng_at.x, throng_at.y, 90.0, 90.0, 90.0, 0.0, 0)
+	sim.shot_throng = sim.world_entities._push_slot(
+		throng_at.x, throng_at.y, 90.0, 90.0, 90.0, 0.0, 0
+	)
 	if sim.shot_throng >= 0:
 		sim.dir_x[sim.shot_throng] = 0.0
 		sim.dir_y[sim.shot_throng] = 0.0
@@ -247,10 +255,17 @@ func _prep_shot_bld_info() -> void:
 		sim.peak = maxi(sim.peak, 1)
 	sim.shot_focus = at
 	sim.shot_span = 96.0
-	sim.view_rect = Rect2(sim.shot_focus.x - sim.shot_span, sim.shot_focus.y - sim.shot_span, sim.shot_span * 2.0, sim.shot_span * 2.0)
+	sim.view_rect = Rect2(
+		sim.shot_focus.x - sim.shot_span,
+		sim.shot_focus.y - sim.shot_span,
+		sim.shot_span * 2.0,
+		sim.shot_span * 2.0
+	)
 	sim.spatial._rebuild_hash()
 	sim.smoke_hold = true
-	print("SHOT BLD INFO READY theatre=%s throng=%s at=%s" % [sim.shot_factory, sim.shot_throng, at])
+	print(
+		"SHOT BLD INFO READY theatre=%s throng=%s at=%s" % [sim.shot_factory, sim.shot_throng, at]
+	)
 
 
 ## Screenshot setup: unlocks major buildings and frames the goo comparison scene.
@@ -267,10 +282,14 @@ func _prep_shot_bld_goo() -> void:
 	_clear_shot_props()
 	sim.shot_focus = Vector2(256.0, 256.0)
 	sim.shot_span = 140.0
-	sim.view_rect = Rect2(sim.shot_focus.x - sim.shot_span, sim.shot_focus.y - sim.shot_span, sim.shot_span * 2.0, sim.shot_span * 2.0)
+	sim.view_rect = Rect2(
+		sim.shot_focus.x - sim.shot_span,
+		sim.shot_focus.y - sim.shot_span,
+		sim.shot_span * 2.0,
+		sim.shot_span * 2.0
+	)
 	sim.smoke_hold = true
 	print("SHOT BLD GOO READY")
-
 
 
 ## Stages neglect corpse, living thronglet, and splash-kill blood for capture.
@@ -297,18 +316,27 @@ func _prep_shot_blood() -> void:
 	sim.peak = maxi(sim.peak, 3)
 	sim.shot_focus = Vector2(ax, ay)
 	sim.shot_span = 80.0
-	sim.view_rect = Rect2(sim.shot_focus.x - sim.shot_span, sim.shot_focus.y - sim.shot_span, sim.shot_span * 2.0, sim.shot_span * 2.0)
+	sim.view_rect = Rect2(
+		sim.shot_focus.x - sim.shot_span,
+		sim.shot_focus.y - sim.shot_span,
+		sim.shot_span * 2.0,
+		sim.shot_span * 2.0
+	)
 	sim.smoke_hold = true
 	sim.spatial._rebuild_hash()
-	print("SHOT BLOOD READY neglect=%s living=%s splash=%s bloody=%s/%s/%s" % [
-		neglect_id,
-		living_id,
-		splash_id,
-		int(sim.bloody[neglect_id]) if neglect_id >= 0 else -1,
-		int(sim.bloody[living_id]) if living_id >= 0 else -1,
-		int(sim.bloody[splash_id]) if splash_id >= 0 else -1,
-	])
-
+	print(
+		(
+			"SHOT BLOOD READY neglect=%s living=%s splash=%s bloody=%s/%s/%s"
+			% [
+				neglect_id,
+				living_id,
+				splash_id,
+				int(sim.bloody[neglect_id]) if neglect_id >= 0 else -1,
+				int(sim.bloody[living_id]) if living_id >= 0 else -1,
+				int(sim.bloody[splash_id]) if splash_id >= 0 else -1,
+			]
+		)
+	)
 
 
 ## Stages scrubbing versus post-wash happy and clean VFX for sponge shots.
@@ -338,12 +366,16 @@ func _prep_shot_wash() -> void:
 	sim.peak = maxi(sim.peak, 2)
 	sim.shot_focus = Vector2(ax, ay)
 	sim.shot_span = 72.0
-	sim.view_rect = Rect2(sim.shot_focus.x - sim.shot_span, sim.shot_focus.y - sim.shot_span, sim.shot_span * 2.0, sim.shot_span * 2.0)
+	sim.view_rect = Rect2(
+		sim.shot_focus.x - sim.shot_span,
+		sim.shot_focus.y - sim.shot_span,
+		sim.shot_span * 2.0,
+		sim.shot_span * 2.0
+	)
 	sim.unlocks.sponge = true
 	sim.smoke_hold = true
 	sim.spatial._rebuild_hash()
 	print("SHOT WASH READY scrub=%s done=%s" % [scrub_id, done_id])
-
 
 
 ## Stages stand, walk, and kick ball poses for play animation regression.
@@ -375,18 +407,35 @@ func _prep_shot_ball() -> void:
 		sim.act_t[kick_id] = 0.55
 		if not ball.is_empty():
 			sim.link_ball[kick_id] = int(ball.id)
-		sim.dialogue._pop(sim.pos_x[kick_id], sim.pos_y[kick_id] - 6.0, Catalog.ICON_BALL, Catalog.BALL_SPRITE_SCALE)
+		sim.dialogue._pop(
+			sim.pos_x[kick_id],
+			sim.pos_y[kick_id] - 6.0,
+			Catalog.ICON_BALL,
+			Catalog.BALL_SPRITE_SCALE
+		)
 	sim.peak = maxi(sim.peak, 3)
 	sim.shot_focus = Vector2(ax, ay)
 	sim.shot_span = 80.0
-	sim.view_rect = Rect2(sim.shot_focus.x - sim.shot_span, sim.shot_focus.y - sim.shot_span, sim.shot_span * 2.0, sim.shot_span * 2.0)
+	sim.view_rect = Rect2(
+		sim.shot_focus.x - sim.shot_span,
+		sim.shot_focus.y - sim.shot_span,
+		sim.shot_span * 2.0,
+		sim.shot_span * 2.0
+	)
 	sim.unlocks.ball = true
 	sim.smoke_hold = true
 	sim.spatial._rebuild_hash()
-	print("SHOT BALL READY stand=%s walk=%s kick=%s ball=%s" % [
-		stand_id, walk_id, kick_id, int(ball.get("id", -1)) if not ball.is_empty() else -1,
-	])
-
+	print(
+		(
+			"SHOT BALL READY stand=%s walk=%s kick=%s ball=%s"
+			% [
+				stand_id,
+				walk_id,
+				kick_id,
+				int(ball.get("id", -1)) if not ball.is_empty() else -1,
+			]
+		)
+	)
 
 
 ## Stages filthy walking versus held thronglet for cleanliness UI capture.
@@ -419,15 +468,25 @@ func _prep_shot_dirt() -> void:
 	sim.peak = maxi(sim.peak, 2)
 	sim.shot_focus = Vector2(ax, ay)
 	sim.shot_span = 64.0
-	sim.view_rect = Rect2(sim.shot_focus.x - sim.shot_span, sim.shot_focus.y - sim.shot_span, sim.shot_span * 2.0, sim.shot_span * 2.0)
+	sim.view_rect = Rect2(
+		sim.shot_focus.x - sim.shot_span,
+		sim.shot_focus.y - sim.shot_span,
+		sim.shot_span * 2.0,
+		sim.shot_span * 2.0
+	)
 	sim.smoke_hold = true
 	sim.spatial._rebuild_hash()
-	print("SHOT DIRT READY walk=%s held=%s clean_w=%.0f clean_h=%.0f" % [
-		walk_id, held_id,
-		sim.clean[walk_id] if walk_id >= 0 else -1.0,
-		sim.clean[held_id] if held_id >= 0 else -1.0,
-	])
-
+	print(
+		(
+			"SHOT DIRT READY walk=%s held=%s clean_w=%.0f clean_h=%.0f"
+			% [
+				walk_id,
+				held_id,
+				sim.clean[walk_id] if walk_id >= 0 else -1.0,
+				sim.clean[held_id] if held_id >= 0 else -1.0,
+			]
+		)
+	)
 
 
 ## Stages low mixed needs HUD with nearby apple and ball props.
@@ -451,19 +510,28 @@ func _prep_shot_needs() -> void:
 	sim.world_entities._add_item(Catalog.ITEM_BALL, ax + 40.0, ay - 6.0, 1)
 	sim.shot_focus = Vector2(ax, ay)
 	sim.shot_span = 72.0
-	sim.view_rect = Rect2(sim.shot_focus.x - sim.shot_span, sim.shot_focus.y - sim.shot_span, sim.shot_span * 2.0, sim.shot_span * 2.0)
+	sim.view_rect = Rect2(
+		sim.shot_focus.x - sim.shot_span,
+		sim.shot_focus.y - sim.shot_span,
+		sim.shot_span * 2.0,
+		sim.shot_span * 2.0
+	)
 	sim.unlocks.apple = true
 	sim.unlocks.ball = true
 	sim.unlocks.sponge = true
 	sim.spatial._rebuild_hash()
 	sim.smoke_hold = true
-	print("SHOT NEEDS READY throng=%s fed=%.0f amused=%.0f clean=%.0f" % [
-		sim.shot_throng,
-		sim.fed[sim.shot_throng] if sim.shot_throng >= 0 else -1.0,
-		sim.amused[sim.shot_throng] if sim.shot_throng >= 0 else -1.0,
-		sim.clean[sim.shot_throng] if sim.shot_throng >= 0 else -1.0,
-	])
-
+	print(
+		(
+			"SHOT NEEDS READY throng=%s fed=%.0f amused=%.0f clean=%.0f"
+			% [
+				sim.shot_throng,
+				sim.fed[sim.shot_throng] if sim.shot_throng >= 0 else -1.0,
+				sim.amused[sim.shot_throng] if sim.shot_throng >= 0 else -1.0,
+				sim.clean[sim.shot_throng] if sim.shot_throng >= 0 else -1.0,
+			]
+		)
+	)
 
 
 ## Stages hungry pair and three-bite apple for eating animation capture.
@@ -496,12 +564,16 @@ func _prep_shot_apple() -> void:
 		sim.act_t[b] = 0.0
 	sim.shot_focus = Vector2(ax, ay)
 	sim.shot_span = 56.0
-	sim.view_rect = Rect2(sim.shot_focus.x - sim.shot_span, sim.shot_focus.y - sim.shot_span, sim.shot_span * 2.0, sim.shot_span * 2.0)
+	sim.view_rect = Rect2(
+		sim.shot_focus.x - sim.shot_span,
+		sim.shot_focus.y - sim.shot_span,
+		sim.shot_span * 2.0,
+		sim.shot_span * 2.0
+	)
 	sim.unlocks.apple = true
 	sim.spatial._rebuild_hash()
 	sim.smoke_hold = true
 	print("SHOT APPLE READY a=%s b=%s apple_bites=%s" % [a, b, apple.get("bites_left", -1)])
-
 
 
 ## Stages wood, bone, and ore carry poses beside ground haul items.
@@ -528,11 +600,20 @@ func _prep_shot_carry() -> void:
 			sim.shot_throng = id
 	sim.shot_focus = focus
 	sim.shot_span = 72.0
-	sim.view_rect = Rect2(sim.shot_focus.x - sim.shot_span, sim.shot_focus.y - sim.shot_span, sim.shot_span * 2.0, sim.shot_span * 2.0)
+	sim.view_rect = Rect2(
+		sim.shot_focus.x - sim.shot_span,
+		sim.shot_focus.y - sim.shot_span,
+		sim.shot_span * 2.0,
+		sim.shot_span * 2.0
+	)
 	sim.spatial._rebuild_hash()
 	sim.smoke_hold = true
-	print("SHOT CARRY READY throng=%s items=%s living=%s" % [sim.shot_throng, sim.items.size(), sim.living])
-
+	print(
+		(
+			"SHOT CARRY READY throng=%s items=%s living=%s"
+			% [sim.shot_throng, sim.items.size(), sim.living]
+		)
+	)
 
 
 ## Plants an isolated roundabout framed for carousel idle capture.
@@ -563,11 +644,15 @@ func _prep_shot_round() -> void:
 	# Idle frame first: carousel planted, nobody near, must stay still.
 	sim.shot_focus = at + Catalog.ROUND_RIDE_OFF
 	sim.shot_span = 56.0
-	sim.view_rect = Rect2(sim.shot_focus.x - sim.shot_span, sim.shot_focus.y - sim.shot_span, sim.shot_span * 2.0, sim.shot_span * 2.0)
+	sim.view_rect = Rect2(
+		sim.shot_focus.x - sim.shot_span,
+		sim.shot_focus.y - sim.shot_span,
+		sim.shot_span * 2.0,
+		sim.shot_span * 2.0
+	)
 	sim.spatial._rebuild_hash()
 	sim.smoke_hold = true
 	print("SHOT ROUND READY at=(%.1f,%.1f) id=%s" % [at.x, at.y, str(round_b.get("id", -1))])
-
 
 
 ## Fills the smoke island with buildings, items, features, path wear, and factory.
@@ -576,15 +661,32 @@ func _prep_shot_world() -> void:
 	var taken = {}
 	var missed: Array = []
 	var buildings_to_place = [
-		Catalog.BLD_FACTORY, Catalog.BLD_MARKET, Catalog.BLD_MINE, Catalog.BLD_MINE2, Catalog.BLD_DWELL,
-		Catalog.BLD_FANCY, Catalog.BLD_APPLE, Catalog.BLD_TUB,
-		Catalog.BLD_ROUND, Catalog.BLD_FLOWER, Catalog.BLD_STATUE, Catalog.BLD_WOOD,
+		Catalog.BLD_FACTORY,
+		Catalog.BLD_MARKET,
+		Catalog.BLD_MINE,
+		Catalog.BLD_MINE2,
+		Catalog.BLD_DWELL,
+		Catalog.BLD_FANCY,
+		Catalog.BLD_APPLE,
+		Catalog.BLD_TUB,
+		Catalog.BLD_ROUND,
+		Catalog.BLD_FLOWER,
+		Catalog.BLD_STATUE,
+		Catalog.BLD_WOOD,
 	]
 	for kind in buildings_to_place:
 		var at = _shot_spot(taken, Catalog.footprint_for_building(kind))
 		if at.x < 0.0 or sim.world_entities._add_building(kind, at.x, at.y).is_empty():
 			missed.append("building %s" % kind)
-	for kind in [Catalog.ITEM_APPLE, Catalog.ITEM_BALL, Catalog.ITEM_WOOD, Catalog.ITEM_BONE, Catalog.ITEM_ORE, Catalog.ITEM_TNT, Catalog.ITEM_EGG]:
+	for kind in [
+		Catalog.ITEM_APPLE,
+		Catalog.ITEM_BALL,
+		Catalog.ITEM_WOOD,
+		Catalog.ITEM_BONE,
+		Catalog.ITEM_ORE,
+		Catalog.ITEM_TNT,
+		Catalog.ITEM_EGG
+	]:
 		var at = _shot_spot(taken, Vector2i(1, 1), 0, 24.0, 1)
 		if at.x < 0.0:
 			missed.append("item %s" % kind)
@@ -636,7 +738,12 @@ func _prep_shot_world() -> void:
 	var path_cells = _stamp_shot_path()
 	sim.shot_focus = Vector2(256, 256)
 	sim.shot_span = sim.island_gen.island_reach() + 48.0
-	sim.view_rect = Rect2(sim.shot_focus.x - sim.shot_span, sim.shot_focus.y - sim.shot_span, sim.shot_span * 2.0, sim.shot_span * 2.0)
+	sim.view_rect = Rect2(
+		sim.shot_focus.x - sim.shot_span,
+		sim.shot_focus.y - sim.shot_span,
+		sim.shot_span * 2.0,
+		sim.shot_span * 2.0
+	)
 	sim.unlocks.bathtub = true
 	sim.unlocks.apple_tree = true
 	sim.unlocks.roundabout = true
@@ -654,8 +761,19 @@ func _prep_shot_world() -> void:
 	sim.frozen = false
 	sim.spatial._rebuild_hash()
 	sim.smoke_hold = true
-	print("SHOT READY buildings=%s features=%s items=%s factory=%s path=%s missed=%s" % [sim.buildings.size(), sim.features.size(), sim.items.size(), sim.shot_factory, path_cells, missed])
-
+	print(
+		(
+			"SHOT READY buildings=%s features=%s items=%s factory=%s path=%s missed=%s"
+			% [
+				sim.buildings.size(),
+				sim.features.size(),
+				sim.items.size(),
+				sim.shot_factory,
+				path_cells,
+				missed
+			]
+		)
+	)
 
 
 ## Tests whether a grass cell can host shot path stamping without void neighbors.
@@ -665,12 +783,13 @@ func _shot_open_grass(cell: Vector2i) -> bool:
 	var at = Catalog.cell_world(cell)
 	if sim.collision._tile_at(at.x, at.y) != Catalog.TILE_GRASS:
 		return false
-	for spot in [cell + Vector2i(1, 0), cell + Vector2i(-1, 0), cell + Vector2i(0, 1), cell + Vector2i(0, -1)]:
+	for spot in [
+		cell + Vector2i(1, 0), cell + Vector2i(-1, 0), cell + Vector2i(0, 1), cell + Vector2i(0, -1)
+	]:
 		var around = Catalog.cell_world(spot)
 		if sim.collision._tile_at(around.x, around.y) == Catalog.TILE_VOID:
 			return false
 	return true
-
 
 
 ## Carves and marks worn footpath cells for the world overview shot.
@@ -697,11 +816,15 @@ func _stamp_shot_path() -> int:
 			for b in sim.buildings:
 				if b.dead:
 					continue
-				score = mini(score, int(sim.spatial._dist_point(at.x, at.y, float(b.x), float(b.y))))
+				score = mini(
+					score, int(sim.spatial._dist_point(at.x, at.y, float(b.x), float(b.y)))
+				)
 			for feat in sim.features:
 				if feat.dead:
 					continue
-				score = mini(score, int(sim.spatial._dist_point(at.x, at.y, float(feat.x), float(feat.y))))
+				score = mini(
+					score, int(sim.spatial._dist_point(at.x, at.y, float(feat.x), float(feat.y)))
+				)
 			if score > best:
 				best = score
 				origin = Vector2i(x, y)
@@ -717,7 +840,6 @@ func _stamp_shot_path() -> int:
 		sim.paths._mark_path(cell)
 	sim.shot_path = Catalog.cell_world(origin + Vector2i(3, 1))
 	return cells.size()
-
 
 
 ## Clears features, buildings, items, and agents for a fresh capture sandbox.
@@ -741,9 +863,10 @@ func _clear_shot_props() -> void:
 	sim.world_entities._invalidate_walk_cells()
 
 
-
 ## Finds a non-overlapping grass anchor on the shot island for a footprint.
-func _shot_spot(taken: Dictionary, size: Vector2i, halo: int = 1, margin: float = 40.0, skirt: int = 0) -> Vector2:
+func _shot_spot(
+	taken: Dictionary, size: Vector2i, halo: int = 1, margin: float = 40.0, skirt: int = 0
+) -> Vector2:
 	var reach = sim.island_gen.island_reach() - margin
 	for y in range(6, 27):
 		for x in range(6, 27):
@@ -756,7 +879,10 @@ func _shot_spot(taken: Dictionary, size: Vector2i, halo: int = 1, margin: float 
 					ok = false
 					break
 				var at = Catalog.cell_world(cell)
-				if sim.spatial._dist_point(256.0, 256.0, at.x, at.y) > reach or not sim.collision._tile_holds(at.x, at.y):
+				if (
+					sim.spatial._dist_point(256.0, 256.0, at.x, at.y) > reach
+					or not sim.collision._tile_holds(at.x, at.y)
+				):
 					ok = false
 					break
 				for oy in range(-skirt, skirt + 1):
@@ -777,7 +903,6 @@ func _shot_spot(taken: Dictionary, size: Vector2i, halo: int = 1, margin: float 
 						taken[cell + Vector2i(ox, oy)] = true
 			return world
 	return Vector2(-1, -1)
-
 
 
 ## Adds a rooted feature for capture layout without campaign placement rules.
@@ -804,7 +929,6 @@ func _shot_add_feature(kind: int, x: float, y: float, ore: int) -> Dictionary:
 	return feat
 
 
-
 ## Searches hints then the home chunk for a valid building site in tests.
 func _smoke_find_spot(kind: int, hints: Array) -> Vector2:
 	for spot in hints:
@@ -820,7 +944,6 @@ func _smoke_find_spot(kind: int, hints: Array) -> Vector2:
 	return Vector2.ZERO
 
 
-
 ## Preloads factory pile and buffer for factory visual and smoke checks.
 func _shot_fill_factory(b: Dictionary) -> void:
 	var piled: Array = []
@@ -828,7 +951,6 @@ func _shot_fill_factory(b: Dictionary) -> void:
 		piled.append(n + 1)
 	b.pile = piled
 	b.buffer = piled.size()
-
 
 
 ## Smoke assertion for factory ring wedges, delivery, pile order, and spend.
@@ -842,10 +964,18 @@ func _check_factory_fill(errors: Array) -> void:
 			factory = b
 			break
 	if factory.is_empty():
-		var spot = _smoke_find_spot(Catalog.BLD_FACTORY, [
-			Vector2(300.0, 300.0), Vector2(140.0, 200.0), Vector2(360.0, 180.0), Vector2(160.0, 320.0),
-			Vector2(200.0, 180.0), Vector2(240.0, 340.0), Vector2(168.0, 216.0),
-		])
+		var spot = _smoke_find_spot(
+			Catalog.BLD_FACTORY,
+			[
+				Vector2(300.0, 300.0),
+				Vector2(140.0, 200.0),
+				Vector2(360.0, 180.0),
+				Vector2(160.0, 320.0),
+				Vector2(200.0, 180.0),
+				Vector2(240.0, 340.0),
+				Vector2(168.0, 216.0),
+			]
+		)
 		if spot != Vector2.ZERO:
 			factory = sim.world_entities._add_building(Catalog.BLD_FACTORY, spot.x, spot.y)
 	if factory.is_empty():
@@ -898,7 +1028,12 @@ func _check_factory_fill(errors: Array) -> void:
 		if slice.visible:
 			shown_mid += 1
 	if shown_mid != sim.FACTORY_WEDGES / 2:
-		errors.append("factory fill: expected %d slices at mid-cycle got %d" % [sim.FACTORY_WEDGES / 2, shown_mid])
+		errors.append(
+			(
+				"factory fill: expected %d slices at mid-cycle got %d"
+				% [sim.FACTORY_WEDGES / 2, shown_mid]
+			)
+		)
 	factory.timer = 0.0
 	marks.sync_factory_mark(sim)
 	var shown_end = 0
@@ -906,10 +1041,20 @@ func _check_factory_fill(errors: Array) -> void:
 		if slice.visible:
 			shown_end += 1
 	if shown_end != sim.FACTORY_WEDGES:
-		errors.append("factory fill: expected %d slices at cycle end got %d" % [sim.FACTORY_WEDGES, shown_end])
-	print("FACTORY FILL time wedges start=%d mid=%d end=%d buffer=%d" % [
-		shown0, shown_mid, shown_end, int(factory.get("buffer", 0)),
-	])
+		errors.append(
+			"factory fill: expected %d slices at cycle end got %d" % [sim.FACTORY_WEDGES, shown_end]
+		)
+	print(
+		(
+			"FACTORY FILL time wedges start=%d mid=%d end=%d buffer=%d"
+			% [
+				shown0,
+				shown_mid,
+				shown_end,
+				int(factory.get("buffer", 0)),
+			]
+		)
+	)
 	# Pile still stacks beyond the ring; order is FIFO for spend.
 	factory.buffer = 0
 	factory.pile = []
@@ -989,13 +1134,16 @@ func _check_factory_fill(errors: Array) -> void:
 			sim.agent_tick._deliver(0, sim.MOVE_SPEED, 0.05)
 			sim.world_entities._set_carry(1, Catalog.CARRY_ORE, 1)
 			sim.agent_tick._deliver(1, sim.MOVE_SPEED, 0.05)
-			var load_a = int(factory.get("buffer", 0)) + int(sim.factory_inbound.get(int(factory.id), 0))
-			var load_b = int(other.get("buffer", 0)) + int(sim.factory_inbound.get(int(other.id), 0))
+			var load_a = (
+				int(factory.get("buffer", 0)) + int(sim.factory_inbound.get(int(factory.id), 0))
+			)
+			var load_b = (
+				int(other.get("buffer", 0)) + int(sim.factory_inbound.get(int(other.id), 0))
+			)
 			if absi(load_a - load_b) > 1:
 				errors.append("factory split loads %s %s" % [load_a, load_b])
 			sim.world_entities._set_carry(0, Catalog.CARRY_NONE)
 			sim.world_entities._set_carry(1, Catalog.CARRY_NONE)
-
 
 
 ## Smoke assertion for DOS intro copy, tutorial signs, and opening count mark.
@@ -1026,7 +1174,6 @@ func _check_opening(errors: Array) -> void:
 		errors.append("count mark")
 
 
-
 ## Smoke assertion for name modal validation, confirm flow, and persistence.
 func _check_player_name(errors: Array) -> void:
 	if str(sim.modal.get("event", "")) != "player_name":
@@ -1040,13 +1187,15 @@ func _check_player_name(errors: Array) -> void:
 	sim.dialogue.submit_name("€")
 	var charset_log = " ".join(sim.modal.get("log", []))
 	sim.dialogue.submit_name("Ana")
-	var asked = str(sim.modal.get("step", "")) == "confirm" and "Ana" in " ".join(sim.modal.get("log", []))
+	var asked = (
+		str(sim.modal.get("step", "")) == "confirm" and "Ana" in " ".join(sim.modal.get("log", []))
+	)
 	sim.dialogue.choose(1)
 	var declined = str(sim.modal.get("step", "")) == "ask"
 	sim.dialogue.submit_name("Ana")
 	sim.dialogue.choose(0)
 	var echo = " ".join(sim.modal.get("log", []))
-	var echoed = str(sim.modal.get("step", "")) == "echo" and ">> entrada \"Ana\"" in echo
+	var echoed = str(sim.modal.get("step", "")) == "echo" and '>> entrada "Ana"' in echo
 	sim.dialogue.choose(0)
 	var stored = sim.player_name == "Ana" and sim.modal.is_empty()
 	print("NAME EMPTY " + empty_log)
@@ -1061,7 +1210,6 @@ func _check_player_name(errors: Array) -> void:
 		errors.append("name charset")
 	if not asked or not declined or not echoed or not stored:
 		errors.append("name confirm")
-
 
 
 ## Automated smoke suite: hatch, unlocks, buildings, movement, save, and game over.
@@ -1202,7 +1350,10 @@ func _run_checks() -> void:
 		sim.player_tools.cancel_hold()
 		tree.rooted = true
 		sim.player_tools._chop(tree)
-		if int(tree.kind) != Catalog.FEAT_STUMP or sim.world_entities.count_item(Catalog.ITEM_WOOD) < 1:
+		if (
+			int(tree.kind) != Catalog.FEAT_STUMP
+			or sim.world_entities.count_item(Catalog.ITEM_WOOD) < 1
+		):
 			errors.append("chop")
 		sim.player_tools._hammer_feature(tree)
 		if not tree.dead:
@@ -1231,31 +1382,62 @@ func _run_checks() -> void:
 	else:
 		sim.unlocks["mine"] = true
 		# Keep wood outside the 6x5 mine footprint so _item_spot_free passes.
-		sim.world_entities._add_item(Catalog.ITEM_WOOD, float(ore_node.x) + 112.0, float(ore_node.y) + 96.0, 1)
-		sim.world_entities._add_item(Catalog.ITEM_WOOD, float(ore_node.x) + 128.0, float(ore_node.y) + 96.0, 1)
-		if not sim.player_tools.can_place_building(Catalog.BLD_MINE, float(ore_node.x), float(ore_node.y)):
+		sim.world_entities._add_item(
+			Catalog.ITEM_WOOD, float(ore_node.x) + 112.0, float(ore_node.y) + 96.0, 1
+		)
+		sim.world_entities._add_item(
+			Catalog.ITEM_WOOD, float(ore_node.x) + 128.0, float(ore_node.y) + 96.0, 1
+		)
+		if not sim.player_tools.can_place_building(
+			Catalog.BLD_MINE, float(ore_node.x), float(ore_node.y)
+		):
 			errors.append("mine blocked on ore node")
-		elif not sim.player_tools.place_building(Catalog.BLD_MINE, float(ore_node.x), float(ore_node.y)):
+		elif not sim.player_tools.place_building(
+			Catalog.BLD_MINE, float(ore_node.x), float(ore_node.y)
+		):
 			errors.append("mine place on ore node")
 		elif sim.island_gen.count_mine_nodes(0, 0) < 1:
 			errors.append("mine ate every ore node")
 	sim.frozen = false
 	var market_at = Vector2(256.0, 200.0)
 	var market_ok = false
-	for spot in [Vector2(256.0, 200.0), Vector2(220.0, 220.0), Vector2(280.0, 220.0), Vector2(256.0, 300.0), Vector2(180.0, 320.0), Vector2(320.0, 160.0), Vector2(160.0, 200.0), Vector2(300.0, 300.0)]:
+	for spot in [
+		Vector2(256.0, 200.0),
+		Vector2(220.0, 220.0),
+		Vector2(280.0, 220.0),
+		Vector2(256.0, 300.0),
+		Vector2(180.0, 320.0),
+		Vector2(320.0, 160.0),
+		Vector2(160.0, 200.0),
+		Vector2(300.0, 300.0)
+	]:
 		if sim.player_tools.can_place_building(Catalog.BLD_MARKET, spot.x, spot.y):
 			market_at = spot
 			market_ok = true
 			break
-	if not market_ok or not sim.player_tools.place_building(Catalog.BLD_MARKET, market_at.x, market_at.y):
+	if (
+		not market_ok
+		or not sim.player_tools.place_building(Catalog.BLD_MARKET, market_at.x, market_at.y)
+	):
 		errors.append("market place free")
 	elif sim.player_tools.place_building(Catalog.BLD_MARKET, market_at.x + 40.0, market_at.y):
 		errors.append("market unique broken")
-	var tub_spot = _smoke_find_spot(Catalog.BLD_TUB, [
-		Vector2(200.0, 280.0), Vector2(180.0, 260.0), Vector2(220.0, 300.0),
-		Vector2(140.0, 300.0), Vector2(300.0, 140.0), Vector2(340.0, 240.0), Vector2(100.0, 220.0),
-	])
-	if tub_spot == Vector2.ZERO or not sim.player_tools.place_building(Catalog.BLD_TUB, tub_spot.x, tub_spot.y):
+	var tub_spot = _smoke_find_spot(
+		Catalog.BLD_TUB,
+		[
+			Vector2(200.0, 280.0),
+			Vector2(180.0, 260.0),
+			Vector2(220.0, 300.0),
+			Vector2(140.0, 300.0),
+			Vector2(300.0, 140.0),
+			Vector2(340.0, 240.0),
+			Vector2(100.0, 220.0),
+		]
+	)
+	if (
+		tub_spot == Vector2.ZERO
+		or not sim.player_tools.place_building(Catalog.BLD_TUB, tub_spot.x, tub_spot.y)
+	):
 		errors.append("tub place for solid")
 	else:
 		if not bool(sim.unlocks.apple_tree):
@@ -1264,14 +1446,26 @@ func _run_checks() -> void:
 			errors.append("round before apple")
 		if not sim.collision._blocked(tub_spot.x, tub_spot.y):
 			errors.append("tub not solid")
-		var rim = sim.collision._approach_building({"kind": Catalog.BLD_TUB, "x": tub_spot.x, "y": tub_spot.y, "id": -1}, -1)
+		var rim = sim.collision._approach_building(
+			{"kind": Catalog.BLD_TUB, "x": tub_spot.x, "y": tub_spot.y, "id": -1}, -1
+		)
 		if sim.collision._blocked(rim.x, rim.y):
 			errors.append("tub approach blocked")
-		var apple_spot = _smoke_find_spot(Catalog.BLD_APPLE, [
-			Vector2(tub_spot.x + 64.0, tub_spot.y + 48.0), Vector2(220.0, 200.0), Vector2(280.0, 280.0),
-			Vector2(120.0, 280.0), Vector2(320.0, 160.0), Vector2(180.0, 340.0),
-		])
-		if apple_spot == Vector2.ZERO or not sim.player_tools.place_building(Catalog.BLD_APPLE, apple_spot.x, apple_spot.y):
+		var apple_spot = _smoke_find_spot(
+			Catalog.BLD_APPLE,
+			[
+				Vector2(tub_spot.x + 64.0, tub_spot.y + 48.0),
+				Vector2(220.0, 200.0),
+				Vector2(280.0, 280.0),
+				Vector2(120.0, 280.0),
+				Vector2(320.0, 160.0),
+				Vector2(180.0, 340.0),
+			]
+		)
+		if (
+			apple_spot == Vector2.ZERO
+			or not sim.player_tools.place_building(Catalog.BLD_APPLE, apple_spot.x, apple_spot.y)
+		):
 			errors.append("apple place for unlock")
 		elif not bool(sim.unlocks.roundabout):
 			errors.append("round after apple")
@@ -1309,7 +1503,10 @@ func _run_checks() -> void:
 				sim.clean[0] = 20.0
 				sim.act[0] = 0
 				sim.act_t[0] = 0.0
-				if sim.agent_tick._seek_mine(0, sim.MOVE_SPEED, 0.2) or int(sim.act[0]) == sim.ACT_WORK:
+				if (
+					sim.agent_tick._seek_mine(0, sim.MOVE_SPEED, 0.2)
+					or int(sim.act[0]) == sim.ACT_WORK
+				):
 					errors.append("dirty thronglet sought mine")
 				sim.clean[0] = 90.0
 				sim.act[0] = 0
@@ -1378,29 +1575,48 @@ func _run_checks() -> void:
 							var wx = float(lx * Catalog.TILE + 8)
 							var wy = float(ly * Catalog.TILE + 8)
 							var at = Catalog.snap_world(wx, wy)
-							if not sim.building_sim._building_spot_free(-1, at.x, at.y, Catalog.BLD_FACTORY):
+							if not sim.building_sim._building_spot_free(
+								-1, at.x, at.y, Catalog.BLD_FACTORY
+							):
 								continue
 							factory_free += 1
-							factory = sim.world_entities._add_building(Catalog.BLD_FACTORY, at.x, at.y)
+							factory = sim.world_entities._add_building(
+								Catalog.BLD_FACTORY, at.x, at.y
+							)
 							if not factory.is_empty():
 								break
 						if not factory.is_empty():
 							break
 					if factory.is_empty():
 						errors.append("factory for ore haul")
-						print("SMOKE DBG factory_free=%s feats=%s trees=%s rocks=%s" % [
-							factory_free, sim.features.size(),
-							sim.world_entities._count_kind_on(0, 0, Catalog.FEAT_TREE),
-							sim.world_entities._count_kind_on(0, 0, Catalog.FEAT_ROCK) + sim.world_entities._count_kind_on(0, 0, Catalog.FEAT_BIGROCK),
-						])
+						print(
+							(
+								"SMOKE DBG factory_free=%s feats=%s trees=%s rocks=%s"
+								% [
+									factory_free,
+									sim.features.size(),
+									sim.world_entities._count_kind_on(0, 0, Catalog.FEAT_TREE),
+									(
+										sim.world_entities._count_kind_on(0, 0, Catalog.FEAT_ROCK)
+										+ sim.world_entities._count_kind_on(
+											0, 0, Catalog.FEAT_BIGROCK
+										)
+									),
+								]
+							)
+						)
 					else:
-						var ore_it = sim.agent_tick._nearest_free_item(0, Catalog.ITEM_ORE, Catalog.NEAR_BUILDING)
+						var ore_it = sim.agent_tick._nearest_free_item(
+							0, Catalog.ITEM_ORE, Catalog.NEAR_BUILDING
+						)
 						if ore_it.is_empty():
 							errors.append("ore missing for haul")
 						else:
 							sim.pos_x[0] = float(ore_it.x)
 							sim.pos_y[0] = float(ore_it.y)
-							sim.agent_tick._walk_pickup(0, ore_it, Catalog.CARRY_ORE, sim.MOVE_SPEED, 1.0)
+							sim.agent_tick._walk_pickup(
+								0, ore_it, Catalog.CARRY_ORE, sim.MOVE_SPEED, 1.0
+							)
 							if sim.carry[0] != Catalog.CARRY_ORE:
 								errors.append("ore haul pickup")
 							else:
@@ -1418,7 +1634,15 @@ func _run_checks() -> void:
 			sim.act_t[0] = 0.0
 			sim.world_entities._set_carry(0, Catalog.CARRY_NONE)
 	var round_b = {}
-	for spot in [Vector2(300.0, 300.0), Vector2(140.0, 200.0), Vector2(360.0, 180.0), Vector2(160.0, 320.0), Vector2(200.0, 180.0), Vector2(240.0, 340.0), Vector2(340.0, 260.0)]:
+	for spot in [
+		Vector2(300.0, 300.0),
+		Vector2(140.0, 200.0),
+		Vector2(360.0, 180.0),
+		Vector2(160.0, 320.0),
+		Vector2(200.0, 180.0),
+		Vector2(240.0, 340.0),
+		Vector2(340.0, 260.0)
+	]:
 		var at = Catalog.snap_world(spot.x, spot.y)
 		if sim.building_sim._building_spot_free(-1, at.x, at.y, Catalog.BLD_ROUND):
 			round_b = sim.world_entities._add_building(Catalog.BLD_ROUND, at.x, at.y)
@@ -1427,7 +1651,9 @@ func _run_checks() -> void:
 	if round_b.is_empty():
 		var round_spot = _smoke_find_spot(Catalog.BLD_ROUND, [])
 		if round_spot != Vector2.ZERO:
-			round_b = sim.world_entities._add_building(Catalog.BLD_ROUND, round_spot.x, round_spot.y)
+			round_b = sim.world_entities._add_building(
+				Catalog.BLD_ROUND, round_spot.x, round_spot.y
+			)
 	if round_b.is_empty():
 		errors.append("roundabout place")
 	elif sim.state[0] == Catalog.ST_LIVING:
@@ -1440,7 +1666,10 @@ func _run_checks() -> void:
 		var ride_mid = sim.agent_tick._ride_center_of(round_b)
 		if sim.collision._ride_spot_blocked(sim.pos_x[0], sim.pos_y[0], round_b):
 			errors.append("roundabout ride blocked")
-		if sim.spatial._dist_i(0, ride_mid.x, ride_mid.y) > sim.agent_tick._ride_radius(round_b) + 6.0:
+		if (
+			sim.spatial._dist_i(0, ride_mid.x, ride_mid.y)
+			> sim.agent_tick._ride_radius(round_b) + 6.0
+		):
 			errors.append("roundabout ride off pad")
 		if sim.agent_tick._ride_building(0).is_empty():
 			errors.append("roundabout lost rider")
@@ -1549,7 +1778,9 @@ func _run_checks() -> void:
 		var open_at = Catalog.cell_world(corner)
 		var block_at = Catalog.cell_world(corner + Vector2i(1, 1))
 		# rooted=false: canopy span would fail _stands on the small grass patch.
-		var corner_tree = sim.world_entities._add_feature(Catalog.FEAT_TREE, block_at.x, block_at.y, 1, 0, false)
+		var corner_tree = sim.world_entities._add_feature(
+			Catalog.FEAT_TREE, block_at.x, block_at.y, 1, 0, false
+		)
 		if corner_tree.is_empty():
 			errors.append("tree corner setup")
 		else:
@@ -1563,7 +1794,10 @@ func _run_checks() -> void:
 				sim.agent_move._walk(0, block_at.x, block_at.y, sim.MOVE_SPEED, 0.08)
 				if sim.collision._move_blocked(sim.pos_x[0], sim.pos_y[0]):
 					into_tree += 1
-			if sim.spatial._dist_point(sim.pos_x[0], sim.pos_y[0], corner_start.x, corner_start.y) < 12.0:
+			if (
+				sim.spatial._dist_point(sim.pos_x[0], sim.pos_y[0], corner_start.x, corner_start.y)
+				< 12.0
+			):
 				errors.append("stuck on tree corner")
 			if into_tree > 0 or sim.collision._move_blocked(sim.pos_x[0], sim.pos_y[0]):
 				errors.append("walked into tree")
@@ -1585,7 +1819,9 @@ func _run_checks() -> void:
 					sim.feature_cell.erase(key)
 				# Grass core west/north; water east/south. Lip grass stays walkable.
 				var water = ox >= 1 or oy >= 1
-				sim.collision._set_world_cell(cx, cy, Catalog.TILE_WATER if water else Catalog.TILE_GRASS, true)
+				sim.collision._set_world_cell(
+					cx, cy, Catalog.TILE_WATER if water else Catalog.TILE_GRASS, true
+				)
 		# Start on grass next to the water corner.
 		sim.pos_x[0] = float(cove.x - 1) * Catalog.TILE + Catalog.TILE * 0.5
 		sim.pos_y[0] = float(cove.y - 1) * Catalog.TILE + Catalog.TILE * 0.5
@@ -1623,7 +1859,9 @@ func _run_checks() -> void:
 	if not sim.save_system.load_game():
 		errors.append("load failed")
 	elif sim.living != live_now or sim.gems != gems_now:
-		errors.append("load mismatch living %s/%s gems %s/%s" % [sim.living, live_now, sim.gems, gems_now])
+		errors.append(
+			"load mismatch living %s/%s gems %s/%s" % [sim.living, live_now, sim.gems, gems_now]
+		)
 	var before_goal = sim.features.size()
 	sim.dialogue.goal_line()
 	if sim.features.size() != before_goal:
@@ -1689,6 +1927,3 @@ func _run_checks() -> void:
 	for err in errors:
 		print(" - " + str(err))
 	sim.get_tree().quit(0 if errors.is_empty() else 1)
-
-
-

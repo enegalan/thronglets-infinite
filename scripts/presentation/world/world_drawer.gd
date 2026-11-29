@@ -30,6 +30,7 @@ func mesh(colored: bool, size: Vector2) -> MultiMesh:
 func material(h_frames: int, v_frames: int) -> ShaderMaterial:
 	return world_boot.material(h_frames, v_frames)
 
+
 ## Hides batched static feature multimesh bands.
 func clear_feat_static() -> void:
 	host._feat_static_active = false
@@ -39,6 +40,7 @@ func clear_feat_static() -> void:
 			band.visible = false
 	if host.feat_static != null:
 		host.feat_static.visible = false
+
 
 ## Rebuilds static feature bands when the sim epoch changes.
 func ensure_feat_static() -> void:
@@ -65,12 +67,17 @@ func ensure_feat_static() -> void:
 		var frame: int = host.anim_frames.prop_frame(Catalog.icon_for_feature(kind, ore))
 		if not by_frame.has(frame):
 			by_frame[frame] = []
-		by_frame[frame].append({
-			"p": at,
-			"icon": frame,
-			"tint": Color.WHITE,
-			"scale": sprite_scale,
-		})
+		(
+			by_frame[frame]
+			. append(
+				{
+					"p": at,
+					"icon": frame,
+					"tint": Color.WHITE,
+					"scale": sprite_scale,
+				}
+			)
+		)
 	var frames: Array = by_frame.keys()
 	frames.sort()
 	while host._feat_bands.size() < frames.size():
@@ -90,10 +97,12 @@ func ensure_feat_static() -> void:
 		band.visible = true
 	host.feat_static.visible = not frames.is_empty()
 
+
 ## Whether a feature kind can live in the static batch.
 func feat_is_batchable(kind: int) -> bool:
 	# Quiet rooted props. Fire/monolith stay on the dynamic path.
 	return kind != Catalog.FEAT_FIRE and kind != Catalog.FEAT_MONOLITH
+
 
 ## Adds distant fire animation and outline overlays.
 func push_far_feat_overlays(draws: Array, view: Rect2, time_pre: float) -> void:
@@ -121,7 +130,18 @@ func push_far_feat_overlays(draws: Array, view: Rect2, time_pre: float) -> void:
 			feat_scale *= AnimTune.frame_scale(feat_tune_id, feat_idx)
 			feat_off = AnimTune.frame_offset(feat_tune_id, feat_idx)
 			feat_rot = AnimTune.frame_rot(feat_tune_id, feat_idx)
-		iso.push_iso(draws, feat_at, feat_frame, Color.WHITE, 0.0, feat_scale, NAN, Color.TRANSPARENT, feat_off, feat_rot)
+		iso.push_iso(
+			draws,
+			feat_at,
+			feat_frame,
+			Color.WHITE,
+			0.0,
+			feat_scale,
+			NAN,
+			Color.TRANSPARENT,
+			feat_off,
+			feat_rot
+		)
 	var outline_ids: Array = host.outlined_feat_ids.keys()
 	if host.tool_charge > 0.02 and str(host.tool_charge_key).begins_with("feat:"):
 		outline_ids.append(int(str(host.tool_charge_key).substr(5)))
@@ -140,18 +160,32 @@ func push_far_feat_overlays(draws: Array, view: Rect2, time_pre: float) -> void:
 		if not (view.has_point(p2) or view.has_point(feat_at2)):
 			continue
 		var feat_scale2 := Catalog.feature_sprite_scale(feat_kind, int(feat.ore))
-		var feat_frame2: int = host.anim_frames.prop_frame(Catalog.icon_for_feature(feat_kind, int(feat.ore)))
+		var feat_frame2: int = host.anim_frames.prop_frame(
+			Catalog.icon_for_feature(feat_kind, int(feat.ore))
+		)
 		var feat_sort_y := NAN
 		if sim.building_sim._ore_tier(feat_kind) > 0:
 			feat_sort_y = -1000000.0
-		iso.push_iso(draws, feat_at2, feat_frame2, Color.WHITE, 0.0, feat_scale2, feat_sort_y, Color(0.35, 1.0, 0.45, 1.0))
+		iso.push_iso(
+			draws,
+			feat_at2,
+			feat_frame2,
+			Color.WHITE,
+			0.0,
+			feat_scale2,
+			feat_sort_y,
+			Color(0.35, 1.0, 0.45, 1.0)
+		)
 	# Keep already-tracked monolith sprites alive; discovery happens in near view.
 	for mid in host._monoliths.keys():
 		var mfeat = sim.feature_by_id.get(int(mid), {})
 		if mfeat.is_empty() or mfeat.dead:
 			continue
 		var mp := Vector2(float(mfeat.x), float(mfeat.y))
-		host.world_actor_sync.sync_monolith(int(mid), mp + Catalog.feature_draw_off(Catalog.FEAT_MONOLITH), mfeat, time_pre)
+		host.world_actor_sync.sync_monolith(
+			int(mid), mp + Catalog.feature_draw_off(Catalog.FEAT_MONOLITH), mfeat, time_pre
+		)
+
 
 ## Uploads void-back layer multimesh instances.
 func write_void_draws(draws: Array) -> void:
@@ -164,6 +198,7 @@ func write_void_draws(draws: Array) -> void:
 		host._void_bands[j].visible = false
 	host.void_back.visible = host._void_band_cursor > 0
 
+
 ## Uploads focus-root multimesh instances.
 func write_focus_draws(draws: Array) -> void:
 	if host.focus_root == null:
@@ -174,8 +209,11 @@ func write_focus_draws(draws: Array) -> void:
 		write_mesh(host._focus_bands[j].multimesh, [])
 		host._focus_bands[j].visible = false
 
+
 ## Groups draws by icon into container band runs.
-func append_container_frame_runs(root: Node2D, bands: Array, cursor_name: String, draws: Array) -> void:
+func append_container_frame_runs(
+	root: Node2D, bands: Array, cursor_name: String, draws: Array
+) -> void:
 	if draws.is_empty():
 		return
 	var run: Array = []
@@ -189,8 +227,11 @@ func append_container_frame_runs(root: Node2D, bands: Array, cursor_name: String
 		run.append(d)
 	emit_container_run(root, bands, cursor_name, run_frame, run)
 
+
 ## Allocates one container band and writes a frame run.
-func emit_container_run(root: Node2D, bands: Array, cursor_name: String, frame: int, run: Array) -> void:
+func emit_container_run(
+	root: Node2D, bands: Array, cursor_name: String, frame: int, run: Array
+) -> void:
 	if run.is_empty():
 		return
 	var cursor := int(host.get(cursor_name))
@@ -204,6 +245,7 @@ func emit_container_run(root: Node2D, bands: Array, cursor_name: String, frame: 
 	bind_band_frame(band2, frame)
 	write_mesh(band2.multimesh, run)
 	band2.visible = true
+
 
 ## Sorts sprites and prop bands by draw depth.
 func paint_props(draws: Array) -> void:
@@ -246,10 +288,18 @@ func paint_props(draws: Array) -> void:
 		and bool(host._place_ghost_sprite.get_meta("seen", false))
 	):
 		host._place_ghost_sprite.set_meta("seen", false)
-		live.append({
-			"sy": float(host._place_ghost_sprite.get_meta("sy", host._place_ghost_sprite.position.y)),
-			"node": host._place_ghost_sprite,
-		})
+		(
+			live
+			. append(
+				{
+					"sy":
+					float(
+						host._place_ghost_sprite.get_meta("sy", host._place_ghost_sprite.position.y)
+					),
+					"node": host._place_ghost_sprite,
+				}
+			)
+		)
 	host._band_cursor = 0
 	var order: Array = []
 	if live.is_empty():
@@ -277,6 +327,7 @@ func paint_props(draws: Array) -> void:
 		if host.world_layer.get_child(i) != order[i]:
 			host.world_layer.move_child(order[i], i)
 
+
 ## Groups world-layer draws by icon into runs.
 func append_frame_runs(order: Array, draws: Array) -> void:
 	if draws.is_empty():
@@ -292,6 +343,7 @@ func append_frame_runs(order: Array, draws: Array) -> void:
 		run.append(d)
 	emit_prop_run(order, run_frame, run)
 
+
 ## Emits one prop multimesh band into the sort order.
 func emit_prop_run(order: Array, frame: int, run: Array) -> void:
 	if run.is_empty():
@@ -303,6 +355,7 @@ func emit_prop_run(order: Array, frame: int, run: Array) -> void:
 	band.visible = true
 	order.append(band)
 
+
 ## Returns or grows the prop band at index.
 func prop_band(index: int) -> MultiMeshInstance2D:
 	while host._prop_bands.size() <= index:
@@ -312,11 +365,18 @@ func prop_band(index: int) -> MultiMeshInstance2D:
 		host._prop_bands.append(band)
 	return host._prop_bands[index]
 
+
 ## Fills multimesh instances from draw dictionaries.
 func write_mesh(mesh: MultiMesh, draws: Array) -> void:
 	const OUTLINE_OFFS := [
-		Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1),
-		Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1),
+		Vector2(-1, 0),
+		Vector2(1, 0),
+		Vector2(0, -1),
+		Vector2(0, 1),
+		Vector2(-1, -1),
+		Vector2(1, -1),
+		Vector2(-1, 1),
+		Vector2(1, 1),
 	]
 	var n := 0
 	for d in draws:
@@ -337,7 +397,9 @@ func write_mesh(mesh: MultiMesh, draws: Array) -> void:
 		if d.has("outline"):
 			var oc: Color = d["outline"]
 			for o in OUTLINE_OFFS:
-				xf = Transform2D(rot, Vector2(sprite_scale * flip, sprite_scale), 0.0, d.p + o + center)
+				xf = Transform2D(
+					rot, Vector2(sprite_scale * flip, sprite_scale), 0.0, d.p + o + center
+				)
 				mesh.set_instance_transform_2d(i, xf)
 				mesh.set_instance_custom_data(i, Color(0.0, 0.0, 1.0, 0.0))
 				mesh.set_instance_color(i, oc)
@@ -347,6 +409,7 @@ func write_mesh(mesh: MultiMesh, draws: Array) -> void:
 		mesh.set_instance_custom_data(i, Color(0.0, float(d.get("dirty", 0.0)), 0.0, apply_tint))
 		mesh.set_instance_color(i, d.tint)
 		i += 1
+
 
 ## Loads and caches a world cell texture by frame.
 func cell_tex(frame: int) -> Texture2D:
@@ -362,6 +425,7 @@ func cell_tex(frame: int) -> Texture2D:
 	host._cell_tex_cache[frame] = tex
 	return tex
 
+
 ## Loads and caches dirt overlay for a cell frame.
 func cell_dirt(frame: int) -> Texture2D:
 	if host._cell_dirt_cache.has(frame):
@@ -375,6 +439,7 @@ func cell_dirt(frame: int) -> Texture2D:
 			tex = ImageTexture.create_from_image(img)
 	host._cell_dirt_cache[frame] = tex
 	return tex
+
 
 ## Sets band texture and shader for one cell frame.
 func bind_band_frame(band: MultiMeshInstance2D, frame: int) -> void:

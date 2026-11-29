@@ -107,9 +107,41 @@ func _run_all() -> void:
 	print("==== 1 IDLE calm alone (no KickRock/Celebrate/Jump/Ghost) ====")
 	_reset()
 	var a := _spawn(200.0, 200.0, 95.0, 95.0, 95.0)
-	var calm_counts := _sample_set(a, [0.0, 1.1, 2.3, 3.7, 5.0, 7.2, 9.4, 11.0, 13.5, 16.0, 18.2, 20.0, 22.5, 25.0, 28.0, 31.0, 34.0, 37.0, 40.0, 43.0])
+	var calm_counts := _sample_set(
+		a,
+		[
+			0.0,
+			1.1,
+			2.3,
+			3.7,
+			5.0,
+			7.2,
+			9.4,
+			11.0,
+			13.5,
+			16.0,
+			18.2,
+			20.0,
+			22.5,
+			25.0,
+			28.0,
+			31.0,
+			34.0,
+			37.0,
+			40.0,
+			43.0
+		]
+	)
 	print("  samples: %s" % str(calm_counts))
-	var bad_calm := ["ThrongA_Bored_KickRock", "ThrongA_Celebrate_Spritesheet", "ThrongA_Jump", "ThrongA_Jump-EarWiggle", "ThrongA_Default_Ghost", "Throng_Sing_Spritesheet", "ThrongA_TalkToOtherThronglet_Spritesheet2"]
+	var bad_calm := [
+		"ThrongA_Bored_KickRock",
+		"ThrongA_Celebrate_Spritesheet",
+		"ThrongA_Jump",
+		"ThrongA_Jump-EarWiggle",
+		"ThrongA_Default_Ghost",
+		"Throng_Sing_Spritesheet",
+		"ThrongA_TalkToOtherThronglet_Spritesheet2"
+	]
 	var calm_ok := true
 	for clip in calm_counts.keys():
 		if not ThrongClips.IDLE_CALM.has(clip):
@@ -266,10 +298,20 @@ func _run_all() -> void:
 		if bool(sim.world_entities._try_peer_social(a)):
 			started = true
 			break
-	if started and float(sim.peer_t[a]) > 0.0 and int(sim.peer_of[a]) == b and float(sim.peer_t[b]) > 0.0:
+	if (
+		started
+		and float(sim.peer_t[a]) > 0.0
+		and int(sim.peer_of[a]) == b
+		and float(sim.peer_t[b]) > 0.0
+	):
 		_pass("_try_peer_social pairs a↔b for %.2fs" % float(sim.peer_t[a]))
 	else:
-		_fail("_try_peer_social failed to pair (started=%s peer_of=%s)" % [started, int(sim.peer_of[a]) if a < sim.peer_of.size() else -1])
+		_fail(
+			(
+				"_try_peer_social failed to pair (started=%s peer_of=%s)"
+				% [started, int(sim.peer_of[a]) if a < sim.peer_of.size() else -1]
+			)
+		)
 
 	print("==== 6 Unlock celebrate + post-eat calm ====")
 	_reset()
@@ -426,7 +468,11 @@ func _run_all() -> void:
 		{"act": sim.ACT_EAT, "want": "ThrongA_Eat", "label": "far ACT_EAT"},
 		{"act": sim.ACT_WASH, "want": "ThrongA_Happy", "label": "far ACT_WASH"},
 		{"act": sim.ACT_WORK, "want": "ThrongA_Pickaxe_Spritesheet", "label": "far ACT_WORK stand"},
-		{"act": sim.ACT_PLAY, "want": "ThrongA_Jump_VariantA_Spritesheet", "label": "far ACT_PLAY free"},
+		{
+			"act": sim.ACT_PLAY,
+			"want": "ThrongA_Jump_VariantA_Spritesheet",
+			"label": "far ACT_PLAY free"
+		},
 	]
 	for case in far_cases:
 		sim.act[a] = int(case.act)
@@ -434,7 +480,9 @@ func _run_all() -> void:
 		sim.dir_x[a] = 0.0
 		sim.dir_y[a] = 0.0
 		sim.carry[a] = Catalog.CARRY_NONE
-		var far_clip: String = ThrongClips.clip_name_at(int(main.anim_frames.frame_lod(a, 0.2, true)))
+		var far_clip: String = ThrongClips.clip_name_at(
+			int(main.anim_frames.frame_lod(a, 0.2, true))
+		)
 		if far_clip == str(case.want):
 			_pass("%s → %s" % [case.label, far_clip])
 		else:
@@ -504,7 +552,14 @@ func _run_all() -> void:
 	# Mine guest: Pickaxe swing then Twiddle wait.
 	_reset()
 	a = _spawn(200.0, 200.0, 95.0, 95.0, 95.0)
-	var mine := {"id": 9001, "kind": Catalog.BLD_MINE, "x": 200.0, "y": 200.0, "dead": false, "guests": [{"id": a, "left": 2.0}]}
+	var mine := {
+		"id": 9001,
+		"kind": Catalog.BLD_MINE,
+		"x": 200.0,
+		"y": 200.0,
+		"dead": false,
+		"guests": [{"id": a, "left": 2.0}]
+	}
 	sim.building_by_id[9001] = mine
 	if a < sim.link_guest.size():
 		sim.link_guest[a] = 9001

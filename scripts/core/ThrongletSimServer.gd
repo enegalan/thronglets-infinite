@@ -87,22 +87,28 @@ const RIDE_DONE := 95.0
 ## Minimum carousel ride before exit is allowed.
 const RIDE_MIN_STAY := 8.0
 
+
 ## Carousel lab tuning (seat count, rates) cached via TiovivoLabTune for roundabout fun.
 func _ride_cfg() -> Dictionary:
 	# TiovivoLabTune caches by file mtime, so this stays cheap.
 	return TiovivoLabTune.carousel()
 
+
 ## Per-second amusement gain while a thronglet rides the carousel, from lab tune.
 func _ride_fun_rate() -> float:
 	return float(_ride_cfg().get("ride_fun_rate", RIDE_FUN_RATE))
+
 
 ## Amusement level that marks the fun need satisfied so riders may exit the roundabout.
 func _ride_done_need() -> float:
 	return float(_ride_cfg().get("ride_done", RIDE_DONE))
 
+
 ## Minimum dwell time on the carousel before fun counts as fulfilled and exit is allowed.
 func _ride_min_stay_need() -> float:
 	return float(_ride_cfg().get("min_stay", RIDE_MIN_STAY))
+
+
 ## Amusement passed to neighbors during play animations.
 const PLAY_AURA_FUN := 6.0
 ## Amusement added when a thronglet strikes a ball.
@@ -622,7 +628,21 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	perf_mode = args.has("--perf")
 	save_perf_mode = args.has("--save-perf")
-	shot_mode = args.has("--shot") or args.has("--shot-fx") or args.has("--shot-carry") or args.has("--shot-round") or args.has("--shot-apple") or args.has("--shot-needs") or args.has("--shot-anims") or args.has("--shot-dirt") or args.has("--shot-ball") or args.has("--shot-wash") or args.has("--shot-bld-goo") or args.has("--shot-bld-info") or args.has("--shot-blood")
+	shot_mode = (
+		args.has("--shot")
+		or args.has("--shot-fx")
+		or args.has("--shot-carry")
+		or args.has("--shot-round")
+		or args.has("--shot-apple")
+		or args.has("--shot-needs")
+		or args.has("--shot-anims")
+		or args.has("--shot-dirt")
+		or args.has("--shot-ball")
+		or args.has("--shot-wash")
+		or args.has("--shot-bld-goo")
+		or args.has("--shot-bld-info")
+		or args.has("--shot-blood")
+	)
 	var pick_zoom_repro := args.has("--pick-zoom-repro")
 	testing = args.has("--smoke") or shot_mode or perf_mode or pick_zoom_repro or save_perf_mode
 	if args.has("--shot-fx"):

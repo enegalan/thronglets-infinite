@@ -10,11 +10,11 @@ var sim
 func _init(sim_ref) -> void:
 	sim = sim_ref
 
+
 ## Inertia walk toward a seek target using the same cardinal pathing as active goals.
 func _coast(i: int, tx: float, ty: float, speed: float, dt: float) -> void:
 	# Same cardinal/BFS stepper as _walk — coast must not charge diagonals into trees.
 	_walk(i, tx, ty, speed, dt)
-
 
 
 ## Drifts along the current facing, peeling around trees when the forward cell is blocked.
@@ -23,7 +23,9 @@ func _coast_dir(i: int, speed: float, dt: float) -> void:
 	if absf(sim.dir_x[i]) + absf(sim.dir_y[i]) < 0.01 or step < 0.01:
 		return
 	_snap_dir_cardinal(i)
-	if _move_cardinal_toward(i, sim.pos_x[i] + sim.dir_x[i] * 32.0, sim.pos_y[i] + sim.dir_y[i] * 32.0, step):
+	if _move_cardinal_toward(
+		i, sim.pos_x[i] + sim.dir_x[i] * 32.0, sim.pos_y[i] + sim.dir_y[i] * 32.0, step
+	):
 		return
 	# Peel around the tree — never freeze with dir=0 until the next seek.
 	var peel = _open_dir(i, Vector2(sim.dir_x[i], sim.dir_y[i]))
@@ -33,7 +35,9 @@ func _coast_dir(i: int, speed: float, dt: float) -> void:
 		sim.dir_x[i] = peel.x
 		sim.dir_y[i] = peel.y
 		_snap_dir_cardinal(i)
-		if _move_cardinal_toward(i, sim.pos_x[i] + sim.dir_x[i] * 32.0, sim.pos_y[i] + sim.dir_y[i] * 32.0, step):
+		if _move_cardinal_toward(
+			i, sim.pos_x[i] + sim.dir_x[i] * 32.0, sim.pos_y[i] + sim.dir_y[i] * 32.0, step
+		):
 			return
 	if sim.collision._move_blocked(sim.pos_x[i], sim.pos_y[i]) or sim.collision._corner_trap(i):
 		sim.collision._unstick(i)
@@ -41,7 +45,6 @@ func _coast_dir(i: int, speed: float, dt: float) -> void:
 		_pick_wander(i)
 	if i < sim.seek_t.size():
 		sim.seek_t[i] = 0.0
-
 
 
 ## Snaps movement intent to a single cardinal axis for grid-safe locomotion.
@@ -54,7 +57,6 @@ func _snap_dir_cardinal(i: int) -> void:
 		sim.dir_x[i] = 0.0
 
 
-
 ## Detects convex corners or obstacles blocking the straight haul line toward the factory.
 func _haul_path_blocked(i: int, tx: float, ty: float) -> bool:
 	var dx = tx - sim.pos_x[i]
@@ -63,7 +65,6 @@ func _haul_path_blocked(i: int, tx: float, ty: float) -> bool:
 	if dist < 20.0:
 		return false
 	return _goal_path_blocked(sim.pos_x[i], sim.pos_y[i], dx / dist, dy / dist, mini(dist, 56.0))
-
 
 
 ## Picks a local inland hop that still progresses ore delivery when the direct path is blocked.
@@ -78,7 +79,10 @@ func _haul_waypoint(i: int, tx: float, ty: float) -> Vector2:
 	# Prefer the hop already in seek — flipping every frame loops the hauler.
 	if i < sim.seek_t.size() and sim.seek_t[i] > 0.15:
 		var kept = Vector2(sim.seek_x[i], sim.seek_y[i])
-		if origin.distance_squared_to(kept) > 14.0 * 14.0 and not sim.collision._move_blocked(kept.x, kept.y):
+		if (
+			origin.distance_squared_to(kept) > 14.0 * 14.0
+			and not sim.collision._move_blocked(kept.x, kept.y)
+		):
 			if (kept - origin).normalized().dot(goal_dir) > 0.05:
 				return kept
 	var inland = _inland_dir(i)
@@ -113,7 +117,6 @@ func _haul_waypoint(i: int, tx: float, ty: float) -> Vector2:
 	return goal
 
 
-
 ## Idle exploration movement when no need or job owns the agent this tick.
 func _wander(i: int, speed: float, dt: float) -> void:
 	# Drop stale seek (tub/food/…) or debug path and coast keep chasing it.
@@ -125,13 +128,16 @@ func _wander(i: int, speed: float, dt: float) -> void:
 	if absf(sim.dir_x[i]) + absf(sim.dir_y[i]) < 0.01:
 		return
 	_snap_dir_cardinal(i)
-	if sim.collision._move_blocked(sim.pos_x[i] + sim.dir_x[i] * 12.0, sim.pos_y[i] + sim.dir_y[i] * 12.0):
+	if sim.collision._move_blocked(
+		sim.pos_x[i] + sim.dir_x[i] * 12.0, sim.pos_y[i] + sim.dir_y[i] * 12.0
+	):
 		_pick_wander(i)
 		_snap_dir_cardinal(i)
 		if absf(sim.dir_x[i]) + absf(sim.dir_y[i]) < 0.01:
 			return
-	_move_cardinal_toward(i, sim.pos_x[i] + sim.dir_x[i] * 32.0, sim.pos_y[i] + sim.dir_y[i] * 32.0, speed * dt)
-
+	_move_cardinal_toward(
+		i, sim.pos_x[i] + sim.dir_x[i] * 32.0, sim.pos_y[i] + sim.dir_y[i] * 32.0, speed * dt
+	)
 
 
 ## Chooses a new wander heading from curiosity, shore bias, and local clearance.
@@ -154,7 +160,6 @@ func _pick_wander(i: int) -> void:
 	sim.wander_t[i] = randf_range(0.9, 2.8)
 
 
-
 ## Blends shore push, nearby building pull, and random exploration for wander steering.
 func _curious_dir(i: int) -> Vector2:
 	var shore = _shore_push(i)
@@ -170,7 +175,6 @@ func _curious_dir(i: int) -> Vector2:
 	if mixed.length_squared() < 0.01:
 		return explore
 	return mixed.normalized()
-
 
 
 ## Unit direction toward a random nearby building or open map point for casual roaming.
@@ -202,7 +206,6 @@ func _curiosity_spot(i: int) -> Vector2:
 	return Vector2(cos(ang), sin(ang))
 
 
-
 ## Steering away from water and hard blocks so wanderers stay on buildable land.
 func _shore_push(i: int) -> Vector2:
 	var push = Vector2.ZERO
@@ -210,14 +213,16 @@ func _shore_push(i: int) -> Vector2:
 		var a = float(n) * TAU * 0.125
 		var sx = cos(a)
 		var sy = sin(a)
-		if sim.collision._tile_at(sim.pos_x[i] + sx * 10.0, sim.pos_y[i] + sy * 10.0) == Catalog.TILE_WATER:
+		if (
+			sim.collision._tile_at(sim.pos_x[i] + sx * 10.0, sim.pos_y[i] + sy * 10.0)
+			== Catalog.TILE_WATER
+		):
 			push -= Vector2(sx, sy)
 		elif sim.collision._move_blocked(sim.pos_x[i] + sx * 10.0, sim.pos_y[i] + sy * 10.0):
 			push -= Vector2(sx, sy) * 0.55
 	if push.length_squared() < 0.01:
 		return Vector2.ZERO
 	return push.normalized()
-
 
 
 ## Bias toward the island interior center for haul waypoints and path scoring.
@@ -228,11 +233,9 @@ func _inland_dir(i: int) -> Vector2:
 	return to.normalized()
 
 
-
 ## Unobstructed distance along a direction from the agent's current position.
 func _clear_run(i: int, dx: float, dy: float) -> float:
 	return sim.collision._clear_run_at(sim.pos_x[i], sim.pos_y[i], dx, dy)
-
 
 
 ## Best cardinal escape direction around obstacles favoring clearance and preferred bearing.
@@ -268,7 +271,6 @@ func _open_dir(i: int, prefer: Vector2) -> Vector2:
 	return best
 
 
-
 ## Picks left or right tangent around a blocked forward goal for corner peeling.
 func _side_dir(i: int, goal: Vector2) -> Vector2:
 	# Tangents around a blocked goal. Shore-push aims backward and restarts the corner loop.
@@ -285,13 +287,11 @@ func _side_dir(i: int, goal: Vector2) -> Vector2:
 	return left if run_l >= run_r else right
 
 
-
 ## Briefly suppresses replanned seeks after an unstick or failed step to reduce oscillation.
 func _hold_avoid(i: int, secs: float = 0.2) -> void:
 	if i < 0 or i >= sim.avoid_t.size():
 		return
 	sim.avoid_t[i] = maxf(sim.avoid_t[i], secs)
-
 
 
 ## Goal-directed locomotion with BFS hops, peeling, unstick, and seek memory for agents.
@@ -304,7 +304,10 @@ func _walk(i: int, tx: float, ty: float, speed: float, dt: float) -> void:
 		if i < sim.seek_t.size():
 			sim.seek_t[i] = 0.0
 		if sim.save_perf_mode:
-			sim.set_meta("_ap_walk_us", int(sim.get_meta("_ap_walk_us", 0)) + (Time.get_ticks_usec() - _walk_t0))
+			sim.set_meta(
+				"_ap_walk_us",
+				int(sim.get_meta("_ap_walk_us", 0)) + (Time.get_ticks_usec() - _walk_t0)
+			)
 		return
 	var dx = tx - sim.pos_x[i]
 	var dy = ty - sim.pos_y[i]
@@ -315,7 +318,10 @@ func _walk(i: int, tx: float, ty: float, speed: float, dt: float) -> void:
 		if i < sim.avoid_t.size():
 			sim.avoid_t[i] = 0.0
 		if sim.save_perf_mode:
-			sim.set_meta("_ap_walk_us", int(sim.get_meta("_ap_walk_us", 0)) + (Time.get_ticks_usec() - _walk_t0))
+			sim.set_meta(
+				"_ap_walk_us",
+				int(sim.get_meta("_ap_walk_us", 0)) + (Time.get_ticks_usec() - _walk_t0)
+			)
 		return
 	if i < sim.seek_t.size():
 		sim.seek_x[i] = tx
@@ -331,7 +337,10 @@ func _walk(i: int, tx: float, ty: float, speed: float, dt: float) -> void:
 		if i < sim.seek_t.size():
 			sim.seek_t[i] = 0.0
 		if sim.save_perf_mode:
-			sim.set_meta("_ap_walk_us", int(sim.get_meta("_ap_walk_us", 0)) + (Time.get_ticks_usec() - _walk_t0))
+			sim.set_meta(
+				"_ap_walk_us",
+				int(sim.get_meta("_ap_walk_us", 0)) + (Time.get_ticks_usec() - _walk_t0)
+			)
 		return
 	# Already on the best open cell (blocked goal / dead-end approach) — stop, do not unstick-spin.
 	if absf(hop.x - sim.pos_x[i]) <= 0.5 and absf(hop.y - sim.pos_y[i]) <= 0.5:
@@ -339,7 +348,10 @@ func _walk(i: int, tx: float, ty: float, speed: float, dt: float) -> void:
 			if i < sim.seek_t.size():
 				sim.seek_t[i] = 0.0
 		if sim.save_perf_mode:
-			sim.set_meta("_ap_walk_us", int(sim.get_meta("_ap_walk_us", 0)) + (Time.get_ticks_usec() - _walk_t0))
+			sim.set_meta(
+				"_ap_walk_us",
+				int(sim.get_meta("_ap_walk_us", 0)) + (Time.get_ticks_usec() - _walk_t0)
+			)
 		return
 	var moved = _steer_toward(i, hop.x, hop.y, step)
 	if not moved:
@@ -352,9 +364,14 @@ func _walk(i: int, tx: float, ty: float, speed: float, dt: float) -> void:
 			sim.dir_x[i] = peel.x
 			sim.dir_y[i] = peel.y
 			_snap_dir_cardinal(i)
-			moved = _move_cardinal_toward(i, sim.pos_x[i] + sim.dir_x[i] * 32.0, sim.pos_y[i] + sim.dir_y[i] * 32.0, step)
+			moved = _move_cardinal_toward(
+				i, sim.pos_x[i] + sim.dir_x[i] * 32.0, sim.pos_y[i] + sim.dir_y[i] * 32.0, step
+			)
 		if not moved:
-			if sim.collision._move_blocked(sim.pos_x[i], sim.pos_y[i]) or sim.collision._corner_trap(i):
+			if (
+				sim.collision._move_blocked(sim.pos_x[i], sim.pos_y[i])
+				or sim.collision._corner_trap(i)
+			):
 				sim.collision._unstick(i)
 			if i < sim.seek_t.size():
 				sim.seek_t[i] = 0.0
@@ -363,8 +380,9 @@ func _walk(i: int, tx: float, ty: float, speed: float, dt: float) -> void:
 		if i < sim.seek_t.size():
 			sim.seek_t[i] = 0.0
 	if sim.save_perf_mode:
-		sim.set_meta("_ap_walk_us", int(sim.get_meta("_ap_walk_us", 0)) + (Time.get_ticks_usec() - _walk_t0))
-
+		sim.set_meta(
+			"_ap_walk_us", int(sim.get_meta("_ap_walk_us", 0)) + (Time.get_ticks_usec() - _walk_t0)
+		)
 
 
 ## Steps one frame toward a hop using cardinal alignment on grid neighbors else free steer.
@@ -403,7 +421,6 @@ func _steer_toward(i: int, tx: float, ty: float, step: float) -> bool:
 	return _move_cardinal_toward(i, tx, ty, step)
 
 
-
 ## Moves along one axis per frame to avoid wedging agents into tree corners.
 func _move_cardinal_toward(i: int, tx: float, ty: float, step: float) -> bool:
 	# One axis per frame — diagonals wedge thronglets into tree/rock corners.
@@ -434,7 +451,6 @@ func _move_cardinal_toward(i: int, tx: float, ty: float, step: float) -> bool:
 	return false
 
 
-
 ## Next world waypoint toward a goal via axis clearance or one BFS grid step.
 func _path_hop(fx: float, fy: float, tx: float, ty: float) -> Vector2:
 	# Next waypoint: open-field goal, else one BFS cell (never a far L-corner —
@@ -453,7 +469,6 @@ func _path_hop(fx: float, fy: float, tx: float, ty: float) -> Vector2:
 	return sim.world_entities._cell_world(next_cell)
 
 
-
 ## True when a straight segment between two points has no blocking tiles along it.
 func _axis_clear(ax: float, ay: float, bx: float, by: float) -> bool:
 	var dx = bx - ax
@@ -467,7 +482,6 @@ func _axis_clear(ax: float, ay: float, bx: float, by: float) -> bool:
 		if sim.collision._move_blocked(ax + dx * t, ay + dy * t):
 			return false
 	return true
-
 
 
 ## First walkable grid step from [param start] toward [param goal] within PATH_BFS_MAX.
@@ -512,7 +526,6 @@ func _bfs_next_cell(start: Vector2i, goal: Vector2i) -> Vector2i:
 	if not came.has(step) or came[step] != start:
 		return miss
 	return step
-
 
 
 ## Full cardinal cell path from start to goal or best approach when the goal cell is blocked.
@@ -567,7 +580,6 @@ func _bfs_path_cells(start: Vector2i, goal: Vector2i) -> Array[Vector2i]:
 	return out
 
 
-
 ## Whether a diagonal step hits an inside corner between two axis blockers.
 func _convex_corner_at(px: float, py: float, dx: float, dy: float) -> bool:
 	var sx = 0.0 if absf(dx) < 0.001 else signf(dx)
@@ -578,7 +590,6 @@ func _convex_corner_at(px: float, py: float, dx: float, dy: float) -> bool:
 	var can_x = not sim.collision._move_blocked(px + sx * probe, py)
 	var can_y = not sim.collision._move_blocked(px, py + sy * probe)
 	return can_x and can_y and sim.collision._move_blocked(px + sx * probe, py + sy * probe)
-
 
 
 ## Raycast along a move intent for blockers or convex corners within a limit.
@@ -598,7 +609,6 @@ func _goal_path_blocked(px: float, py: float, dx: float, dy: float, limit: float
 		if _convex_corner_at(x, y, dx, dy):
 			return true
 	return false
-
 
 
 ## Axis-separated slide for one agent against blockers; updates wear and spatial hash.
@@ -668,5 +678,3 @@ func _move(i: int, dx: float, dy: float) -> void:
 	if sim.pos_x[i] != ox or sim.pos_y[i] != oy:
 		sim.paths._wear_ground(i)
 		sim.spatial._hash_relocate(i)
-
-

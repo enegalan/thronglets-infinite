@@ -1,0 +1,13 @@
+# GDScript formatter config (gdtoolkit / gdformat).
+# Docs: https://github.com/Scony/godot-gdscript-toolkit/wiki/4.-Formatter
+#
+# use_spaces: null → tabs (Godot style). Integer → that many spaces.
+
+line_length: 100
+safety_checks: true
+use_spaces: null
+
+excluded_directories: !!set
+  .git: null
+  .godot: null
+  references: null

@@ -22,13 +22,10 @@ var void_back_draws: Array = []
 ## Kit-drag and placement ghosts rendered on top of sorted world props.
 var drag_front: Array = []
 
+
 ## Constructs a draw context for the current frame and view.
 static func make(
-	p_host: Node2D,
-	p_cam: CameraRig,
-	p_time: float,
-	p_view: Rect2,
-	p_far: bool
+	p_host: Node2D, p_cam: CameraRig, p_time: float, p_view: Rect2, p_far: bool
 ) -> DrawContext:
 	var ctx: DrawContext = new()
 	ctx.host = p_host
@@ -37,4 +34,3 @@ static func make(
 	ctx.view = p_view
 	ctx.far_view = p_far
 	return ctx
-

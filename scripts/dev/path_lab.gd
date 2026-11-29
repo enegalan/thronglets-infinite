@@ -30,34 +30,77 @@ const FILL_DEMOS := [
 	{"label": "3x3", "size": Vector2i(3, 3)},
 	{"label": "2x5", "size": Vector2i(2, 5)},
 	{"label": "4x4", "size": Vector2i(4, 4)},
-	{"label": "2x2+E", "cells": [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 0)]},
-	{"label": "2x2+S", "cells": [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(1, 2)]},
+	{
+		"label": "2x2+E",
+		"cells": [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 0)]
+	},
+	{
+		"label": "2x2+S",
+		"cells": [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(1, 2)]
+	},
 	# Stub east vs west of bottom row → fill_t_s_nw vs fill_t_s_ne (not the same tile).
-	{"label": "2x2+Ebot", "cells": [
-		Vector2i(0, 0), Vector2i(1, 0),
-		Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1),
-	]},
-	{"label": "2x2+Wbot", "cells": [
-		Vector2i(1, 0), Vector2i(2, 0),
-		Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1),
-	]},
+	{
+		"label": "2x2+Ebot",
+		"cells":
+		[
+			Vector2i(0, 0),
+			Vector2i(1, 0),
+			Vector2i(0, 1),
+			Vector2i(1, 1),
+			Vector2i(2, 1),
+		]
+	},
+	{
+		"label": "2x2+Wbot",
+		"cells":
+		[
+			Vector2i(1, 0),
+			Vector2i(2, 0),
+			Vector2i(0, 1),
+			Vector2i(1, 1),
+			Vector2i(2, 1),
+		]
+	},
 	# 2x2 + east+south stubs off SE corner → fill_bend_nw (tile 12).
-	{"label": "2x2+ES", "cells": [
-		Vector2i(0, 0), Vector2i(1, 0),
-		Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1),
-		Vector2i(1, 2),
-	]},
+	{
+		"label": "2x2+ES",
+		"cells":
+		[
+			Vector2i(0, 0),
+			Vector2i(1, 0),
+			Vector2i(0, 1),
+			Vector2i(1, 1),
+			Vector2i(2, 1),
+			Vector2i(1, 2),
+		]
+	},
 	# Middle of a 3-row / offset sandwich → fill_pipe (tile 11), not solid 8.
-	{"label": "pipeW", "cells": [
-		Vector2i(0, 0), Vector2i(1, 0),
-		Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1),
-		Vector2i(0, 2), Vector2i(1, 2),
-	]},
-	{"label": "pipeE", "cells": [
-		Vector2i(1, 0), Vector2i(2, 0),
-		Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1),
-		Vector2i(1, 2), Vector2i(2, 2),
-	]},
+	{
+		"label": "pipeW",
+		"cells":
+		[
+			Vector2i(0, 0),
+			Vector2i(1, 0),
+			Vector2i(0, 1),
+			Vector2i(1, 1),
+			Vector2i(2, 1),
+			Vector2i(0, 2),
+			Vector2i(1, 2),
+		]
+	},
+	{
+		"label": "pipeE",
+		"cells":
+		[
+			Vector2i(1, 0),
+			Vector2i(2, 0),
+			Vector2i(0, 1),
+			Vector2i(1, 1),
+			Vector2i(2, 1),
+			Vector2i(1, 2),
+			Vector2i(2, 2),
+		]
+	},
 ]
 
 ## Main scene host (DevBench.main).
@@ -191,9 +234,12 @@ func handle_click(_shift: bool) -> void:
 		var card := _mask_from_worn(cell, paint_cells) if paint_cells.has(key) else 0
 		var diag := _diag_from_worn(cell, paint_cells) if paint_cells.has(key) else 0
 		var tid := PathLabTune.type_id(card, diag) if paint_cells.has(key) else "-"
-		_set_status("PINTURA %s @ %d,%d → %s" % [
-			"ON" if paint_cells.has(key) else "OFF", cell.x, cell.y, tid
-		])
+		_set_status(
+			(
+				"PINTURA %s @ %d,%d → %s"
+				% ["ON" if paint_cells.has(key) else "OFF", cell.x, cell.y, tid]
+			)
+		)
 
 
 ## Builds left type list and bottom inspector.
@@ -510,14 +556,19 @@ func _set_piece_for_id(id: String, piece: String) -> void:
 		var thin: Array = cfg.thin
 		while thin.size() < 16:
 			var m := thin.size()
-			thin.append({
-				"mask": m,
-				"id": PathLabTune.thin_id(m),
-				"label": PathLabTune.label_for(m),
-				"kind": PathLabTune.kind_for(m),
-				"dirs": PathLabTune.mask_dirs(m),
-				"piece": PathLabTune.DEFAULT_THIN[m],
-			})
+			(
+				thin
+				. append(
+					{
+						"mask": m,
+						"id": PathLabTune.thin_id(m),
+						"label": PathLabTune.label_for(m),
+						"kind": PathLabTune.kind_for(m),
+						"dirs": PathLabTune.mask_dirs(m),
+						"piece": PathLabTune.DEFAULT_THIN[m],
+					}
+				)
+			)
 		var row: Dictionary = thin[mask] if typeof(thin[mask]) == TYPE_DICTIONARY else {}
 		row.mask = mask
 		row.id = PathLabTune.thin_id(mask)
@@ -540,12 +591,17 @@ func _set_piece_for_id(id: String, piece: String) -> void:
 			found = true
 			break
 	if not found:
-		fill.append({
-			"id": id,
-			"label": PathLabTune.label_for_id(id),
-			"kind": "relleno",
-			"piece": piece,
-		})
+		(
+			fill
+			. append(
+				{
+					"id": id,
+					"label": PathLabTune.label_for_id(id),
+					"kind": "relleno",
+					"piece": piece,
+				}
+			)
+		)
 	cfg.fill = fill
 
 
@@ -573,7 +629,7 @@ func _rebuild_world() -> void:
 	for mask in range(16):
 		var cluster := Vector2i(mask % 4, int(mask / 4))
 		var center := GALLERY_ORIGIN + cluster * CLUSTER_STRIDE + Vector2i(1, 1)
-		var worn := {("%d,%d" % [center.x, center.y]): true}
+		var worn := {"%d,%d" % [center.x, center.y]: true}
 		if mask & PathLabTune.N:
 			worn["%d,%d" % [center.x, center.y - 1]] = true
 		if mask & PathLabTune.E:
@@ -603,23 +659,33 @@ func _rebuild_world() -> void:
 		for key in worn.keys():
 			var parts := str(key).split(",")
 			var cell := Vector2i(int(parts[0]), int(parts[1]))
-			hotspots[cell] = PathLabTune.type_id(_mask_from_worn(cell, worn), _diag_from_worn(cell, worn))
+			hotspots[cell] = PathLabTune.type_id(
+				_mask_from_worn(cell, worn), _diag_from_worn(cell, worn)
+			)
 
 	# Paint playground
 	_stamp_worn(paint_cells, "", Vector2i(-999, -999), true)
 
 
 ## Stamps sprites/labels for every cell in [param worn].
-func _stamp_worn(worn: Dictionary, force_id: String, highlight_cell: Vector2i, label_all: bool = false) -> void:
+func _stamp_worn(
+	worn: Dictionary, force_id: String, highlight_cell: Vector2i, label_all: bool = false
+) -> void:
 	for key in worn.keys():
 		var parts := str(key).split(",")
 		var cell := Vector2i(int(parts[0]), int(parts[1]))
 		var card := _mask_from_worn(cell, worn)
 		var diag := _diag_from_worn(cell, worn)
-		var tid := force_id if force_id != "" and cell == highlight_cell else PathLabTune.type_id(card, diag)
+		var tid := (
+			force_id
+			if force_id != "" and cell == highlight_cell
+			else PathLabTune.type_id(card, diag)
+		)
 		var piece := _piece_for_id(tid)
-		var highlight := (force_id != "" and cell == highlight_cell and force_id == selected_id) \
+		var highlight := (
+			(force_id != "" and cell == highlight_cell and force_id == selected_id)
 			or (tid == selected_id)
+		)
 		_place_sprite(cell, piece, highlight)
 		if force_id != "" and cell == highlight_cell:
 			hotspots[cell] = force_id
@@ -663,11 +729,16 @@ func _place_sprite(cell: Vector2i, piece: String, highlight: bool) -> void:
 ## Queues a floating caption above [param cell].
 func _place_label(cell: Vector2i, text: String, selected: bool) -> void:
 	var iso: Vector2 = main.cam_rig.to_iso(Catalog.cell_world(cell))
-	captions.append({
-		"pos": iso + Vector2(0, -22),
-		"text": text,
-		"selected": selected,
-	})
+	(
+		captions
+		. append(
+			{
+				"pos": iso + Vector2(0, -22),
+				"text": text,
+				"selected": selected,
+			}
+		)
+	)
 
 
 ## Cardinal neighbor mask from a worn-cell dictionary.
@@ -704,8 +775,12 @@ func _diag_from_worn(cell: Vector2i, worn: Dictionary) -> int:
 
 ## Whether [param cell] is inside the paint playground.
 func _in_paint(cell: Vector2i) -> bool:
-	return cell.x >= PAINT_ORIGIN.x and cell.y >= PAINT_ORIGIN.y \
-		and cell.x < PAINT_ORIGIN.x + PAINT_SIZE.x and cell.y < PAINT_ORIGIN.y + PAINT_SIZE.y
+	return (
+		cell.x >= PAINT_ORIGIN.x
+		and cell.y >= PAINT_ORIGIN.y
+		and cell.x < PAINT_ORIGIN.x + PAINT_SIZE.x
+		and cell.y < PAINT_ORIGIN.y + PAINT_SIZE.y
+	)
 
 
 ## Cell span of one FILL_DEMOS entry (size or cells bbox).
@@ -755,7 +830,12 @@ func _draw() -> void:
 	if not poly.is_empty():
 		for y in PAINT_SIZE.y:
 			for x in PAINT_SIZE.x:
-				_stroke_cell(PAINT_ORIGIN + Vector2i(x, y), poly, Color(0.35, 0.7, 1.0, 0.18), Color(0, 0, 0, 0))
+				_stroke_cell(
+					PAINT_ORIGIN + Vector2i(x, y),
+					poly,
+					Color(0.35, 0.7, 1.0, 0.18),
+					Color(0, 0, 0, 0)
+				)
 		# Outline fill demos (same wrap layout as _rebuild_world).
 		for slot in _fill_demo_layout():
 			var demo: Dictionary = slot.demo
@@ -768,7 +848,12 @@ func _draw() -> void:
 				var size: Vector2i = demo.size
 				for y in size.y:
 					for x in size.x:
-						_stroke_cell(origin + Vector2i(x, y), poly, Color(1.0, 0.7, 0.25, 0.35), Color(0, 0, 0, 0))
+						_stroke_cell(
+							origin + Vector2i(x, y),
+							poly,
+							Color(1.0, 0.7, 0.25, 0.35),
+							Color(0, 0, 0, 0)
+						)
 	for row in captions:
 		var text := str(row.text)
 		var pos: Vector2 = row.pos
@@ -776,17 +861,53 @@ func _draw() -> void:
 		var color := Color(1.0, 0.92, 0.45) if selected else Color(0.95, 0.9, 0.8)
 		var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10)
 		var at := pos - Vector2(size.x * 0.5, 0)
-		draw_string(font, at + Vector2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0, 0, 0, 0.85))
+		draw_string(
+			font, at + Vector2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0, 0, 0, 0.85)
+		)
 		draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, color)
 	var g_title: Vector2 = main.cam_rig.to_iso(Catalog.cell_world(GALLERY_ORIGIN + Vector2i(1, -1)))
-	draw_string(font, g_title + Vector2(1, 1), "FINAS", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0, 0, 0, 0.85))
+	draw_string(
+		font,
+		g_title + Vector2(1, 1),
+		"FINAS",
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		12,
+		Color(0, 0, 0, 0.85)
+	)
 	draw_string(font, g_title, "FINAS", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.95, 0.75))
 	var f_title: Vector2 = main.cam_rig.to_iso(Catalog.cell_world(FILL_ORIGIN + Vector2i(0, -2)))
-	draw_string(font, f_title + Vector2(1, 1), "RELLENOS 2xN / MxN", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0, 0, 0, 0.85))
-	draw_string(font, f_title, "RELLENOS 2xN / MxN", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1.0, 0.75, 0.35))
+	draw_string(
+		font,
+		f_title + Vector2(1, 1),
+		"RELLENOS 2xN / MxN",
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		12,
+		Color(0, 0, 0, 0.85)
+	)
+	draw_string(
+		font,
+		f_title,
+		"RELLENOS 2xN / MxN",
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		12,
+		Color(1.0, 0.75, 0.35)
+	)
 	var p_title: Vector2 = main.cam_rig.to_iso(Catalog.cell_world(PAINT_ORIGIN + Vector2i(0, -1)))
-	draw_string(font, p_title + Vector2(1, 1), "PINTURA (click)", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0, 0, 0, 0.85))
-	draw_string(font, p_title, "PINTURA (click)", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.55, 0.85, 1.0))
+	draw_string(
+		font,
+		p_title + Vector2(1, 1),
+		"PINTURA (click)",
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		12,
+		Color(0, 0, 0, 0.85)
+	)
+	draw_string(
+		font, p_title, "PINTURA (click)", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.55, 0.85, 1.0)
+	)
 
 
 ## Strokes one iso cell diamond.

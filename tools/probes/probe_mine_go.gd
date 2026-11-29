@@ -1,6 +1,5 @@
 extends SceneTree
 
-
 ## Headless check that diggers path to mine gates and enter extraction.
 
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
@@ -57,7 +56,11 @@ func _run() -> void:
 			mine = b
 			break
 	for it in sim.items:
-		if int(it.kind) == Catalog.ITEM_WOOD or int(it.kind) == Catalog.ITEM_ORE or int(it.kind) == Catalog.ITEM_BONE:
+		if (
+			int(it.kind) == Catalog.ITEM_WOOD
+			or int(it.kind) == Catalog.ITEM_ORE
+			or int(it.kind) == Catalog.ITEM_BONE
+		):
 			it.dead = true
 	var gate = sim.collision._approach_building(mine, -1)
 	# Find a walkable spawn ~120px from the gate.
@@ -84,9 +87,19 @@ func _run() -> void:
 	sim.dialogue._restore_gaze()
 	sim.frozen = false
 	var start_d = _dist(sim.pos_x[id], sim.pos_y[id], float(mine.x), float(mine.y))
-	print("PROBE start_d=%.1f spawn=(%.1f,%.1f) gate=(%.1f,%.1f) blocked=%s" % [
-		start_d, spawn.x, spawn.y, gate.x, gate.y, str(sim.collision._move_blocked(spawn.x, spawn.y)),
-	])
+	print(
+		(
+			"PROBE start_d=%.1f spawn=(%.1f,%.1f) gate=(%.1f,%.1f) blocked=%s"
+			% [
+				start_d,
+				spawn.x,
+				spawn.y,
+				gate.x,
+				gate.y,
+				str(sim.collision._move_blocked(spawn.x, spawn.y)),
+			]
+		)
+	)
 	var dt = 1.0 / 30.0
 	var worked = false
 	var min_d = start_d
@@ -103,15 +116,34 @@ func _run() -> void:
 		sim._step(dt)
 		var d = _dist(sim.pos_x[id], sim.pos_y[id], float(mine.x), float(mine.y))
 		min_d = minf(min_d, d)
-		if int(sim.act[id]) == SimScript.ACT_WORK and int(sim.mine_job[id]) == int(mine.id) and d < 80.0:
+		if (
+			int(sim.act[id]) == SimScript.ACT_WORK
+			and int(sim.mine_job[id]) == int(mine.id)
+			and d < 80.0
+		):
 			worked = true
 		if frame % 30 == 0:
-			print("SHOT t=%.1f d=%.1f job=%d act=%d pos=(%.1f,%.1f)" % [
-				float(frame) * dt, d, int(sim.mine_job[id]), int(sim.act[id]), sim.pos_x[id], sim.pos_y[id],
-			])
+			print(
+				(
+					"SHOT t=%.1f d=%.1f job=%d act=%d pos=(%.1f,%.1f)"
+					% [
+						float(frame) * dt,
+						d,
+						int(sim.mine_job[id]),
+						int(sim.act[id]),
+						sim.pos_x[id],
+						sim.pos_y[id],
+					]
+				)
+			)
 		if worked:
 			break
-	print("PROBE worked=%s min_d=%.1f job=%d act=%d" % [str(worked), min_d, int(sim.mine_job[id]), int(sim.act[id])])
+	print(
+		(
+			"PROBE worked=%s min_d=%.1f job=%d act=%d"
+			% [str(worked), min_d, int(sim.mine_job[id]), int(sim.act[id])]
+		)
+	)
 	print("PROBE result=%s" % ("PASS" if worked else "FAIL"))
 	quit(0 if worked else 1)
 

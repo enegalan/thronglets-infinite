@@ -10,6 +10,7 @@ var sim
 func _init(sim_ref) -> void:
 	sim = sim_ref
 
+
 ## Updates every living thronglet with full AI or budgeted LOD when the colony is huge.
 func _tick_agents(delta: float) -> void:
 	if sim.living_ids.is_empty():
@@ -62,7 +63,9 @@ func _tick_agents(delta: float) -> void:
 	# 2) Near camera: rotate idle seeks; leftovers coast so the view stays alive.
 	var near_ids: Array = []
 	if sim.view_rect.size != Vector2.ZERO:
-		near_ids = sim.spatial.query_rect(sim.view_rect.grow(sim.AGENT_NEAR_PAD), sim.AGENT_NEAR_BUDGET)
+		near_ids = sim.spatial.query_rect(
+			sim.view_rect.grow(sim.AGENT_NEAR_PAD), sim.AGENT_NEAR_BUDGET
+		)
 	var near_n = near_ids.size()
 	if near_n > 0:
 		var near_base = sim.frame_i % near_n
@@ -145,7 +148,6 @@ func _tick_agents(delta: float) -> void:
 	_publish_mood()
 
 
-
 ## Resizes the per-slot once-per-frame guard array when thronglet capacity grows.
 func _ensure_agent_done_frame() -> void:
 	var need = sim.slot_count
@@ -155,7 +157,6 @@ func _ensure_agent_done_frame() -> void:
 	sim._agent_done_frame.resize(need)
 	for k in range(old, need):
 		sim._agent_done_frame[k] = -1
-
 
 
 ## Whether this agent must run full pathing each frame due to haul, mine job, or item claim.
@@ -171,7 +172,6 @@ func _agent_has_hard_goal(i: int) -> bool:
 	return false
 
 
-
 ## True when the thronglet is seeking or holding a goal that needs continuous movement.
 func _agent_has_goal(i: int) -> bool:
 	# Any active walk needs every-frame _walk — coast cannot peel around buildings.
@@ -180,7 +180,6 @@ func _agent_has_goal(i: int) -> bool:
 	if i < sim.seek_t.size() and sim.seek_t[i] > 0.0:
 		return true
 	return false
-
 
 
 ## Tallies this agent into colony mood histogram buckets from fed, fun, and clean needs.
@@ -200,7 +199,6 @@ func _sample_mood(i: int) -> void:
 		sim._mood_happy += 1
 	else:
 		sim._mood_base += 1
-
 
 
 ## Picks the dominant colony mood face for UI from aggregated need samples this frame.
@@ -227,7 +225,6 @@ func _publish_mood() -> void:
 	sim._mood_freak = 0
 
 
-
 ## Full per-agent tick: needs decay, sticky actions, then seek decisions when allowed.
 func _tick_one(i: int, dt: float, decay: float = -1.0, allow_seek: bool = true) -> void:
 	if i < 0 or i >= sim.slot_count:
@@ -249,7 +246,6 @@ func _tick_one(i: int, dt: float, decay: float = -1.0, allow_seek: bool = true) 
 	if not _tick_busy(i, dt, true):
 		return
 	_tick_decide(i, dt)
-
 
 
 ## Decays needs, starvation, mitosis, social freezes; returns false when movement should stop.
@@ -324,7 +320,14 @@ func _tick_life(i: int, dt: float, decay: float) -> bool:
 			sim.dir_y[i] = 0.0
 	if sim.sleep_t[i] > 0.0:
 		sim.sleep_t[i] = maxf(0.0, sim.sleep_t[i] - dt)
-	elif sim.act[i] == 0 and sim.peer_t[i] <= 0.0 and sim.drop_t[i] <= 0.0 and sim.fed[i] >= Catalog.NEED_OK and sim.amused[i] >= Catalog.NEED_OK and sim.clean[i] >= Catalog.NEED_OK:
+	elif (
+		sim.act[i] == 0
+		and sim.peer_t[i] <= 0.0
+		and sim.drop_t[i] <= 0.0
+		and sim.fed[i] >= Catalog.NEED_OK
+		and sim.amused[i] >= Catalog.NEED_OK
+		and sim.clean[i] >= Catalog.NEED_OK
+	):
 		if ((sim.frame_i + i) % 180) == 0 and randf() < 0.08:
 			sim.sleep_t[i] = sim.SLEEP_DUR
 	if sim.act_t[i] > 0.0:
@@ -356,7 +359,6 @@ func _tick_life(i: int, dt: float, decay: float) -> bool:
 	return true
 
 
-
 ## Whether the current body action must persist while tied to food, tub, ride, ball, or mine.
 func _act_is_sticky(i: int) -> bool:
 	match int(sim.act[i]):
@@ -364,22 +366,30 @@ func _act_is_sticky(i: int) -> bool:
 			# Only while a claimed apple is still in bite range — avoids orphan Eat clips
 			# on the full AI path (n <= AGENT_FULL_CAP never runs _continue_eat alone).
 			var apple = _claimed_apple(i)
-			return not apple.is_empty() and sim.spatial._dist_i(i, float(apple.x), float(apple.y)) < 12.0
+			return (
+				not apple.is_empty()
+				and sim.spatial._dist_i(i, float(apple.x), float(apple.y)) < 12.0
+			)
 		# WASH is refreshed by scrub/shake act_t — never sticky or it loops forever.
 		sim.ACT_BATH:
-			return (i < sim.link_tub.size() and sim.link_tub[i] >= 0) \
+			return (
+				(i < sim.link_tub.size() and sim.link_tub[i] >= 0)
 				or (i < sim.link_guest.size() and sim.link_guest[i] >= 0)
+			)
 		sim.ACT_PLAY:
 			if i < sim.link_ball.size() and int(sim.link_ball[i]) >= 0:
 				return true
-			return (i < sim.link_ride.size() and sim.link_ride[i] >= 0) \
+			return (
+				(i < sim.link_ride.size() and sim.link_ride[i] >= 0)
 				or (i < sim.link_guest.size() and sim.link_guest[i] >= 0)
+			)
 		sim.ACT_WORK:
-			return (i < sim.link_guest.size() and sim.link_guest[i] >= 0) \
+			return (
+				(i < sim.link_guest.size() and sim.link_guest[i] >= 0)
 				or (i < sim.mine_job.size() and int(sim.mine_job[i]) >= 0)
+			)
 		_:
 			return false
-
 
 
 ## Low-budget motion: finish eats and building visits, else coast along seek or wander heading.
@@ -404,9 +414,11 @@ func _tick_busy_or_coast(i: int, dt: float) -> void:
 	if _continue_sticky_play_or_work(i, dt):
 		return
 	# Most agents are free walkers: skip tub/ride/guest scans via O(1) link checks.
-	var linked = (i < sim.link_tub.size() and sim.link_tub[i] >= 0) \
-		or (i < sim.link_ride.size() and sim.link_ride[i] >= 0) \
+	var linked = (
+		(i < sim.link_tub.size() and sim.link_tub[i] >= 0)
+		or (i < sim.link_ride.size() and sim.link_ride[i] >= 0)
 		or (i < sim.link_guest.size() and sim.link_guest[i] >= 0)
+	)
 	if linked:
 		if not _tick_busy(i, dt, false):
 			return
@@ -425,7 +437,6 @@ func _tick_busy_or_coast(i: int, dt: float) -> void:
 		if absf(sim.dir_x[i]) + absf(sim.dir_y[i]) < 0.01:
 			sim.agent_move._pick_wander(i)
 		sim.agent_move._coast_dir(i, speed, dt)
-
 
 
 ## Handles bath, carousel, and guest-building occupancy; may charge mitosis when needs are met.
@@ -460,8 +471,13 @@ func _tick_busy(i: int, dt: float, hard_unstick: bool) -> bool:
 			sim.building_sim._drop_guest(visit, i)
 		else:
 			var door = sim.collision._approach_building(visit, i)
-			var at_door = sim.spatial._dist_i(i, float(door.x), float(door.y)) < float(Catalog.TILE) * 1.25
-			if not sim.collision._inside_building_reach(sim.pos_x[i], sim.pos_y[i], visit) and not at_door:
+			var at_door = (
+				sim.spatial._dist_i(i, float(door.x), float(door.y)) < float(Catalog.TILE) * 1.25
+			)
+			if (
+				not sim.collision._inside_building_reach(sim.pos_x[i], sim.pos_y[i], visit)
+				and not at_door
+			):
 				if i < sim.seek_t.size() and sim.seek_t[i] > 0.0:
 					sim.agent_move._coast(i, sim.seek_x[i], sim.seek_y[i], sim.MOVE_SPEED, dt)
 				elif hard_unstick:
@@ -483,7 +499,12 @@ func _tick_busy(i: int, dt: float, hard_unstick: bool) -> bool:
 	if not riding_b.is_empty():
 		_do_roundabout_ride(i, riding_b, dt)
 		return false
-	var ready = sim.fed[i] >= Catalog.NEED_OK and sim.amused[i] >= Catalog.NEED_OK and sim.clean[i] >= Catalog.NEED_OK and sim.cool[i] <= 0.0
+	var ready = (
+		sim.fed[i] >= Catalog.NEED_OK
+		and sim.amused[i] >= Catalog.NEED_OK
+		and sim.clean[i] >= Catalog.NEED_OK
+		and sim.cool[i] <= 0.0
+	)
 	if ready:
 		sim.mito_charge[i] = minf(sim.MITOSIS_CHARGE, sim.mito_charge[i] + dt)
 		if sim.mito_charge[i] >= sim.MITOSIS_CHARGE:
@@ -493,7 +514,6 @@ func _tick_busy(i: int, dt: float, hard_unstick: bool) -> bool:
 	else:
 		sim.mito_charge[i] = maxf(0.0, sim.mito_charge[i] - dt * 1.5)
 	return true
-
 
 
 ## Priority planner: hunger, hygiene, haul, fun, mining, top-up needs, peers, then wander.
@@ -543,7 +563,11 @@ func _tick_decide(i: int, dt: float) -> void:
 	if _seek_mine(i, speed, dt):
 		_release_item_claims(i)
 		return
-	if sim.fed[i] < Catalog.NEED_OK or sim.clean[i] < Catalog.NEED_OK or sim.amused[i] < Catalog.NEED_OK:
+	if (
+		sim.fed[i] < Catalog.NEED_OK
+		or sim.clean[i] < Catalog.NEED_OK
+		or sim.amused[i] < Catalog.NEED_OK
+	):
 		var lack_fed = Catalog.NEED_OK - sim.fed[i]
 		var lack_clean = Catalog.NEED_OK - sim.clean[i]
 		var lack_fun = Catalog.NEED_OK - sim.amused[i]
@@ -589,7 +613,6 @@ func _tick_decide(i: int, dt: float) -> void:
 	sim.agent_move._wander(i, speed, dt)
 
 
-
 ## Begins the split animation when colony space allows and clears competing jobs.
 func _start_mitosis(i: int) -> void:
 	if sim.world_entities._space_blocks_mitosis(i):
@@ -600,7 +623,6 @@ func _start_mitosis(i: int) -> void:
 	sim.cool[i] = Catalog.MITOSIS_WAIT
 	sim.mito_charge[i] = 0.0
 	sim.mito_t[i] = sim.MITOSIS_ANIM
-
 
 
 ## Spawns a daughter thronglet beside the parent and plays colony growth feedback.
@@ -617,13 +639,18 @@ func _finish_mitosis(i: int) -> void:
 	sim.sfx_queue.append("uplink")
 
 
-
 ## Routes a hungry agent to the nearer of a claimable apple or a resting home visit.
 func _seek_food(i: int, speed: float, dt: float) -> bool:
 	var apple = _nearest_apple(i, 240.0)
-	var home = sim.building_sim._nearest_building_kinds(sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_DWELL, Catalog.BLD_FANCY], 280.0, i)
-	var apple_d = 999999.0 if apple.is_empty() else sim.spatial._dist_i(i, float(apple.x), float(apple.y))
-	var home_d = 999999.0 if home.is_empty() else sim.spatial._dist_i(i, float(home.x), float(home.y))
+	var home = sim.building_sim._nearest_building_kinds(
+		sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_DWELL, Catalog.BLD_FANCY], 280.0, i
+	)
+	var apple_d = (
+		999999.0 if apple.is_empty() else sim.spatial._dist_i(i, float(apple.x), float(apple.y))
+	)
+	var home_d = (
+		999999.0 if home.is_empty() else sim.spatial._dist_i(i, float(home.x), float(home.y))
+	)
 	if apple.is_empty() and home.is_empty():
 		return false
 	# Prefer the nearer option; houses feed while resting.
@@ -645,7 +672,6 @@ func _seek_food(i: int, speed: float, dt: float) -> bool:
 	return true
 
 
-
 ## Returns the ground apple this slot owns via link_claim, or empty if stale.
 func _claimed_apple(i: int) -> Dictionary:
 	if i < 0 or i >= sim.link_claim.size():
@@ -659,7 +685,6 @@ func _claimed_apple(i: int) -> Dictionary:
 	if int(it.get("claimer", -1)) != i:
 		return {}
 	return it
-
 
 
 ## Bite animation that refills fed and may despawn the apple when bites are exhausted.
@@ -689,7 +714,6 @@ func _chew_apple(i: int, apple: Dictionary, dt: float) -> void:
 		apple.claimer = -1
 
 
-
 ## Keeps chewing an in-range claimed apple across busy or cheap agent ticks.
 func _continue_eat(i: int, dt: float) -> bool:
 	var apple = _claimed_apple(i)
@@ -701,7 +725,6 @@ func _continue_eat(i: int, dt: float) -> bool:
 		return false
 	_chew_apple(i, apple, dt)
 	return true
-
 
 
 ## Maintains ball play or mine commute animations when full seek AI is skipped.
@@ -726,7 +749,10 @@ func _continue_sticky_play_or_work(i: int, dt: float) -> bool:
 			return false
 		sim.act[i] = sim.ACT_WORK
 		sim.act_t[i] = maxf(sim.act_t[i], 0.35)
-		if sim.collision._inside_building_reach(sim.pos_x[i], sim.pos_y[i], mine) or sim.building_sim._is_guest(mine, i):
+		if (
+			sim.collision._inside_building_reach(sim.pos_x[i], sim.pos_y[i], mine)
+			or sim.building_sim._is_guest(mine, i)
+		):
 			sim.dir_x[i] = 0.0
 			sim.dir_y[i] = 0.0
 			return true
@@ -734,7 +760,6 @@ func _continue_sticky_play_or_work(i: int, dt: float) -> bool:
 		sim.agent_move._walk(i, float(spot.x), float(spot.y), sim.MOVE_SPEED, dt)
 		return true
 	return false
-
 
 
 ## Resolves the ball item this agent is kicking via link_ball and claimer consistency.
@@ -754,7 +779,6 @@ func _linked_ball(i: int) -> Dictionary:
 	return it
 
 
-
 ## Walks to a dwelling rim and enters as guest for passive fed recovery indoors.
 func _approach_home_visit(i: int, home: Dictionary, speed: float, dt: float) -> bool:
 	if home.is_empty():
@@ -772,7 +796,6 @@ func _approach_home_visit(i: int, home: Dictionary, speed: float, dt: float) -> 
 	return true
 
 
-
 ## Finds the closest unheld apple respecting rival hunger priority and airborne items.
 func _nearest_apple(i: int, max_dist: float) -> Dictionary:
 	var best = {}
@@ -784,7 +807,11 @@ func _nearest_apple(i: int, max_dist: float) -> Dictionary:
 			continue
 		var who = int(it.get("claimer", -1))
 		if who >= 0 and who != i:
-			if who < sim.slot_count and sim.state[who] == Catalog.ST_LIVING and not _food_priority_beats(i, who):
+			if (
+				who < sim.slot_count
+				and sim.state[who] == Catalog.ST_LIVING
+				and not _food_priority_beats(i, who)
+			):
 				continue
 			if who < 0 or who >= sim.slot_count or sim.state[who] != Catalog.ST_LIVING:
 				_clear_item_claimer(it)
@@ -793,7 +820,6 @@ func _nearest_apple(i: int, max_dist: float) -> Dictionary:
 			best_d = d
 			best = it
 	return best
-
 
 
 ## Breaks apple claim ties by hunger timers and fed levels between two living agents.
@@ -815,7 +841,6 @@ func _food_priority_beats(a: int, b: int) -> bool:
 	return a < b
 
 
-
 ## Reserves a ground apple for this agent, preempting weaker rivals when rules allow.
 func _claim_apple(i: int, apple: Dictionary) -> bool:
 	if apple.is_empty():
@@ -829,7 +854,6 @@ func _claim_apple(i: int, apple: Dictionary) -> bool:
 	_release_item_claims(i)
 	_bind_item_claimer(apple, i)
 	return true
-
 
 
 ## Returns the kind-partitioned live item list used for fast nearby pickup queries.
@@ -846,7 +870,6 @@ func _items_of_kind(kind: int) -> Array:
 		Catalog.ITEM_ORE:
 			return sim.items_ore
 	return sim.items
-
 
 
 ## Nearest ground item of [param kind] that is unclaimed or has a releasable claimer.
@@ -870,7 +893,6 @@ func _nearest_free_item(i: int, kind: int, max_dist: float) -> Dictionary:
 	return best
 
 
-
 ## Whether another agent's claim on haul or play items should block this pickup attempt.
 func _item_claim_holds(who: int) -> bool:
 	# Keep the lock while this thronglet can still walk haul this tick.
@@ -884,10 +906,13 @@ func _item_claim_holds(who: int) -> bool:
 		return false
 	if not sim.building_sim.seat_of(who).is_empty():
 		return false
-	if sim.fed[who] < Catalog.NEED_HUNGRY or sim.clean[who] < Catalog.NEED_SEEK or sim.amused[who] < Catalog.NEED_FUN:
+	if (
+		sim.fed[who] < Catalog.NEED_HUNGRY
+		or sim.clean[who] < Catalog.NEED_SEEK
+		or sim.amused[who] < Catalog.NEED_FUN
+	):
 		return false
 	return true
-
 
 
 ## Attempts exclusive reservation of a world item for haul or ball play.
@@ -901,7 +926,6 @@ func _claim_item(i: int, item: Dictionary) -> void:
 		return
 	_release_item_claims(i)
 	_bind_item_claimer(item, i)
-
 
 
 ## Writes claimer on the item and syncs link_claim/link_ball back-pointers for the slot.
@@ -919,7 +943,6 @@ func _bind_item_claimer(item: Dictionary, i: int) -> void:
 	sim.link_ball[i] = int(item.id) if int(item.kind) == Catalog.ITEM_BALL else -1
 
 
-
 ## Frees an item's claim and clears the prior owner's link slots when stale.
 func _clear_item_claimer(item: Dictionary) -> void:
 	var who = int(item.get("claimer", -1))
@@ -930,7 +953,6 @@ func _clear_item_claimer(item: Dictionary) -> void:
 		sim.link_claim[who] = -1
 	if sim.link_ball[who] == int(item.id):
 		sim.link_ball[who] = -1
-
 
 
 ## Drops all world-item reservations held by this thronglet slot.
@@ -947,11 +969,12 @@ func _release_item_claims(i: int) -> void:
 		it.claimer = -1
 
 
-
 ## Directs a dirty agent to an open tub or home visit for hygiene recovery.
 func _seek_clean(i: int, speed: float, dt: float) -> bool:
 	var tub = sim.building_sim._nearest_tub(i)
-	var home = sim.building_sim._nearest_building_kinds(sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_DWELL, Catalog.BLD_FANCY], 280.0, i)
+	var home = sim.building_sim._nearest_building_kinds(
+		sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_DWELL, Catalog.BLD_FANCY], 280.0, i
+	)
 	var use_tub = false
 	var target = {}
 	var best = 999999.0
@@ -986,7 +1009,6 @@ func _seek_clean(i: int, speed: float, dt: float) -> bool:
 	return _approach_home_visit(i, target, speed, dt)
 
 
-
 ## Seats the agent in a tub and raises clean until soak goals or minimum stay are met.
 func _do_bath(i: int, b: Dictionary, dt: float) -> void:
 	if b.is_empty():
@@ -1015,7 +1037,6 @@ func _do_bath(i: int, b: Dictionary, dt: float) -> void:
 		_finish_bath(i, b)
 
 
-
 ## Ejects a clean bather to the building rim with sparkle feedback and frees the tub.
 func _finish_bath(i: int, b: Dictionary) -> void:
 	var rim = sim.collision._approach_building(b, i)
@@ -1026,7 +1047,6 @@ func _finish_bath(i: int, b: Dictionary) -> void:
 	sim.act[i] = sim.ACT_BATH
 	sim.act_t[i] = 0.35
 	sim.dialogue._pop(sim.pos_x[i], sim.pos_y[i], AssetFrames.CLEAN, 1.0, i, 0.9, "bath")
-
 
 
 ## Picks a carousel with a free seat within range, skipping full rides unless already boarding.
@@ -1049,7 +1069,6 @@ func _nearest_roundabout(i: int, max_dist: float) -> Dictionary:
 	return best
 
 
-
 ## Normalizes the building's rider id array for carousel occupancy bookkeeping.
 func _rider_list(b: Dictionary) -> Array:
 	var raw = b.get("riders", [])
@@ -1058,14 +1077,12 @@ func _rider_list(b: Dictionary) -> Array:
 	return []
 
 
-
 ## True when thronglet [param i] is listed as seated on carousel building [param b].
 func _is_rider(b: Dictionary, i: int) -> bool:
 	for raw in _rider_list(b):
 		if int(raw) == i:
 			return true
 	return false
-
 
 
 ## Adds or removes a thronglet from the ride roster and updates link_ride occupancy.
@@ -1087,7 +1104,6 @@ func _set_rider(b: Dictionary, i: int, on: bool, clear_slot: bool = true) -> voi
 	b.riders = kept
 
 
-
 ## Resolves which carousel this agent is riding, refreshing link_ride when needed.
 func _ride_building(i: int) -> Dictionary:
 	if i < 0 or i >= sim.link_ride.size():
@@ -1095,7 +1111,12 @@ func _ride_building(i: int) -> Dictionary:
 	var bid = sim.link_ride[i]
 	if bid >= 0:
 		var linked: Dictionary = sim.building_by_id.get(bid, {})
-		if not linked.is_empty() and not linked.dead and not bool(linked.get("lifted", false)) and _is_rider(linked, i):
+		if (
+			not linked.is_empty()
+			and not linked.dead
+			and not bool(linked.get("lifted", false))
+			and _is_rider(linked, i)
+		):
 			return linked
 		sim.link_ride[i] = -1
 	for b in sim.buildings:
@@ -1105,7 +1126,6 @@ func _ride_building(i: int) -> Dictionary:
 			sim.link_ride[i] = int(b.id)
 			return b
 	return {}
-
 
 
 ## Removes the agent from any carousel rider list and clears link_ride.
@@ -1120,7 +1140,6 @@ func _clear_ride(i: int) -> void:
 			_set_rider(b, i, false)
 
 
-
 ## World center of a building's footprint cells for ride geometry and approach math.
 func _footprint_center_of(b: Dictionary) -> Vector2:
 	var size = Catalog.footprint_for_building(int(b.kind))
@@ -1133,7 +1152,6 @@ func _footprint_center_of(b: Dictionary) -> Vector2:
 	return acc / float(cells.size())
 
 
-
 ## Orbit hub of the carousel using lab-tuned offset from the building anchor.
 func _ride_center_of(b: Dictionary) -> Vector2:
 	var car = sim._ride_cfg()
@@ -1141,18 +1159,17 @@ func _ride_center_of(b: Dictionary) -> Vector2:
 	return Vector2(float(b.x), float(b.y)) + off
 
 
-
 ## Seat ring radius from carousel slot count and spacing in TiovivoLabTune.
 func _ride_radius(_b: Dictionary) -> float:
 	var car = sim._ride_cfg()
-	return TiovivoLabTune.seat_radius(int(car.get("slots", Catalog.ROUND_RIDE_SLOTS)), float(car.get("seat_spacing", 0.0)))
-
+	return TiovivoLabTune.seat_radius(
+		int(car.get("slots", Catalog.ROUND_RIDE_SLOTS)), float(car.get("seat_spacing", 0.0))
+	)
 
 
 ## Number of simultaneous seats on the roundabout from tuned or default slot count.
 func _ride_slot_count() -> int:
 	return maxi(1, int(sim._ride_cfg().get("slots", Catalog.ROUND_RIDE_SLOTS)))
-
 
 
 ## Seconds this rider has been on the carousel since boarding, or -1 if not tracked.
@@ -1161,7 +1178,6 @@ func _ride_age_of(b: Dictionary, i: int) -> float:
 	if ages is Dictionary and ages.has(i):
 		return float(ages[i])
 	return -1.0
-
 
 
 ## Stores per-rider dwell time on the building for min-stay and fun completion rules.
@@ -1177,14 +1193,12 @@ func _set_ride_age(b: Dictionary, i: int, age: float) -> void:
 	b.ride_age = ages
 
 
-
 ## Reserved seat index for this agent while approaching or riding, or -1 if none.
 func _ride_slot_of(b: Dictionary, i: int) -> int:
 	var slots: Variant = b.get("ride_slot", {})
 	if slots is Dictionary and slots.has(i):
 		return int(slots[i])
 	return -1
-
 
 
 ## Assigns or clears a carousel seat reservation before boarding completes.
@@ -1198,7 +1212,6 @@ func _set_ride_slot(b: Dictionary, i: int, slot: int) -> void:
 	else:
 		slots[i] = slot
 	b.ride_slot = slots
-
 
 
 ## Map of occupied seat indices to living riders, optionally ignoring one agent.
@@ -1216,12 +1229,10 @@ func _taken_ride_slots(b: Dictionary, except_i: int = -1) -> Dictionary:
 	return taken
 
 
-
 ## Shortest absolute angle difference on the circle for seat scoring.
 func _ang_delta(a: float, b: float) -> float:
 	var d = fposmod(a - b + PI, TAU) - PI
 	return absf(d)
-
 
 
 ## Chooses a free carousel seat favoring spacing from others and alignment with approach angle.
@@ -1248,7 +1259,6 @@ func _pick_ride_slot(b: Dictionary, approach_ang: float) -> int:
 	return best
 
 
-
 ## World angle of a seat on the spinning carousel ring from lab base offset and spin.
 func _ride_slot_ang(b: Dictionary, slot: int) -> float:
 	# Angle follows building spin plus the tuned base offset, matching the lab.
@@ -1258,14 +1268,12 @@ func _ride_slot_ang(b: Dictionary, slot: int) -> float:
 	return float(b.get("spin", 0.0)) + base + float(slot) * TAU / n
 
 
-
 ## World position of a carousel seat on the orbit ring around the ride center.
 func _ride_slot_pos(b: Dictionary, slot: int) -> Vector2:
 	var center = _ride_center_of(b)
 	var ang = _ride_slot_ang(b, slot)
 	var r = _ride_radius(b)
 	return Vector2(center.x + cos(ang) * r, center.y + sin(ang) * r)
-
 
 
 ## Teleports the agent onto a seat facing the ring tangent when the spot is unobstructed.
@@ -1278,7 +1286,6 @@ func _place_on_ride_slot(i: int, b: Dictionary, slot: int) -> bool:
 	sim.dir_x[i] = cos(ang + PI * 0.5)
 	sim.dir_y[i] = sin(ang + PI * 0.5)
 	return true
-
 
 
 ## Dismounts to the building approach rim and clears ride slot, age, and play action state.
@@ -1299,7 +1306,6 @@ func _leave_ride(i: int, b: Dictionary) -> void:
 	sim.dir_y[i] = 0.0
 
 
-
 ## Fixed compass boarding point outside the ring for a reserved seat, not tied to spin.
 func _ride_gate_pos(b: Dictionary, slot: int) -> Vector2:
 	# Fixed compass gate (no spin). A spinning gate makes approachers chase forever.
@@ -1311,7 +1317,6 @@ func _ride_gate_pos(b: Dictionary, slot: int) -> Vector2:
 	if sim.collision._move_blocked(gate.x, gate.y):
 		return sim.collision._approach_building(b, -1)
 	return gate
-
 
 
 ## Full carousel state machine: approach gate, seat, amuse, and leave when fun goals hit.
@@ -1346,7 +1351,10 @@ func _do_roundabout_ride(i: int, b: Dictionary, dt: float) -> void:
 			sim.agent_move._walk(i, float(gate.x), float(gate.y), sim.MOVE_SPEED, dt)
 			return
 		var seat = _ride_slot_pos(b, slot)
-		if sim.collision._ride_spot_blocked(seat.x, seat.y, b) or not _place_on_ride_slot(i, b, slot):
+		if (
+			sim.collision._ride_spot_blocked(seat.x, seat.y, b)
+			or not _place_on_ride_slot(i, b, slot)
+		):
 			# Seat unusable — drop claim and retry next tick.
 			_set_ride_slot(b, i, -1)
 			return
@@ -1387,7 +1395,6 @@ func _do_roundabout_ride(i: int, b: Dictionary, dt: float) -> void:
 		_leave_ride(i, b)
 
 
-
 ## Continues an active ride or searches for balls, shows, and carousels to raise amusement.
 func _tend_fun(i: int, speed: float, dt: float) -> bool:
 	var riding_b = _ride_building(i)
@@ -1397,12 +1404,17 @@ func _tend_fun(i: int, speed: float, dt: float) -> bool:
 	return _seek_fun(i, speed, dt)
 
 
-
 ## Picks the best fun source nearby: carousel, kickball, theatre, or aura buildings.
 func _seek_fun(i: int, speed: float, dt: float) -> bool:
 	var round = _nearest_roundabout(i, 320.0)
 	var ball = _nearest_free_item(i, Catalog.ITEM_BALL, 260.0)
-	var play = sim.building_sim._nearest_building_kinds(sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_THEATRE, Catalog.BLD_FLOWER, Catalog.BLD_STATUE, Catalog.BLD_WOOD], 320.0, i)
+	var play = sim.building_sim._nearest_building_kinds(
+		sim.pos_x[i],
+		sim.pos_y[i],
+		[Catalog.BLD_THEATRE, Catalog.BLD_FLOWER, Catalog.BLD_STATUE, Catalog.BLD_WOOD],
+		320.0,
+		i
+	)
 	var tx = 0.0
 	var ty = 0.0
 	var best = 999999.0
@@ -1442,7 +1454,10 @@ func _seek_fun(i: int, speed: float, dt: float) -> bool:
 		return false
 	if use_round:
 		var rim = sim.collision._approach_building(round, i)
-		if sim.collision._inside_building_reach(sim.pos_x[i], sim.pos_y[i], round) or sim.spatial._dist_i(i, float(rim.x), float(rim.y)) < 10.0:
+		if (
+			sim.collision._inside_building_reach(sim.pos_x[i], sim.pos_y[i], round)
+			or sim.spatial._dist_i(i, float(rim.x), float(rim.y)) < 10.0
+		):
 			_do_roundabout_ride(i, round, dt)
 			# Boarded or still holding a seat claim.
 			if _is_rider(round, i) or _ride_slot_of(round, i) >= 0:
@@ -1481,9 +1496,17 @@ func _seek_fun(i: int, speed: float, dt: float) -> bool:
 	# blocked, so _approach_building sits just outside the reach ellipse and a
 	# strict inside-only check leaves thronglets camping the door forever.
 	# Rim must match _walk's give-up distance (TILE*1.25): walk stops before 10px.
-	if not use_ball and not play.is_empty() and play_kind >= 0 and sim.building_sim._is_show(play_kind):
+	if (
+		not use_ball
+		and not play.is_empty()
+		and play_kind >= 0
+		and sim.building_sim._is_show(play_kind)
+	):
 		var show_edge = sim.collision._approach_building(play, i)
-		var at_rim = sim.spatial._dist_i(i, float(show_edge.x), float(show_edge.y)) < float(Catalog.TILE) * 1.25
+		var at_rim = (
+			sim.spatial._dist_i(i, float(show_edge.x), float(show_edge.y))
+			< float(Catalog.TILE) * 1.25
+		)
 		if sim.collision._inside_building_reach(sim.pos_x[i], sim.pos_y[i], play) or at_rim:
 			if sim.building_sim._enter_visit(i, play):
 				sim.act[i] = sim.ACT_PLAY
@@ -1492,7 +1515,12 @@ func _seek_fun(i: int, speed: float, dt: float) -> bool:
 			return false
 		sim.agent_move._walk(i, float(show_edge.x), float(show_edge.y), speed, dt)
 		return true
-	if not use_ball and not play.is_empty() and play_kind >= 0 and sim.collision._inside_building_reach(sim.pos_x[i], sim.pos_y[i], play):
+	if (
+		not use_ball
+		and not play.is_empty()
+		and play_kind >= 0
+		and sim.collision._inside_building_reach(sim.pos_x[i], sim.pos_y[i], play)
+	):
 		sim.act[i] = sim.ACT_PLAY
 		sim.act_t[i] = 0.55
 		sim.amused[i] = minf(100.0, sim.amused[i] + sim.PLAY_AURA_FUN * dt)
@@ -1519,7 +1547,9 @@ func _seek_fun(i: int, speed: float, dt: float) -> bool:
 				sim.amused[i] = minf(100.0, sim.amused[i] + sim.BALL_KICK_FUN)
 				sim.dir_x[i] = 0.0
 				sim.dir_y[i] = 0.0
-				sim.dialogue._pop(sim.pos_x[i], sim.pos_y[i] - 6.0, Catalog.ICON_BALL, Catalog.BALL_SPRITE_SCALE)
+				sim.dialogue._pop(
+					sim.pos_x[i], sim.pos_y[i] - 6.0, Catalog.ICON_BALL, Catalog.BALL_SPRITE_SCALE
+				)
 				sim.sfx_queue.append("ball")
 			elif best > 4.0:
 				sim.agent_move._walk(i, tx, ty, speed * 1.15, dt)
@@ -1529,10 +1559,13 @@ func _seek_fun(i: int, speed: float, dt: float) -> bool:
 			return true
 		sim.amused[i] = minf(100.0, sim.amused[i] + sim.PLAY_AURA_FUN * dt)
 		return true
-	var walk_to = sim.collision._approach_building(play, i) if not use_ball and not play.is_empty() else Vector2(tx, ty)
+	var walk_to = (
+		sim.collision._approach_building(play, i)
+		if not use_ball and not play.is_empty()
+		else Vector2(tx, ty)
+	)
 	sim.agent_move._walk(i, float(walk_to.x), float(walk_to.y), speed, dt)
 	return true
-
 
 
 ## Delivers carried ore to a factory or seeks ground ore when industry exists and hands are free.
@@ -1545,7 +1578,6 @@ func _try_haul(i: int, speed: float, dt: float) -> bool:
 		if not ore.is_empty():
 			return _walk_pickup(i, ore, Catalog.CARRY_ORE, speed, dt)
 	return false
-
 
 
 ## Walks to a claimed haul item and lifts it into carry state when in pickup range.
@@ -1573,7 +1605,6 @@ func _walk_pickup(i: int, item: Dictionary, carry_kind: int, speed: float, dt: f
 		return true
 	sim.agent_move._walk(i, tx, ty, speed, dt)
 	return true
-
 
 
 ## Pathfinds ore haulers to the least-loaded factory and feeds its queue on arrival.
@@ -1621,12 +1652,10 @@ func _deliver(i: int, speed: float, dt: float) -> bool:
 	return true
 
 
-
 ## Effective work reach of a building kind for mine assignment and guest checks.
 func _work_radius(b: Dictionary) -> float:
 	var reach = Catalog.building_reach(int(b.kind))
 	return maxf(reach.x, reach.y)
-
 
 
 ## Assigns or clears a thronglet's mine building job and updates per-mine worker counts.
@@ -1643,11 +1672,9 @@ func _set_mine_job(i: int, bid: int) -> void:
 		sim.mine_job_n[bid] = int(sim.mine_job_n.get(bid, 0)) + 1
 
 
-
 ## Clears this agent's reserved mine work slot when priorities or capacity change.
 func _release_mine_job(i: int) -> void:
 	_set_mine_job(i, -1)
-
 
 
 ## Count of thronglets currently assigned to dig at mine building [param b].
@@ -1655,15 +1682,20 @@ func _mine_jobs(b: Dictionary) -> int:
 	return int(sim.mine_job_n.get(int(b.id), 0))
 
 
-
 ## Sends work-ready agents to a stocked mine with capacity, entering as guests to dig.
 func _seek_mine(i: int, speed: float, dt: float) -> bool:
 	# Dirty / hungry thronglets must not mine. Jobs are claimed on the walk so
 	# the whole colony cannot rush the rim before ACT_WORK sticks.
-	if not sim.building_sim._work_ready(i) or not sim.building_sim._has_factory() or sim.carry[i] != Catalog.CARRY_NONE:
+	if (
+		not sim.building_sim._work_ready(i)
+		or not sim.building_sim._has_factory()
+		or sim.carry[i] != Catalog.CARRY_NONE
+	):
 		_release_mine_job(i)
 		return false
-	var mine = sim.building_sim._nearest_building_kinds(sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_MINE, Catalog.BLD_MINE2], 360.0)
+	var mine = sim.building_sim._nearest_building_kinds(
+		sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_MINE, Catalog.BLD_MINE2], 360.0
+	)
 	if mine.is_empty():
 		_release_mine_job(i)
 		return false
@@ -1687,7 +1719,10 @@ func _seek_mine(i: int, speed: float, dt: float) -> bool:
 	var spot = sim.collision._approach_building(mine, i)
 	var tx = float(spot.x)
 	var ty = float(spot.y)
-	if sim.collision._inside_building_reach(sim.pos_x[i], sim.pos_y[i], mine) or sim.spatial._dist_i(i, tx, ty) < 8.0:
+	if (
+		sim.collision._inside_building_reach(sim.pos_x[i], sim.pos_y[i], mine)
+		or sim.spatial._dist_i(i, tx, ty) < 8.0
+	):
 		if sim.building_sim._enter_visit(i, mine):
 			_release_mine_job(i)
 			sim.act[i] = sim.ACT_WORK
@@ -1699,7 +1734,6 @@ func _seek_mine(i: int, speed: float, dt: float) -> bool:
 	sim.act_t[i] = 0.5
 	sim.agent_move._walk(i, tx, ty, speed, dt)
 	return true
-
 
 
 ## Builds a polyline the client can draw for path debug: current cell, seek target, and BFS waypoints.
@@ -1717,7 +1751,9 @@ func debug_agent_path(i: int) -> PackedVector2Array:
 		return pts
 	var tx = sim.seek_x[i] if i < sim.seek_x.size() else fx
 	var ty = sim.seek_y[i] if i < sim.seek_y.size() else fy
-	var cells = sim.agent_move._bfs_path_cells(sim.spatial._cell_vec(fx, fy), sim.spatial._cell_vec(tx, ty))
+	var cells = sim.agent_move._bfs_path_cells(
+		sim.spatial._cell_vec(fx, fy), sim.spatial._cell_vec(tx, ty)
+	)
 	for cell in cells:
 		var at = sim.world_entities._cell_world(cell)
 		if pts[pts.size() - 1].distance_squared_to(at) > 0.25:
@@ -1725,18 +1761,26 @@ func debug_agent_path(i: int) -> PackedVector2Array:
 	var goal = Vector2(tx, ty)
 	var last = pts[pts.size() - 1]
 	# Do not draw a fake chord through blockers when BFS stopped short of the goal.
-	if last.distance_squared_to(goal) > 1.0 and sim.agent_move._axis_clear(last.x, last.y, goal.x, goal.y):
+	if (
+		last.distance_squared_to(goal) > 1.0
+		and sim.agent_move._axis_clear(last.x, last.y, goal.x, goal.y)
+	):
 		pts.append(goal)
 	return pts
-
 
 
 ## Whether this agent could start a food seek right now (apple or home visit in range).
 func _debug_can_food(i: int) -> bool:
 	if not _nearest_apple(i, 240.0).is_empty():
 		return true
-	return not sim.building_sim._nearest_building_kinds(sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_DWELL, Catalog.BLD_FANCY], 280.0, i).is_empty()
-
+	return not (
+		sim
+		. building_sim
+		. _nearest_building_kinds(
+			sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_DWELL, Catalog.BLD_FANCY], 280.0, i
+		)
+		. is_empty()
+	)
 
 
 ## Whether bathing is actionable: tub seat, nearby tub building, or home visit.
@@ -1746,8 +1790,14 @@ func _debug_can_clean(i: int) -> bool:
 		return true
 	if not sim.building_sim._nearest_tub(i).is_empty():
 		return true
-	return not sim.building_sim._nearest_building_kinds(sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_DWELL, Catalog.BLD_FANCY], 280.0, i).is_empty()
-
+	return not (
+		sim
+		. building_sim
+		. _nearest_building_kinds(
+			sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_DWELL, Catalog.BLD_FANCY], 280.0, i
+		)
+		. is_empty()
+	)
 
 
 ## Whether fun seeks are viable: ride, roundabout, ball, or amusement buildings nearby.
@@ -1758,12 +1808,18 @@ func _debug_can_fun(i: int) -> bool:
 		return true
 	if not _nearest_free_item(i, Catalog.ITEM_BALL, 260.0).is_empty():
 		return true
-	return not sim.building_sim._nearest_building_kinds(
-		sim.pos_x[i], sim.pos_y[i],
-		[Catalog.BLD_THEATRE, Catalog.BLD_FLOWER, Catalog.BLD_STATUE, Catalog.BLD_WOOD],
-		320.0, i
-	).is_empty()
-
+	return not (
+		sim
+		. building_sim
+		. _nearest_building_kinds(
+			sim.pos_x[i],
+			sim.pos_y[i],
+			[Catalog.BLD_THEATRE, Catalog.BLD_FLOWER, Catalog.BLD_STATUE, Catalog.BLD_WOOD],
+			320.0,
+			i
+		)
+		. is_empty()
+	)
 
 
 ## Whether hauling/mining logistics apply: already carrying or ore pickup with a factory online.
@@ -1775,12 +1831,17 @@ func _debug_can_haul(i: int) -> bool:
 	return not _nearest_free_item(i, Catalog.ITEM_ORE, Catalog.NEAR_BUILDING).is_empty()
 
 
-
 ## Whether mine guest work is allowed given stock, capacity, and current mine job links.
 func _debug_can_mine(i: int) -> bool:
-	if not sim.building_sim._work_ready(i) or not sim.building_sim._has_factory() or sim.carry[i] != Catalog.CARRY_NONE:
+	if (
+		not sim.building_sim._work_ready(i)
+		or not sim.building_sim._has_factory()
+		or sim.carry[i] != Catalog.CARRY_NONE
+	):
 		return false
-	var mine = sim.building_sim._nearest_building_kinds(sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_MINE, Catalog.BLD_MINE2], 360.0)
+	var mine = sim.building_sim._nearest_building_kinds(
+		sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_MINE, Catalog.BLD_MINE2], 360.0
+	)
 	if mine.is_empty():
 		return false
 	if sim.building_sim._is_guest(mine, i):
@@ -1794,7 +1855,6 @@ func _debug_can_mine(i: int) -> bool:
 	if digging + _mine_jobs(mine) >= cap and not already:
 		return false
 	return true
-
 
 
 ## Ranks need-driven tasks with the same gating as _tick_decide so overlays show real priorities.
@@ -1894,7 +1954,6 @@ func debug_agent_tasks(i: int) -> Array:
 	return out
 
 
-
 ## Per-frame cache of need decay multiplier from care/hard ethics mutations and moral tone.
 func _decay_scale() -> float:
 	if sim._decay_scale_frame == sim.frame_i:
@@ -1902,11 +1961,12 @@ func _decay_scale() -> float:
 	var scale = 1.0
 	if bool(sim.mutations.get("care", false)) or sim.moral > 0:
 		scale *= 0.9
-	if bool(sim.mutations.get("hard", false)) or bool(sim.mutations.get("numb", false)) or sim.moral < 0:
+	if (
+		bool(sim.mutations.get("hard", false))
+		or bool(sim.mutations.get("numb", false))
+		or sim.moral < 0
+	):
 		scale *= 1.12
 	sim._decay_scale_frame = sim.frame_i
 	sim._decay_scale_cached = scale
 	return scale
-
-
-

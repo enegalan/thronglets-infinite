@@ -10,10 +10,12 @@ var host: Node2D
 ## Camera rig reference for future world-anchored console layout.
 var cam_rig: CameraRig
 
+
 ## Attaches the presentation host that owns gaze widgets and console art.
 func setup(p_host: Node2D, p_cam_rig: CameraRig) -> void:
 	host = p_host
 	cam_rig = p_cam_rig
+
 
 ## Retro green frame, rules, and optional swirl art.
 func build_console_frame(panel: Control, edge: float = 2.0, pattern: int = -1) -> void:
@@ -98,10 +100,34 @@ func swirl_rect(panel: Control, path: String, node_name: String) -> TextureRect:
 ## Adds side decorative glyph strips.
 func add_side_glyphs(panel: Control, edge: float) -> void:
 	var atlas := "res://resources/ui/atlas/Sprites-ConsoleUI/"
-	side_glyph(panel, atlas + "UI_DialogueUI_E_AddlGlyphs_Left_Background_Map.png", true, edge, "side_back_l")
-	side_glyph(panel, atlas + "UI_DialogueUI_E_AddlGlyphs_Right_Background_Map.png", false, edge, "side_back_r")
-	side_glyph(panel, atlas + "UI_DialogueUI_UI_E_AddlGlyphs_Left_Foreground_Map.png", true, edge, "side_glyph_l")
-	side_glyph(panel, atlas + "UI_DialogueUI_E_AddlGlyphs_Right_Foreground_Map.png", false, edge, "side_glyph_r")
+	side_glyph(
+		panel,
+		atlas + "UI_DialogueUI_E_AddlGlyphs_Left_Background_Map.png",
+		true,
+		edge,
+		"side_back_l"
+	)
+	side_glyph(
+		panel,
+		atlas + "UI_DialogueUI_E_AddlGlyphs_Right_Background_Map.png",
+		false,
+		edge,
+		"side_back_r"
+	)
+	side_glyph(
+		panel,
+		atlas + "UI_DialogueUI_UI_E_AddlGlyphs_Left_Foreground_Map.png",
+		true,
+		edge,
+		"side_glyph_l"
+	)
+	side_glyph(
+		panel,
+		atlas + "UI_DialogueUI_E_AddlGlyphs_Right_Foreground_Map.png",
+		false,
+		edge,
+		"side_glyph_r"
+	)
 
 
 ## One vertical side glyph strip on the panel edge.
@@ -222,7 +248,9 @@ func fit_swirls(panel: Control, panel_h: float, slot_h: float, slide: float) -> 
 
 
 ## Positions side strips with optional vertical shift.
-func fit_side_glyphs(panel: Control, height: float, shift_l: float = 0.0, shift_r: float = 0.0) -> void:
+func fit_side_glyphs(
+	panel: Control, height: float, shift_l: float = 0.0, shift_r: float = 0.0
+) -> void:
 	for child in panel.get_children():
 		var strip := child as TextureRect
 		if strip == null or not str(strip.name).begins_with("side_"):
@@ -294,12 +322,17 @@ func pin_glyphs(panel: Control, size: float) -> void:
 
 ## Advances gaze dialogue on console click.
 func on_console_input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+	if not (
+		event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+	):
 		return
 	var sim: ThrongletSim = ThrongletSimServer
 	if sim.modal.is_empty():
 		return
-	var naming := str(sim.modal.get("event", "")) == "player_name" and str(sim.modal.get("step", "")) == "echo"
+	var naming := (
+		str(sim.modal.get("event", "")) == "player_name"
+		and str(sim.modal.get("step", "")) == "echo"
+	)
 	if not naming and not sim.modal.has("lines"):
 		return
 	host.media.play("console_select")
@@ -336,8 +369,14 @@ func sync_gaze() -> void:
 			"log": sim.modal.get("log", []),
 			"seq": seq,
 		}
-		var next_line: String = sim.dialogue.address(DialogueBook.log_text(session)).replace("[", "(").replace("]", ")")
-		var keep_prefix: bool = event == host.shown_event and host.console_line != "" and next_line.begins_with(host.console_line)
+		var next_line: String = (
+			sim.dialogue.address(DialogueBook.log_text(session)).replace("[", "(").replace("]", ")")
+		)
+		var keep_prefix: bool = (
+			event == host.shown_event
+			and host.console_line != ""
+			and next_line.begins_with(host.console_line)
+		)
 		host.console_reveal = host.console_line.length() if keep_prefix else 0
 		host.console_line = next_line
 		host.console_shown = ""
@@ -356,7 +395,9 @@ func sync_gaze() -> void:
 					face_key = sim.mood_face
 				elif bool(sim.mutations.get("care", false)):
 					face_key = "happy"
-				elif bool(sim.mutations.get("numb", false)) or bool(sim.mutations.get("hard", false)):
+				elif (
+					bool(sim.mutations.get("numb", false)) or bool(sim.mutations.get("hard", false))
+				):
 					face_key = "suspicious"
 				host.gaze_face.texture = host.ui_assets.tex(host.ui_assets.POP_FACES[face_key])
 		var choices: Array = [] if line_talk else DialogueBook.choices_of(session)
@@ -413,11 +454,12 @@ func sync_gaze() -> void:
 			button.add_theme_stylebox_override("pressed", flat)
 			button.add_theme_stylebox_override("hover_pressed", flat)
 			var index := i
-			button.pressed.connect(func():
-				host.media.play("console_select")
-				if host.name_edit != null and host.name_edit.visible:
-					ThrongletSimServer.modal["draft"] = host.name_edit.text
-				ThrongletSimServer.dialogue.choose(index)
+			button.pressed.connect(
+				func():
+					host.media.play("console_select")
+					if host.name_edit != null and host.name_edit.visible:
+						ThrongletSimServer.modal["draft"] = host.name_edit.text
+					ThrongletSimServer.dialogue.choose(index)
 			)
 			slot.add_child(button)
 			host.gaze_box.add_child(slot)

@@ -30,12 +30,12 @@ var _cam_rig: CameraRig
 
 ## Wires tilemaps, roots, UI assets, and camera rig.
 func setup(
-		pathmap: TileMapLayer,
-		path_root: Node2D,
-		focus_pathmap: TileMapLayer,
-		focus_path_root: Node2D,
-		ui_assets: UIAssets,
-		cam_rig: CameraRig,
+	pathmap: TileMapLayer,
+	path_root: Node2D,
+	focus_pathmap: TileMapLayer,
+	focus_path_root: Node2D,
+	ui_assets: UIAssets,
+	cam_rig: CameraRig,
 ) -> void:
 	_pathmap = pathmap
 	_path_root = path_root

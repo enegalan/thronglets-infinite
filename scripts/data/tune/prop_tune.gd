@@ -65,7 +65,9 @@ static func set_scale(id: String, value: float) -> void:
 
 ## Overrides world draw offset for a prop id.
 static func set_offset(id: String, x: float, y: float) -> void:
-	var at := Vector2(snappedf(clampf(x, -160.0, 160.0), 0.01), snappedf(clampf(y, -160.0, 160.0), 0.01))
+	var at := Vector2(
+		snappedf(clampf(x, -160.0, 160.0), 0.01), snappedf(clampf(y, -160.0, 160.0), 0.01)
+	)
 	_assign(id, "offset", at)
 
 
@@ -89,7 +91,9 @@ static func set_reach(id: String, x: float, y: float) -> void:
 static func set_active_offset(id: String, x: float, y: float) -> void:
 	if not Catalog.building_has_active(int(entry(id).get("kind", -1))):
 		return
-	var at := Vector2(snappedf(clampf(x, -160.0, 160.0), 0.01), snappedf(clampf(y, -160.0, 160.0), 0.01))
+	var at := Vector2(
+		snappedf(clampf(x, -160.0, 160.0), 0.01), snappedf(clampf(y, -160.0, 160.0), 0.01)
+	)
 	_assign(id, "active_offset", at)
 
 
@@ -163,25 +167,87 @@ static func consume_boot() -> bool:
 static func _build() -> void:
 	for kind in Catalog.BUILD_INFO:
 		var info: Dictionary = Catalog.BUILD_INFO[kind]
-		_push("building", int(kind), 0, str(info.label), _bld_name(int(kind)), int(info.icon), false)
+		_push(
+			"building", int(kind), 0, str(info.label), _bld_name(int(kind)), int(info.icon), false
+		)
 	_push("feature", Catalog.FEAT_TREE, 0, "ARBOL", "FEAT_TREE", Catalog.ICON_TREE, false)
 	_push("feature", Catalog.FEAT_STUMP, 0, "TOCON", "FEAT_STUMP", Catalog.ICON_STUMP, false)
 	_push("feature", Catalog.FEAT_ROCK, 0, "ROCA", "FEAT_ROCK", Catalog.ICON_ROCK, false)
-	_push("feature", Catalog.FEAT_ROCK, 1, "ROCA MINERAL", "FEAT_ROCK", Catalog.ICON_ORE_ROCK, false)
+	_push(
+		"feature", Catalog.FEAT_ROCK, 1, "ROCA MINERAL", "FEAT_ROCK", Catalog.ICON_ORE_ROCK, false
+	)
 	_push("feature", Catalog.FEAT_NODE, 0, "NODO", "FEAT_NODE", Catalog.ICON_NODE, false)
 	_push("feature", Catalog.FEAT_SUPER, 0, "SUPER", "FEAT_SUPER", Catalog.ICON_SUPER, false)
 	_push("feature", Catalog.FEAT_FLOWER, 0, "FLOR", "FEAT_FLOWER", Catalog.ICON_FLOWER, false)
-	_push("feature", Catalog.FEAT_MONOLITH, 0, "MONOLITO", "FEAT_MONOLITH", Catalog.ICON_MONOLITH, true)
-	_push("feature", Catalog.FEAT_BIGROCK, 0, "ROCA GRANDE", "FEAT_BIGROCK", Catalog.ICON_BIGROCK, false)
-	_push("feature", Catalog.FEAT_COSMETIC, 0, "ARBOL RARO", "FEAT_COSMETIC", Catalog.ICON_COSMETIC, false)
-	_push("feature", Catalog.FEAT_COSMETIC_BAD, 0, "ARBOL SECO", "FEAT_COSMETIC_BAD", Catalog.ICON_COSMETIC_BAD, false)
-	_push("feature", Catalog.FEAT_ORE_MEGA, 0, "MINERAL MEGA", "FEAT_ORE_MEGA", Catalog.ICON_ORE_MEGA, false)
-	_push("feature", Catalog.FEAT_ORE_SUPER, 0, "MINERAL SUPER", "FEAT_ORE_SUPER", Catalog.ICON_ORE_SUPER, false)
-	_push("feature", Catalog.FEAT_ORE_ULTRA, 0, "MINERAL ULTRA", "FEAT_ORE_ULTRA", Catalog.ICON_ORE_ULTRA, false)
+	_push(
+		"feature",
+		Catalog.FEAT_MONOLITH,
+		0,
+		"MONOLITO",
+		"FEAT_MONOLITH",
+		Catalog.ICON_MONOLITH,
+		true
+	)
+	_push(
+		"feature",
+		Catalog.FEAT_BIGROCK,
+		0,
+		"ROCA GRANDE",
+		"FEAT_BIGROCK",
+		Catalog.ICON_BIGROCK,
+		false
+	)
+	_push(
+		"feature",
+		Catalog.FEAT_COSMETIC,
+		0,
+		"ARBOL RARO",
+		"FEAT_COSMETIC",
+		Catalog.ICON_COSMETIC,
+		false
+	)
+	_push(
+		"feature",
+		Catalog.FEAT_COSMETIC_BAD,
+		0,
+		"ARBOL SECO",
+		"FEAT_COSMETIC_BAD",
+		Catalog.ICON_COSMETIC_BAD,
+		false
+	)
+	_push(
+		"feature",
+		Catalog.FEAT_ORE_MEGA,
+		0,
+		"MINERAL MEGA",
+		"FEAT_ORE_MEGA",
+		Catalog.ICON_ORE_MEGA,
+		false
+	)
+	_push(
+		"feature",
+		Catalog.FEAT_ORE_SUPER,
+		0,
+		"MINERAL SUPER",
+		"FEAT_ORE_SUPER",
+		Catalog.ICON_ORE_SUPER,
+		false
+	)
+	_push(
+		"feature",
+		Catalog.FEAT_ORE_ULTRA,
+		0,
+		"MINERAL ULTRA",
+		"FEAT_ORE_ULTRA",
+		Catalog.ICON_ORE_ULTRA,
+		false
+	)
 	_push("feature", Catalog.FEAT_FIRE, 0, "FUEGO", "FEAT_FIRE", Catalog.ICON_FIRE, false)
 	_push("feature", Catalog.FEAT_TOTEM, 0, "TOTEM", "FEAT_TOTEM", Catalog.ICON_TOTEM, false)
 	_push("feature", Catalog.FEAT_CURER, 0, "CURACION", "FEAT_CURER", Catalog.ICON_CURER, false)
-	_push("feature", Catalog.FEAT_MSTUMP, 0, "TOCON MEGA", "FEAT_MSTUMP", Catalog.ICON_MSTUMP, false)
+	_push(
+		"feature", Catalog.FEAT_MSTUMP, 0, "TOCON MEGA", "FEAT_MSTUMP", Catalog.ICON_MSTUMP, false
+	)
 	_push("feature", Catalog.FEAT_MNODE, 0, "NODO MEGA", "FEAT_MNODE", Catalog.ICON_MNODE, false)
 	_push("item", Catalog.ITEM_APPLE, 0, "MANZANA", "ITEM_APPLE", Catalog.ICON_APPLE, false)
 	_push("item", Catalog.ITEM_BALL, 0, "BALON", "ITEM_BALL", Catalog.ICON_BALL, false)
@@ -200,7 +266,9 @@ static func _variants(kind: int, count: int, label: String, constant: String, ic
 
 
 ## Internal helper for prop tune tune serialization or bench rows.
-static func _push(group: String, kind: int, ore: int, label: String, constant: String, icon: int, node: bool) -> void:
+static func _push(
+	group: String, kind: int, ore: int, label: String, constant: String, icon: int, node: bool
+) -> void:
 	var id := "%s:%d" % [group, kind]
 	if ore > 0:
 		id += ":%d" % ore
@@ -366,28 +434,37 @@ static func _document() -> Dictionary:
 			}
 		if fields.is_empty():
 			continue
-		changes.append({
-			"id": id,
-			"group": str(row.group),
-			"kind": int(row.kind),
-			"ore": int(row.ore),
-			"constant": str(row.constant),
-			"label": str(row.label),
-			"draw": "node" if bool(row.node) else "sprite",
-			"fields": fields,
-		})
+		(
+			changes
+			. append(
+				{
+					"id": id,
+					"group": str(row.group),
+					"kind": int(row.kind),
+					"ore": int(row.ore),
+					"constant": str(row.constant),
+					"label": str(row.label),
+					"draw": "node" if bool(row.node) else "sprite",
+					"fields": fields,
+				}
+			)
+		)
 	return {
 		"version": 1,
 		"do_not_runtime_load": true,
 		"how_to_apply": _how(),
-		"units": {
-			"footprint": "cells [x, y], centered on the snap cell through Catalog.footprint_offsets",
+		"units":
+		{
+			"footprint":
+			"cells [x, y], centered on the snap cell through Catalog.footprint_offsets",
 			"scale": "uniform sprite scale passed to iso_draw.push_iso and _pad_nudge",
 			"offset": "extra world pixels [x, y] after the current anchor. +x east, +y south",
 			"z": "sprite: added to sort y, higher draws in front. node: Node2D z_index",
 			"rot": "degrees, clockwise, around the anchor. 0 leaves the sprite unrotated",
-			"reach": "world ellipse axes [rx, ry] centered on the footprint mid. Thronglets approach and enter on this ring",
-			"active_offset": "extra world pixels [x, y] on the occupied/active building sprite only (dwell/fancy/theatre)",
+			"reach":
+			"world ellipse axes [rx, ry] centered on the footprint mid. Thronglets approach and enter on this ring",
+			"active_offset":
+			"extra world pixels [x, y] on the occupied/active building sprite only (dwell/fancy/theatre)",
 		},
 		"changes": changes,
 	}
@@ -430,7 +507,10 @@ static func _shares_kind(row: Dictionary) -> bool:
 static func _only(row: Dictionary) -> String:
 	var constant := "Catalog." + str(row.constant)
 	if _shares_kind(row):
-		return "Only %s when ore == %d. Do not change the other ore values of this kind." % [constant, int(row.ore)]
+		return (
+			"Only %s when ore == %d. Do not change the other ore values of this kind."
+			% [constant, int(row.ore)]
+		)
 	return "Only %s. Do not change other kinds." % constant
 
 
@@ -441,52 +521,109 @@ static func _apply_in(row: Dictionary, key: String) -> String:
 	var fn := _anchor_fn(row)
 	if key == "footprint":
 		if group == "building":
-			return only + " Change that match arm in Catalog.footprint_for_building. If it falls through to the default, give it its own arm. Placement already uses this function."
+			return (
+				only
+				+ " Change that match arm in Catalog.footprint_for_building. If it falls through to the default, give it its own arm. Placement already uses this function."
+			)
 		if group == "feature":
 			var extra := ""
 			if _shares_kind(row):
 				extra = " footprint_for_feature(kind) ignores ore today, so branch on ore and leave the other variants on their current size."
-			return only + " Change Catalog.footprint_for_feature." + extra + " Placement already uses this function."
-		return only + " Items have no footprint yet. Main.iso_draw.item_draw_at passes Vector2i(1, 1). Use this size there, the same way buildings use footprint_for_building."
+			return (
+				only
+				+ " Change Catalog.footprint_for_feature."
+				+ extra
+				+ " Placement already uses this function."
+			)
+		return (
+			only
+			+ " Items have no footprint yet. Main.iso_draw.item_draw_at passes Vector2i(1, 1). Use this size there, the same way buildings use footprint_for_building."
+		)
 	if key == "scale":
 		if bool(row.node):
-			return only + " In Main._sync_monolith set Node2D.scale to Vector2(scale, scale). It is unset today, which means (1, 1)."
+			return (
+				only
+				+ " In Main._sync_monolith set Node2D.scale to Vector2(scale, scale). It is unset today, which means (1, 1)."
+			)
 		if group == "building":
-			return only + " Pass this scale to _pad_nudge in Main.iso_draw.building_draw_at and to iso_draw.push_iso for this building in world_actor_sync.sync, the carried ghost, the kit ghost, and the focus draw. BLD_TUB uses Catalog.TUB_SPRITE_SCALE. BLD_ROUND uses Catalog.ROUND_SPRITE_SCALE. Other buildings use 1.0."
+			return (
+				only
+				+ " Pass this scale to _pad_nudge in Main.iso_draw.building_draw_at and to iso_draw.push_iso for this building in world_actor_sync.sync, the carried ghost, the kit ghost, and the focus draw. BLD_TUB uses Catalog.TUB_SPRITE_SCALE. BLD_ROUND uses Catalog.ROUND_SPRITE_SCALE. Other buildings use 1.0."
+			)
 		if group == "item":
-			return only + " Pass this scale to _pad_nudge in Main.iso_draw.item_draw_at and to iso_draw.push_iso for this item. Items use 1.0 today."
-		return only + " Pass this scale to _pad_nudge in Main.iso_draw.feature_draw_at and to iso_draw.push_iso for this feature, including the held-feature ghost. Features use 1.0 today."
+			return (
+				only
+				+ " Pass this scale to _pad_nudge in Main.iso_draw.item_draw_at and to iso_draw.push_iso for this item. Items use 1.0 today."
+			)
+		return (
+			only
+			+ " Pass this scale to _pad_nudge in Main.iso_draw.feature_draw_at and to iso_draw.push_iso for this feature, including the held-feature ghost. Features use 1.0 today."
+		)
 	if key == "offset":
 		if bool(row.node):
-			return only + " Add this world Vector2 to the position passed into Main._sync_monolith. That anchor is the snap cell, not the footprint center."
-		return only + " Add this world Vector2 at the end of %s, after footprint_center and _pad_nudge. The bench anchor already includes those, so this vector is only the extra the user dialed." % fn
+			return (
+				only
+				+ " Add this world Vector2 to the position passed into Main._sync_monolith. That anchor is the snap cell, not the footprint center."
+			)
+		return (
+			only
+			+ (
+				" Add this world Vector2 at the end of %s, after footprint_center and _pad_nudge. The bench anchor already includes those, so this vector is only the extra the user dialed."
+				% fn
+			)
+		)
 	if key == "rot":
 		if bool(row.node):
-			return only + " Set rotation_degrees on the monolith Node2D in Main._sync_monolith. Positive degrees turn clockwise around the snap-cell anchor. 0 means leave it at 0."
-		return only + " Degrees, clockwise, around the anchor after footprint_center, _pad_nudge, and the extra offset. Main._write_mesh reads the draw key rot and spins the quad around p. Set rot on this prop's draws in world_actor_sync.sync, the carried ghost, the kit ghost, and the focus draw. 0 means leave the key unset. Do not rotate other props."
+			return (
+				only
+				+ " Set rotation_degrees on the monolith Node2D in Main._sync_monolith. Positive degrees turn clockwise around the snap-cell anchor. 0 means leave it at 0."
+			)
+		return (
+			only
+			+ " Degrees, clockwise, around the anchor after footprint_center, _pad_nudge, and the extra offset. Main._write_mesh reads the draw key rot and spins the quad around p. Set rot on this prop's draws in world_actor_sync.sync, the carried ghost, the kit ghost, and the focus draw. 0 means leave the key unset. Do not rotate other props."
+		)
 	if key == "reach":
-		return only + " Change that match arm in Catalog.building_reach. If it falls through to the footprint+pad formula, give it its own arm with Vector2(rx, ry) in world pixels. ThrongletSimServer._approach_building and enter checks already call Catalog.building_reach."
+		return (
+			only
+			+ " Change that match arm in Catalog.building_reach. If it falls through to the footprint+pad formula, give it its own arm with Vector2(rx, ry) in world pixels. ThrongletSimServer._approach_building and enter checks already call Catalog.building_reach."
+		)
 	if key == "active_offset":
-		return only + " Change that match arm in Catalog.active_building_draw_off. Main.iso_draw.building_active_draw_at uses this instead of building_draw_off. Idle/default offset is untouched. Active and goo overlays for dwell/fancy/theatre/mine/factory use it."
+		return (
+			only
+			+ " Change that match arm in Catalog.active_building_draw_off. Main.iso_draw.building_active_draw_at uses this instead of building_draw_off. Idle/default offset is untouched. Active and goo overlays for dwell/fancy/theatre/mine/factory use it."
+		)
 	if bool(row.node):
-		return only + " Set z_index on the monolith Node2D in Main._sync_monolith. 0 means leave it unset."
-	return only + " Add this number to that prop's draw sy after iso_draw.push_iso. Higher draws in front. Multimesh props have no z_index. Do not set one."
+		return (
+			only
+			+ " Set z_index on the monolith Node2D in Main._sync_monolith. 0 means leave it unset."
+		)
+	return (
+		only
+		+ " Add this number to that prop's draw sy after iso_draw.push_iso. Higher draws in front. Multimesh props have no z_index. Do not set one."
+	)
 
 
 ## Internal helper for prop tune tune serialization or bench rows.
 static func _how() -> String:
-	return " ".join(PackedStringArray([
-		"Apply each object in changes and nothing else.",
-		"Do not load this file at runtime. Edit the scripts so the live values match to.",
-		"from is the code value at save time. to is the absolute value the bench showed.",
-		"Follow apply_in on each field. It names the constant and, when a kind has several sprites, the ore variant.",
-		"Skip fields that are not listed.",
-		"footprint cells stay centered on the snap cell through Catalog.footprint_offsets.",
-		"offset is extra world pixels after the anchor the bench already uses. Do not also edit _CENTER.",
-		"scale goes to both the mesh scale and _pad_nudge, or to Node2D.scale for draw node.",
-		"z on a sprite is a sort-y bias. z on a node is z_index.",
-		"rot is degrees clockwise around the anchor. 0 means no rotation.",
-		"reach is the thronglet interaction ellipse [rx, ry] on the footprint mid. Change Catalog.building_reach.",
-		"active_offset is extra world pixels for the occupied/active sprite only. Change Catalog.active_building_draw_off.",
-		"Do not change costs, unlocks, or unlisted props.",
-	]))
+	return (
+		" "
+		. join(
+			PackedStringArray(
+				[
+					"Apply each object in changes and nothing else.",
+					"Do not load this file at runtime. Edit the scripts so the live values match to.",
+					"from is the code value at save time. to is the absolute value the bench showed.",
+					"Follow apply_in on each field. It names the constant and, when a kind has several sprites, the ore variant.",
+					"Skip fields that are not listed.",
+					"footprint cells stay centered on the snap cell through Catalog.footprint_offsets.",
+					"offset is extra world pixels after the anchor the bench already uses. Do not also edit _CENTER.",
+					"scale goes to both the mesh scale and _pad_nudge, or to Node2D.scale for draw node.",
+					"z on a sprite is a sort-y bias. z on a node is z_index.",
+					"rot is degrees clockwise around the anchor. 0 means no rotation.",
+					"reach is the thronglet interaction ellipse [rx, ry] on the footprint mid. Change Catalog.building_reach.",
+					"active_offset is extra world pixels for the occupied/active sprite only. Change Catalog.active_building_draw_off.",
+					"Do not change costs, unlocks, or unlisted props.",
+				]
+			)
+		)
+	)

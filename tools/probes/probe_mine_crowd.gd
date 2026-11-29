@@ -1,6 +1,5 @@
 extends SceneTree
 
-
 ## Headless check that crowded throngs still reach mines and haul ore.
 
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
@@ -86,7 +85,9 @@ func _run() -> void:
 	var ids: Array[int] = []
 	var gate = sim.collision._approach_building(mine, -1)
 	for n in 8:
-		var id = sim.world_entities._push_slot(gate.x + float(n) * 10.0, gate.y + 18.0, 92.0, 92.0, 92.0, 0.0, n % 4)
+		var id = sim.world_entities._push_slot(
+			gate.x + float(n) * 10.0, gate.y + 18.0, 92.0, 92.0, 92.0, 0.0, n % 4
+		)
 		if id >= 0:
 			ids.append(id)
 	if ids.is_empty():
@@ -101,7 +102,12 @@ func _run() -> void:
 		sim.pos_x[ids[1]] = float(tub.x) + Catalog.TUB_SEAT_OFF.x
 		sim.pos_y[ids[1]] = float(tub.y) + Catalog.TUB_SEAT_OFF.y
 	sim.spatial._rebuild_hash()
-	print("PROBE mine=(%.1f,%.1f) tub=%s n=%d" % [float(mine.x), float(mine.y), str(not tub.is_empty()), ids.size()])
+	print(
+		(
+			"PROBE mine=(%.1f,%.1f) tub=%s n=%d"
+			% [float(mine.x), float(mine.y), str(not tub.is_empty()), ids.size()]
+		)
+	)
 	var dt = 1.0 / 30.0
 	var max_jobs = 0
 	var dirty_mined = false
@@ -119,14 +125,19 @@ func _run() -> void:
 		if int(sim.mine_job[dirty]) == int(mine.id):
 			dirty_mined = true
 		if frame % 30 == 0:
-			print("SHOT t=%.1f jobs=%d workers=%d dirty_clean=%.0f dirty_job=%d dirty_act=%d" % [
-				float(frame) * dt,
-				jobs,
-				sim.building_sim._workers_near(mine, 8),
-				sim.clean[dirty],
-				int(sim.mine_job[dirty]),
-				int(sim.act[dirty]),
-			])
+			print(
+				(
+					"SHOT t=%.1f jobs=%d workers=%d dirty_clean=%.0f dirty_job=%d dirty_act=%d"
+					% [
+						float(frame) * dt,
+						jobs,
+						sim.building_sim._workers_near(mine, 8),
+						sim.clean[dirty],
+						int(sim.mine_job[dirty]),
+						int(sim.act[dirty]),
+					]
+				)
+			)
 	var pass_ok = max_jobs <= 2 and not dirty_mined
 	print("PROBE max_jobs=%d dirty_mined=%s" % [max_jobs, str(dirty_mined)])
 	print("PROBE result=%s" % ("PASS" if pass_ok else "FAIL"))

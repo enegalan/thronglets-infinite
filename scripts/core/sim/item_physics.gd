@@ -90,17 +90,27 @@ func tick_items(dt: float) -> void:
 				continue
 			# Ambient fun near a resting ball; every 4 frames with scaled dose.
 			if ((frame_i + int(it.id)) & 3) == 0:
-				sim.building_sim._boost(float(it.x), float(it.y), 28.0, 2, 0.0, 0.0, 80.0 * step_dt, 0.0)
+				sim.building_sim._boost(
+					float(it.x), float(it.y), 28.0, 2, 0.0, 0.0, 80.0 * step_dt, 0.0
+				)
 		var air := float(it.get("air", 0.0))
 		var vz := float(it.get("vz", 0.0))
 		var vx := float(it.get("vx", 0.0))
 		var vy := float(it.get("vy", 0.0))
 		var falling_void := bool(it.get("falling_void", false))
-		var moving := absf(vx) + absf(vy) > 0.05 or absf(vz) > 0.05 or air > 0.0 or falling_void or float(it.get("rest", 0.0)) > 0.0
+		var moving := (
+			absf(vx) + absf(vy) > 0.05
+			or absf(vz) > 0.05
+			or air > 0.0
+			or falling_void
+			or float(it.get("rest", 0.0)) > 0.0
+		)
 		# Quiet ground piles: rare cliff/water check, skip collision passes.
 		if not moving:
 			if ((frame_i + int(it.id)) & 7) == 0:
-				var ground: int = sim.collision._tile_at_cell(sim.spatial._cell_vec(float(it.x), float(it.y)))
+				var ground: int = sim.collision._tile_at_cell(
+					sim.spatial._cell_vec(float(it.x), float(it.y))
+				)
 				if ground == Catalog.TILE_VOID or ground == Catalog.TILE_FOG:
 					it.falling_void = true
 					it.vz = -15.0
@@ -134,7 +144,9 @@ func tick_items(dt: float) -> void:
 			vz -= ITEM_GRAVITY * step_dt
 			air += vz * step_dt
 			if air <= 0.0:
-				var tile: int = sim.collision._tile_at_cell(sim.spatial._cell_vec(float(it.x), float(it.y)))
+				var tile: int = sim.collision._tile_at_cell(
+					sim.spatial._cell_vec(float(it.x), float(it.y))
+				)
 				if tile == Catalog.TILE_VOID or tile == Catalog.TILE_FOG:
 					falling_void = true
 					it.falling_void = true
@@ -158,7 +170,9 @@ func tick_items(dt: float) -> void:
 						air = 0.0
 						vz = 0.0
 		else:
-			var ground2: int = sim.collision._tile_at_cell(sim.spatial._cell_vec(float(it.x), float(it.y)))
+			var ground2: int = sim.collision._tile_at_cell(
+				sim.spatial._cell_vec(float(it.x), float(it.y))
+			)
 			if ground2 == Catalog.TILE_VOID or ground2 == Catalog.TILE_FOG:
 				it.falling_void = true
 				it.vz = minf(vz, -15.0)
@@ -205,18 +219,32 @@ func _resolve_item_obstacle_collisions(phys_items: Array) -> void:
 					if not seen_feats.has(fid):
 						seen_feats[fid] = true
 						var feat = sim.feature_by_id.get(fid, {})
-						if not feat.is_empty() and not feat.dead and Catalog.feature_blocks(int(feat.kind)):
+						if (
+							not feat.is_empty()
+							and not feat.dead
+							and Catalog.feature_blocks(int(feat.kind))
+						):
 							var size: Vector2i = Catalog.footprint_for_feature(int(feat.kind))
-							var bcenter: Vector2 = sim.world_entities._cell_world(sim.spatial._cell_vec(float(feat.x), float(feat.y))) + Catalog.footprint_center(size)
+							var bcenter: Vector2 = (
+								sim.world_entities._cell_world(
+									sim.spatial._cell_vec(float(feat.x), float(feat.y))
+								)
+								+ Catalog.footprint_center(size)
+							)
 							var is_tree := int(feat.kind) == Catalog.FEAT_TREE
-							boxes.append({
-								"cx": bcenter.x,
-								"cy": bcenter.y,
-								"hw": float(size.x) * float(Catalog.TILE) * 0.5,
-								"hh": float(size.y) * float(Catalog.TILE) * 0.5,
-								"top_h": 18.0 if is_tree else 16.0,
-								"is_tree": is_tree,
-							})
+							(
+								boxes
+								. append(
+									{
+										"cx": bcenter.x,
+										"cy": bcenter.y,
+										"hw": float(size.x) * float(Catalog.TILE) * 0.5,
+										"hh": float(size.y) * float(Catalog.TILE) * 0.5,
+										"top_h": 18.0 if is_tree else 16.0,
+										"is_tree": is_tree,
+									}
+								)
+							)
 				if sim.building_cell.has(c):
 					var bid := int(sim.building_cell[c])
 					if not seen_blds.has(bid):
@@ -224,27 +252,42 @@ func _resolve_item_obstacle_collisions(phys_items: Array) -> void:
 						var b = sim.building_by_id.get(bid, {})
 						if not b.is_empty() and not b.dead and Catalog.building_blocks(int(b.kind)):
 							var size: Vector2i = Catalog.footprint_for_building(int(b.kind))
-							var bcenter: Vector2 = sim.world_entities._cell_world(sim.spatial._cell_vec(float(b.x), float(b.y))) + Catalog.footprint_center(size)
+							var bcenter: Vector2 = (
+								sim.world_entities._cell_world(
+									sim.spatial._cell_vec(float(b.x), float(b.y))
+								)
+								+ Catalog.footprint_center(size)
+							)
 							var is_tree := int(b.kind) == Catalog.BLD_APPLE
-							boxes.append({
-								"cx": bcenter.x,
-								"cy": bcenter.y,
-								"hw": float(size.x) * float(Catalog.TILE) * 0.5,
-								"hh": float(size.y) * float(Catalog.TILE) * 0.5,
-								"top_h": 18.0 if is_tree else 22.0,
-								"is_tree": is_tree,
-							})
+							(
+								boxes
+								. append(
+									{
+										"cx": bcenter.x,
+										"cy": bcenter.y,
+										"hw": float(size.x) * float(Catalog.TILE) * 0.5,
+										"hh": float(size.y) * float(Catalog.TILE) * 0.5,
+										"top_h": 18.0 if is_tree else 22.0,
+										"is_tree": is_tree,
+									}
+								)
+							)
 				var tile: int = sim.collision._tile_at_cell(c)
 				if tile == Catalog.TILE_MOUNTAIN or tile == Catalog.TILE_RUBBLE:
 					var cw: Vector2 = sim.world_entities._cell_world(c)
-					boxes.append({
-						"cx": cw.x,
-						"cy": cw.y,
-						"hw": float(Catalog.TILE) * 0.5,
-						"hh": float(Catalog.TILE) * 0.5,
-						"top_h": 16.0,
-						"is_tree": false,
-					})
+					(
+						boxes
+						. append(
+							{
+								"cx": cw.x,
+								"cy": cw.y,
+								"hw": float(Catalog.TILE) * 0.5,
+								"hh": float(Catalog.TILE) * 0.5,
+								"top_h": 16.0,
+								"is_tree": false,
+							}
+						)
+					)
 		for box in boxes:
 			var air := float(it.get("air", 0.0))
 			if int(it.kind) == Catalog.ITEM_APPLE and bool(box.is_tree) and air > float(box.top_h):
@@ -275,7 +318,10 @@ func _resolve_item_obstacle_collisions(phys_items: Array) -> void:
 				else:
 					nx = rx / rlen
 					ny = ry / rlen
-				var edge_dist := minf(hw / maxf(0.001, absf(nx)), hh / maxf(0.001, absf(ny))) + ITEM_RADIUS * 0.65
+				var edge_dist := (
+					minf(hw / maxf(0.001, absf(nx)), hh / maxf(0.001, absf(ny)))
+					+ ITEM_RADIUS * 0.65
+				)
 				it.x = ox + nx * edge_dist
 				it.y = oy + ny * edge_dist
 				var impact_vz := absf(float(it.get("vz", 0.0)))
@@ -302,7 +348,13 @@ func _resolve_item_obstacle_collisions(phys_items: Array) -> void:
 					it.vy = vy
 					var speed_in := -vn
 					if speed_in > 18.0 or float(it.get("vz", 0.0)) < -18.0:
-						it.vz = maxf(float(it.get("vz", 0.0)), absf(float(it.get("vz", 0.0))) * 0.35 + minf(54.0, speed_in * 0.45 + 22.0))
+						it.vz = maxf(
+							float(it.get("vz", 0.0)),
+							(
+								absf(float(it.get("vz", 0.0))) * 0.35
+								+ minf(54.0, speed_in * 0.45 + 22.0)
+							)
+						)
 						it.air = maxf(air, 0.6)
 						if int(it.kind) == Catalog.ITEM_BALL and speed_in > 28.0:
 							sim.sfx_queue.append("ball")
@@ -368,7 +420,10 @@ func _resolve_item_collisions(phys_items: Array) -> void:
 			var bvz := float(b.get("vz", 0.0))
 			var scatter := 26.0 * ITEM_PAIR_RESTITUTION
 			if air_a > air_b + 1.5 and avz < -20.0:
-				a.vz = maxf(avz, absf(avz) * (0.2 + 0.3 * ITEM_PAIR_RESTITUTION) + 20.0 * ITEM_PAIR_RESTITUTION)
+				a.vz = maxf(
+					avz,
+					absf(avz) * (0.2 + 0.3 * ITEM_PAIR_RESTITUTION) + 20.0 * ITEM_PAIR_RESTITUTION
+				)
 				b.vz = maxf(bvz, 18.0 * ITEM_PAIR_RESTITUTION)
 				b.air = maxf(air_b, 0.3)
 				avx -= nx * scatter
@@ -376,7 +431,10 @@ func _resolve_item_collisions(phys_items: Array) -> void:
 				bvx += nx * scatter
 				bvy += ny * scatter
 			elif air_b > air_a + 1.5 and bvz < -20.0:
-				b.vz = maxf(bvz, absf(bvz) * (0.2 + 0.3 * ITEM_PAIR_RESTITUTION) + 20.0 * ITEM_PAIR_RESTITUTION)
+				b.vz = maxf(
+					bvz,
+					absf(bvz) * (0.2 + 0.3 * ITEM_PAIR_RESTITUTION) + 20.0 * ITEM_PAIR_RESTITUTION
+				)
 				a.vz = maxf(avz, 18.0 * ITEM_PAIR_RESTITUTION)
 				a.air = maxf(air_a, 0.3)
 				avx -= nx * scatter
@@ -398,7 +456,12 @@ func _resolve_item_collisions(phys_items: Array) -> void:
 ## Lets movers kick grounded balls for fun and sound.
 func _resolve_thronglet_item_bumps(phys_items: Array) -> void:
 	for it in phys_items:
-		if it.dead or int(it.kind) != Catalog.ITEM_BALL or float(it.get("air", 0.0)) > 10.0 or float(it.get("rest", 0.0)) > 0.0:
+		if (
+			it.dead
+			or int(it.kind) != Catalog.ITEM_BALL
+			or float(it.get("air", 0.0)) > 10.0
+			or float(it.get("rest", 0.0)) > 0.0
+		):
 			continue
 		var ix := float(it.x)
 		var iy := float(it.y)
@@ -417,7 +480,9 @@ func _resolve_thronglet_item_bumps(phys_items: Array) -> void:
 			if dir.length_squared() < 0.25:
 				dir = Vector2(sim.dir_x[tid], sim.dir_y[tid])
 			else:
-				dir = (dir.normalized() + Vector2(sim.dir_x[tid], sim.dir_y[tid]) * 0.5).normalized()
+				dir = (
+					(dir.normalized() + Vector2(sim.dir_x[tid], sim.dir_y[tid]) * 0.5).normalized()
+				)
 			it.vx = dir.x * ITEM_THRONG_PUSH
 			it.vy = dir.y * ITEM_THRONG_PUSH
 			it.vz = maxf(float(it.get("vz", 0.0)), 68.0)

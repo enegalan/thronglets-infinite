@@ -15,7 +15,8 @@ const DEFAULTS := {
 	"need": {"ok": 85.0, "hungry": 75.0, "seek": 40.0, "fun": 82.0},
 	"visit:dwell": {"cap": 4.0, "stay": 18.0, "cool": 14.0, "fed": 6.0, "clean": 8.0, "fun": 0.0},
 	"visit:fancy": {"cap": 10.0, "stay": 24.0, "cool": 12.0, "fed": 7.0, "clean": 12.0, "fun": 0.0},
-	"visit:theatre": {"cap": 18.0, "stay": 30.0, "cool": 10.0, "fed": 0.0, "clean": 0.0, "fun": 9.0},
+	"visit:theatre":
+	{"cap": 18.0, "stay": 30.0, "cool": 10.0, "fed": 0.0, "clean": 0.0, "fun": 9.0},
 	"aura:flower": {"radius": 28.0, "limit": 3.0, "fun": 3.5, "buff": 0.0},
 	"aura:statue": {"radius": 36.0, "limit": 4.0, "fun": 5.0, "buff": 0.8},
 	"aura:wood": {"radius": 36.0, "limit": 4.0, "fun": 5.0, "buff": 0.8},
@@ -38,22 +39,103 @@ const LOOK := {
 	"need": {"clip": "ThrongA_Default", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
 	"visit:dwell": {"clip": "ThrongA_Default", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
 	"visit:fancy": {"clip": "ThrongA_Default", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
-	"visit:theatre": {"clip": "ThrongA_Jump_VariantA_Spritesheet", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
-	"aura:flower": {"clip": "ThrongA_Jump_VariantA_Spritesheet", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
-	"aura:statue": {"clip": "ThrongA_Jump_VariantA_Spritesheet", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
-	"aura:wood": {"clip": "ThrongA_Jump_VariantA_Spritesheet", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
-	"feat:totem": {"clip": "ThrongA_Jump_VariantA_Spritesheet", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
+	"visit:theatre":
+	{
+		"clip": "ThrongA_Jump_VariantA_Spritesheet",
+		"fx": "none",
+		"lift": 0.0,
+		"bob": 0.0,
+		"orbit": 0.0
+	},
+	"aura:flower":
+	{
+		"clip": "ThrongA_Jump_VariantA_Spritesheet",
+		"fx": "none",
+		"lift": 0.0,
+		"bob": 0.0,
+		"orbit": 0.0
+	},
+	"aura:statue":
+	{
+		"clip": "ThrongA_Jump_VariantA_Spritesheet",
+		"fx": "none",
+		"lift": 0.0,
+		"bob": 0.0,
+		"orbit": 0.0
+	},
+	"aura:wood":
+	{
+		"clip": "ThrongA_Jump_VariantA_Spritesheet",
+		"fx": "none",
+		"lift": 0.0,
+		"bob": 0.0,
+		"orbit": 0.0
+	},
+	"feat:totem":
+	{
+		"clip": "ThrongA_Jump_VariantA_Spritesheet",
+		"fx": "none",
+		"lift": 0.0,
+		"bob": 0.0,
+		"orbit": 0.0
+	},
 	"feat:curer": {"clip": "ThrongA_Happy", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
 	"feat:fire": {"clip": "ThrongA_Sad", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
-	"aura:ball": {"clip": "ThrongA_Jump_VariantA_Spritesheet", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
+	"aura:ball":
+	{
+		"clip": "ThrongA_Jump_VariantA_Spritesheet",
+		"fx": "none",
+		"lift": 0.0,
+		"bob": 0.0,
+		"orbit": 0.0
+	},
 	"act:eat": {"clip": "ThrongA_Eat", "fx": "none", "lift": 1.0, "bob": 10.0, "orbit": 0.0},
-	"act:bath": {"clip": "Throng_FallInBath_Spritesheet", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
-	"act:bath_exit": {"clip": "ThrongA_Happy", "fx": "clean", "lift": 10.0, "bob": 0.0, "orbit": 0.0, "scale": 0.28, "fx_x": 9.0, "fx_y": 9.0},
-	"act:wash_sparkle": {"clip": "ThrongA_Happy", "fx": "clean", "lift": 10.0, "bob": 0.0, "orbit": 0.0, "scale": 0.28, "fx_x": 9.0, "fx_y": 9.0},
-	"act:play": {"clip": "ThrongA_Jump_VariantA_Spritesheet", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
+	"act:bath":
+	{"clip": "Throng_FallInBath_Spritesheet", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
+	"act:bath_exit":
+	{
+		"clip": "ThrongA_Happy",
+		"fx": "clean",
+		"lift": 10.0,
+		"bob": 0.0,
+		"orbit": 0.0,
+		"scale": 0.28,
+		"fx_x": 9.0,
+		"fx_y": 9.0
+	},
+	"act:wash_sparkle":
+	{
+		"clip": "ThrongA_Happy",
+		"fx": "clean",
+		"lift": 10.0,
+		"bob": 0.0,
+		"orbit": 0.0,
+		"scale": 0.28,
+		"fx_x": 9.0,
+		"fx_y": 9.0
+	},
+	"act:play":
+	{
+		"clip": "ThrongA_Jump_VariantA_Spritesheet",
+		"fx": "none",
+		"lift": 0.0,
+		"bob": 0.0,
+		"orbit": 0.0
+	},
 	"act:ball": {"clip": "ThrongA_Happy", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
-	"act:round": {"clip": "ThrongA_Roundabout_SpriteSheet", "fx": "none", "lift": 2.0, "bob": 0.0, "orbit": 0.0},
-	"act:sponge": {"clip": "ThrongA_Happy", "fx": "suds", "lift": 0.0, "bob": 0.0, "orbit": 0.0, "scale": 0.45, "fx_x": 7.0, "fx_y": 7.0},
+	"act:round":
+	{"clip": "ThrongA_Roundabout_SpriteSheet", "fx": "none", "lift": 2.0, "bob": 0.0, "orbit": 0.0},
+	"act:sponge":
+	{
+		"clip": "ThrongA_Happy",
+		"fx": "suds",
+		"lift": 0.0,
+		"bob": 0.0,
+		"orbit": 0.0,
+		"scale": 0.45,
+		"fx_x": 7.0,
+		"fx_y": 7.0
+	},
 	"act:mop": {"clip": "ThrongA_Happy", "fx": "clean", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
 }
 
@@ -389,17 +471,23 @@ static func _document() -> Dictionary:
 			}
 		if fields.is_empty():
 			continue
-		changes.append({
-			"id": id,
-			"group": str(row.group),
-			"label": str(row.label),
-			"fields": fields,
-		})
+		(
+			changes
+			. append(
+				{
+					"id": id,
+					"group": str(row.group),
+					"label": str(row.label),
+					"fields": fields,
+				}
+			)
+		)
 	return {
 		"version": 2,
 		"do_not_runtime_load": true,
 		"how_to_apply": _how(),
-		"units": {
+		"units":
+		{
 			"fed_fun_clean_rates": "points per second while the effect applies, unless noted",
 			"cap_limit": "integer counts",
 			"radius_orbit": "world pixels",
@@ -466,15 +554,29 @@ static func _apply_in(id: String, key: String) -> String:
 		"visit:theatre":
 			return "ThrongletSimServer.building_sim._visit_rule BLD_THEATRE key '%s'." % key
 		"aura:flower":
-			return "ThrongletSimServer.building_sim._tick_auras BLD_FLOWER _boost args (%s). fun is rate/sec passed as fun * dt." % key
+			return (
+				"ThrongletSimServer.building_sim._tick_auras BLD_FLOWER _boost args (%s). fun is rate/sec passed as fun * dt."
+				% key
+			)
 		"aura:statue":
-			return "ThrongletSimServer.building_sim._tick_auras BLD_STATUE _boost args (%s). fun is rate/sec passed as fun * dt." % key
+			return (
+				"ThrongletSimServer.building_sim._tick_auras BLD_STATUE _boost args (%s). fun is rate/sec passed as fun * dt."
+				% key
+			)
 		"aura:wood":
-			return "ThrongletSimServer.building_sim._tick_auras BLD_WOOD _boost args (%s). fun is rate/sec passed as fun * dt." % key
+			return (
+				"ThrongletSimServer.building_sim._tick_auras BLD_WOOD _boost args (%s). fun is rate/sec passed as fun * dt."
+				% key
+			)
 		"feat:totem":
-			return "ThrongletSimServer._tick_props FEAT_TOTEM _boost args (%s). fun is rate/sec." % key
+			return (
+				"ThrongletSimServer._tick_props FEAT_TOTEM _boost args (%s). fun is rate/sec." % key
+			)
 		"feat:curer":
-			return "ThrongletSimServer._tick_props FEAT_CURER _boost args (%s). fed/clean are rate/sec." % key
+			return (
+				"ThrongletSimServer._tick_props FEAT_CURER _boost args (%s). fed/clean are rate/sec."
+				% key
+			)
 		"feat:fire":
 			match key:
 				"radius":
@@ -526,13 +628,20 @@ static func _apply_in(id: String, key: String) -> String:
 
 ## Internal helper for effect tune tune serialization or bench rows.
 static func _how() -> String:
-	return " ".join(PackedStringArray([
-		"Apply each object in changes and nothing else.",
-		"Update DEFAULTS/LOOK in effect_tune.gd so committed defaults match to.",
-		"from is the bench default at save time. to is the absolute value the bench showed.",
-		"Follow apply_in on each field.",
-		"Skip fields that are not listed.",
-		"LOOK clip/lift/bob/fx/scale/fx_x/fx_y are live through Main.iso_draw.effect_look_lift and painters.",
-		"Visit fed/clean/fun and aura fun/fed/clean are points per second unless apply_in says otherwise.",
-		"Do not change costs, unlocks, dialogue ops, or unlisted rates.",
-	]))
+	return (
+		" "
+		. join(
+			PackedStringArray(
+				[
+					"Apply each object in changes and nothing else.",
+					"Update DEFAULTS/LOOK in effect_tune.gd so committed defaults match to.",
+					"from is the bench default at save time. to is the absolute value the bench showed.",
+					"Follow apply_in on each field.",
+					"Skip fields that are not listed.",
+					"LOOK clip/lift/bob/fx/scale/fx_x/fx_y are live through Main.iso_draw.effect_look_lift and painters.",
+					"Visit fed/clean/fun and aura fun/fed/clean are points per second unless apply_in says otherwise.",
+					"Do not change costs, unlocks, dialogue ops, or unlisted rates.",
+				]
+			)
+		)
+	)

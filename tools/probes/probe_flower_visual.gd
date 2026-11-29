@@ -1,6 +1,5 @@
 extends SceneTree
 
-
 ## Sandbox scene probe that exercises flower visual states on the real Main tree.
 
 
@@ -63,12 +62,18 @@ func _go() -> void:
 		if n.texture != null:
 			path = str(n.texture.resource_path)
 		print(
-			" sprite id=", id,
-			" vis=", n.visible,
-			" tex=", path,
-			" pos=", n.position,
-			" scale=", n.scale,
-			" size=", (n.texture.get_size() if n.texture else Vector2.ZERO)
+			" sprite id=",
+			id,
+			" vis=",
+			n.visible,
+			" tex=",
+			path,
+			" pos=",
+			n.position,
+			" scale=",
+			n.scale,
+			" size=",
+			n.texture.get_size() if n.texture else Vector2.ZERO
 		)
 
 	# Texture load check independent of viewport.

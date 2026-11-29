@@ -51,15 +51,33 @@ func _run() -> void:
 		elif k == Catalog.BLD_FACTORY or k == Catalog.BLD_FACTORY2:
 			factories.append(b)
 
-	print("SAVE living=%d gems=%d mines=%d factories=%d has_factory=%s" % [
-		sim.living, sim.gems, mines.size(), factories.size(), str(sim.building_sim._has_factory()),
-	])
+	print(
+		(
+			"SAVE living=%d gems=%d mines=%d factories=%d has_factory=%s"
+			% [
+				sim.living,
+				sim.gems,
+				mines.size(),
+				factories.size(),
+				str(sim.building_sim._has_factory()),
+			]
+		)
+	)
 	for b in mines:
 		var info: Dictionary = sim.building_sim.capacity_info(b)
-		print("  MINE id=%s stock=%s/%s full=%s guests=%d active=%s" % [
-			str(b.id), str(info.get("n")), str(info.get("cap")), str(info.get("full")),
-			sim.building_sim._live_guests(b), str(b.get("active", false)),
-		])
+		print(
+			(
+				"  MINE id=%s stock=%s/%s full=%s guests=%d active=%s"
+				% [
+					str(b.id),
+					str(info.get("n")),
+					str(info.get("cap")),
+					str(info.get("full")),
+					sim.building_sim._live_guests(b),
+					str(b.get("active", false)),
+				]
+			)
+		)
 	for b in factories:
 		print("  FACTORY id=%s buffer=%s" % [str(b.id), str(b.get("buffer", 0))])
 
@@ -77,8 +95,7 @@ func _run() -> void:
 	var factory: Dictionary = factories[0]
 	# Camera over the mine↔factory corridor so AGENT_NEAR seek budget hits workers.
 	var mid = Vector2(
-		(float(mine.x) + float(factory.x)) * 0.5,
-		(float(mine.y) + float(factory.y)) * 0.5
+		(float(mine.x) + float(factory.x)) * 0.5, (float(mine.y) + float(factory.y)) * 0.5
 	)
 	sim.view_rect = Rect2(mid.x - 220.0, mid.y - 260.0, 440.0, 520.0)
 	var ready = 0
@@ -113,7 +130,10 @@ func _run() -> void:
 			for i in sim.slot_count:
 				if sim.state[i] != Catalog.ST_LIVING:
 					continue
-				if _dist(sim.pos_x[i], sim.pos_y[i], float(mine.x), float(mine.y)) > Catalog.NEAR_BUILDING:
+				if (
+					_dist(sim.pos_x[i], sim.pos_y[i], float(mine.x), float(mine.y))
+					> Catalog.NEAR_BUILDING
+				):
 					continue
 				sim.fed[i] = 100.0
 				sim.clean[i] = 100.0
@@ -137,9 +157,22 @@ func _run() -> void:
 			break
 
 	var gems1: int = int(sim.gems)
-	print("AFTER stock %d->max%d factory %d->max%d gems %d->%d guest=%s carry=%s stock_up=%s" % [
-		stock0, max_stock, factory0, max_factory, gems0, gems1, saw_guest, saw_carry, saw_stock_up,
-	])
+	print(
+		(
+			"AFTER stock %d->max%d factory %d->max%d gems %d->%d guest=%s carry=%s stock_up=%s"
+			% [
+				stock0,
+				max_stock,
+				factory0,
+				max_factory,
+				gems0,
+				gems1,
+				saw_guest,
+				saw_carry,
+				saw_stock_up,
+			]
+		)
+	)
 	var info: Dictionary = sim.building_sim.capacity_info(mine)
 	print("capacity_info=%s occupancy='%s'" % [str(info), sim.building_sim.occupancy_text(mine)])
 

@@ -86,14 +86,18 @@ func frame_lod(i: int, time: float, far_view: bool) -> int:
 		return frame(i, time)
 	var sim: ThrongletSim = ThrongletSimServer
 	if sim.state[i] == Catalog.ST_DEAD:
-		return ThrongClips.frame_at("ThrongA_Dead_001" if sim.dir_x[i] >= 0.0 else "ThrongA_Dead_002", 0)
+		return ThrongClips.frame_at(
+			"ThrongA_Dead_001" if sim.dir_x[i] >= 0.0 else "ThrongA_Dead_002", 0
+		)
 	# Far view may simplify ambient idle/walk only — never drop act/timer/critical bodies.
 	if throng_special_body(sim, i):
 		return frame(i, time)
 	var moving := absf(sim.dir_x[i]) + absf(sim.dir_y[i]) >= 0.01
 	if moving:
 		if absf(sim.dir_y[i]) > absf(sim.dir_x[i]) and sim.dir_y[i] < 0.0:
-			return ThrongClips.frame_at("Throng_WalkBack_Anim_Spritesheet", int(time * 8.0 + float(i)))
+			return ThrongClips.frame_at(
+				"Throng_WalkBack_Anim_Spritesheet", int(time * 8.0 + float(i))
+			)
 		return ThrongClips.frame_at("Throng_Walk_Anim_Spritesheet", int(time * 8.0 + float(i)))
 	if sim.clean[i] < 12.0 or sim.fed[i] < 25.0:
 		return ThrongClips.frame_at("ThrongA_Sad", 0)
@@ -113,23 +117,37 @@ func frame(i: int, time: float) -> int:
 		# 0–300 ms stagger by index (cinematic §2).
 		var stare_t := time + float(i) * 0.03
 		if sim.glitch_t > 0.45:
-			return clip_pool(ThrongClips.POSSESSED, i, stare_t, 2.0, "ThrongA_Possessed_AntennaSpinTalk_Spritesheet")
+			return clip_pool(
+				ThrongClips.POSSESSED,
+				i,
+				stare_t,
+				2.0,
+				"ThrongA_Possessed_AntennaSpinTalk_Spritesheet"
+			)
 		# Mood accents when swarm mood is tagged; otherwise console talk loop.
 		if sim.mood_face != "base" and posmod(i + int(stare_t * 3.0), 5) == 0:
-			return clip_pool(ThrongClips.TALK_REACT, i, stare_t, 1.2, "ThrongA_LooktAtPlayerHappyNod_Spritesheet")
+			return clip_pool(
+				ThrongClips.TALK_REACT, i, stare_t, 1.2, "ThrongA_LooktAtPlayerHappyNod_Spritesheet"
+			)
 		return clip_pool(ThrongClips.TALK_CONSOLE, i, stare_t, 2.4, "ThrongA_Talk")
 	if sim.celebrate_t > 0.0:
 		# Unlock swarm only — Jump accents are asset/shots, not live-mixed.
 		return ThrongClips.frame_at("ThrongA_Celebrate_Spritesheet", int(time * 8.0 + float(i)))
 	if i < sim.react_t.size() and sim.react_t[i] > 0.0:
-		return ThrongClips.frame_at("ThrongA_ReactToKill", int((ThrongletSimServer.REACT_DUR - sim.react_t[i]) * 8.0))
+		return ThrongClips.frame_at(
+			"ThrongA_ReactToKill", int((ThrongletSimServer.REACT_DUR - sim.react_t[i]) * 8.0)
+		)
 	# Just finished a wash: stand still on Happy (not walk).
 	if i < sim.cheer_t.size() and sim.cheer_t[i] > 0.0:
-		return ThrongClips.frame_at(effect_look_clip("act:wash_sparkle", "ThrongA_Happy"), int(time * 6.0))
+		return ThrongClips.frame_at(
+			effect_look_clip("act:wash_sparkle", "ThrongA_Happy"), int(time * 6.0)
+		)
 	if i < sim.peer_t.size() and sim.peer_t[i] > 0.0:
 		if i < sim.peer_sing.size() and sim.peer_sing[i] != 0:
 			return clip_pool(ThrongClips.SING_PEER, i, time, 1.6, "Throng_Sing_Spritesheet")
-		return clip_pool(ThrongClips.TALK_PEER, i, time, 1.8, "ThrongA_TalkToOtherThronglet_Spritesheet2")
+		return clip_pool(
+			ThrongClips.TALK_PEER, i, time, 1.8, "ThrongA_TalkToOtherThronglet_Spritesheet2"
+		)
 	if i < sim.drop_t.size() and sim.drop_t[i] > 0.0:
 		var drop_along := 1.0 - clampf(sim.drop_t[i] / ThrongletSimServer.DROP_DUR, 0.0, 1.0)
 		return ThrongClips.frame_along("ThrongA_DropProp", drop_along)
@@ -139,7 +157,10 @@ func frame(i: int, time: float) -> int:
 			var split_t := 1.0 - clampf(sim.mito_t[i] / ThrongletSimServer.MITOSIS_ANIM, 0.0, 1.0)
 			along = lerpf(ThrongletSimServer.MITOSIS_SPLIT_ALONG, 0.999, split_t)
 		else:
-			along = clampf(sim.mito_charge[i] / ThrongletSimServer.MITOSIS_CHARGE, 0.0, 1.0) * ThrongletSimServer.MITOSIS_SPLIT_ALONG
+			along = (
+				clampf(sim.mito_charge[i] / ThrongletSimServer.MITOSIS_CHARGE, 0.0, 1.0)
+				* ThrongletSimServer.MITOSIS_SPLIT_ALONG
+			)
 		return ThrongClips.frame_along("ThrongA_Mitosis_Spritesheet", along)
 	# Critical bodies use one clip each — never mix the whole PANIC pool live.
 	if sim.world_entities.near_fire(i):
@@ -155,7 +176,9 @@ func frame(i: int, time: float) -> int:
 		var bath_clip := effect_look_clip("act:bath", "Throng_FallInBath_Spritesheet")
 		var tub: Dictionary = sim.building_sim.seat_of(i)
 		if tub.is_empty():
-			return ThrongClips.frame_at(effect_look_clip("act:bath_exit", "ThrongA_Happy"), int(time * 6.0))
+			return ThrongClips.frame_at(
+				effect_look_clip("act:bath_exit", "ThrongA_Happy"), int(time * 6.0)
+			)
 		var age := float(tub.get("bath_t", 0.0))
 		var enter_t: float = ThrongletSimServer.BATH_ENTER_T
 		if age < 0.0:
@@ -165,12 +188,16 @@ func frame(i: int, time: float) -> int:
 		return ThrongClips.frame_at(bath_clip, 5 + int((age - enter_t) * 2.5) % 3)
 	if doing == ThrongletSimServer.ACT_WASH:
 		# Stable Happy loop while scrubbing — do not restart from act_t pulses.
-		return ThrongClips.frame_at(effect_look_clip("act:sponge", "ThrongA_Happy"), int(time * 6.0 + float(i) * 0.37))
+		return ThrongClips.frame_at(
+			effect_look_clip("act:sponge", "ThrongA_Happy"), int(time * 6.0 + float(i) * 0.37)
+		)
 	if doing == ThrongletSimServer.ACT_PLAY:
 		if sim.building_sim.has_ball(i):
 			if moving:
 				return walk_clip(i, time, sim)
-			return ThrongClips.frame_at(effect_look_clip("act:ball", "ThrongA_Happy"), int(time * 6.0))
+			return ThrongClips.frame_at(
+				effect_look_clip("act:ball", "ThrongA_Happy"), int(time * 6.0)
+			)
 		var ride: Dictionary = sim.building_sim.ride_of(i)
 		if not ride.is_empty():
 			var clip := effect_look_clip("act:round", "ThrongA_Roundabout_SpriteSheet")
@@ -186,17 +213,23 @@ func frame(i: int, time: float) -> int:
 					var mid: Vector2 = sim.agent_tick._ride_center_of(ride)
 					ang = atan2(sim.pos_y[i] - mid.y, sim.pos_x[i] - mid.x)
 				var dir_off := int(car.get("sprite_dir_offset", 0))
-				idx = posmod(-int(round(ang / TAU * float(maxi(1, nframes)))) + dir_off, maxi(1, nframes))
+				idx = posmod(
+					-int(round(ang / TAU * float(maxi(1, nframes)))) + dir_off, maxi(1, nframes)
+				)
 			else:
 				idx = posmod(int(car.get("sprite_dir_offset", 0)), maxi(1, nframes))
 			return ThrongClips.frame_at(clip, idx)
-		return ThrongClips.frame_at(effect_look_clip("act:play", "ThrongA_Jump_VariantA_Spritesheet"), int(time * 8.0))
+		return ThrongClips.frame_at(
+			effect_look_clip("act:play", "ThrongA_Jump_VariantA_Spritesheet"), int(time * 8.0)
+		)
 	if doing == ThrongletSimServer.ACT_WORK and not moving:
 		if sim.world_entities.is_mining(i):
 			var cycle: float = ThrongletSimServer.MINE_SWING_T + ThrongletSimServer.MINE_WAIT_T
 			var beat := fposmod(time + float(i) * 0.37, cycle)
 			if beat >= ThrongletSimServer.MINE_SWING_T:
-				return ThrongClips.frame_at("Throng_Think_TwiddleThumbs_Spritesheet", int(time * 6.0))
+				return ThrongClips.frame_at(
+					"Throng_Think_TwiddleThumbs_Spritesheet", int(time * 6.0)
+				)
 		return ThrongClips.frame_at("ThrongA_Pickaxe_Spritesheet", int(time * 8.0))
 	if carrying:
 		if moving:
@@ -222,8 +255,14 @@ func frame(i: int, time: float) -> int:
 	if sim.amused[i] < 25.0:
 		return clip_pool(ThrongClips.MOOD_BORED, i, time, 2.2, "ThrongA_Bored_KickRock")
 	if i < sim.sleep_t.size() and sim.sleep_t[i] > 0.0:
-		return clip_pool(ThrongClips.IDLE_SLEEP, i, time, 2.5, "Throng_Idle_AntennaSpin_EyesClosed_Spritesheet")
-	var content := sim.fed[i] >= Catalog.NEED_OK and sim.amused[i] >= Catalog.NEED_OK and sim.clean[i] >= Catalog.NEED_OK
+		return clip_pool(
+			ThrongClips.IDLE_SLEEP, i, time, 2.5, "Throng_Idle_AntennaSpin_EyesClosed_Spritesheet"
+		)
+	var content := (
+		sim.fed[i] >= Catalog.NEED_OK
+		and sim.amused[i] >= Catalog.NEED_OK
+		and sim.clean[i] >= Catalog.NEED_OK
+	)
 	if content:
 		return clip_pool(ThrongClips.IDLE_CALM, i, time, 2.2, "ThrongA_Happy")
 	return clip_pool(ThrongClips.IDLE_CALM, i, time, 2.8, "ThrongA_Default")
@@ -234,10 +273,17 @@ func walk_clip(i: int, time: float, sim: ThrongletSim) -> int:
 	var tick := int(time * 8.0 + float(i))
 	if absf(sim.dir_y[i]) > absf(sim.dir_x[i]) and sim.dir_y[i] < 0.0:
 		return ThrongClips.frame_at("Throng_WalkBack_Anim_Spritesheet", tick)
-	if sim.world_entities.approaching_home(i) and ThrongClips.has_clip("Throng_Walk_Homed_Spritesheet"):
+	if (
+		sim.world_entities.approaching_home(i)
+		and ThrongClips.has_clip("Throng_Walk_Homed_Spritesheet")
+	):
 		return ThrongClips.frame_at("Throng_Walk_Homed_Spritesheet", tick)
 	var sad_move := sim.clean[i] < 12.0 or sim.fed[i] < 25.0
-	var happy_move := sim.fed[i] >= Catalog.NEED_OK and sim.amused[i] >= Catalog.NEED_OK and sim.clean[i] >= Catalog.NEED_OK
+	var happy_move := (
+		sim.fed[i] >= Catalog.NEED_OK
+		and sim.amused[i] >= Catalog.NEED_OK
+		and sim.clean[i] >= Catalog.NEED_OK
+	)
 	if sad_move and ThrongClips.has_clip("ThrongA_Sad_Walk"):
 		return ThrongClips.frame_at("ThrongA_Sad_Walk", tick)
 	if happy_move and ThrongClips.has_clip("ThrongA_Happy_Walk"):
@@ -258,7 +304,11 @@ func throng_flip(i: int) -> float:
 			return -1.0 if sim.pos_x[other] < sim.pos_x[i] else 1.0
 	var doing := int(sim.act[i])
 	var moving := absf(sim.dir_x[i]) + absf(sim.dir_y[i]) >= 0.01
-	if doing == ThrongletSimServer.ACT_EAT or doing == ThrongletSimServer.ACT_BATH or doing == ThrongletSimServer.ACT_WASH:
+	if (
+		doing == ThrongletSimServer.ACT_EAT
+		or doing == ThrongletSimServer.ACT_BATH
+		or doing == ThrongletSimServer.ACT_WASH
+	):
 		return 1.0
 	if doing == ThrongletSimServer.ACT_PLAY and not sim.building_sim.has_ball(i):
 		return 1.0
@@ -289,7 +339,7 @@ func anim_tick(tune_id: String, time: float) -> int:
 
 
 ## Animated feature frame metadata for [param kind] and variant [param ore].
-func feature_anim(kind: int, time: float, ore: int = 0) -> Dictionary:
+func feature_anim(kind: int, time: float, _ore: int = 0) -> Dictionary:
 	if kind == Catalog.FEAT_FIRE:
 		if int(time) % 2 == 1:
 			var bidx := posmod(anim_tick("fire_blob", time), maxi(AssetFrames.FIRE_BLOB_N, 1))
@@ -297,7 +347,11 @@ func feature_anim(kind: int, time: float, ore: int = 0) -> Dictionary:
 			if blob >= 0:
 				return {"frame": blob, "id": "fire_blob", "idx": bidx}
 		var fidx := posmod(anim_tick("fire", time), maxi(AssetFrames.FIRE_N, 1))
-		return {"frame": AssetFrames.frame(AssetFrames.FIRE, AssetFrames.FIRE_N, fidx), "id": "fire", "idx": fidx}
+		return {
+			"frame": AssetFrames.frame(AssetFrames.FIRE, AssetFrames.FIRE_N, fidx),
+			"id": "fire",
+			"idx": fidx
+		}
 	return {}
 
 
@@ -373,7 +427,9 @@ func throng_sprite_look(frame: int) -> Dictionary:
 	var clip := ThrongClips.clip_name_at(frame)
 	if clip != "":
 		var idx := ThrongClips.clip_index_at(frame)
-		return {"scale": ThrongTune.frame_scale(clip, idx), "off": ThrongTune.frame_offset(clip, idx)}
+		return {
+			"scale": ThrongTune.frame_scale(clip, idx), "off": ThrongTune.frame_offset(clip, idx)
+		}
 	return {"scale": ThrongTune.default_scale("ThrongA_Default"), "off": Vector2.ZERO}
 
 

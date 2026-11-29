@@ -134,9 +134,19 @@ const CENTER := {
 }
 
 
-
 ## Appends one sorted iso draw dict for [param world_pos] and atlas [param frame].
-func push_iso(draws: Array, world_pos: Vector2, frame: int, tint: Color, lift: float = 0.0, sprite_scale: float = 1.0, sort_y: float = NAN, outline: Color = Color.TRANSPARENT, offset: Vector2 = Vector2.ZERO, rot: float = 0.0) -> void:
+func push_iso(
+	draws: Array,
+	world_pos: Vector2,
+	frame: int,
+	tint: Color,
+	lift: float = 0.0,
+	sprite_scale: float = 1.0,
+	sort_y: float = NAN,
+	outline: Color = Color.TRANSPARENT,
+	offset: Vector2 = Vector2.ZERO,
+	rot: float = 0.0
+) -> void:
 	var at := cam_rig.to_iso(world_pos + offset)
 	var draw_p := Vector2(at.x, at.y - lift)
 	var sy := at.y if is_nan(sort_y) else sort_y
@@ -146,6 +156,7 @@ func push_iso(draws: Array, world_pos: Vector2, frame: int, tint: Color, lift: f
 	if not is_zero_approx(rot):
 		d["rot"] = rot
 	draws.append(d)
+
 
 ## Stacks bath foam bubbles around [param pos].
 func paint_suds(draws: Array, pos: Vector2, sort_y: float, time: float, s: float = 1.0) -> void:
@@ -162,7 +173,9 @@ func paint_suds(draws: Array, pos: Vector2, sort_y: float, time: float, s: float
 		var phase := time * 3.0 + float(i) * TAU / 3.0
 		var wob := Vector2(cos(phase) * 5.0, sin(phase * 1.3) * 2.5 - 3.0)
 		var foam_idx := posmod(int(time * foam_fps) + i, maxi(AssetFrames.BUBBLE_LIGHT_N, 1))
-		var frame := AssetFrames.frame(AssetFrames.BUBBLE_LIGHT, AssetFrames.BUBBLE_LIGHT_N, foam_idx)
+		var frame := AssetFrames.frame(
+			AssetFrames.BUBBLE_LIGHT, AssetFrames.BUBBLE_LIGHT_N, foam_idx
+		)
 		var frame_id := "foam"
 		var frame_idx := foam_idx
 		if frame < 0:
@@ -172,10 +185,24 @@ func paint_suds(draws: Array, pos: Vector2, sort_y: float, time: float, s: float
 		var alpha := 0.75 + 0.2 * sin(phase)
 		var scale := (0.85 + 0.1 * float(i % 2)) * s * AnimTune.frame_scale(frame_id, frame_idx)
 		var off := wob + AnimTune.frame_offset(frame_id, frame_idx)
-		push_iso(draws, pos + off, frame, Color(1, 1, 1, alpha), 6.0 + float(i) * 2.0, scale, sort_y, Color.TRANSPARENT, Vector2.ZERO, AnimTune.frame_rot(frame_id, frame_idx))
+		push_iso(
+			draws,
+			pos + off,
+			frame,
+			Color(1, 1, 1, alpha),
+			6.0 + float(i) * 2.0,
+			scale,
+			sort_y,
+			Color.TRANSPARENT,
+			Vector2.ZERO,
+			AnimTune.frame_rot(frame_id, frame_idx)
+		)
+
 
 ## Single sponge-wash bubble cluster at scrub position [param pos].
-func paint_sponge_suds(draws: Array, pos: Vector2, sort_y: float, time: float, tune: Dictionary = {}) -> void:
+func paint_sponge_suds(
+	draws: Array, pos: Vector2, sort_y: float, time: float, tune: Dictionary = {}
+) -> void:
 	# One atlas cell is already a full bubble cluster — do not stack several cells.
 	# Bench and live scrub both call this so fx_x/fx_y/scale/lift stay identical.
 	var wash_tune: Dictionary = tune if not tune.is_empty() else EffectTune.get_tune("act:sponge")
@@ -191,8 +218,17 @@ func paint_sponge_suds(draws: Array, pos: Vector2, sort_y: float, time: float, t
 		return
 	push_iso(draws, pos + tip, cluster, Color(1, 1, 1, 0.92), body_lift, s, sort_y)
 
+
 ## Clean-sparkle FX at [param pos] from tune or [param progress].
-func paint_clean_sparkle(draws: Array, pos: Vector2, sort_y: float, tune: Dictionary, fade: float = 1.0, progress: float = -1.0, time: float = 0.0) -> void:
+func paint_clean_sparkle(
+	draws: Array,
+	pos: Vector2,
+	sort_y: float,
+	tune: Dictionary,
+	fade: float = 1.0,
+	progress: float = -1.0,
+	time: float = 0.0
+) -> void:
 	var clean_n := maxi(AssetFrames.CLEAN_N, 1)
 	var clean_idx := 0
 	if progress < 0.0:
@@ -204,9 +240,23 @@ func paint_clean_sparkle(draws: Array, pos: Vector2, sort_y: float, tune: Dictio
 	if frame < 0:
 		return
 	var sparkle_scale := float(tune.get("scale", 0.28)) * AnimTune.frame_scale("clean", clean_idx)
-	var sparkle_off := Vector2(float(tune.get("fx_x", 9.0)), float(tune.get("fx_y", 9.0))) + AnimTune.frame_offset("clean", clean_idx)
+	var sparkle_off := (
+		Vector2(float(tune.get("fx_x", 9.0)), float(tune.get("fx_y", 9.0)))
+		+ AnimTune.frame_offset("clean", clean_idx)
+	)
 	var sparkle_lift := float(tune.get("lift", 10.0))
-	push_iso(draws, pos + sparkle_off, frame, Color(1, 1, 1, fade), sparkle_lift, sparkle_scale, sort_y, Color.TRANSPARENT, Vector2.ZERO, AnimTune.frame_rot("clean", clean_idx))
+	push_iso(
+		draws,
+		pos + sparkle_off,
+		frame,
+		Color(1, 1, 1, fade),
+		sparkle_lift,
+		sparkle_scale,
+		sort_y,
+		Color.TRANSPARENT,
+		Vector2.ZERO,
+		AnimTune.frame_rot("clean", clean_idx)
+	)
 
 
 ## Vertical bob/lift from effect tune at [param time].
@@ -219,9 +269,11 @@ func effect_look_lift(tune: Dictionary, time: float, phase: float = 0.0) -> floa
 		return absf(sin(time * bob + phase)) * 1.5
 	return sin(time * bob + phase) * amp
 
+
 ## Screen-space polyline for a world circle using the shared ellipse sampler.
 func iso_circle_points(world_center: Vector2, radius: float, steps: int) -> PackedVector2Array:
 	return iso_ellipse_points(world_center, radius, radius, steps)
+
 
 ## Stacks ore sprite layers beside factory [param b] at [param at].
 func push_factory_pile(draws: Array, b: Dictionary, at: Vector2) -> void:
@@ -237,7 +289,16 @@ func push_factory_pile(draws: Array, b: Dictionary, at: Vector2) -> void:
 	# One layer per queued ore. The queue cap is what still fits at the widest zoom.
 	var drawn := mini(stacked, ThrongletSim.FACTORY_QUEUE_CAP)
 	for layer in drawn:
-		push_iso(draws, ore_at, frame, Color.WHITE, float(layer) * 6.0, Catalog.ORE_CLUSTER_SPRITE_SCALE, ore_sy + float(drawn - layer) * 0.05)
+		push_iso(
+			draws,
+			ore_at,
+			frame,
+			Color.WHITE,
+			float(layer) * 6.0,
+			Catalog.ORE_CLUSTER_SPRITE_SCALE,
+			ore_sy + float(drawn - layer) * 0.05
+		)
+
 
 ## Footprint padding offset for atlas [param frame] and [param size].
 func pad_nudge(frame: int, scale: float, size: Vector2i) -> Vector2:
@@ -254,7 +315,12 @@ func building_draw_at(kind: int, origin: Vector2) -> Vector2:
 	var size := Catalog.footprint_for_building(kind)
 	var frame: int = host.anim_frames.prop_frame(Catalog.icon_for_building(kind))
 	var scale := Catalog.building_sprite_scale(kind)
-	return origin + Catalog.footprint_center(size) + pad_nudge(frame, scale, size) + Catalog.building_draw_off(kind)
+	return (
+		origin
+		+ Catalog.footprint_center(size)
+		+ pad_nudge(frame, scale, size)
+		+ Catalog.building_draw_off(kind)
+	)
 
 
 ## Active/working building sprite anchor in world space.
@@ -271,24 +337,41 @@ func building_active_draw_at(kind: int, origin: Vector2) -> Vector2:
 ## Feature sprite anchor for [param kind] at [param origin].
 func feature_draw_at(kind: int, origin: Vector2, ore: int = 0) -> Vector2:
 	var size := Catalog.footprint_for_feature(kind)
-	var frame: int = AssetFrames.FIRE if kind == Catalog.FEAT_FIRE else host.anim_frames.prop_frame(Catalog.icon_for_feature(kind, ore))
+	var frame: int = (
+		AssetFrames.FIRE
+		if kind == Catalog.FEAT_FIRE
+		else host.anim_frames.prop_frame(Catalog.icon_for_feature(kind, ore))
+	)
 	var scale := Catalog.feature_sprite_scale(kind, ore)
 	var extra := Vector2.ZERO
 	if kind == Catalog.FEAT_SUPER:
 		extra = Vector2(9.0, 9.0)
 	elif kind == Catalog.FEAT_FLOWER:
 		extra = Vector2(3.0, 3.0)
-	return origin + Catalog.footprint_center(size) + pad_nudge(frame, scale, size) + Catalog.feature_draw_off(kind, ore) + extra
+	return (
+		origin
+		+ Catalog.footprint_center(size)
+		+ pad_nudge(frame, scale, size)
+		+ Catalog.feature_draw_off(kind, ore)
+		+ extra
+	)
+
 
 ## Ground item sprite anchor for [param kind] at [param origin].
 func item_draw_at(kind: int, origin: Vector2) -> Vector2:
-	var frame: int = AnimTune.sheet_frame("egg") if kind == Catalog.ITEM_EGG else host.anim_frames.prop_frame(Catalog.icon_for_item(kind))
+	var frame: int = (
+		AnimTune.sheet_frame("egg")
+		if kind == Catalog.ITEM_EGG
+		else host.anim_frames.prop_frame(Catalog.icon_for_item(kind))
+	)
 	var scale := Catalog.item_sprite_scale(kind)
 	return origin + pad_nudge(frame, scale, Vector2i(1, 1)) + Catalog.item_draw_off(kind)
+
 
 ## Sort Y one step in front of [param world_center] in iso space.
 func prop_front_sort_y(world_center: Vector2) -> float:
 	return cam_rig.to_iso(world_center).y + 1.0
+
 
 ## Nearby carousel draw point for sort, or Vector2.INF if none.
 func use_prop_anchor(pos: Vector2) -> Vector2:
@@ -315,6 +398,7 @@ func use_prop_anchor(pos: Vector2) -> Vector2:
 			found = true
 	return best if found else Vector2.INF
 
+
 ## True when solid land sits southeast of [param world_pos] (void depth).
 func void_behind_cliff(world_pos: Vector2) -> bool:
 	var sim: ThrongletSim = ThrongletSimServer
@@ -325,6 +409,7 @@ func void_behind_cliff(world_pos: Vector2) -> bool:
 		if tile != Catalog.TILE_VOID and tile != Catalog.TILE_FOG:
 			return true
 	return false
+
 
 ## Wires presentation host, camera, and shared prop or throng frame resolver.
 func setup(p_host: Node2D, p_cam_rig: CameraRig, p_anim: ThrongAnimFrames) -> void:
@@ -349,7 +434,9 @@ func throng_sprite_look(frame: int) -> Dictionary:
 
 
 ## Iso-space polyline approximating a world-space ellipse.
-func iso_ellipse_points(world_center: Vector2, rx: float, ry: float, steps: int) -> PackedVector2Array:
+func iso_ellipse_points(
+	world_center: Vector2, rx: float, ry: float, steps: int
+) -> PackedVector2Array:
 	var pts := PackedVector2Array()
 	if not is_finite(world_center.x) or not is_finite(world_center.y):
 		return pts
@@ -362,4 +449,3 @@ func iso_ellipse_points(world_center: Vector2, rx: float, ry: float, steps: int)
 		if is_finite(iso.x) and is_finite(iso.y):
 			pts.append(iso)
 	return pts
-

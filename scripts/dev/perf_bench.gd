@@ -67,7 +67,12 @@ func setup(host) -> void:
 		{"name": "zoom_in", "zoom": 3.5},
 	]
 	last_usec = Time.get_ticks_usec()
-	print("PERF BENCH start count=%s seconds=%s busy=%s scale=%s" % [count, sample_seconds, busy, busy_scale])
+	print(
+		(
+			"PERF BENCH start count=%s seconds=%s busy=%s scale=%s"
+			% [count, sample_seconds, busy, busy_scale]
+		)
+	)
 
 
 ## Reads key=value pairs from user command-line arguments.
@@ -136,9 +141,18 @@ func _boot() -> void:
 			main.seen_epoch = -1
 		sim.harness.debug_spawn(count, Vector2(256, 256))
 		spawned = true
-		print("PERF BENCH spawned living=%s features=%s items=%s buildings=%s busy=%s" % [
-			sim.living, sim.features.size(), sim.items.size(), sim.buildings.size(), busy_stats
-		])
+		print(
+			(
+				"PERF BENCH spawned living=%s features=%s items=%s buildings=%s busy=%s"
+				% [
+					sim.living,
+					sim.features.size(),
+					sim.items.size(),
+					sim.buildings.size(),
+					busy_stats
+				]
+			)
+		)
 	phase = "warmup"
 	phase_t = 0.0
 
@@ -181,8 +195,10 @@ func _finish_case() -> void:
 	}
 	results.append(entry)
 	print(
-		"PERF BENCH result %s fps_avg=%.1f fps_min=%.1f frame_ms=%.2f sync_ms=%.2f"
-		% [entry.name, entry.fps_avg, entry.fps_min, entry.frame_ms_avg, entry.sync_ms_avg]
+		(
+			"PERF BENCH result %s fps_avg=%.1f fps_min=%.1f frame_ms=%.2f sync_ms=%.2f"
+			% [entry.name, entry.fps_avg, entry.fps_min, entry.frame_ms_avg, entry.sync_ms_avg]
+		)
 	)
 	_begin_case(case_i + 1)
 

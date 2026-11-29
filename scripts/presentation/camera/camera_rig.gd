@@ -1,7 +1,6 @@
 extends RefCounted
 class_name CameraRig
 
-
 ## Camera pan, zoom, iso/world picking, and viewport bounds for Main.
 
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
@@ -48,11 +47,11 @@ var _get_mouse_global: Callable
 
 ## Wires camera, tilemap, and input callables then applies initial zoom.
 func setup(
-		camera: Camera2D,
-		tilemap: TileMapLayer,
-		get_viewport_rect: Callable,
-		get_mouse_viewport: Callable,
-		get_mouse_global: Callable,
+	camera: Camera2D,
+	tilemap: TileMapLayer,
+	get_viewport_rect: Callable,
+	get_mouse_viewport: Callable,
+	get_mouse_global: Callable,
 ) -> void:
 	_camera = camera
 	_tilemap = tilemap

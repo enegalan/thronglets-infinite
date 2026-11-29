@@ -1,6 +1,5 @@
 extends SceneTree
 
-
 ## Headless tally of island props after bootstrap for generation smoke.
 
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
@@ -33,7 +32,16 @@ func _run() -> void:
 	sim.land_tier = 4
 	var added4: int = sim.island_gen.shape_island()
 	var f4 = _count_props(sim)
-	print("tier4 added_tiles=", added4, " props=", f4, " delta=", f4.total - f2.total, " chunks=", sim.chunks.size())
+	print(
+		"tier4 added_tiles=",
+		added4,
+		" props=",
+		f4,
+		" delta=",
+		f4.total - f2.total,
+		" chunks=",
+		sim.chunks.size()
+	)
 	var ok: bool = (f2.total > f0.total) and (f4.total > f2.total)
 	print("PASS" if ok else "FAIL")
 	quit(0 if ok else 1)

@@ -1,6 +1,5 @@
 extends SceneTree
 
-
 ## Loads slot_0 and dumps blocked map cells for save regression.
 
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
