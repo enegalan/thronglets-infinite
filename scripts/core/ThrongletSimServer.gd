@@ -59,7 +59,9 @@ const FACTORY_GEM_PAY := 10
 ## Gems paid per ore when a Mk II factory completes.
 const FACTORY_GEM_PAY2 := 25
 ## Chance that a finished factory cycle spills goo (was always on; too aggressive).
-const FACTORY_GOO_CHANCE := 0.25
+const FACTORY_GOO_CHANCE := 0.025
+## Ore units stored on one factory. Caps the pile array and the drawn stack.
+const FACTORY_QUEUE_CAP := 120
 ## Mine ore stock (blue bar). Fills on a timer; diggers enter and leave with a load.
 const MINE_STOCK_CAP := 5
 ## Maximum ore units stored in a Mk II mine.
@@ -226,6 +228,8 @@ var shot_ball := false
 var shot_wash := false
 ## Capture pass highlights goo on buildings.
 var shot_bld_goo := false
+## Capture pass highlights selected-building i-tooltip and HUD zoom scale.
+var shot_bld_info := false
 ## Capture pass highlights violent death residue.
 var shot_blood := false
 ## World point the marketing camera orbits.
@@ -491,6 +495,12 @@ var _has_factory_known := false
 var inland_cache := {}
 ## bid -> assigned mine workers (avoids O(living) scans in agent_tick._seek_mine).
 var mine_job_n := {}
+## Agent slot -> factory id reserved for the ore currently in hand.
+var factory_haul_bid := {}
+## Agent slot -> ore units reserved on factory_haul_bid.
+var factory_haul_n := {}
+## Factory id -> ore units haulers have reserved but not delivered yet.
+var factory_inbound := {}
 ## Full AI while the colony fits — LOD budgets only above this (50k–120k scale).
 const AGENT_FULL_CAP := 220
 ## Agents allowed to keep chasing their current goal each frame once population exceeds full AI.
@@ -612,7 +622,7 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	perf_mode = args.has("--perf")
 	save_perf_mode = args.has("--save-perf")
-	shot_mode = args.has("--shot") or args.has("--shot-fx") or args.has("--shot-carry") or args.has("--shot-round") or args.has("--shot-apple") or args.has("--shot-needs") or args.has("--shot-anims") or args.has("--shot-dirt") or args.has("--shot-ball") or args.has("--shot-wash") or args.has("--shot-bld-goo") or args.has("--shot-blood")
+	shot_mode = args.has("--shot") or args.has("--shot-fx") or args.has("--shot-carry") or args.has("--shot-round") or args.has("--shot-apple") or args.has("--shot-needs") or args.has("--shot-anims") or args.has("--shot-dirt") or args.has("--shot-ball") or args.has("--shot-wash") or args.has("--shot-bld-goo") or args.has("--shot-bld-info") or args.has("--shot-blood")
 	var pick_zoom_repro := args.has("--pick-zoom-repro")
 	testing = args.has("--smoke") or shot_mode or perf_mode or pick_zoom_repro or save_perf_mode
 	if args.has("--shot-fx"):
@@ -635,6 +645,8 @@ func _ready() -> void:
 		shot_wash = true
 	if args.has("--shot-bld-goo"):
 		shot_bld_goo = true
+	if args.has("--shot-bld-info"):
+		shot_bld_info = true
 	if args.has("--shot-blood"):
 		shot_blood = true
 	if testing and not save_perf_mode:
@@ -701,6 +713,8 @@ func _begin_smoke() -> void:
 			harness._prep_shot_wash()
 		elif shot_bld_goo:
 			harness._prep_shot_bld_goo()
+		elif shot_bld_info:
+			harness._prep_shot_bld_info()
 		elif shot_blood:
 			harness._prep_shot_blood()
 		else:

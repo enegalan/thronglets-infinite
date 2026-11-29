@@ -244,6 +244,7 @@ func _set_carry(i: int, kind: int, value: int = 0) -> void:
 		return
 	if int(sim.carry[i]) == kind and (kind == Catalog.CARRY_NONE or int(sim.carry_value[i]) == value):
 		return
+	sim.building_sim._factory_haul_release(i)
 	var was_carrying = int(sim.carry[i]) != Catalog.CARRY_NONE
 	_carry_dec(i)
 	sim.carry[i] = kind
@@ -983,6 +984,9 @@ func _reset_world() -> void:
 	sim.blds_home.clear()
 	sim.blds_mine.clear()
 	sim.blds_show.clear()
+	sim.factory_haul_bid.clear()
+	sim.factory_haul_n.clear()
+	sim.factory_inbound.clear()
 	sim.seek_x = PackedFloat32Array()
 	sim.seek_y = PackedFloat32Array()
 	sim.seek_t = PackedFloat32Array()
@@ -1848,6 +1852,9 @@ func _rebuild_links() -> void:
 	sim.link_claim.fill(-1)
 	sim.link_ball.fill(-1)
 	sim.mine_job_n.clear()
+	sim.factory_haul_bid.clear()
+	sim.factory_haul_n.clear()
+	sim.factory_inbound.clear()
 	for i in sim.mine_job.size():
 		var bid = int(sim.mine_job[i])
 		if bid < 0:
@@ -1859,6 +1866,8 @@ func _rebuild_links() -> void:
 		if b.dead:
 			continue
 		var bid = int(b.id)
+		if int(b.kind) == Catalog.BLD_FACTORY or int(b.kind) == Catalog.BLD_FACTORY2:
+			sim.building_sim._factory_clamp_queue(b)
 		var occ = int(b.get("occupant", -1))
 		if occ >= 0 and occ < sim.link_tub.size() and int(b.kind) == Catalog.BLD_TUB:
 			sim.link_tub[occ] = bid

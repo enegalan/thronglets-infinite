@@ -65,6 +65,8 @@ var bld_goo_phase := 0
 var bld_goo_mop_id := -1
 ## Corpse blood wide vs close-up shot phase.
 var blood_phase := 0
+## Selected-building i-tooltip / bubble zoom comparison phase.
+var bld_info_phase := 0
 
 
 ## Caches Main and ThrongletSimServer references for shot runs.
@@ -89,6 +91,9 @@ func tick_shot() -> void:
 		return
 	if sim.shot_bld_goo:
 		_tick_shot_bld_goo()
+		return
+	if sim.shot_bld_info:
+		_tick_shot_bld_info()
 		return
 	if sim.shot_blood:
 		_tick_shot_blood()
@@ -386,6 +391,120 @@ func tick_shot() -> void:
 		return
 	done = true
 	main.get_tree().quit(0)
+
+
+## Captures selected-building i-tooltip and bark bubbles at mid/far/near zoom.
+func _tick_shot_bld_info() -> void:
+	if main.ui != null:
+		main.ui.visible = true
+	main.kit_open = false
+	main.kit_toolbar.set_kit_shown(false)
+	main._set_hud_shown(true)
+	if main.gaze_panel != null:
+		main.gaze_panel.visible = false
+	if main.task_panel != null:
+		main.task_panel.visible = false
+	main.prefs.crt_on = false
+	main.prefs.apply_crt()
+	main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
+	frames += 1
+	match bld_info_phase:
+		0:
+			main.selected = -1
+			main.selected_bld = sim.shot_factory
+			sim.barks.clear()
+			main.cam_rig.set_zoom(2.0)
+			main.world_marks_ui.sync_marks()
+			if frames < 10:
+				return
+			RenderingServer.force_draw()
+			if not save_shot(main.get_viewport(), "res://shots/bld_info.png"):
+				main.get_tree().quit(1)
+				return
+			bld_info_phase = 1
+			frames = 0
+		1:
+			main.selected = -1
+			main.selected_bld = sim.shot_factory
+			main.cam_rig.set_zoom(1.0)
+			main.world_marks_ui.sync_marks()
+			if frames < 8:
+				return
+			RenderingServer.force_draw()
+			if not save_shot(main.get_viewport(), "res://shots/bld_info_far.png"):
+				main.get_tree().quit(1)
+				return
+			bld_info_phase = 2
+			frames = 0
+		2:
+			main.selected = -1
+			main.selected_bld = sim.shot_factory
+			main.cam_rig.set_zoom(3.2)
+			main.world_marks_ui.sync_marks()
+			if frames < 8:
+				return
+			RenderingServer.force_draw()
+			if not save_shot(main.get_viewport(), "res://shots/bld_info_near.png"):
+				main.get_tree().quit(1)
+				return
+			bld_info_phase = 3
+			frames = 0
+		3:
+			main.selected_bld = -1
+			main.selected = -1
+			if main.need_card != null:
+				main.need_card.visible = false
+			sim.barks.clear()
+			if sim.shot_throng >= 0:
+				sim.barks.append({
+					"id": sim.shot_throng,
+					"icon": Catalog.ICON_DWELL,
+					"t": 30.0,
+					"x": sim.pos_x[sim.shot_throng],
+					"y": sim.pos_y[sim.shot_throng],
+				})
+			main.cam_rig.set_zoom(2.0)
+			main.camera.position = main.cam_rig.to_iso(Vector2(sim.pos_x[sim.shot_throng], sim.pos_y[sim.shot_throng])) if sim.shot_throng >= 0 else main.cam_rig.to_iso(sim.shot_focus)
+			main.world_marks_ui.sync_marks()
+			if frames < 8:
+				return
+			RenderingServer.force_draw()
+			if not save_shot(main.get_viewport(), "res://shots/bubbles_zoom_mid.png"):
+				main.get_tree().quit(1)
+				return
+			bld_info_phase = 4
+			frames = 0
+		4:
+			main.selected_bld = -1
+			main.selected = -1
+			if main.need_card != null:
+				main.need_card.visible = false
+			main.cam_rig.set_zoom(1.0)
+			main.world_marks_ui.sync_marks()
+			if frames < 8:
+				return
+			RenderingServer.force_draw()
+			if not save_shot(main.get_viewport(), "res://shots/bubbles_zoom_far.png"):
+				main.get_tree().quit(1)
+				return
+			bld_info_phase = 5
+			frames = 0
+		_:
+			main.selected_bld = -1
+			main.selected = -1
+			if main.need_card != null:
+				main.need_card.visible = false
+			main.cam_rig.set_zoom(3.2)
+			main.world_marks_ui.sync_marks()
+			if frames < 8:
+				return
+			RenderingServer.force_draw()
+			if not save_shot(main.get_viewport(), "res://shots/bubbles_zoom_near.png"):
+				main.get_tree().quit(1)
+				return
+			print("SHOT BLD INFO DONE theatre=%s throng=%s" % [sim.shot_factory, sim.shot_throng])
+			done = true
+			main.get_tree().quit(0)
 
 
 ## Captures need-bar low and recovered card shots.

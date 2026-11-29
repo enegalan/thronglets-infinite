@@ -66,6 +66,12 @@ var on_building_active_draw_at: Callable
 var on_iso_ellipse_points: Callable
 ## Host hook hiding barks for thronglets inside visit buildings.
 var on_throng_hidden_indoors: Callable
+## Selected-building info card (white tooltip + i badge) in world space.
+var bld_card: Control
+## Title label on the building info card.
+var bld_card_title: Label
+## Body label on the building info card.
+var bld_card_body: Label
 
 ## Registers the world host and camera used to position every mark overlay.
 func setup(p_host: Node2D, p_cam_rig: CameraRig) -> void:
@@ -147,6 +153,7 @@ func build_marks() -> void:
 		dash.visible = false
 		host.add_child(dash)
 		ring_lines.append(dash)
+	build_building_card()
 
 
 ## Fullscreen glitch shader overlay on the HUD root.
@@ -178,6 +185,8 @@ func hide_marks() -> void:
 		fill.visible = false
 	for line in ring_lines:
 		line.visible = false
+	if bld_card != null:
+		bld_card.visible = false
 	hide_factory_marks()
 
 
@@ -244,6 +253,9 @@ func sync_marks() -> void:
 			panel.set_meta("bark_size", size)
 		else:
 			size = panel.get_meta("bark_size") as Vector2
+		var hud_scale: float = host.cam_rig.hud_zoom_scale()
+		panel.pivot_offset = Vector2(size.x * 0.5, size.y)
+		panel.scale = Vector2(hud_scale, hud_scale)
 		var tip: Vector2 = host.cam_rig.to_iso(at) + Vector2(0, -tip_lift)
 		panel.position = Vector2(tip.x - size.x * 0.5, tip.y - size.y)
 		panel.visible = true
@@ -264,6 +276,7 @@ func sync_marks() -> void:
 			line.visible = false
 	sync_factory_mark(sim)
 	sync_building_alert(sim)
+	sync_building_card(sim, view)
 
 
 ## Preallocates nine-patch capacity gauge widgets.
@@ -539,6 +552,107 @@ func build_task_panel(root: Control) -> void:
 	agent_task_title.add_theme_constant_override("outline_size", 2)
 	body.add_child(agent_task_title)
 	root.add_child(agent_task_panel)
+
+
+## White i-tooltip card shown above a selected building.
+func build_building_card() -> void:
+	const CARD_W := 165.0
+	const CARD_H := 115.0
+	const ICON := 44.0
+	bld_card = Control.new()
+	bld_card.visible = false
+	bld_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bld_card.z_index = 9
+	bld_card.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	bld_card.clip_contents = false
+	bld_card.size = Vector2(CARD_W, CARD_H)
+	bld_card.custom_minimum_size = Vector2(CARD_W, CARD_H)
+	host.add_child(bld_card)
+	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	panel.clip_contents = false
+	panel.position = Vector2.ZERO
+	panel.size = Vector2(CARD_W, CARD_H)
+	var style := StyleBoxTexture.new()
+	style.texture = host.ui_assets.tex("res://resources/ui/atlas/Sprites-Tooltip/UI_TooltipUI_SpriteSheet.png")
+	style.texture_margin_left = 18
+	style.texture_margin_right = 18
+	style.texture_margin_top = 18
+	style.texture_margin_bottom = 18
+	style.content_margin_left = 16
+	style.content_margin_right = 16
+	style.content_margin_top = 22
+	style.content_margin_bottom = 14
+	panel.add_theme_stylebox_override("panel", style)
+	bld_card.add_child(panel)
+	var col := VBoxContainer.new()
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_theme_constant_override("separation", 6)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.add_child(col)
+	bld_card_title = Label.new()
+	bld_card_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bld_card_title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	bld_card_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var font: Font = host.ui_assets.ui_font()
+	if font != null:
+		bld_card_title.add_theme_font_override("font", font)
+	bld_card_title.add_theme_font_size_override("font_size", 30)
+	bld_card_title.add_theme_color_override("font_color", Color(0.55, 0.32, 0.08))
+	col.add_child(bld_card_title)
+	bld_card_body = Label.new()
+	bld_card_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bld_card_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bld_card_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bld_card_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if font != null:
+		bld_card_body.add_theme_font_override("font", font)
+	bld_card_body.add_theme_font_size_override("font_size", 18)
+	bld_card_body.add_theme_color_override("font_color", Color(0.18, 0.18, 0.2))
+	col.add_child(bld_card_body)
+	var icon := TextureRect.new()
+	icon.texture = host.ui_assets.tex("res://resources/ui/atlas/Sprites-Tooltip/UI_TooltipUI_InfoIcon.png")
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.size = Vector2(ICON, ICON)
+	icon.position = Vector2((CARD_W - ICON) * 0.5, -ICON * 0.55)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.z_index = 1
+	bld_card.add_child(icon)
+
+
+## Positions the i-tooltip over the selected building, scaled by camera zoom.
+func sync_building_card(sim: ThrongletSim, view: Rect2) -> void:
+	if bld_card == null:
+		return
+	var bid: int = int(host.selected_bld)
+	var bld: Dictionary = sim.building_by_id.get(bid, {})
+	if bld.is_empty() or bool(bld.get("dead", false)) or not Catalog.building_selectable(int(bld.kind)):
+		bld_card.visible = false
+		return
+	var kind: int = int(bld.kind)
+	var origin := Vector2(float(bld.x), float(bld.y))
+	if not view.has_point(origin):
+		bld_card.visible = false
+		return
+	var title := Catalog.building_title(kind)
+	var blurb := Catalog.building_blurb(kind)
+	if bld_card_title.text != title:
+		bld_card_title.text = title
+	if bld_card_body.text != blurb:
+		bld_card_body.text = blurb
+	var mark_world: Vector2 = origin
+	if on_building_draw_at.is_valid():
+		mark_world = on_building_draw_at.call(kind, origin)
+	var size: Vector2 = bld_card.size
+	var hud_scale: float = host.cam_rig.hud_zoom_scale()
+	bld_card.pivot_offset = Vector2(size.x * 0.5, size.y)
+	bld_card.scale = Vector2(hud_scale, hud_scale)
+	var tip: Vector2 = host.cam_rig.to_iso(mark_world) + Vector2(0, -64.0)
+	bld_card.position = Vector2(tip.x - size.x * 0.5, tip.y - size.y)
+	bld_card.visible = true
 
 
 ## Selected thronglet needs tooltip card.

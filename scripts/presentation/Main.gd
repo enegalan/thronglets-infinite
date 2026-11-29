@@ -586,7 +586,10 @@ func _process(delta: float) -> void:
 		if placement_overlay.charge_area != null:
 			placement_overlay.charge_area.visible = false
 		if need_show:
-			selected = -1
+			if selected >= 0 or selected_bld >= 0:
+				selected = -1
+				selected_bld = -1
+				cam_rig.request_zoom_restore()
 			world_marks_ui.sync_need_bars()
 		world_marks_ui.hide_marks()
 		if ThrongletSimServer.shot_mode and not shot_capture.done:
@@ -614,6 +617,7 @@ func _process(delta: float) -> void:
 				camera.position = camera.position.lerp(cam_rig.to_iso(Vector2(sim.pos_x[selected], sim.pos_y[selected])), 0.12)
 		else:
 			selected = -1
+			cam_rig.request_zoom_restore()
 	var view := cam_rig.world_view()
 	sim.view_rect = view
 	sim.spatial.explore_rect(view.grow(8.0))

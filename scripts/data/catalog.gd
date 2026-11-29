@@ -517,20 +517,20 @@ const TOOL_INFO := [
 
 ## Placement metadata for buildings: unlock key, wood cost, label, and icon.
 const BUILD_INFO := {
-	BLD_APPLE: {"unlock": "apple_tree", "wood": 0, "label": "MANZANO", "icon": ICON_APPLE_TREE},
-	BLD_TUB: {"unlock": "bathtub", "wood": 0, "label": "BANERA", "icon": ICON_TUB},
-	BLD_ROUND: {"unlock": "roundabout", "wood": 0, "label": "TIOVIVO", "icon": ICON_ROUND},
-	BLD_DWELL: {"unlock": "dwelling", "wood": 0, "label": "VIVIENDA", "icon": ICON_DWELL},
-	BLD_FANCY: {"unlock": "fancy", "wood": 3, "label": "VIVIENDA DE LUJO", "icon": ICON_FANCY},
-	BLD_MINE: {"unlock": "mine", "wood": 0, "label": "MINA", "icon": ICON_MINE},
-	BLD_MINE2: {"unlock": "mine2", "wood": 3, "label": "MINA II", "icon": ICON_MINE2},
-	BLD_FACTORY: {"unlock": "factory", "wood": 0, "label": "FABRICA", "icon": ICON_FACTORY},
-	BLD_FACTORY2: {"unlock": "factory2", "wood": 4, "label": "FABRICA II", "icon": ICON_FACTORY2},
-	BLD_THEATRE: {"unlock": "theatre", "wood": 0, "label": "TEATRO", "icon": ICON_THEATRE},
-	BLD_MARKET: {"unlock": "market", "wood": 0, "label": "MERCADO", "icon": ICON_MARKET},
-	BLD_FLOWER: {"unlock": "flower", "wood": 0, "label": "FLOR", "icon": ICON_FLOWER},
-	BLD_STATUE: {"unlock": "sculpture", "wood": 0, "label": "ESCULTURA", "icon": ICON_STATUE},
-	BLD_WOOD: {"unlock": "sculpture", "wood": 0, "label": "TALLA", "icon": ICON_WOOD_STATUE},
+	BLD_APPLE: {"unlock": "apple_tree", "wood": 0, "label": "MANZANO", "icon": ICON_APPLE_TREE, "title": "Manzano", "blurb": "Crecen manzanas que alimentan a los multis"},
+	BLD_TUB: {"unlock": "bathtub", "wood": 0, "label": "BANERA", "icon": ICON_TUB, "title": "Banera", "blurb": "Limpia a quien se mete"},
+	BLD_ROUND: {"unlock": "roundabout", "wood": 0, "label": "TIOVIVO", "icon": ICON_ROUND, "title": "Tiovivo", "blurb": "Los multis giran alrededor"},
+	BLD_DWELL: {"unlock": "dwelling", "wood": 0, "label": "VIVIENDA", "icon": ICON_DWELL, "title": "Vivienda", "blurb": "Alimenta y asea a varios multis a la vez"},
+	BLD_FANCY: {"unlock": "fancy", "wood": 3, "label": "VIVIENDA DE LUJO", "icon": ICON_FANCY, "title": "Vivienda de lujo", "blurb": "Alimenta y asea a un número mayor de multis"},
+	BLD_MINE: {"unlock": "mine", "wood": 0, "label": "MINA", "icon": ICON_MINE, "title": "Mina", "blurb": "Extrae mineral de las profundidades"},
+	BLD_MINE2: {"unlock": "mine2", "wood": 3, "label": "MINA II", "icon": ICON_MINE2, "title": "Mina II", "blurb": "Extrae mineral más potente de las profundidades"},
+	BLD_FACTORY: {"unlock": "factory", "wood": 0, "label": "FABRICA", "icon": ICON_FACTORY, "title": "Fabrica", "blurb": "Convierte el mineral en gemas"},
+	BLD_FACTORY2: {"unlock": "factory2", "wood": 4, "label": "FABRICA II", "icon": ICON_FACTORY2, "title": "Fabrica II", "blurb": "Convierte el mineral en gemas a mayor velocidad"},
+	BLD_THEATRE: {"unlock": "theatre", "wood": 0, "label": "TEATRO", "icon": ICON_THEATRE, "title": "Teatro", "blurb": "Entretiene a muchos multis y aplica un efecto de velocidad"},
+	BLD_MARKET: {"unlock": "market", "wood": 0, "label": "MERCADO", "icon": ICON_MARKET, "title": "Mercado", "blurb": "Compra herramientas y estructuras con gemas"},
+	BLD_FLOWER: {"unlock": "flower", "wood": 0, "label": "FLOR", "icon": ICON_FLOWER, "title": "Flor", "blurb": "Es bonita"},
+	BLD_STATUE: {"unlock": "sculpture", "wood": 0, "label": "ESCULTURA", "icon": ICON_STATUE, "title": "Escultura", "blurb": "Escultura simbólica para los multis"},
+	BLD_WOOD: {"unlock": "sculpture", "wood": 0, "label": "TALLA", "icon": ICON_WOOD_STATUE, "title": "Talla", "blurb": "Escultura simbólica para los multis"},
 }
 
 ## Tiles the sprite stands on. Measured against the thronglet (18px) and the rock
@@ -693,6 +693,27 @@ static func building_has_goo(kind: int) -> bool:
 		or kind == BLD_MINE or kind == BLD_MINE2
 		or kind == BLD_FACTORY or kind == BLD_FACTORY2
 	)
+
+
+## Whether tapping the building should focus/select it (market opens its UI without an i-card).
+static func building_selectable(kind: int) -> bool:
+	return (
+		kind == BLD_DWELL or kind == BLD_FANCY or kind == BLD_THEATRE
+		or kind == BLD_MINE or kind == BLD_MINE2
+		or kind == BLD_FACTORY or kind == BLD_FACTORY2
+	)
+
+
+## Display title for the selected-building info card.
+static func building_title(kind: int) -> String:
+	var info: Dictionary = BUILD_INFO.get(kind, {})
+	return str(info.get("title", info.get("label", "")))
+
+
+## Display blurb for the selected-building info card.
+static func building_blurb(kind: int) -> String:
+	var info: Dictionary = BUILD_INFO.get(kind, {})
+	return str(info.get("blurb", ""))
 
 
 ## World sprite nudge for features including ore variants.

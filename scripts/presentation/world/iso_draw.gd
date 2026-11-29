@@ -234,8 +234,8 @@ func push_factory_pile(draws: Array, b: Dictionary, at: Vector2) -> void:
 	var ore_at := at + Vector2(24.0, -10.0)
 	var ore_sy := cam_rig.to_iso(ore_at).y
 	var frame: int = host.anim_frames.prop_frame(Catalog.ICON_ORE_ULTRA)
-	# 120 layers at 6px clear the view at the widest zoom. The rest stay in the pile.
-	var drawn := mini(stacked, 120)
+	# One layer per queued ore. The queue cap is what still fits at the widest zoom.
+	var drawn := mini(stacked, ThrongletSim.FACTORY_QUEUE_CAP)
 	for layer in drawn:
 		push_iso(draws, ore_at, frame, Color.WHITE, float(layer) * 6.0, Catalog.ORE_CLUSTER_SPRITE_SCALE, ore_sy + float(drawn - layer) * 0.05)
 

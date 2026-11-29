@@ -1576,16 +1576,17 @@ func _walk_pickup(i: int, item: Dictionary, carry_kind: int, speed: float, dt: f
 
 
 
-## Pathfinds ore haulers to a factory rim and feeds the building buffer on arrival.
+## Pathfinds ore haulers to the least-loaded factory and feeds its queue on arrival.
 func _deliver(i: int, speed: float, dt: float) -> bool:
-	var factory = {}
-	if sim.carry[i] == Catalog.CARRY_ORE:
-		factory = sim.building_sim._nearest_building_kinds(sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_FACTORY, Catalog.BLD_FACTORY2], 4000.0)
-		if factory.is_empty():
+	if sim.carry[i] != Catalog.CARRY_ORE:
+		sim.world_entities._set_carry(i, Catalog.CARRY_NONE)
+		return false
+	var factory = sim.building_sim._factory_destination(i)
+	if factory.is_empty():
+		if not sim.building_sim._has_factory():
 			sim.world_entities._set_carry(i, Catalog.CARRY_NONE)
 			return false
-	else:
-		sim.world_entities._set_carry(i, Catalog.CARRY_NONE)
+		# Every factory queue is full. Keep the ore, but let need recovery run.
 		return false
 	# Walk to a free rim spot — the factory pad center is blocked and mid-path
 	# shore gaps need local inland waypoints or haulers oscillate forever.
@@ -1604,9 +1605,19 @@ func _deliver(i: int, speed: float, dt: float) -> bool:
 		or sim.spatial._dist_i(i, float(spot.x), float(spot.y)) < 12.0
 		or sim.spatial._dist_i(i, float(factory.x), float(factory.y)) < 72.0
 	):
-		sim.building_sim._factory_stack(factory, maxi(1, sim.carry_value[i]))
+		var units = maxi(1, int(sim.carry_value[i]))
+		var accepted = sim.building_sim._factory_haul_take(i, factory)
+		if accepted <= 0:
+			sim.building_sim._factory_haul_release(i)
+			sim.building_sim._factory_destination(i)
+			return true
 		factory.active = true
-		sim.world_entities._set_carry(i, Catalog.CARRY_NONE)
+		var left = units - accepted
+		if left <= 0:
+			sim.world_entities._set_carry(i, Catalog.CARRY_NONE)
+		else:
+			sim.world_entities._set_carry(i, Catalog.CARRY_ORE, left)
+			sim.building_sim._factory_destination(i)
 	return true
 
 

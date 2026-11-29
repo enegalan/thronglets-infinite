@@ -221,6 +221,38 @@ func _shot_place_bld_row(kind: int) -> Dictionary:
 
 
 
+## Stages a selectable theatre plus a bark bubble for i-tooltip / HUD zoom shots.
+func _prep_shot_bld_info() -> void:
+	_clear_shot_props()
+	sim.unlocks.theatre = true
+	var taken := {}
+	var size: Vector2i = Catalog.footprint_for_building(Catalog.BLD_THEATRE)
+	var at: Vector2 = _shot_spot(taken, size, 1, 24.0, 0)
+	if at.x < 0.0:
+		print("SHOT BLD INFO FAIL theatre spot")
+		sim.smoke_hold = true
+		return
+	var theatre: Dictionary = sim.world_entities._add_building(Catalog.BLD_THEATRE, at.x, at.y)
+	if theatre.is_empty():
+		print("SHOT BLD INFO FAIL theatre place")
+		sim.smoke_hold = true
+		return
+	sim.shot_factory = int(theatre.id)
+	var throng_at := at + Vector2(48.0, 16.0)
+	sim.shot_throng = sim.world_entities._push_slot(throng_at.x, throng_at.y, 90.0, 90.0, 90.0, 0.0, 0)
+	if sim.shot_throng >= 0:
+		sim.dir_x[sim.shot_throng] = 0.0
+		sim.dir_y[sim.shot_throng] = 0.0
+		sim.act[sim.shot_throng] = 0
+		sim.peak = maxi(sim.peak, 1)
+	sim.shot_focus = at
+	sim.shot_span = 96.0
+	sim.view_rect = Rect2(sim.shot_focus.x - sim.shot_span, sim.shot_focus.y - sim.shot_span, sim.shot_span * 2.0, sim.shot_span * 2.0)
+	sim.spatial._rebuild_hash()
+	sim.smoke_hold = true
+	print("SHOT BLD INFO READY theatre=%s throng=%s at=%s" % [sim.shot_factory, sim.shot_throng, at])
+
+
 ## Screenshot setup: unlocks major buildings and frames the goo comparison scene.
 func _prep_shot_bld_goo() -> void:
 	# Capture harness places each idle|active|goo row and the mop pair.
@@ -903,6 +935,66 @@ func _check_factory_fill(errors: Array) -> void:
 		errors.append("factory pile spend")
 	elif int(left[0]) != 2:
 		errors.append("factory pile spend")
+	factory.pile = []
+	factory.buffer = 0
+	var added = 0
+	for _step in sim.FACTORY_QUEUE_CAP + 4:
+		added += sim.building_sim._factory_stack(factory, 1)
+	if added != sim.FACTORY_QUEUE_CAP or int(factory.get("buffer", 0)) != sim.FACTORY_QUEUE_CAP:
+		errors.append("factory queue cap %s" % added)
+	if sim.building_sim._factory_stack(factory, 1) != 0:
+		errors.append("factory queue cap overflow")
+	var other := {}
+	for ly in range(3, Catalog.CHUNK - 3):
+		for lx in range(3, Catalog.CHUNK - 3):
+			var wx = float(lx * Catalog.TILE + 8)
+			var wy = float(ly * Catalog.TILE + 8)
+			var at = Catalog.snap_world(wx, wy)
+			if sim.spatial._dist_point(at.x, at.y, float(factory.x), float(factory.y)) < 160.0:
+				continue
+			if not sim.building_sim._building_spot_free(-1, at.x, at.y, Catalog.BLD_FACTORY):
+				continue
+			other = sim.world_entities._add_building(Catalog.BLD_FACTORY, at.x, at.y)
+			if not other.is_empty():
+				break
+		if not other.is_empty():
+			break
+	if other.is_empty():
+		errors.append("factory split: no second building")
+	else:
+		factory.pile = []
+		factory.buffer = 0
+		other.pile = []
+		other.buffer = 0
+		sim.building_sim._factory_stack(factory, 6)
+		sim.pos_x[0] = float(factory.x)
+		sim.pos_y[0] = float(factory.y)
+		sim.world_entities._set_carry(0, Catalog.CARRY_ORE, 1)
+		sim.agent_tick._deliver(0, sim.MOVE_SPEED, 0.05)
+		if int(factory.get("buffer", 0)) != 6:
+			errors.append("factory split filled the loaded queue")
+		if int(sim.factory_haul_bid.get(0, -1)) != int(other.id):
+			errors.append("factory split target")
+		sim.world_entities._set_carry(0, Catalog.CARRY_NONE)
+		factory.pile = []
+		factory.buffer = 0
+		other.pile = []
+		other.buffer = 0
+		if sim.slot_count > 1:
+			sim.pos_x[0] = float(factory.x)
+			sim.pos_y[0] = float(factory.y)
+			sim.pos_x[1] = float(factory.x)
+			sim.pos_y[1] = float(factory.y)
+			sim.world_entities._set_carry(0, Catalog.CARRY_ORE, 1)
+			sim.agent_tick._deliver(0, sim.MOVE_SPEED, 0.05)
+			sim.world_entities._set_carry(1, Catalog.CARRY_ORE, 1)
+			sim.agent_tick._deliver(1, sim.MOVE_SPEED, 0.05)
+			var load_a = int(factory.get("buffer", 0)) + int(sim.factory_inbound.get(int(factory.id), 0))
+			var load_b = int(other.get("buffer", 0)) + int(sim.factory_inbound.get(int(other.id), 0))
+			if absi(load_a - load_b) > 1:
+				errors.append("factory split loads %s %s" % [load_a, load_b])
+			sim.world_entities._set_carry(0, Catalog.CARRY_NONE)
+			sim.world_entities._set_carry(1, Catalog.CARRY_NONE)
 
 
 
