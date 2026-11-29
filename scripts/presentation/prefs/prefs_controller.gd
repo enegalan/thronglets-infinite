@@ -30,12 +30,12 @@ var _on_settings_changed: Callable
 
 ## Stores media and UI node accessors plus change callbacks.
 func setup(
-		media,
-		get_crt_overlay: Callable,
-		get_fps_label: Callable,
-		get_in_title: Callable,
-		on_hide_hitboxes: Callable,
-		on_settings_changed: Callable,
+	media,
+	get_crt_overlay: Callable,
+	get_fps_label: Callable,
+	get_in_title: Callable,
+	on_hide_hitboxes: Callable,
+	on_settings_changed: Callable,
 ) -> void:
 	_media = media
 	_get_crt_overlay = get_crt_overlay

@@ -124,10 +124,12 @@ const SCALE := {
 
 ## Clip -> {frame index: scale}. A missing index uses SCALE, or 1.
 const FRAME_SCALE := {
-	"Throng_Outline": {
+	"Throng_Outline":
+	{
 		"0": 0.7,
 	},
-	"ThrongA_MitosisCutscene_NoBlood_Spritesheet": {
+	"ThrongA_MitosisCutscene_NoBlood_Spritesheet":
+	{
 		"0": 0.55,
 		"1": 0.55,
 		"2": 0.55,
@@ -163,7 +165,8 @@ const FRAME_SCALE := {
 		"32": 0.55,
 		"33": 0.55,
 	},
-	"ThrongA_Mitosis_Spritesheet": {
+	"ThrongA_Mitosis_Spritesheet":
+	{
 		"0": 0.55,
 		"1": 0.55,
 		"2": 0.55,
@@ -205,7 +208,8 @@ const FRAME_SCALE := {
 
 ## Clip -> {frame index: Vector2}. Missing index means (0, 0). One frame does not move the others.
 const FRAME_OFF := {
-	"ThrongA_MitosisCutscene_NoBlood_Spritesheet": {
+	"ThrongA_MitosisCutscene_NoBlood_Spritesheet":
+	{
 		"0": Vector2(21, 21),
 		"1": Vector2(21, 21),
 		"2": Vector2(21, 21),
@@ -241,7 +245,8 @@ const FRAME_OFF := {
 		"32": Vector2(21, 21),
 		"33": Vector2(21, 21),
 	},
-	"ThrongA_Mitosis_Spritesheet": {
+	"ThrongA_Mitosis_Spritesheet":
+	{
 		"0": Vector2(24.4, 23.5),
 		"1": Vector2(24.4, 23.5),
 		"2": Vector2(24.4, 23.5),
@@ -279,7 +284,8 @@ const FRAME_OFF := {
 		"34": Vector2(24.4, 23.5),
 		"35": Vector2(24.4, 23.5),
 	},
-	"ThrongA_Roundabout_SpriteSheet": {
+	"ThrongA_Roundabout_SpriteSheet":
+	{
 		"0": Vector2(15, 15),
 		"1": Vector2(15, 15),
 		"2": Vector2(15, 15),
@@ -289,7 +295,8 @@ const FRAME_OFF := {
 		"6": Vector2(15, 15),
 		"7": Vector2(15, 15),
 	},
-	"Throng_FallInBath_Spritesheet": {
+	"Throng_FallInBath_Spritesheet":
+	{
 		"0": Vector2(-8, -4),
 		"1": Vector2(-8, -4),
 		"2": Vector2(-8, -4),
@@ -491,7 +498,9 @@ static func set_frame_offset(clip: String, index: int, x: float, y: float) -> vo
 	var map := default_frame_off(clip)
 	if overrides.has(clip) and (overrides[clip] as Dictionary).has("frame_off"):
 		map = (overrides[clip]["frame_off"] as Dictionary).duplicate()
-	var at := Vector2(snappedf(clampf(x, -160.0, 160.0), 0.01), snappedf(clampf(y, -160.0, 160.0), 0.01))
+	var at := Vector2(
+		snappedf(clampf(x, -160.0, 160.0), 0.01), snappedf(clampf(y, -160.0, 160.0), 0.01)
+	)
 	if at.is_zero_approx():
 		map.erase(str(index))
 	else:
@@ -669,22 +678,31 @@ static func _document() -> Dictionary:
 		if fields.is_empty():
 			continue
 		var box: Vector2i = ThrongClips.CLIPS.get(clip, Vector2i(0, 1))
-		changes.append({
-			"id": clip,
-			"start": box.x,
-			"count": box.y,
-			"frames": [box.x, box.x + box.y - 1],
-			"fields": fields,
-		})
+		(
+			changes
+			. append(
+				{
+					"id": clip,
+					"start": box.x,
+					"count": box.y,
+					"frames": [box.x, box.x + box.y - 1],
+					"fields": fields,
+				}
+			)
+		)
 	return {
 		"version": 1,
 		"do_not_runtime_load": true,
 		"how_to_apply": _how(),
-		"units": {
-			"fps": "frames per second. Replaces the multiplier in frame_at(clip, int(time * fps)). pick() uses 8.",
+		"units":
+		{
+			"fps":
+			"frames per second. Replaces the multiplier in frame_at(clip, int(time * fps)). pick() uses 8.",
 			"frame_scale": "sprite scale keyed by frame index. A missing index uses SCALE, or 1",
-			"frame_off": "extra world pixels [x, y] after the feet, keyed by frame index. A missing index stays at (0, 0)",
-			"frame_rot": "degrees clockwise around the feet, keyed by frame index. A missing index stays at 0",
+			"frame_off":
+			"extra world pixels [x, y] after the feet, keyed by frame index. A missing index stays at (0, 0)",
+			"frame_rot":
+			"degrees clockwise around the feet, keyed by frame index. A missing index stays at 0",
 		},
 		"changes": changes,
 	}
@@ -700,7 +718,10 @@ static func _span(clip: String) -> String:
 static func _apply(clip: String, key: String) -> String:
 	var span := _span(clip)
 	if key == "fps":
-		return "Only this clip, %s. %s Replace that multiplier with to and keep any + float(i) phase. If a pool plays it through ThrongClips.pick, use to for this clip only and leave every clip that is not in changes at 8. If nothing plays this clip, do not add a call. In throng_tune.gd set FPS[\"%s\"] to to, or remove the key when to is 8. Do not change ThrongClips.CLIPS. Do not load this file at runtime." % [span, _fps_where(clip), clip]
+		return (
+			'Only this clip, %s. %s Replace that multiplier with to and keep any + float(i) phase. If a pool plays it through ThrongClips.pick, use to for this clip only and leave every clip that is not in changes at 8. If nothing plays this clip, do not add a call. In throng_tune.gd set FPS["%s"] to to, or remove the key when to is 8. Do not change ThrongClips.CLIPS. Do not load this file at runtime.'
+			% [span, _fps_where(clip), clip]
+		)
 	return ""
 
 
@@ -712,9 +733,17 @@ static func _scale_apply(clip: String, value: Dictionary) -> String:
 	keys.sort()
 	for raw in keys:
 		var index := int(raw)
-		bits.append("index %d (sheet %d) = %s" % [index, box.x + index, str(snappedf(float(value[raw]), 0.01))])
+		bits.append(
+			(
+				"index %d (sheet %d) = %s"
+				% [index, box.x + index, str(snappedf(float(value[raw]), 0.01))]
+			)
+		)
 	var listed := "no scaled frames" if bits.is_empty() else ", ".join(bits)
-	return "Only these frames of this clip, %s. %s. Pass that scale to iso_draw.push_iso only when the drawn sheet frame is listed. Every other frame stays at the clip default, SCALE or 1. Do not use _pad_nudge. In throng_tune.gd set FRAME_SCALE[\"%s\"] to the to map, or remove the key when it is empty. Do not scale the whole clip unless every index is listed. Do not load this file at runtime." % [_span(clip), listed, clip]
+	return (
+		'Only these frames of this clip, %s. %s. Pass that scale to iso_draw.push_iso only when the drawn sheet frame is listed. Every other frame stays at the clip default, SCALE or 1. Do not use _pad_nudge. In throng_tune.gd set FRAME_SCALE["%s"] to the to map, or remove the key when it is empty. Do not scale the whole clip unless every index is listed. Do not load this file at runtime.'
+		% [_span(clip), listed, clip]
+	)
 
 
 ## Internal helper for throng tune tune serialization or bench rows.
@@ -726,9 +755,17 @@ static func _off_apply(clip: String, value: Dictionary) -> String:
 	for raw in keys:
 		var index := int(raw)
 		var at: Vector2 = value[raw]
-		bits.append("index %d (sheet %d) = [%s, %s]" % [index, box.x + index, str(snappedf(at.x, 0.01)), str(snappedf(at.y, 0.01))])
+		bits.append(
+			(
+				"index %d (sheet %d) = [%s, %s]"
+				% [index, box.x + index, str(snappedf(at.x, 0.01)), str(snappedf(at.y, 0.01))]
+			)
+		)
 	var listed := "no moved frames" if bits.is_empty() else ", ".join(bits)
-	return "Only these frames of this clip, %s. %s. Add that [x, y] as world pixels after the feet on that sheet frame only. +x east, +y south. Every other frame of the clip stays at (0, 0). It is not a pad nudge. In throng_tune.gd set FRAME_OFF[\"%s\"] to the to map, or remove the key when it is empty. Do not move the whole clip. Do not load this file at runtime." % [_span(clip), listed, clip]
+	return (
+		'Only these frames of this clip, %s. %s. Add that [x, y] as world pixels after the feet on that sheet frame only. +x east, +y south. Every other frame of the clip stays at (0, 0). It is not a pad nudge. In throng_tune.gd set FRAME_OFF["%s"] to the to map, or remove the key when it is empty. Do not move the whole clip. Do not load this file at runtime.'
+		% [_span(clip), listed, clip]
+	)
 
 
 ## Internal helper for throng tune tune serialization or bench rows.
@@ -739,9 +776,17 @@ static func _rot_apply(clip: String, value: Dictionary) -> String:
 	keys.sort()
 	for raw in keys:
 		var index := int(raw)
-		bits.append("index %d (sheet %d) = %s degrees" % [index, box.x + index, str(snappedf(float(value[raw]), 0.01))])
+		bits.append(
+			(
+				"index %d (sheet %d) = %s degrees"
+				% [index, box.x + index, str(snappedf(float(value[raw]), 0.01))]
+			)
+		)
 	var listed := "no rotated frames" if bits.is_empty() else ", ".join(bits)
-	return "Only these frames of this clip, %s. %s. Main._write_mesh reads draw rot and spins that one quad clockwise around the feet. Set rot only when the drawn sheet frame is listed. Every other frame of the clip stays at 0. In throng_tune.gd set FRAME_ROT[\"%s\"] to the to map, or remove the key when it is empty. Do not rotate the whole clip. Do not load this file at runtime." % [_span(clip), listed, clip]
+	return (
+		'Only these frames of this clip, %s. %s. Main._write_mesh reads draw rot and spins that one quad clockwise around the feet. Set rot only when the drawn sheet frame is listed. Every other frame of the clip stays at 0. In throng_tune.gd set FRAME_ROT["%s"] to the to map, or remove the key when it is empty. Do not rotate the whole clip. Do not load this file at runtime.'
+		% [_span(clip), listed, clip]
+	)
 
 
 ## Internal helper for throng tune tune serialization or bench rows.
@@ -791,7 +836,10 @@ static func _read_off(clip: String, raw):
 		var value = raw[key]
 		if typeof(value) != TYPE_ARRAY or value.size() < 2:
 			continue
-		var at := Vector2(snappedf(clampf(float(value[0]), -160.0, 160.0), 0.01), snappedf(clampf(float(value[1]), -160.0, 160.0), 0.01))
+		var at := Vector2(
+			snappedf(clampf(float(value[0]), -160.0, 160.0), 0.01),
+			snappedf(clampf(float(value[1]), -160.0, 160.0), 0.01)
+		)
 		if not at.is_zero_approx():
 			map[str(index)] = at
 	return map
@@ -900,14 +948,21 @@ static func _json_value(key: String, value):
 
 ## Internal helper for throng tune tune serialization or bench rows.
 static func _how() -> String:
-	return " ".join(PackedStringArray([
-		"Apply each object in changes and nothing else.",
-		"Do not load this file at runtime. Edit Main so the live draw matches to, then update the matching const in throng_tune.gd so the bench default matches and a later save does not ask for the same change.",
-		"from is the bench default at save time. to is the absolute value the bench showed.",
-		"frames is the inclusive sheet index range. Clip ranges do not overlap.",
-		"fps is the frame_at multiplier. One-frame clips, mitosis, and the bath fall have no fps field. Mitosis and the bath fall advance with frame_along.",
-		"frame_scale keys are frame indexes. One entry scales that sprite only. A missing index stays at SCALE, or 1.",
-		"frame_off keys are frame indexes. One entry moves that sprite only. A missing index stays at (0, 0). Do not edit the sheet and do not edit _CENTER.",
-		"frame_rot keys are frame indexes. One entry rotates that sprite only. A missing index stays at 0.",
-		"Do not change clips, props, costs, or frame ranges that are not listed.",
-	]))
+	return (
+		" "
+		. join(
+			PackedStringArray(
+				[
+					"Apply each object in changes and nothing else.",
+					"Do not load this file at runtime. Edit Main so the live draw matches to, then update the matching const in throng_tune.gd so the bench default matches and a later save does not ask for the same change.",
+					"from is the bench default at save time. to is the absolute value the bench showed.",
+					"frames is the inclusive sheet index range. Clip ranges do not overlap.",
+					"fps is the frame_at multiplier. One-frame clips, mitosis, and the bath fall have no fps field. Mitosis and the bath fall advance with frame_along.",
+					"frame_scale keys are frame indexes. One entry scales that sprite only. A missing index stays at SCALE, or 1.",
+					"frame_off keys are frame indexes. One entry moves that sprite only. A missing index stays at (0, 0). Do not edit the sheet and do not edit _CENTER.",
+					"frame_rot keys are frame indexes. One entry rotates that sprite only. A missing index stays at 0.",
+					"Do not change clips, props, costs, or frame ranges that are not listed.",
+				]
+			)
+		)
+	)

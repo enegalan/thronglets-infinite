@@ -1,6 +1,5 @@
 extends SceneTree
 
-
 ## Renders gem HUD plaque layout off-screen and asserts expected dimensions.
 
 ## Preloaded UI atlas helper for gem plaque layout checks.

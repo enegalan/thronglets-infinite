@@ -8,6 +8,7 @@ Architecture and folder layout live in [ARCHITECTURE.md](ARCHITECTURE.md). Desig
 
 - **Godot 4.7** (project features: `4.7`, Forward Plus). Open `project.godot` in the editor, or set `GODOT_BIN` to the binary.
 - **Python 3** with **Pillow** for art/asset scripts under `tools/`.
+- Optional: **gdtoolkit** (`gdformat` + `gdlint`) for GDScript style — `pip3 install "gdtoolkit==4.*"`.
 - Optional: VS Code with the Godot extension (see `.vscode/launch.json`).
 
 Default binary resolution on macOS:
@@ -131,6 +132,21 @@ Reference capture notes: `references/video-gaps.md`, `references/thronglet-anima
 | Build scripts / probes                        | `tools/`                                 |
 
 Keep new logic out of the large orchestrators when a domain module already exists. See [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## GDScript format and lint
+
+Uses [gdtoolkit](https://github.com/Scony/godot-gdscript-toolkit) (`gdformat` / `gdlint`). Config: `gdlintrc`, `gdformatrc`.
+
+```bash
+pip3 install "gdtoolkit==4.*"
+
+tools/gdscript_style.sh          # format + lint
+tools/gdscript_style.sh format   # rewrite .gd in place
+tools/gdscript_style.sh check    # CI-style format check (no write)
+tools/gdscript_style.sh lint     # gdlint only
+```
+
+CI: `.github/workflows/gdscript-style.yml` runs `check` + `lint` on PRs/pushes that touch `.gd` files.
 
 ## Release and versioning
 

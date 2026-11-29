@@ -1,6 +1,5 @@
 extends SceneTree
 
-
 ## Scene-tree probe that validates flower building placement in the live Main scene.
 
 
@@ -13,7 +12,8 @@ func _go() -> void:
 	await process_frame
 	await process_frame
 	var sim: Node = root.get_node("ThrongletSimServer")
-	sim.call("new_game") if sim.has_method("new_game") else null
+	if sim.has_method("new_game"):
+		sim.call("new_game")
 	await process_frame
 	sim.set("sandbox_mode", true)
 	var unlocks: Dictionary = sim.get("unlocks")

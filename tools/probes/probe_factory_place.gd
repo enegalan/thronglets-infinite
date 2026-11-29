@@ -1,6 +1,5 @@
 extends SceneTree
 
-
 ## Loads slot_0 and scans chunks for a valid factory pad placement.
 
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
@@ -39,16 +38,24 @@ func _run() -> void:
 	sim.talk_pending = {}
 	sim.gaze_queue.clear()
 	sim.dialogue._restore_gaze()
-	print("SAVE living=%d gems=%d wood=%d factory_unlock=%s market=%s" % [
-		sim.living,
-		sim.gems,
-		sim.world_entities.count_item(Catalog.ITEM_WOOD),
-		str(bool(sim.unlocks.get("factory", false))),
-		str(sim.building_sim._has_building(Catalog.BLD_MARKET)),
-	])
+	print(
+		(
+			"SAVE living=%d gems=%d wood=%d factory_unlock=%s market=%s"
+			% [
+				sim.living,
+				sim.gems,
+				sim.world_entities.count_item(Catalog.ITEM_WOOD),
+				str(bool(sim.unlocks.get("factory", false))),
+				str(sim.building_sim._has_building(Catalog.BLD_MARKET)),
+			]
+		)
+	)
 	var factories = 0
 	for b in sim.buildings:
-		if not b.dead and (int(b.kind) == Catalog.BLD_FACTORY or int(b.kind) == Catalog.BLD_FACTORY2):
+		if (
+			not b.dead
+			and (int(b.kind) == Catalog.BLD_FACTORY or int(b.kind) == Catalog.BLD_FACTORY2)
+		):
 			factories += 1
 	print("FACTORIES already=%d" % factories)
 	var build_kinds = {}
@@ -89,7 +96,9 @@ func _run() -> void:
 				var at = Catalog.snap_world(wx, wy)
 				if not sim.player_tools._can_drop(at.x, at.y, false):
 					continue
-				var cells = sim.building_sim._footprint_cells(at.x, at.y, Catalog.footprint_for_building(Catalog.BLD_FACTORY))
+				var cells = sim.building_sim._footprint_cells(
+					at.x, at.y, Catalog.footprint_for_building(Catalog.BLD_FACTORY)
+				)
 				if not sim.building_sim._footprint_holds(cells):
 					continue
 				var item_hit = false
@@ -133,11 +142,26 @@ func _run() -> void:
 					first_free = at
 				if samples.size() < 8:
 					samples.append(at)
-	print("SCAN free=%d home_free=%d home_hard=%d free_if_ignore_items=%d item_blocked=%d hard_blocked=%d" % [
-		free_n, home_free, home_hard, free_ignore_items, item_blocked, other_blocked,
-	])
+	print(
+		(
+			"SCAN free=%d home_free=%d home_hard=%d free_if_ignore_items=%d item_blocked=%d hard_blocked=%d"
+			% [
+				free_n,
+				home_free,
+				home_hard,
+				free_ignore_items,
+				item_blocked,
+				other_blocked,
+			]
+		)
+	)
 	print("FREE by chunk=%s samples=%s" % [str(free_by_chunk), str(samples)])
-	print("FIRST free=%s home=%s ignore_items=%s" % [str(first_free), str(first_home), str(first_ignore)])
+	print(
+		(
+			"FIRST free=%s home=%s ignore_items=%s"
+			% [str(first_free), str(first_home), str(first_ignore)]
+		)
+	)
 	# Why home island rejects 5x5: classify blockers near existing buildings.
 	var why_feat = 0
 	var why_bld = 0
@@ -153,7 +177,9 @@ func _run() -> void:
 				continue
 			if not sim.collision._tile_holds(at2.x, at2.y):
 				continue
-			var cells2 = sim.building_sim._footprint_cells(at2.x, at2.y, Catalog.footprint_for_building(Catalog.BLD_FACTORY))
+			var cells2 = sim.building_sim._footprint_cells(
+				at2.x, at2.y, Catalog.footprint_for_building(Catalog.BLD_FACTORY)
+			)
 			var blocked_by = ""
 			for cell2 in cells2:
 				var mid2 = sim.world_entities._cell_world(cell2)
@@ -181,15 +207,26 @@ func _run() -> void:
 					break
 			if blocked_by == "":
 				pass
-	print("HOME why feat=%d bld=%d tile=%d reveal=%d feat_kinds=%s" % [
-		why_feat, why_bld, why_tile, why_reveal, str(feat_kinds),
-	])
+	print(
+		(
+			"HOME why feat=%d bld=%d tile=%d reveal=%d feat_kinds=%s"
+			% [
+				why_feat,
+				why_bld,
+				why_tile,
+				why_reveal,
+				str(feat_kinds),
+			]
+		)
+	)
 	# Would a smaller pad fit on home?
 	for size in [Vector2i(5, 5), Vector2i(4, 4), Vector2i(3, 3), Vector2i(2, 2)]:
 		var nfit = 0
 		for ly3 in range(2, Catalog.CHUNK - 2, 2):
 			for lx3 in range(2, Catalog.CHUNK - 2, 2):
-				var at3 = Catalog.snap_world(float(lx3 * Catalog.TILE + 8), float(ly3 * Catalog.TILE + 8))
+				var at3 = Catalog.snap_world(
+					float(lx3 * Catalog.TILE + 8), float(ly3 * Catalog.TILE + 8)
+				)
 				if not sim.player_tools._can_drop(at3.x, at3.y, false):
 					continue
 				var ok = true
@@ -201,7 +238,10 @@ func _run() -> void:
 					if not sim.collision._tile_holds(mid3.x, mid3.y):
 						ok = false
 						break
-					if int(sim.building_cell.get(cell3, -1)) >= 0 or int(sim.feature_cell.get(cell3, -1)) >= 0:
+					if (
+						int(sim.building_cell.get(cell3, -1)) >= 0
+						or int(sim.feature_cell.get(cell3, -1)) >= 0
+					):
 						ok = false
 						break
 					if not sim.world_entities._item_spot_free(mid3.x, mid3.y):
@@ -217,9 +257,19 @@ func _run() -> void:
 
 	var target = first_home if first_home != Vector2.ZERO else first_free
 	if target == Vector2.ZERO:
-		target = sim.harness._smoke_find_spot(Catalog.BLD_FACTORY, [
-			Vector2(256, 256), Vector2(200, 280), Vector2(320, 200), Vector2(180, 180),
-		])
+		target = (
+			sim
+			. harness
+			. _smoke_find_spot(
+				Catalog.BLD_FACTORY,
+				[
+					Vector2(256, 256),
+					Vector2(200, 280),
+					Vector2(320, 200),
+					Vector2(180, 180),
+				]
+			)
+		)
 		print("SMOKE spot=%s" % str(target))
 
 	if target == Vector2.ZERO:
@@ -228,9 +278,17 @@ func _run() -> void:
 		return
 
 	var can = sim.player_tools.can_place_building(Catalog.BLD_FACTORY, target.x, target.y)
-	print("CAN place at %s = %s wood=%d home=%s" % [
-		str(target), str(can), sim.world_entities.count_item(Catalog.ITEM_WOOD), str(first_home != Vector2.ZERO),
-	])
+	print(
+		(
+			"CAN place at %s = %s wood=%d home=%s"
+			% [
+				str(target),
+				str(can),
+				sim.world_entities.count_item(Catalog.ITEM_WOOD),
+				str(first_home != Vector2.ZERO),
+			]
+		)
+	)
 	while sim.world_entities.count_item(Catalog.ITEM_WOOD) < 3:
 		sim.world_entities._add_item(Catalog.ITEM_WOOD, target.x + 96.0, target.y + 96.0, 1)
 	sim.notes.clear()
@@ -238,9 +296,12 @@ func _run() -> void:
 	print("PLACE=%s notes=%s" % [str(placed), str(sim.notes)])
 	var after = 0
 	for b in sim.buildings:
-		if not b.dead and (int(b.kind) == Catalog.BLD_FACTORY or int(b.kind) == Catalog.BLD_FACTORY2):
+		if (
+			not b.dead
+			and (int(b.kind) == Catalog.BLD_FACTORY or int(b.kind) == Catalog.BLD_FACTORY2)
+		):
 			after += 1
 	print("FACTORIES after=%d" % after)
 	var home_ok = first_home != Vector2.ZERO and placed
-	print("PROBE result=%s home_place=%s" % [("PASS" if home_ok else "FAIL"), str(home_ok)])
+	print("PROBE result=%s home_place=%s" % ["PASS" if home_ok else "FAIL", str(home_ok)])
 	quit(0 if home_ok else 1)

@@ -127,7 +127,7 @@ static func advance(session: Dictionary, index: int) -> Dictionary:
 	var edge: Dictionary = choices[index] if choices[index] is Dictionary else {}
 	var label := str(edge.get("label", ""))
 	var log: Array = session.get("log", []).duplicate()
-	log.append(">> input \"%s\"" % label)
+	log.append('>> input "%s"' % label)
 	var next_id := str(edge.get("next", ""))
 	if next_id == "" or next_id == "null" or next_id == "end":
 		session["log"] = log
@@ -180,6 +180,6 @@ static func _append_lines(log: Array, node: Dictionary) -> void:
 			continue
 		var who := str(row.get("who", "them"))
 		if who == "player":
-			log.append(">> input \"%s\"" % text)
+			log.append('>> input "%s"' % text)
 		else:
 			log.append("> %s" % text)

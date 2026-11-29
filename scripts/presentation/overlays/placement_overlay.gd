@@ -48,10 +48,12 @@ var on_want_place_grid: Callable
 ## Host hook true when drops and tools should affect the island, not UI chrome.
 var on_drop_on_island: Callable
 
+
 ## Wires the world host and camera rig used to project overlays.
 func setup(p_host: Node2D, p_cam_rig: CameraRig) -> void:
 	host = p_host
 	cam_rig = p_cam_rig
+
 
 ## Spawns placement, hitbox, path, and charge overlay nodes on [param world_host].
 func attach_world_nodes(world_host: Node2D) -> void:
@@ -83,15 +85,18 @@ func attach_world_nodes(world_host: Node2D) -> void:
 	charge_ring.visible = false
 	world_host.add_child(charge_ring)
 
+
 ## Returns the diamond polygon for one iso placement cell.
 func place_cell_poly() -> PackedVector2Array:
 	var tile := Vector2(host.tilemap.tile_set.tile_size)
-	return PackedVector2Array([
-		Vector2(0.0, -tile.y * 0.5),
-		Vector2(tile.x * 0.5, 0.0),
-		Vector2(0.0, tile.y * 0.5),
-		Vector2(-tile.x * 0.5, 0.0),
-	])
+	return PackedVector2Array(
+		[
+			Vector2(0.0, -tile.y * 0.5),
+			Vector2(tile.x * 0.5, 0.0),
+			Vector2(0.0, tile.y * 0.5),
+			Vector2(-tile.x * 0.5, 0.0),
+		]
+	)
 
 
 ## Resolves building or rock kind for the current place/drag target.
@@ -188,8 +193,13 @@ func sync_agent_debug() -> void:
 	if agent_path_line == null or agent_task_panel == null:
 		return
 	var sim: ThrongletSim = ThrongletSimServer
-	var show: bool = host.prefs.show_hitboxes and not host.in_title \
-		and host.selected >= 0 and host.selected < sim.slot_count and sim.state[host.selected] != Catalog.ST_VACANT
+	var show: bool = (
+		host.prefs.show_hitboxes
+		and not host.in_title
+		and host.selected >= 0
+		and host.selected < sim.slot_count
+		and sim.state[host.selected] != Catalog.ST_VACANT
+	)
 	if not show:
 		hide_agent_debug()
 		return
@@ -213,8 +223,7 @@ func sync_agent_debug() -> void:
 		var mark := ">" if bool(task.active) else " "
 		agent_task_rows[i].text = "%s %-11s %6.1f" % [mark, str(task.label), float(task.priority)]
 		agent_task_rows[i].add_theme_color_override(
-			"font_color",
-			Color(1.0, 0.92, 0.35) if bool(task.active) else Color(0.85, 0.88, 0.95)
+			"font_color", Color(1.0, 0.92, 0.35) if bool(task.active) else Color(0.85, 0.88, 0.95)
 		)
 		agent_task_rows[i].visible = true
 	agent_task_panel.reset_size()
@@ -226,7 +235,9 @@ func sync_agent_debug() -> void:
 
 
 ## Appends one hitbox mark unless the cap is reached.
-func hitbox_push(marks: Array, pos: Vector2, fill_c: Color, edge_c: Color, scale: float = 1.0) -> void:
+func hitbox_push(
+	marks: Array, pos: Vector2, fill_c: Color, edge_c: Color, scale: float = 1.0
+) -> void:
 	if marks.size() >= HITBOX_MARK_CAP:
 		return
 	marks.append({"pos": pos, "fill": fill_c, "edge": edge_c, "scale": scale})
@@ -266,8 +277,12 @@ func sync_hitboxes() -> void:
 			hitbox_push(marks, host.cam_rig.to_iso(spot), fill_c, edge_c)
 		# Yellow outline at sprite draw point — mismatch vs green cell = visual walk-through.
 		if kind == Catalog.FEAT_TREE:
-			var draw_at: Vector2 = host.cam_rig.to_iso(on_feature_draw_at.call(kind, origin, int(feat.ore)))
-			hitbox_push(marks, draw_at, Color(1.0, 0.95, 0.2, 0.12), Color(1.0, 0.9, 0.1, 0.95), 0.55)
+			var draw_at: Vector2 = host.cam_rig.to_iso(
+				on_feature_draw_at.call(kind, origin, int(feat.ore))
+			)
+			hitbox_push(
+				marks, draw_at, Color(1.0, 0.95, 0.2, 0.12), Color(1.0, 0.9, 0.1, 0.95), 0.55
+			)
 	for b in sim.buildings:
 		if b.dead or not Catalog.building_blocks(int(b.kind)):
 			continue
@@ -275,14 +290,25 @@ func sync_hitboxes() -> void:
 		if not view.has_point(origin):
 			continue
 		for spot in sim.building_sim.footprint_world(int(b.kind), origin.x, origin.y, true):
-			hitbox_push(marks, host.cam_rig.to_iso(spot), Color(0.25, 0.45, 1.0, 0.3), Color(0.55, 0.75, 1.0, 0.9))
+			hitbox_push(
+				marks,
+				host.cam_rig.to_iso(spot),
+				Color(0.25, 0.45, 1.0, 0.3),
+				Color(0.55, 0.75, 1.0, 0.9)
+			)
 	for i in sim.slot_count:
 		if sim.state[i] == Catalog.ST_VACANT:
 			continue
 		var at := Vector2(sim.pos_x[i], sim.pos_y[i])
 		if not view.has_point(at):
 			continue
-		hitbox_push(marks, host.cam_rig.to_iso(at), Color(1.0, 0.2, 0.75, 0.55), Color(1.0, 0.55, 0.9, 1.0), 0.35)
+		hitbox_push(
+			marks,
+			host.cam_rig.to_iso(at),
+			Color(1.0, 0.2, 0.75, 0.55),
+			Color(1.0, 0.55, 0.9, 1.0),
+			0.35
+		)
 	ensure_hitbox_marks(marks.size())
 	for i in hitbox_fills.size():
 		if i >= marks.size():
@@ -328,7 +354,10 @@ func sync_place_mark() -> void:
 		elif prop == "flower":
 			ok = sim.player_tools.can_place_building(Catalog.BLD_FLOWER, at.x, at.y)
 		else:
-			ok = not Catalog.tile_blocks(tile) and sim.world_entities._feature_at(at.x, at.y, 8.0).is_empty()
+			ok = (
+				not Catalog.tile_blocks(tile)
+				and sim.world_entities._feature_at(at.x, at.y, 8.0).is_empty()
+			)
 	elif host.placing >= 0:
 		ok = sim.player_tools.can_place_building(host.placing, at.x, at.y)
 	elif kind >= 0 and bool(info.building):
@@ -451,13 +480,25 @@ func sync_charge_mark(delta: float = 0.0) -> void:
 			zoom_scale = float(host.cam_rig.zoom_level)
 		elif host.camera != null:
 			zoom_scale = float(host.camera.zoom.x)
-		charge_area.call("set_area", iso_ellipse_points(Vector2(tx, ty), area_r * anim_scale, area_r * 0.82 * anim_scale, 48), area_color, true, zoom_scale)
+		charge_area.call(
+			"set_area",
+			iso_ellipse_points(
+				Vector2(tx, ty), area_r * anim_scale, area_r * 0.82 * anim_scale, 48
+			),
+			area_color,
+			true,
+			zoom_scale
+		)
 	# Single-target hover highlight for bug host.tool.
 	if preview_tool == Catalog.TOOL_BUG and not sim.player_tools.has_scoop():
 		var bug_id := sim.spatial.find_thronglet(at.x, at.y, 14.0, false)
 		if bug_id >= 0:
 			host.outlined_throng_ids[bug_id] = true
-	if used >= 0 and host.tool_charge > 0.02 and (used != Catalog.TOOL_GRAB or int(target.get("n", 0)) > 0):
+	if (
+		used >= 0
+		and host.tool_charge > 0.02
+		and (used != Catalog.TOOL_GRAB or int(target.get("n", 0)) > 0)
+	):
 		charge_ring.points = charge_arc_points(center, 18.0, host.tool_charge)
 		charge_ring.default_color = Color(1.0, 0.92, 0.35, 0.95)
 		charge_ring.visible = true
@@ -466,7 +507,9 @@ func sync_charge_mark(delta: float = 0.0) -> void:
 
 
 ## Builds iso-space points along a world-space ellipse.
-func iso_ellipse_points(world_center: Vector2, rx: float, ry: float, steps: int) -> PackedVector2Array:
+func iso_ellipse_points(
+	world_center: Vector2, rx: float, ry: float, steps: int
+) -> PackedVector2Array:
 	var pts := PackedVector2Array()
 	if not is_finite(world_center.x) or not is_finite(world_center.y):
 		return pts

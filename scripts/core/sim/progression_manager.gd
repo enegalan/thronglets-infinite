@@ -19,6 +19,7 @@ static func condition_met(sim, cond: Dictionary) -> bool:
 		return kind >= 0 and building_count(sim, kind) >= 1
 	return false
 
+
 ## Resolves a named analytics metric for threshold unlocks.
 static func metric_value(sim, metric: String) -> float:
 	if metric == "pollution":
@@ -29,6 +30,7 @@ static func metric_value(sim, metric: String) -> float:
 		return float(sim.trees_chopped)
 	return 0.0
 
+
 ## Expresses goo coverage as a percent of walkable land.
 static func pollution_percent(sim) -> float:
 	# Pollution as percentage of walkable/known land cells covered by goo, scaled for thresholds.
@@ -36,6 +38,7 @@ static func pollution_percent(sim) -> float:
 	var base := float(maxi(1, sim.world_entities._walk_cells()))
 	var goo := float(sim.goo_count)
 	return clampf((goo / base) * 100.0, 0.0, 100.0)
+
 
 ## True when an id's conditions pass and it is not already owned.
 static func can_unlock(sim, id: String) -> bool:
@@ -53,12 +56,14 @@ static func can_unlock(sim, id: String) -> bool:
 			return false
 	return true
 
+
 ## True when a tool is unlocked and not replaced by a newer tier.
 static func effective_tool_unlock(sim, id: String) -> bool:
 	# A tool is available if unlocked and not superseded by an unlocked replacement.
 	if not bool(sim.unlocks.get(id, false)):
 		return false
 	return not replaced_by_unlocked(sim, id)
+
 
 ## True when a catalog entry supersedes the given tool id.
 static func replaced_by_unlocked(sim, id: String) -> bool:
@@ -67,12 +72,14 @@ static func replaced_by_unlocked(sim, id: String) -> bool:
 			return true
 	return false
 
+
 ## Returns the catalog id that replaces a legacy tool, if any.
-static func replacement_for(sim, id: String) -> String:
+static func replacement_for(_sim, id: String) -> String:
 	for e in ProgressionCatalog.CATALOG:
 		if str(e.get("replaces", "")) == id:
 			return str(e.id)
 	return ""
+
 
 ## Counts non-dead buildings of one footprint kind.
 static func building_count(sim, build_kind: int) -> int:
@@ -82,26 +89,41 @@ static func building_count(sim, build_kind: int) -> int:
 			n += 1
 	return n
 
+
 ## Counts dwellings plus fancy homes for ethics hooks.
 static func _house_count(sim) -> int:
 	return building_count(sim, Catalog.BLD_DWELL) + building_count(sim, Catalog.BLD_FANCY)
 
+
 ## Maps a catalog building string id to an internal kind enum.
 static func build_kind_for_id(id: String) -> int:
 	match id:
-		"bathtub": return Catalog.BLD_TUB
-		"apple_tree": return Catalog.BLD_APPLE
-		"roundabout": return Catalog.BLD_ROUND
-		"mine": return Catalog.BLD_MINE
-		"dwelling": return Catalog.BLD_DWELL
-		"factory": return Catalog.BLD_FACTORY
-		"theatre": return Catalog.BLD_THEATRE
-		"factory2": return Catalog.BLD_FACTORY2
-		"mine2": return Catalog.BLD_MINE2
-		"fancy": return Catalog.BLD_FANCY
-		"flower": return Catalog.BLD_FLOWER
-		"sculpture": return Catalog.BLD_STATUE
+		"bathtub":
+			return Catalog.BLD_TUB
+		"apple_tree":
+			return Catalog.BLD_APPLE
+		"roundabout":
+			return Catalog.BLD_ROUND
+		"mine":
+			return Catalog.BLD_MINE
+		"dwelling":
+			return Catalog.BLD_DWELL
+		"factory":
+			return Catalog.BLD_FACTORY
+		"theatre":
+			return Catalog.BLD_THEATRE
+		"factory2":
+			return Catalog.BLD_FACTORY2
+		"mine2":
+			return Catalog.BLD_MINE2
+		"fancy":
+			return Catalog.BLD_FANCY
+		"flower":
+			return Catalog.BLD_FLOWER
+		"sculpture":
+			return Catalog.BLD_STATUE
 	return -1
+
 
 ## Returns wood or gem price for the next instance of a building.
 static func placement_cost(sim, id: String) -> Dictionary:
@@ -135,6 +157,7 @@ static func placement_cost(sim, id: String) -> Dictionary:
 			return {"resource": "wood", "amount": wood}
 	return {"resource": "", "amount": 0}
 
+
 ## Gem-only portion of placement_cost for UI previews.
 static func scaled_cost(sim, id: String) -> int:
 	var cost := placement_cost(sim, id)
@@ -142,15 +165,18 @@ static func scaled_cost(sim, id: String) -> int:
 		return int(cost.get("amount", 0))
 	return 0
 
+
 ## Stepped wood price curve for additional mines.
 static func _mine_wood_cost(count: int) -> int:
 	# 0, 56, 137, 272, 461, 703, ...
 	return _stepped_cost(count, [0, 56, 137, 272, 461, 703], 54)
 
+
 ## Stepped gem price curve for additional factories.
 static func _factory_gem_cost(count: int) -> int:
 	# 20, 24, 39, 69, 96, 254, ...
 	return _stepped_cost(count, [20, 24, 39, 69, 96, 254], 15)
+
 
 ## Generic escalating cost from tabulated early steps.
 static func _stepped_cost(count: int, steps: Array, delta_grow: int) -> int:
@@ -162,6 +188,7 @@ static func _stepped_cost(count: int, steps: Array, delta_grow: int) -> int:
 		amount += delta
 		delta += delta_grow
 	return amount
+
 
 ## Geometric gem pricing for repeatable catalog buildings.
 static func _exponential_gem_cost(sim, id: String) -> int:
@@ -178,19 +205,24 @@ static func _exponential_gem_cost(sim, id: String) -> int:
 	var count := building_count(sim, kind)
 	return int(round(float(base) * pow(mult, float(count))))
 
+
 ## Compact string invalidating build-menu prices after changes.
 static func kit_cost_signature(sim) -> String:
-	return "%d:%d:%d:%d:%d:%d:%d:%d:%d" % [
-		int(sim.unlock_serial),
-		building_count(sim, Catalog.BLD_DWELL),
-		building_count(sim, Catalog.BLD_MINE),
-		building_count(sim, Catalog.BLD_FACTORY),
-		building_count(sim, Catalog.BLD_THEATRE),
-		building_count(sim, Catalog.BLD_FLOWER),
-		building_count(sim, Catalog.BLD_STATUE),
-		building_count(sim, Catalog.BLD_FANCY),
-		building_count(sim, Catalog.BLD_FACTORY2) + building_count(sim, Catalog.BLD_MINE2),
-	]
+	return (
+		"%d:%d:%d:%d:%d:%d:%d:%d:%d"
+		% [
+			int(sim.unlock_serial),
+			building_count(sim, Catalog.BLD_DWELL),
+			building_count(sim, Catalog.BLD_MINE),
+			building_count(sim, Catalog.BLD_FACTORY),
+			building_count(sim, Catalog.BLD_THEATRE),
+			building_count(sim, Catalog.BLD_FLOWER),
+			building_count(sim, Catalog.BLD_STATUE),
+			building_count(sim, Catalog.BLD_FANCY),
+			building_count(sim, Catalog.BLD_FACTORY2) + building_count(sim, Catalog.BLD_MINE2),
+		]
+	)
+
 
 ## Fixpoint grant pass over the catalog; returns newly unlocked ids.
 static func evaluate_unlocks(sim, announce: bool = true) -> Array[String]:
@@ -219,7 +251,11 @@ static func apply_progression_hooks(sim, announce: bool = true) -> void:
 	if sim.peak >= 25:
 		var mono1 := false
 		for feat in sim.features:
-			if not feat.dead and int(feat.kind) == Catalog.FEAT_MONOLITH and int(feat.get("ore", 0)) == 1:
+			if (
+				not feat.dead
+				and int(feat.kind) == Catalog.FEAT_MONOLITH
+				and int(feat.get("ore", 0)) == 1
+			):
 				mono1 = true
 				break
 		var bug := bool(sim.unlocks.get("bug", false))
@@ -232,7 +268,12 @@ static func apply_progression_hooks(sim, announce: bool = true) -> void:
 		sim.dialogue._ensure_monolith(1)
 	if sim.building_sim._has_building(Catalog.BLD_ROUND) and sim.peak >= 12 and not sim.part_two:
 		sim.world_entities._expand_super_island(announce)
-	if announce and sim.peak >= 12 and sim.dialogue._ethics_choice("what_is_care") == -1 and sim.living >= 3:
+	if (
+		announce
+		and sim.peak >= 12
+		and sim.dialogue._ethics_choice("what_is_care") == -1
+		and sim.living >= 3
+	):
 		sim.dialogue._queue_talk("what_is_care", {})
 	if announce and _house_count(sim) >= 3 and sim.dialogue._ethics_choice("work_life") == -1:
 		sim.dialogue._queue_talk("work_life", {})
@@ -240,6 +281,7 @@ static func apply_progression_hooks(sim, announce: bool = true) -> void:
 		sim.dialogue._queue_ambient_talk()
 
 	sim.dialogue._check_milestones(announce)
+
 
 ## Celebration, sfx, and talk queued when an unlock fires.
 static func _on_granted(sim, id: String) -> void:
@@ -250,6 +292,7 @@ static func _on_granted(sim, id: String) -> void:
 	elif ProgressionCatalog.by_id(id).has("name"):
 		sim.notes.append("DESBLOQUEADO: " + str(ProgressionCatalog.by_id(id).name))
 	# Auto-upgrade: when a replacement tool unlocks, ensure active selection moves if needed handled in UI.
+
 
 ## Brush radius from catalog data for area tools.
 static func tool_area_radius(id: String) -> int:

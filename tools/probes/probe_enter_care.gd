@@ -1,6 +1,5 @@
 extends SceneTree
 
-
 ## Headless check that throngs enter care buildings and respect capacity rules.
 
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
@@ -48,8 +47,12 @@ func _run() -> void:
 		print("PROBE FAIL place tub=%s round=%s" % [not tub.is_empty(), not round_b.is_empty()])
 		quit(1)
 		return
-	var dirty_id = sim.world_entities._push_slot(float(tub.x) + 40.0, float(tub.y) + 8.0, 95.0, 95.0, 20.0, 0.0, 0)
-	var fun_id = sim.world_entities._push_slot(float(round_b.x) + 40.0, float(round_b.y) + 8.0, 95.0, 25.0, 95.0, 0.0, 1)
+	var dirty_id = sim.world_entities._push_slot(
+		float(tub.x) + 40.0, float(tub.y) + 8.0, 95.0, 95.0, 20.0, 0.0, 0
+	)
+	var fun_id = sim.world_entities._push_slot(
+		float(round_b.x) + 40.0, float(round_b.y) + 8.0, 95.0, 25.0, 95.0, 0.0, 1
+	)
 	if dirty_id < 0 or fun_id < 0:
 		print("PROBE FAIL spawn")
 		quit(1)
@@ -62,9 +65,12 @@ func _run() -> void:
 	sim.gaze_queue.clear()
 	sim.dialogue._restore_gaze()
 	sim.frozen = false
-	print("PROBE tub=(%.1f,%.1f) round=(%.1f,%.1f) dirty=%d fun=%d" % [
-		float(tub.x), float(tub.y), float(round_b.x), float(round_b.y), dirty_id, fun_id
-	])
+	print(
+		(
+			"PROBE tub=(%.1f,%.1f) round=(%.1f,%.1f) dirty=%d fun=%d"
+			% [float(tub.x), float(tub.y), float(round_b.x), float(round_b.y), dirty_id, fun_id]
+		)
+	)
 	var bathed = false
 	var rode = false
 	var dt = 1.0 / 30.0
@@ -82,11 +88,20 @@ func _run() -> void:
 		if not sim.building_sim.ride_of(fun_id).is_empty():
 			rode = true
 		if frame % 30 == 0:
-			print("SHOT t=%.1f dirty act=%d clean=%.0f bath=%s | fun act=%d amused=%.0f ride=%s" % [
-				float(frame) * dt,
-				int(sim.act[dirty_id]), sim.clean[dirty_id], str(bathed),
-				int(sim.act[fun_id]), sim.amused[fun_id], str(rode),
-			])
+			print(
+				(
+					"SHOT t=%.1f dirty act=%d clean=%.0f bath=%s | fun act=%d amused=%.0f ride=%s"
+					% [
+						float(frame) * dt,
+						int(sim.act[dirty_id]),
+						sim.clean[dirty_id],
+						str(bathed),
+						int(sim.act[fun_id]),
+						sim.amused[fun_id],
+						str(rode),
+					]
+				)
+			)
 		if bathed and rode:
 			break
 	print("PROBE bathed=%s rode=%s" % [str(bathed), str(rode)])

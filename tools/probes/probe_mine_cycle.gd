@@ -98,9 +98,16 @@ func _run() -> void:
 			if not bool(info.get("full", false)):
 				errors.append("capacity_info.full false at stock=%d" % stock)
 			if sim.building_sim.occupancy_text(mine) != "LLENO":
-				errors.append("occupancy_text expected LLENO got '%s'" % sim.building_sim.occupancy_text(mine))
+				errors.append(
+					"occupancy_text expected LLENO got '%s'" % sim.building_sim.occupancy_text(mine)
+				)
 			break
-	print("  stock=%d/%d at t=%.1fs" % [int(mine.get("buffer", 0)), SimScript.MINE_STOCK_CAP, filled_at])
+	print(
+		(
+			"  stock=%d/%d at t=%.1fs"
+			% [int(mine.get("buffer", 0)), SimScript.MINE_STOCK_CAP, filled_at]
+		)
+	)
 	if filled_at < 0.0:
 		errors.append("mine never reached FULL in %.1fs" % fill_limit)
 	elif filled_at > SimScript.MINE_FILL_TIME * float(SimScript.MINE_STOCK_CAP) + 2.0:
@@ -199,10 +206,26 @@ func _run() -> void:
 
 	var gems1: int = int(sim.gems)
 	var stock1: int = int(mine.get("buffer", 0))
-	print("  guests@%.1fs carry@%.1fs factory_buf@%.1fs gem@%.1fs" % [guest_t, carry_t, factory_t, gem_t])
-	print("  stock %d->%d factory_buf=%d gems %d->%d hidden=%s exit_carry=%s" % [
-		stock0, stock1, int(factory.get("buffer", 0)), gems0, gems1, saw_hidden_guest, saw_exit_carry,
-	])
+	print(
+		(
+			"  guests@%.1fs carry@%.1fs factory_buf@%.1fs gem@%.1fs"
+			% [guest_t, carry_t, factory_t, gem_t]
+		)
+	)
+	print(
+		(
+			"  stock %d->%d factory_buf=%d gems %d->%d hidden=%s exit_carry=%s"
+			% [
+				stock0,
+				stock1,
+				int(factory.get("buffer", 0)),
+				gems0,
+				gems1,
+				saw_hidden_guest,
+				saw_exit_carry,
+			]
+		)
+	)
 
 	if not saw_guest:
 		errors.append("no digger entered mine")
@@ -222,7 +245,9 @@ func _run() -> void:
 	if info_end.is_empty() or not bool(info_end.get("mine", false)):
 		errors.append("capacity_info broken for mine: %s" % str(info_end))
 	if int(info_end.get("cap", 0)) != SimScript.MINE_STOCK_CAP:
-		errors.append("cap mismatch %s vs %d" % [str(info_end.get("cap")), SimScript.MINE_STOCK_CAP])
+		errors.append(
+			"cap mismatch %s vs %d" % [str(info_end.get("cap")), SimScript.MINE_STOCK_CAP]
+		)
 
 	if errors.is_empty():
 		print("PROBE PASS")

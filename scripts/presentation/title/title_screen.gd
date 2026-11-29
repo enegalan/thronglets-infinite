@@ -59,16 +59,16 @@ var on_set_kit_shown: Callable
 
 ## Wires host, media, assets, and title callbacks.
 func setup(
-		p_host: Node2D,
-		p_media,
-		p_ui_assets,
-		p_on_fill_settings: Callable,
-		p_on_start_sandbox: Callable,
-		p_on_open_video_library: Callable,
-		p_on_continue_game: Callable,
-		p_on_start_new_game: Callable,
-		p_on_cancel_kit_drag: Callable,
-		p_on_set_kit_shown: Callable,
+	p_host: Node2D,
+	p_media,
+	p_ui_assets,
+	p_on_fill_settings: Callable,
+	p_on_start_sandbox: Callable,
+	p_on_open_video_library: Callable,
+	p_on_continue_game: Callable,
+	p_on_start_new_game: Callable,
+	p_on_cancel_kit_drag: Callable,
+	p_on_set_kit_shown: Callable,
 ) -> void:
 	host = p_host
 	media = p_media
@@ -137,24 +137,53 @@ func build_backdrop(root: Control) -> void:
 	cloud_layer.clip_contents = false
 	stage.add_child(cloud_layer)
 	var cloud_tracks := [
-		{"path": "res://resources/ui/menu/cloud_3.png", "width": 0.20, "cy": 0.13, "rx": 0.50, "ry": 0.045, "speed": 0.045, "phase": 0.10},
-		{"path": "res://resources/ui/menu/cloud_2.png", "width": 0.28, "cy": 0.25, "rx": 0.56, "ry": 0.065, "speed": 0.038, "phase": 0.25},
-		{"path": "res://resources/ui/menu/cloud_1.png", "width": 0.34, "cy": 0.37, "rx": 0.62, "ry": 0.080, "speed": 0.030, "phase": 0.40},
+		{
+			"path": "res://resources/ui/menu/cloud_3.png",
+			"width": 0.20,
+			"cy": 0.13,
+			"rx": 0.50,
+			"ry": 0.045,
+			"speed": 0.045,
+			"phase": 0.10
+		},
+		{
+			"path": "res://resources/ui/menu/cloud_2.png",
+			"width": 0.28,
+			"cy": 0.25,
+			"rx": 0.56,
+			"ry": 0.065,
+			"speed": 0.038,
+			"phase": 0.25
+		},
+		{
+			"path": "res://resources/ui/menu/cloud_1.png",
+			"width": 0.34,
+			"cy": 0.37,
+			"rx": 0.62,
+			"ry": 0.080,
+			"speed": 0.030,
+			"phase": 0.40
+		},
 	]
 	for track in cloud_tracks:
 		for twin in [0.0, 0.5]:
 			var cloud := _title_sprite(str(track.path), true)
 			cloud.stretch_mode = TextureRect.STRETCH_SCALE
 			cloud_layer.add_child(cloud)
-			title_clouds.append({
-				"node": cloud,
-				"phase": float(track.phase) + twin,
-				"speed": float(track.speed),
-				"width": float(track.width),
-				"cy": float(track.cy),
-				"rx": float(track.rx),
-				"ry": float(track.ry),
-			})
+			(
+				title_clouds
+				. append(
+					{
+						"node": cloud,
+						"phase": float(track.phase) + twin,
+						"speed": float(track.speed),
+						"width": float(track.width),
+						"cy": float(track.cy),
+						"rx": float(track.rx),
+						"ry": float(track.ry),
+					}
+				)
+			)
 
 	title_grass = _title_sprite("res://resources/ui/menu/grass.png", true)
 	title_grass.stretch_mode = TextureRect.STRETCH_SCALE
@@ -199,7 +228,9 @@ func build_hud(root: Control) -> void:
 	title_sandbox.text = "Sandbox"
 	title_sandbox.add_theme_font_size_override("font_size", 16)
 	title_hud.add_child(title_sandbox)
-	title_video = _title_icon_button("res://resources/ui/menu/video.png", on_open_video_library, false)
+	title_video = _title_icon_button(
+		"res://resources/ui/menu/video.png", on_open_video_library, false
+	)
 	title_video.flat = false
 	var video_plate: StyleBox = ui_assets.oldos_plate_style(4)
 	title_video.add_theme_stylebox_override("normal", video_plate)
@@ -233,9 +264,7 @@ func _title_wood_button(call: Callable) -> Button:
 	button.add_theme_stylebox_override("focus", wood)
 	button.add_theme_stylebox_override("hover_pressed", wood)
 	if call.is_valid():
-		button.pressed.connect(func() -> void:
-			media.play_sfx_then("ui_game_continue", call)
-		)
+		button.pressed.connect(func() -> void: media.play_sfx_then("ui_game_continue", call))
 	return button
 
 
@@ -254,15 +283,18 @@ func _title_icon_button(path: String, call: Callable, fill: bool = false) -> But
 	icon.set_anchors_preset(Control.PRESET_FULL_RECT)
 	icon.texture = ui_assets.tex_rgba(path)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_SCALE if fill else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.stretch_mode = (
+		TextureRect.STRETCH_SCALE if fill else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	)
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.add_child(icon)
 	button.set_meta("icon", icon)
 	if call.is_valid():
-		button.pressed.connect(func() -> void:
-			media.play("ui")
-			call.call()
+		button.pressed.connect(
+			func() -> void:
+				media.play("ui")
+				call.call()
 		)
 	return button
 
@@ -327,7 +359,11 @@ func sync_title_layout(area: Vector2) -> void:
 	var logo_size := _title_fit(title_logo, area.y * 0.21)
 	if logo_size.x > area.x * 0.58 and title_logo.texture != null:
 		logo_size.x = area.x * 0.58
-		logo_size.y = logo_size.x * float(title_logo.texture.get_height()) / float(title_logo.texture.get_width())
+		logo_size.y = (
+			logo_size.x
+			* float(title_logo.texture.get_height())
+			/ float(title_logo.texture.get_width())
+		)
 	title_logo.size = logo_size
 	title_logo.position = Vector2((area.x - logo_size.x) * 0.5, area.y * 0.035)
 
@@ -358,7 +394,9 @@ func tick(delta: float) -> void:
 		var cloud_cx := x + tw * 0.5
 		var rx_px := area.x * float(cloud.rx)
 		var nx := clampf((cloud_cx - cx) / maxf(rx_px, 1.0), -1.0, 1.0)
-		var y := area.y * float(cloud.cy) - area.y * float(cloud.ry) * sqrt(1.0 - nx * nx) - th * 0.5
+		var y := (
+			area.y * float(cloud.cy) - area.y * float(cloud.ry) * sqrt(1.0 - nx * nx) - th * 0.5
+		)
 		node.position = Vector2(x, y)
 		node.size = Vector2(tw, th)
 
@@ -413,4 +451,3 @@ func has_continue() -> bool:
 	if sim.session_live and not sim.game_over:
 		return true
 	return ThrongletSimServer.save_system.has_checkpoint()
-

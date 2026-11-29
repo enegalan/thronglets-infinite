@@ -1,6 +1,5 @@
 extends SceneTree
 
-
 ## Headless check that orphan ACT_EAT sticky claims clear on full eat paths.
 
 ## Preloaded ThrongletSimServer script used for headless simulation steps.

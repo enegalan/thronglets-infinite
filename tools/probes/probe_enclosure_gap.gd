@@ -92,7 +92,9 @@ func _clear_pad(sim, origin: Vector2i, half: int) -> void:
 ## Plants a tree feature on a cell when placement rules allow.
 func _plant(sim, cell: Vector2i) -> bool:
 	var at: Vector2 = Catalog.cell_world(cell)
-	return not sim.world_entities._add_feature(Catalog.FEAT_TREE, at.x, at.y, 1, 0, false).is_empty()
+	return not (
+		sim.world_entities._add_feature(Catalog.FEAT_TREE, at.x, at.y, 1, 0, false).is_empty()
+	)
 
 
 ## Builds a walled square with one gap and walks a throng through.
@@ -107,7 +109,7 @@ func _case_enclosure(sim, origin: Vector2i) -> Array[String]:
 			if absi(ox) != half and absi(oy) != half:
 				continue
 			if ox == 0 and oy == half:
-				continue # gap
+				continue  # gap
 			if _plant(sim, origin + Vector2i(ox, oy)):
 				planted += 1
 	if planted < 15:
@@ -143,7 +145,9 @@ func _case_enclosure(sim, origin: Vector2i) -> Array[String]:
 		if int(cells[1].x) > start.x and int(cells[1].y) == start.y:
 			errors.append("enclosure: bfs steps east into wall (%s)" % str(cells[1]))
 
-	var id: int = int(sim.world_entities._push_slot(start_at.x, start_at.y, 40.0, 40.0, 95.0, 999.0, 0))
+	var id: int = int(
+		sim.world_entities._push_slot(start_at.x, start_at.y, 40.0, 40.0, 95.0, 999.0, 0)
+	)
 	sim.pos_x[id] = start_at.x
 	sim.pos_y[id] = start_at.y
 	sim.dir_x[id] = 0.0
@@ -169,8 +173,14 @@ func _case_enclosure(sim, origin: Vector2i) -> Array[String]:
 
 	var end: Vector2 = Vector2(sim.pos_x[id], sim.pos_y[id])
 	var end_cell: Vector2i = sim.spatial._cell_vec(end.x, end.y)
-	print("end_cell=", end_cell, " d=%.1f teleports=%d blocked=%d max_jump=%.1f" % [
-		end.distance_to(goal), teleports, blocked_hits, max_jump])
+	print(
+		"end_cell=",
+		end_cell,
+		(
+			" d=%.1f teleports=%d blocked=%d max_jump=%.1f"
+			% [end.distance_to(goal), teleports, blocked_hits, max_jump]
+		)
+	)
 
 	if blocked_hits > 0:
 		errors.append("enclosure: stood on blocked (%d)" % blocked_hits)

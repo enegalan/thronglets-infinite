@@ -1,6 +1,5 @@
 extends SceneTree
 
-
 ## Headless check for roundabout ride seek, enter, and fun gain.
 
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
@@ -77,7 +76,12 @@ func _run() -> void:
 	sim.gaze_queue.clear()
 	sim.dialogue._restore_gaze()
 	sim.frozen = false
-	print("PROBE round id=%s at=(%.1f,%.1f) riders=%s" % [str(round_b.get("id", -1)), at.x, at.y, str(riders)])
+	print(
+		(
+			"PROBE round id=%s at=(%.1f,%.1f) riders=%s"
+			% [str(round_b.get("id", -1)), at.x, at.y, str(riders)]
+		)
+	)
 	var dt = 1.0 / 30.0
 	var mounted = {}
 	var left = {}
@@ -107,22 +111,59 @@ func _run() -> void:
 			var key = int(id)
 			if riding and not mounted.has(key):
 				mounted[key] = t
-				print("SHOT mount id=%d t=%.2f pos=(%.1f,%.1f) slot=%s amused=%.1f" % [
-					key, t, sim.pos_x[id], sim.pos_y[id], str(sim.agent_tick._ride_slot_of(round_b, key)), sim.amused[id]
-				])
+				print(
+					(
+						"SHOT mount id=%d t=%.2f pos=(%.1f,%.1f) slot=%s amused=%.1f"
+						% [
+							key,
+							t,
+							sim.pos_x[id],
+							sim.pos_y[id],
+							str(sim.agent_tick._ride_slot_of(round_b, key)),
+							sim.amused[id]
+						]
+					)
+				)
 			if not riding and mounted.has(key) and not left.has(key):
 				left[key] = t
-				print("SHOT leave id=%d t=%.2f pos=(%.1f,%.1f) amused=%.1f rode=%.2fs" % [
-					key, t, sim.pos_x[id], sim.pos_y[id], sim.amused[id], t - float(mounted[key])
-				])
+				print(
+					(
+						"SHOT leave id=%d t=%.2f pos=(%.1f,%.1f) amused=%.1f rode=%.2fs"
+						% [
+							key,
+							t,
+							sim.pos_x[id],
+							sim.pos_y[id],
+							sim.amused[id],
+							t - float(mounted[key])
+						]
+					)
+				)
 			var prev: Vector2 = before[id]
 			var move = Vector2(sim.pos_x[id], sim.pos_y[id]) - prev
 			# Gate→seat mount teleports; only flag snaps after the mount frame.
-			if move.length() > 28.0 and mounted.has(key) and riding and t > float(mounted[key]) + 0.001:
+			if (
+				move.length() > 28.0
+				and mounted.has(key)
+				and riding
+				and t > float(mounted[key]) + 0.001
+			):
 				jumps += 1
-				print("SHOT jump id=%d t=%.2f d=%.1f from=(%.1f,%.1f) to=(%.1f,%.1f) ride=%s" % [
-					key, t, move.length(), prev.x, prev.y, sim.pos_x[id], sim.pos_y[id], str(riding)
-				])
+				print(
+					(
+						"SHOT jump id=%d t=%.2f d=%.1f from=(%.1f,%.1f) to=(%.1f,%.1f) ride=%s"
+						% [
+							key,
+							t,
+							move.length(),
+							prev.x,
+							prev.y,
+							sim.pos_x[id],
+							sim.pos_y[id],
+							str(riding)
+						]
+					)
+				)
 			if riding:
 				on_pad.append(id)
 		if on_pad.size() >= 2:
@@ -153,9 +194,17 @@ func _run() -> void:
 			var line = "SHOT t=%.1f active=%s" % [t, round_b.get("active", false)]
 			for id in riders:
 				var on = "R" if not sim.building_sim.ride_of(id).is_empty() else "-"
-				line += " | %d%s (%.0f,%.0f) s=%s fun=%.0f" % [
-					int(id), on, sim.pos_x[id], sim.pos_y[id], str(sim.agent_tick._ride_slot_of(round_b, int(id))), sim.amused[id]
-				]
+				line += (
+					" | %d%s (%.0f,%.0f) s=%s fun=%.0f"
+					% [
+						int(id),
+						on,
+						sim.pos_x[id],
+						sim.pos_y[id],
+						str(sim.agent_tick._ride_slot_of(round_b, int(id))),
+						sim.amused[id]
+					]
+				)
 			print(line)
 	# Force dismount and confirm the pad goes idle when unused.
 	for id in riders:
@@ -166,9 +215,20 @@ func _run() -> void:
 		print("PROBE FAIL still active after leave riders=%s" % str(round_b.get("riders", [])))
 		quit(1)
 		return
-	print("PROBE summary mounts=%d leaves=%d jumps=%d min_pair=%.1f saw_active=%s sep_bad=%d spin=%.2f" % [
-		mounted.size(), left.size(), jumps, min_pair, saw_active, sep_bad, float(round_b.get("spin", 0.0))
-	])
+	print(
+		(
+			"PROBE summary mounts=%d leaves=%d jumps=%d min_pair=%.1f saw_active=%s sep_bad=%d spin=%.2f"
+			% [
+				mounted.size(),
+				left.size(),
+				jumps,
+				min_pair,
+				saw_active,
+				sep_bad,
+				float(round_b.get("spin", 0.0))
+			]
+		)
+	)
 	var ok = jumps == 0 and mounted.size() > 0 and saw_active and sep_bad == 0
 	var end_t = 420.0 * dt
 	var long_ride = false
@@ -178,10 +238,16 @@ func _run() -> void:
 		var l = float(left.get(key, -1.0))
 		var rode = l - m if m >= 0.0 and l >= 0.0 else -1.0
 		var stayed = end_t - m if m >= 0.0 else -1.0
-		print("PROBE id=%d mount=%.2f leave=%.2f rode=%.2f stayed=%.2f final_fun=%.1f" % [
-			key, m, l, rode, stayed, sim.amused[id]
-		])
-		if m >= 0.0 and (rode >= SimScript.RIDE_MIN_STAY - 0.05 or stayed >= SimScript.RIDE_MIN_STAY - 0.05):
+		print(
+			(
+				"PROBE id=%d mount=%.2f leave=%.2f rode=%.2f stayed=%.2f final_fun=%.1f"
+				% [key, m, l, rode, stayed, sim.amused[id]]
+			)
+		)
+		if (
+			m >= 0.0
+			and (rode >= SimScript.RIDE_MIN_STAY - 0.05 or stayed >= SimScript.RIDE_MIN_STAY - 0.05)
+		):
 			long_ride = true
 	# Adjacent 90° slots are r*√2 apart; require that floor.
 	ok = ok and long_ride and min_pair >= Catalog.ROUND_RIDE_RADIUS * 1.3

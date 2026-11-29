@@ -21,7 +21,9 @@ static func settings_blue_style(ui_assets) -> StyleBoxTexture:
 
 
 ## DOS-styled button that plays UI click.
-static func settings_blue_button(text: String, call: Callable, ui_assets, media, min_w: float = 150.0) -> Button:
+static func settings_blue_button(
+	text: String, call: Callable, ui_assets, media, min_w: float = 150.0
+) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -37,9 +39,10 @@ static func settings_blue_button(text: String, call: Callable, ui_assets, media,
 	button.add_theme_color_override("font_hover_color", Color.WHITE)
 	button.add_theme_color_override("font_pressed_color", Color(0.9, 0.9, 1.0))
 	button.add_theme_color_override("font_focus_color", Color.WHITE)
-	button.pressed.connect(func() -> void:
-		media.play("ui")
-		call.call()
+	button.pressed.connect(
+		func() -> void:
+			media.play("ui")
+			call.call()
 	)
 	return button
 
@@ -56,7 +59,9 @@ static func settings_label(text: String, ui_assets) -> Label:
 
 
 ## Label plus checkbox toggle button row.
-static func settings_check_row(text: String, on: bool, call: Callable, ui_assets, media) -> HBoxContainer:
+static func settings_check_row(
+	text: String, on: bool, call: Callable, ui_assets, media
+) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -71,11 +76,16 @@ static func settings_check_row(text: String, on: bool, call: Callable, ui_assets
 	box.ignore_texture_size = true
 	box.stretch_mode = TextureButton.STRETCH_SCALE
 	box.texture_normal = ui_assets.tex_rgba(
-		"res://resources/ui/settings/checkbox_on.png" if on else "res://resources/ui/settings/checkbox.png"
+		(
+			"res://resources/ui/settings/checkbox_on.png"
+			if on
+			else "res://resources/ui/settings/checkbox.png"
+		)
 	)
-	box.pressed.connect(func() -> void:
-		media.play("ui")
-		call.call()
+	box.pressed.connect(
+		func() -> void:
+			media.play("ui")
+			call.call()
 	)
 	row.add_child(box)
 	return row
@@ -83,12 +93,12 @@ static func settings_check_row(text: String, on: bool, call: Callable, ui_assets
 
 ## Label, minus, slider, plus volume row.
 static func settings_slider_row(
-		text: String,
-		value: float,
-		call: Callable,
-		ui_assets,
-		media,
-		on_refresh: Callable,
+	text: String,
+	value: float,
+	call: Callable,
+	ui_assets,
+	media,
+	on_refresh: Callable,
 ) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
@@ -102,11 +112,12 @@ static func settings_slider_row(
 	minus.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 	minus.custom_minimum_size = Vector2(14, 14)
 	minus.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	minus.pressed.connect(func() -> void:
-		media.play("ui")
-		call.call(clampf(value - 0.1, 0.0, 1.0))
-		if on_refresh.is_valid():
-			on_refresh.call()
+	minus.pressed.connect(
+		func() -> void:
+			media.play("ui")
+			call.call(clampf(value - 0.1, 0.0, 1.0))
+			if on_refresh.is_valid():
+				on_refresh.call()
 	)
 	row.add_child(minus)
 	var slider := HSlider.new()
@@ -119,11 +130,13 @@ static func settings_slider_row(
 	slider.add_theme_stylebox_override("slider", settings_slider_track())
 	slider.add_theme_stylebox_override("grabber_area", StyleBoxEmpty.new())
 	slider.add_theme_stylebox_override("grabber_area_highlight", StyleBoxEmpty.new())
-	slider.add_theme_icon_override("grabber", ui_assets.tex_rgba("res://resources/ui/settings/slider_thumb.png"))
-	slider.add_theme_icon_override("grabber_highlight", ui_assets.tex_rgba("res://resources/ui/settings/slider_thumb.png"))
-	slider.value_changed.connect(func(v: float) -> void:
-		call.call(v)
+	slider.add_theme_icon_override(
+		"grabber", ui_assets.tex_rgba("res://resources/ui/settings/slider_thumb.png")
 	)
+	slider.add_theme_icon_override(
+		"grabber_highlight", ui_assets.tex_rgba("res://resources/ui/settings/slider_thumb.png")
+	)
+	slider.value_changed.connect(func(v: float) -> void: call.call(v))
 	row.add_child(slider)
 	var plus := TextureButton.new()
 	plus.texture_normal = ui_assets.tex_rgba("res://resources/ui/settings/slider_plus.png")
@@ -131,11 +144,12 @@ static func settings_slider_row(
 	plus.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 	plus.custom_minimum_size = Vector2(14, 14)
 	plus.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	plus.pressed.connect(func() -> void:
-		media.play("ui")
-		call.call(clampf(value + 0.1, 0.0, 1.0))
-		if on_refresh.is_valid():
-			on_refresh.call()
+	plus.pressed.connect(
+		func() -> void:
+			media.play("ui")
+			call.call(clampf(value + 0.1, 0.0, 1.0))
+			if on_refresh.is_valid():
+				on_refresh.call()
 	)
 	row.add_child(plus)
 	return row
@@ -149,4 +163,3 @@ static func settings_slider_track() -> StyleBoxFlat:
 	style.content_margin_top = 3
 	style.content_margin_bottom = 3
 	return style
-

@@ -37,9 +37,12 @@ func tick(delta: float) -> void:
 		"warmup":
 			phase_t += delta
 			if phase_t >= 0.8:
-				print("PICK ZOOM REPRO zoom=%s arm pick living=%s" % [
-					main.cam_rig.zoom_level, ThrongletSimServer.living
-				])
+				print(
+					(
+						"PICK ZOOM REPRO zoom=%s arm pick living=%s"
+						% [main.cam_rig.zoom_level, ThrongletSimServer.living]
+					)
+				)
 				main.kit_drag = {"type": "tool", "id": Catalog.TOOL_PICK}
 				main.tool = Catalog.TOOL_PICK
 				main.kit_open = false
@@ -53,12 +56,17 @@ func tick(delta: float) -> void:
 			var pts: PackedVector2Array = main.iso_draw.iso_ellipse_points(
 				Vector2(256, 256), Catalog.PICK_RADIUS, Catalog.PICK_RADIUS * 0.82, 48
 			)
-			main.placement_overlay.charge_area.call("set_area", pts, Color(0.35, 1.0, 0.45, 1.0), true, zoom_scale)
+			main.placement_overlay.charge_area.call(
+				"set_area", pts, Color(0.35, 1.0, 0.45, 1.0), true, zoom_scale
+			)
 			main.placement_overlay.charge_area.visible = true
 			if frames % 30 == 0:
-				print("PICK ZOOM REPRO hold t=%.2f pts=%d fps=%s" % [
-					phase_t, pts.size(), Engine.get_frames_per_second()
-				])
+				print(
+					(
+						"PICK ZOOM REPRO hold t=%.2f pts=%d fps=%s"
+						% [phase_t, pts.size(), Engine.get_frames_per_second()]
+					)
+				)
 			if phase_t >= 1.2:
 				print("PICK ZOOM REPRO fire use_tool pick")
 				ThrongletSimServer.player_tools.use_tool(Catalog.TOOL_PICK, 256.0, 256.0)
@@ -67,7 +75,9 @@ func tick(delta: float) -> void:
 		"after":
 			phase_t += delta
 			if phase_t >= 1.0:
-				print("PICK ZOOM REPRO OK frames=%d fps=%s" % [frames, Engine.get_frames_per_second()])
+				print(
+					"PICK ZOOM REPRO OK frames=%d fps=%s" % [frames, Engine.get_frames_per_second()]
+				)
 				phase = "quit"
 				get_tree().quit(0)
 		"quit":
@@ -97,8 +107,11 @@ func _boot() -> void:
 		sim.harness.debug_spawn(count, Vector2(256, 256))
 	main.cam_rig.set_zoom(CameraRig.ZOOM_MIN)
 	main.cam_rig.focus_world(Vector2(256, 256))
-	print("PICK ZOOM REPRO booted living=%s features=%s zoom=%s" % [
-		sim.living, sim.features.size(), main.cam_rig.zoom_level
-	])
+	print(
+		(
+			"PICK ZOOM REPRO booted living=%s features=%s zoom=%s"
+			% [sim.living, sim.features.size(), main.cam_rig.zoom_level]
+		)
+	)
 	phase = "warmup"
 	phase_t = 0.0

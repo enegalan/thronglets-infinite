@@ -9,9 +9,11 @@ var host: Node2D
 ## Hold duration before a press on a thronglet becomes a grab instead of select.
 const HAND_HOLD := 0.22
 
+
 ## Attaches the presentation host that owns camera and input state.
-func setup(p_host: Node2D, p_cam_rig: CameraRig) -> void:
+func setup(p_host: Node2D, _p_cam_rig: CameraRig) -> void:
 	host = p_host
+
 
 ## Eye tool click: select thronglet or use tool.
 func world_click() -> void:
@@ -55,7 +57,11 @@ func select_thronglet(tid: int) -> void:
 func select_building(bid: int) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	var bld: Dictionary = sim.building_by_id.get(bid, {})
-	if bld.is_empty() or bool(bld.get("dead", false)) or not Catalog.building_selectable(int(bld.kind)):
+	if (
+		bld.is_empty()
+		or bool(bld.get("dead", false))
+		or not Catalog.building_selectable(int(bld.kind))
+	):
 		clear_selection()
 		return
 	var had_throng: bool = host.selected >= 0
@@ -77,7 +83,13 @@ func clear_selection() -> void:
 
 ## Whether the tool uses hold-to-charge.
 func is_charge_tool(tool_id: int) -> bool:
-	return tool_id == Catalog.TOOL_AXE or tool_id == Catalog.TOOL_HAMMER or tool_id == Catalog.TOOL_PICK or tool_id == Catalog.TOOL_SAW or tool_id == Catalog.TOOL_GRAB
+	return (
+		tool_id == Catalog.TOOL_AXE
+		or tool_id == Catalog.TOOL_HAMMER
+		or tool_id == Catalog.TOOL_PICK
+		or tool_id == Catalog.TOOL_SAW
+		or tool_id == Catalog.TOOL_GRAB
+	)
 
 
 ## Active charge tool while dragging or holding.
@@ -107,7 +119,10 @@ func tick_tool_charge(delta: float) -> void:
 	var at = host.cam_rig.pointer_world()
 	if sim.player_tools.has_scoop():
 		clear_tool_charge()
-		if (not host.kit_drag.is_empty() or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) and drop_on_island():
+		if (
+			(not host.kit_drag.is_empty() or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
+			and drop_on_island()
+		):
 			sim.player_tools.scoop_follow(at.x, at.y)
 		return
 	var used = charge_tool_id()
@@ -189,7 +204,12 @@ func hand_press() -> void:
 	var kind = str(hit.get("type", ""))
 	if kind == "thronglet":
 		var tid = int(hit.id)
-		if tid >= 0 and tid < sim.slot_count and sim.state[tid] == Catalog.ST_LIVING and (sim.mito_t[tid] > 0.0 or sim.mito_charge[tid] > 0.0):
+		if (
+			tid >= 0
+			and tid < sim.slot_count
+			and sim.state[tid] == Catalog.ST_LIVING
+			and (sim.mito_t[tid] > 0.0 or sim.mito_charge[tid] > 0.0)
+		):
 			clear_selection()
 		else:
 			select_thronglet(tid)
@@ -209,8 +229,14 @@ func hand_release() -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	if not sim.player_tools.is_holding():
 		if pending_click_id >= 0:
-			var short_click = host.get_viewport().get_mouse_position().distance_to(host.hand_from) < 12.0
-			if short_click and pending_click_id < sim.slot_count and sim.state[pending_click_id] != Catalog.ST_VACANT:
+			var short_click = (
+				host.get_viewport().get_mouse_position().distance_to(host.hand_from) < 12.0
+			)
+			if (
+				short_click
+				and pending_click_id < sim.slot_count
+				and sim.state[pending_click_id] != Catalog.ST_VACANT
+			):
 				select_thronglet(pending_click_id)
 			else:
 				clear_selection()
@@ -228,7 +254,9 @@ func hand_release() -> void:
 			at = host.cam_rig.grid_pointer_world()
 	var held_thronglet: bool = sim.held_kind == "thronglet"
 	var throw_v = Vector2.ZERO if short_click else host.hand_vel
-	var hit: Dictionary = sim.player_tools.release_at(at.x, at.y, short_click, true, throw_v.x, throw_v.y)
+	var hit: Dictionary = sim.player_tools.release_at(
+		at.x, at.y, short_click, true, throw_v.x, throw_v.y
+	)
 	var kind = str(hit.get("type", ""))
 	if kind == "thronglet":
 		select_thronglet(int(hit.id))
@@ -239,7 +267,6 @@ func hand_release() -> void:
 		clear_selection()
 	else:
 		clear_selection()
-
 
 
 ## World aim point snapped to thronglet feet.
@@ -305,7 +332,11 @@ func egg_under_cursor() -> Dictionary:
 
 ## Whether the tool is feed, play, or sponge.
 func is_care_tool(tool_id: int) -> bool:
-	return tool_id == Catalog.TOOL_APPLE or tool_id == Catalog.TOOL_BALL or tool_id == Catalog.TOOL_SPONGE
+	return (
+		tool_id == Catalog.TOOL_APPLE
+		or tool_id == Catalog.TOOL_BALL
+		or tool_id == Catalog.TOOL_SPONGE
+	)
 
 
 ## Whether drag preview snaps to the build grid.
@@ -329,8 +360,14 @@ func want_place_grid() -> bool:
 ## False when pointer is over blocking UI panels.
 func drop_on_island() -> bool:
 	var mouse = host.get_viewport().get_mouse_position()
-	for panel in [host.kit_panel, host.kit_tab_row, host.market_panel, host.gaze_panel, host.game_flow.slots_panel, host.game_flow.menu_dim]:
+	for panel in [
+		host.kit_panel,
+		host.kit_tab_row,
+		host.market_panel,
+		host.gaze_panel,
+		host.game_flow.slots_panel,
+		host.game_flow.menu_dim
+	]:
 		if panel != null and panel.visible and panel.get_global_rect().has_point(mouse):
 			return false
 	return true
-

@@ -111,7 +111,9 @@ func save_slot(index: int) -> bool:
 		return false
 	var meta := read_meta()
 	meta["last"] = index
-	meta[str(index)] = {"living": sim.living, "peak": sim.peak, "t": Time.get_unix_time_from_system()}
+	meta[str(index)] = {
+		"living": sim.living, "peak": sim.peak, "t": Time.get_unix_time_from_system()
+	}
 	write_meta(meta)
 	sim.autosave_t = 0.0
 	return true
@@ -178,12 +180,17 @@ func list_checkpoints() -> Array:
 		if not FileAccess.file_exists(slot_path(i)):
 			continue
 		var row: Dictionary = meta.get(str(i), {})
-		out.append({
-			"i": i,
-			"living": int(row.get("living", 0)),
-			"peak": int(row.get("peak", 0)),
-			"t": float(row.get("t", 0.0)),
-		})
+		(
+			out
+			. append(
+				{
+					"i": i,
+					"living": int(row.get("living", 0)),
+					"peak": int(row.get("peak", 0)),
+					"t": float(row.get("t", 0.0)),
+				}
+			)
+		)
 	return out
 
 

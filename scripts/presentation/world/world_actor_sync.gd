@@ -73,7 +73,11 @@ func sync() -> void:
 			var feat_outline = Color.TRANSPARENT
 			if host.outlined_feat_ids.has(fid):
 				feat_outline = Color(0.35, 1.0, 0.45, 1.0)
-			elif host.tool_charge > 0.02 and str(host.tool_charge_key).begins_with("feat:") and int(str(host.tool_charge_key).substr(5)) == fid:
+			elif (
+				host.tool_charge > 0.02
+				and str(host.tool_charge_key).begins_with("feat:")
+				and int(str(host.tool_charge_key).substr(5)) == fid
+			):
 				# Axe and hammer both charge on a single feature (tree / stump).
 				feat_outline = Color(0.35, 1.0, 0.45, 1.0)
 			var feat_anim = host.anim_frames.feature_anim(feat_kind, time_pre, int(feat.ore))
@@ -82,7 +86,9 @@ func sync() -> void:
 			var feat_off = Vector2.ZERO
 			var feat_rot = 0.0
 			if feat_frame < 0:
-				feat_frame = host.anim_frames.prop_frame(Catalog.icon_for_feature(feat_kind, int(feat.ore)))
+				feat_frame = host.anim_frames.prop_frame(
+					Catalog.icon_for_feature(feat_kind, int(feat.ore))
+				)
 			elif not feat_anim.is_empty():
 				var feat_tune_id = str(feat_anim.get("id", ""))
 				var feat_idx = int(feat_anim.get("idx", 0))
@@ -93,7 +99,18 @@ func sync() -> void:
 			if sim.building_sim._ore_tier(feat_kind) > 0:
 				# Mine zones (ore nodes) are ground zones: above ground, below sprites on top.
 				feat_sort_y = -1000000.0
-			iso.push_iso(draws, feat_at, feat_frame, Color.WHITE, 0.0, feat_scale, feat_sort_y, feat_outline, feat_off, feat_rot)
+			iso.push_iso(
+				draws,
+				feat_at,
+				feat_frame,
+				Color.WHITE,
+				0.0,
+				feat_scale,
+				feat_sort_y,
+				feat_outline,
+				feat_off,
+				feat_rot
+			)
 	for it in sim.items:
 		if it.dead or it.held:
 			continue
@@ -106,7 +123,11 @@ func sync() -> void:
 			var lift = float(it.get("air", 0.0))
 			var item_frame = host.anim_frames.prop_frame(Catalog.icon_for_item(int(it.kind)))
 			var item_scale = Catalog.item_sprite_scale(int(it.kind))
-			var item_outline = Color(0.35, 1.0, 0.45, 1.0) if host.outlined_item_ids.has(int(it.id)) else Color.TRANSPARENT
+			var item_outline = (
+				Color(0.35, 1.0, 0.45, 1.0)
+				if host.outlined_item_ids.has(int(it.id))
+				else Color.TRANSPARENT
+			)
 			var item_off = Vector2.ZERO
 			var item_rot = 0.0
 			if int(it.kind) == Catalog.ITEM_EGG:
@@ -119,28 +140,116 @@ func sync() -> void:
 				if float(it.get("shake", 0.0)) > 0.0:
 					p2 += Vector2(randf_range(-1.5, 1.5), randf_range(-1.0, 1.0))
 				if lift > 0.0:
-					iso.push_iso(egg_front, p2, item_frame, Color.WHITE, lift, item_scale, NAN, item_outline, item_off, item_rot)
+					iso.push_iso(
+						egg_front,
+						p2,
+						item_frame,
+						Color.WHITE,
+						lift,
+						item_scale,
+						NAN,
+						item_outline,
+						item_off,
+						item_rot
+					)
 					continue
 			elif int(it.kind) == Catalog.ITEM_APPLE:
 				item_frame = host.anim_frames.apple_frame(it)
 				if falling_void:
 					if iso.void_behind_cliff(world_pos):
-						iso.push_iso(void_back_draws, p2, item_frame, Color.WHITE, lift, item_scale, NAN, item_outline, item_off, item_rot)
+						iso.push_iso(
+							void_back_draws,
+							p2,
+							item_frame,
+							Color.WHITE,
+							lift,
+							item_scale,
+							NAN,
+							item_outline,
+							item_off,
+							item_rot
+						)
 					else:
-						iso.push_iso(draws, p2, item_frame, Color.WHITE, lift, item_scale, cam_rig.to_iso(world_pos).y + 120.0, item_outline, item_off, item_rot)
+						iso.push_iso(
+							draws,
+							p2,
+							item_frame,
+							Color.WHITE,
+							lift,
+							item_scale,
+							cam_rig.to_iso(world_pos).y + 120.0,
+							item_outline,
+							item_off,
+							item_rot
+						)
 					continue
 				if lift > 14.0:
-					iso.push_iso(egg_front, p2, item_frame, Color.WHITE, lift, item_scale, NAN, item_outline, item_off, item_rot)
+					iso.push_iso(
+						egg_front,
+						p2,
+						item_frame,
+						Color.WHITE,
+						lift,
+						item_scale,
+						NAN,
+						item_outline,
+						item_off,
+						item_rot
+					)
 					continue
-				iso.push_iso(draws, p2, item_frame, Color.WHITE, lift, item_scale, NAN, item_outline, item_off, item_rot)
+				iso.push_iso(
+					draws,
+					p2,
+					item_frame,
+					Color.WHITE,
+					lift,
+					item_scale,
+					NAN,
+					item_outline,
+					item_off,
+					item_rot
+				)
 				continue
 			elif falling_void:
 				if iso.void_behind_cliff(world_pos):
-					iso.push_iso(void_back_draws, p2, item_frame, Color.WHITE, lift, item_scale, NAN, item_outline, item_off, item_rot)
+					iso.push_iso(
+						void_back_draws,
+						p2,
+						item_frame,
+						Color.WHITE,
+						lift,
+						item_scale,
+						NAN,
+						item_outline,
+						item_off,
+						item_rot
+					)
 				else:
-					iso.push_iso(draws, p2, item_frame, Color.WHITE, lift, item_scale, cam_rig.to_iso(world_pos).y + 120.0, item_outline, item_off, item_rot)
+					iso.push_iso(
+						draws,
+						p2,
+						item_frame,
+						Color.WHITE,
+						lift,
+						item_scale,
+						cam_rig.to_iso(world_pos).y + 120.0,
+						item_outline,
+						item_off,
+						item_rot
+					)
 				continue
-			iso.push_iso(draws, p2, item_frame, Color.WHITE, lift, item_scale, NAN, item_outline, item_off, item_rot)
+			iso.push_iso(
+				draws,
+				p2,
+				item_frame,
+				Color.WHITE,
+				lift,
+				item_scale,
+				NAN,
+				item_outline,
+				item_off,
+				item_rot
+			)
 	for b in sim.buildings:
 		if b.dead or bool(b.get("lifted", false)):
 			continue
@@ -163,7 +272,10 @@ func sync() -> void:
 				# Disk wedges follow the same spin the riders orbit on.
 				if bool(b.get("active", false)):
 					var spin = float(b.get("spin", 0.0))
-					anim_idx = posmod(int(floor(spin / (TAU / float(StructureTextures.ROUND_ANIM_N)))), StructureTextures.ROUND_ANIM_N)
+					anim_idx = posmod(
+						int(floor(spin / (TAU / float(StructureTextures.ROUND_ANIM_N)))),
+						StructureTextures.ROUND_ANIM_N
+					)
 				else:
 					anim_idx = 0
 				b_off = AnimTune.frame_offset("round", anim_idx)
@@ -180,7 +292,10 @@ func sync() -> void:
 			if b_kind == Catalog.BLD_MINE or b_kind == Catalog.BLD_MINE2:
 				# Mines are walkable ground pads: render above ground but below entities on top.
 				b_sort_y = -1000000.0
-			var polluted = sim.building_sim.has_method("building_is_polluted") and bool(sim.building_sim.building_is_polluted(b))
+			var polluted = (
+				sim.building_sim.has_method("building_is_polluted")
+				and bool(sim.building_sim.building_is_polluted(b))
+			)
 			var show_on = false
 			if not polluted and Catalog.building_has_active(b_kind):
 				if (
@@ -208,18 +323,39 @@ func sync() -> void:
 				var b_outline = Color.TRANSPARENT
 				if host.outlined_bld_ids.has(bid):
 					b_outline = Color(0.35, 1.0, 0.45, 1.0)
-				elif host.tool_charge > 0.02 and str(host.tool_charge_key).begins_with("bld:") and int(str(host.tool_charge_key).substr(4)) == bid:
+				elif (
+					host.tool_charge > 0.02
+					and str(host.tool_charge_key).begins_with("bld:")
+					and int(str(host.tool_charge_key).substr(4)) == bid
+				):
 					b_outline = Color(0.35, 1.0, 0.45, 1.0)
-				sync_active_building_sprite(bid, b_kind, p3, b_scale, b_sort_y, sprite_tex, b_tint, b_outline, b_off, b_rot)
+				sync_active_building_sprite(
+					bid, b_kind, p3, b_scale, b_sort_y, sprite_tex, b_tint, b_outline, b_off, b_rot
+				)
 			else:
 				hide_active_building_sprite(int(b.id))
 				var b_outline = Color.TRANSPARENT
 				var bid = int(b.id)
 				if host.outlined_bld_ids.has(bid):
 					b_outline = Color(0.35, 1.0, 0.45, 1.0)
-				elif host.tool_charge > 0.02 and str(host.tool_charge_key).begins_with("bld:") and int(str(host.tool_charge_key).substr(4)) == bid:
+				elif (
+					host.tool_charge > 0.02
+					and str(host.tool_charge_key).begins_with("bld:")
+					and int(str(host.tool_charge_key).substr(4)) == bid
+				):
 					b_outline = Color(0.35, 1.0, 0.45, 1.0)
-				iso.push_iso(draws, draw_at, b_frame, b_tint, b_lift, b_scale, b_sort_y, b_outline, b_off, b_rot)
+				iso.push_iso(
+					draws,
+					draw_at,
+					b_frame,
+					b_tint,
+					b_lift,
+					b_scale,
+					b_sort_y,
+					b_outline,
+					b_off,
+					b_rot
+				)
 			if b_kind == Catalog.BLD_FACTORY or b_kind == Catalog.BLD_FACTORY2:
 				iso.push_factory_pile(draws, b, draw_at)
 			if b_kind == Catalog.BLD_APPLE:
@@ -255,10 +391,25 @@ func sync() -> void:
 			hand_rot = AnimTune.frame_rot("egg", egg_idx)
 		if host.tool_controller.drop_on_island():
 			var hand_at = grid_at if Catalog.item_snaps_grid(int(hand.kind)) else free_at
-			iso.push_iso(draws, iso.item_draw_at(int(hand.kind), hand_at), hand_frame, Color(1, 1, 1, 0.9), 10.0, hand_scale, NAN, Color.TRANSPARENT, hand_off, hand_rot)
+			iso.push_iso(
+				draws,
+				iso.item_draw_at(int(hand.kind), hand_at),
+				hand_frame,
+				Color(1, 1, 1, 0.9),
+				10.0,
+				hand_scale,
+				NAN,
+				Color.TRANSPARENT,
+				hand_off,
+				hand_rot
+			)
 		else:
 			var hand_draw = {
-				"p": host.get_global_mouse_position() + (cam_rig.to_iso(hand_off) - cam_rig.to_iso(Vector2.ZERO)),
+				"p":
+				(
+					host.get_global_mouse_position()
+					+ (cam_rig.to_iso(hand_off) - cam_rig.to_iso(Vector2.ZERO))
+				),
 				"icon": hand_frame,
 				"tint": Color.WHITE,
 				"scale": hand_scale,
@@ -271,7 +422,9 @@ func sync() -> void:
 			var scooped = sim.item_by_id.get(int(raw), {})
 			if scooped.is_empty() or scooped.dead:
 				continue
-			var scooped_frame = host.anim_frames.prop_frame(Catalog.icon_for_item(int(scooped.kind)))
+			var scooped_frame = host.anim_frames.prop_frame(
+				Catalog.icon_for_item(int(scooped.kind))
+			)
 			var scooped_scale = Catalog.item_sprite_scale(int(scooped.kind))
 			var scooped_off = Vector2.ZERO
 			var scooped_rot = 0.0
@@ -284,19 +437,47 @@ func sync() -> void:
 				scooped_scale = AnimTune.frame_scale("egg", egg_idx)
 				scooped_off = AnimTune.frame_offset("egg", egg_idx)
 				scooped_rot = AnimTune.frame_rot("egg", egg_idx)
-			iso.push_iso(draws, iso.item_draw_at(int(scooped.kind), Vector2(float(scooped.x), float(scooped.y))), scooped_frame, Color(1, 1, 1, 0.92), 12.0, scooped_scale, NAN, Color.TRANSPARENT, scooped_off, scooped_rot)
+			iso.push_iso(
+				draws,
+				iso.item_draw_at(int(scooped.kind), Vector2(float(scooped.x), float(scooped.y))),
+				scooped_frame,
+				Color(1, 1, 1, 0.92),
+				12.0,
+				scooped_scale,
+				NAN,
+				Color.TRANSPARENT,
+				scooped_off,
+				scooped_rot
+			)
 	if sim.held_kind == "rock":
 		var rock = sim.feature_by_id.get(sim.held_ref, {})
 		if not rock.is_empty():
 			if host.tool_controller.drop_on_island():
-				iso.push_iso(draws, iso.feature_draw_at(int(rock.kind), grid_at, int(rock.ore)), host.anim_frames.prop_frame(Catalog.icon_for_feature(int(rock.kind), int(rock.ore))), Color(1, 1, 1, 0.9), 10.0, Catalog.feature_sprite_scale(int(rock.kind), int(rock.ore)))
+				iso.push_iso(
+					draws,
+					iso.feature_draw_at(int(rock.kind), grid_at, int(rock.ore)),
+					host.anim_frames.prop_frame(
+						Catalog.icon_for_feature(int(rock.kind), int(rock.ore))
+					),
+					Color(1, 1, 1, 0.9),
+					10.0,
+					Catalog.feature_sprite_scale(int(rock.kind), int(rock.ore))
+				)
 			else:
-				draws.append({
-					"p": host.get_global_mouse_position(),
-					"icon": host.anim_frames.prop_frame(Catalog.icon_for_feature(int(rock.kind), int(rock.ore))),
-					"tint": Color.WHITE,
-					"scale": Catalog.feature_sprite_scale(int(rock.kind), int(rock.ore)),
-				})
+				(
+					draws
+					. append(
+						{
+							"p": host.get_global_mouse_position(),
+							"icon":
+							host.anim_frames.prop_frame(
+								Catalog.icon_for_feature(int(rock.kind), int(rock.ore))
+							),
+							"tint": Color.WHITE,
+							"scale": Catalog.feature_sprite_scale(int(rock.kind), int(rock.ore)),
+						}
+					)
+				)
 	elif sim.held_kind == "building":
 		var carried = sim.building_by_id.get(sim.held_ref, {})
 		if not carried.is_empty():
@@ -306,34 +487,67 @@ func sync() -> void:
 				var carried_sort_y = NAN
 				if carried_kind == Catalog.BLD_MINE or carried_kind == Catalog.BLD_MINE2:
 					carried_sort_y = -1000000.0
-				iso.push_iso(draws, iso.building_draw_at(carried_kind, grid_at), host.anim_frames.prop_frame(Catalog.icon_for_building(carried_kind)), Color(1, 1, 1, 0.9), 10.0, carried_scale, carried_sort_y)
+				iso.push_iso(
+					draws,
+					iso.building_draw_at(carried_kind, grid_at),
+					host.anim_frames.prop_frame(Catalog.icon_for_building(carried_kind)),
+					Color(1, 1, 1, 0.9),
+					10.0,
+					carried_scale,
+					carried_sort_y
+				)
 			else:
-				draws.append({
-					"p": host.get_global_mouse_position(),
-					"icon": host.anim_frames.prop_frame(Catalog.icon_for_building(carried_kind)),
-					"tint": Color.WHITE,
-					"scale": carried_scale,
-				})
+				(
+					draws
+					. append(
+						{
+							"p": host.get_global_mouse_position(),
+							"icon":
+							host.anim_frames.prop_frame(Catalog.icon_for_building(carried_kind)),
+							"tint": Color.WHITE,
+							"scale": carried_scale,
+						}
+					)
+				)
 	drag_front.clear()
 	hide_place_ghost_sprite()
 	if not host.kit_drag.is_empty():
 		var ghost = Color(1, 1, 1, 0.85)
 		var drag_icon = host.kit_toolbar.kit_drag_icon()
-		var drag_tool_id = int(host.kit_drag.get("id", -1)) if str(host.kit_drag.get("type", "")) == "tool" else -1
+		var drag_tool_id = (
+			int(host.kit_drag.get("id", -1)) if str(host.kit_drag.get("type", "")) == "tool" else -1
+		)
 		if drag_icon >= 0 or drag_tool_id == Catalog.TOOL_GRAB:
 			if host.tool_controller.want_place_grid() and host.tool_controller.drop_on_island():
-				var ghost_kind = host.placing if str(host.kit_drag.get("type", "")) == "build" else -1
-				if ghost_kind < 0 and str(host.kit_drag.get("type", "")) == "prop" and str(host.kit_drag.get("prop", "")) == "flower":
+				var ghost_kind = (
+					host.placing if str(host.kit_drag.get("type", "")) == "build" else -1
+				)
+				if (
+					ghost_kind < 0
+					and str(host.kit_drag.get("type", "")) == "prop"
+					and str(host.kit_drag.get("prop", "")) == "flower"
+				):
 					ghost_kind = Catalog.BLD_FLOWER
 				var ghost_scale = Catalog.building_sprite_scale(ghost_kind)
 				var ghost_sort_y = NAN
 				if ghost_kind == Catalog.BLD_MINE or ghost_kind == Catalog.BLD_MINE2:
 					ghost_sort_y = -1000000.0
 				# Buildings with loose PNGs preview as Sprite2D — same path as after place.
-				if ghost_kind >= 0 and sync_place_ghost_sprite(ghost_kind, grid_at, ghost_scale, ghost):
+				if (
+					ghost_kind >= 0
+					and sync_place_ghost_sprite(ghost_kind, grid_at, ghost_scale, ghost)
+				):
 					pass
 				else:
-					iso.push_iso(drag_front, iso.building_draw_at(ghost_kind, grid_at), host.anim_frames.prop_frame(drag_icon), ghost, 10.0, ghost_scale, ghost_sort_y)
+					iso.push_iso(
+						drag_front,
+						iso.building_draw_at(ghost_kind, grid_at),
+						host.anim_frames.prop_frame(drag_icon),
+						ghost,
+						10.0,
+						ghost_scale,
+						ghost_sort_y
+					)
 			else:
 				var drag_scale = 1.0
 				var drag_frame = host.anim_frames.prop_frame(drag_icon) if drag_icon >= 0 else -1
@@ -351,10 +565,18 @@ func sync() -> void:
 						_:
 							drag_scale = Catalog.item_sprite_scale(tid)
 					if tid == Catalog.TOOL_GRAB:
-						var hand_anim = tid == host.tool_controller.charge_tool_id() and host.tool_charge > 0.0
+						var hand_anim = (
+							tid == host.tool_controller.charge_tool_id() and host.tool_charge > 0.0
+						)
 						var hand_fps_drag = float(AnimTune.get_tune("hand").get("fps", 8.0))
-						var hand_idx = int(host.anim_time * hand_fps_drag) % AssetFrames.HAND_N if hand_anim else 0
-						drag_frame = AssetFrames.frame(AssetFrames.HAND, AssetFrames.HAND_N, hand_idx)
+						var hand_idx = (
+							int(host.anim_time * hand_fps_drag) % AssetFrames.HAND_N
+							if hand_anim
+							else 0
+						)
+						drag_frame = AssetFrames.frame(
+							AssetFrames.HAND, AssetFrames.HAND_N, hand_idx
+						)
 						drag_scale = AnimTune.frame_scale("hand", hand_idx)
 						drag_off = AnimTune.frame_offset("hand", hand_idx)
 						drag_rot = AnimTune.frame_rot("hand", hand_idx)
@@ -362,7 +584,11 @@ func sync() -> void:
 					drag_scale = Catalog.building_sprite_scale(int(host.kit_drag.get("id", -1)))
 				if drag_frame >= 0:
 					var drag_draw = {
-						"p": host.get_global_mouse_position() + (cam_rig.to_iso(drag_off) - cam_rig.to_iso(Vector2.ZERO)),
+						"p":
+						(
+							host.get_global_mouse_position()
+							+ (cam_rig.to_iso(drag_off) - cam_rig.to_iso(Vector2.ZERO))
+						),
 						"icon": drag_frame,
 						"tint": ghost,
 						"scale": drag_scale,
@@ -408,7 +634,9 @@ func sync() -> void:
 						lift = iso.effect_look_lift(EffectTune.get_tune("act:play"), time, float(i))
 					else:
 						riding = true
-						lift = iso.effect_look_lift(EffectTune.get_tune("act:round"), time, float(i))
+						lift = iso.effect_look_lift(
+							EffectTune.get_tune("act:round"), time, float(i)
+						)
 						var seat = sim.agent_tick._ride_slot_of(ride, i)
 						if seat >= 0:
 							pos = sim.agent_tick._ride_slot_pos(ride, seat)
@@ -434,7 +662,11 @@ func sync() -> void:
 						if age < 0.0:
 							lift = Catalog.TUB_ENTER_LIFT
 						elif age < ThrongletSimServer.BATH_ENTER_T:
-							lift = lerpf(Catalog.TUB_ENTER_LIFT, Catalog.TUB_SOAK_LIFT, age / ThrongletSimServer.BATH_ENTER_T)
+							lift = lerpf(
+								Catalog.TUB_ENTER_LIFT,
+								Catalog.TUB_SOAK_LIFT,
+								age / ThrongletSimServer.BATH_ENTER_T
+							)
 						else:
 							lift = Catalog.TUB_SOAK_LIFT
 						prop_anchor = iso.building_draw_at(Catalog.BLD_TUB, tub_origin)
@@ -459,47 +691,84 @@ func sync() -> void:
 				throng_outline = Color(0.35, 1.0, 0.45, 1.0)
 			if sim.state[i] == Catalog.ST_DEAD:
 				push_corpse_blood(draws, sim, i, pos, throng_sort_y)
-			iso.push_iso(draws, throng_at, throng_frame, tint, lift, throng_scale, throng_sort_y, throng_outline)
+			iso.push_iso(
+				draws,
+				throng_at,
+				throng_frame,
+				tint,
+				lift,
+				throng_scale,
+				throng_sort_y,
+				throng_outline
+			)
 			draws[draws.size() - 1]["flip"] = host.anim_frames.throng_flip(i)
 			# Dirt is a needs signal — keep it at every zoom (far_view only LODs the clip).
 			draws[draws.size() - 1]["dirty"] = host.anim_frames.throng_dirty(sim.clean[i])
 			# Suds only on the thronglet currently under the sponge (not prior wash targets).
-			if not sim.frozen and host.sponge_tracking and i == sim.sponge_id and sim.sponge_hold > 0.0:
+			if (
+				not sim.frozen
+				and host.sponge_tracking
+				and i == sim.sponge_id
+				and sim.sponge_hold > 0.0
+			):
 				iso.paint_sponge_suds(draws, throng_at, throng_sort_y + 1.0, time)
 			if sim.carry[i] != Catalog.CARRY_NONE:
 				var carry_kind = int(sim.carry[i])
 				var carry_icon = host.anim_frames.carry_icon(carry_kind)
 				var carry_scale = Catalog.item_sprite_scale(host.anim_frames.carry_item(carry_kind))
-				iso.push_iso(draws, pos, host.anim_frames.prop_frame(carry_icon), Color.WHITE, 12.0, carry_scale, sort_y)
+				iso.push_iso(
+					draws,
+					pos,
+					host.anim_frames.prop_frame(carry_icon),
+					Color.WHITE,
+					12.0,
+					carry_scale,
+					sort_y
+				)
 	if sim.held_kind == "thronglet" and sim.held_ref >= 0 and sim.held_ref < sim.slot_count:
 		var hi: int = sim.held_ref
 		var htint: Color = Catalog.TINTS[int(sim.tint[hi]) % Catalog.TINTS.size()]
 		var held_frame: int = host.anim_frames.frame(hi, time)
-		draws.append({
-			"p": host.get_global_mouse_position(),
-			"sy": 1000000.0,
-			"icon": held_frame,
-			"tint": htint,
-			"flip": host.anim_frames.throng_flip(hi),
-			"dirty": host.anim_frames.throng_dirty(sim.clean[hi]),
-			"scale": host.anim_frames.throng_sprite_scale(held_frame),
-		})
+		(
+			draws
+			. append(
+				{
+					"p": host.get_global_mouse_position(),
+					"sy": 1000000.0,
+					"icon": held_frame,
+					"tint": htint,
+					"flip": host.anim_frames.throng_flip(hi),
+					"dirty": host.anim_frames.throng_dirty(sim.clean[hi]),
+					"scale": host.anim_frames.throng_sprite_scale(held_frame),
+				}
+			)
+		)
 		var hand_tune = AnimTune.get_tune("hand")
 		var hand_fps = float(hand_tune.get("fps", 8.0))
 		var hand_idx_h = int(time * hand_fps) % AssetFrames.HAND_N
 		var hand_frame = AssetFrames.frame(AssetFrames.HAND, AssetFrames.HAND_N, hand_idx_h)
 		if hand_frame >= 0:
 			var hand_off_h = AnimTune.frame_offset("hand", hand_idx_h)
-			draws.append({
-				"p": host.get_global_mouse_position() + Vector2(10, 6) + (cam_rig.to_iso(hand_off_h) - cam_rig.to_iso(Vector2.ZERO)),
-				"sy": 1000001.0,
-				"icon": hand_frame,
-				"tint": Color.WHITE,
-				"flip": 1.0,
-				"dirty": 0.0,
-				"scale": AnimTune.frame_scale("hand", hand_idx_h),
-				"rot": AnimTune.frame_rot("hand", hand_idx_h),
-			})
+			(
+				draws
+				. append(
+					{
+						"p":
+						(
+							host.get_global_mouse_position()
+							+ Vector2(10, 6)
+							+ (cam_rig.to_iso(hand_off_h) - cam_rig.to_iso(Vector2.ZERO))
+						),
+						"sy": 1000001.0,
+						"icon": hand_frame,
+						"tint": Color.WHITE,
+						"flip": 1.0,
+						"dirty": 0.0,
+						"scale": AnimTune.frame_scale("hand", hand_idx_h),
+						"rot": AnimTune.frame_rot("hand", hand_idx_h),
+					}
+				)
+			)
 	var bath_exit_tune: Dictionary = EffectTune.get_tune("act:bath_exit")
 	var wash_sparkle_tune: Dictionary = EffectTune.get_tune("act:wash_sparkle")
 	for pop in sim.pops:
@@ -523,18 +792,39 @@ func sync() -> void:
 				pop_rot = AnimTune.frame_rot("splash", splash_idx)
 		elif picon == AssetFrames.CLEAN:
 			# One-shot strip over pop life
-			var sparkle_tune: Dictionary = wash_sparkle_tune if str(pop.get("kind", "")) == "wash" else bath_exit_tune
+			var sparkle_tune: Dictionary = (
+				wash_sparkle_tune if str(pop.get("kind", "")) == "wash" else bath_exit_tune
+			)
 			var tid = int(pop.get("throng_id", -1))
 			if tid >= 0 and tid < sim.slot_count and int(sim.state[tid]) == Catalog.ST_LIVING:
-				pop_at = Vector2(sim.pos_x[tid], sim.pos_y[tid]) + host.anim_frames.throng_sprite_off(host.anim_frames.frame_lod(tid, time, far_view))
-			iso.paint_clean_sparkle(draws, pop_at, NAN, sparkle_tune, fade, pop_elapsed / maxf(pop_life, 0.01))
+				pop_at = (
+					Vector2(sim.pos_x[tid], sim.pos_y[tid])
+					+ host.anim_frames.throng_sprite_off(
+						host.anim_frames.frame_lod(tid, time, far_view)
+					)
+				)
+			iso.paint_clean_sparkle(
+				draws, pop_at, NAN, sparkle_tune, fade, pop_elapsed / maxf(pop_life, 0.01)
+			)
 			continue
-		iso.push_iso(draws, pop_at + pop_off, frame, Color(1, 1, 1, fade), pop_lift, pop_scale, NAN, Color.TRANSPARENT, Vector2.ZERO, pop_rot)
+		iso.push_iso(
+			draws,
+			pop_at + pop_off,
+			frame,
+			Color(1, 1, 1, fade),
+			pop_lift,
+			pop_scale,
+			NAN,
+			Color.TRANSPARENT,
+			Vector2.ZERO,
+			pop_rot
+		)
 	draws.sort_custom(func(a, b): return float(a.get("sy", a.p.y)) < float(b.get("sy", b.p.y)))
 	draws.append_array(egg_front)
 	draws.append_array(drag_front)
 	drawer.paint_props(draws)
 	drawer.write_void_draws(void_back_draws)
+
 
 ## Caches default crowd animation frames once.
 func ensure_crowd_frames() -> void:
@@ -544,6 +834,7 @@ func ensure_crowd_frames() -> void:
 	host._crowd_walk_frame = ThrongClips.frame_at("Throng_Walk_Anim_Spritesheet", 0)
 	host._crowd_sad_frame = ThrongClips.frame_at("ThrongA_Sad", 0)
 
+
 ## Hides the shared throng crowd multimesh.
 func clear_throng_crowd() -> void:
 	if host.throng_crowd_mesh == null:
@@ -551,6 +842,7 @@ func clear_throng_crowd() -> void:
 	host.throng_crowd_mesh.visible_instance_count = 0
 	if host.throng_crowd != null:
 		host.throng_crowd.visible = false
+
 
 ## Low-LOD thronglet icons for dense views.
 func push_throng_crowd_draws(draws: Array, ids: Array, time: float, far_view: bool) -> void:
@@ -573,7 +865,9 @@ func push_throng_crowd_draws(draws: Array, ids: Array, time: float, far_view: bo
 		var riding := false
 		var frame = host._crowd_default_frame
 		if sim.state[i] == Catalog.ST_DEAD:
-			frame = ThrongClips.frame_at("ThrongA_Dead_001" if sim.dir_x[i] >= 0.0 else "ThrongA_Dead_002", 0)
+			frame = ThrongClips.frame_at(
+				"ThrongA_Dead_001" if sim.dir_x[i] >= 0.0 else "ThrongA_Dead_002", 0
+			)
 		elif host.anim_frames.throng_special_body(sim, i):
 			frame = host.anim_frames.frame_lod(i, time, far_view)
 			if int(sim.act[i]) == ThrongletSim.ACT_PLAY and not sim.building_sim.has_ball(i):
@@ -585,15 +879,30 @@ func push_throng_crowd_draws(draws: Array, ids: Array, time: float, far_view: bo
 					if seat >= 0:
 						pos = sim.agent_tick._ride_slot_pos(ride, seat)
 					sort_y = iso.prop_front_sort_y(
-						iso.building_active_draw_at(Catalog.BLD_ROUND, Vector2(float(ride.x), float(ride.y)))
+						iso.building_active_draw_at(
+							Catalog.BLD_ROUND, Vector2(float(ride.x), float(ride.y))
+						)
 					)
 		elif absf(sim.dir_x[i]) + absf(sim.dir_y[i]) >= 0.01:
-			frame = ThrongClips.frame_at("Throng_Walk_Anim_Spritesheet", walk_tick + i) if not far_view else host._crowd_walk_frame
+			frame = (
+				ThrongClips.frame_at("Throng_Walk_Anim_Spritesheet", walk_tick + i)
+				if not far_view
+				else host._crowd_walk_frame
+			)
 		elif sim.clean[i] < 12.0 or sim.fed[i] < 25.0:
 			frame = host._crowd_sad_frame
-		var tint: Color = Color.WHITE if sim.state[i] == Catalog.ST_DEAD else Catalog.TINTS[int(sim.tint[i]) % tint_n]
+		var tint: Color = (
+			Color.WHITE
+			if sim.state[i] == Catalog.ST_DEAD
+			else Catalog.TINTS[int(sim.tint[i]) % tint_n]
+		)
 		var flip = 1.0
-		if not riding and not far_view and absf(sim.dir_x[i]) > absf(sim.dir_y[i]) and sim.dir_x[i] < 0.0:
+		if (
+			not riding
+			and not far_view
+			and absf(sim.dir_x[i]) > absf(sim.dir_y[i])
+			and sim.dir_x[i] < 0.0
+		):
 			flip = -1.0
 		if sim.state[i] == Catalog.ST_DEAD:
 			push_corpse_blood(draws, sim, i, pos, cam_rig.to_iso(pos).y)
@@ -606,7 +915,10 @@ func push_throng_crowd_draws(draws: Array, ids: Array, time: float, far_view: bo
 			var carry_kind = int(sim.carry[i])
 			var carry_icon = host.anim_frames.carry_icon(carry_kind)
 			var carry_scale = Catalog.item_sprite_scale(host.anim_frames.carry_item(carry_kind))
-			iso.push_iso(draws, pos, host.anim_frames.prop_frame(carry_icon), Color.WHITE, 12.0, carry_scale)
+			iso.push_iso(
+				draws, pos, host.anim_frames.prop_frame(carry_icon), Color.WHITE, 12.0, carry_scale
+			)
+
 
 ## True when a living thronglet is inside a visit building.
 func throng_hidden_indoors(sim: ThrongletSim, i: int) -> bool:
@@ -624,14 +936,18 @@ func throng_hidden_indoors(sim: ThrongletSim, i: int) -> bool:
 		return false
 	return not sim.building_sim._visit_rule(int(visit.kind)).is_empty()
 
+
 ## Draws blood pool under a dead thronglet.
-func push_corpse_blood(draws: Array, sim: ThrongletSim, i: int, pos: Vector2, sort_y: float) -> void:
+func push_corpse_blood(
+	draws: Array, sim: ThrongletSim, i: int, pos: Vector2, sort_y: float
+) -> void:
 	if i < 0 or i >= sim.bloody.size() or int(sim.bloody[i]) == 0:
 		return
 	var blood_frame = ThrongClips.frame_at("Throng_Prop_Blood_A", 0)
 	var blood_look = host.anim_frames.throng_sprite_look(blood_frame)
 	# Slightly behind the corpse so the pool sits on the ground under it.
 	iso.push_iso(draws, pos, blood_frame, Color.WHITE, 0.0, float(blood_look.scale), sort_y - 0.5)
+
 
 ## Creates or updates a monolith prop node.
 func sync_monolith(id: int, world_pos: Vector2, feat: Dictionary, t: float) -> void:
@@ -645,6 +961,7 @@ func sync_monolith(id: int, world_pos: Vector2, feat: Dictionary, t: float) -> v
 	node.set_meta("seen", true)
 	if node.has_method("sync_state"):
 		node.sync_state(feat, t)
+
 
 ## Shows an animated or active building Sprite2D.
 func sync_active_building_sprite(
@@ -683,6 +1000,7 @@ func sync_active_building_sprite(
 	node.visible = true
 	node.set_meta("seen", true)
 
+
 ## Clears the loose PNG building overlay when the sim falls back to multimesh props.
 func hide_active_building_sprite(id: int) -> void:
 	if not host._building_active_sprites.has(id):
@@ -691,6 +1009,7 @@ func hide_active_building_sprite(id: int) -> void:
 	if is_instance_valid(node):
 		node.visible = false
 		node.set_meta("seen", false)
+
 
 ## Preview placement as a structure Sprite2D.
 func sync_place_ghost_sprite(kind: int, origin: Vector2, sprite_scale: float, tint: Color) -> bool:
@@ -711,11 +1030,14 @@ func sync_place_ghost_sprite(kind: int, origin: Vector2, sprite_scale: float, ti
 	host._place_ghost_sprite.scale = Vector2(sprite_scale, sprite_scale)
 	host._place_ghost_sprite.modulate = tint
 	var screen_p = cam_rig.to_iso(iso.building_active_draw_at(kind, origin))
-	host._place_ghost_sprite.position = screen_p + host.structure_tex.structure_sprite_lift(tex, sprite_scale)
+	host._place_ghost_sprite.position = (
+		screen_p + host.structure_tex.structure_sprite_lift(tex, sprite_scale)
+	)
 	host._place_ghost_sprite.set_meta("sy", screen_p.y)
 	host._place_ghost_sprite.visible = true
 	host._place_ghost_sprite.set_meta("seen", true)
 	return true
+
 
 ## Dismisses the structure Sprite2D preview shown during kit placement drag.
 func hide_place_ghost_sprite() -> void:

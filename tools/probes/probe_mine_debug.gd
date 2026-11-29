@@ -1,6 +1,5 @@
 extends SceneTree
 
-
 ## Headless mine-state trace for dig/haul failures on a fresh world.
 
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
@@ -60,7 +59,11 @@ func _run() -> void:
 		quit(1)
 		return
 	for it in sim.items:
-		if int(it.kind) == Catalog.ITEM_WOOD or int(it.kind) == Catalog.ITEM_ORE or int(it.kind) == Catalog.ITEM_BONE:
+		if (
+			int(it.kind) == Catalog.ITEM_WOOD
+			or int(it.kind) == Catalog.ITEM_ORE
+			or int(it.kind) == Catalog.ITEM_BONE
+		):
 			it.dead = true
 	var gate = sim.collision._approach_building(mine, -1)
 	var id = sim.world_entities._push_slot(gate.x + 140.0, gate.y + 140.0, 95.0, 95.0, 95.0, 0.0, 0)
@@ -79,14 +82,41 @@ func _run() -> void:
 	print("land_here=", sim.collision._land_inland(sim.pos_x[id], sim.pos_y[id]))
 	print("tile=", sim.collision._tile_at(sim.pos_x[id], sim.pos_y[id]))
 	var sought = sim.agent_tick._seek_mine(id, 26.0, 0.2)
-	print("seek=", sought, " after=", sim.pos_x[id], ",", sim.pos_y[id], " dir=", sim.dir_x[id], ",", sim.dir_y[id], " act=", sim.act[id])
+	print(
+		"seek=",
+		sought,
+		" after=",
+		sim.pos_x[id],
+		",",
+		sim.pos_y[id],
+		" dir=",
+		sim.dir_x[id],
+		",",
+		sim.dir_y[id],
+		" act=",
+		sim.act[id]
+	)
 	for n in 30:
 		sim.agent_tick._seek_mine(id, 26.0, 0.2)
-	print("after30=", sim.pos_x[id], ",", sim.pos_y[id], " d=", Vector2(sim.pos_x[id], sim.pos_y[id]).distance_to(Vector2(float(mine.x), float(mine.y))))
+	print(
+		"after30=",
+		sim.pos_x[id],
+		",",
+		sim.pos_y[id],
+		" d=",
+		Vector2(sim.pos_x[id], sim.pos_y[id]).distance_to(Vector2(float(mine.x), float(mine.y)))
+	)
 	# Direct walk test
 	sim.pos_x[id] = gate.x + 140.0
 	sim.pos_y[id] = gate.y + 140.0
 	for n in 30:
 		sim.agent_move._walk(id, spot.x, spot.y, 26.0, 0.2)
-	print("walk30=", sim.pos_x[id], ",", sim.pos_y[id], " dspot=", Vector2(sim.pos_x[id], sim.pos_y[id]).distance_to(spot))
+	print(
+		"walk30=",
+		sim.pos_x[id],
+		",",
+		sim.pos_y[id],
+		" dspot=",
+		Vector2(sim.pos_x[id], sim.pos_y[id]).distance_to(spot)
+	)
 	quit()

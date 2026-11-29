@@ -1,6 +1,5 @@
 extends SceneTree
 
-
 ## Headless check that goo pollution shuts dwell guests and nearest queries.
 
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
@@ -56,7 +55,9 @@ func _run() -> void:
 		quit(1)
 		return
 
-	for cell in sim.building_sim._footprint_cells(float(b.x), float(b.y), Catalog.footprint_for_building(Catalog.BLD_DWELL)):
+	for cell in sim.building_sim._footprint_cells(
+		float(b.x), float(b.y), Catalog.footprint_for_building(Catalog.BLD_DWELL)
+	):
 		sim.collision._set_world_cell(cell.x, cell.y, Catalog.TILE_GOO, false)
 
 	if not sim.building_sim.building_is_polluted(b):
@@ -76,7 +77,9 @@ func _run() -> void:
 		quit(1)
 		return
 
-	var nearest = sim.building_sim._nearest_building_kinds(float(b.x), float(b.y), [Catalog.BLD_DWELL], 400.0)
+	var nearest = sim.building_sim._nearest_building_kinds(
+		float(b.x), float(b.y), [Catalog.BLD_DWELL], 400.0
+	)
 	if not nearest.is_empty():
 		print("PROBE FAIL nearest still returns polluted dwell")
 		quit(1)

@@ -10,6 +10,7 @@ var sim
 func _init(sim_ref) -> void:
 	sim = sim_ref
 
+
 ## Player tool dispatch: drops, terrain tools, confirms, and side effects.
 func use_tool(tool: int, x: float, y: float) -> void:
 	if sim.frozen:
@@ -48,7 +49,6 @@ func use_tool(tool: int, x: float, y: float) -> void:
 		sim.dialogue._confirm("nuke", {"op": "nuke", "cx": c.x, "cy": c.y})
 
 
-
 ## Spawn a loose item at the cursor with terrain checks and physics launch.
 func _drop_loose(kind: int, x: float, y: float, value: int) -> void:
 	var at = Vector2(x, y)
@@ -64,8 +64,19 @@ func _drop_loose(kind: int, x: float, y: float, value: int) -> void:
 	if physics_drop:
 		bad_ground = bad_ground or ground == Catalog.TILE_FOG
 	else:
-		bad_ground = bad_ground or ground == Catalog.TILE_WATER or ground == Catalog.TILE_VOID or ground == Catalog.TILE_FOG
-	if bad_ground or (not physics_drop and (not _can_drop(at.x, at.y) or sim.item_physics.obstacle_blocked(at.x, at.y))):
+		bad_ground = (
+			bad_ground
+			or ground == Catalog.TILE_WATER
+			or ground == Catalog.TILE_VOID
+			or ground == Catalog.TILE_FOG
+		)
+	if (
+		bad_ground
+		or (
+			not physics_drop
+			and (not _can_drop(at.x, at.y) or sim.item_physics.obstacle_blocked(at.x, at.y))
+		)
+	):
 		sim.notes.append("AHI NO.")
 		sim.sfx_queue.append("error")
 		return
@@ -78,7 +89,6 @@ func _drop_loose(kind: int, x: float, y: float, value: int) -> void:
 	sim.sfx_queue.append("ball" if kind == Catalog.ITEM_BALL else "place")
 
 
-
 ## Axe trees, reject cosmetic trees, or leave mountain stumps.
 func _tool_axe(x: float, y: float) -> void:
 	var feat = _axe_feature_at(x, y)
@@ -89,17 +99,21 @@ func _tool_axe(x: float, y: float) -> void:
 		_splash_kill(tx, ty, 20.0)
 		sim.sfx_queue.append("chop")
 		return
-	if not feat.is_empty() and (int(feat.kind) == Catalog.FEAT_COSMETIC or int(feat.kind) == Catalog.FEAT_COSMETIC_BAD):
+	if (
+		not feat.is_empty()
+		and (int(feat.kind) == Catalog.FEAT_COSMETIC or int(feat.kind) == Catalog.FEAT_COSMETIC_BAD)
+	):
 		sim.dialogue._pop(float(feat.x), float(feat.y), Catalog.ICON_FX_CHOP)
 		sim.notes.append("ESTE ARBOL NO DA MADERA.")
 		sim.sfx_queue.append("chop")
 		return
 	if feat.is_empty() and sim.collision._tile_at(x, y) == Catalog.TILE_MOUNTAIN:
 		var at = Catalog.snap_world(x, y)
-		if not sim.world_entities._add_feature(Catalog.FEAT_MSTUMP, at.x, at.y, 1, 0, true).is_empty():
+		if not (
+			sim.world_entities._add_feature(Catalog.FEAT_MSTUMP, at.x, at.y, 1, 0, true).is_empty()
+		):
 			sim.dialogue._pop(at.x, at.y, Catalog.ICON_FX_CHOP)
 			sim.sfx_queue.append("chop")
-
 
 
 ## Fell a tree into a regrowing stump, drop wood, and hook progression.
@@ -108,15 +122,18 @@ func _chop(feat: Dictionary) -> void:
 	feat.grow = Catalog.TREE_REGROW
 	# Far-view MultiMesh caches sprites by epoch — kind changes must dirty it.
 	sim.feat_mesh_epoch += 1
-	var wood_it = sim.world_entities._add_item(Catalog.ITEM_WOOD, float(feat.x) + 8.0, float(feat.y), 1)
-	sim.item_physics.launch_item(wood_it, 6.0, randf_range(85.0, 115.0), randf_range(-34.0, 34.0), randf_range(-34.0, 34.0))
+	var wood_it = sim.world_entities._add_item(
+		Catalog.ITEM_WOOD, float(feat.x) + 8.0, float(feat.y), 1
+	)
+	sim.item_physics.launch_item(
+		wood_it, 6.0, randf_range(85.0, 115.0), randf_range(-34.0, 34.0), randf_range(-34.0, 34.0)
+	)
 	sim.dialogue._pop(float(feat.x), float(feat.y), Catalog.ICON_FX_CHOP)
 	sim.trees_chopped += 1
 	sim.cap_told = false
 	sim.dialogue._refresh_pop_gates()
 	if sim.trees_chopped >= 12:
 		sim.dialogue._grant("grabber", "DOCE ARBOLES. LA MANO JUNTA LO SUELTO.")
-
 
 
 ## Hammer loose ore patches, world features, or demolish buildings.
@@ -135,7 +152,6 @@ func _tool_hammer(x: float, y: float) -> void:
 		sim.world_entities._remove_building(b)
 		sim.sfx_queue.append("hammer")
 		return
-
 
 
 ## Convert nearby ore pile items into energy gems in one stroke.
@@ -162,7 +178,6 @@ func _smash_ore_near(x: float, y: float) -> int:
 	return smashed
 
 
-
 ## Hammer outcomes per feature kind: rocks, stumps, fire, monolith guard.
 func _hammer_feature(feat: Dictionary) -> void:
 	var kind = int(feat.kind)
@@ -172,11 +187,22 @@ func _hammer_feature(feat: Dictionary) -> void:
 	if kind == Catalog.FEAT_TREE:
 		sim.notes.append("ESO QUIERE EL HACHA.")
 		return
-	if kind == Catalog.FEAT_STUMP or kind == Catalog.FEAT_MSTUMP or kind == Catalog.FEAT_FLOWER or kind == Catalog.FEAT_FIRE or kind == Catalog.FEAT_TOTEM or kind == Catalog.FEAT_CURER or kind == Catalog.FEAT_COSMETIC or kind == Catalog.FEAT_COSMETIC_BAD:
+	if (
+		kind == Catalog.FEAT_STUMP
+		or kind == Catalog.FEAT_MSTUMP
+		or kind == Catalog.FEAT_FLOWER
+		or kind == Catalog.FEAT_FIRE
+		or kind == Catalog.FEAT_TOTEM
+		or kind == Catalog.FEAT_CURER
+		or kind == Catalog.FEAT_COSMETIC
+		or kind == Catalog.FEAT_COSMETIC_BAD
+	):
 		if kind == Catalog.FEAT_STUMP or kind == Catalog.FEAT_MSTUMP:
 			if kind == Catalog.FEAT_STUMP:
 				sim.stumps_cleared += 1
-				sim.tree_seeds.append({"x": float(feat.x), "y": float(feat.y), "t": Catalog.TREE_REPLANT})
+				sim.tree_seeds.append(
+					{"x": float(feat.x), "y": float(feat.y), "t": Catalog.TREE_REPLANT}
+				)
 				sim.dialogue._refresh_pop_gates()
 			sim.sfx_queue.append("stump")
 		elif kind == Catalog.FEAT_FIRE:
@@ -201,11 +227,21 @@ func _hammer_feature(feat: Dictionary) -> void:
 		if int(feat.hp) <= 0:
 			var ore_n = int(feat.ore)
 			if ore_n > 0:
-				var ore_it = sim.world_entities._add_item(Catalog.ITEM_ORE, float(feat.x), float(feat.y), ore_n if kind == Catalog.FEAT_BIGROCK else maxi(3, ore_n))
-				sim.item_physics.launch_item(ore_it, 6.0, randf_range(85.0, 115.0), randf_range(-34.0, 34.0), randf_range(-34.0, 34.0))
+				var ore_it = sim.world_entities._add_item(
+					Catalog.ITEM_ORE,
+					float(feat.x),
+					float(feat.y),
+					ore_n if kind == Catalog.FEAT_BIGROCK else maxi(3, ore_n)
+				)
+				sim.item_physics.launch_item(
+					ore_it,
+					6.0,
+					randf_range(85.0, 115.0),
+					randf_range(-34.0, 34.0),
+					randf_range(-34.0, 34.0)
+				)
 			sim.world_entities._kill_feature(feat)
 		return
-
 
 
 ## Pick rocks, stumps, and ore; plant mountain ore nodes when needed.
@@ -224,19 +260,24 @@ func _tool_pick(x: float, y: float) -> void:
 		if sim.building_sim._is_rock(kind):
 			_hammer_feature(feat)
 			hit = true
-			if kind == Catalog.FEAT_ORE_MEGA or kind == Catalog.FEAT_ORE_SUPER or kind == Catalog.FEAT_ORE_ULTRA:
+			if (
+				kind == Catalog.FEAT_ORE_MEGA
+				or kind == Catalog.FEAT_ORE_SUPER
+				or kind == Catalog.FEAT_ORE_ULTRA
+			):
 				sim.sfx_queue.append("superore")
 		elif kind == Catalog.FEAT_STUMP or kind == Catalog.FEAT_MSTUMP:
 			_hammer_feature(feat)
 			hit = true
 	if not hit and sim.collision._tile_at(x, y) == Catalog.TILE_MOUNTAIN:
 		var at = Catalog.snap_world(x, y)
-		if not sim.world_entities._add_feature(Catalog.FEAT_MNODE, at.x, at.y, 3, 1, true).is_empty():
+		if not (
+			sim.world_entities._add_feature(Catalog.FEAT_MNODE, at.x, at.y, 3, 1, true).is_empty()
+		):
 			sim.dialogue._pop(at.x, at.y, Catalog.ICON_FX_HAMMER)
 			hit = true
 	if hit:
 		sim.sfx_queue.append("pick")
-
 
 
 ## Saw every tree in radius and splash-kill agents in the cut zone.
@@ -253,7 +294,6 @@ func _tool_saw(x: float, y: float) -> void:
 		sim.sfx_queue.append("saw")
 
 
-
 ## Hold-to-use UI anchor: target key, hit count, and radius for a tool.
 func charge_tool_target(tool: int, x: float, y: float) -> Dictionary:
 	if tool == Catalog.TOOL_AXE:
@@ -263,7 +303,9 @@ func charge_tool_target(tool: int, x: float, y: float) -> Dictionary:
 		return {"key": "feat:%d" % int(tree.id), "x": float(tree.x), "y": float(tree.y), "n": 1}
 	if tool == Catalog.TOOL_HAMMER:
 		if sim.part_two:
-			var ore_n = sim.world_entities._count_items_near(Catalog.ITEM_ORE, x, y, Catalog.HAMMER_ORE_RADIUS)
+			var ore_n = sim.world_entities._count_items_near(
+				Catalog.ITEM_ORE, x, y, Catalog.HAMMER_ORE_RADIUS
+			)
 			if ore_n > 0:
 				return {
 					"key": "ore:%d:%d" % [int(floor(x / 8.0)), int(floor(y / 8.0))],
@@ -273,7 +315,12 @@ func charge_tool_target(tool: int, x: float, y: float) -> Dictionary:
 					"radius": Catalog.HAMMER_ORE_RADIUS,
 				}
 		var feat = sim.world_entities._feature_at(x, y, 14.0)
-		if not feat.is_empty() and int(feat.kind) != Catalog.FEAT_TREE and int(feat.kind) != Catalog.FEAT_MONOLITH and sim.building_sim._ore_tier(int(feat.kind)) == 0:
+		if (
+			not feat.is_empty()
+			and int(feat.kind) != Catalog.FEAT_TREE
+			and int(feat.kind) != Catalog.FEAT_MONOLITH
+			and sim.building_sim._ore_tier(int(feat.kind)) == 0
+		):
 			return {"key": "feat:%d" % int(feat.id), "x": float(feat.x), "y": float(feat.y), "n": 1}
 		var b = sim.world_entities._building_at(x, y, 16.0)
 		if not b.is_empty():
@@ -281,7 +328,9 @@ func charge_tool_target(tool: int, x: float, y: float) -> Dictionary:
 		return {}
 	if tool == Catalog.TOOL_PICK:
 		if sim.part_two:
-			var ore_n = sim.world_entities._count_items_near(Catalog.ITEM_ORE, x, y, Catalog.HAMMER_ORE_RADIUS)
+			var ore_n = sim.world_entities._count_items_near(
+				Catalog.ITEM_ORE, x, y, Catalog.HAMMER_ORE_RADIUS
+			)
 			if ore_n > 0:
 				return {
 					"key": "ore:%d:%d" % [int(floor(x / 8.0)), int(floor(y / 8.0))],
@@ -297,16 +346,32 @@ func charge_tool_target(tool: int, x: float, y: float) -> Dictionary:
 			var kind = int(feat.kind)
 			if sim.spatial._dist_point(x, y, float(feat.x), float(feat.y)) > Catalog.PICK_RADIUS:
 				continue
-			if sim.building_sim._is_rock(kind) or kind == Catalog.FEAT_STUMP or kind == Catalog.FEAT_MSTUMP:
+			if (
+				sim.building_sim._is_rock(kind)
+				or kind == Catalog.FEAT_STUMP
+				or kind == Catalog.FEAT_MSTUMP
+			):
 				targets += 1
 		if targets <= 0:
 			return {}
-		return {"key": "pick:%d:%d" % [int(floor(x / 8.0)), int(floor(y / 8.0))], "x": x, "y": y, "n": targets, "radius": Catalog.PICK_RADIUS}
+		return {
+			"key": "pick:%d:%d" % [int(floor(x / 8.0)), int(floor(y / 8.0))],
+			"x": x,
+			"y": y,
+			"n": targets,
+			"radius": Catalog.PICK_RADIUS
+		}
 	if tool == Catalog.TOOL_SAW:
 		var trees = _count_features_near(Catalog.FEAT_TREE, x, y, Catalog.SAW_RADIUS)
 		if trees <= 0:
 			return {}
-		return {"key": "saw:%d:%d" % [int(floor(x / 8.0)), int(floor(y / 8.0))], "x": x, "y": y, "n": trees, "radius": Catalog.SAW_RADIUS}
+		return {
+			"key": "saw:%d:%d" % [int(floor(x / 8.0)), int(floor(y / 8.0))],
+			"x": x,
+			"y": y,
+			"n": trees,
+			"radius": Catalog.SAW_RADIUS
+		}
 	if tool == Catalog.TOOL_MOP:
 		var dirty = 0
 		for id in sim.spatial.query_radius(x, y, Catalog.MOP_RADIUS):
@@ -346,7 +411,6 @@ func charge_tool_target(tool: int, x: float, y: float) -> Dictionary:
 	return {}
 
 
-
 ## Enumerate entities a charged tool stroke will hit for VFX and validation.
 func area_tool_hits(tool: int, x: float, y: float) -> Array:
 	var hits: Array = []
@@ -355,7 +419,10 @@ func area_tool_hits(tool: int, x: float, y: float) -> Array:
 			for it in sim.items:
 				if it.dead or it.held or int(it.kind) != Catalog.ITEM_ORE:
 					continue
-				if sim.spatial._dist_point(x, y, float(it.x), float(it.y)) > Catalog.HAMMER_ORE_RADIUS:
+				if (
+					sim.spatial._dist_point(x, y, float(it.x), float(it.y))
+					> Catalog.HAMMER_ORE_RADIUS
+				):
 					continue
 				hits.append({"what": "item", "id": int(it.id), "x": float(it.x), "y": float(it.y)})
 			if not hits.is_empty():
@@ -364,10 +431,16 @@ func area_tool_hits(tool: int, x: float, y: float) -> Array:
 			if feat.dead:
 				continue
 			var kind = int(feat.kind)
-			if not (sim.building_sim._is_rock(kind) or kind == Catalog.FEAT_STUMP or kind == Catalog.FEAT_MSTUMP):
+			if not (
+				sim.building_sim._is_rock(kind)
+				or kind == Catalog.FEAT_STUMP
+				or kind == Catalog.FEAT_MSTUMP
+			):
 				continue
 			if sim.spatial._dist_point(x, y, float(feat.x), float(feat.y)) <= Catalog.PICK_RADIUS:
-				hits.append({"what": "feat", "id": int(feat.id), "x": float(feat.x), "y": float(feat.y)})
+				hits.append(
+					{"what": "feat", "id": int(feat.id), "x": float(feat.x), "y": float(feat.y)}
+				)
 		if hits.is_empty() and sim.collision._tile_at(x, y) == Catalog.TILE_MOUNTAIN:
 			hits.append({"what": "mountain"})
 		return hits
@@ -376,7 +449,9 @@ func area_tool_hits(tool: int, x: float, y: float) -> Array:
 			if feat.dead or int(feat.kind) != Catalog.FEAT_TREE:
 				continue
 			if sim.spatial._dist_point(x, y, float(feat.x), float(feat.y)) <= Catalog.SAW_RADIUS:
-				hits.append({"what": "feat", "id": int(feat.id), "x": float(feat.x), "y": float(feat.y)})
+				hits.append(
+					{"what": "feat", "id": int(feat.id), "x": float(feat.x), "y": float(feat.y)}
+				)
 		return hits
 	if tool == Catalog.TOOL_MOP:
 		for id in sim.spatial.query_radius(x, y, Catalog.MOP_RADIUS):
@@ -415,28 +490,39 @@ func area_tool_hits(tool: int, x: float, y: float) -> Array:
 	if tool == Catalog.TOOL_AXE:
 		var tree = _axe_feature_at(x, y)
 		if not tree.is_empty() and int(tree.kind) == Catalog.FEAT_TREE:
-			hits.append({"what": "feat", "id": int(tree.id), "x": float(tree.x), "y": float(tree.y)})
+			hits.append(
+				{"what": "feat", "id": int(tree.id), "x": float(tree.x), "y": float(tree.y)}
+			)
 		return hits
 	if tool == Catalog.TOOL_HAMMER:
 		if sim.part_two:
 			for it in sim.items:
 				if it.dead or it.held or int(it.kind) != Catalog.ITEM_ORE:
 					continue
-				if sim.spatial._dist_point(x, y, float(it.x), float(it.y)) > Catalog.HAMMER_ORE_RADIUS:
+				if (
+					sim.spatial._dist_point(x, y, float(it.x), float(it.y))
+					> Catalog.HAMMER_ORE_RADIUS
+				):
 					continue
 				hits.append({"what": "item", "id": int(it.id), "x": float(it.x), "y": float(it.y)})
 			if not hits.is_empty():
 				return hits
 		var feat = sim.world_entities._feature_at(x, y, 14.0)
-		if not feat.is_empty() and int(feat.kind) != Catalog.FEAT_TREE and int(feat.kind) != Catalog.FEAT_MONOLITH and sim.building_sim._ore_tier(int(feat.kind)) == 0:
-			hits.append({"what": "feat", "id": int(feat.id), "x": float(feat.x), "y": float(feat.y)})
+		if (
+			not feat.is_empty()
+			and int(feat.kind) != Catalog.FEAT_TREE
+			and int(feat.kind) != Catalog.FEAT_MONOLITH
+			and sim.building_sim._ore_tier(int(feat.kind)) == 0
+		):
+			hits.append(
+				{"what": "feat", "id": int(feat.id), "x": float(feat.x), "y": float(feat.y)}
+			)
 			return hits
 		var b = sim.world_entities._building_at(x, y, 16.0)
 		if not b.is_empty():
 			hits.append({"what": "bld", "id": int(b.id), "x": float(b.x), "y": float(b.y)})
 		return hits
 	return hits
-
 
 
 ## Count goo tiles in radius (sizes mop charge bars).
@@ -455,7 +541,6 @@ func _count_goo_near(x: float, y: float, radius: float) -> int:
 	return n
 
 
-
 ## Count living features of a kind within radius.
 func _count_features_near(kind: int, x: float, y: float, radius: float) -> int:
 	var n = 0
@@ -465,7 +550,6 @@ func _count_features_near(kind: int, x: float, y: float, radius: float) -> int:
 		if sim.spatial._dist_point(x, y, float(feat.x), float(feat.y)) <= radius:
 			n += 1
 	return n
-
 
 
 ## Count haulable items and corpses in grab-tool radius.
@@ -487,11 +571,9 @@ func _count_scoopables(x: float, y: float, radius: float) -> int:
 	return n
 
 
-
 ## Whether grab tool is dragging a scoop pile of items or corpses.
 func has_scoop() -> bool:
 	return not sim.scoop_item_ids.is_empty() or not sim.scoop_dead_ids.is_empty()
-
 
 
 ## Vacuum wood, bone, ore, and corpses into orbiting scoop follow mode.
@@ -523,7 +605,6 @@ func scoop_gather(x: float, y: float) -> int:
 	return got
 
 
-
 ## Orbit scooped items and corpses around the cursor each frame.
 func scoop_follow(x: float, y: float) -> void:
 	var i = 0
@@ -544,7 +625,6 @@ func scoop_follow(x: float, y: float) -> void:
 		sim.pos_x[id] = x + cos(ang2) * 4.0
 		sim.pos_y[id] = y + sin(ang2) * 4.0
 		i += 1
-
 
 
 ## Scatter scooped pickups at release with physics and valid placement tries.
@@ -568,7 +648,12 @@ func scoop_drop(x: float, y: float) -> void:
 				py = snapped.y
 			var s_ground = sim.collision._tile_at(px, py)
 			var scoop_physics = int(it.kind) != Catalog.ITEM_EGG
-			var s_bad = s_ground == Catalog.TILE_WATER or s_ground == Catalog.TILE_VOID or s_ground == Catalog.TILE_FOG or Catalog.tile_blocks(s_ground)
+			var s_bad = (
+				s_ground == Catalog.TILE_WATER
+				or s_ground == Catalog.TILE_VOID
+				or s_ground == Catalog.TILE_FOG
+				or Catalog.tile_blocks(s_ground)
+			)
 			if s_bad or (not scoop_physics and sim.item_physics.obstacle_blocked(px, py)):
 				continue
 			it.x = px
@@ -580,7 +665,9 @@ func scoop_drop(x: float, y: float) -> void:
 			it.y = y + randf_range(-12.0, 12.0)
 		var sang = randf() * TAU
 		var sspd = randf_range(24.0, 58.0)
-		sim.item_physics.launch_item(it, randf_range(18.0, 30.0), randf_range(25.0, 65.0), cos(sang) * sspd, sin(sang) * sspd)
+		sim.item_physics.launch_item(
+			it, randf_range(18.0, 30.0), randf_range(25.0, 65.0), cos(sang) * sspd, sin(sang) * sspd
+		)
 	for raw2 in sim.scoop_dead_ids:
 		var id = int(raw2)
 		if id < 0 or id >= sim.slot_count or sim.state[id] != Catalog.ST_DEAD:
@@ -603,7 +690,6 @@ func scoop_drop(x: float, y: float) -> void:
 	sim.sfx_queue.append("release")
 
 
-
 ## Open confirm to debug-act on one thronglet under the cursor.
 func _tool_bug(x: float, y: float) -> void:
 	var id = sim.spatial.find_thronglet(x, y, 14.0, false)
@@ -612,11 +698,9 @@ func _tool_bug(x: float, y: float) -> void:
 	sim.dialogue._confirm("bug", {"op": "bug", "id": id})
 
 
-
 ## Open confirm for area swarm celebration at a world point.
 func _tool_swarm(x: float, y: float) -> void:
 	sim.dialogue._confirm("bug", {"op": "swarm", "x": x, "y": y})
-
 
 
 ## Place new TNT charge or detonate existing charge at snap point.
@@ -636,7 +720,6 @@ func _tool_tnt(x: float, y: float) -> void:
 	sim.item_physics.launch_item(tnt_it, 18.0, 0.0, 0.0, 0.0)
 	sim.notes.append("CARGA COLOCADA. PULSALA PARA DETONARLA.")
 	sim.sfx_queue.append("tnt_place")
-
 
 
 ## TNT blast: kill features, reshape tiles, splash agents; story monolith hook.
@@ -660,7 +743,6 @@ func _detonate(charge: Dictionary) -> void:
 	sim.sfx_queue.append("explode")
 
 
-
 ## Blast disk converts mountain, rubble, and goo tiles to dirt.
 func _explode_tiles(x: float, y: float, radius: float) -> void:
 	var c0 = sim.spatial._cell_vec(x - radius, y - radius)
@@ -672,9 +754,12 @@ func _explode_tiles(x: float, y: float, radius: float) -> void:
 			if sim.spatial._dist_point(x, y, wx, wy) > radius:
 				continue
 			var tile = sim.collision._tile_at(wx, wy)
-			if tile == Catalog.TILE_MOUNTAIN or tile == Catalog.TILE_RUBBLE or tile == Catalog.TILE_GOO:
+			if (
+				tile == Catalog.TILE_MOUNTAIN
+				or tile == Catalog.TILE_RUBBLE
+				or tile == Catalog.TILE_GOO
+			):
 				sim.collision._set_world_cell(cx, cy, Catalog.TILE_DIRT, true)
-
 
 
 ## Mop goo tiles and max clean for nearby living agents instantly.
@@ -703,7 +788,6 @@ func _mop(x: float, y: float) -> void:
 			if was_dirty:
 				_finish_wash(tid)  # mop has no hold — sparkle immediately
 	sim.sfx_queue.append("mop")
-
 
 
 ## Sponge drag: lock wash target, gain clean while rubbing, queue sparkle FX.
@@ -752,7 +836,6 @@ func scrub(x: float, y: float, stroke: float, rubbing: bool = false) -> void:
 		sim.sfx_queue.append("scrub")
 
 
-
 ## Keep sponge on current target if still in range, else nearest washable agent.
 func _scrub_pick_target(ids: Array) -> int:
 	# Prefer current sponge_id if still in range; else nearest living thronglet.
@@ -768,14 +851,12 @@ func _scrub_pick_target(ids: Array) -> int:
 	return -1
 
 
-
 ## Whether post-wash sparkle FX is already queued for an agent.
 func _wash_fx_queued(id: int) -> bool:
 	for pending in sim.wash_fx_pending:
 		if int(pending) == id:
 			return true
 	return false
-
 
 
 ## Freeze agent and queue wash-complete sparkle pending sponge release.
@@ -786,7 +867,6 @@ func _queue_wash_fx(id: int) -> void:
 	if _wash_fx_queued(id):
 		return
 	sim.wash_fx_pending.append(id)
-
 
 
 ## End scrub hold: clear pose and fire sparkles for all queued clean agents.
@@ -802,7 +882,6 @@ func sponge_release() -> void:
 		_finish_wash(int(raw))
 
 
-
 ## Complete one wash: clear act, cheer timer, and spawn clean sparkle pop.
 func _finish_wash(id: int) -> void:
 	_clear_wash_pose(id)
@@ -816,7 +895,6 @@ func _finish_wash(id: int) -> void:
 	sim.dir_y[id] = 0.0
 
 
-
 ## Spawn clean sparkle pop tied to an agent without duplicating.
 func _pop_wash_sparkle(id: int) -> void:
 	if id < 0 or id >= sim.slot_count:
@@ -824,8 +902,9 @@ func _pop_wash_sparkle(id: int) -> void:
 	for pop in sim.pops:
 		if str(pop.get("kind", "")) == "wash" and int(pop.get("throng_id", -1)) == id:
 			return
-	sim.dialogue._pop(sim.pos_x[id], sim.pos_y[id], AssetFrames.CLEAN, 1.0, id, sim.WASH_FX_LIFE, "wash")
-
+	sim.dialogue._pop(
+		sim.pos_x[id], sim.pos_y[id], AssetFrames.CLEAN, 1.0, id, sim.WASH_FX_LIFE, "wash"
+	)
 
 
 ## Drop wash action state without running full finish celebration.
@@ -836,7 +915,6 @@ func _clear_wash_pose(id: int) -> void:
 	if sim.act[id] == sim.ACT_WASH:
 		sim.act[id] = 0
 		sim.act_t[id] = 0.0
-
 
 
 ## Eye-tool inspect: monolith, factory burn, market, blurb, or thronglet pick.
@@ -866,7 +944,6 @@ func eye_use(x: float, y: float) -> Dictionary:
 	return {"type": "empty"}
 
 
-
 ## Push flavor notes describing what a building does when inspected.
 func _describe_building(b: Dictionary) -> void:
 	var kind = int(b.kind)
@@ -882,7 +959,9 @@ func _describe_building(b: Dictionary) -> void:
 		Catalog.BLD_FANCY:
 			sim.notes.append("VIVIENDA DE LUJO. CABEN MÁS; COMEN Y SE LAVAN MEJOR.")
 		Catalog.BLD_MINE, Catalog.BLD_MINE2:
-			sim.notes.append("LA MINA SE LLENA SOLA. CON FABRICA, LOS MULTIS ENTRAN Y SACAN MINERAL.")
+			sim.notes.append(
+				"LA MINA SE LLENA SOLA. CON FABRICA, LOS MULTIS ENTRAN Y SACAN MINERAL."
+			)
 		Catalog.BLD_THEATRE:
 			sim.notes.append("EL TEATRO TIENE CUPO. LA FUNCION ACABA Y SALEN.")
 		Catalog.BLD_FLOWER:
@@ -892,7 +971,6 @@ func _describe_building(b: Dictionary) -> void:
 		_:
 			if Catalog.BUILD_INFO.has(kind):
 				sim.notes.append(str(Catalog.BUILD_INFO[kind].label))
-
 
 
 ## Pick up a ground item into the hand slot (blocks fixed and eggs).
@@ -916,7 +994,6 @@ func take_hand(x: float, y: float) -> bool:
 	return true
 
 
-
 ## Release hand-held item with optional throw velocity.
 func drop_hand(x: float, y: float, throw_vx: float = 0.0, throw_vy: float = 0.0) -> void:
 	if sim.hand_id == -1:
@@ -932,14 +1009,22 @@ func drop_hand(x: float, y: float, throw_vx: float = 0.0, throw_vy: float = 0.0)
 	sim.hand_id = -1
 	it.held = false
 	var drop_tile = sim.collision._tile_at(at.x, at.y)
-	if drop_tile == Catalog.TILE_VOID or drop_tile == Catalog.TILE_FOG or drop_tile == Catalog.TILE_WATER:
+	if (
+		drop_tile == Catalog.TILE_VOID
+		or drop_tile == Catalog.TILE_FOG
+		or drop_tile == Catalog.TILE_WATER
+	):
 		it.x = at.x
 		it.y = at.y
-		sim.item_physics.launch_item(it, 14.0, 0.0, clampf(throw_vx, -180.0, 180.0), clampf(throw_vy, -180.0, 180.0))
+		sim.item_physics.launch_item(
+			it, 14.0, 0.0, clampf(throw_vx, -180.0, 180.0), clampf(throw_vy, -180.0, 180.0)
+		)
 		return
 	it.x = at.x
 	it.y = at.y
-	sim.item_physics.launch_item(it, 16.0, 20.0, clampf(throw_vx, -180.0, 180.0), clampf(throw_vy, -180.0, 180.0))
+	sim.item_physics.launch_item(
+		it, 16.0, 20.0, clampf(throw_vx, -180.0, 180.0), clampf(throw_vy, -180.0, 180.0)
+	)
 	if int(it.kind) == Catalog.ITEM_WOOD:
 		sim.sfx_queue.append("wood_drop")
 	elif int(it.kind) == Catalog.ITEM_BONE:
@@ -948,11 +1033,9 @@ func drop_hand(x: float, y: float, throw_vx: float = 0.0, throw_vy: float = 0.0)
 		sim.sfx_queue.append("place")
 
 
-
 ## Whether player holds an item, scoop pile, or lifted agent/feature.
 func is_holding() -> bool:
 	return sim.held_kind != "" or sim.hand_id != -1 or has_scoop()
-
 
 
 ## Lift a living agent into held state and clear movement, acts, and barks.
@@ -978,7 +1061,6 @@ func grab_thronglet(id: int) -> bool:
 	sim.world_entities._clear_peer_social(id)
 	sim.dialogue.clear_bark(id)
 	return true
-
 
 
 ## Cursor grab: thronglet, movable rock, egg hatch help, or hand item.
@@ -1008,14 +1090,15 @@ func grab_at(x: float, y: float) -> bool:
 	return take_hand(x, y)
 
 
-
 ## Valid stand or drop tile for agents, including mine walk pads and shore lip.
 func _thronglet_ground_ok(px: float, py: float) -> bool:
 	# Mine zones are walkable ground pads: allow dropping/standing on them.
 	if sim.collision._on_mine_pad(px, py):
-		return sim.revealed.has(sim.spatial._ck_of(px, py)) and not Catalog.tile_blocks(sim.collision._tile_at(px, py))
+		return (
+			sim.revealed.has(sim.spatial._ck_of(px, py))
+			and not Catalog.tile_blocks(sim.collision._tile_at(px, py))
+		)
 	return _can_drop(px, py)
-
 
 
 ## Spiral search for legal thronglet placement near a bad release point.
@@ -1031,9 +1114,15 @@ func _find_safe_thronglet_spot(x: float, y: float) -> Vector2:
 	return Vector2(INF, INF)
 
 
-
 ## Release hand item, held thronglet, or rock with void and water safety.
-func release_at(x: float, y: float, short_click: bool, _allow_use: bool = true, throw_vx: float = 0.0, throw_vy: float = 0.0) -> Dictionary:
+func release_at(
+	x: float,
+	y: float,
+	short_click: bool,
+	_allow_use: bool = true,
+	throw_vx: float = 0.0,
+	throw_vy: float = 0.0
+) -> Dictionary:
 	if sim.hand_id != -1:
 		var it = sim.item_by_id.get(sim.hand_id, {})
 		var ix = x
@@ -1055,7 +1144,12 @@ func release_at(x: float, y: float, short_click: bool, _allow_use: bool = true, 
 		var snapped = Catalog.snap_world(px, py)
 		px = snapped.x
 		py = snapped.y
-	if kind == "thronglet" and id >= 0 and id < sim.slot_count and sim.state[id] == Catalog.ST_LIVING:
+	if (
+		kind == "thronglet"
+		and id >= 0
+		and id < sim.slot_count
+		and sim.state[id] == Catalog.ST_LIVING
+	):
 		if short_click:
 			if _thronglet_ground_ok(px, py):
 				sim.spatial._set_agent_pos(id, px, py)
@@ -1085,10 +1179,19 @@ func release_at(x: float, y: float, short_click: bool, _allow_use: bool = true, 
 	elif kind == "rock":
 		var feat = sim.feature_by_id.get(id, {})
 		if not feat.is_empty() and not feat.dead:
-			if sim.collision._tile_at(px, py) == Catalog.TILE_VOID or not sim.collision._land_inland(px, py):
+			if (
+				sim.collision._tile_at(px, py) == Catalog.TILE_VOID
+				or not sim.collision._land_inland(px, py)
+			):
 				sim.world_entities._fall_void(px, py)
 				sim.world_entities._kill_feature(feat)
-			elif not _can_drop(px, py) or not sim.world_entities._stands(px, py, sim.world_entities._span_for_feature(int(feat.kind))) or not sim.world_entities._bind_feature_at(feat, px, py):
+			elif (
+				not _can_drop(px, py)
+				or not sim.world_entities._stands(
+					px, py, sim.world_entities._span_for_feature(int(feat.kind))
+				)
+				or not sim.world_entities._bind_feature_at(feat, px, py)
+			):
 				feat.x = sim.held_x
 				feat.y = sim.held_y
 				sim.world_entities._bind_feature_at(feat, sim.held_x, sim.held_y)
@@ -1100,13 +1203,11 @@ func release_at(x: float, y: float, short_click: bool, _allow_use: bool = true, 
 	return {}
 
 
-
 ## Cancel drag by short-click release at original grab position.
 func cancel_hold() -> void:
 	if not is_holding():
 		return
 	release_at(sim.held_x, sim.held_y, true, false)
-
 
 
 ## Reset held_kind and held_ref without moving world entities.
@@ -1115,11 +1216,12 @@ func _clear_held() -> void:
 	sim.held_ref = -1
 
 
-
 ## Revealed chunk tile that is not movement-blocked for placement.
 func _can_drop(x: float, y: float, allow_ore: bool = false, allow_soft: bool = false) -> bool:
-	return sim.revealed.has(sim.spatial._ck_of(x, y)) and not sim.collision._blocked(x, y, allow_ore, allow_soft)
-
+	return (
+		sim.revealed.has(sim.spatial._ck_of(x, y))
+		and not sim.collision._blocked(x, y, allow_ore, allow_soft)
+	)
 
 
 ## Whether a relocated feature fits without cell ownership conflicts.
@@ -1128,9 +1230,16 @@ func can_drop_feature(id: int, x: float, y: float) -> bool:
 	if feat.is_empty() or feat.dead:
 		return false
 	var at = Catalog.snap_world(x, y)
-	if not _can_drop(at.x, at.y) or not sim.world_entities._stands(at.x, at.y, sim.world_entities._span_for_feature(int(feat.kind))):
+	if (
+		not _can_drop(at.x, at.y)
+		or not sim.world_entities._stands(
+			at.x, at.y, sim.world_entities._span_for_feature(int(feat.kind))
+		)
+	):
 		return false
-	var cells = sim.building_sim._footprint_cells(at.x, at.y, Catalog.footprint_for_feature(int(feat.kind)))
+	var cells = sim.building_sim._footprint_cells(
+		at.x, at.y, Catalog.footprint_for_feature(int(feat.kind))
+	)
 	for cell in cells:
 		var owner = int(sim.feature_cell.get(cell, -1))
 		if owner >= 0 and owner != id:
@@ -1140,13 +1249,11 @@ func can_drop_feature(id: int, x: float, y: float) -> bool:
 	return true
 
 
-
 ## Item dict for the object currently held in the hand slot.
 func hand_item() -> Dictionary:
 	if sim.hand_id == -1:
 		return {}
 	return sim.item_by_id.get(sim.hand_id, {})
-
 
 
 ## Whether a tool is unlocked and not superseded by progression.
@@ -1161,7 +1268,6 @@ func _tool_open(tool: int) -> bool:
 			return false
 		return not ProgressionManager.replaced_by_unlocked(sim, key)
 	return true
-
 
 
 ## Placement sound id chosen from building kind.
@@ -1183,7 +1289,6 @@ func _place_sfx(kind: int) -> String:
 	if kind == Catalog.BLD_APPLE:
 		return "place_apple"
 	return "place"
-
 
 
 ## Spend costs, validate spot, consume ore node, and spawn a building.
@@ -1215,7 +1320,10 @@ func place_building(kind: int, x: float, y: float) -> bool:
 			node = sim.building_sim._ore_tier(int(ore_feat.kind))
 			at = Catalog.snap_world(float(ore_feat.x), float(ore_feat.y))
 	var allow_ore = not ore_feat.is_empty()
-	if not _can_drop(at.x, at.y, allow_ore, true) or not sim.building_sim._building_spot_free(-1, at.x, at.y, kind):
+	if (
+		not _can_drop(at.x, at.y, allow_ore, true)
+		or not sim.building_sim._building_spot_free(-1, at.x, at.y, kind)
+	):
 		sim.notes.append("AHI NO SE PUEDE CONSTRUIR.")
 		sim.sfx_queue.append("error")
 		return false
@@ -1247,9 +1355,10 @@ func place_building(kind: int, x: float, y: float) -> bool:
 	return true
 
 
-
 ## Unified snap-point validity for building placement or item drops.
-func spot_ok(x: float, y: float, building_id: int = -1, ignore_item_id: int = -1, build_kind: int = -1) -> bool:
+func spot_ok(
+	x: float, y: float, building_id: int = -1, ignore_item_id: int = -1, build_kind: int = -1
+) -> bool:
 	var at = Catalog.snap_world(x, y)
 	var allow_ore = build_kind == Catalog.BLD_MINE or build_kind == Catalog.BLD_MINE2
 	if not allow_ore and building_id >= 0:
@@ -1267,7 +1376,9 @@ func spot_ok(x: float, y: float, building_id: int = -1, ignore_item_id: int = -1
 		if not sim.building_sim._building_spot_free(building_id, at.x, at.y, kind):
 			return false
 		if ignore_item_id >= 0:
-			for cell in sim.building_sim._footprint_cells(at.x, at.y, Catalog.footprint_for_building(kind)):
+			for cell in sim.building_sim._footprint_cells(
+				at.x, at.y, Catalog.footprint_for_building(kind)
+			):
 				var mid = sim.world_entities._cell_world(cell)
 				var other = sim.world_entities._item_at(mid.x, mid.y, 10.0)
 				if not other.is_empty() and int(other.id) != ignore_item_id:
@@ -1276,7 +1387,6 @@ func spot_ok(x: float, y: float, building_id: int = -1, ignore_item_id: int = -1
 	if not sim.world_entities._item_spot_free(at.x, at.y, ignore_item_id):
 		return false
 	return int(sim.building_cell.get(sim.spatial._cell_vec(at.x, at.y), -1)) < 0
-
 
 
 ## Affordable building placement including campaign mine-node rules.
@@ -1293,7 +1403,6 @@ func can_place_building(kind: int, x: float, y: float) -> bool:
 				return false
 			at = Catalog.snap_world(float(feat.x), float(feat.y))
 	return spot_ok(at.x, at.y, -1, -1, kind)
-
 
 
 ## Market purchase: spend gems, grant unlock, refresh progression gates.
@@ -1318,7 +1427,6 @@ func buy(key: String) -> bool:
 	return true
 
 
-
 ## Radial wipe of every agent in swarm radius without per-kill bug progression.
 func _swarm(x: float, y: float) -> void:
 	var ids = sim.spatial.query_radius(x, y, Catalog.SWARM_RADIUS)
@@ -1329,7 +1437,6 @@ func _swarm(x: float, y: float) -> void:
 		sim.bug_uses += 1
 		if sim.bug_uses >= 3:
 			sim.dialogue._grant("swarm", "EL BICHO, TRES VECES. EL ENJAMBRE ABRE UN RADIO.")
-
 
 
 ## Cleans one chunk of goo/rubble, removes props and corpses, keeps living colony intact.
@@ -1343,7 +1450,11 @@ func _nuke(cx: int, cy: int) -> void:
 		var tile = int(tiles[i])
 		if tile == Catalog.TILE_GOO or tile == Catalog.TILE_RUBBLE or tile == Catalog.TILE_MOUNTAIN:
 			var restore = int(base[i])
-			if restore == Catalog.TILE_GOO or restore == Catalog.TILE_RUBBLE or restore == Catalog.TILE_MOUNTAIN:
+			if (
+				restore == Catalog.TILE_GOO
+				or restore == Catalog.TILE_RUBBLE
+				or restore == Catalog.TILE_MOUNTAIN
+			):
 				restore = Catalog.TILE_DIRT
 			tiles[i] = restore
 			base[i] = restore
@@ -1367,11 +1478,14 @@ func _nuke(cx: int, cy: int) -> void:
 	sim.goo_count = sim.world_entities._count_goo()
 	sim.spatial._mark_dirty(ck)
 	var mid = float(cx * Catalog.CHUNK + Catalog.CHUNK / 2) * float(Catalog.TILE)
-	sim.dialogue._pop(mid, float(cy * Catalog.CHUNK + Catalog.CHUNK / 2) * float(Catalog.TILE), Catalog.ICON_FX_BOOM)
+	sim.dialogue._pop(
+		mid,
+		float(cy * Catalog.CHUNK + Catalog.CHUNK / 2) * float(Catalog.TILE),
+		Catalog.ICON_FX_BOOM
+	)
 	sim.notes.append("EL SECTOR QUEDA LIMPIO. LA COLONIA SIGUE.")
 	sim.sfx_queue.append("nuke")
 	sim.sfx_queue.append("nuked")
-
 
 
 ## Violent area kill that marks corpses bloody and may trigger tool ethics reflection.
@@ -1387,18 +1501,20 @@ func _splash_kill(x: float, y: float, radius: float) -> void:
 		sim.dialogue._reflect("tool")
 
 
-
 ## Resolves chop target: trunk under feet, cosmetic canopy, or tallest blocking tree crown.
 func _axe_feature_at(x: float, y: float) -> Dictionary:
 	var feat = sim.world_entities._feature_at(x, y, 14.0)
 	var kind = int(feat.get("kind", -1))
-	if kind == Catalog.FEAT_TREE or kind == Catalog.FEAT_COSMETIC or kind == Catalog.FEAT_COSMETIC_BAD:
+	if (
+		kind == Catalog.FEAT_TREE
+		or kind == Catalog.FEAT_COSMETIC
+		or kind == Catalog.FEAT_COSMETIC_BAD
+	):
 		return feat
 	var canopy = sim.dialogue._canopy_feature_at(x, y)
 	if not canopy.is_empty():
 		return canopy
 	return feat
-
 
 
 ## Editor-style placement of trees, rocks, water, grass, thronglets, or flower building in sandbox.
@@ -1412,15 +1528,30 @@ func sandbox_place_prop(prop: String, x: float, y: float) -> bool:
 		"tree":
 			if Catalog.tile_blocks(sim.collision._tile_at(at.x, at.y)):
 				return false
-			return not sim.world_entities._add_feature(Catalog.FEAT_TREE, at.x, at.y, 1, 0, true).is_empty()
+			return not (
+				sim
+				. world_entities
+				. _add_feature(Catalog.FEAT_TREE, at.x, at.y, 1, 0, true)
+				. is_empty()
+			)
 		"rock":
 			if Catalog.tile_blocks(sim.collision._tile_at(at.x, at.y)):
 				return false
-			return not sim.world_entities._add_feature(Catalog.FEAT_ROCK, at.x, at.y, 1, 0, true).is_empty()
+			return not (
+				sim
+				. world_entities
+				. _add_feature(Catalog.FEAT_ROCK, at.x, at.y, 1, 0, true)
+				. is_empty()
+			)
 		"ore":
 			if Catalog.tile_blocks(sim.collision._tile_at(at.x, at.y)):
 				return false
-			return not sim.world_entities._add_feature(Catalog.FEAT_ROCK, at.x, at.y, 2, 1, true).is_empty()
+			return not (
+				sim
+				. world_entities
+				. _add_feature(Catalog.FEAT_ROCK, at.x, at.y, 2, 1, true)
+				. is_empty()
+			)
 		"flower":
 			return place_building(Catalog.BLD_FLOWER, at.x, at.y)
 		"water":
@@ -1447,6 +1578,3 @@ func sandbox_place_prop(prop: String, x: float, y: float) -> bool:
 			return sim.world_entities._push_slot(at.x, at.y, 90.0, 90.0, 90.0, 8.0, tint) >= 0
 		_:
 			return false
-
-
-

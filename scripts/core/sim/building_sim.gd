@@ -10,6 +10,7 @@ var sim
 func _init(sim_ref) -> void:
 	sim = sim_ref
 
+
 ## Bathtub building dict when the agent is the seated occupant.
 func seat_of(i: int) -> Dictionary:
 	if i < 0 or i >= sim.link_tub.size():
@@ -24,7 +25,6 @@ func seat_of(i: int) -> Dictionary:
 	return b
 
 
-
 ## Interior guest of a visit building (hides thought bubbles off-world).
 func indoors(i: int) -> bool:
 	# Guest of a visit building (home / theatre / mine). Roundabout and tub keep
@@ -37,13 +37,11 @@ func indoors(i: int) -> bool:
 	return not _visit_rule(int(visit.kind)).is_empty()
 
 
-
 ## Roundabout building while the agent is in the play-on-ride act.
 func ride_of(i: int) -> Dictionary:
 	if i < 0 or i >= sim.slot_count or int(sim.act[i]) != sim.ACT_PLAY:
 		return {}
 	return sim.agent_tick._ride_building(i)
-
 
 
 ## Whether play act still owns a claimed ball item link.
@@ -54,11 +52,15 @@ func has_ball(i: int) -> bool:
 	if iid < 0:
 		return false
 	var it: Dictionary = sim.item_by_id.get(iid, {})
-	if it.is_empty() or it.dead or int(it.kind) != Catalog.ITEM_BALL or int(it.get("claimer", -1)) != i:
+	if (
+		it.is_empty()
+		or it.dead
+		or int(it.kind) != Catalog.ITEM_BALL
+		or int(it.get("claimer", -1)) != i
+	):
 		sim.link_ball[i] = -1
 		return false
 	return true
-
 
 
 ## Per-building guest caps, stay, cooldown, and need-restore rates.
@@ -70,11 +72,19 @@ func _visit_rule(kind: int) -> Dictionary:
 	if kind == Catalog.BLD_THEATRE:
 		return {"cap": 18, "stay": 30.0, "cool": 10.0, "fed": 0.0, "clean": 0.0, "fun": 9.0}
 	if kind == Catalog.BLD_MINE:
-		return {"cap": 2, "stay": sim.MINE_DIG_TIME, "cool": 0.6, "fed": 0.0, "clean": 0.0, "fun": 0.0}
+		return {
+			"cap": 2, "stay": sim.MINE_DIG_TIME, "cool": 0.6, "fed": 0.0, "clean": 0.0, "fun": 0.0
+		}
 	if kind == Catalog.BLD_MINE2:
-		return {"cap": 6, "stay": sim.MINE_DIG_TIME * 0.7, "cool": 0.4, "fed": 0.0, "clean": 0.0, "fun": 0.0}
+		return {
+			"cap": 6,
+			"stay": sim.MINE_DIG_TIME * 0.7,
+			"cool": 0.4,
+			"fed": 0.0,
+			"clean": 0.0,
+			"fun": 0.0
+		}
 	return {}
-
 
 
 ## Whether building kind uses theatre-style show visit rules.
@@ -82,17 +92,14 @@ func _is_show(kind: int) -> bool:
 	return kind == Catalog.BLD_THEATRE
 
 
-
 ## Whether building kind is a diggable mine variant.
 func _is_mine_kind(kind: int) -> bool:
 	return kind == Catalog.BLD_MINE or kind == Catalog.BLD_MINE2
 
 
-
 ## Ore buffer capacity for the mine building tier.
 func _mine_stock_cap(b: Dictionary) -> int:
 	return sim.MINE_STOCK_CAP2 if int(b.kind) == Catalog.BLD_MINE2 else sim.MINE_STOCK_CAP
-
 
 
 ## Ore feature kind mapped to mine placement tier.
@@ -110,11 +117,9 @@ func _ore_tier(kind: int) -> int:
 	return 0
 
 
-
 ## Boulder feature kinds that respond to hammer/pick, not ore nodes.
 func _is_rock(kind: int) -> bool:
 	return kind == Catalog.FEAT_ROCK or kind == Catalog.FEAT_BIGROCK
-
 
 
 ## Guest visit duration scaled by active colony mutations.
@@ -132,14 +137,12 @@ func _stay_for(kind: int, base: float) -> float:
 	return stay
 
 
-
 ## Whether agent id is listed on a building guest roster.
 func _is_guest(b: Dictionary, i: int) -> bool:
 	for guest in b.get("guests", []):
 		if int(guest.id) == i:
 			return true
 	return false
-
 
 
 ## Living agents currently counted as building guests.
@@ -152,14 +155,12 @@ func _live_guests(b: Dictionary) -> int:
 	return n
 
 
-
 ## Whether agent is on post-visit re-entry cooldown for a building.
 func _banned(b: Dictionary, i: int) -> bool:
 	for away in b.get("away", []):
 		if int(away.id) == i and float(away.t) > 0.0:
 			return true
 	return false
-
 
 
 ## Pollution, capacity, ban, and roster checks before admitting a guest.
@@ -174,7 +175,6 @@ func _can_enter(b: Dictionary, i: int) -> bool:
 	if _banned(b, i):
 		return false
 	return _live_guests(b) < int(rule.cap)
-
 
 
 ## Visit building hosting an agent, via link cache or roster scan.
@@ -196,7 +196,6 @@ func _guest_building(i: int) -> Dictionary:
 	return {}
 
 
-
 ## Eject a guest to nearby walkable ground (tub exit splash when relevant).
 func _push_out(b: Dictionary, i: int) -> void:
 	var ang = randf() * TAU
@@ -206,7 +205,6 @@ func _push_out(b: Dictionary, i: int) -> void:
 		sim.spatial._set_agent_pos(i, nx, ny)
 	if int(b.kind) == Catalog.BLD_TUB:
 		sim.sfx_queue.append("tub_out")
-
 
 
 ## Remove guest from roster, start cooldown, and push them outside.
@@ -223,7 +221,6 @@ func _drop_guest(b: Dictionary, i: int) -> void:
 	away.append({"id": i, "t": float(rule.get("cool", 8.0))})
 	b.away = away
 	_push_out(b, i)
-
 
 
 ## Admit agent to building guest list and wire guest link when allowed.
@@ -248,7 +245,6 @@ func _enter_visit(i: int, b: Dictionary) -> bool:
 	return true
 
 
-
 ## End of mine visit: spend buffer ore into carry when factory exists.
 func _mine_finish_dig(b: Dictionary, id: int) -> void:
 	if id < 0 or id >= sim.slot_count or sim.state[id] != Catalog.ST_LIVING:
@@ -260,7 +256,6 @@ func _mine_finish_dig(b: Dictionary, id: int) -> void:
 	b.buffer = maxi(0, int(b.get("buffer", 0)) - 1)
 	sim.world_entities._set_carry(id, Catalog.CARRY_ORE, _mine_value(b))
 	sim.agent_tick._release_mine_job(id)
-
 
 
 ## Tick guest stay timers, apply visit need buffs, and eject when done.
@@ -303,7 +298,6 @@ func _tick_visit(b: Dictionary, dt: float) -> void:
 		b.active = not kept.is_empty()
 
 
-
 ## Pick valid ground near an apple tree for a falling fruit landing.
 func _apple_land_spot(bx: float, by: float) -> Vector2:
 	for _n in 8:
@@ -315,10 +309,12 @@ func _apple_land_spot(bx: float, by: float) -> Vector2:
 		if not sim.collision._blocked(at.x, at.y) and sim.collision._tile_holds(at.x, at.y):
 			return at
 	var fallback = Catalog.snap_world(bx, by + Catalog.APPLE_LAND_MIN)
-	if not sim.collision._blocked(fallback.x, fallback.y) and sim.collision._tile_holds(fallback.x, fallback.y):
+	if (
+		not sim.collision._blocked(fallback.x, fallback.y)
+		and sim.collision._tile_holds(fallback.x, fallback.y)
+	):
 		return fallback
 	return Catalog.snap_world(bx, by)
-
 
 
 ## Grow apple slots on tree buildings and launch ripe fruit with physics.
@@ -366,8 +362,9 @@ func _tick_apple_tree(b: Dictionary, dt: float) -> void:
 	var dest = _apple_land_spot(float(b.x), float(b.y))
 	var fall_t = sqrt(2.0 * maxf(lift, 1.0) / sim.item_physics.ITEM_GRAVITY)
 	var dropped = sim.world_entities._add_item(Catalog.ITEM_APPLE, start.x, start.y, 1)
-	sim.item_physics.launch_item(dropped, lift, 0.0, (dest.x - start.x) / fall_t, (dest.y - start.y) / fall_t)
-
+	sim.item_physics.launch_item(
+		dropped, lift, 0.0, (dest.x - start.x) / fall_t, (dest.y - start.y) / fall_t
+	)
 
 
 ## Whether tub, visit, or ride building has no remaining capacity.
@@ -384,7 +381,6 @@ func structure_full(b: Dictionary) -> bool:
 	return false
 
 
-
 ## Whether goo under footprint forces a visit building to shut down.
 func building_is_polluted(b: Dictionary) -> bool:
 	if b.is_empty() or bool(b.get("dead", false)):
@@ -396,12 +392,17 @@ func building_is_polluted(b: Dictionary) -> bool:
 	return _refresh_building_pollution(b)
 
 
-
 ## Recompute and cache goo-under-footprint for one building.
 func _refresh_building_pollution(b: Dictionary) -> bool:
 	var polluted = false
-	if not b.is_empty() and not bool(b.get("dead", false)) and Catalog.building_has_goo(int(b.kind)):
-		for cell in _footprint_cells(float(b.x), float(b.y), Catalog.footprint_for_building(int(b.kind))):
+	if (
+		not b.is_empty()
+		and not bool(b.get("dead", false))
+		and Catalog.building_has_goo(int(b.kind))
+	):
+		for cell in _footprint_cells(
+			float(b.x), float(b.y), Catalog.footprint_for_building(int(b.kind))
+		):
 			if sim.collision._tile_at_cell(cell) == Catalog.TILE_GOO:
 				polluted = true
 				break
@@ -409,12 +410,10 @@ func _refresh_building_pollution(b: Dictionary) -> bool:
 	return polluted
 
 
-
 ## Clear cached pollution flags after terrain or footprint edits.
 func _invalidate_building_pollution() -> void:
 	for b in sim.buildings:
 		b.erase("polluted")
-
 
 
 ## Eject guests and mark building inactive when pollution is detected.
@@ -430,7 +429,6 @@ func _shut_polluted_building(b: Dictionary) -> void:
 	if bool(b.get("incinerate", false)):
 		b.incinerate = false
 		b.burn = 0.0
-
 
 
 ## Per-building tick: food trees, mines, factories, tub, roundabout, visits.
@@ -470,13 +468,19 @@ func _tick_buildings(dt: float) -> void:
 				b.timer = float(b.timer) - dt
 				if float(b.timer) <= 0.0:
 					_factory_spend(b)
-					var _g = sim.FACTORY_GEM_PAY2 if kind == Catalog.BLD_FACTORY2 else sim.FACTORY_GEM_PAY
+					var _g = (
+						sim.FACTORY_GEM_PAY2
+						if kind == Catalog.BLD_FACTORY2
+						else sim.FACTORY_GEM_PAY
+					)
 					sim.gems += _g
 					sim.total_gems_earned += _g
 					b.active = true
 					sim.dialogue._pop(float(b.x), float(b.y) - 6.0, Catalog.ICON_GEM)
 					if randf() < sim.FACTORY_GOO_CHANCE:
-						sim.world_tick._spill_goo(float(b.x), float(b.y), 2 if kind == Catalog.BLD_FACTORY2 else 1)
+						sim.world_tick._spill_goo(
+							float(b.x), float(b.y), 2 if kind == Catalog.BLD_FACTORY2 else 1
+						)
 					buffered = int(b.get("buffer", 0))
 					b.timer = cycle if buffered > 0 else 0.25
 				else:
@@ -497,7 +501,12 @@ func _tick_buildings(dt: float) -> void:
 						sim.sfx_queue.append("bones")
 		elif kind == Catalog.BLD_TUB:
 			var occ = int(b.occupant)
-			if occ >= 0 and occ < sim.slot_count and sim.state[occ] == Catalog.ST_LIVING and sim.spatial._dist_i(occ, float(b.x), float(b.y)) < 22.0:
+			if (
+				occ >= 0
+				and occ < sim.slot_count
+				and sim.state[occ] == Catalog.ST_LIVING
+				and sim.spatial._dist_i(occ, float(b.x), float(b.y)) < 22.0
+			):
 				b.active = true
 		elif kind == Catalog.BLD_ROUND:
 			var spinning = false
@@ -515,16 +524,21 @@ func _tick_buildings(dt: float) -> void:
 					var who = int(key)
 					if who < 0 or who >= sim.slot_count or sim.state[who] != Catalog.ST_LIVING:
 						continue
-					if sim.agent_tick._is_rider(b, who) or sim.spatial._dist_i(who, mid.x, mid.y) <= 40.0:
+					if (
+						sim.agent_tick._is_rider(b, who)
+						or sim.spatial._dist_i(who, mid.x, mid.y) <= 40.0
+					):
 						keep_claims[who] = int(claims[key])
 				b.ride_slot = keep_claims
 			# Spin only while someone is actually seated. Approachers leave it idle.
 			b.active = spinning
 			if spinning:
-				b.spin = float(b.get("spin", 0.0)) + float(sim._ride_cfg().get("spin_speed", Catalog.ROUND_SPIN_RATE)) * dt
+				b.spin = (
+					float(b.get("spin", 0.0))
+					+ float(sim._ride_cfg().get("spin_speed", Catalog.ROUND_SPIN_RATE)) * dt
+				)
 		elif kind == Catalog.BLD_DWELL or kind == Catalog.BLD_FANCY or _is_show(kind):
 			_tick_visit(b, dt)
-
 
 
 ## UI-facing mine buffer or visit occupancy counts for a building.
@@ -548,7 +562,6 @@ func capacity_info(b: Dictionary) -> Dictionary:
 	return {"n": n2, "cap": cap2, "full": n2 >= cap2, "mine": false, "visit": true}
 
 
-
 ## Pulse flower, statue, and wood building fun auras each frame.
 func _tick_auras(dt: float) -> void:
 	for b in sim.buildings:
@@ -561,9 +574,18 @@ func _tick_auras(dt: float) -> void:
 			_boost(float(b.x), float(b.y), 36.0, 4, 0.0, 0.0, 5.0 * dt, 0.8, sim.ACT_PLAY)
 
 
-
 ## Restore needs for nearest living agents inside a capped radius.
-func _boost(x: float, y: float, radius: float, limit: int, fed_r: float, clean_r: float, fun_r: float, buff: float, mark_act: int = 0) -> void:
+func _boost(
+	x: float,
+	y: float,
+	radius: float,
+	limit: int,
+	fed_r: float,
+	clean_r: float,
+	fun_r: float,
+	buff: float,
+	mark_act: int = 0
+) -> void:
 	var ids = sim.spatial.query_radius(x, y, radius)
 	var scored: Array = []
 	for id in ids:
@@ -585,7 +607,6 @@ func _boost(x: float, y: float, radius: float, limit: int, fed_r: float, clean_r
 		if mark_act > 0:
 			sim.act[id] = mark_act
 			sim.act_t[id] = maxf(sim.act_t[id], 0.35)
-
 
 
 ## Full footprint placement check for new builds or building relocation.
@@ -625,12 +646,15 @@ func _building_spot_free(id: int, x: float, y: float, kind: int = -1) -> bool:
 				pass
 			else:
 				var feat = sim.feature_by_id.get(fid, {})
-				if feat.is_empty() or feat.dead or not sim.collision._pad_feature_soft(int(feat.kind)):
+				if (
+					feat.is_empty()
+					or feat.dead
+					or not sim.collision._pad_feature_soft(int(feat.kind))
+				):
 					return false
 		if sim.collision._pad_item_blocks(at.x, at.y):
 			return false
 	return true
-
 
 
 ## Grid cells covered by a snapped footprint at a world anchor.
@@ -642,7 +666,6 @@ func _footprint_cells(x: float, y: float, size: Vector2i) -> Array[Vector2i]:
 	return cells
 
 
-
 ## Every cell in a footprint sits on holdable ground.
 func _footprint_holds(cells: Array[Vector2i]) -> bool:
 	for cell in cells:
@@ -650,7 +673,6 @@ func _footprint_holds(cells: Array[Vector2i]) -> bool:
 		if not sim.collision._tile_holds(at.x, at.y):
 			return false
 	return true
-
 
 
 ## Remove a building from the per-cell building index.
@@ -662,7 +684,6 @@ func _unbind_building(b: Dictionary) -> void:
 			doomed.append(cell)
 	for cell in doomed:
 		sim.building_cell.erase(cell)
-
 
 
 ## Place building footprint, clear soft pad clutter, and index cells.
@@ -688,15 +709,15 @@ func _bind_building_at(b: Dictionary, x: float, y: float) -> bool:
 	return true
 
 
-
 ## World positions of all cells in a building or feature footprint.
 func footprint_world(kind: int, x: float, y: float, is_building: bool = true) -> Array:
-	var size = Catalog.footprint_for_building(kind) if is_building else Catalog.footprint_for_feature(kind)
+	var size = (
+		Catalog.footprint_for_building(kind) if is_building else Catalog.footprint_for_feature(kind)
+	)
 	var out: Array = []
 	for cell in _footprint_cells(x, y, size):
 		out.append(sim.world_entities._cell_world(cell))
 	return out
-
 
 
 ## Short LLENO label for building UI when guest capacity is saturated.
@@ -707,7 +728,6 @@ func occupancy_text(b: Dictionary) -> String:
 	if bool(info.full):
 		return "LLENO"
 	return ""
-
 
 
 ## Reserves a bathtub occupant slot and link_tub entry for bath seek and soak logic.
@@ -725,7 +745,6 @@ func _claim_tub(i: int, tub: Dictionary) -> void:
 	sim.claim[i] = int(tub.id)
 	if i < sim.link_tub.size():
 		sim.link_tub[i] = int(tub.id)
-
 
 
 ## Drops an agent's building claim, ending tub soak and queuing tub-out SFX when needed.
@@ -748,7 +767,6 @@ func _release_claim(i: int) -> void:
 			sim.sfx_queue.append("tub_out")
 
 
-
 ## Picks the closest bath building within range, optionally ignoring other occupants.
 func _nearest_tub(i: int, allow_busy: bool = false) -> Dictionary:
 	var best = {}
@@ -764,7 +782,6 @@ func _nearest_tub(i: int, allow_busy: bool = false) -> Dictionary:
 			best_d = d
 			best = b
 	return best
-
 
 
 ## Returns the pre-indexed building array for one or two catalog kinds.
@@ -784,16 +801,23 @@ func _buildings_for_kinds(kinds: Array) -> Array:
 	if kinds.size() == 2:
 		var a = int(kinds[0])
 		var b = int(kinds[1])
-		if (a == Catalog.BLD_DWELL and b == Catalog.BLD_FANCY) or (b == Catalog.BLD_DWELL and a == Catalog.BLD_FANCY):
+		if (
+			(a == Catalog.BLD_DWELL and b == Catalog.BLD_FANCY)
+			or (b == Catalog.BLD_DWELL and a == Catalog.BLD_FANCY)
+		):
 			return sim.blds_home
-		if (a == Catalog.BLD_MINE and b == Catalog.BLD_MINE2) or (b == Catalog.BLD_MINE and a == Catalog.BLD_MINE2):
+		if (
+			(a == Catalog.BLD_MINE and b == Catalog.BLD_MINE2)
+			or (b == Catalog.BLD_MINE and a == Catalog.BLD_MINE2)
+		):
 			return sim.blds_mine
 	return sim.buildings
 
 
-
 ## Nearest enterable, unpolluted building whose kind is in the filter list.
-func _nearest_building_kinds(x: float, y: float, kinds: Array, max_dist: float, who: int = -1) -> Dictionary:
+func _nearest_building_kinds(
+	x: float, y: float, kinds: Array, max_dist: float, who: int = -1
+) -> Dictionary:
 	var best = {}
 	var best_d = max_dist
 	for b in _buildings_for_kinds(kinds):
@@ -810,7 +834,6 @@ func _nearest_building_kinds(x: float, y: float, kinds: Array, max_dist: float, 
 	return best
 
 
-
 ## Fed, fun, and clean threshold required before an agent may start ACT_WORK.
 func _work_need() -> float:
 	if bool(sim.mutations.get("hard", false)):
@@ -820,14 +843,12 @@ func _work_need() -> float:
 	return 50.0
 
 
-
 ## Whether a living agent meets work_need and may mine or haul for a building.
 func _work_ready(i: int) -> bool:
 	if i < 0 or i >= sim.slot_count or sim.state[i] != Catalog.ST_LIVING:
 		return false
 	var need = _work_need()
 	return sim.fed[i] >= need and sim.amused[i] >= need and sim.clean[i] >= need
-
 
 
 ## Counts ready ACT_WORK agents in radius to enforce mine and factory job caps.
@@ -847,7 +868,6 @@ func _workers_near(b: Dictionary, cap: int) -> int:
 	return n
 
 
-
 ## Maps mine building kind and ore node tier to stock payout value.
 func _mine_value(b: Dictionary) -> int:
 	var node = int(b.get("node", 1))
@@ -861,11 +881,9 @@ func _mine_value(b: Dictionary) -> int:
 	return 2
 
 
-
 ## Public probe whether the colony currently owns a building of this kind.
 func has_building_kind(kind: int) -> bool:
 	return _has_building(kind)
-
 
 
 ## Scans live buildings for a catalog kind (unlocks and milestone checks).
@@ -876,11 +894,9 @@ func _has_building(kind: int) -> bool:
 	return false
 
 
-
 ## Clears the cached factory-present flag after building set changes.
 func _invalidate_factory_cache() -> void:
 	sim._has_factory_known = false
-
 
 
 ## Cached check that a live factory or factory2 exists for haul and unlock logic.
@@ -899,7 +915,6 @@ func _has_factory() -> bool:
 	return sim._has_factory_cache
 
 
-
 ## Returns or creates the FIFO ore token pile array on a factory building.
 func _factory_pile(b: Dictionary) -> Array:
 	var found = b.get("pile", [])
@@ -910,11 +925,9 @@ func _factory_pile(b: Dictionary) -> Array:
 	return fresh
 
 
-
 ## Seconds per ore processing cycle for factory versus factory2.
 func _factory_cycle_time(kind: int) -> float:
 	return sim.FACTORY_PROCESS_TIME2 if kind == Catalog.BLD_FACTORY2 else sim.FACTORY_PROCESS_TIME
-
 
 
 ## UI progress 0–1 through the current factory processing timer.
@@ -930,7 +943,6 @@ func factory_process_progress(b: Dictionary) -> float:
 	return clampf(1.0 - float(b.get("timer", 0.0)) / cycle, 0.0, 1.0)
 
 
-
 ## Drops pile entries past FACTORY_QUEUE_CAP and keeps buffer equal to the stored queue.
 func _factory_clamp_queue(b: Dictionary) -> void:
 	var cap = sim.FACTORY_QUEUE_CAP
@@ -944,14 +956,12 @@ func _factory_clamp_queue(b: Dictionary) -> void:
 	b.buffer = mini(maxi(0, int(b.get("buffer", 0))), cap)
 
 
-
 ## Ore waiting in the factory, including a legacy buffer that has no pile tokens yet.
 func _factory_queued(b: Dictionary) -> int:
 	var pile = _factory_pile(b)
 	if not pile.is_empty():
 		return pile.size()
 	return maxi(0, int(b.get("buffer", 0)))
-
 
 
 ## True for a factory that can still accept a delivery.
@@ -964,13 +974,11 @@ func _factory_open(b: Dictionary) -> bool:
 	return not building_is_polluted(b)
 
 
-
 ## Units this agent has already reserved on a factory.
 func _factory_claim_n(i: int, bid: int) -> int:
 	if int(sim.factory_haul_bid.get(i, -1)) != bid:
 		return 0
 	return maxi(0, int(sim.factory_haul_n.get(i, 0)))
-
 
 
 ## Queued ore plus other haulers' reservations. Excludes this agent's own claim.
@@ -980,11 +988,9 @@ func _factory_load_for(b: Dictionary, i: int) -> int:
 	return _factory_queued(b) + inbound
 
 
-
 ## Free queue slots for this agent, ignoring ore they already reserved.
 func _factory_room(b: Dictionary, i: int) -> int:
 	return maxi(0, sim.FACTORY_QUEUE_CAP - _factory_load_for(b, i))
-
 
 
 ## Drops this agent's factory reservation.
@@ -1004,7 +1010,6 @@ func _factory_haul_release(i: int) -> void:
 		sim.factory_inbound[bid] = left
 
 
-
 ## Points the agent's reservation at one factory, replacing any previous claim.
 func _factory_claim_set(i: int, b: Dictionary, n: int) -> void:
 	var bid = int(b.id)
@@ -1016,7 +1021,6 @@ func _factory_claim_set(i: int, b: Dictionary, n: int) -> void:
 	sim.factory_haul_bid[i] = bid
 	sim.factory_haul_n[i] = n
 	sim.factory_inbound[bid] = int(sim.factory_inbound.get(bid, 0)) + n
-
 
 
 ## Factory with the smallest committed queue. Distance breaks ties.
@@ -1040,7 +1044,6 @@ func _factory_pick_best(i: int) -> Dictionary:
 	return best
 
 
-
 ## Reserves space on the least-loaded factory that can take this haul.
 ## Stays on the current factory while its queue, ignoring this haul, is not above the others.
 func _factory_destination(i: int) -> Dictionary:
@@ -1049,7 +1052,11 @@ func _factory_destination(i: int) -> Dictionary:
 	var prev: Dictionary = sim.building_by_id.get(prev_id, {})
 	var best = _factory_pick_best(i)
 	var chosen: Dictionary = best
-	if _factory_open(prev) and _factory_room(prev, i) > 0 and (best.is_empty() or _factory_load_for(prev, i) <= _factory_load_for(best, i)):
+	if (
+		_factory_open(prev)
+		and _factory_room(prev, i) > 0
+		and (best.is_empty() or _factory_load_for(prev, i) <= _factory_load_for(best, i))
+	):
 		chosen = prev
 	if chosen.is_empty():
 		_factory_haul_release(i)
@@ -1058,13 +1065,11 @@ func _factory_destination(i: int) -> Dictionary:
 	return chosen
 
 
-
 ## Moves this agent's reserved ore into the factory pile. Returns units accepted.
 func _factory_haul_take(i: int, b: Dictionary) -> int:
 	var units = maxi(1, int(sim.carry_value[i]))
 	var reserved = _factory_claim_n(i, int(b.id))
 	return _factory_stack(b, mini(units, reserved))
-
 
 
 ## Pushes ore tokens onto the factory pile and starts the timer when idle.
@@ -1090,7 +1095,6 @@ func _factory_stack(b: Dictionary, n: int) -> int:
 	return add
 
 
-
 ## Pops one processed ore from pile or buffer when energy is granted.
 func _factory_spend(b: Dictionary) -> void:
 	var pile = _factory_pile(b)
@@ -1100,6 +1104,3 @@ func _factory_spend(b: Dictionary) -> void:
 	pile.pop_front()
 	b.pile = pile
 	b.buffer = pile.size()
-
-
-

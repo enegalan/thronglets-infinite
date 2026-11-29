@@ -442,7 +442,11 @@ func input(event: InputEvent) -> void:
 		_click(event.shift_pressed, event.meta_pressed)
 		main.get_viewport().set_input_as_handled()
 		return
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+	if (
+		event is InputEventMouseButton
+		and event.button_index == MOUSE_BUTTON_LEFT
+		and not event.pressed
+	):
 		if lab_mode:
 			_lab_release_drag()
 		return
@@ -515,8 +519,16 @@ func _draw() -> void:
 		var on := _uid_picked(int(inst.uid))
 		var moving := int(inst.uid) == move_uid
 		var bad := moving and not _fits(origin, tune.footprint, int(inst.uid))
-		var fill := Color(0.9, 0.25, 0.2, 0.28) if bad else Color(1.0, 0.82, 0.25, 0.28) if on else Color(0.35, 0.85, 0.5, 0.16)
-		var edge := Color(1.0, 0.35, 0.3, 0.95) if bad else Color(1.0, 0.9, 0.4, 0.95) if on else Color(0.55, 1.0, 0.7, 0.75)
+		var fill := (
+			Color(0.9, 0.25, 0.2, 0.28)
+			if bad
+			else Color(1.0, 0.82, 0.25, 0.28) if on else Color(0.35, 0.85, 0.5, 0.16)
+		)
+		var edge := (
+			Color(1.0, 0.35, 0.3, 0.95)
+			if bad
+			else Color(1.0, 0.9, 0.4, 0.95) if on else Color(0.55, 1.0, 0.7, 0.75)
+		)
 		for cell in _cells(origin, tune.footprint):
 			_stroke(cell, poly, edge, fill)
 		_stroke_reach(origin, tune, edge if on else Color(0.55, 0.9, 1.0, 0.28))
@@ -797,7 +809,9 @@ func _throng_idle_clip(time: float) -> String:
 
 
 ## Appends world draw entries and structure sprites for one placement.
-func _paint_inst(draws: Array, row: Dictionary, origin: Vector2, alpha: float, uid: int, used: Dictionary) -> void:
+func _paint_inst(
+	draws: Array, row: Dictionary, origin: Vector2, alpha: float, uid: int, used: Dictionary
+) -> void:
 	if str(row.get("id", "")) == THRONG_ID:
 		if throng_mode:
 			_paint_tuned(draws, origin, alpha)
@@ -807,7 +821,14 @@ func _paint_inst(draws: Array, row: Dictionary, origin: Vector2, alpha: float, u
 			var clip := _throng_idle_clip(Time.get_ticks_msec() / 1000.0)
 			var frame := ThrongClips.frame_at(clip, 0)
 			var off: Vector2 = ThrongTune.frame_offset(clip, 0)
-			main.iso_draw.push_iso(draws, origin + off, frame, Color(1, 1, 1, alpha), 0.0, ThrongTune.frame_scale(clip, 0))
+			main.iso_draw.push_iso(
+				draws,
+				origin + off,
+				frame,
+				Color(1, 1, 1, alpha),
+				0.0,
+				ThrongTune.frame_scale(clip, 0)
+			)
 			draws[draws.size() - 1]["rot"] = ThrongTune.frame_rot(clip, 0)
 		return
 	var tune: Dictionary = PropTune.get_tune(str(row.id))
@@ -826,10 +847,16 @@ func _paint_inst(draws: Array, row: Dictionary, origin: Vector2, alpha: float, u
 	if str(row.get("group", "")) == "building" and _want_active_sprite(kind):
 		_paint_active_building(draws, kind, origin, alpha, uid, used, tune)
 		return
-	if str(row.get("group", "")) == "building" and (kind == Catalog.BLD_ROUND or kind == Catalog.BLD_FLOWER):
+	if (
+		str(row.get("group", "")) == "building"
+		and (kind == Catalog.BLD_ROUND or kind == Catalog.BLD_FLOWER)
+	):
 		_paint_structure_anim(draws, kind, origin, alpha, _frame_of(row), tune, uid, used)
 		return
-	if str(row.get("group", "")) == "building" and main.structure_tex.idle_structure_texture(kind) != null:
+	if (
+		str(row.get("group", "")) == "building"
+		and main.structure_tex.idle_structure_texture(kind) != null
+	):
 		_paint_idle_structure(draws, kind, origin, alpha, tune, uid, used)
 		return
 	var frame := _frame_of(row)
@@ -846,7 +873,12 @@ func _anchor(row: Dictionary, origin: Vector2, tune: Dictionary, frame: int) -> 
 	if bool(row.get("node", false)):
 		return origin + extra
 	var size: Vector2i = tune.footprint
-	return origin + Catalog.footprint_center(size) + main.iso_draw.pad_nudge(frame, float(tune.scale), size) + extra
+	return (
+		origin
+		+ Catalog.footprint_center(size)
+		+ main.iso_draw.pad_nudge(frame, float(tune.scale), size)
+		+ extra
+	)
 
 
 ## Atlas frame index for a placed row including anim and structure.
@@ -929,7 +961,12 @@ func _paint_active_building(
 	var size: Vector2i = tune.get("footprint", Vector2i(1, 1))
 	var sprite_scale := float(tune.scale)
 	var active_off: Vector2 = tune.active_offset if tune.has("active_offset") else Vector2.ZERO
-	var at: Vector2 = origin + Catalog.footprint_center(size) + main.iso_draw.pad_nudge(frame, sprite_scale, size) + active_off
+	var at: Vector2 = (
+		origin
+		+ Catalog.footprint_center(size)
+		+ main.iso_draw.pad_nudge(frame, sprite_scale, size)
+		+ active_off
+	)
 	var screen_p: Vector2 = main.cam_rig.to_iso(at)
 	var node: Sprite2D = _take_active_sprite(uid, kind)
 	node.scale = Vector2(sprite_scale, sprite_scale)
@@ -984,9 +1021,17 @@ func _over_ui() -> bool:
 		return true
 	if bar and (hovered == bar or bar.is_ancestor_of(hovered)):
 		return true
-	if throng_rail and throng_rail.visible and (hovered == throng_rail or throng_rail.is_ancestor_of(hovered)):
+	if (
+		throng_rail
+		and throng_rail.visible
+		and (hovered == throng_rail or throng_rail.is_ancestor_of(hovered))
+	):
 		return true
-	if throng_bar and throng_bar.visible and (hovered == throng_bar or throng_bar.is_ancestor_of(hovered)):
+	if (
+		throng_bar
+		and throng_bar.visible
+		and (hovered == throng_bar or throng_bar.is_ancestor_of(hovered))
+	):
 		return true
 	return false
 
@@ -2025,12 +2070,15 @@ func _sync_effect_play_button() -> void:
 func _sync_effect_live() -> void:
 	if effect_live == null:
 		return
-	effect_live.text = "FED %d   FUN %d   CLEAN %d   (preview x%d)" % [
-		int(round(effect_fed)),
-		int(round(effect_fun)),
-		int(round(effect_clean)),
-		int(EFFECT_PREVIEW_SCALE),
-	]
+	effect_live.text = (
+		"FED %d   FUN %d   CLEAN %d   (preview x%d)"
+		% [
+			int(round(effect_fed)),
+			int(round(effect_fun)),
+			int(round(effect_clean)),
+			int(EFFECT_PREVIEW_SCALE),
+		]
+	)
 
 
 ## Default body clip for an effect id when staging.
@@ -2140,7 +2188,17 @@ func _stage_effect() -> void:
 		for oy in range(-2, 3):
 			for ox in range(-2, 3):
 				var cell := throng_cell + Vector2i(ox, oy)
-				main.tilemap.set_cell(cell, 0, Vector2i(WorldBootstrap.WASTE_ATLAS + absi((cell.x * 3 + cell.y * 5) % WorldBootstrap.WASTE_VARIANTS), 0))
+				main.tilemap.set_cell(
+					cell,
+					0,
+					Vector2i(
+						(
+							WorldBootstrap.WASTE_ATLAS
+							+ absi((cell.x * 3 + cell.y * 5) % WorldBootstrap.WASTE_VARIANTS)
+						),
+						0
+					)
+				)
 	# Items sit beside the thronglet. Buildings/features are painted with the throng so sort stays correct.
 	var item_id := ""
 	if effect_id == "act:eat":
@@ -2150,7 +2208,9 @@ func _stage_effect() -> void:
 	if item_id != "":
 		var uid := next_uid
 		next_uid += 1
-		placed.append({"uid": uid, "id": item_id, "at": Catalog.cell_world(throng_cell + Vector2i(1, 0))})
+		placed.append(
+			{"uid": uid, "id": item_id, "at": Catalog.cell_world(throng_cell + Vector2i(1, 0))}
+		)
 	var throng_uid := next_uid
 	next_uid += 1
 	placed.append({"uid": throng_uid, "id": THRONG_ID, "at": Catalog.cell_world(throng_cell)})
@@ -2291,7 +2351,9 @@ func _paint_effect_throng(draws: Array, origin: Vector2, alpha: float) -> void:
 		sort_y = main.cam_rig.to_iso(origin).y + 8.0
 	else:
 		sort_y = maxf(sort_y, main.cam_rig.to_iso(origin).y + 8.0)
-	main.iso_draw.push_iso(draws, pos, frame, Color(1, 1, 1, alpha), lift, ThrongTune.frame_scale(clip, index), sort_y)
+	main.iso_draw.push_iso(
+		draws, pos, frame, Color(1, 1, 1, alpha), lift, ThrongTune.frame_scale(clip, index), sort_y
+	)
 	draws[draws.size() - 1]["rot"] = ThrongTune.frame_rot(clip, index)
 	draws[draws.size() - 1]["dirty"] = 1.0 - clampf(effect_clean / 100.0, 0.0, 1.0)
 	_paint_effect_fx(draws, pos, sort_y + 1.0, tune)
@@ -2305,7 +2367,15 @@ func _paint_effect_fx(draws: Array, pos: Vector2, sort_y: float, tune: Dictionar
 		"act:wash_sparkle", "act:bath_exit":
 			main.iso_draw.paint_clean_sparkle(draws, pos, sort_y + 0.4, tune, 1.0, -1.0, effect_t)
 		"act:mop":
-			main.iso_draw.paint_clean_sparkle(draws, pos, sort_y + 0.4, EffectTune.get_tune("act:wash_sparkle"), 1.0, -1.0, effect_t)
+			main.iso_draw.paint_clean_sparkle(
+				draws,
+				pos,
+				sort_y + 0.4,
+				EffectTune.get_tune("act:wash_sparkle"),
+				1.0,
+				-1.0,
+				effect_t
+			)
 		_:
 			pass
 
@@ -2467,7 +2537,9 @@ func _anim_key(clip: String) -> String:
 func _short(clip: String) -> String:
 	if _is_anim(clip):
 		return str(AnimTune.entry(_anim_key(clip)).get("label", clip))
-	for prefix in ["ThrongA_", "ThrongB_", "ThrongC_", "ThrongD_", "ThrongE_", "Throng_", "Thronglet_"]:
+	for prefix in [
+		"ThrongA_", "ThrongB_", "ThrongC_", "ThrongD_", "ThrongE_", "Throng_", "Thronglet_"
+	]:
 		if clip.begins_with(prefix):
 			return clip.substr(prefix.length())
 	return clip
@@ -2809,7 +2881,14 @@ func _paint_tuned(draws: Array, origin: Vector2, alpha: float) -> void:
 		if kind == Catalog.BLD_TUB:
 			pos = origin + Catalog.TUB_SEAT_OFF + off
 			lift = _bath_lift(_shown_index())
-	main.iso_draw.push_iso(draws, pos, frame, Color(1, 1, 1, alpha), lift, ThrongTune.frame_scale(clip_name, _shown_index()))
+	main.iso_draw.push_iso(
+		draws,
+		pos,
+		frame,
+		Color(1, 1, 1, alpha),
+		lift,
+		ThrongTune.frame_scale(clip_name, _shown_index())
+	)
 	draws[draws.size() - 1]["rot"] = ThrongTune.frame_rot(clip_name, _shown_index())
 	if not is_nan(sort_y):
 		draws[draws.size() - 1]["sy"] = sort_y
@@ -2857,7 +2936,9 @@ func _bath_lift(index: int) -> float:
 
 
 ## Draws static or animated building preview for a kind.
-func _paint_building(draws: Array, kind: int, origin: Vector2, alpha: float, frame_override: int) -> void:
+func _paint_building(
+	draws: Array, kind: int, origin: Vector2, alpha: float, frame_override: int
+) -> void:
 	var row: Dictionary = PropTune.entry("building:%d" % kind)
 	if row.is_empty():
 		return
@@ -2866,7 +2947,9 @@ func _paint_building(draws: Array, kind: int, origin: Vector2, alpha: float, fra
 		_paint_active_building(draws, kind, origin, alpha, EFFECT_ACTIVE_UID, _node_used, tune)
 		return
 	if kind == Catalog.BLD_ROUND or kind == Catalog.BLD_FLOWER:
-		_paint_structure_anim(draws, kind, origin, alpha, frame_override, tune, EFFECT_ACTIVE_UID, _node_used)
+		_paint_structure_anim(
+			draws, kind, origin, alpha, frame_override, tune, EFFECT_ACTIVE_UID, _node_used
+		)
 		return
 	if main.structure_tex.idle_structure_texture(kind) != null:
 		_paint_idle_structure(draws, kind, origin, alpha, tune, EFFECT_ACTIVE_UID, _node_used)
@@ -2901,7 +2984,12 @@ func _paint_idle_structure(
 	var size: Vector2i = tune.get("footprint", Vector2i(1, 1))
 	var sprite_scale := float(tune.scale)
 	var extra: Vector2 = tune.offset if tune.has("offset") else Vector2.ZERO
-	var at: Vector2 = origin + Catalog.footprint_center(size) + main.iso_draw.pad_nudge(frame, sprite_scale, size) + extra
+	var at: Vector2 = (
+		origin
+		+ Catalog.footprint_center(size)
+		+ main.iso_draw.pad_nudge(frame, sprite_scale, size)
+		+ extra
+	)
 	var tint := Color(1, 1, 1, alpha)
 	if kind == Catalog.BLD_TUB:
 		tint = Color(0.85, 0.95, 1.0, alpha)
@@ -2913,14 +3001,19 @@ func _paint_idle_structure(
 	node.position = screen_p + main.structure_tex.structure_sprite_lift(tex, sprite_scale)
 	node.visible = true
 	used[uid] = true
-	draws.append({
-		"p": screen_p,
-		"sy": screen_p.y + float(tune.z),
-		"icon": frame,
-		"tint": tint,
-		"scale": sprite_scale,
-		"meta_only": true,
-	})
+	(
+		draws
+		. append(
+			{
+				"p": screen_p,
+				"sy": screen_p.y + float(tune.z),
+				"icon": frame,
+				"tint": tint,
+				"scale": sprite_scale,
+				"meta_only": true,
+			}
+		)
+	)
 
 
 ## Paints looping structure animation frames.
@@ -2948,7 +3041,12 @@ func _paint_structure_anim(
 	if kind == Catalog.BLD_ROUND:
 		sprite_scale *= AnimTune.frame_scale("round", idx)
 	var extra: Vector2 = tune.offset if tune.has("offset") else Vector2.ZERO
-	var at: Vector2 = origin + Catalog.footprint_center(size) + main.iso_draw.pad_nudge(frame, sprite_scale, size) + extra
+	var at: Vector2 = (
+		origin
+		+ Catalog.footprint_center(size)
+		+ main.iso_draw.pad_nudge(frame, sprite_scale, size)
+		+ extra
+	)
 	if kind == Catalog.BLD_ROUND:
 		at += AnimTune.frame_offset("round", idx)
 	elif kind == Catalog.BLD_FLOWER:
@@ -2965,14 +3063,19 @@ func _paint_structure_anim(
 	used[uid] = true
 	# Sort bookkeeping only — Sprite2D already draws the frame. Painting this row
 	# would also blit the atlas default under the anim (flower/round double sprite).
-	draws.append({
-		"p": screen_p,
-		"sy": screen_p.y + float(tune.z),
-		"icon": frame,
-		"tint": Color(1, 1, 1, alpha),
-		"scale": sprite_scale,
-		"meta_only": true,
-	})
+	(
+		draws
+		. append(
+			{
+				"p": screen_p,
+				"sy": screen_p.y + float(tune.z),
+				"icon": frame,
+				"tint": Color(1, 1, 1, alpha),
+				"scale": sprite_scale,
+				"meta_only": true,
+			}
+		)
+	)
 
 
 ## Borrows Sprite2D for a structure layer texture.
@@ -3174,9 +3277,17 @@ func _range_frames(i: int) -> void:
 func _fill_clip() -> void:
 	if clip_name == "" or fps_box == null:
 		return
-	var tune: Dictionary = AnimTune.get_tune(_anim_key(clip_name)) if _is_anim(clip_name) else ThrongTune.get_tune(clip_name)
+	var tune: Dictionary = (
+		AnimTune.get_tune(_anim_key(clip_name))
+		if _is_anim(clip_name)
+		else ThrongTune.get_tune(clip_name)
+	)
 	_fill = true
-	fps_box.editable = AnimTune.fps_editable(_anim_key(clip_name)) if _is_anim(clip_name) else ThrongTune.fps_editable(clip_name)
+	fps_box.editable = (
+		AnimTune.fps_editable(_anim_key(clip_name))
+		if _is_anim(clip_name)
+		else ThrongTune.fps_editable(clip_name)
+	)
 	fps_box.set_value_no_signal(float(tune.get("fps", 8.0)))
 	_fill = false
 	_rot_shown = -1
@@ -3217,7 +3328,9 @@ func _mark_clips() -> void:
 	for key in clip_buttons.keys():
 		var button: Button = clip_buttons[key]
 		var clip := str(key)
-		var dirty: bool = AnimTune.is_dirty(_anim_key(clip)) if _is_anim(clip) else ThrongTune.is_dirty(clip)
+		var dirty: bool = (
+			AnimTune.is_dirty(_anim_key(clip)) if _is_anim(clip) else ThrongTune.is_dirty(clip)
+		)
 		if picked.has(clip):
 			button.modulate = Color(1, 0.86, 0.4)
 		elif dirty:
@@ -3365,6 +3478,7 @@ func _on_throng_rot(v: float) -> void:
 # TIovivo / carousel lab
 # -------------------------------------------------------------------
 
+
 ## Switches UI to tiovivo carousel lab and syncs cfg.
 func _show_lab() -> void:
 	throng_mode = false
@@ -3428,32 +3542,105 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 	v.add_child(hint)
 
 	v.add_child(_lab_section("TIOVIVO / GIRO"))
-	_lab_add_spin(v, "CX", "carousel", "center_offset_x", -64, 64, 0.5, "Offset X del centro de giro (mundo)")
-	_lab_add_spin(v, "CY", "carousel", "center_offset_y", -64, 64, 0.5, "Offset Y del centro de giro (mundo)")
-	_lab_add_spin(v, "DIST", "carousel", "seat_spacing", 0.0, 80.0, 0.5, "Distancia entre plazas montadas (separacion entre thronglets)")
+	_lab_add_spin(
+		v, "CX", "carousel", "center_offset_x", -64, 64, 0.5, "Offset X del centro de giro (mundo)"
+	)
+	_lab_add_spin(
+		v, "CY", "carousel", "center_offset_y", -64, 64, 0.5, "Offset Y del centro de giro (mundo)"
+	)
+	_lab_add_spin(
+		v,
+		"DIST",
+		"carousel",
+		"seat_spacing",
+		0.0,
+		80.0,
+		0.5,
+		"Distancia entre plazas montadas (separacion entre thronglets)"
+	)
 	_lab_add_spin(v, "SLOTS", "carousel", "slots", 1, 12, 1, "Numero de plazas", true)
-	_lab_add_spin(v, "GIRO", "carousel", "spin_speed", -12.0, 12.0, 0.1, "Velocidad de giro (rad/s)")
-	_lab_add_spin(v, "ANG0", "carousel", "slot_base_deg", -180, 180, 5, "Angulo base de las plazas (puntos concretos sobre el carrusel)")
-	_lab_add_option(v, "MIRAN", "carousel", "face_mode", ["inward", "outward", "tangent", "spin"], "Hacia donde miran los thronglets montados")
-	_lab_add_spin(v, "DIR", "carousel", "sprite_dir_offset", -8, 8, 1, "Ajuste de frame direccional del thronglet (0-7) segun su posicion en el carrusel", true)
-	_lab_add_toggle(v, "DIR GIRO", "carousel", "sprite_dir_follow", "Cambiar sprite segun gira en el carrusel (si no, sprite fijo por plaza)")
-	_lab_add_spin(v, "STAY", "carousel", "min_stay", 0.0, 60.0, 0.5, "Permanencia minima montado (s)")
-	_lab_add_spin(v, "FUN/s", "carousel", "ride_fun_rate", 0.0, 20.0, 0.25, "Diversion por segundo montado")
-	_lab_add_spin(v, "DONE", "carousel", "ride_done", 0.0, 100.0, 1.0, "Diversion objetivo para bajar")
+	_lab_add_spin(
+		v, "GIRO", "carousel", "spin_speed", -12.0, 12.0, 0.1, "Velocidad de giro (rad/s)"
+	)
+	_lab_add_spin(
+		v,
+		"ANG0",
+		"carousel",
+		"slot_base_deg",
+		-180,
+		180,
+		5,
+		"Angulo base de las plazas (puntos concretos sobre el carrusel)"
+	)
+	_lab_add_option(
+		v,
+		"MIRAN",
+		"carousel",
+		"face_mode",
+		["inward", "outward", "tangent", "spin"],
+		"Hacia donde miran los thronglets montados"
+	)
+	_lab_add_spin(
+		v,
+		"DIR",
+		"carousel",
+		"sprite_dir_offset",
+		-8,
+		8,
+		1,
+		"Ajuste de frame direccional del thronglet (0-7) segun su posicion en el carrusel",
+		true
+	)
+	_lab_add_toggle(
+		v,
+		"DIR GIRO",
+		"carousel",
+		"sprite_dir_follow",
+		"Cambiar sprite segun gira en el carrusel (si no, sprite fijo por plaza)"
+	)
+	_lab_add_spin(
+		v, "STAY", "carousel", "min_stay", 0.0, 60.0, 0.5, "Permanencia minima montado (s)"
+	)
+	_lab_add_spin(
+		v, "FUN/s", "carousel", "ride_fun_rate", 0.0, 20.0, 0.25, "Diversion por segundo montado"
+	)
+	_lab_add_spin(
+		v, "DONE", "carousel", "ride_done", 0.0, 100.0, 1.0, "Diversion objetivo para bajar"
+	)
 
 	v.add_child(_lab_section("SINCRONIZACION"))
-	_lab_add_option(v, "MODO", "sync", "mode", ["continuous", "interval", "wave"], "Modo de entrada: continuo, intervalo fijo, u oleadas")
-	_lab_add_spin(v, "INTER", "sync", "interval", 0.0, 30.0, 0.25, "Intervalo minimo entre entradas (s)")
+	_lab_add_option(
+		v,
+		"MODO",
+		"sync",
+		"mode",
+		["continuous", "interval", "wave"],
+		"Modo de entrada: continuo, intervalo fijo, u oleadas"
+	)
+	_lab_add_spin(
+		v, "INTER", "sync", "interval", 0.0, 30.0, 0.25, "Intervalo minimo entre entradas (s)"
+	)
 	_lab_add_spin(v, "OLEADA", "sync", "wave_size", 1, 12, 1, "Entradas por oleada", true)
 	_lab_add_spin(v, "PAUSA", "sync", "wave_pause", 0.0, 30.0, 0.25, "Pausa entre oleadas (s)")
 	_lab_add_spin(v, "ABORD", "sync", "max_boarding", 1, 12, 1, "Maximo abordando a la vez", true)
-	_lab_add_spin(v, "DELAY", "sync", "initial_delay", 0.0, 30.0, 0.25, "Retardo inicial antes de abrir")
+	_lab_add_spin(
+		v, "DELAY", "sync", "initial_delay", 0.0, 30.0, 0.25, "Retardo inicial antes de abrir"
+	)
 	_lab_add_toggle(v, "COLA", "sync", "queue", "Respetar cola/turno (evita apelotonarse)")
 	_lab_add_toggle(v, "REENTRA", "sync", "reenter", "Tras bajar, vuelven a intentar entrar")
 
 	v.add_child(_lab_section("THRONGLETS"))
 	_lab_add_spin(v, "N", "spawn", "count", 1, 40, 1, "Cantidad para (re)generar", true)
-	_lab_add_spin(v, "ANILLO", "spawn", "ring_radius", 20.0, 240.0, 5.0, "Radio de aparicion alrededor del tiovivo")
+	_lab_add_spin(
+		v,
+		"ANILLO",
+		"spawn",
+		"ring_radius",
+		20.0,
+		240.0,
+		5.0,
+		"Radio de aparicion alrededor del tiovivo"
+	)
 	_lab_add_spin(v, "FUN0", "spawn", "initial_fun", 0.0, 100.0, 5.0, "Diversion inicial")
 
 	var spawn_row := HBoxContainer.new()
@@ -3527,7 +3714,17 @@ func _lab_cfg_set(group: String, key: String, value) -> void:
 
 
 ## Adds a labeled spin bound to lab_cfg with tooltip.
-func _lab_add_spin(parent: VBoxContainer, title: String, group: String, key: String, mn: float, mx: float, step: float, tip: String, whole: bool = false) -> SpinBox:
+func _lab_add_spin(
+	parent: VBoxContainer,
+	title: String,
+	group: String,
+	key: String,
+	mn: float,
+	mx: float,
+	step: float,
+	tip: String,
+	whole: bool = false
+) -> SpinBox:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
 	var label := Label.new()
@@ -3547,7 +3744,9 @@ func _lab_add_spin(parent: VBoxContainer, title: String, group: String, key: Str
 
 
 ## Adds a labeled option row bound to lab_cfg.
-func _lab_add_option(parent: VBoxContainer, title: String, group: String, key: String, opts: Array, tip: String) -> OptionButton:
+func _lab_add_option(
+	parent: VBoxContainer, title: String, group: String, key: String, opts: Array, tip: String
+) -> OptionButton:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
 	var label := Label.new()
@@ -3569,7 +3768,9 @@ func _lab_add_option(parent: VBoxContainer, title: String, group: String, key: S
 
 
 ## Adds a checkbox row bound to lab_cfg.
-func _lab_add_toggle(parent: VBoxContainer, title: String, group: String, key: String, tip: String) -> CheckBox:
+func _lab_add_toggle(
+	parent: VBoxContainer, title: String, group: String, key: String, tip: String
+) -> CheckBox:
 	var cb := CheckBox.new()
 	cb.text = title
 	cb.tooltip_text = tip
@@ -3810,22 +4011,31 @@ func _lab_spawn(n: int, reset_ring: bool = false) -> void:
 	var fun0 := float(sp.get("initial_fun", 20.0))
 	var center := _lab_ride_center()
 	for i in n:
-		var ang := randf() * TAU if not reset_ring else (TAU * float(lab_agents.size()) / maxf(1.0, float(n)))
+		var ang := (
+			randf() * TAU
+			if not reset_ring
+			else (TAU * float(lab_agents.size()) / maxf(1.0, float(n)))
+		)
 		if not reset_ring:
 			ang = randf() * TAU
 		var r := ring * randf_range(0.7, 1.1)
 		var pos := center + Vector2(cos(ang) * r, sin(ang) * r)
-		lab_agents.append({
-			"id": lab_next_id,
-			"pos": pos,
-			"dir": Vector2(cos(ang + PI), sin(ang + PI)),
-			"state": "seek",
-			"slot": -1,
-			"age": 0.0,
-			"fun": fun0,
-			"cooldown": 0.0,
-			"queue_t": randf() * 0.1,
-		})
+		(
+			lab_agents
+			. append(
+				{
+					"id": lab_next_id,
+					"pos": pos,
+					"dir": Vector2(cos(ang + PI), sin(ang + PI)),
+					"state": "seek",
+					"slot": -1,
+					"age": 0.0,
+					"fun": fun0,
+					"cooldown": 0.0,
+					"queue_t": randf() * 0.1,
+				}
+			)
+		)
 		lab_next_id += 1
 	_lab_update_status()
 
@@ -3979,7 +4189,9 @@ func _lab_step(dt: float) -> void:
 			spinning = true
 			break
 	if spinning:
-		lab_carousel.spin = float(lab_carousel.get("spin", 0.0)) + float(lab_carousel.get("spin_speed", -2.8)) * dt
+		lab_carousel.spin = (
+			float(lab_carousel.get("spin", 0.0)) + float(lab_carousel.get("spin_speed", -2.8)) * dt
+		)
 
 	var sync: Dictionary = lab_cfg.get("sync", {})
 	var reenter := bool(sync.get("reenter", true))
@@ -3994,11 +4206,19 @@ func _lab_step(dt: float) -> void:
 	for i in lab_agents.size():
 		if str(lab_agents[i].state) == "seek" or str(lab_agents[i].state) == "queue":
 			seekers.append(i)
-	seekers.sort_custom(func(a_i, b_i): return float(lab_agents[a_i].get("queue_t", 0.0)) < float(lab_agents[b_i].get("queue_t", 0.0)))
+	seekers.sort_custom(
+		func(a_i, b_i):
+			return (
+				float(lab_agents[a_i].get("queue_t", 0.0))
+				< float(lab_agents[b_i].get("queue_t", 0.0))
+			)
+	)
 
 	var admit_budget := 99
 	if queue_on:
-		admit_budget = 1 if str(sync.get("mode", "continuous")) != "wave" else int(sync.get("wave_size", 1))
+		admit_budget = (
+			1 if str(sync.get("mode", "continuous")) != "wave" else int(sync.get("wave_size", 1))
+		)
 
 	for a in lab_agents:
 		var st := str(a.state)
@@ -4024,7 +4244,10 @@ func _lab_step(dt: float) -> void:
 				a.state = "exit"
 				a.slot = -1
 				var ang := _lab_slot_ang(slot)
-				a["exit_target"] = center + Vector2(cos(ang), sin(ang)) * (float(lab_carousel.get("radius", 4.0)) + 28.0)
+				a["exit_target"] = (
+					center
+					+ Vector2(cos(ang), sin(ang)) * (float(lab_carousel.get("radius", 4.0)) + 28.0)
+				)
 			continue
 		if st == "exit":
 			var target: Vector2 = a.get("exit_target", center + Vector2(0, 40))
@@ -4056,7 +4279,9 @@ func _lab_step(dt: float) -> void:
 	for a in lab_agents:
 		if str(a.state) == "seek" or str(a.state) == "queue":
 			ordered.append(a)
-	ordered.sort_custom(func(x, y): return float(x.get("queue_t", 0.0)) < float(y.get("queue_t", 0.0)))
+	ordered.sort_custom(
+		func(x, y): return float(x.get("queue_t", 0.0)) < float(y.get("queue_t", 0.0))
+	)
 	for idx in ordered.size():
 		var a = ordered[idx]
 		var slot := int(a.get("slot", -1))
@@ -4066,7 +4291,13 @@ func _lab_step(dt: float) -> void:
 		if slot < 0:
 			# queue around carousel
 			var qang := (float(idx) / maxf(1.0, float(ordered.size()))) * TAU
-			var qpos := center + Vector2(cos(qang), sin(qang)) * (float(lab_carousel.get("radius", 4.0)) + 34.0 + float(idx % 3) * 8.0)
+			var qpos := (
+				center
+				+ (
+					Vector2(cos(qang), sin(qang))
+					* (float(lab_carousel.get("radius", 4.0)) + 34.0 + float(idx % 3) * 8.0)
+				)
+			)
 			_lab_move_toward(a, qpos, 22.0, dt)
 			a.state = "queue"
 			continue
@@ -4078,7 +4309,13 @@ func _lab_step(dt: float) -> void:
 			if queue_on:
 				# wait in a ring around the carousel until admitted
 				var qang := float(idx) * (TAU / maxf(1.0, float(ordered.size())))
-				var qpos := center + Vector2(cos(qang), sin(qang)) * (float(lab_carousel.get("radius", 4.0)) + 40.0 + float(idx % 3) * 10.0)
+				var qpos := (
+					center
+					+ (
+						Vector2(cos(qang), sin(qang))
+						* (float(lab_carousel.get("radius", 4.0)) + 40.0 + float(idx % 3) * 10.0)
+					)
+				)
 				_lab_move_toward(a, qpos, 22.0, dt)
 				a.state = "queue"
 			else:
@@ -4131,13 +4368,21 @@ func _lab_tick_draw() -> void:
 		if st == "riding":
 			clip = RIDE_CLIP
 		elif st == "boarding" or st == "seek" or st == "queue" or st == "exit":
-			clip = "Throng_Walk_Anim_Spritesheet" if ThrongClips.CLIPS.has("Throng_Walk_Anim_Spritesheet") else "ThrongA_Default"
+			clip = (
+				"Throng_Walk_Anim_Spritesheet"
+				if ThrongClips.CLIPS.has("Throng_Walk_Anim_Spritesheet")
+				else "ThrongA_Default"
+			)
 		elif st == "cooldown" or st == "idle":
 			clip = "ThrongA_Default"
 		var box: Vector2i = ThrongClips.CLIPS.get(clip, Vector2i(ThrongClips.BASE, 1))
 		var fps := 8.0
 		if st != "riding":
-			fps = float(ThrongTune.get_tune(clip).get("fps", 8.0)) if not ThrongTune.get_tune(clip).is_empty() else 8.0
+			fps = (
+				float(ThrongTune.get_tune(clip).get("fps", 8.0))
+				if not ThrongTune.get_tune(clip).is_empty()
+				else 8.0
+			)
 		var idx := 0
 		if st == "riding":
 			# sprite changes according to position/direction on the carousel (DIR/DIR GIRO to calibrate)
@@ -4226,12 +4471,19 @@ func _lab_draw() -> void:
 		draw_circle(main.cam_rig.to_iso(sp), 4.5, c)
 		# facing direction indicator
 		var dir := _lab_slot_dir(s)
-		draw_line(main.cam_rig.to_iso(sp), main.cam_rig.to_iso(sp + dir * 8.0), Color(0.95, 0.95, 1.0, 0.7), 2.0)
+		draw_line(
+			main.cam_rig.to_iso(sp),
+			main.cam_rig.to_iso(sp + dir * 8.0),
+			Color(0.95, 0.95, 1.0, 0.7),
+			2.0
+		)
 	# selected agent marker
 	if lab_selected_agent >= 0:
 		for a in lab_agents:
 			if int(a.get("id", -1)) == lab_selected_agent:
-				draw_circle(main.cam_rig.to_iso(a.get("pos", Vector2.ZERO)), 6.0, Color(1, 1, 0.4, 0.9))
+				draw_circle(
+					main.cam_rig.to_iso(a.get("pos", Vector2.ZERO)), 6.0, Color(1, 1, 0.4, 0.9)
+				)
 				break
 
 
@@ -4365,16 +4617,22 @@ func _lab_update_status() -> void:
 	var sync: Dictionary = lab_cfg.get("sync", {})
 	var mode := str(sync.get("mode", "continuous"))
 	var run := "PLAY" if lab_running else "PAUSA"
-	var msg := "%s | N=%d mont=%d suben=%d cola=%d modo=%s t=%.1fs" % [run, lab_agents.size(), riding, boarding, queue_n, mode, lab_sim_t]
+	var msg := (
+		"%s | N=%d mont=%d suben=%d cola=%d modo=%s t=%.1fs"
+		% [run, lab_agents.size(), riding, boarding, queue_n, mode, lab_sim_t]
+	)
 	if lab_name:
-		lab_name.text = "LABORATORIO TIOVIVO  -  centro(%.1f,%.1f) dist=%.1f slots=%d  ang0=%.0f miran=%s" % [
-			float(lab_carousel.get("center_offset", Vector2(18, 18)).x),
-			float(lab_carousel.get("center_offset", Vector2(18, 18)).y),
-			float(lab_carousel.get("seat_spacing", 0.0)),
-			int(lab_carousel.get("slots", 4)),
-			float(lab_carousel.get("slot_base_deg", 0.0)),
-			str(lab_carousel.get("face_mode", "inward"))
-		]
+		lab_name.text = (
+			"LABORATORIO TIOVIVO  -  centro(%.1f,%.1f) dist=%.1f slots=%d  ang0=%.0f miran=%s"
+			% [
+				float(lab_carousel.get("center_offset", Vector2(18, 18)).x),
+				float(lab_carousel.get("center_offset", Vector2(18, 18)).y),
+				float(lab_carousel.get("seat_spacing", 0.0)),
+				int(lab_carousel.get("slots", 4)),
+				float(lab_carousel.get("slot_base_deg", 0.0)),
+				str(lab_carousel.get("face_mode", "inward"))
+			]
+		)
 	_lab_set_status(msg)
 
 

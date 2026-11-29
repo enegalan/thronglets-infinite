@@ -1,0 +1,24 @@
+# GDScript linter config (gdtoolkit / gdlint).
+# Docs: https://github.com/Scony/godot-gdscript-toolkit/wiki/3.-Linter
+
+disable:
+  # Project uses `extends` before `class_name` (Godot editor default).
+  - class-definitions-order
+  # Existing modules are large; tighten later if desired.
+  - max-file-lines
+  - max-public-methods
+  - max-returns
+  - function-arguments-number
+  - no-elif-return
+  - no-else-return
+  # Many intentional long call/dict lines; format does not wrap them.
+  - max-line-length
+
+# Allow intentional unused locals (`_tmp`) and CONSTANT_CASE class catalogs.
+function-variable-name: '_?[a-z][a-z0-9]*(_[a-z0-9]+)*'
+class-variable-name: '(_?[a-z][a-z0-9]*(_[a-z0-9]+)*|[A-Z][A-Z0-9]*(_[A-Z0-9]+)*)'
+
+excluded_directories: !!set
+  .git: null
+  .godot: null
+  references: null

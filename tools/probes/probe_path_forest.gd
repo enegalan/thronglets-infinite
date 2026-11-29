@@ -195,8 +195,12 @@ func _case_corner_trap(sim, origin: Vector2i) -> Array[String]:
 	var opt: float = _manhattan(start_at, goal)
 	if float(result.path_len) > opt * 2.2 + 16.0:
 		errors.append("corner: wasteful path=%.1f opt=%.1f" % [float(result.path_len), opt])
-	print("corner d=%.1f path=%.1f opt=%.1f blocked=%d" % [
-		float(result.dist), float(result.path_len), opt, int(result.blocked_hits)])
+	print(
+		(
+			"corner d=%.1f path=%.1f opt=%.1f blocked=%d"
+			% [float(result.dist), float(result.path_len), opt, int(result.blocked_hits)]
+		)
+	)
 	return errors
 
 
@@ -228,8 +232,12 @@ func _case_narrow_gap(sim, origin: Vector2i) -> Array[String]:
 	var opt: float = _manhattan(start_at, goal)
 	if float(result.path_len) > opt * 1.8 + 12.0:
 		errors.append("gap: wasteful path=%.1f opt=%.1f" % [float(result.path_len), opt])
-	print("gap d=%.1f path=%.1f opt=%.1f blocked=%d" % [
-		float(result.dist), float(result.path_len), opt, int(result.blocked_hits)])
+	print(
+		(
+			"gap d=%.1f path=%.1f opt=%.1f blocked=%d"
+			% [float(result.dist), float(result.path_len), opt, int(result.blocked_hits)]
+		)
+	)
 	return errors
 
 
@@ -263,12 +271,24 @@ func _case_rock_detour(sim, origin: Vector2i) -> Array[String]:
 	if int(result.blocked_hits) > 0:
 		errors.append("rock: stood on blocked (%d)" % int(result.blocked_hits))
 	if float(result.dist) > 3.0:
-		errors.append("rock: missed detour goal d=%.1f at %s" % [float(result.dist), str(result.pos)])
+		errors.append(
+			"rock: missed detour goal d=%.1f at %s" % [float(result.dist), str(result.pos)]
+		)
 	var opt: float = _manhattan(start_at, goal) + float(Catalog.TILE) * 4.0
 	if float(result.path_len) > opt * 2.0 + 24.0:
 		errors.append("rock: wasteful path=%.1f budget=%.1f" % [float(result.path_len), opt * 2.0])
-	print("rock d=%.1f path=%.1f budget=%.1f blocked=%d trees=%d" % [
-		float(result.dist), float(result.path_len), opt * 2.0, int(result.blocked_hits), planted])
+	print(
+		(
+			"rock d=%.1f path=%.1f budget=%.1f blocked=%d trees=%d"
+			% [
+				float(result.dist),
+				float(result.path_len),
+				opt * 2.0,
+				int(result.blocked_hits),
+				planted
+			]
+		)
+	)
 	return errors
 
 
@@ -302,8 +322,12 @@ func _case_forest_maze(sim, origin: Vector2i) -> Array[String]:
 	var opt: float = _manhattan(start_at, goal) + float(Catalog.TILE) * 4.0
 	if float(result.path_len) > opt * 2.5 + 32.0:
 		errors.append("maze: wasteful path=%.1f budget=%.1f" % [float(result.path_len), opt * 2.5])
-	print("maze d=%.1f path=%.1f budget=%.1f blocked=%d" % [
-		float(result.dist), float(result.path_len), opt * 2.5, int(result.blocked_hits)])
+	print(
+		(
+			"maze d=%.1f path=%.1f budget=%.1f blocked=%d"
+			% [float(result.dist), float(result.path_len), opt * 2.5, int(result.blocked_hits)]
+		)
+	)
 	return errors
 
 

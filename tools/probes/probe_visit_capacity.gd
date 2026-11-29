@@ -2,7 +2,6 @@ extends SceneTree
 
 ## Prove dwell/theatre capacity_info + occupancy_text (FULL/LLENO), and factories stay empty.
 
-
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
@@ -74,9 +73,16 @@ func _run() -> void:
 	if not bool(info.get("visit", false)):
 		errors.append("dwell not marked visit: %s" % str(info))
 	if not bool(info.get("full", false)):
-		errors.append("dwell not full after %d guests: %s live=%d" % [home_cap, str(info), sim.building_sim._live_guests(home)])
+		errors.append(
+			(
+				"dwell not full after %d guests: %s live=%d"
+				% [home_cap, str(info), sim.building_sim._live_guests(home)]
+			)
+		)
 	if sim.building_sim.occupancy_text(home) != "LLENO":
-		errors.append("dwell occupancy expected LLENO got '%s'" % sim.building_sim.occupancy_text(home))
+		errors.append(
+			"dwell occupancy expected LLENO got '%s'" % sim.building_sim.occupancy_text(home)
+		)
 	# Theatre partial: gauge only, no "n/cap" text.
 	var t_rim: Vector2 = sim.collision._approach_building(show_b, -1)
 	var tid = sim.world_entities._push_slot(t_rim.x, t_rim.y, 90.0, 90.0, 20.0, 0.0, 0)
@@ -87,17 +93,36 @@ func _run() -> void:
 		if int(tinfo.get("n", 0)) < 1 or bool(tinfo.get("full", true)):
 			errors.append("theatre partial expected n>=1 not full: %s" % str(tinfo))
 		if sim.building_sim.occupancy_text(show_b) != "":
-			errors.append("theatre partial must not show counter, got '%s'" % sim.building_sim.occupancy_text(show_b))
+			errors.append(
+				(
+					"theatre partial must not show counter, got '%s'"
+					% sim.building_sim.occupancy_text(show_b)
+				)
+			)
 	home.guests = []
 	if sim.building_sim.occupancy_text(home) != "":
-		errors.append("empty dwell must not show counter, got '%s'" % sim.building_sim.occupancy_text(home))
+		errors.append(
+			"empty dwell must not show counter, got '%s'" % sim.building_sim.occupancy_text(home)
+		)
 	# Factory must never report capacity marks.
 	if not sim.building_sim.capacity_info(factory).is_empty():
-		errors.append("factory capacity_info should be empty: %s" % str(sim.building_sim.capacity_info(factory)))
+		errors.append(
+			(
+				"factory capacity_info should be empty: %s"
+				% str(sim.building_sim.capacity_info(factory))
+			)
+		)
 	if sim.building_sim.occupancy_text(factory) != "":
-		errors.append("factory occupancy should be empty got '%s'" % sim.building_sim.occupancy_text(factory))
+		errors.append(
+			"factory occupancy should be empty got '%s'" % sim.building_sim.occupancy_text(factory)
+		)
 	if errors.is_empty():
-		print("PROBE PASS dwell_full=%s theatre=%s factory_empty=1" % [str(info), str(sim.building_sim.capacity_info(show_b))])
+		print(
+			(
+				"PROBE PASS dwell_full=%s theatre=%s factory_empty=1"
+				% [str(info), str(sim.building_sim.capacity_info(show_b))]
+			)
+		)
 	else:
 		for e in errors:
 			print("PROBE FAIL %s" % e)

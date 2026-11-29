@@ -1,6 +1,5 @@
 extends SceneTree
 
-
 ## Headless check that revealed land grows without hard island bounds.
 
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
@@ -44,9 +43,24 @@ func _run() -> void:
 	var added8: int = sim.island_gen.shape_island()
 	var r8: float = sim.island_gen.island_reach()
 	var land8 = _count_land(sim)
-	print("tier8 reach=", r8, " land=", land8, " added=", added8, " chunks=", sim.chunks.size(), " keys=", sim.chunks.keys())
-	print("milestone8=", sim.dialogue._milestone_at(8), " milestone9=", sim.dialogue._milestone_at(9))
-	var ok: bool = r0 == 170.0 and r3 > 252.0 and r8 > r3 and land8 > land3 and sim.chunks.size() > 1
+	print(
+		"tier8 reach=",
+		r8,
+		" land=",
+		land8,
+		" added=",
+		added8,
+		" chunks=",
+		sim.chunks.size(),
+		" keys=",
+		sim.chunks.keys()
+	)
+	print(
+		"milestone8=", sim.dialogue._milestone_at(8), " milestone9=", sim.dialogue._milestone_at(9)
+	)
+	var ok: bool = (
+		r0 == 170.0 and r3 > 252.0 and r8 > r3 and land8 > land3 and sim.chunks.size() > 1
+	)
 	print("PASS" if ok else "FAIL")
 	quit(0 if ok else 1)
 

@@ -73,10 +73,12 @@ var bld_card_title: Label
 ## Body label on the building info card.
 var bld_card_body: Label
 
+
 ## Registers the world host and camera used to position every mark overlay.
 func setup(p_host: Node2D, p_cam_rig: CameraRig) -> void:
 	host = p_host
 	cam_rig = p_cam_rig
+
 
 ## Spawns pollution sprites and market sign root.
 func attach_world_nodes(world_host: Node2D, p_ui_assets) -> void:
@@ -98,6 +100,7 @@ func attach_world_nodes(world_host: Node2D, p_ui_assets) -> void:
 	pollution_bld.scale = Vector2(0.35, 0.35)
 	world_host.add_child(pollution_bld)
 	ensure_factory_slice_texs()
+
 
 ## Creates speech bubbles, capacity labels, and ring dashes.
 func build_marks() -> void:
@@ -209,7 +212,11 @@ func sync_marks() -> void:
 		# Prefer live feet: gaze teleport moves pos_* while bark.x/y can lag while frozen.
 		var at := Vector2(float(bark.x), float(bark.y))
 		var tip_lift := 14.0
-		if throng_id >= 0 and throng_id < sim.slot_count and sim.state[throng_id] == Catalog.ST_LIVING:
+		if (
+			throng_id >= 0
+			and throng_id < sim.slot_count
+			and sim.state[throng_id] == Catalog.ST_LIVING
+		):
 			if on_throng_hidden_indoors.call(sim, throng_id):
 				panel.visible = false
 				tail.visible = false
@@ -355,7 +362,11 @@ func sync_capacity_marks(sim: ThrongletSim, view: Rect2) -> void:
 			fill.position = track.position
 			fill.size = Vector2(width, BAR_H)
 			fill.visible = amount >= 0.02
-			fill.modulate = Color(0.95, 0.28, 0.28) if full else Color(91.0 / 255.0, 198.0 / 255.0, 230.0 / 255.0)
+			fill.modulate = (
+				Color(0.95, 0.28, 0.28)
+				if full
+				else Color(91.0 / 255.0, 198.0 / 255.0, 230.0 / 255.0)
+			)
 			bar_n += 1
 		var cap_text: String = sim.building_sim.occupancy_text(b)
 		if cap_text != "" and full_n < full_labels.size():
@@ -501,7 +512,9 @@ func sync_building_alert(sim: ThrongletSim) -> void:
 			continue
 		if not sim.building_sim.building_is_polluted(b):
 			continue
-		pollution_bld.position = host.cam_rig.to_iso(Vector2(float(b.x), float(b.y))) + Vector2(0, -36)
+		pollution_bld.position = (
+			host.cam_rig.to_iso(Vector2(float(b.x), float(b.y))) + Vector2(0, -36)
+		)
 		pollution_bld.visible = true
 		found = true
 		break
@@ -575,7 +588,9 @@ func build_building_card() -> void:
 	panel.position = Vector2.ZERO
 	panel.size = Vector2(CARD_W, CARD_H)
 	var style := StyleBoxTexture.new()
-	style.texture = host.ui_assets.tex("res://resources/ui/atlas/Sprites-Tooltip/UI_TooltipUI_SpriteSheet.png")
+	style.texture = host.ui_assets.tex(
+		"res://resources/ui/atlas/Sprites-Tooltip/UI_TooltipUI_SpriteSheet.png"
+	)
 	style.texture_margin_left = 18
 	style.texture_margin_right = 18
 	style.texture_margin_top = 18
@@ -612,7 +627,9 @@ func build_building_card() -> void:
 	bld_card_body.add_theme_color_override("font_color", Color(0.18, 0.18, 0.2))
 	col.add_child(bld_card_body)
 	var icon := TextureRect.new()
-	icon.texture = host.ui_assets.tex("res://resources/ui/atlas/Sprites-Tooltip/UI_TooltipUI_InfoIcon.png")
+	icon.texture = host.ui_assets.tex(
+		"res://resources/ui/atlas/Sprites-Tooltip/UI_TooltipUI_InfoIcon.png"
+	)
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -629,7 +646,11 @@ func sync_building_card(sim: ThrongletSim, view: Rect2) -> void:
 		return
 	var bid: int = int(host.selected_bld)
 	var bld: Dictionary = sim.building_by_id.get(bid, {})
-	if bld.is_empty() or bool(bld.get("dead", false)) or not Catalog.building_selectable(int(bld.kind)):
+	if (
+		bld.is_empty()
+		or bool(bld.get("dead", false))
+		or not Catalog.building_selectable(int(bld.kind))
+	):
 		bld_card.visible = false
 		return
 	var kind: int = int(bld.kind)
@@ -769,7 +790,11 @@ func build_need_card(root: Control) -> void:
 ## Fills need gauges and pollution throng marker.
 func sync_need_bars() -> void:
 	var sim: ThrongletSim = ThrongletSimServer
-	var show: bool = host.selected >= 0 and host.selected < sim.slot_count and sim.state[host.selected] != Catalog.ST_VACANT
+	var show: bool = (
+		host.selected >= 0
+		and host.selected < sim.slot_count
+		and sim.state[host.selected] != Catalog.ST_VACANT
+	)
 	host.need_show = show
 	if host.need_card != null:
 		host.need_card.visible = show
@@ -804,8 +829,12 @@ func sync_need_bars() -> void:
 		else:
 			fill.modulate = Color(91.0 / 255.0, 198.0 / 255.0, 230.0 / 255.0)
 	if pollution_mark != null:
-		var origin: Vector2 = host.cam_rig.to_iso(Vector2(sim.pos_x[host.selected], sim.pos_y[host.selected]))
-		var dirty := sim.state[host.selected] == Catalog.ST_LIVING and sim.clean[host.selected] < 40.0
+		var origin: Vector2 = host.cam_rig.to_iso(
+			Vector2(sim.pos_x[host.selected], sim.pos_y[host.selected])
+		)
+		var dirty := (
+			sim.state[host.selected] == Catalog.ST_LIVING and sim.clean[host.selected] < 40.0
+		)
 		pollution_mark.visible = dirty
 		pollution_mark.position = origin + Vector2(-24, -28)
 

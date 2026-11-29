@@ -36,11 +36,11 @@ var _get_title_menu: Callable
 
 ## Wires host, media, assets, and title accessors.
 func setup(
-		p_host: Node2D,
-		p_media,
-		p_ui_assets,
-		get_title_root: Callable,
-		get_title_menu: Callable,
+	p_host: Node2D,
+	p_media,
+	p_ui_assets,
+	get_title_root: Callable,
+	get_title_menu: Callable,
 ) -> void:
 	host = p_host
 	media = p_media
@@ -60,9 +60,10 @@ func build(root: Control) -> void:
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.color = Color(0, 0, 0, 0.15)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	dim.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.pressed:
-			close()
+	dim.gui_input.connect(
+		func(event: InputEvent) -> void:
+			if event is InputEventMouseButton and event.pressed:
+				close()
 	)
 	video_library.add_child(dim)
 
@@ -152,7 +153,9 @@ func build(root: Control) -> void:
 ## Shows library and lays out shell geometry.
 func open() -> void:
 	media.play("ui")
-	var title_menu: Control = _get_title_menu.call() as Control if _get_title_menu.is_valid() else null
+	var title_menu: Control = (
+		_get_title_menu.call() as Control if _get_title_menu.is_valid() else null
+	)
 	if title_menu != null:
 		title_menu.visible = false
 	fill()
@@ -172,7 +175,9 @@ func close() -> void:
 func layout_shell() -> void:
 	if video_library_shell == null:
 		return
-	var title_root: Control = _get_title_root.call() as Control if _get_title_root.is_valid() else null
+	var title_root: Control = (
+		_get_title_root.call() as Control if _get_title_root.is_valid() else null
+	)
 	var area := title_root.size if title_root != null else host.get_viewport_rect().size
 	if area.x < 8.0 or area.y < 8.0:
 		area = Vector2(640, 360)
@@ -216,7 +221,9 @@ func layout_shell() -> void:
 		title.size = Vector2(inner_size.x - side_pad * 2.0 - 16, title_h)
 	var top := inner_pos.y + 2 + title_h + cyan_gap
 	var plate_pos := Vector2(inner_pos.x + side_pad, top)
-	var plate_size := Vector2(inner_size.x - side_pad * 2.0, maxf(8.0, inner_pos.y + inner_size.y - top - 4))
+	var plate_size := Vector2(
+		inner_size.x - side_pad * 2.0, maxf(8.0, inner_pos.y + inner_size.y - top - 4)
+	)
 	var plate := video_library_shell.get_node_or_null("Plate") as Control
 	if plate != null:
 		plate.position = plate_pos
@@ -287,10 +294,13 @@ func video_library_cell(entry: Dictionary) -> VBoxContainer:
 	var clip_id := str(entry.id)
 	var unlocked := video_unlocked(clip_id)
 	var thumb_key := str(entry.thumb)
-	var thumb_path := "res://resources/ui/video/%s_thumbnail%s.png" % [
-		thumb_key,
-		"" if unlocked else "_locked",
-	]
+	var thumb_path := (
+		"res://resources/ui/video/%s_thumbnail%s.png"
+		% [
+			thumb_key,
+			"" if unlocked else "_locked",
+		]
+	)
 	var cell := VBoxContainer.new()
 	cell.add_theme_constant_override("separation", 2)
 	cell.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -327,4 +337,3 @@ func video_library_pick(clip_id: String, unlocked: bool) -> void:
 	if not media.play_video(clip_id, true):
 		media.video_from_library = false
 		open()
-

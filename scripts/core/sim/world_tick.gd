@@ -10,6 +10,7 @@ var sim
 func _init(sim_ref) -> void:
 	sim = sim_ref
 
+
 ## Regrow stumps into trees and expire queued tree seed plantings.
 func _tick_trees(dt: float) -> void:
 	for feat in sim.features:
@@ -38,7 +39,6 @@ func _tick_trees(dt: float) -> void:
 	sim.tree_seeds = kept
 
 
-
 ## Spawn a tree feature when the tile is clear of blockers.
 func _try_plant_tree(x: float, y: float) -> void:
 	if sim.collision._blocked(x, y):
@@ -48,7 +48,6 @@ func _try_plant_tree(x: float, y: float) -> void:
 	if not sim.world_entities._building_at(x, y, 10.0).is_empty():
 		return
 	sim.world_entities._add_feature(Catalog.FEAT_TREE, x, y, 1, 0, true)
-
 
 
 ## Airborne egg item fall and landing prompt when it touches ground.
@@ -68,7 +67,6 @@ func _tick_egg(it: Dictionary, dt: float) -> void:
 		sim.sfx_queue.append("egg_land")
 
 
-
 ## South footprint edge used as haul loot approach point for a building.
 func _loot_spot(b: Dictionary) -> Vector2:
 	var size = Catalog.footprint_for_building(int(b.kind))
@@ -77,7 +75,6 @@ func _loot_spot(b: Dictionary) -> Vector2:
 	if not sim.collision._blocked(spot.x, spot.y):
 		return spot
 	return sim.collision._approach_spot(float(b.x), float(b.y), south + 8.0)
-
 
 
 ## Decays corpse timers and vacates slots when bodies expire from neglect.
@@ -95,7 +92,6 @@ func _tick_corpses(dt: float) -> void:
 			sim.world_entities._vacate(id)
 			continue
 		k += 1
-
 
 
 ## Factory mishap paints nearby grass/dirt with goo tiles once the mop is owned.
@@ -118,7 +114,6 @@ func _spill_goo(x: float, y: float, amount: int) -> void:
 			sim.goo_count += 1
 
 
-
 ## Per-frame aura on fire, totem, and curer features: soiling, fun boost, heal SFX.
 func _tick_props(dt: float) -> void:
 	for feat in sim.features:
@@ -132,9 +127,13 @@ func _tick_props(dt: float) -> void:
 				if sim.state[id] == Catalog.ST_LIVING:
 					sim.clean[id] = maxf(0.0, sim.clean[id] - 8.0 * dt)
 		elif kind == Catalog.FEAT_TOTEM:
-			sim.building_sim._boost(float(feat.x), float(feat.y), 32.0, 4, 0.0, 0.0, 4.0 * dt, 0.0, sim.ACT_PLAY)
+			sim.building_sim._boost(
+				float(feat.x), float(feat.y), 32.0, 4, 0.0, 0.0, 4.0 * dt, 0.0, sim.ACT_PLAY
+			)
 		elif kind == Catalog.FEAT_CURER:
-			sim.building_sim._boost(float(feat.x), float(feat.y), 28.0, 3, 1.5 * dt, 5.0 * dt, 0.0, 0.0, sim.ACT_BATH)
+			sim.building_sim._boost(
+				float(feat.x), float(feat.y), 28.0, 3, 1.5 * dt, 5.0 * dt, 0.0, 0.0, sim.ACT_BATH
+			)
 			var healed = false
 			for raw in sim.spatial.query_radius(float(feat.x), float(feat.y), 28.0):
 				if sim.state[int(raw)] == Catalog.ST_LIVING:
@@ -145,7 +144,6 @@ func _tick_props(dt: float) -> void:
 				if float(feat.snd) <= 0.0:
 					feat.snd = 5.0
 					sim.sfx_queue.append("heal")
-
 
 
 ## Advances monolith spawn animation and fires _touch_monolith when a living agent enters range.
@@ -179,6 +177,3 @@ func _tick_monoliths(dt: float, allow_touch: bool = true) -> void:
 			continue
 		feat.triggered = true
 		sim.dialogue._touch_monolith(feat)
-
-
-

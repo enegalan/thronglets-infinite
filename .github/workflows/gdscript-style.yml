@@ -1,0 +1,38 @@
+name: gdscript style
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '**.gd'
+      - 'gdlintrc'
+      - 'gdformatrc'
+      - '.github/workflows/gdscript-style.yml'
+  pull_request:
+    paths:
+      - '**.gd'
+      - 'gdlintrc'
+      - 'gdformatrc'
+      - '.github/workflows/gdscript-style.yml'
+
+concurrency:
+  group: gdscript-style-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  style:
+    name: format + lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up gdtoolkit
+        uses: Scony/godot-gdscript-toolkit@master
+
+      - name: Check formatting
+        run: gdformat --check scripts/ tools/ asset_frames.gd
+
+      - name: Lint
+        run: gdlint scripts/ tools/ asset_frames.gd

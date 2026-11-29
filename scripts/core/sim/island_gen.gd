@@ -130,7 +130,9 @@ func seed_mine_nodes(cx: int, cy: int) -> void:
 				continue
 			var fx := float((cx * Catalog.CHUNK + lx) * Catalog.TILE + 8)
 			var fy := float((cy * Catalog.CHUNK + ly) * Catalog.TILE + 8)
-			if not sim.world_entities._add_feature(Catalog.FEAT_SUPER, fx, fy, 1, 2, true).is_empty():
+			if not (
+				sim.world_entities._add_feature(Catalog.FEAT_SUPER, fx, fy, 1, 2, true).is_empty()
+			):
 				return
 
 
@@ -143,7 +145,12 @@ func mine_spot_ok(cx: int, cy: int, lx: int, ly: int, tiles, mid_min: float) -> 
 			if nx < 0 or ny < 0 or nx >= Catalog.CHUNK or ny >= Catalog.CHUNK:
 				return false
 			var tile := int(tiles[ny * Catalog.CHUNK + nx])
-			if tile == Catalog.TILE_VOID or tile == Catalog.TILE_WATER or tile == Catalog.TILE_MOUNTAIN or tile == Catalog.TILE_RUBBLE:
+			if (
+				tile == Catalog.TILE_VOID
+				or tile == Catalog.TILE_WATER
+				or tile == Catalog.TILE_MOUNTAIN
+				or tile == Catalog.TILE_RUBBLE
+			):
 				return false
 			var wx := float((cx * Catalog.CHUNK + nx) * Catalog.TILE + 8)
 			var wy := float((cy * Catalog.CHUNK + ny) * Catalog.TILE + 8)
@@ -156,7 +163,12 @@ func mine_spot_ok(cx: int, cy: int, lx: int, ly: int, tiles, mid_min: float) -> 
 				return false
 	if mid_min > 0.0:
 		var mid := float(Catalog.CHUNK * Catalog.TILE) * 0.5
-		if sim.spatial._dist_point(mid, mid, float(lx * Catalog.TILE + 8), float(ly * Catalog.TILE + 8)) < mid_min:
+		if (
+			sim.spatial._dist_point(
+				mid, mid, float(lx * Catalog.TILE + 8), float(ly * Catalog.TILE + 8)
+			)
+			< mid_min
+		):
 			return false
 	return true
 
@@ -164,7 +176,11 @@ func mine_spot_ok(cx: int, cy: int, lx: int, ly: int, tiles, mid_min: float) -> 
 ## Returns whether a world point lies inside the wobbled island disk.
 func disk_land(x: float, y: float, mid: float, reach: float, phase: float) -> bool:
 	var ang := atan2(y - mid, x - mid)
-	var wobble := sin(ang * 2.0 + phase) * 20.0 + sin(ang * 5.0 + phase * 1.4) * 10.0 + sin(ang * 7.0 + 0.8) * 5.0
+	var wobble := (
+		sin(ang * 2.0 + phase) * 20.0
+		+ sin(ang * 5.0 + phase * 1.4) * 10.0
+		+ sin(ang * 7.0 + 0.8) * 5.0
+	)
 	return sim.spatial._dist_point(mid, mid, x, y) <= reach + wobble
 
 
@@ -199,7 +215,9 @@ func paint_water(tiles: PackedByteArray, cx: int, cy: int) -> PackedByteArray:
 		away = outward
 	var side := Vector2(-away.y, away.x)
 	var mid := local_mid()
-	var origin := Vector2(float(cx * Catalog.CHUNK * Catalog.TILE), float(cy * Catalog.CHUNK * Catalog.TILE))
+	var origin := Vector2(
+		float(cx * Catalog.CHUNK * Catalog.TILE), float(cy * Catalog.CHUNK * Catalog.TILE)
+	)
 	var lake := Vector2(mid, mid) + side * 78.0 + away * 24.0
 	var made := 0
 	for ly in Catalog.CHUNK:
@@ -215,7 +233,11 @@ func paint_water(tiles: PackedByteArray, cx: int, cy: int) -> PackedByteArray:
 		for lx in Catalog.CHUNK:
 			var idx := ly * Catalog.CHUNK + lx
 			var tile := int(tiles[idx])
-			if tile != Catalog.TILE_GRASS and tile != Catalog.TILE_DIRT and tile != Catalog.TILE_BLOOM:
+			if (
+				tile != Catalog.TILE_GRASS
+				and tile != Catalog.TILE_DIRT
+				and tile != Catalog.TILE_BLOOM
+			):
 				continue
 			var px := float(lx * Catalog.TILE + 8)
 			var py := float(ly * Catalog.TILE + 8)
@@ -225,14 +247,30 @@ func paint_water(tiles: PackedByteArray, cx: int, cy: int) -> PackedByteArray:
 				continue
 			var wx := origin.x + px
 			var wy := origin.y + py
-			if not sim.world_entities._feature_at(wx, wy, 6.0).is_empty() or not sim.world_entities._building_at(wx, wy, 8.0).is_empty():
+			if (
+				not sim.world_entities._feature_at(wx, wy, 6.0).is_empty()
+				or not sim.world_entities._building_at(wx, wy, 8.0).is_empty()
+			):
 				continue
 			tiles[idx] = Catalog.TILE_WATER
 	return tiles
 
 
 ## Decides whether a grass cell should become water in layout passes.
-func wet_cell(tiles: PackedByteArray, lx: int, ly: int, mid: float, origin: Vector2, bay: Vector2, away: Vector2, pond: Vector2, camp: float, bay_rx: float, bay_ry: float, pond_r: float) -> bool:
+func wet_cell(
+	tiles: PackedByteArray,
+	lx: int,
+	ly: int,
+	mid: float,
+	origin: Vector2,
+	bay: Vector2,
+	away: Vector2,
+	pond: Vector2,
+	camp: float,
+	bay_rx: float,
+	bay_ry: float,
+	pond_r: float
+) -> bool:
 	var idx := ly * Catalog.CHUNK + lx
 	var tile := int(tiles[idx])
 	if tile != Catalog.TILE_GRASS and tile != Catalog.TILE_DIRT and tile != Catalog.TILE_BLOOM:
@@ -243,7 +281,10 @@ func wet_cell(tiles: PackedByteArray, lx: int, ly: int, mid: float, origin: Vect
 		return false
 	var wx := origin.x + px
 	var wy := origin.y + py
-	if not sim.world_entities._feature_at(wx, wy, 6.0).is_empty() or not sim.world_entities._building_at(wx, wy, 8.0).is_empty():
+	if (
+		not sim.world_entities._feature_at(wx, wy, 6.0).is_empty()
+		or not sim.world_entities._building_at(wx, wy, 8.0).is_empty()
+	):
 		return false
 	if ellipse(px, py, bay, away, bay_rx, bay_ry) <= 1.0:
 		return true
@@ -251,7 +292,9 @@ func wet_cell(tiles: PackedByteArray, lx: int, ly: int, mid: float, origin: Vect
 
 
 ## Samples well-separated anchor points for groves and rock clusters.
-func pick_points(cx: int, cy: int, want: int, min_mid: float, apart: float, salt: int) -> Array[Vector2]:
+func pick_points(
+	cx: int, cy: int, want: int, min_mid: float, apart: float, salt: int
+) -> Array[Vector2]:
 	var found: Array[Vector2] = []
 	var mid := local_mid()
 	var n := 0
@@ -380,7 +423,9 @@ func top_up_island(cx: int, cy: int, groves: Array[Vector2], rocks: Array[Vector
 	# Keep the interior open for buildings, but guarantee a healthy baseline of trees and ores.
 	var want: Dictionary = prop_targets(cx, cy)
 	var trees := count_kind_on(cx, cy, Catalog.FEAT_TREE)
-	var stones := count_kind_on(cx, cy, Catalog.FEAT_ROCK) + count_kind_on(cx, cy, Catalog.FEAT_BIGROCK)
+	var stones := (
+		count_kind_on(cx, cy, Catalog.FEAT_ROCK) + count_kind_on(cx, cy, Catalog.FEAT_BIGROCK)
+	)
 	var ore_rocks := count_ore_rocks_on(cx, cy)
 	var guard := 0
 	while trees < int(want.trees) and guard < 160:
@@ -388,7 +433,12 @@ func top_up_island(cx: int, cy: int, groves: Array[Vector2], rocks: Array[Vector
 		var spot := free_land_near(cx, cy, groves, guard)
 		if spot.x < 0.0:
 			continue
-		if sim.world_entities._add_feature(Catalog.FEAT_TREE, spot.x, spot.y, 1, 0, true).is_empty():
+		if (
+			sim
+			. world_entities
+			. _add_feature(Catalog.FEAT_TREE, spot.x, spot.y, 1, 0, true)
+			. is_empty()
+		):
 			continue
 		trees += 1
 	guard = 0
@@ -398,7 +448,12 @@ func top_up_island(cx: int, cy: int, groves: Array[Vector2], rocks: Array[Vector
 		if rock.x < 0.0:
 			continue
 		var ore := 1 if guard % 3 != 0 else 0
-		if sim.world_entities._add_feature(Catalog.FEAT_ROCK, rock.x, rock.y, 1 + ore, ore, true).is_empty():
+		if (
+			sim
+			. world_entities
+			. _add_feature(Catalog.FEAT_ROCK, rock.x, rock.y, 1 + ore, ore, true)
+			. is_empty()
+		):
 			continue
 		stones += 1
 		if ore > 0:
@@ -409,7 +464,12 @@ func top_up_island(cx: int, cy: int, groves: Array[Vector2], rocks: Array[Vector
 		var rock := free_land_near(cx, cy, rocks, guard + 7)
 		if rock.x < 0.0:
 			continue
-		if sim.world_entities._add_feature(Catalog.FEAT_ROCK, rock.x, rock.y, 2, 1, true).is_empty():
+		if (
+			sim
+			. world_entities
+			. _add_feature(Catalog.FEAT_ROCK, rock.x, rock.y, 2, 1, true)
+			. is_empty()
+		):
 			continue
 		ore_rocks += 1
 		stones += 1
@@ -448,7 +508,9 @@ func scatter_island(cx: int, cy: int) -> void:
 		return
 	var groves := pick_points(cx, cy, 6, sim.SPAWN_CLEAR + 8.0, 52.0, 2)
 	var rocks := pick_points(cx, cy, 5, sim.SPAWN_CLEAR + 12.0, 72.0, 6)
-	var origin := Vector2(float(cx * Catalog.CHUNK * Catalog.TILE), float(cy * Catalog.CHUNK * Catalog.TILE))
+	var origin := Vector2(
+		float(cx * Catalog.CHUNK * Catalog.TILE), float(cy * Catalog.CHUNK * Catalog.TILE)
+	)
 	for ly in Catalog.CHUNK:
 		for lx in Catalog.CHUNK:
 			if not open_ground(cx, cy, lx, ly):
@@ -588,7 +650,11 @@ func shape_island() -> int:
 		var under: int = int(sim.collision._tile_at(float(feat.x), float(feat.y)))
 		if under == Catalog.TILE_VOID or under == Catalog.TILE_WATER:
 			sim.world_entities._kill_feature(feat)
-		elif bool(feat.get("rooted", false)) and not sim.world_entities._is_mine_node(int(feat.kind)) and not sim.collision._land_inland(float(feat.x), float(feat.y)):
+		elif (
+			bool(feat.get("rooted", false))
+			and not sim.world_entities._is_mine_node(int(feat.kind))
+			and not sim.collision._land_inland(float(feat.x), float(feat.y))
+		):
 			sim.world_entities._kill_feature(feat)
 	var new_set := {}
 	for c in new_chunks:

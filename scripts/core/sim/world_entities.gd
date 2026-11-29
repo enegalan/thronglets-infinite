@@ -10,16 +10,15 @@ var sim
 func _init(sim_ref) -> void:
 	sim = sim_ref
 
+
 ## Maximum living thronglets allowed from walkable open cells on the revealed island.
 func colony_cap() -> int:
 	return maxi(2, int(floor(float(_walk_cells()) / float(Catalog.SPACE_PER_THRONG))))
 
 
-
 ## Drops cached walkable-cell tally when terrain, props, or buildings change footprint.
 func _invalidate_walk_cells() -> void:
 	sim._walk_cells_cache = -1
-
 
 
 ## Counts unobstructed tile cells in revealed chunks for population cap and mitosis checks.
@@ -47,17 +46,18 @@ func _walk_cells() -> int:
 	return n
 
 
-
 ## Blocks reproduction when at slot cap, colony cap, or local crowding around the parent.
 func _space_blocks_mitosis(i: int) -> bool:
 	if sim.slot_count >= Catalog.MAX_SLOTS or sim.living >= colony_cap():
 		_tell_space_cap()
 		return true
-	if _count_living_near(sim.pos_x[i], sim.pos_y[i], Catalog.LOCAL_CROWD_R) >= Catalog.LOCAL_CROWD_N:
+	if (
+		_count_living_near(sim.pos_x[i], sim.pos_y[i], Catalog.LOCAL_CROWD_R)
+		>= Catalog.LOCAL_CROWD_N
+	):
 		_tell_space_cap()
 		return true
 	return false
-
 
 
 ## One-shot UI note and tutorial ping when mitosis fails for lack of buildable space.
@@ -69,7 +69,6 @@ func _tell_space_cap() -> void:
 	if not sim.learn_talked and sim.living >= 2 and not sim.testing:
 		sim.learn_talked = true
 		sim.dialogue._queue_talk("learn_self", {})
-
 
 
 ## Grow per-agent timer arrays when loading older saves missing fields.
@@ -96,15 +95,18 @@ func _ensure_agent_timers(i: int) -> void:
 		sim.bloody.append(0)
 
 
-
 ## Horizontal footprint span used when testing feature footing.
 func _span_for_feature(kind: int) -> Vector2:
-	if kind == Catalog.FEAT_ROCK or kind == Catalog.FEAT_FLOWER or kind == Catalog.FEAT_STUMP or kind == Catalog.FEAT_MSTUMP:
+	if (
+		kind == Catalog.FEAT_ROCK
+		or kind == Catalog.FEAT_FLOWER
+		or kind == Catalog.FEAT_STUMP
+		or kind == Catalog.FEAT_MSTUMP
+	):
 		return Vector2(8.0, 14.0)
 	if kind == Catalog.FEAT_BIGROCK:
 		return Vector2(12.0, 22.0)
 	return Vector2(16.0, 52.0)
-
 
 
 ## Multi-sample footing along feature height so sprites stand on solid cells.
@@ -127,18 +129,15 @@ func _stands(x: float, y: float, span: Vector2) -> bool:
 	return true
 
 
-
 ## Whether another item occupies a point, optionally ignoring one id.
 func _item_spot_free(x: float, y: float, ignore_id: int = -1) -> bool:
 	var other = _item_at(x, y, 10.0)
 	return other.is_empty() or int(other.id) == ignore_id
 
 
-
 ## World center position for a grid cell (catalog helper).
 func _cell_world(cell: Vector2i) -> Vector2:
 	return Catalog.cell_world(cell)
-
 
 
 ## Remove a world feature from the per-cell spatial index.
@@ -152,13 +151,14 @@ func _unbind_feature(feat: Dictionary) -> void:
 		sim.feature_cell.erase(cell)
 
 
-
 ## Snap, validate, and index a feature at a new world position.
 func _bind_feature_at(feat: Dictionary, x: float, y: float) -> bool:
 	var at = Catalog.snap_world(x, y)
 	x = at.x
 	y = at.y
-	var cells = sim.building_sim._footprint_cells(x, y, Catalog.footprint_for_feature(int(feat.kind)))
+	var cells = sim.building_sim._footprint_cells(
+		x, y, Catalog.footprint_for_feature(int(feat.kind))
+	)
 	if not sim.building_sim._footprint_holds(cells):
 		return false
 	for cell in cells:
@@ -179,7 +179,6 @@ func _bind_feature_at(feat: Dictionary, x: float, y: float) -> bool:
 	for cell in cells:
 		sim.feature_cell[cell] = int(feat.id)
 	return true
-
 
 
 ## World tally for a loot kind, including wood/bone/ore on the ground plus agents currently hauling.
@@ -203,11 +202,9 @@ func count_item(kind: int) -> int:
 			return n
 
 
-
 ## Bumps the item-count cache generation so the next inventory read recomputes tallies.
 func _invalidate_item_counts() -> void:
 	sim._item_count_gen += 1
-
 
 
 ## Decrements global haul counters when an agent stops carrying wood, bone, or ore.
@@ -223,7 +220,6 @@ func _carry_dec(i: int) -> void:
 			sim.carry_ore_n = maxi(0, sim.carry_ore_n - 1)
 
 
-
 ## Increments global haul counters when an agent's carry slot holds a resource.
 func _carry_inc(i: int) -> void:
 	if i < 0 or i >= sim.carry.size():
@@ -237,12 +233,14 @@ func _carry_inc(i: int) -> void:
 			sim.carry_ore_n += 1
 
 
-
 ## Assigns haul state on a slot, keeps aggregate counts in sync, and arms drop animation on release.
 func _set_carry(i: int, kind: int, value: int = 0) -> void:
 	if i < 0 or i >= sim.carry.size():
 		return
-	if int(sim.carry[i]) == kind and (kind == Catalog.CARRY_NONE or int(sim.carry_value[i]) == value):
+	if (
+		int(sim.carry[i]) == kind
+		and (kind == Catalog.CARRY_NONE or int(sim.carry_value[i]) == value)
+	):
 		return
 	sim.building_sim._factory_haul_release(i)
 	var was_carrying = int(sim.carry[i]) != Catalog.CARRY_NONE
@@ -258,7 +256,6 @@ func _set_carry(i: int, kind: int, value: int = 0) -> void:
 		sim.dir_y[i] = 0.0
 
 
-
 ## Recounts every living agent's carry slot into the wood/bone/ore haul aggregates.
 func _rebuild_carry_counts() -> void:
 	sim.carry_wood_n = 0
@@ -266,7 +263,6 @@ func _rebuild_carry_counts() -> void:
 	sim.carry_ore_n = 0
 	for raw in sim.living_ids:
 		_carry_inc(int(raw))
-
 
 
 ## Refreshes cached ground-loot counts when generation changed, folding in carried stock.
@@ -292,11 +288,9 @@ func _ensure_item_counts() -> void:
 	sim._item_count_ore = ore + sim.carry_ore_n
 
 
-
 ## Returns how many corpse slots exist for rendering and neglect mechanics.
 func count_dead() -> int:
 	return sim.dead_n
-
 
 
 ## Places a building at a snapped point or searches outward rings until footprint fits.
@@ -305,16 +299,19 @@ func _try_add_building_near(kind: int, x: float, y: float) -> bool:
 		return true
 	for ring in range(1, 8):
 		for d in [
-			Vector2(ring * 16, 0), Vector2(-ring * 16, 0),
-			Vector2(0, ring * 16), Vector2(0, -ring * 16),
-			Vector2(ring * 16, ring * 16), Vector2(-ring * 16, ring * 16),
-			Vector2(ring * 16, -ring * 16), Vector2(-ring * 16, -ring * 16),
+			Vector2(ring * 16, 0),
+			Vector2(-ring * 16, 0),
+			Vector2(0, ring * 16),
+			Vector2(0, -ring * 16),
+			Vector2(ring * 16, ring * 16),
+			Vector2(-ring * 16, ring * 16),
+			Vector2(ring * 16, -ring * 16),
+			Vector2(-ring * 16, -ring * 16),
 		]:
 			var try_at = Catalog.snap_world(x + d.x, y + d.y)
 			if not _add_building(kind, try_at.x, try_at.y).is_empty():
 				return true
 	return false
-
 
 
 ## Wipes saves and seeds a new campaign run with starter egg and default progression.
@@ -335,7 +332,6 @@ func new_game() -> void:
 	sim.notes.append("PARTIDA NUEVA.")
 
 
-
 ## Starts sandbox mode with full unlocks, chosen island tier, and stripped campaign props.
 func new_sandbox_game(tier: int = 2) -> void:
 	sim.save_system.clear_sandbox_save()
@@ -347,7 +343,6 @@ func new_sandbox_game(tier: int = 2) -> void:
 		sim.world_seed = 1
 	_bootstrap_sandbox(clampi(tier, sim.SANDBOX_TIER_MIN, sim.SANDBOX_TIER_MAX))
 	sim.notes.append("SANDBOX.")
-
 
 
 ## Resizes the playable island in sandbox without wiping player-placed structures.
@@ -363,17 +358,14 @@ func set_sandbox_land_tier(tier: int) -> void:
 	sim.notes.append("ISLA %d" % sim.land_tier)
 
 
-
 ## Sandbox UI hook to expand land tier by one step.
 func sandbox_grow() -> void:
 	set_sandbox_land_tier(sim.land_tier + 1)
 
 
-
 ## Sandbox UI hook to contract land tier by one step.
 func sandbox_shrink() -> void:
 	set_sandbox_land_tier(sim.land_tier - 1)
-
 
 
 ## Executes destructive ethics or unlock actions (bug, swarm, burn, nuke) from dialogue choices.
@@ -392,7 +384,6 @@ func _apply_action(action: Dictionary) -> void:
 		sim.player_tools._nuke(int(action.get("cx", 0)), int(action.get("cy", 0)))
 
 
-
 ## Spawns the agent's haul as a world item with toss physics and clears carry state.
 func _drop_carried(i: int) -> void:
 	if i < 0 or i >= sim.slot_count or sim.carry[i] == Catalog.CARRY_NONE:
@@ -403,9 +394,14 @@ func _drop_carried(i: int) -> void:
 	elif sim.carry[i] == Catalog.CARRY_ORE:
 		kind = Catalog.ITEM_ORE
 	var dropped_carry = _add_item(kind, sim.pos_x[i], sim.pos_y[i], maxi(1, sim.carry_value[i]))
-	sim.item_physics.launch_item(dropped_carry, 6.0, randf_range(70.0, 100.0), randf_range(-28.0, 28.0), randf_range(-28.0, 28.0))
+	sim.item_physics.launch_item(
+		dropped_carry,
+		6.0,
+		randf_range(70.0, 100.0),
+		randf_range(-28.0, 28.0),
+		randf_range(-28.0, 28.0)
+	)
 	_set_carry(i, Catalog.CARRY_NONE)
-
 
 
 ## Demolish/move prep: evicts guests, riders, and occupants then marks the building inactive.
@@ -435,7 +431,6 @@ func _lift_building(b: Dictionary) -> void:
 	sim.building_sim._unbind_building(b)
 
 
-
 ## Bug tool removal: vacates the slot, drops bone loot, may count toward swarm unlock progress.
 func _deflesh(id: int, count_use: bool) -> void:
 	if id < 0 or id >= sim.slot_count or sim.state[id] == Catalog.ST_VACANT:
@@ -461,7 +456,9 @@ func _deflesh(id: int, count_use: bool) -> void:
 	sim.state[id] = Catalog.ST_VACANT
 	sim.spatial._hash_unlink(id)
 	var bone_it = _add_item(Catalog.ITEM_BONE, x, y, 1)
-	sim.item_physics.launch_item(bone_it, 6.0, randf_range(80.0, 110.0), randf_range(-30.0, 30.0), randf_range(-30.0, 30.0))
+	sim.item_physics.launch_item(
+		bone_it, 6.0, randf_range(80.0, 110.0), randf_range(-30.0, 30.0), randf_range(-30.0, 30.0)
+	)
 	sim.dialogue._pop(x, y, ThrongClips.frame_at("ThrongA_Bones", 0))
 	if was_living:
 		_pulse_react_near(x, y, id)
@@ -474,13 +471,11 @@ func _deflesh(id: int, count_use: bool) -> void:
 		sim.dialogue._enter_game_over()
 
 
-
 ## Starvation or hygiene failure death path that queues neglect dialogue reflection.
 func _die_neglect(i: int) -> void:
 	_become_corpse(i, false)
 	sim.sfx_queue.append("bones")
 	sim.dialogue._reflect("neglect")
-
 
 
 ## Soft death: living slot becomes timed corpse with links cleared and colony tallies updated.
@@ -513,7 +508,6 @@ func _become_corpse(i: int, with_blood: bool = false) -> void:
 		sim.dialogue._enter_game_over()
 
 
-
 ## Brief frightened react timer on nearby living agents after a violent death in radius.
 func _pulse_react_near(x: float, y: float, skip: int = -1) -> void:
 	for id in sim.spatial.query_radius(x, y, sim.REACT_KILL_R):
@@ -526,7 +520,6 @@ func _pulse_react_near(x: float, y: float, skip: int = -1) -> void:
 		sim.react_t[j] = sim.REACT_DUR
 
 
-
 ## Public check used by animation/logic for whether another living agent is close enough to socialize.
 func has_living_peer(i: int, radius: float = 40.0) -> bool:
 	if i < 0 or i >= sim.slot_count or sim.state[i] != Catalog.ST_LIVING:
@@ -536,7 +529,6 @@ func has_living_peer(i: int, radius: float = 40.0) -> bool:
 		if j != i and j >= 0 and j < sim.slot_count and sim.state[j] == Catalog.ST_LIVING:
 			return true
 	return false
-
 
 
 ## True when the agent is a guest at an active mine building (pickaxe work animation gate).
@@ -553,11 +545,13 @@ func is_mining(i: int) -> bool:
 	return sim.building_sim._is_mine_kind(int(b.kind))
 
 
-
 ## All core needs at OK or better, so the agent may idly socialize instead of seeking.
 func _peer_content(i: int) -> bool:
-	return sim.fed[i] >= Catalog.NEED_OK and sim.amused[i] >= Catalog.NEED_OK and sim.clean[i] >= Catalog.NEED_OK
-
+	return (
+		sim.fed[i] >= Catalog.NEED_OK
+		and sim.amused[i] >= Catalog.NEED_OK
+		and sim.clean[i] >= Catalog.NEED_OK
+	)
 
 
 ## Agent has no sticky act, haul, mitosis, sleep, facility link, or active social beat.
@@ -585,7 +579,6 @@ func _peer_free(i: int) -> bool:
 	return true
 
 
-
 ## Finds the closest eligible neighbor for a spontaneous talk or sing interaction.
 func _nearest_peer_partner(i: int) -> int:
 	var best = -1
@@ -601,7 +594,6 @@ func _nearest_peer_partner(i: int) -> int:
 			best_d = d
 			best = j
 	return best
-
 
 
 ## Rare idle beat: pairs two content agents, stops movement, and runs peer talk timers.
@@ -635,7 +627,6 @@ func _try_peer_social(i: int) -> bool:
 	return true
 
 
-
 ## Ends peer social state on one agent and mirrors cleanup on its paired partner.
 func _clear_peer_social(i: int) -> void:
 	if i < 0 or i >= sim.peer_t.size():
@@ -652,7 +643,6 @@ func _clear_peer_social(i: int) -> void:
 			sim.peer_sing[j] = 0
 
 
-
 ## Detects campfire features near an agent for mood, damage, or bark logic.
 func near_fire(i: int, radius: float = 48.0) -> bool:
 	if i < 0 or i >= sim.slot_count:
@@ -663,7 +653,6 @@ func near_fire(i: int, radius: float = 48.0) -> bool:
 		if sim.spatial._dist_i(i, float(feat.x), float(feat.y)) < radius:
 			return true
 	return false
-
 
 
 ## True when a living agent is wandering toward a dwelling without being a building guest.
@@ -680,11 +669,9 @@ func approaching_home(i: int) -> bool:
 	return false
 
 
-
 ## Registers a corpse slot id in the dead iteration list.
 func _dead_add(i: int) -> void:
 	sim.dead_ids.append(i)
-
 
 
 ## Removes one id from the dead list when the corpse is cleared or vacated.
@@ -695,7 +682,6 @@ func _dead_remove(i: int) -> void:
 			return
 
 
-
 ## Swap-removes index k from the dense dead id array.
 func _dead_remove_at(k: int) -> void:
 	var last = sim.dead_ids.size() - 1
@@ -703,7 +689,6 @@ func _dead_remove_at(k: int) -> void:
 		return
 	sim.dead_ids[k] = sim.dead_ids[last]
 	sim.dead_ids.resize(last)
-
 
 
 ## Fully recycles a slot: clears links, haul, hash entry, and may trigger game over if last living.
@@ -731,7 +716,6 @@ func _vacate(i: int) -> void:
 		sim.dialogue._enter_game_over()
 
 
-
 ## Rolls newborn color variant when adapt/numb/hard mutations are active.
 func _birth_tint(fallback: int) -> int:
 	if bool(sim.mutations.get("adapt", false)) and randf() < 0.55:
@@ -743,11 +727,9 @@ func _birth_tint(fallback: int) -> int:
 	return fallback % Catalog.TINTS.size()
 
 
-
 ## Delegates late-game super-island expansion to island_gen when milestones demand it.
 func _expand_super_island(announce: bool = true) -> void:
 	sim.island_gen.expand_super_island(announce)
-
 
 
 ## Scatters rooted rock nodes with ore on the home chunk after market unlock for mining tutorial.
@@ -783,7 +765,6 @@ func _seed_early_ore(want: int = 12) -> void:
 			placed += 1
 
 
-
 ## Campaign world setup after reset: home reveal, starter egg, and live session flag.
 func _bootstrap_new() -> void:
 	var keep = sim.world_seed
@@ -796,7 +777,6 @@ func _bootstrap_new() -> void:
 	_spawn_starter_egg()
 	sim.spatial._rebuild_hash()
 	sim.session_live = true
-
 
 
 ## Sandbox world setup: full unlocks, gem stipend, shaped island, stripped scatter props.
@@ -823,7 +803,6 @@ func _bootstrap_sandbox(tier: int) -> void:
 	sim.session_live = true
 
 
-
 ## Removes procedurally scattered features so sandbox starts from a clean shaped island.
 func _sandbox_strip_props() -> void:
 	if not sim.sandbox_mode:
@@ -832,7 +811,6 @@ func _sandbox_strip_props() -> void:
 		if feat.dead:
 			continue
 		_kill_feature(feat)
-
 
 
 ## Drops the fixed falling egg item that begins the campaign before first hatch.
@@ -846,7 +824,6 @@ func _spawn_starter_egg() -> void:
 	it.shake = 0.0
 	sim.notes.append("UN HUEVO CAE DEL CIELO.")
 	sim.sfx_queue.append("egg_fall")
-
 
 
 ## Hard reset of all simulation containers, agent arrays, progression flags, and spatial indexes.
@@ -995,9 +972,10 @@ func _reset_world() -> void:
 	sim.feat_mesh_epoch += 1
 
 
-
 ## Spawns a living agent and updates peak population gates when a new high is reached.
-func _push_slot(x: float, y: float, fed_v: float, fun_v: float, clean_v: float, cool_v: float, tint_i: int) -> int:
+func _push_slot(
+	x: float, y: float, fed_v: float, fun_v: float, clean_v: float, cool_v: float, tint_i: int
+) -> int:
 	var id = _push_slot_quiet(x, y, fed_v, fun_v, clean_v, cool_v, tint_i)
 	if id < 0:
 		return -1
@@ -1007,9 +985,10 @@ func _push_slot(x: float, y: float, fed_v: float, fun_v: float, clean_v: float, 
 	return id
 
 
-
 ## Allocates parallel agent arrays and spatial hash link without milestone side effects.
-func _push_slot_quiet(x: float, y: float, fed_v: float, fun_v: float, clean_v: float, cool_v: float, tint_i: int) -> int:
+func _push_slot_quiet(
+	x: float, y: float, fed_v: float, fun_v: float, clean_v: float, cool_v: float, tint_i: int
+) -> int:
 	if sim.slot_count >= Catalog.MAX_SLOTS:
 		return -1
 	var ang = randf() * TAU
@@ -1067,7 +1046,6 @@ func _push_slot_quiet(x: float, y: float, fed_v: float, fun_v: float, clean_v: f
 	return id
 
 
-
 ## Marks a chunk known, materializes terrain, and invalidates walk and inland caches on first sight.
 func _reveal(cx: int, cy: int) -> void:
 	var ck = sim.spatial._ck(cx, cy)
@@ -1083,18 +1061,15 @@ func _reveal(cx: int, cy: int) -> void:
 	sim.spatial._mark_dirty(ck)
 
 
-
 ## Reveals home or island chunks only, skipping pure ocean fog tiles.
 func _try_reveal(cx: int, cy: int) -> void:
 	if cx == 0 and cy == 0 or sim.island_gen.is_island_chunk(cx, cy):
 		_reveal(cx, cy)
 
 
-
 ## Whether chunk coordinates have been pulled out of fog for simulation and rendering.
 func _is_known_chunk(cx: int, cy: int) -> bool:
 	return sim.revealed.has(sim.spatial._ck(cx, cy))
-
 
 
 ## Lazy chunk creation: biome fill, island shape on home chunk, scatter props, dirty mark.
@@ -1112,7 +1087,6 @@ func _ensure(cx: int, cy: int) -> void:
 	if not sim._shaping_island and not sim.sandbox_mode:
 		_scatter(cx, cy, biome)
 	sim.spatial._mark_dirty(ck)
-
 
 
 ## Procedural tile buffer for a chunk from biome id and special circular patches.
@@ -1142,11 +1116,9 @@ func _fill_tiles(cx: int, cy: int, biome: String) -> PackedByteArray:
 	return tiles
 
 
-
 ## Feature kind filter for node, super, and mnode types used in mining placement rules.
 func _is_mine_node(kind: int) -> bool:
 	return kind == Catalog.FEAT_NODE or kind == Catalog.FEAT_SUPER or kind == Catalog.FEAT_MNODE
-
 
 
 ## Campaign spacing check so scatter does not stack props on adjacent feature cells.
@@ -1171,7 +1143,6 @@ func _feature_crowded(x: float, y: float, kind: int) -> bool:
 	return false
 
 
-
 ## Guards placement away from existing mine node footprints in neighboring cells.
 func _near_mine_node(x: float, y: float) -> bool:
 	var cell = sim.spatial._cell_vec(x, y)
@@ -1186,18 +1157,15 @@ func _near_mine_node(x: float, y: float) -> bool:
 	return false
 
 
-
 ## Feedback when something steps off the island into void tiles without ending the run.
-func _fall_void(x: float, y: float) -> void:
+func _fall_void(_x: float, _y: float) -> void:
 	sim.notes.append("SE CAE AL VACIO. LA PARTIDA SIGUE.")
 	sim.sfx_queue.append("crush")
-
 
 
 ## Counts features of one kind on a chunk for scatter density caps.
 func _count_kind_on(cx: int, cy: int, kind: int) -> int:
 	return sim.island_gen.count_kind_on(cx, cy, kind)
-
 
 
 ## Low-rate roll for rare cosmetics, mega ores, fire, totem, and curer on one tile.
@@ -1224,7 +1192,6 @@ func _scatter_one(cx: int, cy: int, wx: float, wy: float, lx: int, ly: int) -> v
 		_add_feature(Catalog.FEAT_CURER, wx, wy, 1, 0, true)
 
 
-
 ## Fills a newly revealed chunk with biome-weighted trees, rocks, nodes, and rare props.
 func _scatter(cx: int, cy: int, biome: String) -> void:
 	if sim.island_gen.is_island_chunk(cx, cy):
@@ -1235,14 +1202,21 @@ func _scatter(cx: int, cy: int, biome: String) -> void:
 	for ly in Catalog.CHUNK:
 		for lx in Catalog.CHUNK:
 			var tile = int(sim.chunks[ck].tiles[ly * Catalog.CHUNK + lx])
-			if tile == Catalog.TILE_WATER or tile == Catalog.TILE_MOUNTAIN or tile == Catalog.TILE_RUBBLE or tile == Catalog.TILE_VOID:
+			if (
+				tile == Catalog.TILE_WATER
+				or tile == Catalog.TILE_MOUNTAIN
+				or tile == Catalog.TILE_RUBBLE
+				or tile == Catalog.TILE_VOID
+			):
 				continue
 			var wx = float((cx * Catalog.CHUNK + lx) * Catalog.TILE + 8)
 			var wy = float((cy * Catalog.CHUNK + ly) * Catalog.TILE + 8)
 			if not sim.collision._land_inland(wx, wy):
 				continue
 			# Jitter 0.25..1.75 keeps mean density but breaks uniform grid fills.
-			var tree_chance = float(spec.get("tree", 0.0)) * (0.25 + sim.spatial._rand(cx, cy, lx, ly, 19) * 1.5)
+			var tree_chance = (
+				float(spec.get("tree", 0.0)) * (0.25 + sim.spatial._rand(cx, cy, lx, ly, 19) * 1.5)
+			)
 			if sim.spatial._rand(cx, cy, lx, ly, 1) < tree_chance:
 				_add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, true)
 			elif sim.spatial._rand(cx, cy, lx, ly, 2) < float(spec.get("ore", 0.0)):
@@ -1257,9 +1231,10 @@ func _scatter(cx: int, cy: int, biome: String) -> void:
 				_scatter_one(cx, cy, wx, wy, lx, ly)
 
 
-
 ## Places a rooted feature when campaign spacing and footprint rules pass, then indexes cells.
-func _add_feature(kind: int, x: float, y: float, hp: int, ore: int, rooted: bool = false) -> Dictionary:
+func _add_feature(
+	kind: int, x: float, y: float, hp: int, ore: int, rooted: bool = false
+) -> Dictionary:
 	var at = Catalog.snap_world(x, y)
 	x = at.x
 	y = at.y
@@ -1306,7 +1281,6 @@ func _add_feature(kind: int, x: float, y: float, hp: int, ore: int, rooted: bool
 	return feat
 
 
-
 ## Removes a feature from the world, fires list, and spatial indexes when destroyed.
 func _kill_feature(feat: Dictionary) -> void:
 	if feat.is_empty() or feat.dead:
@@ -1323,12 +1297,26 @@ func _kill_feature(feat: Dictionary) -> void:
 	_invalidate_walk_cells()
 
 
-
 ## Spawns a ground item, registers it in item_by_id, and updates kind indexes and counts.
 func _add_item(kind: int, x: float, y: float, value: int) -> Dictionary:
 	var id = sim.next_item_id
 	sim.next_item_id += 1
-	var it = {"id": id, "kind": kind, "x": x, "y": y, "value": value, "held": false, "dead": false, "fixed": false, "air": 0.0, "vz": 0.0, "vx": 0.0, "vy": 0.0, "falling_void": false, "rest": 0.0}
+	var it = {
+		"id": id,
+		"kind": kind,
+		"x": x,
+		"y": y,
+		"value": value,
+		"held": false,
+		"dead": false,
+		"fixed": false,
+		"air": 0.0,
+		"vz": 0.0,
+		"vx": 0.0,
+		"vy": 0.0,
+		"falling_void": false,
+		"rest": 0.0
+	}
 	if kind == Catalog.ITEM_BALL:
 		it.life = sim.BALL_LIFE
 	if kind == Catalog.ITEM_APPLE:
@@ -1339,7 +1327,6 @@ func _add_item(kind: int, x: float, y: float, value: int) -> Dictionary:
 	_index_item(it)
 	_invalidate_item_counts()
 	return it
-
 
 
 ## Places a building when the footprint binds, then indexes it and refreshes factory and walk caches.
@@ -1371,7 +1358,6 @@ func _add_building(kind: int, x: float, y: float) -> Dictionary:
 	return b
 
 
-
 ## Appends a live item dict into per-kind lists used for fast nearest-item seeks.
 func _index_item(it: Dictionary) -> void:
 	match int(it.kind):
@@ -1387,7 +1373,6 @@ func _index_item(it: Dictionary) -> void:
 			sim.items_ore.append(it)
 
 
-
 ## Routes a live building into per-kind lists for fast nearest-building queries.
 func _index_building(b: Dictionary) -> void:
 	match int(b.kind):
@@ -1401,7 +1386,6 @@ func _index_building(b: Dictionary) -> void:
 			sim.blds_mine.append(b)
 		Catalog.BLD_THEATRE:
 			sim.blds_show.append(b)
-
 
 
 ## Rebuilds item and building kind buckets after load, deaths, or bulk edits.
@@ -1427,7 +1411,6 @@ func _rebuild_kind_indexes() -> void:
 		_index_building(b)
 
 
-
 ## Marks a building dead, clears occupant claims, and refreshes walk and factory caches.
 func _remove_building(b: Dictionary) -> void:
 	b.dead = true
@@ -1439,7 +1422,6 @@ func _remove_building(b: Dictionary) -> void:
 		sim.claim[occ] = -1
 	sim.building_sim._invalidate_factory_cache()
 	_invalidate_walk_cells()
-
 
 
 ## Pays a recipe cost by removing nearby ground items then agents' carried haul stacks.
@@ -1455,10 +1437,11 @@ func _consume_kind(kind: int, count: int, near_x: float, near_y: float) -> bool:
 		if it.dead or it.held or int(it.kind) != kind:
 			continue
 		found.append(it)
-	found.sort_custom(func(a, b):
-		var da = sim.spatial._dist_point(near_x, near_y, float(a.x), float(a.y))
-		var db = sim.spatial._dist_point(near_x, near_y, float(b.x), float(b.y))
-		return da < db
+	found.sort_custom(
+		func(a, b):
+			var da = sim.spatial._dist_point(near_x, near_y, float(a.x), float(a.y))
+			var db = sim.spatial._dist_point(near_x, near_y, float(b.x), float(b.y))
+			return da < db
 	)
 	for it in found:
 		if left <= 0:
@@ -1474,8 +1457,12 @@ func _consume_kind(kind: int, count: int, near_x: float, near_y: float) -> bool:
 		if not _carry_matches(i, kind):
 			continue
 		carriers.append(i)
-	carriers.sort_custom(func(a, b):
-		return sim.spatial._dist_i(int(a), near_x, near_y) < sim.spatial._dist_i(int(b), near_x, near_y)
+	carriers.sort_custom(
+		func(a, b):
+			return (
+				sim.spatial._dist_i(int(a), near_x, near_y)
+				< sim.spatial._dist_i(int(b), near_x, near_y)
+			)
 	)
 	for i in carriers:
 		if left <= 0:
@@ -1484,7 +1471,6 @@ func _consume_kind(kind: int, count: int, near_x: float, near_y: float) -> bool:
 		left -= 1
 	_invalidate_item_counts()
 	return left <= 0
-
 
 
 ## Tests whether an agent's carried haul satisfies a requested ingredient kind.
@@ -1500,13 +1486,11 @@ func _carry_matches(i: int, kind: int) -> bool:
 	return false
 
 
-
 ## Closest unheld ground item of a kind within max_dist of a world point.
 func _nearest_item(x: float, y: float, kind: int, max_dist: float) -> Dictionary:
 	var best = {}
 	var best_d = max_dist
 	for it in sim.agent_tick._items_of_kind(kind):
-
 		if it.dead or it.held or int(it.kind) != kind:
 			continue
 		var d = sim.spatial._dist_point(x, y, float(it.x), float(it.y))
@@ -1516,11 +1500,9 @@ func _nearest_item(x: float, y: float, kind: int, max_dist: float) -> Dictionary
 	return best
 
 
-
 ## Proximity pick used by grab and tool code to resolve items under a point.
 func _item_at(x: float, y: float, radius: float) -> Dictionary:
 	return _nearest_item_any(x, y, radius)
-
 
 
 ## Nearest unheld item of any kind inside a radius for generic pickup queries.
@@ -1535,7 +1517,6 @@ func _nearest_item_any(x: float, y: float, radius: float) -> Dictionary:
 			best_d = d
 			best = it
 	return best
-
 
 
 ## Resolves features via cell ownership and footprint reach for tool and eye hits.
@@ -1565,7 +1546,6 @@ func _feature_at(x: float, y: float, radius: float) -> Dictionary:
 	return best
 
 
-
 ## Resolves buildings via building_cell or footprint distance for placement checks.
 func _building_at(x: float, y: float, radius: float) -> Dictionary:
 	var cell = sim.spatial._cell_vec(x, y)
@@ -1588,11 +1568,9 @@ func _building_at(x: float, y: float, radius: float) -> Dictionary:
 	return best
 
 
-
 ## Finds the closest living thronglet near a point inside the search radius.
 func _nearest_living(x: float, y: float, radius: float) -> int:
 	return sim.spatial.find_thronglet(x, y, radius, true)
-
 
 
 ## Finds the closest corpse agent for neglect and corpse interaction logic.
@@ -1609,14 +1587,12 @@ func _nearest_corpse(x: float, y: float, radius: float) -> int:
 	return best
 
 
-
 ## True when any live egg item exists for hatch and progression gates.
 func _has_egg() -> bool:
 	for it in sim.items:
 		if not it.dead and int(it.kind) == Catalog.ITEM_EGG:
 			return true
 	return false
-
 
 
 ## Tallies living agents inside a spatial query radius.
@@ -1626,7 +1602,6 @@ func _count_living_near(x: float, y: float, radius: float) -> int:
 		if sim.state[int(id)] == Catalog.ST_LIVING:
 			n += 1
 	return n
-
 
 
 ## Counts loose unheld ground items of a kind near a point.
@@ -1640,7 +1615,6 @@ func _count_items_near(kind: int, x: float, y: float, radius: float) -> int:
 	return n
 
 
-
 ## Scans revealed chunks for pollution goo tiles used by mop limits and UI.
 func _count_goo() -> int:
 	var n = 0
@@ -1652,7 +1626,6 @@ func _count_goo() -> int:
 	return n
 
 
-
 ## Registers a slot in the dense living_ids roster when an agent becomes alive.
 func _living_add(i: int) -> void:
 	if i < 0 or i >= sim.living_at.size():
@@ -1661,7 +1634,6 @@ func _living_add(i: int) -> void:
 		return
 	sim.living_at[i] = sim.living_ids.size()
 	sim.living_ids.append(i)
-
 
 
 ## Swap-removes a slot from living_ids when an agent dies or vacates.
@@ -1680,7 +1652,6 @@ func _living_remove(i: int) -> void:
 	sim.living_at[i] = -1
 
 
-
 ## Whether a feature may be grabbed (loose rocks, not rooted terrain props).
 func _feature_movable(feat: Dictionary) -> bool:
 	if feat.is_empty() or feat.dead or bool(feat.get("rooted", false)):
@@ -1689,13 +1660,17 @@ func _feature_movable(feat: Dictionary) -> bool:
 	return int(feat.kind) == Catalog.FEAT_ROCK
 
 
-
 ## Marks trees, stumps, and cosmetics rooted so they cannot be dragged.
 func _anchor_terrain_feature(feat: Dictionary) -> void:
 	var kind = int(feat.kind)
-	if kind == Catalog.FEAT_TREE or kind == Catalog.FEAT_STUMP or kind == Catalog.FEAT_MSTUMP or kind == Catalog.FEAT_COSMETIC or kind == Catalog.FEAT_COSMETIC_BAD:
+	if (
+		kind == Catalog.FEAT_TREE
+		or kind == Catalog.FEAT_STUMP
+		or kind == Catalog.FEAT_MSTUMP
+		or kind == Catalog.FEAT_COSMETIC
+		or kind == Catalog.FEAT_COSMETIC_BAD
+	):
 		feat.rooted = true
-
 
 
 ## Adds a feature to its chunk bucket for culling and rect queries.
@@ -1704,7 +1679,6 @@ func _feat_chunk_index(feat: Dictionary) -> void:
 	if not sim.features_by_chunk.has(ck):
 		sim.features_by_chunk[ck] = []
 	sim.features_by_chunk[ck].append(feat)
-
 
 
 ## Removes a feature from its chunk bucket when moved or killed.
@@ -1716,7 +1690,6 @@ func _feat_chunk_unindex(feat: Dictionary) -> void:
 	bucket.erase(feat)
 	if bucket.is_empty():
 		sim.features_by_chunk.erase(ck)
-
 
 
 ## Lists live features whose chunks overlap a camera or world rectangle.
@@ -1740,7 +1713,6 @@ func features_in_rect(rect: Rect2) -> Array:
 					continue
 				out.append(feat)
 	return out
-
 
 
 ## Full world rebind after load: ids, cells, links, living roster, and spatial hash.
@@ -1769,7 +1741,9 @@ func _reindex() -> void:
 		_feat_chunk_index(feat)
 		if int(feat.kind) == Catalog.FEAT_FIRE:
 			sim.fires.append(feat)
-		for cell in sim.building_sim._footprint_cells(float(feat.x), float(feat.y), Catalog.footprint_for_feature(int(feat.kind))):
+		for cell in sim.building_sim._footprint_cells(
+			float(feat.x), float(feat.y), Catalog.footprint_for_feature(int(feat.kind))
+		):
 			sim.feature_cell[cell] = int(feat.id)
 		sim.next_feature_id = maxi(sim.next_feature_id, int(feat.id) + 1)
 	for it in sim.items:
@@ -1782,7 +1756,9 @@ func _reindex() -> void:
 		if b.dead:
 			continue
 		sim.building_by_id[int(b.id)] = b
-		for cell in sim.building_sim._footprint_cells(float(b.x), float(b.y), Catalog.footprint_for_building(int(b.kind))):
+		for cell in sim.building_sim._footprint_cells(
+			float(b.x), float(b.y), Catalog.footprint_for_building(int(b.kind))
+		):
 			sim.building_cell[cell] = int(b.id)
 		sim.next_building_id = maxi(sim.next_building_id, int(b.id) + 1)
 	sim.tick_stamp = PackedInt32Array()
@@ -1798,7 +1774,6 @@ func _reindex() -> void:
 	_rebuild_living()
 	_rebuild_kind_indexes()
 	sim.spatial._rebuild_hash()
-
 
 
 ## Sizes per-agent link, seek, and hash side arrays to slot_count.
@@ -1840,7 +1815,6 @@ func _ensure_link_arrays() -> void:
 	if sim.hash_next.size() != n:
 		sim.hash_next.resize(n)
 		sim.hash_next.fill(-1)
-
 
 
 ## Reconstructs agent-building and agent-item links from saved occupant fields.
@@ -1890,7 +1864,6 @@ func _rebuild_links() -> void:
 			sim.link_ball[who] = int(it.id)
 
 
-
 ## Rebuilds living_ids, dead counts, and legacy corpse starve timers.
 func _rebuild_living() -> void:
 	sim.living_ids = PackedInt32Array()
@@ -1910,7 +1883,6 @@ func _rebuild_living() -> void:
 				sim.starve[i] = sim.CORPSE_LIFE
 
 
-
 ## Refreshes living tally, peak population, carry counts, and item tally caches.
 func _recount() -> void:
 	_rebuild_living()
@@ -1918,7 +1890,6 @@ func _recount() -> void:
 	sim.peak = maxi(sim.peak, sim.living)
 	_rebuild_carry_counts()
 	_invalidate_item_counts()
-
 
 
 ## Strips dead dictionaries from a features, items, or buildings array in place.
@@ -1929,7 +1900,6 @@ func _compact(list: Array) -> void:
 			list[w] = list[i]
 			w += 1
 	list.resize(w)
-
 
 
 ## Loads biomes.json into runtime tables for procedural chunk generation.
@@ -1947,7 +1917,6 @@ func _load_biomes() -> void:
 		sim.biome_by_id[str(biome.id)] = biome
 
 
-
 ## Picks biome id for unrevealed chunks (meadow, grove, sea, special).
 func _biome_formula(cx: int, cy: int) -> String:
 	var special = str(sim.special_biomes.get(sim.spatial._ck(cx, cy), ""))
@@ -1960,12 +1929,10 @@ func _biome_formula(cx: int, cy: int) -> String:
 	return "sea"
 
 
-
 ## Biome name at world coordinates from chunk data or generation formula.
 func biome_at(x: float, y: float) -> String:
 	var cell = sim.spatial._chunk_at(x, y)
 	return _biome_of(cell.x, cell.y)
-
 
 
 ## Biome string for chunk coords, preferring stored chunk.biome when revealed.
@@ -1974,6 +1941,3 @@ func _biome_of(cx: int, cy: int) -> String:
 	if sim.chunks.has(ck):
 		return str(sim.chunks[ck].biome)
 	return _biome_formula(cx, cy)
-
-
-

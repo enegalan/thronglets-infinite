@@ -328,16 +328,19 @@ var tool_buttons := {}
 ## Structure placement TextureButtons keyed by build kind id.
 var build_buttons := {}
 
+
 ## Wire placement overlay and world marks under the scene world root.
 func _attach_world_overlay_nodes() -> void:
 	placement_overlay.attach_world_nodes(self)
 	world_marks_ui.attach_world_nodes(self, ui_assets)
+
 
 ## Share world-marks agent task panel refs with the placement overlay.
 func _link_agent_task_panel() -> void:
 	placement_overlay.agent_task_panel = world_marks_ui.agent_task_panel
 	placement_overlay.agent_task_title = world_marks_ui.agent_task_title
 	placement_overlay.agent_task_rows = world_marks_ui.agent_task_rows
+
 
 ## Instantiate presentation modules, build world and HUD, then start boot or test harness.
 func _ready() -> void:
@@ -453,9 +456,15 @@ func _ready() -> void:
 		else:
 			boot_seq.begin_logo()
 
+
 ## Handle boot skips, video stop, and zoom before controls consume events.
 func _input(event: InputEvent) -> void:
-	if boot_seq.dos_root != null and boot_seq.dos_root.visible and event is InputEventMouseButton and event.pressed:
+	if (
+		boot_seq.dos_root != null
+		and boot_seq.dos_root.visible
+		and event is InputEventMouseButton
+		and event.pressed
+	):
 		boot_seq.finish_dos()
 		get_viewport().set_input_as_handled()
 		return
@@ -463,15 +472,30 @@ func _input(event: InputEvent) -> void:
 		boot_seq.begin_dos()
 		get_viewport().set_input_as_handled()
 		return
-	if media != null and media.video_player != null and media.video_player.visible and event is InputEventMouseButton and event.pressed:
+	if (
+		media != null
+		and media.video_player != null
+		and media.video_player.visible
+		and event is InputEventMouseButton
+		and event.pressed
+	):
 		media.video_player.stop()
 		media._on_video_finished()
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed and dev_on:
+	if (
+		event is InputEventMouseButton
+		and event.button_index == MOUSE_BUTTON_LEFT
+		and not event.pressed
+		and dev_on
+	):
 		if dev_bench != null:
 			dev_bench.release_drag()
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+	elif (
+		event is InputEventMouseButton
+		and event.button_index == MOUSE_BUTTON_LEFT
+		and not event.pressed
+	):
 		if not kit_drag.is_empty():
 			kit_toolbar.end_kit_drag()
 		elif ThrongletSimServer.player_tools.has_scoop():
@@ -502,6 +526,7 @@ func _input(event: InputEvent) -> void:
 		elif event.keycode == KEY_MINUS or event.keycode == KEY_KP_SUBTRACT:
 			cam_rig.zoom_by(-1.0, not ThrongletSimServer.modal.is_empty())
 			get_viewport().set_input_as_handled()
+
 
 ## Handle pan, save keys, pause, kit hotkeys, and tool clicks after UI.
 func _unhandled_input(event: InputEvent) -> void:
@@ -545,8 +570,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			tool_controller.hand_press()
 		else:
 			tool_controller.world_click()
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+	elif (
+		event is InputEventMouseButton
+		and event.button_index == MOUSE_BUTTON_LEFT
+		and not event.pressed
+	):
 		tool_controller.hand_release()
+
 
 ## Drive boot, media, camera, sync, overlays, HUD, console, and focus each frame.
 func _process(delta: float) -> void:
@@ -607,14 +637,22 @@ func _process(delta: float) -> void:
 	cam_rig.move(delta, _typing, dev_on)
 	# TODO: Condition looks hacky: str(sim.modal.get("event", "")) == "monolith_appear"
 	# Cinematic focus (e.g. monolith appearance)
-	if not sim.modal.is_empty() and str(sim.modal.get("event", "")) == "monolith_appear" and sim.modal.has("focus_x"):
-		var focus_at := cam_rig.to_iso(Vector2(float(sim.modal.get("focus_x", 256.0)), float(sim.modal.get("focus_y", 256.0))))
+	if (
+		not sim.modal.is_empty()
+		and str(sim.modal.get("event", "")) == "monolith_appear"
+		and sim.modal.has("focus_x")
+	):
+		var focus_at := cam_rig.to_iso(
+			Vector2(float(sim.modal.get("focus_x", 256.0)), float(sim.modal.get("focus_y", 256.0)))
+		)
 		camera.position = camera.position.lerp(focus_at, 0.15)
 	# Follow selected thronglet continuously until clicked elsewhere
 	elif selected >= 0:
 		if selected < sim.slot_count and sim.state[selected] != Catalog.ST_VACANT:
 			if sim.held_kind != "thronglet" and not hand_pending:
-				camera.position = camera.position.lerp(cam_rig.to_iso(Vector2(sim.pos_x[selected], sim.pos_y[selected])), 0.12)
+				camera.position = camera.position.lerp(
+					cam_rig.to_iso(Vector2(sim.pos_x[selected], sim.pos_y[selected])), 0.12
+				)
 		else:
 			selected = -1
 			cam_rig.request_zoom_restore()
@@ -622,7 +660,11 @@ func _process(delta: float) -> void:
 	sim.view_rect = view
 	sim.spatial.explore_rect(view.grow(8.0))
 	# Kit-drag sponge still scrubs over the world even if a Control was under the press.
-	var sponge_held := tool == Catalog.TOOL_SPONGE and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not sim.frozen
+	var sponge_held := (
+		tool == Catalog.TOOL_SPONGE
+		and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+		and not sim.frozen
+	)
 	var sponge_over_ui := get_viewport().gui_get_hovered_control() != null and kit_drag.is_empty()
 	if sponge_held and not sponge_over_ui:
 		var at := cam_rig.pointer_world()
@@ -633,7 +675,9 @@ func _process(delta: float) -> void:
 			sponge_tracking = true
 		sponge_last = at
 		# Bubbles + clean gain when agitating; hold still keeps Happy + suds if already washing.
-		var stroke_min := float(EffectTune.get_tune("act:sponge").get("stroke_min", ThrongletSimServer.SCRUB_STROKE_MIN))
+		var stroke_min := float(
+			EffectTune.get_tune("act:sponge").get("stroke_min", ThrongletSimServer.SCRUB_STROKE_MIN)
+		)
 		sim.player_tools.scrub(at.x, at.y, stroke, stroke >= stroke_min)
 	else:
 		if sponge_tracking and not sim.shot_mode:
@@ -674,6 +718,7 @@ func _process(delta: float) -> void:
 	for name in sim.spatial.take_sfx():
 		media.play(str(name))
 
+
 ## Run a trimmed play tick while perf bench records sync and HUD timings.
 func _process_perf(delta: float) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
@@ -691,6 +736,7 @@ func _process_perf(delta: float) -> void:
 	_sync_hud(delta)
 	world_marks_ui.sync_need_bars()
 	world_marks_ui.sync_marks()
+
 
 ## Run play systems with meta timers while save-perf bench measures cost.
 func _process_save_perf(delta: float) -> void:
@@ -735,6 +781,7 @@ func _clear_world_sprite_registry() -> void:
 			node.queue_free()
 	_building_active_sprites.clear()
 
+
 ## Resize gem plaque width from label minimum size for part-two HUD.
 func _fit_gem_plaque() -> void:
 	if gem_panel == null or gem_label == null:
@@ -745,6 +792,7 @@ func _fit_gem_plaque() -> void:
 	width = maxi(width, 96)
 	gem_panel.custom_minimum_size = Vector2(width, PLAQUE_H)
 	gem_panel.size = Vector2(width, PLAQUE_H)
+
 
 ## Refresh population, gems, goals, hints, toasts, kit bars, and save flash.
 func _sync_hud(delta: float) -> void:
@@ -772,18 +820,24 @@ func _sync_hud(delta: float) -> void:
 	task_panel.position.x = task_x
 	# count_item is generation-cached; one ensure covers wood/bone/ore for this HUD pass.
 	goal_label.text = sim.dialogue.goal_line()
-	res_label.text = "MADERA %d   HUESO %d   MINERAL %d" % [
-		sim.world_entities.count_item(Catalog.ITEM_WOOD),
-		sim.world_entities.count_item(Catalog.ITEM_BONE),
-		sim.world_entities.count_item(Catalog.ITEM_ORE),
-	]
+	res_label.text = (
+		"MADERA %d   HUESO %d   MINERAL %d"
+		% [
+			sim.world_entities.count_item(Catalog.ITEM_WOOD),
+			sim.world_entities.count_item(Catalog.ITEM_BONE),
+			sim.world_entities.count_item(Catalog.ITEM_ORE),
+		]
+	)
 	var info := ""
 	for entry in Catalog.TOOL_INFO:
 		if int(entry.tool) == tool:
 			info = str(entry.hint)
 			break
 	if sim.player_tools.has_scoop():
-		info = "MANO  SUELTA PARA ESPARCIR  x%d" % (sim.scoop_item_ids.size() + sim.scoop_dead_ids.size())
+		info = (
+			"MANO  SUELTA PARA ESPARCIR  x%d"
+			% (sim.scoop_item_ids.size() + sim.scoop_dead_ids.size())
+		)
 	elif not kit_drag.is_empty():
 		var drag_id := int(kit_drag.get("id", -1))
 		var drag_is_tool := str(kit_drag.get("type", "")) == "tool"
@@ -813,7 +867,9 @@ func _sync_hud(delta: float) -> void:
 	if save_flash_t > 0.0:
 		save_flash_t -= delta
 	if save_icon != null:
-		save_icon.visible = save_flash_t > 0.0 and game_flow.menu_button != null and game_flow.menu_button.visible
+		save_icon.visible = (
+			save_flash_t > 0.0 and game_flow.menu_button != null and game_flow.menu_button.visible
+		)
 	for note in sim.spatial.take_notes():
 		toast_queue.append(str(note))
 		media.play("console")
@@ -830,6 +886,7 @@ func _sync_hud(delta: float) -> void:
 		kit_toolbar.rebuild_bars()
 	world_marks_ui.sync_market_sign(sim)
 	kit_toolbar.mark_selected()
+
 
 ## Rebuild gem market offer list when panel is open and sim economy changed.
 func _sync_market() -> void:
@@ -855,15 +912,17 @@ func _sync_market() -> void:
 		if owned:
 			button.text += "  LISTO"
 		var buy_key := str(key)
-		button.pressed.connect(func():
-			ThrongletSimServer.player_tools.buy(buy_key)
-			market_sig = ""
+		button.pressed.connect(
+			func():
+				ThrongletSimServer.player_tools.buy(buy_key)
+				market_sig = ""
 		)
 		market_list.add_child(button)
 	var close := Button.new()
 	close.text = "CERRAR"
 	close.pressed.connect(func(): market_open = false)
 	market_list.add_child(close)
+
 
 ## Construct CanvasLayer HUD, focus stack, console, title roots, and wire modules.
 func _build_ui() -> void:
@@ -1158,7 +1217,9 @@ func _build_ui() -> void:
 	focus_port.transparent_bg = false
 	focus_port.gui_disable_input = true
 	focus_port.handle_input_locally = false
-	focus_port.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	focus_port.canvas_item_default_texture_filter = (
+		Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	)
 	focus_port.size = Vector2i(320, 180)
 	focus_port.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	focus_box.add_child(focus_port)
@@ -1382,12 +1443,14 @@ func _build_ui() -> void:
 
 	kit_toolbar.rebuild_bars()
 
+
 ## Hide play HUD while an active tutorial step is driving the player.
 func _sync_tutorial() -> void:
 	if in_title or ThrongletSimServer.testing:
 		return
 	if ThrongletSimServer.tutorial_i >= 0:
 		_set_hud_shown(false)
+
 
 ## Toggle top HUD, menu button, FPS, kit tray, and save icon visibility.
 func _set_hud_shown(shown: bool) -> void:
@@ -1402,6 +1465,7 @@ func _set_hud_shown(shown: bool) -> void:
 	if not shown:
 		kit_toolbar.set_kit_shown(false)
 
+
 ## Advance sim tutorial sign and restore HUD when the chain completes.
 func _advance_sign() -> void:
 	ThrongletSimServer.dialogue.advance_tutorial()
@@ -1410,12 +1474,14 @@ func _advance_sign() -> void:
 		if boot_seq.sign_button != null:
 			boot_seq.sign_button.visible = false
 
+
 ## Leave title mode, show world UI, and unpause simulation.
 func _enter_game() -> void:
 	in_title = false
 	title.title_root.visible = false
 	ThrongletSimServer.paused = false
 	prefs.apply_show_fps()
+
 
 ## Snap camera rig to default zoom and world center after new game.
 func _reset_camera() -> void:
@@ -1425,11 +1491,13 @@ func _reset_camera() -> void:
 	cam_rig.set_zoom(2.0)
 	cam_rig.focus_world(Vector2(256, 256))
 
+
 ## Start a fresh sim session, reset camera, and enter gameplay.
 func _start_new_game() -> void:
 	ThrongletSimServer.world_entities.new_game()
 	_reset_camera()
 	_enter_game()
+
 
 ## Load or create sandbox save, reset paint, camera, and enter gameplay.
 func _start_sandbox_game() -> void:
@@ -1438,6 +1506,7 @@ func _start_sandbox_game() -> void:
 	_reset_world_paint()
 	_reset_camera()
 	_enter_game()
+
 
 ## Drop chunk caches and clear tilemaps so bootstrap repaints land.
 func _reset_world_paint() -> void:
@@ -1449,6 +1518,7 @@ func _reset_world_paint() -> void:
 		tilemap.clear()
 		water_cells.clear()
 	world_drawer.paint_props([])
+
 
 ## Grow or shrink sandbox land tier and repaint when tier actually changes.
 func _sandbox_resize(delta: int) -> void:
@@ -1464,6 +1534,7 @@ func _sandbox_resize(delta: int) -> void:
 		return
 	_reset_world_paint()
 	game_flow.close_slots()
+
 
 ## Open DevBench, pause sim, blank HUD, and hide play overlays.
 func _enter_dev() -> void:
@@ -1501,6 +1572,7 @@ func _enter_dev() -> void:
 	add_child(dev_bench)
 	dev_bench.open()
 
+
 ## Tear down DevBench, clear dev paint state, restore HUD, return to title.
 func _leave_dev() -> void:
 	if not dev_on:
@@ -1521,6 +1593,7 @@ func _leave_dev() -> void:
 	_restore_play_ui()
 	title.show_title()
 
+
 ## Record and hide root HUD children while dev bench owns the screen.
 func _blank_play_ui() -> void:
 	dev_hud_vis.clear()
@@ -1530,6 +1603,7 @@ func _blank_play_ui() -> void:
 	for child in root.get_children():
 		dev_hud_vis[child.get_instance_id()] = child.visible
 		child.visible = false
+
 
 ## Restore HUD child visibility saved when entering dev bench.
 func _restore_play_ui() -> void:
@@ -1542,6 +1616,7 @@ func _restore_play_ui() -> void:
 			child.visible = bool(dev_hud_vis[id])
 	dev_hud_vis.clear()
 
+
 ## Resume last save or checkpoint and enter gameplay if data exists.
 func _continue_game() -> bool:
 	if not title.has_continue():
@@ -1553,6 +1628,7 @@ func _continue_game() -> bool:
 		_enter_game()
 		return true
 	return false
+
 
 ## Autosave live session if needed and request application exit.
 func _quit_game() -> void:

@@ -53,22 +53,22 @@ var on_toggle_show_hitboxes: Callable
 
 ## Wires host, media, prefs, title, and setting callbacks.
 func setup(
-		p_host: Node2D,
-		p_media,
-		p_ui_assets,
-		p_prefs,
-		p_title: TitleScreen,
-		p_on_fill_title: Callable,
-		p_on_show_title: Callable,
-		p_on_enter_dev: Callable,
-		p_on_quit_game: Callable,
-		p_on_save_prefs: Callable,
-		p_on_set_sfx_vol: Callable,
-		p_on_set_music_vol: Callable,
-		p_on_toggle_captions: Callable,
-		p_on_toggle_crt: Callable,
-		p_on_toggle_show_fps: Callable,
-		p_on_toggle_show_hitboxes: Callable,
+	p_host: Node2D,
+	p_media,
+	p_ui_assets,
+	p_prefs,
+	p_title: TitleScreen,
+	p_on_fill_title: Callable,
+	p_on_show_title: Callable,
+	p_on_enter_dev: Callable,
+	p_on_quit_game: Callable,
+	p_on_save_prefs: Callable,
+	p_on_set_sfx_vol: Callable,
+	p_on_set_music_vol: Callable,
+	p_on_toggle_captions: Callable,
+	p_on_toggle_crt: Callable,
+	p_on_toggle_show_fps: Callable,
+	p_on_toggle_show_hitboxes: Callable,
 ) -> void:
 	host = p_host
 	media = p_media
@@ -166,10 +166,11 @@ func build(root: Control) -> void:
 	close.offset_right = -4
 	close.offset_top = -12
 	close.offset_bottom = 16
-	close.pressed.connect(func() -> void:
-		media.play("ui")
-		if on_fill_title.is_valid():
-			on_fill_title.call()
+	close.pressed.connect(
+		func() -> void:
+			media.play("ui")
+			if on_fill_title.is_valid():
+				on_fill_title.call()
 	)
 	panel_wrap.add_child(close)
 
@@ -252,7 +253,11 @@ func settings_set_tab(index: int) -> void:
 func settings_sync_tabs() -> void:
 	for i in settings_tabs.size():
 		var tab: TextureButton = settings_tabs[i]
-		var path := "res://resources/ui/settings/tab_selected.png" if i == settings_tab else "res://resources/ui/settings/tab_unselected.png"
+		var path := (
+			"res://resources/ui/settings/tab_selected.png"
+			if i == settings_tab
+			else "res://resources/ui/settings/tab_unselected.png"
+		)
 		tab.texture_normal = ui_assets.tex_rgba(path)
 
 
@@ -270,7 +275,15 @@ func game_version() -> String:
 ## Latest git describe tag sans v prefix.
 func git_tag_version() -> String:
 	var out: Array = []
-	var code := OS.execute("git", PackedStringArray(["-C", ProjectSettings.globalize_path("res://"), "describe", "--tags", "--abbrev=0"]), out, true, false)
+	var code := OS.execute(
+		"git",
+		PackedStringArray(
+			["-C", ProjectSettings.globalize_path("res://"), "describe", "--tags", "--abbrev=0"]
+		),
+		out,
+		true,
+		false
+	)
 	if code != 0 or out.is_empty():
 		return ""
 	var v := str(out[0]).strip_edges()
@@ -286,10 +299,14 @@ func fill_mail() -> void:
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
 	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var support := SettingsWidgets.settings_blue_button(LineBook.row("SYS.SETTINGS", 10), settings_support, ui_assets, media, 240)
+	var support := SettingsWidgets.settings_blue_button(
+		LineBook.row("SYS.SETTINGS", 10), settings_support, ui_assets, media, 240
+	)
 	support.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	stack.add_child(support)
-	var faq := SettingsWidgets.settings_blue_button(LineBook.row("SYS.SETTINGS", 11), settings_faq, ui_assets, media, 240)
+	var faq := SettingsWidgets.settings_blue_button(
+		LineBook.row("SYS.SETTINGS", 11), settings_faq, ui_assets, media, 240
+	)
 	faq.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	stack.add_child(faq)
 	settings_body.add_child(stack)
@@ -300,55 +317,114 @@ func fill_cog() -> void:
 	var grid := HBoxContainer.new()
 	grid.add_theme_constant_override("separation", 10)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_child(SettingsWidgets.settings_blue_button(LineBook.row("SYS.SETTINGS", 8), settings_achievements, ui_assets, media, 160))
-	grid.add_child(SettingsWidgets.settings_blue_button(LineBook.row("SYS.SETTINGS", 12), settings_credits, ui_assets, media, 120))
+	grid.add_child(
+		SettingsWidgets.settings_blue_button(
+			LineBook.row("SYS.SETTINGS", 8), settings_achievements, ui_assets, media, 160
+		)
+	)
+	grid.add_child(
+		SettingsWidgets.settings_blue_button(
+			LineBook.row("SYS.SETTINGS", 12), settings_credits, ui_assets, media, 120
+		)
+	)
 	settings_body.add_child(grid)
-	settings_body.add_child(SettingsWidgets.settings_blue_button(LineBook.row("SYS.SETTINGS", 4), settings_ask_reset, ui_assets, media, 160))
+	settings_body.add_child(
+		SettingsWidgets.settings_blue_button(
+			LineBook.row("SYS.SETTINGS", 4), settings_ask_reset, ui_assets, media, 160
+		)
+	)
 	var extras := HBoxContainer.new()
 	extras.add_theme_constant_override("separation", 6)
 	extras.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	extras.add_child(SettingsWidgets.settings_blue_button("DEV", on_enter_dev, ui_assets, media, 70))
-	extras.add_child(SettingsWidgets.settings_blue_button("SALIR", on_quit_game, ui_assets, media, 80))
+	extras.add_child(
+		SettingsWidgets.settings_blue_button("DEV", on_enter_dev, ui_assets, media, 70)
+	)
+	extras.add_child(
+		SettingsWidgets.settings_blue_button("SALIR", on_quit_game, ui_assets, media, 80)
+	)
 	settings_body.add_child(extras)
 
 
 ## SFX and music volume sliders.
 func fill_sound() -> void:
 	var refresh := Callable(self, "fill")
-	settings_body.add_child(SettingsWidgets.settings_slider_row(
-		LineBook.row("SYS.SETTINGS", 2), media.sfx_vol, on_set_sfx_vol, ui_assets, media, refresh))
-	settings_body.add_child(SettingsWidgets.settings_slider_row(
-		LineBook.row("SYS.SETTINGS", 1), media.music_vol, on_set_music_vol, ui_assets, media, refresh))
+	settings_body.add_child(
+		SettingsWidgets.settings_slider_row(
+			LineBook.row("SYS.SETTINGS", 2),
+			media.sfx_vol,
+			on_set_sfx_vol,
+			ui_assets,
+			media,
+			refresh
+		)
+	)
+	settings_body.add_child(
+		SettingsWidgets.settings_slider_row(
+			LineBook.row("SYS.SETTINGS", 1),
+			media.music_vol,
+			on_set_music_vol,
+			ui_assets,
+			media,
+			refresh
+		)
+	)
 
 
 ## Captions, CRT, FPS, hitboxes, and language row.
 func fill_edit() -> void:
-	settings_body.add_child(SettingsWidgets.settings_check_row(
-		LineBook.row("SYS.SETTINGS", 13), media.captions_on, on_toggle_captions, ui_assets, media))
-	settings_body.add_child(SettingsWidgets.settings_check_row(
-		LineBook.row("SYS.SETTINGS", 14), prefs.crt_on, on_toggle_crt, ui_assets, media))
-	settings_body.add_child(SettingsWidgets.settings_check_row("FPS", prefs.show_fps, on_toggle_show_fps, ui_assets, media))
-	settings_body.add_child(SettingsWidgets.settings_check_row(
-		"Hitboxes", prefs.show_hitboxes, on_toggle_show_hitboxes, ui_assets, media))
+	settings_body.add_child(
+		SettingsWidgets.settings_check_row(
+			LineBook.row("SYS.SETTINGS", 13),
+			media.captions_on,
+			on_toggle_captions,
+			ui_assets,
+			media
+		)
+	)
+	settings_body.add_child(
+		SettingsWidgets.settings_check_row(
+			LineBook.row("SYS.SETTINGS", 14), prefs.crt_on, on_toggle_crt, ui_assets, media
+		)
+	)
+	settings_body.add_child(
+		SettingsWidgets.settings_check_row(
+			"FPS", prefs.show_fps, on_toggle_show_fps, ui_assets, media
+		)
+	)
+	settings_body.add_child(
+		SettingsWidgets.settings_check_row(
+			"Hitboxes", prefs.show_hitboxes, on_toggle_show_hitboxes, ui_assets, media
+		)
+	)
 	var lang := HBoxContainer.new()
 	lang.add_theme_constant_override("separation", 12)
 	lang.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var label := SettingsWidgets.settings_label(LineBook.row("SYS.SETTINGS", 0), ui_assets)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lang.add_child(label)
-	lang.add_child(SettingsWidgets.settings_blue_button(prefs.settings_lang, settings_languages, ui_assets, media, 120))
+	lang.add_child(
+		SettingsWidgets.settings_blue_button(
+			prefs.settings_lang, settings_languages, ui_assets, media, 120
+		)
+	)
 	settings_body.add_child(lang)
 
 
 ## Language picker list with checkmarks.
 func settings_languages() -> void:
 	clear_body(settings_body)
-	settings_body.add_child(SettingsWidgets.settings_label(LineBook.row("SYS.SETTINGS", 0), ui_assets))
+	settings_body.add_child(
+		SettingsWidgets.settings_label(LineBook.row("SYS.SETTINGS", 0), ui_assets)
+	)
 	for name in PrefsController.SETTINGS_LANGS:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(SettingsWidgets.settings_blue_button(name, settings_pick_lang.bind(name), ui_assets, media, 160))
+		row.add_child(
+			SettingsWidgets.settings_blue_button(
+				name, settings_pick_lang.bind(name), ui_assets, media, 160
+			)
+		)
 		if name == prefs.settings_lang:
 			var mark := TextureRect.new()
 			mark.texture = ui_assets.tex_rgba("res://resources/ui/settings/checkbox_on.png")
@@ -359,7 +435,11 @@ func settings_languages() -> void:
 			mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.add_child(mark)
 		settings_body.add_child(row)
-	settings_body.add_child(SettingsWidgets.settings_blue_button(LineBook.row("SYS.SETTINGS", 3), fill, ui_assets, media, 160))
+	settings_body.add_child(
+		SettingsWidgets.settings_blue_button(
+			LineBook.row("SYS.SETTINGS", 3), fill, ui_assets, media, 160
+		)
+	)
 
 
 ## Applies language and saves prefs.
@@ -386,7 +466,11 @@ func settings_achievements() -> void:
 	clear_body(settings_body)
 	settings_body.add_child(SettingsWidgets.settings_label("LOGROS", ui_assets))
 	settings_body.add_child(SettingsWidgets.settings_label("—", ui_assets))
-	settings_body.add_child(SettingsWidgets.settings_blue_button(LineBook.row("SYS.SETTINGS", 3), fill, ui_assets, media, 160))
+	settings_body.add_child(
+		SettingsWidgets.settings_blue_button(
+			LineBook.row("SYS.SETTINGS", 3), fill, ui_assets, media, 160
+		)
+	)
 
 
 ## Credits text page.
@@ -395,17 +479,31 @@ func settings_credits() -> void:
 	settings_body.add_child(SettingsWidgets.settings_label("CREDITOS", ui_assets))
 	settings_body.add_child(SettingsWidgets.settings_label("Night School Studio", ui_assets))
 	settings_body.add_child(SettingsWidgets.settings_label("Thronglets: Infinite", ui_assets))
-	settings_body.add_child(SettingsWidgets.settings_blue_button(LineBook.row("SYS.SETTINGS", 3), fill, ui_assets, media, 160))
+	settings_body.add_child(
+		SettingsWidgets.settings_blue_button(
+			LineBook.row("SYS.SETTINGS", 3), fill, ui_assets, media, 160
+		)
+	)
 
 
 ## Confirm save wipe dialog body.
 func settings_ask_reset() -> void:
 	clear_body(settings_body)
-	settings_body.add_child(SettingsWidgets.settings_label(LineBook.row("SYS.SETTINGS", 5), ui_assets))
+	settings_body.add_child(
+		SettingsWidgets.settings_label(LineBook.row("SYS.SETTINGS", 5), ui_assets)
+	)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
-	row.add_child(SettingsWidgets.settings_blue_button(LineBook.row("SYS.SETTINGS", 6), settings_reset, ui_assets, media, 80))
-	row.add_child(SettingsWidgets.settings_blue_button(LineBook.row("SYS.SETTINGS", 7), fill, ui_assets, media, 80))
+	row.add_child(
+		SettingsWidgets.settings_blue_button(
+			LineBook.row("SYS.SETTINGS", 6), settings_reset, ui_assets, media, 80
+		)
+	)
+	row.add_child(
+		SettingsWidgets.settings_blue_button(
+			LineBook.row("SYS.SETTINGS", 7), fill, ui_assets, media, 80
+		)
+	)
 	settings_body.add_child(row)
 
 
@@ -421,4 +519,3 @@ func clear_body(list: VBoxContainer) -> void:
 	for child in list.get_children():
 		list.remove_child(child)
 		child.queue_free()
-

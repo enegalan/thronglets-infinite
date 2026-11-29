@@ -230,7 +230,10 @@ func tick_shot() -> void:
 				main.settings_menu.title_menu.visible = false
 			if main.title.title_hud != null:
 				main.title.title_hud.visible = true
-			if main.video_lib.video_library_grid == null or main.video_lib.video_library_grid.get_child_count() == 0:
+			if (
+				main.video_lib.video_library_grid == null
+				or main.video_lib.video_library_grid.get_child_count() == 0
+			):
 				main.media.video_played["SEQ_1.5"] = true
 				main.video_lib.fill()
 			if main.video_lib.video_library != null:
@@ -308,13 +311,19 @@ func tick_shot() -> void:
 			if main.focus_box != null:
 				main.focus_box.visible = false
 			if sim.barks.is_empty() and sim.shot_throng >= 0:
-				sim.barks.append({
-					"id": sim.shot_throng,
-					"icon": Catalog.ICON_APPLE,
-					"t": 30.0,
-					"x": sim.pos_x[sim.shot_throng],
-					"y": sim.pos_y[sim.shot_throng],
-				})
+				(
+					sim
+					. barks
+					. append(
+						{
+							"id": sim.shot_throng,
+							"icon": Catalog.ICON_APPLE,
+							"t": 30.0,
+							"x": sim.pos_x[sim.shot_throng],
+							"y": sim.pos_y[sim.shot_throng],
+						}
+					)
+				)
 			if main.ui != null:
 				main.ui.visible = true
 			main._set_hud_shown(true)
@@ -344,15 +353,23 @@ func tick_shot() -> void:
 			if main.task_panel != null:
 				main.task_panel.visible = false
 			if sim.barks.is_empty() and sim.shot_throng >= 0:
-				sim.barks.append({
-					"id": sim.shot_throng,
-					"icon": Catalog.ICON_APPLE,
-					"t": 30.0,
-					"x": sim.pos_x[sim.shot_throng],
-					"y": sim.pos_y[sim.shot_throng],
-				})
+				(
+					sim
+					. barks
+					. append(
+						{
+							"id": sim.shot_throng,
+							"icon": Catalog.ICON_APPLE,
+							"t": 30.0,
+							"x": sim.pos_x[sim.shot_throng],
+							"y": sim.pos_y[sim.shot_throng],
+						}
+					)
+				)
 			if sim.shot_throng >= 0:
-				main.camera.position = main.cam_rig.to_iso(Vector2(sim.pos_x[sim.shot_throng], sim.pos_y[sim.shot_throng]))
+				main.camera.position = main.cam_rig.to_iso(
+					Vector2(sim.pos_x[sim.shot_throng], sim.pos_y[sim.shot_throng])
+				)
 			main.cam_rig.set_zoom(3.0)
 			main.world_marks_ui.sync_marks()
 			if frames < 8:
@@ -456,15 +473,25 @@ func _tick_shot_bld_info() -> void:
 				main.need_card.visible = false
 			sim.barks.clear()
 			if sim.shot_throng >= 0:
-				sim.barks.append({
-					"id": sim.shot_throng,
-					"icon": Catalog.ICON_DWELL,
-					"t": 30.0,
-					"x": sim.pos_x[sim.shot_throng],
-					"y": sim.pos_y[sim.shot_throng],
-				})
+				(
+					sim
+					. barks
+					. append(
+						{
+							"id": sim.shot_throng,
+							"icon": Catalog.ICON_DWELL,
+							"t": 30.0,
+							"x": sim.pos_x[sim.shot_throng],
+							"y": sim.pos_y[sim.shot_throng],
+						}
+					)
+				)
 			main.cam_rig.set_zoom(2.0)
-			main.camera.position = main.cam_rig.to_iso(Vector2(sim.pos_x[sim.shot_throng], sim.pos_y[sim.shot_throng])) if sim.shot_throng >= 0 else main.cam_rig.to_iso(sim.shot_focus)
+			main.camera.position = (
+				main.cam_rig.to_iso(Vector2(sim.pos_x[sim.shot_throng], sim.pos_y[sim.shot_throng]))
+				if sim.shot_throng >= 0
+				else main.cam_rig.to_iso(sim.shot_focus)
+			)
 			main.world_marks_ui.sync_marks()
 			if frames < 8:
 				return
@@ -548,11 +575,16 @@ func _tick_shot_needs() -> void:
 	if not save_shot(main.get_viewport(), "res://shots/needs_card.png"):
 		main.get_tree().quit(1)
 		return
-	print("SHOT NEEDS DONE fed=%.0f amused=%.0f clean=%.0f" % [
-		sim.fed[sim.shot_throng] if sim.shot_throng >= 0 else -1.0,
-		sim.amused[sim.shot_throng] if sim.shot_throng >= 0 else -1.0,
-		sim.clean[sim.shot_throng] if sim.shot_throng >= 0 else -1.0,
-	])
+	print(
+		(
+			"SHOT NEEDS DONE fed=%.0f amused=%.0f clean=%.0f"
+			% [
+				sim.fed[sim.shot_throng] if sim.shot_throng >= 0 else -1.0,
+				sim.amused[sim.shot_throng] if sim.shot_throng >= 0 else -1.0,
+				sim.clean[sim.shot_throng] if sim.shot_throng >= 0 else -1.0,
+			]
+		)
+	)
 	done = true
 	main.get_tree().quit(0)
 
@@ -587,11 +619,16 @@ func _tick_shot_carry() -> void:
 			continue
 		carriers += 1
 		carry_fs.append(main.anim_frames.frame(i, sim.time))
-	print("SHOT CARRY frames=%s ore=%d wood=%d bone=%d carriers=%d carry=%s" % [
-		carry_fs.size(), ore_f, wood_f, bone_f, carriers, str(carry_fs)
-	])
+	print(
+		(
+			"SHOT CARRY frames=%s ore=%d wood=%d bone=%d carriers=%d carry=%s"
+			% [carry_fs.size(), ore_f, wood_f, bone_f, carriers, str(carry_fs)]
+		)
+	)
 	if ore_f < 0 or wood_f < 0 or bone_f < 0 or carriers < 3:
-		print("SHOT CARRY FAIL ore=%d wood=%d bone=%d carriers=%d" % [ore_f, wood_f, bone_f, carriers])
+		print(
+			"SHOT CARRY FAIL ore=%d wood=%d bone=%d carriers=%d" % [ore_f, wood_f, bone_f, carriers]
+		)
 		main.get_tree().quit(1)
 		return
 	if not save_shot(main.get_viewport(), "res://shots/carry_check.png"):
@@ -633,7 +670,11 @@ func _tick_shot_round() -> void:
 		round_b.rider = -1
 		round_ids.clear()
 		for slot_i in 8:
-			var id: int = int(sim.world_entities._push_slot(float(round_b.x) + 24.0, float(round_b.y) + 24.0, 80.0, 20.0, 80.0, 80.0, -1))
+			var id: int = int(
+				sim.world_entities._push_slot(
+					float(round_b.x) + 24.0, float(round_b.y) + 24.0, 80.0, 20.0, 80.0, 80.0, -1
+				)
+			)
 			if id < 0:
 				break
 			sim.act[id] = ThrongletSimServer.ACT_PLAY
@@ -645,7 +686,12 @@ func _tick_shot_round() -> void:
 			round_ids.append(id)
 		round_b.active = true
 		sim.spatial._rebuild_hash()
-		print("SHOT ROUND seated ids=%s slots=%s" % [str(round_ids), str(round_b.get("ride_slot", {}))])
+		print(
+			(
+				"SHOT ROUND seated ids=%s slots=%s"
+				% [str(round_ids), str(round_b.get("ride_slot", {}))]
+			)
+		)
 		round_mark = 0
 		round_hold = 0
 		return
@@ -678,10 +724,24 @@ func _tick_shot_round() -> void:
 	var sep := absf(fposmod(ang_a - ang_b + PI, TAU) - PI)
 	var gap = Vector2(sim.pos_x[a] - sim.pos_x[b_id], sim.pos_y[a] - sim.pos_y[b_id]).length()
 	var deg := int(round(float(marks[round_mark]) * 360.0))
-	print("SHOT ROUND spin=%d deg sep=%.2f gap=%.1f a=(%.1f,%.1f) b=(%.1f,%.1f) frame=%d" % [
-		deg, sep, gap, sim.pos_x[a], sim.pos_y[a], sim.pos_x[b_id], sim.pos_y[b_id],
-		posmod(int(floor(target / (TAU / float(StructureTextures.ROUND_ANIM_N)))), StructureTextures.ROUND_ANIM_N)
-	])
+	print(
+		(
+			"SHOT ROUND spin=%d deg sep=%.2f gap=%.1f a=(%.1f,%.1f) b=(%.1f,%.1f) frame=%d"
+			% [
+				deg,
+				sep,
+				gap,
+				sim.pos_x[a],
+				sim.pos_y[a],
+				sim.pos_x[b_id],
+				sim.pos_y[b_id],
+				posmod(
+					int(floor(target / (TAU / float(StructureTextures.ROUND_ANIM_N)))),
+					StructureTextures.ROUND_ANIM_N
+				)
+			]
+		)
+	)
 	if absf(sep - PI) > 0.12:
 		print("SHOT ROUND FAIL unsynced sep=%.2f at %d" % [sep, deg])
 		main.get_tree().quit(1)
@@ -732,16 +792,29 @@ func _tick_shot_fx() -> void:
 		frames += 1
 		if frames < int(spec.wait):
 			return
-		print("SHOT FX id=%s fed=%.1f fun=%.1f clean=%.1f clip=%s gauge=%s ring=%s ui=%s" % [
-			spec.id,
-			main.dev_bench.effect_fed,
-			main.dev_bench.effect_fun,
-			main.dev_bench.effect_clean,
-			main.dev_bench.effect_clip,
-			main.dev_bench.effect_gauge.visible if main.dev_bench.effect_gauge != null else false,
-			main.dev_bench.effect_ring.visible if main.dev_bench.effect_ring != null else false,
-			main.ui.visible if main.ui != null else false,
-		])
+		print(
+			(
+				"SHOT FX id=%s fed=%.1f fun=%.1f clean=%.1f clip=%s gauge=%s ring=%s ui=%s"
+				% [
+					spec.id,
+					main.dev_bench.effect_fed,
+					main.dev_bench.effect_fun,
+					main.dev_bench.effect_clean,
+					main.dev_bench.effect_clip,
+					(
+						main.dev_bench.effect_gauge.visible
+						if main.dev_bench.effect_gauge != null
+						else false
+					),
+					(
+						main.dev_bench.effect_ring.visible
+						if main.dev_bench.effect_ring != null
+						else false
+					),
+					main.ui.visible if main.ui != null else false,
+				]
+			)
+		)
 		if not save_shot(main.get_viewport(), str(spec.path)):
 			main.get_tree().quit(1)
 			return
@@ -755,7 +828,6 @@ func _tick_shot_fx() -> void:
 		return
 	done = true
 	main.get_tree().quit(0)
-
 
 
 ## Looks up the living ITEM_APPLE dict in sim.items.
@@ -802,9 +874,11 @@ func _tick_shot_apple() -> void:
 			if ids.size() >= 2:
 				# A is hungrier/closer initially
 				if sim.fed[int(ids[0])] <= sim.fed[int(ids[1])]:
-					apple_a = int(ids[0]); apple_b = int(ids[1])
+					apple_a = int(ids[0])
+					apple_b = int(ids[1])
 				else:
-					apple_a = int(ids[1]); apple_b = int(ids[0])
+					apple_a = int(ids[1])
+					apple_b = int(ids[0])
 		frames += 1
 		if frames < 12:
 			return
@@ -827,7 +901,12 @@ func _tick_shot_apple() -> void:
 		var apple := _apple_item()
 		var bites := int(apple.get("bites_left", 3)) if not apple.is_empty() else -1
 		# capture mid-bite: sprite should already show the bite being taken
-		if bites == 3 and not apple.is_empty() and float(apple.get("bite", 0.0)) > 0.15 and frames == 0:
+		if (
+			bites == 3
+			and not apple.is_empty()
+			and float(apple.get("bite", 0.0)) > 0.15
+			and frames == 0
+		):
 			frames = 1
 			if not save_shot(main.get_viewport(), "res://shots/apple_bites_01b_biting.png"):
 				main.get_tree().quit(1)
@@ -856,7 +935,12 @@ func _tick_shot_apple() -> void:
 				return
 			return
 		if apple_wait > 1200:
-			print("SHOT APPLE TIMEOUT phase1 bites=%s fedA=%s" % [bites, sim.fed[apple_a] if apple_a >= 0 else -1])
+			print(
+				(
+					"SHOT APPLE TIMEOUT phase1 bites=%s fedA=%s"
+					% [bites, sim.fed[apple_a] if apple_a >= 0 else -1]
+				)
+			)
 			save_shot(main.get_viewport(), "res://shots/apple_bites_timeout_1.png")
 			main.get_tree().quit(1)
 			return
@@ -889,7 +973,12 @@ func _tick_shot_apple() -> void:
 				return
 			return
 		if apple_wait > 1200:
-			print("SHOT APPLE TIMEOUT phase2 bites=%s fedB=%s" % [bites, sim.fed[apple_b] if apple_b >= 0 else -1])
+			print(
+				(
+					"SHOT APPLE TIMEOUT phase2 bites=%s fedB=%s"
+					% [bites, sim.fed[apple_b] if apple_b >= 0 else -1]
+				)
+			)
 			save_shot(main.get_viewport(), "res://shots/apple_bites_timeout_2.png")
 			main.get_tree().quit(1)
 			return
@@ -918,6 +1007,7 @@ func _tick_shot_apple() -> void:
 			return
 		return
 
+
 ## Renders a Viewport to PNG under res://shots.
 func save_shot(source: Viewport, path: String) -> bool:
 	var image := source.get_texture().get_image()
@@ -926,7 +1016,12 @@ func save_shot(source: Viewport, path: String) -> bool:
 		return false
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://shots"))
 	var err := image.save_png(path)
-	print("SHOT %s path=%s size=%sx%s" % ["OK" if err == OK else "FAIL", path, image.get_width(), image.get_height()])
+	print(
+		(
+			"SHOT %s path=%s size=%sx%s"
+			% ["OK" if err == OK else "FAIL", path, image.get_width(), image.get_height()]
+		)
+	)
 	return err == OK
 
 
@@ -1069,10 +1164,20 @@ func _tick_shot_bld_goo() -> void:
 			bld_goo_mop_id = int(b.id)
 			sim.shot_focus = Vector2(float(b.x), float(b.y))
 			sim.shot_span = 90.0
-			sim.view_rect = Rect2(sim.shot_focus.x - sim.shot_span, sim.shot_focus.y - sim.shot_span, sim.shot_span * 2.0, sim.shot_span * 2.0)
+			sim.view_rect = Rect2(
+				sim.shot_focus.x - sim.shot_span,
+				sim.shot_focus.y - sim.shot_span,
+				sim.shot_span * 2.0,
+				sim.shot_span * 2.0
+			)
 			sim.smoke_hold = true
 			sim.spatial._rebuild_hash()
-			print("SHOT BLD GOO MOP PREP id=%s polluted=%s" % [bld_goo_mop_id, sim.building_sim.building_is_polluted(b)])
+			print(
+				(
+					"SHOT BLD GOO MOP PREP id=%s polluted=%s"
+					% [bld_goo_mop_id, sim.building_sim.building_is_polluted(b)]
+				)
+			)
 			return
 		var spec: Dictionary = kinds[bld_goo_i]
 		if frames == 0:
@@ -1225,18 +1330,27 @@ func _tick_shot_wash() -> void:
 		main.tool = Catalog.TOOL_SPONGE
 		main.cam_rig.set_zoom(3.0)
 		main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
-		print("SHOT WASH SCALE sponge_suds=%.2f sparkle=%.2f stroke_min=%.2f" % [
-			float(EffectTune.get_tune("act:sponge").get("scale", 0.0)),
-			float(EffectTune.get_tune("act:wash_sparkle").get("scale", 0.0)),
-			ThrongletSimServer.SCRUB_STROKE_MIN,
-		])
+		print(
+			(
+				"SHOT WASH SCALE sponge_suds=%.2f sparkle=%.2f stroke_min=%.2f"
+				% [
+					float(EffectTune.get_tune("act:sponge").get("scale", 0.0)),
+					float(EffectTune.get_tune("act:wash_sparkle").get("scale", 0.0)),
+					ThrongletSimServer.SCRUB_STROKE_MIN,
+				]
+			)
+		)
 	frames += 1
 	main.sponge_tracking = true
 	# Simulate gentle rub (was failing when stroke_min was 2.0).
-	var scrub_at = Vector2(sim.shot_focus.x - 36.0 + sin(float(frames) * 0.9) * 3.0, sim.shot_focus.y)
+	var scrub_at = Vector2(
+		sim.shot_focus.x - 36.0 + sin(float(frames) * 0.9) * 3.0, sim.shot_focus.y
+	)
 	var stroke := 0.0 if frames <= 1 else scrub_at.distance_to(main.sponge_last)
 	main.sponge_last = scrub_at
-	sim.player_tools.scrub(scrub_at.x, scrub_at.y, stroke, stroke >= ThrongletSimServer.SCRUB_STROKE_MIN)
+	sim.player_tools.scrub(
+		scrub_at.x, scrub_at.y, stroke, stroke >= ThrongletSimServer.SCRUB_STROKE_MIN
+	)
 	for i in sim.slot_count:
 		if sim.state[i] != Catalog.ST_LIVING:
 			continue
@@ -1263,12 +1377,17 @@ func _tick_shot_wash() -> void:
 		main.get_tree().quit(1)
 		return
 	done = true
-	print("SHOT WASH DONE act_wash=%d sponge_id=%d hold=%.2f suds_scale=%.2f" % [
-		wash_act,
-		sim.sponge_id,
-		sim.sponge_hold,
-		float(EffectTune.get_tune("act:sponge").get("scale", 0.0)),
-	])
+	print(
+		(
+			"SHOT WASH DONE act_wash=%d sponge_id=%d hold=%.2f suds_scale=%.2f"
+			% [
+				wash_act,
+				sim.sponge_id,
+				sim.sponge_hold,
+				float(EffectTune.get_tune("act:sponge").get("scale", 0.0)),
+			]
+		)
+	)
 	main.get_tree().quit(0)
 
 
@@ -1288,11 +1407,16 @@ func _tick_shot_ball() -> void:
 		main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
 		var hw := ThrongClips.frame_at("ThrongA_Happy_Walk", 0)
 		var df := ThrongClips.frame_at("ThrongA_Default", 0)
-		print("SHOT BALL SCALE Default=%.2f Happy_Walk=%.2f pop_ball=%.2f" % [
-			main.anim_frames.throng_sprite_scale(df),
-			main.anim_frames.throng_sprite_scale(hw),
-			Catalog.BALL_SPRITE_SCALE,
-		])
+		print(
+			(
+				"SHOT BALL SCALE Default=%.2f Happy_Walk=%.2f pop_ball=%.2f"
+				% [
+					main.anim_frames.throng_sprite_scale(df),
+					main.anim_frames.throng_sprite_scale(hw),
+					Catalog.BALL_SPRITE_SCALE,
+				]
+			)
+		)
 	frames += 1
 	# Keep pop alive across the capture window.
 	for pop in sim.pops:
@@ -1349,9 +1473,16 @@ func _tick_shot_dirt() -> void:
 	if frames < 8:
 		return
 	var far: bool = main.cam_rig.zoom_level < 2.5
-	print("SHOT DIRT PROBE zoom=%.2f far=%s board=%s" % [
-		main.cam_rig.zoom_level, str(far), str(board != null),
-	])
+	print(
+		(
+			"SHOT DIRT PROBE zoom=%.2f far=%s board=%s"
+			% [
+				main.cam_rig.zoom_level,
+				str(far),
+				str(board != null),
+			]
+		)
+	)
 	RenderingServer.force_draw()
 	if not save_shot(main.get_viewport(), "res://shots/dirt_walk_vs_held.png"):
 		main.get_tree().quit(1)
@@ -1390,7 +1521,9 @@ func _build_dirt_screen_board() -> void:
 	var sheet := MultiMeshInstance2D.new()
 	sheet.texture = main.world_drawer.cell_tex(ThrongClips.frame_at("ThrongA_Default", 0))
 	sheet.material = main.world.material
-	sheet.multimesh = main.world_boot.mesh(true, Vector2(WorldBootstrap.WORLD_CELL, WorldBootstrap.WORLD_CELL))
+	sheet.multimesh = main.world_boot.mesh(
+		true, Vector2(WorldBootstrap.WORLD_CELL, WorldBootstrap.WORLD_CELL)
+	)
 	sheet.z_index = 1
 	root.add_child(sheet)
 	board = sheet
@@ -1407,13 +1540,18 @@ func _build_dirt_screen_board() -> void:
 		var row := int(i / cols)
 		var center := Vector2(140.0 + float(col) * 200.0, 120.0 + float(row) * 160.0)
 		var frame := ThrongClips.frame_at(clip, int(sample[2]))
-		draws.append({
-			"p": center + Vector2(0.0, WorldBootstrap.WORLD_CELL * 0.5 * scale),
-			"icon": frame,
-			"tint": Color.WHITE,
-			"scale": scale,
-			"dirty": float(sample[3]),
-		})
+		(
+			draws
+			. append(
+				{
+					"p": center + Vector2(0.0, WorldBootstrap.WORLD_CELL * 0.5 * scale),
+					"icon": frame,
+					"tint": Color.WHITE,
+					"scale": scale,
+					"dirty": float(sample[3]),
+				}
+			)
+		)
 		var tag := Label.new()
 		tag.text = "%s  f=%d d=%.0f" % [str(sample[0]), frame, float(sample[3])]
 		tag.position = center + Vector2(-70, 58)
@@ -1452,7 +1590,9 @@ func build_dirt_review_shot() -> void:
 	var sheet := MultiMeshInstance2D.new()
 	sheet.texture = main.world_drawer.cell_tex(ThrongClips.frame_at("ThrongA_Default", 0))
 	sheet.material = main.world.material
-	sheet.multimesh = main.world_boot.mesh(true, Vector2(WorldBootstrap.WORLD_CELL, WorldBootstrap.WORLD_CELL))
+	sheet.multimesh = main.world_boot.mesh(
+		true, Vector2(WorldBootstrap.WORLD_CELL, WorldBootstrap.WORLD_CELL)
+	)
 	board_vp.add_child(sheet)
 	var scale := 0.9
 	var draws: Array = []
@@ -1464,13 +1604,18 @@ func build_dirt_review_shot() -> void:
 		var col := i % cols
 		var row := int(i / cols)
 		var center := Vector2(75 + col * 150, 75 + row * 150)
-		draws.append({
-			"p": center + Vector2(0, WorldBootstrap.WORLD_CELL * 0.5 * scale),
-			"icon": ThrongClips.frame_at(clip, int(sample[2])),
-			"tint": Color.WHITE,
-			"scale": scale,
-			"dirty": float(sample[3]),
-		})
+		(
+			draws
+			. append(
+				{
+					"p": center + Vector2(0, WorldBootstrap.WORLD_CELL * 0.5 * scale),
+					"icon": ThrongClips.frame_at(clip, int(sample[2])),
+					"tint": Color.WHITE,
+					"scale": scale,
+					"dirty": float(sample[3]),
+				}
+			)
+		)
 	main.world_drawer.write_mesh(sheet.multimesh, draws)
 
 
@@ -1527,7 +1672,9 @@ func build_anim_review_shot() -> void:
 	var sheet := MultiMeshInstance2D.new()
 	sheet.texture = main.world_drawer.cell_tex(ThrongClips.frame_at("ThrongA_Default", 0))
 	sheet.material = main.world.material
-	sheet.multimesh = main.world_boot.mesh(true, Vector2(WorldBootstrap.WORLD_CELL, WorldBootstrap.WORLD_CELL))
+	sheet.multimesh = main.world_boot.mesh(
+		true, Vector2(WorldBootstrap.WORLD_CELL, WorldBootstrap.WORLD_CELL)
+	)
 	board_vp.add_child(sheet)
 	var labels := CanvasLayer.new()
 	board_vp.add_child(labels)
@@ -1558,13 +1705,18 @@ func build_anim_review_shot() -> void:
 		var row := int(i / cols)
 		var center := Vector2(70 + col * 140, 70 + row * 130)
 		var frame := ThrongClips.frame_at(clip, int(sample[2]))
-		draws.append({
-			"p": center + Vector2(0, WorldBootstrap.WORLD_CELL * 0.5 * scale),
-			"icon": frame,
-			"tint": Color.WHITE,
-			"scale": scale,
-			"dirty": float(sample[3]),
-		})
+		(
+			draws
+			. append(
+				{
+					"p": center + Vector2(0, WorldBootstrap.WORLD_CELL * 0.5 * scale),
+					"icon": frame,
+					"tint": Color.WHITE,
+					"scale": scale,
+					"dirty": float(sample[3]),
+				}
+			)
+		)
 		var tag := Label.new()
 		tag.text = str(sample[0])
 		tag.position = center + Vector2(-56, 40)
@@ -1626,7 +1778,9 @@ func build_asset_shot() -> void:
 	var sheet := MultiMeshInstance2D.new()
 	sheet.texture = main.world_drawer.cell_tex(ThrongClips.frame_at("ThrongA_Default", 0))
 	sheet.material = main.world.material
-	sheet.multimesh = main.world_boot.mesh(true, Vector2(WorldBootstrap.WORLD_CELL, WorldBootstrap.WORLD_CELL))
+	sheet.multimesh = main.world_boot.mesh(
+		true, Vector2(WorldBootstrap.WORLD_CELL, WorldBootstrap.WORLD_CELL)
+	)
 	board_vp.add_child(sheet)
 	var samples: Array = [
 		["idle", ThrongClips.frame_at("ThrongA_Default", 0), 0.0],
@@ -1690,13 +1844,18 @@ func build_asset_shot() -> void:
 		var frame := int(sample[1])
 		if frame < 0:
 			continue
-		draws.append({
-			"p": center + Vector2(0, WorldBootstrap.WORLD_CELL * 0.5 * scale),
-			"icon": frame,
-			"tint": Color.WHITE,
-			"scale": scale,
-			"dirty": float(sample[2]),
-		})
+		(
+			draws
+			. append(
+				{
+					"p": center + Vector2(0, WorldBootstrap.WORLD_CELL * 0.5 * scale),
+					"icon": frame,
+					"tint": Color.WHITE,
+					"scale": scale,
+					"dirty": float(sample[2]),
+				}
+			)
+		)
 		var tag := Label.new()
 		tag.text = str(sample[0])
 		tag.position = center + Vector2(-40, 34)
@@ -1708,7 +1867,9 @@ func build_asset_shot() -> void:
 	panel.position = Vector2(16, 820)
 	panel.custom_minimum_size = Vector2(620, 120)
 	if ResourceLoader.exists("res://resources/ui/wood_panel.png"):
-		panel.add_theme_stylebox_override("panel", main.ui_assets.box_style("res://resources/ui/wood_panel.png", 24, 24))
+		panel.add_theme_stylebox_override(
+			"panel", main.ui_assets.box_style("res://resources/ui/wood_panel.png", 24, 24)
+		)
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 28)
 	margin.add_theme_constant_override("margin_right", 28)

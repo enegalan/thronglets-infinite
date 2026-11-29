@@ -14,16 +14,19 @@ const SCALE := {
 }
 ## Per-frame scale overrides for world animation keys.
 const FRAME_SCALE := {
-	"hand": {
+	"hand":
+	{
 		"0": 0.6,
 		"1": 0.6,
 		"2": 0.6,
 		"3": 0.6,
 	},
-	"suds": {
+	"suds":
+	{
 		"0": 0.4,
 	},
-	"splash": {
+	"splash":
+	{
 		"0": 0.6,
 		"1": 0.6,
 		"2": 0.6,
@@ -31,7 +34,8 @@ const FRAME_SCALE := {
 }
 ## Per-frame positional nudges for world animation keys.
 const FRAME_OFF := {
-	"egg": {
+	"egg":
+	{
 		"0": Vector2(2, 2),
 		"1": Vector2(2, 2),
 		"2": Vector2(2, 2),
@@ -51,7 +55,8 @@ const SPECIALS := [
 		"start": 87,
 		"count": 5,
 		"fps": 4.0,
-		"where": "World-sheet frames 87-91 (egg_0..4). ThrongAnimFrames.egg_anim picks by hatch/shake; bench loops at 4 fps.",
+		"where":
+		"World-sheet frames 87-91 (egg_0..4). ThrongAnimFrames.egg_anim picks by hatch/shake; bench loops at 4 fps.",
 	},
 	{
 		"id": "apple_bite",
@@ -60,7 +65,8 @@ const SPECIALS := [
 		"start": 92,
 		"count": 3,
 		"fps": 1.0,
-		"where": "World-sheet frames 92-94 after each bite. Whole apple stays prop_frame(ICON_APPLE)=24.",
+		"where":
+		"World-sheet frames 92-94 after each bite. Whole apple stays prop_frame(ICON_APPLE)=24.",
 	},
 	{
 		"id": "round",
@@ -69,7 +75,8 @@ const SPECIALS := [
 		"start": 0,
 		"count": 8,
 		"fps": 8.0,
-		"where": "Roundabout draws resources/structures/buildings/round_0..7.png. Idle uses frame 0; when active, Main cycles with ROUND_ANIM_N (8).",
+		"where":
+		"Roundabout draws resources/structures/buildings/round_0..7.png. Idle uses frame 0; when active, Main cycles with ROUND_ANIM_N (8).",
 	},
 	{
 		"id": "flower",
@@ -78,22 +85,99 @@ const SPECIALS := [
 		"start": 0,
 		"count": 7,
 		"fps": 6.0,
-		"where": "Flower cycles resources/structures/buildings/flower_0..6.png. Main uses FLOWER_ANIM_N (7) at 6 fps.",
+		"where":
+		"Flower cycles resources/structures/buildings/flower_0..6.png. Main uses FLOWER_ANIM_N (7) at 6 fps.",
 	},
 ]
 
 ## Optional display for AssetFrames slots. Missing slots still appear; id defaults to lower(slot).
 const META := {
-	"FIRE": {"id": "fire", "label": "FUEGO", "group": "EFECTOS", "fps": 8.0, "where": "Main.anim_frames.feature_frame for FEAT_FIRE uses AssetFrames.frame(AssetFrames.FIRE, AssetFrames.FIRE_N, int(time * 8))."},
-	"FIRE_BLOB": {"id": "fire_blob", "label": "FUEGO BOLAS", "group": "EFECTOS", "fps": 8.0, "where": "On odd seconds, FEAT_FIRE also draws AssetFrames.frame(AssetFrames.FIRE_BLOB, AssetFrames.FIRE_BLOB_N, int(time * 8))."},
-	"CLEAN": {"id": "clean", "label": "CHISPA", "group": "EFECTOS", "fps": 10.0, "where": "ACT_WASH draws AssetFrames.frame(AssetFrames.CLEAN, AssetFrames.CLEAN_N, int(time * 10))."},
-	"SPLASH": {"id": "splash", "label": "SALPICADURA", "group": "EFECTOS", "fps": 8.0, "where": "ACT_BATH, when the thronglet is not seated and the suds frame is missing, draws AssetFrames.frame(AssetFrames.SPLASH, AssetFrames.SPLASH_N, int(time * 8))."},
-	"HAND": {"id": "hand", "label": "MANO", "group": "EFECTOS", "fps": 8.0, "where": "A held thronglet draws AssetFrames.frame(AssetFrames.HAND, AssetFrames.HAND_N, int(time * 8))."},
-	"BUBBLE": {"id": "bubble", "label": "BURBUJA", "group": "EFECTOS", "fps": 8.0, "where": "AssetFrames.BUBBLE. Play does not loop this strip."},
-	"BUBBLE_LIGHT": {"id": "foam", "label": "ESPUMA", "group": "EFECTOS", "fps": 8.0, "where": "AssetFrames.BUBBLE_LIGHT. Play does not loop this strip."},
-	"SMOKE": {"id": "smoke", "label": "HUMO", "group": "EFECTOS", "fps": 8.0, "where": "AssetFrames.SMOKE. Play does not loop this strip."},
-	"GLITCH": {"id": "glitch", "label": "GLITCH", "group": "EFECTOS", "fps": 8.0, "where": "AssetFrames.GLITCH. Play does not loop this strip."},
-	"TILE_GLITCH": {"id": "tile", "label": "BALDOSA", "group": "EFECTOS", "fps": 8.0, "where": "AssetFrames.TILE_GLITCH. Play does not loop this strip."},
+	"FIRE":
+	{
+		"id": "fire",
+		"label": "FUEGO",
+		"group": "EFECTOS",
+		"fps": 8.0,
+		"where":
+		"Main.anim_frames.feature_frame for FEAT_FIRE uses AssetFrames.frame(AssetFrames.FIRE, AssetFrames.FIRE_N, int(time * 8))."
+	},
+	"FIRE_BLOB":
+	{
+		"id": "fire_blob",
+		"label": "FUEGO BOLAS",
+		"group": "EFECTOS",
+		"fps": 8.0,
+		"where":
+		"On odd seconds, FEAT_FIRE also draws AssetFrames.frame(AssetFrames.FIRE_BLOB, AssetFrames.FIRE_BLOB_N, int(time * 8))."
+	},
+	"CLEAN":
+	{
+		## Optional display for AssetFrames slots. Missing slots still appear; id defaults to lower(slot).
+		"id": "clean",
+		"label": "CHISPA",
+		"group": "EFECTOS",
+		"fps": 10.0,
+		"where":
+		"ACT_WASH draws AssetFrames.frame(AssetFrames.CLEAN, AssetFrames.CLEAN_N, int(time * 10))."
+	},
+	"SPLASH":
+	{
+		"id": "splash",
+		"label": "SALPICADURA",
+		"group": "EFECTOS",
+		"fps": 8.0,
+		"where":
+		"ACT_BATH, when the thronglet is not seated and the suds frame is missing, draws AssetFrames.frame(AssetFrames.SPLASH, AssetFrames.SPLASH_N, int(time * 8))."
+	},
+	"HAND":
+	{
+		"id": "hand",
+		"label": "MANO",
+		"group": "EFECTOS",
+		"fps": 8.0,
+		"where":
+		"A held thronglet draws AssetFrames.frame(AssetFrames.HAND, AssetFrames.HAND_N, int(time * 8))."
+	},
+	"BUBBLE":
+	{
+		"id": "bubble",
+		"label": "BURBUJA",
+		"group": "EFECTOS",
+		"fps": 8.0,
+		"where": "AssetFrames.BUBBLE. Play does not loop this strip."
+	},
+	"BUBBLE_LIGHT":
+	{
+		"id": "foam",
+		"label": "ESPUMA",
+		"group": "EFECTOS",
+		"fps": 8.0,
+		"where": "AssetFrames.BUBBLE_LIGHT. Play does not loop this strip."
+	},
+	"SMOKE":
+	{
+		"id": "smoke",
+		"label": "HUMO",
+		"group": "EFECTOS",
+		"fps": 8.0,
+		"where": "AssetFrames.SMOKE. Play does not loop this strip."
+	},
+	"GLITCH":
+	{
+		"id": "glitch",
+		"label": "GLITCH",
+		"group": "EFECTOS",
+		"fps": 8.0,
+		"where": "AssetFrames.GLITCH. Play does not loop this strip."
+	},
+	"TILE_GLITCH":
+	{
+		"id": "tile",
+		"label": "BALDOSA",
+		"group": "EFECTOS",
+		"fps": 8.0,
+		"where": "AssetFrames.TILE_GLITCH. Play does not loop this strip."
+	},
 	"AURA": {"id": "aura", "label": "AURA", "group": "EFECTOS"},
 	"SPARK": {"id": "spark", "label": "CHISPA FX", "group": "EFECTOS"},
 	"SUDS": {"id": "suds", "label": "JABON", "group": "EFECTOS"},
@@ -153,16 +237,21 @@ static func _ensure() -> void:
 		var label := str(meta.get("label", name.replace("_", " ")))
 		var group := str(meta.get("group", "HOJA"))
 		var fps := float(meta.get("fps", 8.0))
-		var where := str(meta.get("where", "AssetFrames.%s is %d and the count is %d." % [name, start, count]))
-		_push(key, {
-			"label": label,
-			"group": group,
-			"start": start,
-			"count": count,
-			"fps": fps,
-			"where": where,
-			"slot": name,
-		})
+		var where := str(
+			meta.get("where", "AssetFrames.%s is %d and the count is %d." % [name, start, count])
+		)
+		_push(
+			key,
+			{
+				"label": label,
+				"group": group,
+				"start": start,
+				"count": count,
+				"fps": fps,
+				"where": where,
+				"slot": name,
+			}
+		)
 
 
 ## Internal helper for anim tune tune serialization or bench rows.
@@ -296,7 +385,9 @@ static func set_frame_offset(key: String, index: int, x: float, y: float) -> voi
 	var map := default_frame_off(key)
 	if overrides.has(key) and (overrides[key] as Dictionary).has("frame_off"):
 		map = (overrides[key]["frame_off"] as Dictionary).duplicate()
-	var at := Vector2(snappedf(clampf(x, -160.0, 160.0), 0.01), snappedf(clampf(y, -160.0, 160.0), 0.01))
+	var at := Vector2(
+		snappedf(clampf(x, -160.0, 160.0), 0.01), snappedf(clampf(y, -160.0, 160.0), 0.01)
+	)
 	if at.is_zero_approx():
 		map.erase(str(index))
 	else:
@@ -488,7 +579,10 @@ static func _read_off(key: String, raw):
 		var value = raw[slot]
 		if typeof(value) != TYPE_ARRAY or value.size() < 2:
 			continue
-		var at := Vector2(snappedf(clampf(float(value[0]), -160.0, 160.0), 0.01), snappedf(clampf(float(value[1]), -160.0, 160.0), 0.01))
+		var at := Vector2(
+			snappedf(clampf(float(value[0]), -160.0, 160.0), 0.01),
+			snappedf(clampf(float(value[1]), -160.0, 160.0), 0.01)
+		)
 		if not at.is_zero_approx():
 			map[str(index)] = at
 	return map
@@ -545,24 +639,32 @@ static func _document() -> Dictionary:
 		var row := entry(key)
 		var start := int(row.start)
 		var count := int(row.count)
-		changes.append({
-			"id": key,
-			"label": str(row.label),
-			"group": str(row.group),
-			"start": start,
-			"count": count,
-			"frames": [start, start + count - 1],
-			"fields": fields,
-		})
+		(
+			changes
+			. append(
+				{
+					"id": key,
+					"label": str(row.label),
+					"group": str(row.group),
+					"start": start,
+					"count": count,
+					"frames": [start, start + count - 1],
+					"fields": fields,
+				}
+			)
+		)
 	return {
 		"version": 1,
 		"do_not_runtime_load": true,
 		"how_to_apply": _how(),
-		"units": {
+		"units":
+		{
 			"fps": "frames per second for this strip",
 			"frame_scale": "sprite scale keyed by frame index. A missing index uses SCALE, or 1",
-			"frame_off": "extra world pixels [x, y] after the anchor, keyed by frame index. A missing index stays at (0, 0)",
-			"frame_rot": "degrees clockwise around the anchor, keyed by frame index. A missing index stays at 0",
+			"frame_off":
+			"extra world pixels [x, y] after the anchor, keyed by frame index. A missing index stays at (0, 0)",
+			"frame_rot":
+			"degrees clockwise around the anchor, keyed by frame index. A missing index stays at 0",
 		},
 		"changes": changes,
 	}
@@ -574,7 +676,10 @@ static func _apply(key: String, field: String) -> String:
 	var where := str(row.get("where", ""))
 	var span := "sheet frames %d through %d" % [int(row.start), int(row.start) + int(row.count) - 1]
 	if field == "fps":
-		return "Only %s, %s. %s Replace that time multiplier with to. In anim_tune.gd set FPS[\"%s\"] to to, or remove the key when to is the row default. Do not load this file at runtime." % [key, span, where, key]
+		return (
+			'Only %s, %s. %s Replace that time multiplier with to. In anim_tune.gd set FPS["%s"] to to, or remove the key when to is the row default. Do not load this file at runtime.'
+			% [key, span, where, key]
+		)
 	return ""
 
 
@@ -587,9 +692,17 @@ static func _scale_apply(key: String, value: Dictionary) -> String:
 	slots.sort()
 	for raw in slots:
 		var index := int(raw)
-		bits.append("index %d (sheet %d) = %s" % [index, start + index, str(snappedf(float(value[raw]), 0.01))])
+		bits.append(
+			(
+				"index %d (sheet %d) = %s"
+				% [index, start + index, str(snappedf(float(value[raw]), 0.01))]
+			)
+		)
 	var listed := "no scaled frames" if bits.is_empty() else ", ".join(bits)
-	return "Only these frames of %s. %s. %s Pass that scale only for a listed sheet frame. Every other frame stays at SCALE, or 1. In anim_tune.gd set FRAME_SCALE[\"%s\"] to the to map, or remove the key when it is empty. Do not scale the whole strip unless every index is listed. Do not load this file at runtime." % [key, listed, str(row.get("where", "")), key]
+	return (
+		'Only these frames of %s. %s. %s Pass that scale only for a listed sheet frame. Every other frame stays at SCALE, or 1. In anim_tune.gd set FRAME_SCALE["%s"] to the to map, or remove the key when it is empty. Do not scale the whole strip unless every index is listed. Do not load this file at runtime.'
+		% [key, listed, str(row.get("where", "")), key]
+	)
 
 
 ## Internal helper for anim tune tune serialization or bench rows.
@@ -602,9 +715,17 @@ static func _off_apply(key: String, value: Dictionary) -> String:
 	for raw in slots:
 		var index := int(raw)
 		var at: Vector2 = value[raw]
-		bits.append("index %d (sheet %d) = [%s, %s]" % [index, start + index, str(snappedf(at.x, 0.01)), str(snappedf(at.y, 0.01))])
+		bits.append(
+			(
+				"index %d (sheet %d) = [%s, %s]"
+				% [index, start + index, str(snappedf(at.x, 0.01)), str(snappedf(at.y, 0.01))]
+			)
+		)
 	var listed := "no moved frames" if bits.is_empty() else ", ".join(bits)
-	return "Only these frames of %s. %s. %s Add that [x, y] as world pixels after the anchor on that sheet frame only. +x east, +y south. Every other frame stays at (0, 0). In anim_tune.gd set FRAME_OFF[\"%s\"] to the to map, or remove the key when it is empty. Do not move the whole strip. Do not load this file at runtime." % [key, listed, str(row.get("where", "")), key]
+	return (
+		'Only these frames of %s. %s. %s Add that [x, y] as world pixels after the anchor on that sheet frame only. +x east, +y south. Every other frame stays at (0, 0). In anim_tune.gd set FRAME_OFF["%s"] to the to map, or remove the key when it is empty. Do not move the whole strip. Do not load this file at runtime.'
+		% [key, listed, str(row.get("where", "")), key]
+	)
 
 
 ## Internal helper for anim tune tune serialization or bench rows.
@@ -616,9 +737,17 @@ static func _rot_apply(key: String, value: Dictionary) -> String:
 	slots.sort()
 	for raw in slots:
 		var index := int(raw)
-		bits.append("index %d (sheet %d) = %s degrees" % [index, start + index, str(snappedf(float(value[raw]), 0.01))])
+		bits.append(
+			(
+				"index %d (sheet %d) = %s degrees"
+				% [index, start + index, str(snappedf(float(value[raw]), 0.01))]
+			)
+		)
 	var listed := "no rotated frames" if bits.is_empty() else ", ".join(bits)
-	return "Only these frames of %s. %s. %s Main._write_mesh reads draw rot and spins that one quad clockwise around the anchor. Set rot only for a listed sheet frame. Every other frame stays at 0. In anim_tune.gd set FRAME_ROT[\"%s\"] to the to map, or remove the key when it is empty. Do not rotate the whole strip. Do not load this file at runtime." % [key, listed, str(row.get("where", "")), key]
+	return (
+		'Only these frames of %s. %s. %s Main._write_mesh reads draw rot and spins that one quad clockwise around the anchor. Set rot only for a listed sheet frame. Every other frame stays at 0. In anim_tune.gd set FRAME_ROT["%s"] to the to map, or remove the key when it is empty. Do not rotate the whole strip. Do not load this file at runtime.'
+		% [key, listed, str(row.get("where", "")), key]
+	)
 
 
 ## Internal helper for anim tune tune serialization or bench rows.
@@ -668,13 +797,20 @@ static func _json_value(field: String, value):
 
 ## Internal helper for anim tune tune serialization or bench rows.
 static func _how() -> String:
-	return " ".join(PackedStringArray([
-		"Apply each object in changes and nothing else.",
-		"Do not load this file at runtime. Edit the draw named in apply_in, then update the matching const in anim_tune.gd so the bench default matches.",
-		"from is the bench default at save time. to is the absolute value the bench showed.",
-		"frames is the inclusive sheet index range.",
-		"frame_scale keys are frame indexes inside that range. One entry scales that sprite only. A missing index stays at SCALE, or 1.",
-		"frame_off keys are frame indexes inside that range. One entry moves that sprite only. A missing index stays at (0, 0).",
-		"frame_rot keys are frame indexes inside that range. One entry rotates that sprite only.",
-		"Do not change clips, props, or frame ranges that are not listed.",
-	]))
+	return (
+		" "
+		. join(
+			PackedStringArray(
+				[
+					"Apply each object in changes and nothing else.",
+					"Do not load this file at runtime. Edit the draw named in apply_in, then update the matching const in anim_tune.gd so the bench default matches.",
+					"from is the bench default at save time. to is the absolute value the bench showed.",
+					"frames is the inclusive sheet index range.",
+					"frame_scale keys are frame indexes inside that range. One entry scales that sprite only. A missing index stays at SCALE, or 1.",
+					"frame_off keys are frame indexes inside that range. One entry moves that sprite only. A missing index stays at (0, 0).",
+					"frame_rot keys are frame indexes inside that range. One entry rotates that sprite only.",
+					"Do not change clips, props, or frame ranges that are not listed.",
+				]
+			)
+		)
+	)

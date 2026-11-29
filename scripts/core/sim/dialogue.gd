@@ -10,10 +10,10 @@ var sim
 func _init(sim_ref) -> void:
 	sim = sim_ref
 
+
 ## Whether colony progression unlocked a thought-bubble topic.
 func _thought_known(key: String) -> bool:
 	return bool(sim.unlocks.get(key, false))
-
 
 
 ## Thought-bubble icon from needs, unlocks, hazards, and current action.
@@ -70,23 +70,32 @@ func _thought_icon(i: int) -> int:
 		return Catalog.ICON_ORE
 	if sim.mito_t[i] > 0.0 or sim.mito_charge[i] > sim.MITOSIS_CHARGE * 0.7:
 		return Catalog.ICON_EGG
-	if sim.fed[i] >= 85.0 and sim.amused[i] >= 85.0 and sim.clean[i] >= 85.0 and _thought_known("flower"):
+	if (
+		sim.fed[i] >= 85.0
+		and sim.amused[i] >= 85.0
+		and sim.clean[i] >= 85.0
+		and _thought_known("flower")
+	):
 		return Catalog.ICON_FLOWER
 	return -1
-
 
 
 ## Whether an agent is boxed in by blockers (drives trapped thought icon).
 func _is_penned(i: int) -> bool:
 	var blocked_n = 0
 	for d in [
-		Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1),
-		Vector2(1, 1), Vector2(1, -1), Vector2(-1, 1), Vector2(-1, -1),
+		Vector2(1, 0),
+		Vector2(-1, 0),
+		Vector2(0, 1),
+		Vector2(0, -1),
+		Vector2(1, 1),
+		Vector2(1, -1),
+		Vector2(-1, 1),
+		Vector2(-1, -1),
 	]:
 		if sim.collision._move_blocked(sim.pos_x[i] + d.x * 14.0, sim.pos_y[i] + d.y * 14.0):
 			blocked_n += 1
 	return blocked_n >= 6
-
 
 
 ## Rare world bark when urgent thought icons pass caps, cooldown, and visibility.
@@ -97,7 +106,10 @@ func _maybe_bark(i: int) -> void:
 	if sim.building_sim.indoors(i):
 		sim.bark_cool[i] = Catalog.BARK_COOL
 		return
-	if sim.view_rect.size != Vector2.ZERO and not sim.view_rect.has_point(Vector2(sim.pos_x[i], sim.pos_y[i])):
+	if (
+		sim.view_rect.size != Vector2.ZERO
+		and not sim.view_rect.has_point(Vector2(sim.pos_x[i], sim.pos_y[i]))
+	):
 		sim.bark_cool[i] = Catalog.BARK_COOL * 0.5
 		return
 	for bark in sim.barks:
@@ -139,16 +151,21 @@ func _maybe_bark(i: int) -> void:
 		sim.dir_y[i] = 0.0
 		if i < sim.seek_t.size():
 			sim.seek_t[i] = 0.0
-	sim.barks.append({
-		"id": i,
-		"icon": icon,
-		"t": life,
-		"life": life,
-		"x": sim.pos_x[i],
-		"y": sim.pos_y[i],
-		"sing": sing,
-	})
-
+	(
+		sim
+		. barks
+		. append(
+			{
+				"id": i,
+				"icon": icon,
+				"t": life,
+				"life": life,
+				"x": sim.pos_x[i],
+				"y": sim.pos_y[i],
+				"sing": sing,
+			}
+		)
+	)
 
 
 ## Active bark record for an agent id, if any.
@@ -159,11 +176,9 @@ func bark_of(i: int) -> Dictionary:
 	return {}
 
 
-
 ## Sing clip name on an agent's bark bubble, when present.
 func bark_sing_of(i: int) -> String:
 	return str(bark_of(i).get("sing", ""))
-
 
 
 ## Whether agent state allows a singing bark (not bathing, carrying, etc.).
@@ -193,7 +208,6 @@ func bark_can_sing(i: int) -> bool:
 		sim.ACT_EAT, sim.ACT_BATH, sim.ACT_WASH, sim.ACT_PLAY, sim.ACT_WORK:
 			return false
 	return true
-
 
 
 ## Periodic ambient voice SFX from sampled colony mood and movement.
@@ -232,7 +246,6 @@ func _tick_voice(delta: float) -> void:
 		sim.sfx_queue.append("speed")
 
 
-
 ## Age bark bubbles and keep their world anchors on agents.
 func _tick_barks(delta: float, age: bool = true) -> void:
 	var kept: Array = []
@@ -240,7 +253,12 @@ func _tick_barks(delta: float, age: bool = true) -> void:
 		if age:
 			bark.t = float(bark.t) - delta
 		var i = int(bark.id)
-		if float(bark.t) <= 0.0 or i < 0 or i >= sim.slot_count or sim.state[i] != Catalog.ST_LIVING:
+		if (
+			float(bark.t) <= 0.0
+			or i < 0
+			or i >= sim.slot_count
+			or sim.state[i] != Catalog.ST_LIVING
+		):
 			continue
 		if sim.building_sim.indoors(i):
 			continue
@@ -248,7 +266,6 @@ func _tick_barks(delta: float, age: bool = true) -> void:
 		bark.y = sim.pos_y[i]
 		kept.append(bark)
 	sim.barks = kept
-
 
 
 ## Remove an agent's bark bubble from the live list.
@@ -262,14 +279,12 @@ func clear_bark(id: int) -> void:
 	sim.barks = kept
 
 
-
 ## Current tutorial sign text row for the HUD.
 func tutorial_line() -> String:
 	var signs: Array[int] = [0, 1, 15]
 	if sim.tutorial_i < 0 or sim.tutorial_i >= signs.size():
 		return ""
 	return LineBook.row("SYS.MESSAGES", signs[sim.tutorial_i])
-
 
 
 ## Advance tutorial signs; may unlock count thoughts and queue ethics talk.
@@ -286,11 +301,9 @@ func advance_tutorial() -> void:
 		_queue_talk("first_born", {})
 
 
-
 ## Mark population count as known so UI thoughts can reference it.
 func _know_count() -> void:
 	sim.count_unknown = false
-
 
 
 ## Substitute player name tokens in dialogue and notification strings.
@@ -298,7 +311,6 @@ func address(text: String) -> String:
 	if sim.player_name == "":
 		return text
 	return text.replace("[NAME]", sim.player_name).replace("{name}", sim.player_name)
-
 
 
 ## Open frozen modal prompting the player to enter a display name.
@@ -314,7 +326,6 @@ func _open_name_ask() -> void:
 		"node": "",
 	}
 	_begin_gaze()
-
 
 
 ## Validate name entry and advance the name modal to confirm or error.
@@ -340,7 +351,6 @@ func submit_name(raw: String) -> void:
 	sim.modal["step"] = "confirm"
 	sim.modal["log"] = ["> " + confirm]
 	sim.modal["seq"] = int(sim.modal.get("seq", 1)) + 1
-
 
 
 ## Handle name-modal menu indices across ask, confirm, and echo steps.
@@ -372,7 +382,6 @@ func _choose_name(index: int) -> void:
 	sim.modal["seq"] = int(sim.modal.get("seq", 1)) + 1
 
 
-
 ## Charset and length rules for an acceptable player display name.
 func _name_chars_ok(called: String) -> bool:
 	_ensure_name_rules()
@@ -382,7 +391,6 @@ func _name_chars_ok(called: String) -> bool:
 		if not sim._name_chars.contains(called[i]):
 			return false
 	return true
-
 
 
 ## Profanity filter using flattened name against banned substrings.
@@ -395,7 +403,6 @@ func _name_banned(called: String) -> bool:
 	return false
 
 
-
 ## Normalizes a player name for profanity checks by lowercasing and stripping separators.
 func _flat_name(raw: String) -> String:
 	var out = ""
@@ -406,7 +413,6 @@ func _flat_name(raw: String) -> String:
 			continue
 		out += ch
 	return out
-
 
 
 ## Lazy-loads allowed character set and banned substrings used during player naming dialogue.
@@ -423,7 +429,6 @@ func _ensure_name_rules() -> void:
 	var chars = FileAccess.open("res://data/dialogue/name_chars.txt", FileAccess.READ)
 	if chars != null:
 		sim._name_chars = chars.get_as_text()
-
 
 
 ## Handles gaze UI picks: player name flow, line advance, or branching DialogueBook ethics choices.
@@ -486,7 +491,6 @@ func choose(index: int) -> void:
 	_open_next_talk()
 
 
-
 ## Snapshot one agent slot for HUD debug: needs, combined mood, and living/dead status.
 func inspect(id: int) -> Dictionary:
 	if id < 0 or id >= sim.slot_count or sim.state[id] == Catalog.ST_VACANT:
@@ -504,7 +508,6 @@ func inspect(id: int) -> Dictionary:
 	}
 
 
-
 ## Player-facing ethics readout tying moral score to the latest colony judgment line.
 func moral_line() -> String:
 	if sim.ethics.is_empty():
@@ -513,21 +516,33 @@ func moral_line() -> String:
 	return "%s (%+d)  %s" % [mark, sim.moral, str(sim.ethics[sim.ethics.size() - 1].text)]
 
 
-
 ## Queues a floating feedback icon; can follow a living agent id until it expires or dies.
-func _pop(x: float, y: float, icon: int, sprite_scale: float = 1.0, throng_id: int = -1, life: float = 0.55, kind: String = "") -> void:
-	sim.pops.append({
-		"x": x,
-		"y": y,
-		"t": life,
-		"life": life,
-		"icon": icon,
-		"lift": 0.0,
-		"scale": sprite_scale,
-		"throng_id": throng_id,
-		"kind": kind,
-	})
-
+func _pop(
+	x: float,
+	y: float,
+	icon: int,
+	sprite_scale: float = 1.0,
+	throng_id: int = -1,
+	life: float = 0.55,
+	kind: String = ""
+) -> void:
+	(
+		sim
+		. pops
+		. append(
+			{
+				"x": x,
+				"y": y,
+				"t": life,
+				"life": life,
+				"icon": icon,
+				"lift": 0.0,
+				"scale": sprite_scale,
+				"throng_id": throng_id,
+				"kind": kind,
+			}
+		)
+	)
 
 
 ## Advances pop lifetimes, lifts detached icons, and drops pops tied to dead agents.
@@ -539,7 +554,13 @@ func _tick_pops(dt: float, age: bool = true) -> void:
 			pop.t = float(pop.t) - dt
 			if throng_id < 0:
 				pop.lift = float(pop.lift) + 22.0 * dt
-		if float(pop.t) <= 0.0 or (throng_id >= 0 and (throng_id >= sim.slot_count or sim.state[throng_id] != Catalog.ST_LIVING)):
+		if (
+			float(pop.t) <= 0.0
+			or (
+				throng_id >= 0
+				and (throng_id >= sim.slot_count or sim.state[throng_id] != Catalog.ST_LIVING)
+			)
+		):
 			continue
 		if throng_id >= 0:
 			pop.x = sim.pos_x[throng_id]
@@ -548,14 +569,12 @@ func _tick_pops(dt: float, age: bool = true) -> void:
 	sim.pops = kept
 
 
-
 ## Entry from _ready: resumes last save or starts a fresh campaign bootstrap.
 func _boot_game() -> void:
 	var last = sim.save_system.last_slot()
 	if last >= 0 and sim.save_system.load_slot(last):
 		return
 	sim.world_entities._bootstrap_new()
-
 
 
 ## Locks the sim when the campaign loses its last living agent after having peaked.
@@ -570,7 +589,6 @@ func _enter_game_over() -> void:
 	sim.gaze_queue.clear()
 	sim.player_tools.cancel_hold()
 	sim.notes.append("EL ULTIMO MULTI HA MUERTO.")
-
 
 
 ## Ethics confirm path: sandbox runs tools immediately; campaign may open gaze dialogue first.
@@ -591,13 +609,11 @@ func _confirm(event: String, action: Dictionary) -> void:
 	_queue_talk(event, action)
 
 
-
 ## Queues a non-destructive ethics line when the player has not yet chosen on that event.
 func _reflect(event: String) -> void:
 	if _ethics_choice(event) != -1:
 		return
 	_queue_talk(event, {})
-
 
 
 ## Serializes gaze events into pending talk, avoiding duplicate modals for the same event.
@@ -619,13 +635,16 @@ func _queue_talk(event: String, action: Dictionary) -> void:
 		sim.gaze_queue.append({"event": event, "action": action})
 
 
-
 ## Pops the gaze queue, skipping already-resolved ambient lines, and schedules the next modal.
 func _open_next_talk() -> void:
 	while not sim.gaze_queue.is_empty():
 		var next: Dictionary = sim.gaze_queue.pop_front()
 		var event = str(next.event)
-		if _ethics_choice(event) != -1 and (next.action is Dictionary and next.action.is_empty()) and event != "ambient":
+		if (
+			_ethics_choice(event) != -1
+			and (next.action is Dictionary and next.action.is_empty())
+			and event != "ambient"
+		):
 			continue
 		var tree_id = str(next.get("tree", ""))
 		if tree_id != "":
@@ -633,7 +652,6 @@ func _open_next_talk() -> void:
 		else:
 			_schedule_talk(event, next.action if next.action is Dictionary else {})
 		return
-
 
 
 ## Delays opening a talk modal by TALK_OPEN_DELAY unless testing skips the wait.
@@ -645,7 +663,6 @@ func _schedule_talk(event: String, action: Dictionary) -> void:
 	sim.talk_pending = {"event": event, "action": action, "wait": wait}
 
 
-
 ## Counts down talk_pending and opens the modal when delay expires and UI is idle.
 func _tick_talk_wait(delta: float) -> void:
 	if sim.talk_pending.is_empty() or not sim.modal.is_empty() or sim.frozen or sim.game_over:
@@ -654,11 +671,12 @@ func _tick_talk_wait(delta: float) -> void:
 	if float(sim.talk_pending.wait) > 0.0:
 		return
 	var event = str(sim.talk_pending.event)
-	var action: Dictionary = sim.talk_pending.action if sim.talk_pending.action is Dictionary else {}
+	var action: Dictionary = (
+		sim.talk_pending.action if sim.talk_pending.action is Dictionary else {}
+	)
 	var tree_id = str(sim.talk_pending.get("tree", ""))
 	sim.talk_pending = {}
 	_open_talk_modal(event, action, tree_id)
-
 
 
 ## Steps through non-branching LineBook gaze scripts and applies ethics on the final line.
@@ -684,7 +702,6 @@ func _advance_lines() -> void:
 	if allow.has(0) and not action.is_empty():
 		sim.world_entities._apply_action(action)
 	_open_next_talk()
-
 
 
 ## Chooses dialogue tree, line script, or confirm tree for an event and enters gaze layout.
@@ -724,7 +741,6 @@ func _open_talk_modal(event: String, action: Dictionary, tree_override: String =
 	_open_tree_modal(event, action, opened)
 
 
-
 ## Binds an opened DialogueBook session into modal state and freezes colony motion for choices.
 func _open_tree_modal(event: String, action: Dictionary, opened: Dictionary) -> void:
 	sim.modal = {
@@ -738,14 +754,18 @@ func _open_tree_modal(event: String, action: Dictionary, opened: Dictionary) -> 
 	_begin_gaze()
 
 
-
 ## Increments ambient talk counter when the world can accept background colony chatter.
 func _queue_ambient_talk() -> void:
 	# World bubbles are icon-only; ambient lines stay in the console / gaze path.
-	if sim.game_over or sim.testing or sim.living <= 0 or not sim.modal.is_empty() or not sim.talk_pending.is_empty():
+	if (
+		sim.game_over
+		or sim.testing
+		or sim.living <= 0
+		or not sim.modal.is_empty()
+		or not sim.talk_pending.is_empty()
+	):
 		return
 	sim.ambient_n += 1
-
 
 
 ## Like _schedule_talk but forces a specific dialogue tree id after the standard delay.
@@ -755,7 +775,6 @@ func _schedule_talk_tree(event: String, action: Dictionary, tree_id: String) -> 
 		_open_talk_modal(event, action, tree_id)
 		return
 	sim.talk_pending = {"event": event, "action": action, "wait": wait, "tree": tree_id}
-
 
 
 ## Freezes simulation input, clears tool motion, stages thronglets, and plays talk sting.
@@ -768,7 +787,6 @@ func _begin_gaze() -> void:
 	sim.sfx_queue.append("talk")
 
 
-
 ## Staggers up to eight living agents into a readable formation facing the dialogue camera.
 func _line_up_gaze() -> void:
 	_restore_gaze()
@@ -777,10 +795,11 @@ func _line_up_gaze() -> void:
 	for i in sim.slot_count:
 		if sim.state[i] == Catalog.ST_LIVING:
 			ids.append(i)
-	ids.sort_custom(func(a, b):
-		var da = Vector2(sim.pos_x[int(a)], sim.pos_y[int(a)]).distance_squared_to(focus)
-		var db = Vector2(sim.pos_x[int(b)], sim.pos_y[int(b)]).distance_squared_to(focus)
-		return da < db
+	ids.sort_custom(
+		func(a, b):
+			var da = Vector2(sim.pos_x[int(a)], sim.pos_y[int(a)]).distance_squared_to(focus)
+			var db = Vector2(sim.pos_x[int(b)], sim.pos_y[int(b)]).distance_squared_to(focus)
+			return da < db
 	)
 	var placed = 0
 	for raw in ids:
@@ -801,7 +820,6 @@ func _line_up_gaze() -> void:
 		sim.gaze_home[i] = Vector2(here_x, here_y)
 		placed += 1
 	_tick_barks(0.0, false)
-
 
 
 ## Searches near the view center for open ground that fits the gaze grid without canopy cover.
@@ -833,7 +851,6 @@ func _gaze_clearing() -> Vector2:
 	return best
 
 
-
 ## Grid slot position for gaze lineup, stepping outward until uncovered walkable space is found.
 func _gaze_spot(focus: Vector2, col: int, row: int) -> Vector2:
 	var base = focus + Vector2((float(col) - 1.5) * 22.0, 36.0 + float(row) * 18.0)
@@ -848,7 +865,6 @@ func _gaze_spot(focus: Vector2, col: int, row: int) -> Vector2:
 			if not _gaze_covered(at.x, at.y):
 				return at
 	return fallback
-
 
 
 ## Fallback placement spiral when the ideal gaze grid cell is blocked or taken.
@@ -868,7 +884,6 @@ func _safe_gaze_spot(focus: Vector2, here_x: float, here_y: float) -> Vector2:
 	return Vector2(INF, INF)
 
 
-
 ## True if another gaze-staged agent already occupies this world point.
 func _gaze_taken(x: float, y: float) -> bool:
 	var at = Vector2(x, y)
@@ -881,12 +896,10 @@ func _gaze_taken(x: float, y: float) -> bool:
 	return false
 
 
-
 ## Converts world feet to isometric screen space for canopy overlap tests during gaze.
 func _iso_of(x: float, y: float) -> Vector2:
 	var cell = Vector2(x, y) / float(Catalog.TILE) - Vector2(0.5, 0.5)
 	return Vector2(16.0 * (1.0 + cell.x - cell.y), 8.0 * (1.0 + cell.x + cell.y))
-
 
 
 ## Whether tree canopies or tall buildings would hide a thronglet standing at world xy in gaze.
@@ -912,15 +925,15 @@ func _gaze_covered(x: float, y: float) -> bool:
 	return false
 
 
-
 ## Axis-aligned canopy rect intersection test in iso space for gaze and axe targeting.
-func _canopy_hits(me: Vector2, body: Rect2, x: float, y: float, half_w: float, height: float) -> bool:
+func _canopy_hits(
+	me: Vector2, body: Rect2, x: float, y: float, half_w: float, height: float
+) -> bool:
 	var base = _iso_of(x, y)
 	if base.y + 2.0 < me.y:
 		return false
 	var canopy = Rect2(base.x - half_w, base.y - height, half_w * 2.0, height)
 	return canopy.intersects(body)
-
 
 
 ## Picks the highest tree or cosmetic feature whose canopy covers the iso point under the cursor.
@@ -937,7 +950,11 @@ func _canopy_feature_at(x: float, y: float) -> Dictionary:
 			if feat.is_empty() or feat.dead or bool(feat.get("lifted", false)):
 				continue
 			var kind = int(feat.kind)
-			if kind != Catalog.FEAT_TREE and kind != Catalog.FEAT_COSMETIC and kind != Catalog.FEAT_COSMETIC_BAD:
+			if (
+				kind != Catalog.FEAT_TREE
+				and kind != Catalog.FEAT_COSMETIC
+				and kind != Catalog.FEAT_COSMETIC_BAD
+			):
 				continue
 			if not _canopy_hits(tip, body, float(feat.x), float(feat.y), 32.0, 62.0):
 				continue
@@ -946,7 +963,6 @@ func _canopy_feature_at(x: float, y: float) -> Dictionary:
 				best_base_y = base_y
 				best = feat
 	return best
-
 
 
 ## Teleports gaze-staged agents back to stored home positions and clears gaze_home map.
@@ -962,11 +978,9 @@ func _restore_gaze() -> void:
 	_tick_barks(0.0, false)
 
 
-
 ## Clears sponge/tool wash state together with per-agent action motion flags.
 func _clear_wash_all() -> void:
 	_clear_action_motion()
-
 
 
 ## Resets global tool handlers and action timers so dialogue freeze does not leave stuck anims.
@@ -979,7 +993,6 @@ func _clear_action_motion() -> void:
 		sim.act_t[i] = 0.0
 
 
-
 ## Looks up which dialogue choice index the player already committed to for an ethics event.
 func _ethics_choice(event: String) -> int:
 	var found = -1
@@ -987,7 +1000,6 @@ func _ethics_choice(event: String) -> int:
 		if str(entry.event) == event:
 			found = int(entry.choice)
 	return found
-
 
 
 ## Records or updates one ethics journal entry after a gaze choice or line completion.
@@ -998,7 +1010,6 @@ func _set_ethics(event: String, index: int, text: String) -> void:
 			entry.text = text
 			return
 	sim.ethics.append({"event": event, "choice": index, "text": text})
-
 
 
 ## Applies dialogue edge moral delta and unlocks narrative mutations with HUD notes.
@@ -1022,7 +1033,6 @@ func _apply_moral_edge(edge: Dictionary) -> void:
 			sim.notes.append("PASAN MENOS TIEMPO EN LAS VIVIENDAS.")
 
 
-
 ## First-time unlock: sets flag, celebrates, may queue unlock talk or append a note.
 func _grant(key: String, message: String = "", talk: bool = true) -> bool:
 	if bool(sim.unlocks.get(key, false)):
@@ -1038,14 +1048,12 @@ func _grant(key: String, message: String = "", talk: bool = true) -> bool:
 	return true
 
 
-
 ## Re-evaluates progression unlocks and hooks when population peak or gems change.
 func _refresh_pop_gates(announce: bool = true) -> void:
 	ProgressionManager.evaluate_unlocks(sim, announce)
 	if sim.sandbox_mode:
 		return
 	ProgressionManager.apply_progression_hooks(sim, announce)
-
 
 
 ## Static campaign ladder of population, gem, and part-two expansion thresholds.
@@ -1062,7 +1070,6 @@ func _milestone_defs() -> Array:
 	]
 
 
-
 ## Returns the milestone requirement for current land_tier, extrapolating after the defined list.
 func _milestone_at(tier: int) -> Dictionary:
 	var defs = _milestone_defs()
@@ -1072,7 +1079,6 @@ func _milestone_at(tier: int) -> Dictionary:
 	if (tier - 8) % 2 == 0:
 		return {"kind": "pop", "n": 40 + n_base * 10}
 	return {"kind": "gem", "n": 20 + n_base * 25}
-
 
 
 ## Tests whether peak population, gem peak, or part_two satisfies one milestone row.
@@ -1087,7 +1093,6 @@ func _milestone_met(step: Dictionary) -> bool:
 	return false
 
 
-
 ## Advances land tier when met, shapes island, spawns monoliths, and refreshes unlock hooks.
 func _check_milestones(announce: bool = true) -> void:
 	if sim.gems > sim.gems_peak:
@@ -1098,7 +1103,11 @@ func _check_milestones(announce: bool = true) -> void:
 	if sim.peak >= 25:
 		var mono1 = false
 		for feat in sim.features:
-			if not feat.dead and int(feat.kind) == Catalog.FEAT_MONOLITH and int(feat.get("ore", 0)) == 1:
+			if (
+				not feat.dead
+				and int(feat.kind) == Catalog.FEAT_MONOLITH
+				and int(feat.get("ore", 0)) == 1
+			):
 				mono1 = true
 				break
 		var bug = bool(sim.unlocks.get("bug", false))
@@ -1122,7 +1131,6 @@ func _check_milestones(announce: bool = true) -> void:
 	var added = sim.island_gen.shape_island()
 	if announce and added > 0:
 		sim.notes.append("LA ISLA CRECE.")
-
 
 
 ## Single HUD goal string for tutorial beats, milestones, or sandbox build checklist.
@@ -1166,7 +1174,6 @@ func goal_line() -> String:
 	return "EXPANSION LIBRE  %d MULTIS · %d ENERGIA" % [sim.living, sim.gems]
 
 
-
 ## Post-market sandbox build order hints (market, factories, theatre) when milestones are done.
 func _sandbox_goal() -> String:
 	# Building goals only; land growth keeps using milestones forever.
@@ -1185,7 +1192,6 @@ func _sandbox_goal() -> String:
 	return ""
 
 
-
 ## Formats a wood-gathering sub-goal before a named construction step.
 func _goal_build(label: String, cost: int) -> String:
 	if cost <= 0:
@@ -1194,7 +1200,6 @@ func _goal_build(label: String, cost: int) -> String:
 	if have < cost:
 		return "TALA MADERA  %d/%d  LUEGO %s" % [have, cost, label]
 	return "%s  (%d MADERA)" % [label, cost]
-
 
 
 ## Formats gem or wood placement goals using ProgressionManager costs for an unlock id.
@@ -1211,7 +1216,6 @@ func _goal_place(label: String, unlock_id: String) -> String:
 	if resource == "wood":
 		return _goal_build(label, amount)
 	return label
-
 
 
 ## Resolves wood and gem price for placing a building kind in the current mode and unlock state.
@@ -1232,7 +1236,6 @@ func _building_costs(kind: int) -> Dictionary:
 	return {"wood": wood_cost, "gem": gem_cost}
 
 
-
 ## Shop gate before placement: compares cached building costs to gems and wood stock.
 func _can_afford_building(kind: int) -> bool:
 	var costs = _building_costs(kind)
@@ -1241,7 +1244,6 @@ func _can_afford_building(kind: int) -> bool:
 	if int(costs.wood) > 0 and sim.world_entities.count_item(Catalog.ITEM_WOOD) < int(costs.wood):
 		return false
 	return true
-
 
 
 ## Flips campaign to expansion phase, grants market-related unlocks, and seeds surface ore.
@@ -1257,7 +1259,6 @@ func _enter_part_two(reason: String, talk_market: bool = true) -> void:
 		if reason != "":
 			sim.notes.append(reason)
 	_check_milestones()
-
 
 
 ## Spawns tiered monolith features once progression allows, optionally opening reveal dialogue.
@@ -1286,7 +1287,12 @@ func _ensure_monolith(tier: int) -> void:
 	sim.sfx_queue.append("monolith_in")
 	sim.sfx_queue.append("monolith_reveal")
 	# Cinematic reveal so the player doesn't miss it.
-	if not sim.testing and sim.modal.is_empty() and sim.talk_pending.is_empty() and bool(sim.unlocks.get("monolith_reveal_cinematic", true)):
+	if (
+		not sim.testing
+		and sim.modal.is_empty()
+		and sim.talk_pending.is_empty()
+		and bool(sim.unlocks.get("monolith_reveal_cinematic", true))
+	):
 		sim.unlocks["monolith_reveal_cinematic"] = false
 		var lines: Array = LineBook.lines_for("monolith_appear")
 		if lines.is_empty():
@@ -1307,7 +1313,6 @@ func _ensure_monolith(tier: int) -> void:
 		_begin_gaze()
 
 
-
 ## Agent contact grants bug or nuke tools, triggers glitch beat, and removes the monolith.
 func _touch_monolith(feat: Dictionary) -> void:
 	if feat.is_empty() or feat.get("dead", false):
@@ -1320,7 +1325,6 @@ func _touch_monolith(feat: Dictionary) -> void:
 		_grant("nuke", "EL MONOLITO ENTREGA EL TERMAL. LIMPIA UN SECTOR. LA PARTIDA SIGUE.")
 	sim.world_entities._kill_feature(feat)
 	sim.sfx_queue.append("monolith")
-
 
 
 ## Marks every catalog and market unlock true for sandbox tooling and cheat starts.
@@ -1338,7 +1342,6 @@ func _unlock_all() -> void:
 	sim.unlock_serial += 1
 
 
-
 ## Player click on egg advances hatch counter, shake feedback, and crack audio.
 func _help_egg(it: Dictionary) -> void:
 	if it.is_empty() or it.dead or int(it.kind) != Catalog.ITEM_EGG:
@@ -1352,7 +1355,6 @@ func _help_egg(it: Dictionary) -> void:
 		_hatch_egg(it)
 	elif int(it.hatch) == 1:
 		sim.notes.append("SIGUE TOCANDALO. QUIERE NACER.")
-
 
 
 ## Finishes egg: removes item, spawns first thronglet if colony empty, opens first_born talk.
@@ -1374,7 +1376,6 @@ func _hatch_egg(it: Dictionary) -> void:
 	sim.sfx_queue.append("hatch")
 	if sim.tutorial_i < 0:
 		_queue_talk("first_born", {})
-
 
 
 ## Sets the default tool and building unlock table for a new colony.
@@ -1408,6 +1409,3 @@ func _init_unlocks() -> void:
 		"flower": false,
 		"sculpture": false,
 	}
-
-
-

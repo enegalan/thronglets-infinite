@@ -44,10 +44,12 @@ var on_layout_console: Callable
 ## Sets a Control's offsets from a screen Rect2 for dim or frame boxes.
 var on_set_box: Callable
 
+
 ## Binds focus overlay state to the main presentation host and camera.
 func setup(p_host: Node2D, p_cam_rig: CameraRig) -> void:
 	host = p_host
 	cam_rig = p_cam_rig
+
 
 ## Drives focus overlay, camera, and sub-viewport draws.
 func sync_focus(delta: float) -> void:
@@ -111,7 +113,9 @@ func sync_focus(delta: float) -> void:
 		var text = Rect2(Vector2(8.0, view.y - console_h - 4.0), Vector2(view.x - 16.0, console_h))
 		on_set_box.call(host.gaze_panel, text)
 		on_layout_console.call()
-		hole = Rect2(inner.position, Vector2(inner.size.x, maxf(64.0, text.position.y - inner.position.y)))
+		hole = Rect2(
+			inner.position, Vector2(inner.size.x, maxf(64.0, text.position.y - inner.position.y))
+		)
 	var view_size = host.get_viewport_rect().size
 	var uv_pos = hole.position / view_size
 	var uv_end = hole.end / view_size
@@ -236,7 +240,18 @@ func focus_draws() -> Array:
 		var feat_sort_y = NAN
 		if sim.building_sim._ore_tier(int(feat.kind)) > 0:
 			feat_sort_y = -1000000.0
-		on_push_iso.call(draws, feat_at, feat_frame, Color.WHITE, 0.0, feat_scale, feat_sort_y, Color.TRANSPARENT, feat_off, feat_rot)
+		on_push_iso.call(
+			draws,
+			feat_at,
+			feat_frame,
+			Color.WHITE,
+			0.0,
+			feat_scale,
+			feat_sort_y,
+			Color.TRANSPARENT,
+			feat_off,
+			feat_rot
+		)
 	for it in sim.items:
 		if it.dead or it.held:
 			continue
@@ -256,9 +271,31 @@ func focus_draws() -> Array:
 			item_off = AnimTune.frame_offset("egg", egg_idx)
 			item_rot = AnimTune.frame_rot("egg", egg_idx)
 			if lift > 0.0:
-				on_push_iso.call(egg_front, p2, item_frame, Color.WHITE, lift, item_scale, NAN, Color.TRANSPARENT, item_off, item_rot)
+				on_push_iso.call(
+					egg_front,
+					p2,
+					item_frame,
+					Color.WHITE,
+					lift,
+					item_scale,
+					NAN,
+					Color.TRANSPARENT,
+					item_off,
+					item_rot
+				)
 				continue
-			on_push_iso.call(draws, p2, item_frame, Color.WHITE, lift, item_scale, NAN, Color.TRANSPARENT, item_off, item_rot)
+			on_push_iso.call(
+				draws,
+				p2,
+				item_frame,
+				Color.WHITE,
+				lift,
+				item_scale,
+				NAN,
+				Color.TRANSPARENT,
+				item_off,
+				item_rot
+			)
 			continue
 		elif int(it.kind) == Catalog.ITEM_APPLE:
 			item_frame = on_apple_frame.call(it)
@@ -279,7 +316,15 @@ func focus_draws() -> Array:
 			var focus_sort_y = NAN
 			if b_kind == Catalog.BLD_MINE or b_kind == Catalog.BLD_MINE2:
 				focus_sort_y = -1000000.0
-			on_push_iso.call(draws, draw_at, bld_frame, Color.WHITE, 0.0, Catalog.building_sprite_scale(b_kind), focus_sort_y)
+			on_push_iso.call(
+				draws,
+				draw_at,
+				bld_frame,
+				Color.WHITE,
+				0.0,
+				Catalog.building_sprite_scale(b_kind),
+				focus_sort_y
+			)
 	for i in sim.slot_count:
 		if sim.state[i] == Catalog.ST_VACANT:
 			continue
@@ -298,7 +343,15 @@ func focus_draws() -> Array:
 		var throng_sort_y = host.cam_rig.to_iso(pos).y
 		if sim.state[i] == Catalog.ST_DEAD:
 			on_push_corpse_blood.call(draws, sim, i, pos, throng_sort_y)
-		on_push_iso.call(draws, pos + throng_look.off, throng_frame, tint, 0.0, float(throng_look.scale), throng_sort_y)
+		on_push_iso.call(
+			draws,
+			pos + throng_look.off,
+			throng_frame,
+			tint,
+			0.0,
+			float(throng_look.scale),
+			throng_sort_y
+		)
 		draws[draws.size() - 1]["flip"] = on_throng_flip.call(i)
 		draws[draws.size() - 1]["dirty"] = on_throng_dirty.call(sim.clean[i])
 	draws.sort_custom(func(a, b): return float(a.get("sy", a.p.y)) < float(b.get("sy", b.p.y)))
@@ -308,4 +361,10 @@ func focus_draws() -> Array:
 
 ## Feature kinds hidden during gaze talk mode.
 func talk_hides_feat(kind: int) -> bool:
-	return kind == Catalog.FEAT_TREE or kind == Catalog.FEAT_COSMETIC or kind == Catalog.FEAT_COSMETIC_BAD or kind == Catalog.FEAT_MONOLITH or kind == Catalog.FEAT_TOTEM
+	return (
+		kind == Catalog.FEAT_TREE
+		or kind == Catalog.FEAT_COSMETIC
+		or kind == Catalog.FEAT_COSMETIC_BAD
+		or kind == Catalog.FEAT_MONOLITH
+		or kind == Catalog.FEAT_TOTEM
+	)

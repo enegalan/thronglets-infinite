@@ -118,7 +118,9 @@ func _boot() -> void:
 		main.prefs.show_fps = true
 		main.prefs.apply_show_fps()
 		if not sim.save_system.load_slot(slot):
-			push_error("SAVE PERF failed to load slot %s path=%s" % [slot, sim.save_system.slot_path(slot)])
+			push_error(
+				"SAVE PERF failed to load slot %s path=%s" % [slot, sim.save_system.slot_path(slot)]
+			)
 			done = true
 			get_tree().quit(2)
 			return
@@ -150,7 +152,11 @@ func _boot() -> void:
 				n_dirty += 1
 			if sim.amused[i] < Catalog.NEED_FUN:
 				n_bored += 1
-			if sim.fed[i] >= Catalog.NEED_OK and sim.amused[i] >= Catalog.NEED_OK and sim.clean[i] >= Catalog.NEED_OK:
+			if (
+				sim.fed[i] >= Catalog.NEED_OK
+				and sim.amused[i] >= Catalog.NEED_OK
+				and sim.clean[i] >= Catalog.NEED_OK
+			):
 				n_ready += 1
 			if sim.carry[i] != Catalog.CARRY_NONE:
 				n_carry += 1
@@ -164,13 +170,29 @@ func _boot() -> void:
 			if k == Catalog.BLD_FACTORY or k == Catalog.BLD_FACTORY2:
 				n_fact += 1
 		print(
-			"SAVE PERF loaded living=%s peak=%s features=%s items=%s buildings=%s revealed=%s chunks=%s hungry=%s dirty=%s bored=%s ready=%s carry=%s mito=%s fact=%s mine=%s tub=%s round=%s home=%s"
-			% [
-				sim.living, sim.peak, sim.features.size(), sim.items.size(), sim.buildings.size(),
-				sim.revealed.size(), sim.chunks.size(),
-				n_hungry, n_dirty, n_bored, n_ready, n_carry, n_mito,
-				n_fact, sim.blds_mine.size(), sim.blds_tub.size(), sim.blds_round.size(), sim.blds_home.size()
-			]
+			(
+				"SAVE PERF loaded living=%s peak=%s features=%s items=%s buildings=%s revealed=%s chunks=%s hungry=%s dirty=%s bored=%s ready=%s carry=%s mito=%s fact=%s mine=%s tub=%s round=%s home=%s"
+				% [
+					sim.living,
+					sim.peak,
+					sim.features.size(),
+					sim.items.size(),
+					sim.buildings.size(),
+					sim.revealed.size(),
+					sim.chunks.size(),
+					n_hungry,
+					n_dirty,
+					n_bored,
+					n_ready,
+					n_carry,
+					n_mito,
+					n_fact,
+					sim.blds_mine.size(),
+					sim.blds_tub.size(),
+					sim.blds_round.size(),
+					sim.blds_home.size()
+				]
+			)
 		)
 	phase = "warmup"
 	phase_t = 0.0
@@ -230,8 +252,18 @@ func _finish_case() -> void:
 	}
 	results.append(entry)
 	print(
-		"SAVE PERF result %s fps_avg=%.1f fps_min=%.1f frame_ms=%.2f sync_ms=%.2f world_ms=%.2f step_ms=%.2f"
-		% [entry.name, entry.fps_avg, entry.fps_min, entry.frame_ms, entry.sync_ms, entry.world_ms, entry.step_ms]
+		(
+			"SAVE PERF result %s fps_avg=%.1f fps_min=%.1f frame_ms=%.2f sync_ms=%.2f world_ms=%.2f step_ms=%.2f"
+			% [
+				entry.name,
+				entry.fps_avg,
+				entry.fps_min,
+				entry.frame_ms,
+				entry.sync_ms,
+				entry.world_ms,
+				entry.step_ms
+			]
+		)
 	)
 	_begin_case(case_i + 1)
 

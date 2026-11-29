@@ -47,19 +47,19 @@ var on_set_tool: Callable
 
 ## Wires host, media, and gameplay flow callbacks.
 func setup(
-		p_host: Node2D,
-		p_media,
-		p_ui_assets,
-		p_on_sandbox_resize: Callable,
-		p_on_enter_game: Callable,
-		p_on_start_new_game: Callable,
-		p_on_show_title: Callable,
-		p_on_quit_game: Callable,
-		p_on_cancel_kit_drag: Callable,
-		p_on_set_kit_shown: Callable,
-		p_on_clear_tool_charge: Callable,
-		p_on_get_tool: Callable,
-		p_on_set_tool: Callable,
+	p_host: Node2D,
+	p_media,
+	p_ui_assets,
+	p_on_sandbox_resize: Callable,
+	p_on_enter_game: Callable,
+	p_on_start_new_game: Callable,
+	p_on_show_title: Callable,
+	p_on_quit_game: Callable,
+	p_on_cancel_kit_drag: Callable,
+	p_on_set_kit_shown: Callable,
+	p_on_clear_tool_charge: Callable,
+	p_on_get_tool: Callable,
+	p_on_set_tool: Callable,
 ) -> void:
 	host = p_host
 	media = p_media
@@ -84,9 +84,10 @@ func build_pause(root: Control) -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	dim.visible = false
 	dim.z_index = 40
-	dim.gui_input.connect(func(event: InputEvent):
-		if event is InputEventMouseButton and event.pressed:
-			close_slots()
+	dim.gui_input.connect(
+		func(event: InputEvent):
+			if event is InputEventMouseButton and event.pressed:
+				close_slots()
 	)
 	root.add_child(dim)
 	menu_dim = dim
@@ -201,7 +202,9 @@ func menu_label(list: VBoxContainer, text: String) -> void:
 
 
 ## Styled menu button wired to a callback.
-func menu_button_row(list: VBoxContainer, text: String, call: Callable, disabled: bool = false) -> void:
+func menu_button_row(
+	list: VBoxContainer, text: String, call: Callable, disabled: bool = false
+) -> void:
 	var button := Button.new()
 	button.text = text
 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -222,9 +225,10 @@ func menu_button_row(list: VBoxContainer, text: String, call: Callable, disabled
 	button.add_theme_color_override("font_disabled_color", Color(0.45, 0.32, 0.22))
 	button.add_theme_color_override("font_pressed_color", Color(1.0, 0.94, 0.82))
 	button.add_theme_color_override("font_hover_pressed_color", Color(1.0, 0.94, 0.82))
-	button.pressed.connect(func() -> void:
-		media.play("ui")
-		call.call()
+	button.pressed.connect(
+		func() -> void:
+			media.play("ui")
+			call.call()
 	)
 	list.add_child(button)
 

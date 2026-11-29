@@ -133,9 +133,15 @@ func _load_model() -> Node3D:
 		var prim: Dictionary = spec.primitives[0]
 		var arrays: Array = []
 		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = _read_vec3(bin, views, doc.accessors[int(prim.attributes.POSITION)])
-		arrays[Mesh.ARRAY_NORMAL] = _read_vec3(bin, views, doc.accessors[int(prim.attributes.NORMAL)])
-		arrays[Mesh.ARRAY_TEX_UV] = _read_vec2(bin, views, doc.accessors[int(prim.attributes.TEXCOORD_0)])
+		arrays[Mesh.ARRAY_VERTEX] = _read_vec3(
+			bin, views, doc.accessors[int(prim.attributes.POSITION)]
+		)
+		arrays[Mesh.ARRAY_NORMAL] = _read_vec3(
+			bin, views, doc.accessors[int(prim.attributes.NORMAL)]
+		)
+		arrays[Mesh.ARRAY_TEX_UV] = _read_vec2(
+			bin, views, doc.accessors[int(prim.attributes.TEXCOORD_0)]
+		)
 		arrays[Mesh.ARRAY_INDEX] = _read_indices(bin, views, doc.accessors[int(prim.indices)])
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
