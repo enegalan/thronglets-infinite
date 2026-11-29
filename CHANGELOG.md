@@ -5,8 +5,8 @@
 ### 2026-11-28
 
 - Tapping a thronglet eases the camera zoom in (`CameraRig.SELECT_ZOOM`); deselecting eases back. Buildings stay focused without zoom and show an i-tooltip from `Sprites-Tooltip`. Speech bubbles and that card scale inversely with camera zoom. ([#30](https://github.com/enegalan/thronglets-infinite/issues/30))
-- Buildings now displays an information card on tap
-- Goo probability has been decreased from 0.25% to 0.025%
+- Buildings now display an information card on tap
+- Goo probability has been decreased from 25% to 2.5%
 - Tree spawn decreased
 
 ### 2026-11-27

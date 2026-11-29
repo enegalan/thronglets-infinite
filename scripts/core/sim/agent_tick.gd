@@ -1586,8 +1586,8 @@ func _deliver(i: int, speed: float, dt: float) -> bool:
 		if not sim.building_sim._has_factory():
 			sim.world_entities._set_carry(i, Catalog.CARRY_NONE)
 			return false
-		# Every factory queue is full. Keep the ore until a slot frees.
-		return true
+		# Every factory queue is full. Keep the ore, but let need recovery run.
+		return false
 	# Walk to a free rim spot — the factory pad center is blocked and mid-path
 	# shore gaps need local inland waypoints or haulers oscillate forever.
 	var spot = sim.collision._approach_building(factory, i)
