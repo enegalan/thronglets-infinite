@@ -280,6 +280,10 @@ var sponge_tracking := false
 var market_panel: Control
 ## VBoxContainer of dynamic market offer rows inside the market panel.
 var market_list: VBoxContainer
+## Scene template for one market offer row (edited in MarketOfferRow.tscn).
+var market_offer_proto: Control
+## Scene template for an empty market slot (edited in MarketEmptyRow.tscn).
+var market_empty_proto: Control
 ## Title plank + Mercado label layered over the top frame rail.
 var market_title: Control
 ## Root control stacking the green dialogue console and side chrome.
@@ -901,7 +905,7 @@ func _sync_market() -> void:
 		shown += 1
 
 
-## One offer: icon behind wood frame, price badge on the bottom rail, name + blurb.
+## Duplicates MarketOfferRow.tscn and fills icon/title/price for one stock key.
 func _market_offer_row(key: String, sim: ThrongletSim) -> Control:
 	var row: Dictionary = Catalog.MARKET[key]
 	var cost := int(row.cost)
@@ -909,144 +913,43 @@ func _market_offer_row(key: String, sim: ThrongletSim) -> Control:
 	if not pc.is_empty():
 		cost = maxi(cost, int(pc.get("baseGemCost", cost)))
 	var can_buy := sim.gems >= cost
-	var wrap := HBoxContainer.new()
-	wrap.add_theme_constant_override("separation", 6)
-	wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	const PIC_W := 48.0
-	const PIC_H := 52.0
-	const HOLE := Vector2(8, 9)
-	const HOLE_SIZE := Vector2(32, 34)
-	const BADGE_W := 36.0
-	const BADGE_H := 12.0
-	var pic_slot := Control.new()
-	pic_slot.custom_minimum_size = Vector2(PIC_W, PIC_H + 4.0)
-	pic_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var icon_bg := ColorRect.new()
-	icon_bg.color = Color(0.20, 0.145, 0.086)
-	icon_bg.position = HOLE
-	icon_bg.custom_minimum_size = HOLE_SIZE
-	icon_bg.size = HOLE_SIZE
-	icon_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	icon_bg.z_index = 0
-	pic_slot.add_child(icon_bg)
-	var icon_hole := Control.new()
-	icon_hole.z_index = 0
-	icon_hole.position = HOLE
-	icon_hole.size = HOLE_SIZE
-	icon_hole.custom_minimum_size = HOLE_SIZE
-	icon_hole.clip_contents = true
-	icon_hole.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var icon := TextureRect.new()
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	icon.set_anchors_preset(Control.PRESET_FULL_RECT)
-	icon.offset_left = 3
-	icon.offset_top = 3
-	icon.offset_right = -3
-	icon.offset_bottom = -3
+	var wrap: Control = market_offer_proto.duplicate() as Control
+	wrap.visible = true
+	var icon: TextureRect = wrap.get_node("PicSlot/IconHole/Icon")
 	var icon_id := int(row.get("icon", Catalog.ICON_GEM))
 	var icon_path := Catalog.menu_icon_path(icon_id)
 	if icon_path != "":
 		icon.texture = ui_assets.tex(icon_path)
-	icon_hole.add_child(icon)
-	pic_slot.add_child(icon_hole)
-	var frame := TextureRect.new()
-	frame.texture = ui_assets.tex("res://resources/ui/market/icon_frame.png")
-	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	frame.stretch_mode = TextureRect.STRETCH_SCALE
-	frame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.z_index = 1
-	frame.position = Vector2.ZERO
-	frame.size = Vector2(PIC_W, PIC_H)
-	pic_slot.add_child(frame)
-	var price := Button.new()
-	price.focus_mode = Control.FOCUS_NONE
+	var price: Button = wrap.get_node("PicSlot/PriceButton")
 	price.disabled = not can_buy
-	price.z_index = 2
-	price.custom_minimum_size = Vector2(BADGE_W, BADGE_H)
-	price.position = Vector2((PIC_W - BADGE_W) * 0.5, PIC_H - 9.0)
-	price.size = Vector2(BADGE_W, BADGE_H)
-	var badge := StyleBoxTexture.new()
-	badge.texture = ui_assets.tex("res://resources/ui/market/price_badge.png")
-	badge.texture_margin_left = 10
-	badge.texture_margin_right = 10
-	badge.texture_margin_top = 8
-	badge.texture_margin_bottom = 8
-	badge.content_margin_left = 3
-	badge.content_margin_right = 4
-	badge.content_margin_top = 0
-	badge.content_margin_bottom = 0
-	if not can_buy:
-		badge.modulate_color = Color(1.35, 0.35, 0.32, 1.0)
-	price.add_theme_stylebox_override("normal", badge)
-	price.add_theme_stylebox_override("hover", badge)
-	price.add_theme_stylebox_override("pressed", badge)
-	price.add_theme_stylebox_override("disabled", badge)
-	var price_row := HBoxContainer.new()
-	price_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	price_row.add_theme_constant_override("separation", 1)
-	price_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	price_row.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var gem := TextureRect.new()
-	gem.texture = ui_assets.tex("res://resources/ui/gem_icon.png")
-	gem.custom_minimum_size = Vector2(6, 7)
-	gem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	gem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	gem.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	gem.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	price_row.add_child(gem)
-	var cost_lbl := Label.new()
+	var badge := price.get_theme_stylebox("normal") as StyleBoxTexture
+	if badge != null:
+		badge = badge.duplicate() as StyleBoxTexture
+		badge.modulate_color = (
+			Color(1.35, 0.35, 0.32, 1.0) if not can_buy else Color(1, 1, 1, 1)
+		)
+		price.add_theme_stylebox_override("normal", badge)
+		price.add_theme_stylebox_override("hover", badge)
+		price.add_theme_stylebox_override("pressed", badge)
+		price.add_theme_stylebox_override("disabled", badge)
+	var cost_lbl: Label = price.get_node("PriceRow/CostLabel")
 	cost_lbl.text = str(cost)
-	cost_lbl.add_theme_font_size_override("font_size", 9)
-	cost_lbl.add_theme_color_override("font_color", Color.WHITE)
-	cost_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	price_row.add_child(cost_lbl)
-	price.add_child(price_row)
 	var buy_key := key
 	price.pressed.connect(
 		func():
 			if ThrongletSimServer.player_tools.buy(buy_key):
 				market_sig = ""
 	)
-	pic_slot.add_child(price)
-	wrap.add_child(pic_slot)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 1)
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var name_lbl := Label.new()
-	name_lbl.text = Catalog.market_title(key)
-	name_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
-	name_lbl.clip_text = true
-	name_lbl.add_theme_font_size_override("font_size", 12)
-	name_lbl.add_theme_color_override("font_color", Color(0.55, 0.22, 0.12))
-	col.add_child(name_lbl)
-	var blurb := Label.new()
-	blurb.text = Catalog.market_blurb(key)
-	blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	blurb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	blurb.add_theme_font_size_override("font_size", 9)
-	blurb.add_theme_color_override("font_color", Color(0.12, 0.1, 0.08))
-	col.add_child(blurb)
-	wrap.add_child(col)
+	wrap.get_node("TextCol/NameLabel").text = Catalog.market_title(key)
+	wrap.get_node("TextCol/BlurbLabel").text = Catalog.market_blurb(key)
 	return wrap
 
 
-## Placeholder row when the market stock is empty or short.
+## Duplicates MarketEmptyRow.tscn for unfilled market slots.
 func _market_empty_row() -> Control:
-	var wrap := HBoxContainer.new()
-	wrap.add_theme_constant_override("separation", 6)
-	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(48, 56)
-	wrap.add_child(spacer)
-	var label := Label.new()
-	label.text = Catalog.market_empty_label()
-	label.add_theme_font_size_override("font_size", 10)
-	label.add_theme_color_override("font_color", Color(0.35, 0.25, 0.16))
-	wrap.add_child(label)
+	var wrap: Control = market_empty_proto.duplicate() as Control
+	wrap.visible = true
+	wrap.get_node("EmptyLabel").text = Catalog.market_empty_label()
 	return wrap
 
 
@@ -1099,6 +1002,10 @@ func _build_ui() -> void:
 	market_panel = root.get_node("MarketPanel")
 	market_list = market_panel.get_node("MarketStack/MarketBody/MarketList")
 	market_title = market_panel.get_node("MarketStack/MarketTitle")
+	market_offer_proto = market_list.get_node("OfferRow")
+	market_empty_proto = market_list.get_node("EmptyRow")
+	market_list.remove_child(market_offer_proto)
+	market_list.remove_child(market_empty_proto)
 
 	world_marks_ui.bind_need_card(root.get_node("NeedCard"))
 	world_marks_ui.bind_task_panel(root.get_node("AgentTaskPanel"))

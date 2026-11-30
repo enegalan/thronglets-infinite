@@ -1,0 +1,129 @@
+[gd_scene format=3 uid="uid://duv6ksj18uip6"]
+
+[ext_resource type="Texture2D" uid="uid://bdqfbj3arm870" path="res://resources/ui/market/icon_frame.png" id="1_frame"]
+[ext_resource type="Texture2D" uid="uid://capdo07wf44nd" path="res://resources/ui/market/price_badge.png" id="2_badge"]
+[ext_resource type="Texture2D" uid="uid://oiv2t6l46dxg" path="res://resources/ui/gem_icon.png" id="3_gem"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_badge"]
+content_margin_left = 3.0
+content_margin_top = 0.0
+content_margin_right = 4.0
+content_margin_bottom = 0.0
+texture = ExtResource("2_badge")
+
+[node name="OfferRow" type="HBoxContainer" unique_id=115871792]
+offset_right = 177.0
+offset_bottom = 56.0
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="PicSlot" type="Control" parent="." unique_id=129752956]
+custom_minimum_size = Vector2(48, 56)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="IconBg" type="ColorRect" parent="PicSlot" unique_id=159329192]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 9.0
+offset_right = 40.0
+offset_bottom = 43.0
+mouse_filter = 2
+color = Color(0.2, 0.145, 0.086, 1)
+
+[node name="IconHole" type="Control" parent="PicSlot" unique_id=572502854]
+clip_contents = true
+anchors_preset = 0
+offset_left = 8.0
+offset_top = 9.0
+offset_right = 40.0
+offset_bottom = 43.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="PicSlot/IconHole" unique_id=1129566622]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = -3.0
+offset_bottom = -3.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Frame" type="TextureRect" parent="PicSlot" unique_id=845102100]
+z_index = 1
+texture_filter = 1
+layout_mode = 0
+offset_right = 48.0
+offset_bottom = 52.0
+mouse_filter = 2
+texture = ExtResource("1_frame")
+expand_mode = 1
+
+[node name="PriceButton" type="Button" parent="PicSlot" unique_id=1157368434]
+z_index = 2
+custom_minimum_size = Vector2(36, 12)
+layout_mode = 0
+offset_left = -1.0
+offset_top = 41.0
+offset_right = 48.999996
+offset_bottom = 53.0
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxTexture_badge")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_badge")
+theme_override_styles/hover = SubResource("StyleBoxTexture_badge")
+theme_override_styles/disabled = SubResource("StyleBoxTexture_badge")
+
+[node name="PriceRow" type="HBoxContainer" parent="PicSlot/PriceButton" unique_id=1631058316]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+alignment = 1
+
+[node name="Gem" type="TextureRect" parent="PicSlot/PriceButton/PriceRow" unique_id=1904092129]
+texture_filter = 1
+custom_minimum_size = Vector2(6, 7)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_gem")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CostLabel" type="Label" parent="PicSlot/PriceButton/PriceRow" unique_id=54522036]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 9
+text = "0"
+
+[node name="TextCol" type="VBoxContainer" parent="." unique_id=688688640]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 1
+
+[node name="NameLabel" type="Label" parent="TextCol" unique_id=1232714141]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.22, 0.12, 1)
+theme_override_font_sizes/font_size = 12
+text = "Item"
+clip_text = true
+
+[node name="BlurbLabel" type="Label" parent="TextCol" unique_id=1504175002]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.12, 0.1, 0.08, 1)
+theme_override_font_sizes/font_size = 9
+text = "Description"
+autowrap_mode = 3

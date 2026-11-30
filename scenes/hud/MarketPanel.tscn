@@ -1,15 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d4eihrgf2y4v5"]
 
-[ext_resource type="Texture2D" path="res://resources/ui/market/frame.png" id="1_5b1sg"]
-[ext_resource type="Texture2D" path="res://resources/ui/market/title_plank.png" id="2_3k3ai"]
+[ext_resource type="Texture2D" uid="uid://cfljtc41uxakd" path="res://resources/ui/market/frame.png" id="1_5b1sg"]
+[ext_resource type="Texture2D" uid="uid://7ydld35m7ecd" path="res://resources/ui/market/title_plank.png" id="2_3k3ai"]
+[ext_resource type="PackedScene" uid="uid://duv6ksj18uip6" path="res://scenes/hud/MarketOfferRow.tscn" id="3_offer"]
+[ext_resource type="PackedScene" path="res://scenes/hud/MarketEmptyRow.tscn" id="4_empty"]
 
 [node name="MarketPanel" type="Control" unique_id=4106668]
 unique_name_in_owner = true
-visible = false
 z_index = 20
 texture_filter = 1
 layout_mode = 3
-anchors_preset = 0
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -18,6 +19,8 @@ offset_left = -110.0
 offset_top = -120.0
 offset_right = 110.0
 offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="MarketStack" type="Control" parent="." unique_id=1951871406]
 unique_name_in_owner = true
@@ -54,6 +57,12 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8
 
+[node name="OfferRow" parent="MarketStack/MarketBody/MarketList" unique_id=1617582696 instance=ExtResource("3_offer")]
+layout_mode = 2
+
+[node name="EmptyRow" parent="MarketStack/MarketBody/MarketList" unique_id=877696148 instance=ExtResource("4_empty")]
+layout_mode = 2
+
 [node name="MarketTitle" type="Control" parent="MarketStack" unique_id=1449142124]
 unique_name_in_owner = true
 anchors_preset = 0
@@ -82,10 +91,10 @@ unique_name_in_owner = true
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.12, 0.06, 0.02, 1)
 theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 15
 text = "Mercado"
 horizontal_alignment = 1
 vertical_alignment = 1
