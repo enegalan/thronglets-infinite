@@ -920,22 +920,22 @@ func _market_offer_row(key: String, sim: ThrongletSim) -> Control:
 	var icon_path := Catalog.menu_icon_path(icon_id)
 	if icon_path != "":
 		icon.texture = ui_assets.tex(icon_path)
-	var price: Button = wrap.get_node("PicSlot/PriceButton")
-	price.disabled = not can_buy
-	var badge := price.get_theme_stylebox("normal") as StyleBoxTexture
-	if badge != null:
-		badge = badge.duplicate() as StyleBoxTexture
-		badge.modulate_color = (
-			Color(1.35, 0.35, 0.32, 1.0) if not can_buy else Color(1, 1, 1, 1)
-		)
-		price.add_theme_stylebox_override("normal", badge)
-		price.add_theme_stylebox_override("hover", badge)
-		price.add_theme_stylebox_override("pressed", badge)
-		price.add_theme_stylebox_override("disabled", badge)
+	var slot: Button = wrap.get_node("PicSlot")
+	slot.disabled = not can_buy
+	slot.mouse_default_cursor_shape = (
+		Control.CURSOR_POINTING_HAND if can_buy else Control.CURSOR_ARROW
+	)
+	var price: Panel = slot.get_node("PriceBadge")
+	if not can_buy:
+		var badge := price.get_theme_stylebox("panel") as StyleBoxTexture
+		if badge != null:
+			badge = badge.duplicate() as StyleBoxTexture
+			badge.modulate_color = Color(1.35, 0.35, 0.32, 1.0)
+			price.add_theme_stylebox_override("panel", badge)
 	var cost_lbl: Label = price.get_node("PriceRow/CostLabel")
 	cost_lbl.text = str(cost)
 	var buy_key := key
-	price.pressed.connect(
+	slot.pressed.connect(
 		func():
 			if ThrongletSimServer.player_tools.buy(buy_key):
 				market_sig = ""

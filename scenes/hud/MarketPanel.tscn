@@ -1,9 +1,11 @@
 [gd_scene format=3 uid="uid://d4eihrgf2y4v5"]
 
 [ext_resource type="Texture2D" uid="uid://cfljtc41uxakd" path="res://resources/ui/market/frame.png" id="1_5b1sg"]
-[ext_resource type="Texture2D" uid="uid://7ydld35m7ecd" path="res://resources/ui/market/title_plank.png" id="2_3k3ai"]
 [ext_resource type="PackedScene" uid="uid://duv6ksj18uip6" path="res://scenes/hud/MarketOfferRow.tscn" id="3_offer"]
 [ext_resource type="PackedScene" path="res://scenes/hud/MarketEmptyRow.tscn" id="4_empty"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_3k3ai"]
+load_path = "res://.godot/imported/title_plank.png-cc1ddaffbdadcbbcbf745825469e5664.ctex"
 
 [node name="MarketPanel" type="Control" unique_id=4106668]
 unique_name_in_owner = true
@@ -15,9 +17,9 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -110.0
+offset_left = -135.0
 offset_top = -120.0
-offset_right = 110.0
+offset_right = 140.0
 offset_bottom = 120.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -32,9 +34,12 @@ mouse_filter = 2
 [node name="MarketFrame" type="NinePatchRect" parent="MarketStack" unique_id=497879784]
 unique_name_in_owner = true
 texture_filter = 1
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 texture = ExtResource("1_5b1sg")
 patch_margin_left = 21
 patch_margin_top = 23
@@ -46,6 +51,10 @@ unique_name_in_owner = true
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 5.0
+offset_top = 15.0
+offset_right = -5.0
+offset_bottom = -5.0
 mouse_filter = 2
 theme_override_constants/margin_left = 22
 theme_override_constants/margin_top = 28
@@ -65,32 +74,36 @@ layout_mode = 2
 
 [node name="MarketTitle" type="Control" parent="MarketStack" unique_id=1449142124]
 unique_name_in_owner = true
-anchors_preset = 0
+layout_mode = 1
+anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -72.0
 offset_top = -10.0
 offset_right = 72.0
-offset_bottom = 16.0
+offset_bottom = 32.0
+grow_horizontal = 2
 mouse_filter = 2
 
 [node name="Plank" type="NinePatchRect" parent="MarketStack/MarketTitle" unique_id=1006571016]
 unique_name_in_owner = true
 texture_filter = 1
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-texture = ExtResource("2_3k3ai")
-patch_margin_left = 16
-patch_margin_top = 4
-patch_margin_right = 16
-patch_margin_bottom = 4
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("CompressedTexture2D_3k3ai")
 
 [node name="TitleLabel" type="Label" parent="MarketStack/MarketTitle" unique_id=1282985583]
 unique_name_in_owner = true
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.12, 0.06, 0.02, 1)
 theme_override_constants/outline_size = 2

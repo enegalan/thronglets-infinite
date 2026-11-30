@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://clpw0eg61fr0x"]
 
-[ext_resource type="Shader" path="res://resources/ui/crt_overlay.gdshader" id="1_wjt0n"]
+[ext_resource type="Shader" uid="uid://coieb5hkyvcwr" path="res://resources/ui/crt_overlay.gdshader" id="1_wjt0n"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_l8y8v"]
 shader = ExtResource("1_wjt0n")

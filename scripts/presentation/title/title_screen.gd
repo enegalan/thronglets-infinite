@@ -38,6 +38,15 @@ var title_front: TextureRect
 var title_side: TextureRect
 ## Egg prop completing the promotional cast on the title hill.
 var title_egg: TextureRect
+## Widest aspect ratio the backdrop art is laid out at; wider windows get dark side bands.
+const TITLE_MAX_ASPECT := 16.0 / 9.0
+## Pixels of extra window width over which the side fades ramp from invisible to full.
+const TITLE_FADE_RAMP_PX := 48.0
+## Aspect-capped container holding sky, clouds, grass, cast and logo.
+var title_stage: Control
+## Dark gradients covering the stage edges when the window is wider than the art.
+var title_fade_left: TextureRect
+var title_fade_right: TextureRect
 ## Last viewport size applied to backdrop and HUD to avoid redundant layout.
 var title_layout_size := Vector2.ZERO
 
@@ -115,7 +124,13 @@ func bind(root: Control) -> void:
 	title_clouds.clear()
 	title_time = 0.0
 	title_layout_size = Vector2.ZERO
-	var stage: Control = root.get_node("TitleBackdrop")
+	var backdrop: Control = root.get_node("TitleBackdrop")
+	var stage: Control = backdrop.get_node("TitleStage")
+	title_stage = stage
+	title_fade_left = stage.get_node("TitleFadeLeft")
+	title_fade_right = stage.get_node("TitleFadeRight")
+	backdrop.resized.connect(func() -> void: _layout_title_stage(backdrop))
+	_layout_title_stage(backdrop)
 	title_flare = stage.get_node("TitleFlare")
 	title_grass = stage.get_node("TitleGrass")
 	title_logo = stage.get_node("TitleLogo")
@@ -173,12 +188,26 @@ func _title_press_start() -> void:
 
 
 
+## Centers the stage and caps its width to TITLE_MAX_ASPECT so the art never stretches.
+func _layout_title_stage(backdrop: Control) -> void:
+	var area := backdrop.size
+	if area.y < 1.0:
+		return
+	var stage_w := minf(area.x, area.y * TITLE_MAX_ASPECT)
+	title_stage.position = Vector2(floorf((area.x - stage_w) * 0.5), 0.0)
+	title_stage.size = Vector2(stage_w, area.y)
+	var fade_alpha := clampf((area.x - stage_w) / TITLE_FADE_RAMP_PX, 0.0, 1.0)
+	for fade in [title_fade_left, title_fade_right]:
+		fade.visible = fade_alpha > 0.0
+		fade.modulate.a = fade_alpha
+
+
 ## Animates clouds along elliptical tracks (motion only).
 func tick(delta: float) -> void:
 	if title_root == null or not title_root.visible:
 		return
 	title_time += delta
-	var area := title_root.size
+	var area := title_stage.size
 	if area.x < 8.0 or area.y < 8.0:
 		return
 	var cx := area.x * 0.5
