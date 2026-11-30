@@ -90,14 +90,12 @@ func sync_focus(delta: float) -> void:
 	if not show:
 		return
 	if monolith_reveal:
-		var view = host.get_viewport_rect().size
-		var console_h = maxf(132.0, round(view.y * 0.34))
-		var text = Rect2(Vector2(8.0, view.y - console_h - 4.0), Vector2(view.x - 16.0, console_h))
-		on_set_box.call(host.gaze_panel, text)
+		_apply_layout_rect(host.gaze_panel, host.talk_console_rect)
 		on_layout_console.call()
 		return
-	var frame = focus_frame_rect(talk)
-	on_set_box.call(host.focus_frame, frame)
+	var frame_layout: Control = host.talk_frame_rect if talk else host.egg_frame_rect
+	var frame: Rect2 = _layout_rect(frame_layout)
+	_apply_layout_rect(host.focus_frame, frame_layout)
 	if host.boot_seq.sign_button != null:
 		var signing = sim.tutorial_i >= 0 and not talk
 		host.boot_seq.sign_button.visible = signing
@@ -108,10 +106,8 @@ func sync_focus(delta: float) -> void:
 	var inner = frame.grow(-22.0)
 	var hole = inner
 	if talk:
-		var view = host.get_viewport_rect().size
-		var console_h = maxf(132.0, round(view.y * 0.34))
-		var text = Rect2(Vector2(8.0, view.y - console_h - 4.0), Vector2(view.x - 16.0, console_h))
-		on_set_box.call(host.gaze_panel, text)
+		var text: Rect2 = _layout_rect(host.talk_console_rect)
+		_apply_layout_rect(host.gaze_panel, host.talk_console_rect)
 		on_layout_console.call()
 		hole = Rect2(
 			inner.position, Vector2(inner.size.x, maxf(64.0, text.position.y - inner.position.y))
@@ -133,18 +129,20 @@ func sync_focus(delta: float) -> void:
 	on_write_focus_draws.call(focus_draws())
 
 
-## Screen rect for the focus picture frame.
-func focus_frame_rect(talk: bool) -> Rect2:
-	var view = host.get_viewport_rect().size
-	var size = Vector2(500, 340) if talk else Vector2(360, 220)
-	var origin = (view - size) * 0.5
-	if not talk:
-		origin.y = maxf(origin.y, 68.0)
-	else:
-		origin.y = 8.0
-	origin = origin.round()
-	size = size.round()
-	return Rect2(origin, size)
+## Global-ish rect of an editor layout guide Control under FocusOverlay.
+func _layout_rect(layout: Control) -> Rect2:
+	if layout == null:
+		return Rect2()
+	return layout.get_global_rect()
+
+
+## Copies anchors/offsets from an editor layout guide onto a live chrome Control.
+func _apply_layout_rect(node: Control, layout: Control) -> void:
+	if node == null or layout == null:
+		return
+	node.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	var r := layout.get_rect()
+	on_set_box.call(node, r)
 
 
 ## Fixed starter egg item dictionary if present.

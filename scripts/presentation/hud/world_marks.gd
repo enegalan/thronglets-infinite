@@ -159,19 +159,10 @@ func build_marks() -> void:
 	build_building_card()
 
 
-## Fullscreen glitch shader overlay on the HUD root.
-func build_glitch(root: Control) -> void:
-	host.glitch_overlay = ColorRect.new()
-	host.glitch_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	host.glitch_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.glitch_overlay.visible = false
-	host.glitch_overlay.z_index = 31
-	var shader := load("res://resources/ui/fullscreen_glitch.gdshader") as Shader
-	if shader != null:
-		host.glitch_mat = ShaderMaterial.new()
-		host.glitch_mat.shader = shader
-		host.glitch_overlay.material = host.glitch_mat
-	root.add_child(host.glitch_overlay)
+## Binds glitch overlay from GlitchOverlay.tscn.
+func bind_glitch(node: ColorRect) -> void:
+	host.glitch_overlay = node
+	host.glitch_mat = node.material as ShaderMaterial
 
 
 ## Turns off all world overlay widgets.
@@ -538,37 +529,11 @@ func sync_glitch(delta: float) -> void:
 			host.glitch_mat.set_shader_parameter("intensity", clampf(sim.glitch_t / 1.4, 0.35, 1.0))
 
 
-## Agent task list panel on the HUD root.
-func build_task_panel(root: Control) -> void:
+## Binds agent task panel from AgentTaskPanel.tscn.
+func bind_task_panel(panel: PanelContainer) -> void:
 	agent_task_rows.clear()
-	agent_task_panel = PanelContainer.new()
-	agent_task_panel.visible = false
-	agent_task_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	agent_task_panel.z_index = 18
-	agent_task_panel.custom_minimum_size = Vector2(188, 0)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.02, 0.04, 0.1, 0.82)
-	style.border_color = Color(0.35, 0.85, 1.0, 0.9)
-	style.set_border_width_all(2)
-	style.content_margin_left = 10
-	style.content_margin_right = 10
-	style.content_margin_top = 8
-	style.content_margin_bottom = 8
-	agent_task_panel.add_theme_stylebox_override("panel", style)
-	var body := VBoxContainer.new()
-	body.name = "body"
-	body.add_theme_constant_override("separation", 3)
-	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	agent_task_panel.add_child(body)
-	agent_task_title = Label.new()
-	agent_task_title.text = "TAREAS"
-	agent_task_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	agent_task_title.add_theme_font_size_override("font_size", 14)
-	agent_task_title.add_theme_color_override("font_color", Color(0.55, 0.95, 1.0))
-	agent_task_title.add_theme_color_override("font_outline_color", Color.BLACK)
-	agent_task_title.add_theme_constant_override("outline_size", 2)
-	body.add_child(agent_task_title)
-	root.add_child(agent_task_panel)
+	agent_task_panel = panel
+	agent_task_title = panel.get_node("body/AgentTaskTitle")
 
 
 ## White i-tooltip card shown above a selected building.
@@ -680,115 +645,13 @@ func sync_building_card(sim: ThrongletSim, view: Rect2) -> void:
 	bld_card.visible = true
 
 
-## Selected thronglet needs tooltip card.
-func build_need_card(root: Control) -> void:
+## Binds need card from NeedCard.tscn.
+func bind_need_card(card: Control) -> void:
 	host.need_fills.clear()
-	const GRID_W := 210.0
-	const GRID_H := 108.0
-	const PAD := 7.0
-	const TOP := 25.0
-	const CARD_W := GRID_W + PAD * 2.0
-	const CARD_H := GRID_H + TOP + PAD
-	const COL_SPLIT := 105.0
-	const ROW_H := GRID_H / 3.0
-	const GAUGE_W := 72.0
-	const GAUGE_H := 12.0
-	const ICON := 52.0
-	const CARD_SCALE := 0.75
-	host.need_card = Control.new()
-	host.need_card.visible = false
-	host.need_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.need_card.z_index = 18
-	host.need_card.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	host.need_card.custom_minimum_size = Vector2(CARD_W, CARD_H)
-	host.need_card.size = Vector2(CARD_W, CARD_H)
-	host.need_card.scale = Vector2(CARD_SCALE, CARD_SCALE)
-	host.need_card.set_meta("card_scale", CARD_SCALE)
-	root.add_child(host.need_card)
-	var panel := PanelContainer.new()
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var style := StyleBoxTexture.new()
-	style.texture = host.ui_assets.tex("res://resources/ui/tooltip_panel.png")
-	style.texture_margin_left = 4
-	style.texture_margin_right = 4
-	style.texture_margin_top = 4
-	style.texture_margin_bottom = 4
-	style.content_margin_left = 0
-	style.content_margin_right = 0
-	style.content_margin_top = 0
-	style.content_margin_bottom = 0
-	panel.add_theme_stylebox_override("panel", style)
-	host.need_card.add_child(panel)
-	const LINE := 2.0
-	const LINE_COLOR := Color(255.0 / 255.0, 203.0 / 255.0, 0.0)
-	var vline := ColorRect.new()
-	vline.color = LINE_COLOR
-	vline.position = Vector2(PAD + COL_SPLIT - LINE * 0.5, TOP)
-	vline.size = Vector2(LINE, GRID_H)
-	vline.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.need_card.add_child(vline)
-	for r in 2:
-		var hline := ColorRect.new()
-		hline.color = LINE_COLOR
-		hline.position = Vector2(PAD, TOP + ROW_H * float(r + 1) - LINE * 0.5)
-		hline.size = Vector2(GRID_W, LINE)
-		hline.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		host.need_card.add_child(hline)
-	var names := ["ALIMENTADO", "ENTRETENIDO", "ASEADO"]
-	var font: Font = host.ui_assets.ui_font()
-	var gauge_tex: Texture2D = host.ui_assets.tex_rgba("res://resources/ui/tooltip_gauge.png")
-	var right_w := GRID_W - COL_SPLIT
-	var gauge_x := PAD + COL_SPLIT + (right_w - GAUGE_W) * 0.5
+	host.need_card = card
+	host.need_icon = card.get_node("NeedIcon")
 	for i in 3:
-		var row_y := TOP + ROW_H * float(i)
-		var tag := Label.new()
-		tag.text = names[i]
-		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		tag.position = Vector2(PAD, row_y)
-		tag.size = Vector2(COL_SPLIT, ROW_H)
-		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if font != null:
-			tag.add_theme_font_override("font", font)
-		tag.add_theme_font_size_override("font_size", 16)
-		tag.add_theme_constant_override("line_spacing", -6)
-		tag.add_theme_color_override("font_color", Color(0.06, 0.06, 0.08))
-		host.need_card.add_child(tag)
-		var gauge_y := row_y + (ROW_H - GAUGE_H) * 0.5
-		var track := NinePatchRect.new()
-		track.texture = gauge_tex
-		track.patch_margin_left = 4
-		track.patch_margin_right = 4
-		track.position = Vector2(gauge_x, gauge_y)
-		track.size = Vector2(GAUGE_W, GAUGE_H)
-		track.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		track.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		track.modulate = Color(0.62, 0.62, 0.64)
-		host.need_card.add_child(track)
-		var fill := NinePatchRect.new()
-		fill.texture = gauge_tex
-		fill.patch_margin_left = 4
-		fill.patch_margin_right = 4
-		fill.position = Vector2(gauge_x, gauge_y)
-		fill.size = Vector2(0.0, GAUGE_H)
-		fill.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		fill.visible = false
-		fill.modulate = Color(91.0 / 255.0, 198.0 / 255.0, 230.0 / 255.0)
-		fill.set_meta("gauge_w", GAUGE_W)
-		host.need_card.add_child(fill)
-		host.need_fills.append(fill)
-	host.need_icon = TextureRect.new()
-	host.need_icon.texture = host.ui_assets.tex("res://resources/ui/tooltip_info.png")
-	host.need_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	host.need_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	host.need_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	host.need_icon.size = Vector2(ICON, ICON)
-	host.need_icon.position = Vector2((CARD_W - ICON) * 0.5, -ICON * 0.5)
-	host.need_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.need_card.add_child(host.need_icon)
+		host.need_fills.append(card.get_node("NeedFill%d" % i))
 
 
 ## Fills need gauges and pollution throng marker.
@@ -806,16 +669,6 @@ func sync_need_bars() -> void:
 		if pollution_mark != null:
 			pollution_mark.visible = false
 		return
-	var view: Vector2 = host.get_viewport().get_visible_rect().size
-	var card_scale: float = float(host.need_card.get_meta("card_scale", 1.0))
-	var card_size: Vector2 = host.need_card.size * card_scale
-	if card_size.x < 1.0:
-		card_size = host.need_card.get_combined_minimum_size() * card_scale
-	var icon_over := 0.0
-	if host.need_icon != null:
-		icon_over = maxf(0.0, -host.need_icon.position.y) * card_scale
-	const HUD_LEFT := 36.0
-	host.need_card.position = Vector2(HUD_LEFT, (view.y - card_size.y) * 0.5 + icon_over * 0.35)
 	var amounts := [sim.fed[host.selected], sim.amused[host.selected], sim.clean[host.selected]]
 	for i in 3:
 		var fill: NinePatchRect = host.need_fills[i]

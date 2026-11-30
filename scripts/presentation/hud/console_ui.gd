@@ -17,6 +17,43 @@ func setup(p_host: Node2D, p_cam_rig: CameraRig) -> void:
 	cam_rig = p_cam_rig
 
 
+## Snapshots GazeLog/GazeBox anchors from the scene so layout_console never hardcodes them.
+func capture_layout() -> void:
+	if host.gaze_log == null or host.gaze_box == null:
+		return
+	_store_anchors(host.gaze_log, "split")
+	_store_anchors(host.gaze_box, "split")
+
+
+## Writes current Control anchors/offsets under meta key prefix [param kind].
+func _store_anchors(node: Control, kind: String) -> void:
+	node.set_meta("%s_anchor_left" % kind, node.anchor_left)
+	node.set_meta("%s_anchor_top" % kind, node.anchor_top)
+	node.set_meta("%s_anchor_right" % kind, node.anchor_right)
+	node.set_meta("%s_anchor_bottom" % kind, node.anchor_bottom)
+	node.set_meta("%s_offset_left" % kind, node.offset_left)
+	node.set_meta("%s_offset_top" % kind, node.offset_top)
+	node.set_meta("%s_offset_right" % kind, node.offset_right)
+	node.set_meta("%s_offset_bottom" % kind, node.offset_bottom)
+
+
+## Restores anchors/offsets previously stored by [method capture_layout].
+func _restore_anchors(node: Control, kind: String) -> void:
+	node.anchor_left = float(node.get_meta("%s_anchor_left" % kind, node.anchor_left))
+	node.anchor_top = float(node.get_meta("%s_anchor_top" % kind, node.anchor_top))
+	node.anchor_right = float(node.get_meta("%s_anchor_right" % kind, node.anchor_right))
+	node.anchor_bottom = float(node.get_meta("%s_anchor_bottom" % kind, node.anchor_bottom))
+	node.offset_left = float(node.get_meta("%s_offset_left" % kind, node.offset_left))
+	node.offset_top = float(node.get_meta("%s_offset_top" % kind, node.offset_top))
+	node.offset_right = float(node.get_meta("%s_offset_right" % kind, node.offset_right))
+	node.offset_bottom = float(node.get_meta("%s_offset_bottom" % kind, node.offset_bottom))
+
+
+## Expands GazeLog to fill the console panel (log-only state).
+func _apply_log_full() -> void:
+	host.gaze_log.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
 ## Retro green frame, rules, and optional swirl art.
 func build_console_frame(panel: Control, edge: float = 2.0, pattern: int = -1) -> void:
 	var frame := Control.new()
@@ -491,34 +528,27 @@ func sync_gaze() -> void:
 		host.gaze_text.scroll_to_line(host.gaze_text.get_line_count() - 1)
 
 
-## Splits gaze log and choice column widths.
+## Toggles choice column using scene-captured split; sizes art from live Control sizes.
 func layout_console() -> void:
 	if host.gaze_log == null or host.gaze_box == null:
 		return
-	var width: float = host.gaze_panel.offset_right - host.gaze_panel.offset_left
 	var count := 0
 	for child in host.gaze_box.get_children():
 		if not child.is_queued_for_deletion():
 			count += 1
-	var gap := 4.0
-	host.gaze_log.offset_left = 0.0
-	host.gaze_log.offset_top = 0.0
-	host.gaze_log.offset_bottom = 0.0
-	var panel_h: float = host.gaze_panel.offset_bottom - host.gaze_panel.offset_top
-	if count <= 0 or width < 32.0:
-		host.gaze_log.offset_right = 0.0
+	if count <= 0:
+		_apply_log_full()
 		host.gaze_box.visible = false
-		fit_console_art(host.gaze_log, panel_h, panel_h)
+		var log_h: float = maxf(host.gaze_log.size.y, 1.0)
+		fit_console_art(host.gaze_log, log_h, log_h)
 		return
-	var choice_w := int(width * 0.4)
-	host.gaze_log.offset_right = -(choice_w + gap)
+	_restore_anchors(host.gaze_log, "split")
+	_restore_anchors(host.gaze_box, "split")
 	host.gaze_box.visible = true
-	host.gaze_box.offset_left = -choice_w
-	host.gaze_box.offset_right = 0.0
-	host.gaze_box.offset_top = 0.0
-	host.gaze_box.offset_bottom = 0.0
+	var panel_h: float = maxf(host.gaze_panel.size.y, 1.0)
 	fit_console_art(host.gaze_log, panel_h, panel_h)
-	var slot_h: float = (panel_h - gap * float(count - 1)) / float(count)
 	for child in host.gaze_box.get_children():
 		if child is Control and not child.is_queued_for_deletion():
-			fit_console_art(child, panel_h, slot_h)
+			var slot: Control = child
+			var slot_h: float = maxf(slot.size.y, panel_h / float(count))
+			fit_console_art(slot, panel_h, slot_h)

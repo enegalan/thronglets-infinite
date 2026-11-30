@@ -243,7 +243,6 @@ func tick_shot() -> void:
 				main.video_lib.fill()
 			if main.video_lib.video_library != null:
 				main.video_lib.video_library.visible = true
-				main.video_lib.layout_shell()
 			if frames < 8:
 				return
 			if not save_shot(main.get_viewport(), "res://shots/video_library.png"):

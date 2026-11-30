@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://resources/ui/market/frame.png" id="1_5b1sg"]
+[ext_resource type="Texture2D" path="res://resources/ui/market/title_plank.png" id="2_3k3ai"]
+
+[node name="MarketPanel" type="Control" unique_id=4106668]
+unique_name_in_owner = true
+visible = false
+z_index = 20
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -110.0
+offset_top = -120.0
+offset_right = 110.0
+offset_bottom = 120.0
+
+[node name="MarketStack" type="Control" parent="." unique_id=1951871406]
+unique_name_in_owner = true
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="MarketFrame" type="NinePatchRect" parent="MarketStack" unique_id=497879784]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("1_5b1sg")
+patch_margin_left = 21
+patch_margin_top = 23
+patch_margin_right = 21
+patch_margin_bottom = 22
+
+[node name="MarketBody" type="MarginContainer" parent="MarketStack" unique_id=705515748]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 22
+
+[node name="MarketList" type="VBoxContainer" parent="MarketStack/MarketBody" unique_id=1293606482]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MarketTitle" type="Control" parent="MarketStack" unique_id=1449142124]
+unique_name_in_owner = true
+anchors_preset = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -72.0
+offset_top = -10.0
+offset_right = 72.0
+offset_bottom = 16.0
+mouse_filter = 2
+
+[node name="Plank" type="NinePatchRect" parent="MarketStack/MarketTitle" unique_id=1006571016]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("2_3k3ai")
+patch_margin_left = 16
+patch_margin_top = 4
+patch_margin_right = 16
+patch_margin_bottom = 4
+
+[node name="TitleLabel" type="Label" parent="MarketStack/MarketTitle" unique_id=1282985583]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.06, 0.02, 1)
+theme_override_constants/outline_size = 2
+text = "Mercado"
+horizontal_alignment = 1
+vertical_alignment = 1

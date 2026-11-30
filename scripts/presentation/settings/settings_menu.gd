@@ -88,137 +88,31 @@ func setup(
 	on_toggle_show_hitboxes = p_on_toggle_show_hitboxes
 
 
-## Constructs dimmed settings shell on the title root.
-func build(root: Control) -> void:
-	title_menu = Control.new()
-	title_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
-	title_menu.mouse_filter = Control.MOUSE_FILTER_STOP
-	title_menu.visible = false
-	var dim := ColorRect.new()
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0, 0, 0, 0.35)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	title_menu.add_child(dim)
-
-	settings_shell = Control.new()
-	settings_shell.set_anchors_preset(Control.PRESET_FULL_RECT)
-	settings_shell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	title_menu.add_child(settings_shell)
-
-	var col := VBoxContainer.new()
-	col.anchor_left = 0.5
-	col.anchor_right = 0.5
-	col.anchor_top = 0.5
-	col.anchor_bottom = 0.5
-	col.offset_left = -210
-	col.offset_right = 210
-	col.offset_top = -128
-	col.offset_bottom = 148
-	col.add_theme_constant_override("separation", 6)
-	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	settings_shell.add_child(col)
-
-	var panel_wrap := Control.new()
-	panel_wrap.custom_minimum_size = Vector2(420, 210)
-	panel_wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(panel_wrap)
-
-	var panel := PanelContainer.new()
-	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color(0, 0, 0, 1)
-	panel_style.border_color = Color(1, 1, 1, 1)
-	panel_style.set_border_width_all(2)
-	panel_style.content_margin_left = 16
-	panel_style.content_margin_right = 16
-	panel_style.content_margin_top = 22
-	panel_style.content_margin_bottom = 14
-	panel.add_theme_stylebox_override("panel", panel_style)
-	panel_wrap.add_child(panel)
-
-	settings_body = VBoxContainer.new()
-	settings_body.add_theme_constant_override("separation", 12)
-	settings_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	settings_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	settings_body.alignment = BoxContainer.ALIGNMENT_BEGIN
-	panel.add_child(settings_body)
-
-	var logo := TextureRect.new()
-	logo.texture = ui_assets.tex_rgba("res://resources/ui/settings/tuckersoft.png")
-	logo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	logo.position = Vector2(8, -10)
-	logo.size = Vector2(150, 20)
-	panel_wrap.add_child(logo)
-
-	var close := TextureButton.new()
-	close.texture_normal = ui_assets.tex_rgba("res://resources/ui/settings/close.png")
-	close.ignore_texture_size = true
-	close.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	close.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	close.anchor_left = 1.0
-	close.anchor_right = 1.0
-	close.offset_left = -30
-	close.offset_right = -4
-	close.offset_top = -12
-	close.offset_bottom = 16
+## Binds settings shell from SettingsMenu.tscn and wires tabs/close.
+func bind(root: Control) -> void:
+	title_menu = root
+	settings_shell = root.get_node("SettingsShell")
+	settings_body = root.get_node("SettingsShell/Col/PanelWrap/Panel/SettingsBody")
+	var close: TextureButton = root.get_node("SettingsShell/Col/PanelWrap/Close")
 	close.pressed.connect(
 		func() -> void:
 			media.play("ui")
 			if on_fill_title.is_valid():
 				on_fill_title.call()
 	)
-	panel_wrap.add_child(close)
-
-	var foot := HBoxContainer.new()
-	foot.add_theme_constant_override("separation", 6)
-	foot.alignment = BoxContainer.ALIGNMENT_BEGIN
-	col.add_child(foot)
-
-	var icons := [
-		"res://resources/ui/settings/icon_mail.png",
-		"res://resources/ui/settings/icon_cog.png",
-		"res://resources/ui/settings/icon_sound.png",
-		"res://resources/ui/settings/icon_edit.png",
-	]
 	settings_tabs.clear()
-	for i in icons.size():
-		var tab := TextureButton.new()
-		tab.ignore_texture_size = true
-		tab.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-		tab.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		tab.custom_minimum_size = Vector2(36, 38)
+	var foot: HBoxContainer = root.get_node("SettingsShell/Col/Foot")
+	var tab_nodes: Array[TextureButton] = []
+	for child in foot.get_children():
+		if child is TextureButton and str(child.name).begins_with("SettingsTab"):
+			tab_nodes.append(child)
+	tab_nodes.sort_custom(func(a: TextureButton, b: TextureButton) -> bool: return str(a.name) < str(b.name))
+	for i in tab_nodes.size():
+		var tab: TextureButton = tab_nodes[i]
 		tab.pressed.connect(settings_set_tab.bind(i))
-		var icon := TextureRect.new()
-		icon.texture = ui_assets.tex_rgba(icons[i])
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		icon.set_anchors_preset(Control.PRESET_FULL_RECT)
-		icon.offset_left = 6
-		icon.offset_top = 6
-		icon.offset_right = -6
-		icon.offset_bottom = -6
-		tab.add_child(icon)
-		foot.add_child(tab)
 		settings_tabs.append(tab)
-
-	var ver := Label.new()
+	var ver: Label = foot.get_node("Version")
 	ver.text = game_version()
-	ver.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	ver.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	ver.add_theme_font_override("font", ui_assets.dos_font())
-	ver.add_theme_font_size_override("font_size", 12)
-	ver.add_theme_color_override("font_color", Color(1, 1, 1, 1))
-	foot.add_child(ver)
-
-	root.add_child(title_menu)
 
 
 ## Shows shell and fills the active tab body.

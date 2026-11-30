@@ -76,63 +76,20 @@ func setup(
 	on_set_tool = p_on_set_tool
 
 
-## Pause dim, menu button, slots and game-over panels.
-func build_pause(root: Control) -> void:
-	var dim := ColorRect.new()
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0, 0, 0, 0.45)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	dim.visible = false
-	dim.z_index = 40
-	dim.gui_input.connect(
+## Binds pause chrome from PauseMenu.tscn.
+func bind_pause(root: Control) -> void:
+	menu_dim = root.get_node("MenuDim")
+	menu_dim.gui_input.connect(
 		func(event: InputEvent):
 			if event is InputEventMouseButton and event.pressed:
 				close_slots()
 	)
-	root.add_child(dim)
-	menu_dim = dim
-
-	menu_button = Button.new()
-	menu_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	menu_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	menu_button.offset_left = -30
-	menu_button.offset_top = 4
-	menu_button.offset_right = -4
-	menu_button.offset_bottom = 28
-	menu_button.z_index = 42
+	menu_button = root.get_node("MenuButton")
 	menu_button.pressed.connect(toggle_slots)
-	var empty := StyleBoxEmpty.new()
-	menu_button.add_theme_stylebox_override("normal", empty)
-	menu_button.add_theme_stylebox_override("hover", empty)
-	menu_button.add_theme_stylebox_override("focus", empty)
-	menu_button.add_theme_stylebox_override("pressed", empty)
-	menu_button.add_theme_stylebox_override("hover_pressed", empty)
-	var menu_icon := TextureRect.new()
-	menu_icon.set_anchors_preset(Control.PRESET_FULL_RECT)
-	menu_icon.texture = ui_assets.tex("res://resources/ui/menu_bars.png")
-	menu_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	menu_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	menu_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	menu_button.add_child(menu_icon)
-	root.add_child(menu_button)
-
-	var pause_center := CenterContainer.new()
-	pause_center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	pause_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pause_center.z_index = 41
-	slots_panel = PanelContainer.new()
-	slots_panel.visible = false
-	slots_list = VBoxContainer.new()
-	slots_list.add_theme_constant_override("separation", 3)
-	slots_panel.add_child(slots_list)
-	pause_center.add_child(slots_panel)
-	over_panel = PanelContainer.new()
-	over_panel.visible = false
-	over_list = VBoxContainer.new()
-	over_list.add_theme_constant_override("separation", 3)
-	over_panel.add_child(over_list)
-	pause_center.add_child(over_panel)
-	root.add_child(pause_center)
+	slots_panel = root.get_node("PauseCenter/SlotsPanel")
+	slots_list = slots_panel.get_node("SlotsList")
+	over_panel = root.get_node("PauseCenter/OverPanel")
+	over_list = over_panel.get_node("OverList")
 
 
 ## Opens or closes the pause slots menu.

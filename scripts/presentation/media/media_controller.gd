@@ -488,28 +488,17 @@ func _fill_loose_clips() -> void:
 		file_name = dir.get_next()
 
 
-## Video player, plate, and captions on a canvas layer.
+## Instantiates VideoPlayerLayer.tscn and binds player/captions.
 func build_video() -> void:
-	video_player = VideoStreamPlayer.new()
-	video_player.visible = false
-	video_player.z_index = 80
-	video_player.set_anchors_preset(Control.PRESET_FULL_RECT)
-	video_player.expand = true
-	video_player.finished.connect(_on_video_finished)
-	var layer := CanvasLayer.new()
-	layer.layer = 1000
+	var layer: CanvasLayer = (preload("res://scenes/media/VideoPlayerLayer.tscn") as PackedScene).instantiate()
 	add_child(layer)
 	captions_layer = layer
-	var plate := ColorRect.new()
-	plate.set_anchors_preset(Control.PRESET_FULL_RECT)
-	plate.color = Color(0, 0, 0, 1)
-	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	plate.visible = false
+	var plate: ColorRect = layer.get_node("Plate")
+	video_player = layer.get_node("VideoPlayer")
 	video_player.set_meta("plate", plate)
-	layer.add_child(plate)
-	layer.add_child(video_player)
-	captions_label = _make_captions_label()
-	layer.add_child(captions_label)
+	if not video_player.finished.is_connected(_on_video_finished):
+		video_player.finished.connect(_on_video_finished)
+	captions_label = layer.get_node("CaptionsLabel")
 
 
 ## Loads VT323 for caption text.
