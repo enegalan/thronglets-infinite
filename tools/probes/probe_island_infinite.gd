@@ -5,6 +5,9 @@ extends SceneTree
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
+## Fixed world / RNG seed so the probe is reproducible.
+const SEED := 7777
+
 
 ## Defers probe execution until the SceneTree root is ready.
 func _init() -> void:
@@ -16,16 +19,16 @@ func _run() -> void:
 	var sim = SimScript.new()
 	# Do not set testing before add_child — _ready() would start the smoke suite.
 	sim.smoke_hold = true
-	sim.world_seed = 7777
-	seed(7777)
+	sim.world_seed = SEED
+	seed(SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
 	sim.testing = true
 	sim.smoke_hold = true
 	sim.frozen = false
-	sim.world_seed = 7777
-	seed(7777)
+	sim.world_seed = SEED
+	seed(SEED)
 	if not sim.chunks.has("0,0"):
 		sim.world_entities._bootstrap_new()
 	elif sim.land_tier != 0:

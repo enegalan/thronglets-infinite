@@ -24,6 +24,13 @@ const SE := 2
 const SW := 4
 const NW := 8
 
+## All four bits set (every cardinal, or every diagonal).
+const MASK_ALL := N | E | S | W
+## Number of distinct 4-bit masks (thin types 0..MASK_ALL).
+const MASK_COUNT := 16
+## Last pixel index in a 16x16 path tile, used to mirror/rotate pixel coords.
+const TILE_PX_MAX := 15
+
 ## Thin trail defaults (old PATH_PIECE). Used when no counted diagonal is set.
 const DEFAULT_THIN := [
 	"0h",
@@ -196,7 +203,7 @@ static var _cache_mtime: int = -1
 ## Shipped defaults for path_lab.json.
 static func defaults() -> Dictionary:
 	var thin: Array = []
-	for mask in range(16):
+	for mask in range(MASK_COUNT):
 		(
 			thin
 			. append(
@@ -240,7 +247,7 @@ static func invalidate() -> void:
 
 ## Thin type id for cardinal [param mask].
 static func thin_id(mask: int) -> String:
-	return "thin_%02d" % clampi(mask, 0, 15)
+	return "thin_%02d" % clampi(mask, 0, MASK_ALL)
 
 
 ## Direction letters present in cardinal [param mask].
@@ -259,12 +266,12 @@ static func mask_dirs(mask: int) -> Array:
 
 ## Display label for thin [param mask].
 static func label_for(mask: int) -> String:
-	return MASK_LABELS[clampi(mask, 0, 15)]
+	return MASK_LABELS[clampi(mask, 0, MASK_ALL)]
 
 
 ## Kind tag for thin [param mask].
 static func kind_for(mask: int) -> String:
-	return MASK_KINDS[clampi(mask, 0, 15)]
+	return MASK_KINDS[clampi(mask, 0, MASK_ALL)]
 
 
 ## Label for a type id (thin_XX or fill_*).
@@ -286,18 +293,18 @@ static func _pop(value: int) -> int:
 
 ## Resolves type id from cardinal + counted-diagonal masks.
 static func type_id(card: int, diag: int) -> String:
-	var c := card & 15
-	var d := diag & 15
+	var c := card & MASK_ALL
+	var d := diag & MASK_ALL
 	# Diagonals that cannot count are ignored by the caller; still clamp.
 	if d == 0:
 		return thin_id(c)
 
 	# Full surround → solid fill (4x4 interiors).
-	if c == 15 and d == 15:
+	if c == MASK_ALL and d == MASK_ALL:
 		return "fill_solid"
 
 	# Four cardinals with diagonal variants.
-	if c == 15:
+	if c == MASK_ALL:
 		# One grass pocket (3 diags) → inner corner.
 		if d == (NE | SE | SW):
 			return "fill_inner_nw"
@@ -328,7 +335,7 @@ static func type_id(card: int, diag: int) -> String:
 		# Two opposite diags or other → solid-ish fill.
 		if _pop(d) >= 2:
 			return "fill_solid"
-		return thin_id(15)
+		return thin_id(MASK_ALL)
 
 	# Outer corner of a filled block: exactly two adjacent cardinals + their diagonal.
 	if c == (N | W) and (d & NW):
@@ -388,7 +395,7 @@ static func piece(mask: int) -> String:
 static func piece_for_id(id: String) -> String:
 	var cfg := _ensure_cache()
 	if id.begins_with("thin_"):
-		var mask := clampi(int(id.substr(5)), 0, 15)
+		var mask := clampi(int(id.substr(5)), 0, MASK_ALL)
 		var thin = cfg.get("thin", cfg.get("pieces", []))
 		if typeof(thin) == TYPE_ARRAY and thin.size() > mask:
 			var row = thin[mask]
@@ -436,10 +443,10 @@ static func encode_piece(index: int, ops: String) -> String:
 ## Maps one path_turn op over pixel ([param x], [param y]) in a 16×16 tile.
 static func _op_xy(op: String, x: int, y: int) -> Vector2i:
 	if op == "h":
-		return Vector2i(15 - x, y)
+		return Vector2i(TILE_PX_MAX - x, y)
 	if op == "v":
-		return Vector2i(x, 15 - y)
-	return Vector2i(y, 15 - x)
+		return Vector2i(x, TILE_PX_MAX - y)
+	return Vector2i(y, TILE_PX_MAX - x)
 
 
 ## Canonical rot/h/v matching sequential path_turn ops (encode order r*h?v?).

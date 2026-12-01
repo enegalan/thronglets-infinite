@@ -5,6 +5,9 @@ extends SceneTree
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
+## Fixed world / RNG seed so the probe is reproducible.
+const SEED := 4242
+
 
 ## Defers probe execution until the SceneTree root is ready.
 func _init() -> void:
@@ -17,8 +20,8 @@ func _run() -> void:
 	sim.testing = true
 	sim.smoke_hold = true
 	sim.shot_mode = false
-	sim.world_seed = 4242
-	seed(4242)
+	sim.world_seed = SEED
+	seed(SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -132,8 +135,8 @@ func _run() -> void:
 ## Places a building kind near a world point and returns the slot dict.
 func _place(sim, kind: int, around: Vector2) -> Dictionary:
 	for attempt in 64:
-		var px = around.x + float((attempt % 8) - 4) * 16.0
-		var py = around.y + float(int(attempt / 8) - 3) * 16.0
+		var px = around.x + float((attempt % 8) - 4) * float(Catalog.TILE)
+		var py = around.y + float(int(attempt / 8) - 3) * float(Catalog.TILE)
 		var at = Catalog.snap_world(px, py)
 		if sim.building_sim._building_spot_free(-1, at.x, at.y, kind):
 			var b: Dictionary = sim.world_entities._add_building(kind, at.x, at.y)

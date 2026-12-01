@@ -6,6 +6,56 @@ const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
 const ThrongAnimFrames := preload("res://scripts/presentation/anim/throng_anim_frames.gd")
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 
+# Bath foam / bubbles
+## Foam bubbles stacked per bather in [method paint_suds].
+const SUDS_COUNT := 3
+## Angular speed of the foam wobble orbit (rad/s).
+const SUDS_SPIN := 3.0
+## Horizontal foam wobble amplitude in world units.
+const SUDS_WOBBLE_X := 5.0
+## Vertical foam wobble amplitude in world units.
+const SUDS_WOBBLE_Y := 2.5
+## Vertical wobble frequency relative to the horizontal one.
+const SUDS_WOBBLE_FREQ_Y := 1.3
+## Upward world-space bias applied to the foam cluster.
+const SUDS_RISE := 3.0
+## Base foam alpha before the pulse.
+const SUDS_ALPHA := 0.75
+## Foam alpha pulse amplitude.
+const SUDS_ALPHA_PULSE := 0.2
+## Base foam sprite scale.
+const SUDS_SCALE := 0.85
+## Extra scale on every other foam bubble.
+const SUDS_SCALE_ALT := 0.1
+## Base sprite lift for bath foam and sponge bubbles (tuned visually).
+const BUBBLE_BASE_LIFT := 6.0
+## Extra lift per stacked foam bubble.
+const SUDS_LIFT_STEP := 2.0
+## Alpha of the sponge-wash bubble cluster.
+const SPONGE_SUDS_ALPHA := 0.92
+
+# Effects
+## Bob amplitude used when an effect tune has a bob rate but no lift.
+const EFFECT_BOB_FALLBACK_AMP := 1.5
+
+# Factory ore pile
+## World offset of the ore pile from the factory anchor (right of the wall).
+const ORE_PILE_OFFSET := Vector2(24.0, -10.0)
+## Sprite lift per stacked ore layer.
+const ORE_PILE_LAYER_LIFT := 6.0
+## Sort-Y nudge per layer so lower layers draw in front.
+const ORE_PILE_SORT_STEP := 0.05
+
+# Anchors
+## Max art half-height per footprint tile span used to clamp [method pad_nudge].
+const PAD_HALF_H_PER_TILE := 4.0
+## Extra draw offset for super-ore features (tuned visually).
+const SUPER_DRAW_EXTRA := Vector2(9.0, 9.0)
+## Extra draw offset for flower features (tuned visually).
+const FLOWER_DRAW_EXTRA := Vector2(3.0, 3.0)
+## Distance from a carousel ride center within which a thronglet sorts against it.
+const ROUND_ANCHOR_RADIUS := 28.0
+
 ## Camera that converts world feet to iso screen coordinates and sort keys.
 var cam_rig: CameraRig
 ## Host exposing prop frame hooks and animation tick helpers.
@@ -169,9 +219,11 @@ func paint_suds(draws: Array, pos: Vector2, sort_y: float, time: float, s: float
 	if base < 0:
 		return
 	var foam_fps := float(AnimTune.get_tune("foam").get("fps", 8.0))
-	for i in 3:
-		var phase := time * 3.0 + float(i) * TAU / 3.0
-		var wob := Vector2(cos(phase) * 5.0, sin(phase * 1.3) * 2.5 - 3.0)
+	for i in SUDS_COUNT:
+		var phase := time * SUDS_SPIN + float(i) * TAU / 3.0
+		var wob := Vector2(
+			cos(phase) * SUDS_WOBBLE_X, sin(phase * SUDS_WOBBLE_FREQ_Y) * SUDS_WOBBLE_Y - SUDS_RISE
+		)
 		var foam_idx := posmod(int(time * foam_fps) + i, maxi(AssetFrames.BUBBLE_LIGHT_N, 1))
 		var frame := AssetFrames.frame(
 			AssetFrames.BUBBLE_LIGHT, AssetFrames.BUBBLE_LIGHT_N, foam_idx
@@ -182,15 +234,19 @@ func paint_suds(draws: Array, pos: Vector2, sort_y: float, time: float, s: float
 			frame = base
 			frame_id = base_id
 			frame_idx = 0
-		var alpha := 0.75 + 0.2 * sin(phase)
-		var scale := (0.85 + 0.1 * float(i % 2)) * s * AnimTune.frame_scale(frame_id, frame_idx)
+		var alpha := SUDS_ALPHA + SUDS_ALPHA_PULSE * sin(phase)
+		var scale := (
+			(SUDS_SCALE + SUDS_SCALE_ALT * float(i % 2))
+			* s
+			* AnimTune.frame_scale(frame_id, frame_idx)
+		)
 		var off := wob + AnimTune.frame_offset(frame_id, frame_idx)
 		push_iso(
 			draws,
 			pos + off,
 			frame,
 			Color(1, 1, 1, alpha),
-			6.0 + float(i) * 2.0,
+			BUBBLE_BASE_LIFT + float(i) * SUDS_LIFT_STEP,
 			scale,
 			sort_y,
 			Color.TRANSPARENT,
@@ -208,7 +264,7 @@ func paint_sponge_suds(
 	var wash_tune: Dictionary = tune if not tune.is_empty() else EffectTune.get_tune("act:sponge")
 	var s := float(wash_tune.get("scale", 0.45))
 	var tip := Vector2(float(wash_tune.get("fx_x", 7.0)), float(wash_tune.get("fx_y", 7.0)))
-	var body_lift := 6.0 + float(wash_tune.get("lift", 0.0))
+	var body_lift := BUBBLE_BASE_LIFT + float(wash_tune.get("lift", 0.0))
 	var bubble_fps := float(AnimTune.get_tune("bubble").get("fps", 8.0))
 	var idx := posmod(int(time * bubble_fps), maxi(AssetFrames.BUBBLE_N, 1))
 	var cluster := AssetFrames.frame(AssetFrames.BUBBLE, AssetFrames.BUBBLE_N, idx)
@@ -216,7 +272,7 @@ func paint_sponge_suds(
 		cluster = AssetFrames.frame(AssetFrames.BUBBLE_LIGHT, AssetFrames.BUBBLE_LIGHT_N, idx)
 	if cluster < 0:
 		return
-	push_iso(draws, pos + tip, cluster, Color(1, 1, 1, 0.92), body_lift, s, sort_y)
+	push_iso(draws, pos + tip, cluster, Color(1, 1, 1, SPONGE_SUDS_ALPHA), body_lift, s, sort_y)
 
 
 ## Clean-sparkle FX at [param pos] from tune or [param progress].
@@ -266,7 +322,7 @@ func effect_look_lift(tune: Dictionary, time: float, phase: float = 0.0) -> floa
 	if bob <= 0.0:
 		return amp
 	if amp <= 0.0:
-		return absf(sin(time * bob + phase)) * 1.5
+		return absf(sin(time * bob + phase)) * EFFECT_BOB_FALLBACK_AMP
 	return sin(time * bob + phase) * amp
 
 
@@ -283,7 +339,7 @@ func push_factory_pile(draws: Array, b: Dictionary, at: Vector2) -> void:
 	if stacked <= 0:
 		return
 	# Right of the factory wall. Layer 0 is the first deposit and stays on the ground.
-	var ore_at := at + Vector2(24.0, -10.0)
+	var ore_at := at + ORE_PILE_OFFSET
 	var ore_sy := cam_rig.to_iso(ore_at).y
 	var frame: int = host.anim_frames.prop_frame(Catalog.ICON_ORE_ULTRA)
 	# One layer per queued ore. The queue cap is what still fits at the widest zoom.
@@ -294,9 +350,9 @@ func push_factory_pile(draws: Array, b: Dictionary, at: Vector2) -> void:
 			ore_at,
 			frame,
 			Color.WHITE,
-			float(layer) * 6.0,
+			float(layer) * ORE_PILE_LAYER_LIFT,
 			Catalog.feature_sprite_scale(Catalog.FEAT_ORE_ULTRA),
-			ore_sy + float(drawn - layer) * 0.05
+			ore_sy + float(drawn - layer) * ORE_PILE_SORT_STEP
 		)
 
 
@@ -304,7 +360,7 @@ func push_factory_pile(draws: Array, b: Dictionary, at: Vector2) -> void:
 func pad_nudge(frame: int, scale: float, size: Vector2i) -> Vector2:
 	var raw: Vector2 = CENTER.get(frame, Vector2.ZERO)
 	var dsy := (raw.x + raw.y) * 0.5
-	var half_h := 4.0 * float(size.x + size.y)
+	var half_h := PAD_HALF_H_PER_TILE * float(size.x + size.y)
 	if dsy > half_h and dsy > 0.0:
 		raw *= half_h / dsy
 	return raw * scale
@@ -345,9 +401,9 @@ func feature_draw_at(kind: int, origin: Vector2, ore: int = 0) -> Vector2:
 	var scale := Catalog.feature_sprite_scale(kind, ore)
 	var extra := Vector2.ZERO
 	if kind == Catalog.FEAT_SUPER:
-		extra = Vector2(9.0, 9.0)
+		extra = SUPER_DRAW_EXTRA
 	elif kind == Catalog.FEAT_FLOWER:
-		extra = Vector2(3.0, 3.0)
+		extra = FLOWER_DRAW_EXTRA
 	return (
 		origin
 		+ Catalog.footprint_center(size)
@@ -377,7 +433,7 @@ func prop_front_sort_y(world_center: Vector2) -> float:
 func use_prop_anchor(pos: Vector2) -> Vector2:
 	var sim: ThrongletSim = ThrongletSimServer
 	var best := Vector2.ZERO
-	var best_d := 28.0
+	var best_d := ROUND_ANCHOR_RADIUS
 	var found := false
 	for b in sim.buildings:
 		if b.dead:
@@ -390,7 +446,7 @@ func use_prop_anchor(pos: Vector2) -> Vector2:
 			continue
 		var origin := Vector2(float(b.x), float(b.y))
 		var center := origin + Catalog.ROUND_RIDE_OFF
-		var limit := 28.0
+		var limit := ROUND_ANCHOR_RADIUS
 		var d := pos.distance_to(center)
 		if d <= limit and d < best_d:
 			best_d = d

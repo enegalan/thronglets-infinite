@@ -12,6 +12,20 @@ const POP_FACES := {
 	"trance": "res://resources/ui/face_trance.png",
 }
 
+## Default menu text ink (dark brown).
+const MENU_INK := Color(0.28, 0.14, 0.05)
+## Border color of the inner goal frame (#58C0D8).
+const GOAL_CYAN := Color(88.0 / 255.0, 192.0 / 255.0, 216.0 / 255.0, 1)
+
+## Speech bubble nine-patch slice on left/right/top edges (px).
+const BUBBLE_TEX_MARGIN := 8
+## Speech bubble bottom slice, taller to keep the tail intact (px).
+const BUBBLE_TEX_MARGIN_BOTTOM := 12
+## Speech bubble text padding on left/right/top (px).
+const BUBBLE_PAD := 6
+## Speech bubble bottom text padding, clears the tail (px).
+const BUBBLE_PAD_BOTTOM := 10
+
 ## Path-keyed texture cache so HUD widgets reuse one load per asset.
 var _textures := {}
 
@@ -72,11 +86,6 @@ func dos_font() -> FontFile:
 	return ui_font()
 
 
-## Default menu text ink color.
-func menu_ink() -> Color:
-	return Color(0.28, 0.14, 0.05)
-
-
 ## Large framed panel style for dialogs.
 func panel_style() -> StyleBoxTexture:
 	var style := box_style("res://resources/ui/ui_frame_9patch.png", 8, 8)
@@ -116,11 +125,6 @@ func choice_box(fill: Color, edge: Color) -> StyleBoxFlat:
 	return style
 
 
-## Goal UI label ink color.
-func goal_ink() -> Color:
-	return Color(0.188, 0.322, 0.416)
-
-
 ## OldOS button plate with [param pad] content margin.
 func oldos_plate_style(pad: int = 3) -> StyleBoxTexture:
 	var style := StyleBoxTexture.new()
@@ -150,7 +154,7 @@ func goal_outer_style() -> StyleBoxFlat:
 func goal_cyan_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0, 0, 0, 0)
-	style.border_color = Color(88.0 / 255.0, 192.0 / 255.0, 216.0 / 255.0, 1)
+	style.border_color = GOAL_CYAN
 	style.set_border_width_all(2)
 	style.set_content_margin_all(2)
 	return style
@@ -180,21 +184,21 @@ func box_style(path: String, edge: int, pad: int) -> StyleBoxTexture:
 
 ## Speech bubble panel style (frame 0).
 func speech_bubble_style() -> StyleBoxTexture:
-	var style := box_style("res://resources/ui/speech_bubble_0.png", 6, 6)
+	var style := box_style("res://resources/ui/speech_bubble_0.png", BUBBLE_PAD, BUBBLE_PAD)
 	bubble_margins(style, 0)
 	return style
 
 
 ## Sets bubble texture margins on [param style] ([param frame] kept for call-site symmetry).
 func bubble_margins(style: StyleBoxTexture, _frame: int) -> void:
-	style.texture_margin_left = 8
-	style.texture_margin_right = 8
-	style.texture_margin_top = 8
-	style.texture_margin_bottom = 12
-	style.content_margin_left = 6
-	style.content_margin_right = 6
-	style.content_margin_top = 6
-	style.content_margin_bottom = 10
+	style.texture_margin_left = BUBBLE_TEX_MARGIN
+	style.texture_margin_right = BUBBLE_TEX_MARGIN
+	style.texture_margin_top = BUBBLE_TEX_MARGIN
+	style.texture_margin_bottom = BUBBLE_TEX_MARGIN_BOTTOM
+	style.content_margin_left = BUBBLE_PAD
+	style.content_margin_right = BUBBLE_PAD
+	style.content_margin_top = BUBBLE_PAD
+	style.content_margin_bottom = BUBBLE_PAD_BOTTOM
 
 
 ## Swaps [param panel] to speech bubble variant [param frame].

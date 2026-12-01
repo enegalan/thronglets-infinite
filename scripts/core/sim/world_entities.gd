@@ -3,6 +3,141 @@ extends RefCounted
 
 ## Entity add/remove/kill, reset, indexes, and session bootstrap pieces.
 
+## Half a tile (px); added to cell * Catalog.TILE to reach the cell centre.
+const HALF_TILE := 8
+
+# --- Colony capacity / talk gates ---
+## Colony cap never drops below this many living thronglets.
+const MIN_COLONY_CAP := 2
+## Living thronglets needed before the "learn_self" talk can fire on a space-cap hit.
+const LEARN_TALK_MIN_LIVING := 2
+
+# --- Feature footing (sprite span checks in _stands) ---
+## Half-width / height (px) sampled for rocks, flowers, and stumps.
+const SMALL_FEATURE_SPAN := Vector2(8.0, 14.0)
+## Half-width / height (px) sampled for big rocks.
+const BIGROCK_SPAN := Vector2(12.0, 22.0)
+## Half-width / height (px) sampled for trees and other tall features.
+const TALL_FEATURE_SPAN := Vector2(16.0, 52.0)
+## Vertical step between footing sample rows (px, one tile).
+const FOOTING_ROW_STEP := 16.0
+## Screen-to-cell divisor along x in the isometric footing transform (inferred: 2 * TILE).
+const ISO_DIV_X := 32.0
+## Screen-to-cell divisor along y in the isometric footing transform (inferred: TILE).
+const ISO_DIV_Y := 16.0
+
+# --- Item / building placement ---
+## An item spot counts as taken when another item is within this radius (px).
+const ITEM_SPOT_CLEAR := 10.0
+## Outward search rings (exclusive bound; ring step is one tile) when a building does not fit.
+const BUILD_NEAR_RINGS := 8
+## Initial countdown on a new building's periodic timer (s); tuned empirically.
+const BUILDING_START_TIMER := 1.5
+## Bites an apple item has when spawned.
+const APPLE_BITES := 3
+
+# --- Dropped item tosses ---
+## Launch height for dropped carried loads and bug-tool bones (px).
+const DROP_TOSS_AIR := 6.0
+## Minimum upward speed of a dropped carried load (px/s).
+const CARRY_DROP_VZ_MIN := 70.0
+## Maximum upward speed of a dropped carried load (px/s).
+const CARRY_DROP_VZ_MAX := 100.0
+## Max horizontal speed per axis of a dropped carried load (px/s).
+const CARRY_DROP_SPREAD := 28.0
+## Minimum upward speed of a bone dropped by the bug tool (px/s).
+const BONE_DROP_VZ_MIN := 80.0
+## Maximum upward speed of a bone dropped by the bug tool (px/s).
+const BONE_DROP_VZ_MAX := 110.0
+## Max horizontal speed per axis of a bug-tool bone (px/s).
+const BONE_DROP_SPREAD := 30.0
+
+# --- Bug / swarm ---
+## Part-two bug uses that grant the swarm tool (dialogue says "TRES VECES").
+const SWARM_BUG_USES := 3
+
+# --- Social / proximity ---
+## Default radius for has_living_peer (px).
+const PEER_NEAR_R := 40.0
+## Default radius for near_fire (px).
+const NEAR_FIRE_R := 48.0
+## A living agent within this radius of a home counts as approaching it (px).
+const HOME_APPROACH_R := 88.0
+## Peer social is attempted once every this many frames per agent (staggered by id).
+const PEER_TRY_EVERY := 75
+## Chance an eligible peer-social attempt proceeds.
+const PEER_TRY_P := 0.35
+## Chance a peer social beat is a sing (vs talk).
+const PEER_SING_P := 0.55
+## Minimum initial wander timer for a new agent (s).
+const INITIAL_WANDER_MIN := 0.2
+## Maximum initial wander timer for a new agent (s).
+const INITIAL_WANDER_MAX := 1.2
+
+# --- Birth tints ---
+## Chance a newborn gets the adapt tint when the adapt mutation is active.
+const TINT_ADAPT_P := 0.55
+## Chance a newborn gets the numb tint when the numb mutation is active.
+const TINT_NUMB_P := 0.45
+## Chance a newborn gets the numb tint when the hard mutation is active.
+const TINT_HARD_P := 0.35
+
+# --- Session setup ---
+## Default sandbox island tier when none is given.
+const SANDBOX_DEFAULT_TIER := 2
+## Default number of early ore rocks seeded on the home chunk.
+const EARLY_ORE_WANT := 12
+## Random placement attempts for early ore rocks.
+const EARLY_ORE_TRIES := 120
+## Early ore rocks need this radius free of features and buildings (px).
+const EARLY_ORE_CLEAR := 14.0
+## Ore value of an early ore rock.
+const EARLY_ORE_VALUE := 3
+
+# --- Chunk fill / scatter ---
+## Special-biome patch radius^2 as a fraction of (half chunk)^2.
+const SPECIAL_PATCH_R2_FRAC := 0.72
+## Campaign crowding check radius (cells) around a new tree.
+const TREE_CROWD_REACH := 1
+## Campaign crowding check radius (cells) around other non-node features.
+const PROP_CROWD_REACH := 2
+## Half-width (cells) of the square in which a mine node blocks other features.
+const MINE_NODE_CLEAR_SPAN := 3
+## RNG salt for the rare-prop roll in _scatter_one.
+const SALT_RARE_PROP := 31
+## Cumulative roll cut for a cosmetic in _scatter_one (cuts below are checked in order).
+const RARE_COSMETIC_CUT := 0.008
+## Cumulative cut for a bad cosmetic.
+const RARE_COSMETIC_BAD_CUT := 0.012
+## Cumulative cut for a big rock.
+const RARE_BIGROCK_CUT := 0.016
+## Cumulative cut for a mega ore node.
+const RARE_ORE_MEGA_CUT := 0.019
+## Cumulative cut for a super ore node.
+const RARE_ORE_SUPER_CUT := 0.021
+## Cumulative cut for an ultra ore node.
+const RARE_ORE_ULTRA_CUT := 0.023
+## Cumulative cut for a campfire.
+const RARE_FIRE_CUT := 0.026
+## Cumulative cut for a totem.
+const RARE_TOTEM_CUT := 0.029
+## Cumulative cut for a curer.
+const RARE_CURER_CUT := 0.032
+## Ore value of a mega ore node.
+const ORE_MEGA_VALUE := 3
+## Ore value of a super ore node.
+const ORE_SUPER_VALUE := 4
+## Ore value of an ultra ore node.
+const ORE_ULTRA_VALUE := 5
+## RNG salt for the biome ore-rock roll.
+const SALT_ORE := 2
+## RNG salt for the biome plain-rock roll.
+const SALT_ROCK := 3
+## RNG salt for the biome super-node roll.
+const SALT_SUPER := 4
+## RNG salt for the biome node roll.
+const SALT_NODE := 5
+
 var sim
 
 
@@ -13,7 +148,7 @@ func _init(sim_ref) -> void:
 
 ## Maximum living thronglets allowed from walkable open cells on the revealed island.
 func colony_cap() -> int:
-	return maxi(2, int(floor(float(_walk_cells()) / float(Catalog.SPACE_PER_THRONG))))
+	return maxi(MIN_COLONY_CAP, int(floor(float(_walk_cells()) / float(Catalog.SPACE_PER_THRONG))))
 
 
 ## Drops cached walkable-cell tally when terrain, props, or buildings change footprint.
@@ -66,7 +201,7 @@ func _tell_space_cap() -> void:
 		return
 	sim.cap_told = true
 	sim.notes.append("NO HAY SITIO: AMPLIA O DESPEJA TERRENO.")
-	if not sim.learn_talked and sim.living >= 2 and not sim.testing:
+	if not sim.learn_talked and sim.living >= LEARN_TALK_MIN_LIVING and not sim.testing:
 		sim.learn_talked = true
 		sim.dialogue._queue_talk("learn_self", {})
 
@@ -103,10 +238,10 @@ func _span_for_feature(kind: int) -> Vector2:
 		or kind == Catalog.FEAT_STUMP
 		or kind == Catalog.FEAT_MSTUMP
 	):
-		return Vector2(8.0, 14.0)
+		return SMALL_FEATURE_SPAN
 	if kind == Catalog.FEAT_BIGROCK:
-		return Vector2(12.0, 22.0)
-	return Vector2(16.0, 52.0)
+		return BIGROCK_SPAN
+	return TALL_FEATURE_SPAN
 
 
 ## Multi-sample footing along feature height so sprites stand on solid cells.
@@ -118,12 +253,12 @@ func _stands(x: float, y: float, span: Vector2) -> bool:
 	var sy = -span.y
 	while sy < -0.5:
 		rows.append(sy)
-		sy += 16.0
+		sy += FOOTING_ROW_STEP
 	var step = float(Catalog.TILE)
 	for sx in cols:
 		for row in rows:
-			var dcx = sx / 32.0 + row / 16.0
-			var dcy = row / 16.0 - sx / 32.0
+			var dcx = sx / ISO_DIV_X + row / ISO_DIV_Y
+			var dcy = row / ISO_DIV_Y - sx / ISO_DIV_X
 			if not sim.collision._tile_holds(x + dcx * step, y + dcy * step):
 				return false
 	return true
@@ -131,7 +266,7 @@ func _stands(x: float, y: float, span: Vector2) -> bool:
 
 ## Whether another item occupies a point, optionally ignoring one id.
 func _item_spot_free(x: float, y: float, ignore_id: int = -1) -> bool:
-	var other = _item_at(x, y, 10.0)
+	var other = _item_at(x, y, ITEM_SPOT_CLEAR)
 	return other.is_empty() or int(other.id) == ignore_id
 
 
@@ -297,16 +432,16 @@ func count_dead() -> int:
 func _try_add_building_near(kind: int, x: float, y: float) -> bool:
 	if not _add_building(kind, x, y).is_empty():
 		return true
-	for ring in range(1, 8):
+	for ring in range(1, BUILD_NEAR_RINGS):
 		for d in [
-			Vector2(ring * 16, 0),
-			Vector2(-ring * 16, 0),
-			Vector2(0, ring * 16),
-			Vector2(0, -ring * 16),
-			Vector2(ring * 16, ring * 16),
-			Vector2(-ring * 16, ring * 16),
-			Vector2(ring * 16, -ring * 16),
-			Vector2(-ring * 16, -ring * 16),
+			Vector2(ring * Catalog.TILE, 0),
+			Vector2(-ring * Catalog.TILE, 0),
+			Vector2(0, ring * Catalog.TILE),
+			Vector2(0, -ring * Catalog.TILE),
+			Vector2(ring * Catalog.TILE, ring * Catalog.TILE),
+			Vector2(-ring * Catalog.TILE, ring * Catalog.TILE),
+			Vector2(ring * Catalog.TILE, -ring * Catalog.TILE),
+			Vector2(-ring * Catalog.TILE, -ring * Catalog.TILE),
 		]:
 			var try_at = Catalog.snap_world(x + d.x, y + d.y)
 			if not _add_building(kind, try_at.x, try_at.y).is_empty():
@@ -333,7 +468,7 @@ func new_game() -> void:
 
 
 ## Starts sandbox mode with full unlocks, chosen island tier, and stripped campaign props.
-func new_sandbox_game(tier: int = 2) -> void:
+func new_sandbox_game(tier: int = SANDBOX_DEFAULT_TIER) -> void:
 	sim.save_system.clear_sandbox_save()
 	sim.current_slot = -1
 	sim.save_path = sim.save_system.sandbox_path()
@@ -396,10 +531,10 @@ func _drop_carried(i: int) -> void:
 	var dropped_carry = _add_item(kind, sim.pos_x[i], sim.pos_y[i], maxi(1, sim.carry_value[i]))
 	sim.item_physics.launch_item(
 		dropped_carry,
-		6.0,
-		randf_range(70.0, 100.0),
-		randf_range(-28.0, 28.0),
-		randf_range(-28.0, 28.0)
+		DROP_TOSS_AIR,
+		randf_range(CARRY_DROP_VZ_MIN, CARRY_DROP_VZ_MAX),
+		randf_range(-CARRY_DROP_SPREAD, CARRY_DROP_SPREAD),
+		randf_range(-CARRY_DROP_SPREAD, CARRY_DROP_SPREAD)
 	)
 	_set_carry(i, Catalog.CARRY_NONE)
 
@@ -457,14 +592,18 @@ func _deflesh(id: int, count_use: bool) -> void:
 	sim.spatial._hash_unlink(id)
 	var bone_it = _add_item(Catalog.ITEM_BONE, x, y, 1)
 	sim.item_physics.launch_item(
-		bone_it, 6.0, randf_range(80.0, 110.0), randf_range(-30.0, 30.0), randf_range(-30.0, 30.0)
+		bone_it,
+		DROP_TOSS_AIR,
+		randf_range(BONE_DROP_VZ_MIN, BONE_DROP_VZ_MAX),
+		randf_range(-BONE_DROP_SPREAD, BONE_DROP_SPREAD),
+		randf_range(-BONE_DROP_SPREAD, BONE_DROP_SPREAD)
 	)
 	sim.dialogue._pop(x, y, ThrongClips.frame_at("ThrongA_Bones", 0))
 	if was_living:
 		_pulse_react_near(x, y, id)
 	if count_use and sim.part_two:
 		sim.bug_uses += 1
-		if sim.bug_uses >= 3:
+		if sim.bug_uses >= SWARM_BUG_USES:
 			sim.dialogue._grant("swarm", "EL BICHO, TRES VECES. EL ENJAMBRE ABRE UN RADIO.")
 	sim.sfx_queue.append("deflesh")
 	if was_living and sim.living <= 0:
@@ -521,7 +660,7 @@ func _pulse_react_near(x: float, y: float, skip: int = -1) -> void:
 
 
 ## Public check used by animation/logic for whether another living agent is close enough to socialize.
-func has_living_peer(i: int, radius: float = 40.0) -> bool:
+func has_living_peer(i: int, radius: float = PEER_NEAR_R) -> bool:
 	if i < 0 or i >= sim.slot_count or sim.state[i] != Catalog.ST_LIVING:
 		return false
 	for id in sim.spatial.query_radius(sim.pos_x[i], sim.pos_y[i], radius):
@@ -603,13 +742,13 @@ func _try_peer_social(i: int) -> bool:
 	if not _peer_free(i) or not _peer_content(i):
 		return false
 	# Sparse attempts so the colony does not freeze in chat clusters.
-	if ((sim.frame_i + i) % 75) != 0 or randf() > 0.35:
+	if ((sim.frame_i + i) % PEER_TRY_EVERY) != 0 or randf() > PEER_TRY_P:
 		return false
 	var j = _nearest_peer_partner(i)
 	if j < 0:
 		return false
 	_ensure_agent_timers(j)
-	var sing = 1 if randf() < 0.55 else 0
+	var sing = 1 if randf() < PEER_SING_P else 0
 	sim.peer_t[i] = sim.PEER_DUR
 	sim.peer_t[j] = sim.PEER_DUR
 	sim.peer_of[i] = j
@@ -644,7 +783,7 @@ func _clear_peer_social(i: int) -> void:
 
 
 ## Detects campfire features near an agent for mood, damage, or bark logic.
-func near_fire(i: int, radius: float = 48.0) -> bool:
+func near_fire(i: int, radius: float = NEAR_FIRE_R) -> bool:
 	if i < 0 or i >= sim.slot_count:
 		return false
 	for feat in sim.fires:
@@ -664,7 +803,7 @@ func approaching_home(i: int) -> bool:
 	for b in sim.blds_home:
 		if b.dead:
 			continue
-		if sim.spatial._dist_i(i, float(b.x), float(b.y)) < 88.0:
+		if sim.spatial._dist_i(i, float(b.x), float(b.y)) < HOME_APPROACH_R:
 			return true
 	return false
 
@@ -718,11 +857,11 @@ func _vacate(i: int) -> void:
 
 ## Rolls newborn color variant when adapt/numb/hard mutations are active.
 func _birth_tint(fallback: int) -> int:
-	if bool(sim.mutations.get("adapt", false)) and randf() < 0.55:
+	if bool(sim.mutations.get("adapt", false)) and randf() < TINT_ADAPT_P:
 		return Catalog.TINT_ADAPT
-	if bool(sim.mutations.get("numb", false)) and randf() < 0.45:
+	if bool(sim.mutations.get("numb", false)) and randf() < TINT_NUMB_P:
 		return Catalog.TINT_NUMB
-	if bool(sim.mutations.get("hard", false)) and randf() < 0.35:
+	if bool(sim.mutations.get("hard", false)) and randf() < TINT_HARD_P:
 		return Catalog.TINT_NUMB
 	return fallback % Catalog.TINTS.size()
 
@@ -733,7 +872,7 @@ func _expand_super_island(announce: bool = true) -> void:
 
 
 ## Scatters rooted rock nodes with ore on the home chunk after market unlock for mining tutorial.
-func _seed_early_ore(want: int = 12) -> void:
+func _seed_early_ore(want: int = EARLY_ORE_WANT) -> void:
 	if want <= 0:
 		return
 	var placed = 0
@@ -742,7 +881,7 @@ func _seed_early_ore(want: int = 12) -> void:
 	if not sim.chunks.has(ck):
 		_ensure(c.x, c.y)
 	var tiles = sim.chunks[ck].tiles
-	for _try in 120:
+	for _try in EARLY_ORE_TRIES:
 		if placed >= want:
 			break
 		var lx = randi() % Catalog.CHUNK
@@ -750,17 +889,17 @@ func _seed_early_ore(want: int = 12) -> void:
 		var tile = int(tiles[ly * Catalog.CHUNK + lx])
 		if tile == Catalog.TILE_VOID or tile == Catalog.TILE_WATER:
 			continue
-		var wx = float((c.x * Catalog.CHUNK + lx) * Catalog.TILE + 8)
-		var wy = float((c.y * Catalog.CHUNK + ly) * Catalog.TILE + 8)
+		var wx = float((c.x * Catalog.CHUNK + lx) * Catalog.TILE + HALF_TILE)
+		var wy = float((c.y * Catalog.CHUNK + ly) * Catalog.TILE + HALF_TILE)
 		if sim.collision._blocked(wx, wy):
 			continue
 		if sim.island_gen.near_spawn(wx, wy):
 			continue
-		if not _feature_at(wx, wy, 14.0).is_empty():
+		if not _feature_at(wx, wy, EARLY_ORE_CLEAR).is_empty():
 			continue
-		if not _building_at(wx, wy, 14.0).is_empty():
+		if not _building_at(wx, wy, EARLY_ORE_CLEAR).is_empty():
 			continue
-		var feat = _add_feature(Catalog.FEAT_ROCK, wx, wy, 1, 3, true)
+		var feat = _add_feature(Catalog.FEAT_ROCK, wx, wy, 1, EARLY_ORE_VALUE, true)
 		if not feat.is_empty():
 			placed += 1
 
@@ -815,7 +954,7 @@ func _sandbox_strip_props() -> void:
 
 ## Drops the fixed falling egg item that begins the campaign before first hatch.
 func _spawn_starter_egg() -> void:
-	var it = _add_item(Catalog.ITEM_EGG, 256.0, 256.0, 0)
+	var it = _add_item(Catalog.ITEM_EGG, IslandGen.ISLAND_MID, IslandGen.ISLAND_MID, 0)
 	it.fixed = true
 	it.air = sim.EGG_FALL
 	it.fall = 0.0
@@ -1002,7 +1141,7 @@ func _push_slot_quiet(
 	sim.cool.append(cool_v)
 	sim.starve.append(0.0)
 	sim.hungry_t.append(0.0)
-	sim.wander_t.append(randf_range(0.2, 1.2))
+	sim.wander_t.append(randf_range(INITIAL_WANDER_MIN, INITIAL_WANDER_MAX))
 	sim.avoid_t.append(0.0)
 	sim.mito_t.append(0.0)
 	sim.mito_charge.append(0.0)
@@ -1111,7 +1250,7 @@ func _fill_tiles(cx: int, cy: int, biome: String) -> PackedByteArray:
 			for lx in Catalog.CHUNK:
 				var dx = float(lx) - mid
 				var dy = float(ly) - mid
-				if dx * dx + dy * dy < mid * mid * 0.72:
+				if dx * dx + dy * dy < mid * mid * SPECIAL_PATCH_R2_FRAC:
 					tiles[ly * Catalog.CHUNK + lx] = paint
 	return tiles
 
@@ -1126,7 +1265,7 @@ func _feature_crowded(x: float, y: float, kind: int) -> bool:
 	if _is_mine_node(kind):
 		return false
 	var cell = sim.spatial._cell_vec(x, y)
-	var reach = 1 if kind == Catalog.FEAT_TREE else 2
+	var reach = TREE_CROWD_REACH if kind == Catalog.FEAT_TREE else PROP_CROWD_REACH
 	for oy in range(-reach, reach + 1):
 		for ox in range(-reach, reach + 1):
 			if ox == 0 and oy == 0:
@@ -1146,8 +1285,8 @@ func _feature_crowded(x: float, y: float, kind: int) -> bool:
 ## Guards placement away from existing mine node footprints in neighboring cells.
 func _near_mine_node(x: float, y: float) -> bool:
 	var cell = sim.spatial._cell_vec(x, y)
-	for oy in range(-3, 4):
-		for ox in range(-3, 4):
+	for oy in range(-MINE_NODE_CLEAR_SPAN, MINE_NODE_CLEAR_SPAN + 1):
+		for ox in range(-MINE_NODE_CLEAR_SPAN, MINE_NODE_CLEAR_SPAN + 1):
 			var key = Vector2i(cell.x + ox, cell.y + oy)
 			if not sim.feature_cell.has(key):
 				continue
@@ -1170,25 +1309,25 @@ func _count_kind_on(cx: int, cy: int, kind: int) -> int:
 
 ## Low-rate roll for rare cosmetics, mega ores, fire, totem, and curer on one tile.
 func _scatter_one(cx: int, cy: int, wx: float, wy: float, lx: int, ly: int) -> void:
-	var roll = sim.spatial._rand(cx, cy, lx, ly, 31)
-	if roll < 0.008:
+	var roll = sim.spatial._rand(cx, cy, lx, ly, SALT_RARE_PROP)
+	if roll < RARE_COSMETIC_CUT:
 		_add_feature(Catalog.FEAT_COSMETIC, wx, wy, 1, 0, true)
-	elif roll < 0.012:
+	elif roll < RARE_COSMETIC_BAD_CUT:
 		_add_feature(Catalog.FEAT_COSMETIC_BAD, wx, wy, 1, 0, true)
-	elif roll < 0.016:
-		_add_feature(Catalog.FEAT_BIGROCK, wx, wy, 4, 1, true)
-	elif roll < 0.019:
-		_add_feature(Catalog.FEAT_ORE_MEGA, wx, wy, 1, 3, true)
-	elif roll < 0.021:
-		_add_feature(Catalog.FEAT_ORE_SUPER, wx, wy, 1, 4, true)
-	elif roll < 0.023:
-		_add_feature(Catalog.FEAT_ORE_ULTRA, wx, wy, 1, 5, true)
-	elif roll < 0.026:
+	elif roll < RARE_BIGROCK_CUT:
+		_add_feature(Catalog.FEAT_BIGROCK, wx, wy, IslandGen.BIGROCK_HP, 1, true)
+	elif roll < RARE_ORE_MEGA_CUT:
+		_add_feature(Catalog.FEAT_ORE_MEGA, wx, wy, 1, ORE_MEGA_VALUE, true)
+	elif roll < RARE_ORE_SUPER_CUT:
+		_add_feature(Catalog.FEAT_ORE_SUPER, wx, wy, 1, ORE_SUPER_VALUE, true)
+	elif roll < RARE_ORE_ULTRA_CUT:
+		_add_feature(Catalog.FEAT_ORE_ULTRA, wx, wy, 1, ORE_ULTRA_VALUE, true)
+	elif roll < RARE_FIRE_CUT:
 		if not _add_feature(Catalog.FEAT_FIRE, wx, wy, 1, 0, true).is_empty() and sim.session_live:
 			sim.sfx_queue.append("fire_start")
-	elif roll < 0.029:
+	elif roll < RARE_TOTEM_CUT:
 		_add_feature(Catalog.FEAT_TOTEM, wx, wy, 1, 0, true)
-	elif roll < 0.032:
+	elif roll < RARE_CURER_CUT:
 		_add_feature(Catalog.FEAT_CURER, wx, wy, 1, 0, true)
 
 
@@ -1209,23 +1348,30 @@ func _scatter(cx: int, cy: int, biome: String) -> void:
 				or tile == Catalog.TILE_VOID
 			):
 				continue
-			var wx = float((cx * Catalog.CHUNK + lx) * Catalog.TILE + 8)
-			var wy = float((cy * Catalog.CHUNK + ly) * Catalog.TILE + 8)
+			var wx = float((cx * Catalog.CHUNK + lx) * Catalog.TILE + HALF_TILE)
+			var wy = float((cy * Catalog.CHUNK + ly) * Catalog.TILE + HALF_TILE)
 			if not sim.collision._land_inland(wx, wy):
 				continue
 			# Jitter 0.25..1.75 keeps mean density but breaks uniform grid fills.
 			var tree_chance = (
-				float(spec.get("tree", 0.0)) * (0.25 + sim.spatial._rand(cx, cy, lx, ly, 19) * 1.5)
+				float(spec.get("tree", 0.0))
+				* (
+					IslandGen.JITTER_MIN
+					+ (
+						sim.spatial._rand(cx, cy, lx, ly, IslandGen.SALT_TREE_JITTER)
+						* IslandGen.JITTER_SPAN
+					)
+				)
 			)
-			if sim.spatial._rand(cx, cy, lx, ly, 1) < tree_chance:
+			if sim.spatial._rand(cx, cy, lx, ly, IslandGen.SALT_TREE) < tree_chance:
 				_add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, true)
-			elif sim.spatial._rand(cx, cy, lx, ly, 2) < float(spec.get("ore", 0.0)):
-				_add_feature(Catalog.FEAT_ROCK, wx, wy, 2, 1, true)
-			elif sim.spatial._rand(cx, cy, lx, ly, 3) < float(spec.get("rock", 0.0)):
+			elif sim.spatial._rand(cx, cy, lx, ly, SALT_ORE) < float(spec.get("ore", 0.0)):
+				_add_feature(Catalog.FEAT_ROCK, wx, wy, IslandGen.ORE_ROCK_HP, 1, true)
+			elif sim.spatial._rand(cx, cy, lx, ly, SALT_ROCK) < float(spec.get("rock", 0.0)):
 				_add_feature(Catalog.FEAT_ROCK, wx, wy, 1, 0, true)
-			elif sim.spatial._rand(cx, cy, lx, ly, 4) < float(spec.get("super", 0.0)):
-				_add_feature(Catalog.FEAT_SUPER, wx, wy, 1, 2, true)
-			elif sim.spatial._rand(cx, cy, lx, ly, 5) < float(spec.get("node", 0.0)):
+			elif sim.spatial._rand(cx, cy, lx, ly, SALT_SUPER) < float(spec.get("super", 0.0)):
+				_add_feature(Catalog.FEAT_SUPER, wx, wy, 1, IslandGen.SUPER_NODE_ORE, true)
+			elif sim.spatial._rand(cx, cy, lx, ly, SALT_NODE) < float(spec.get("node", 0.0)):
 				_add_feature(Catalog.FEAT_NODE, wx, wy, 1, 1, true)
 			else:
 				_scatter_one(cx, cy, wx, wy, lx, ly)
@@ -1320,7 +1466,7 @@ func _add_item(kind: int, x: float, y: float, value: int) -> Dictionary:
 	if kind == Catalog.ITEM_BALL:
 		it.life = sim.BALL_LIFE
 	if kind == Catalog.ITEM_APPLE:
-		it.bites_left = 3
+		it.bites_left = APPLE_BITES
 		it.bite = 0.0
 	sim.items.append(it)
 	sim.item_by_id[id] = it
@@ -1338,7 +1484,7 @@ func _add_building(kind: int, x: float, y: float) -> Dictionary:
 		"kind": kind,
 		"x": x,
 		"y": y,
-		"timer": 1.5,
+		"timer": BUILDING_START_TIMER,
 		"occupant": -1,
 		"bath_t": -1.0,
 		"node": 0,

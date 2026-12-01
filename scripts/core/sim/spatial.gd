@@ -3,6 +3,9 @@ extends RefCounted
 
 ## Spatial hash, chunk queries, and client pull helpers.
 
+## Px added around query_rect boxes so agents whose sprites straddle the edge are included.
+const QUERY_RECT_PAD := 8.0
+
 var sim
 
 
@@ -50,7 +53,7 @@ func query_rect(rect: Rect2, limit: int = 0) -> Array:
 	var out: Array = []
 	if sim.hash_head.is_empty() or rect.size == Vector2.ZERO:
 		return out
-	var pad = 8.0
+	var pad = QUERY_RECT_PAD
 	var x0 = int(floor((rect.position.x - pad) / Catalog.HASH_CELL))
 	var y0 = int(floor((rect.position.y - pad) / Catalog.HASH_CELL))
 	var x1 = int(floor((rect.end.x + pad) / Catalog.HASH_CELL))

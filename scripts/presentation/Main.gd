@@ -29,6 +29,44 @@ const SettingsMenu := preload("res://scripts/presentation/settings/settings_menu
 const VideoLibrary := preload("res://scripts/presentation/settings/video_library.gd")
 const GameFlowUI := preload("res://scripts/presentation/flow/game_flow_ui.gd")
 
+# Camera
+## World point the camera centers on at boot and new game.
+const WORLD_HOME := Vector2(256, 256)
+## Camera zoom applied on new game.
+const START_ZOOM := 2.0
+## Camera zoom used by the screenshot harness.
+const SHOT_ZOOM := 3.0
+## Per-frame camera blend toward a cinematic focus point.
+const CINEMATIC_FOCUS_LERP := 0.15
+## Per-frame camera blend while following the selected thronglet.
+const FOLLOW_LERP := 0.12
+## World-space margin around the view marked as explored each frame.
+const EXPLORE_MARGIN := 8.0
+
+# Hand tool
+## Floor on frame delta when measuring hand drag velocity.
+const HAND_VEL_MIN_DELTA := 0.001
+## Blend toward the instantaneous hand velocity each frame.
+const HAND_VEL_SMOOTH := 0.45
+
+# HUD
+## Seconds the save icon stays visible after a save.
+const SAVE_FLASH_TIME := 1.6
+## Seconds each toast message stays on screen.
+const TOAST_TIME := 2.8
+## Tint for the price badge of an unaffordable market offer.
+const UNAFFORDABLE_BADGE_TINT := Color(1.35, 0.35, 0.32, 1.0)
+## Default UI font size for the HUD theme.
+const UI_FONT_SIZE := 16
+## Font color for disabled buttons in the HUD theme.
+const BUTTON_DISABLED_FONT_COLOR := Color(0.55, 0.45, 0.35)
+## Edge inset passed to the console side glyphs.
+const CONSOLE_GLYPH_EDGE := 2.0
+
+# Dev
+## Thronglets spawned by the F8 debug hotkey.
+const DEBUG_SPAWN_COUNT := 10000
+
 ## Active Camera2D the rig positions for the main world view.
 var camera: Camera2D
 ## Live camera rig instance wired to tilemap, viewport, and pointer callbacks.
@@ -443,12 +481,12 @@ func _ready() -> void:
 			media.on_near_spot = cam_rig.near_spot
 		media.get_boot = func(): return boot_seq.boot
 		media.get_logo_started = func(): return boot_seq.logo_started
-	cam_rig.focus_world(Vector2(256, 256))
+	cam_rig.focus_world(WORLD_HOME)
 	if ThrongletSimServer.testing:
 		in_title = false
 		if ThrongletSimServer.shot_mode:
-			cam_rig.set_zoom(3.0)
-			cam_rig.focus_world(Vector2(256, 256))
+			cam_rig.set_zoom(SHOT_ZOOM)
+			cam_rig.focus_world(WORLD_HOME)
 			if ui != null:
 				ui.visible = false
 		elif ThrongletSimServer.save_perf_mode:
@@ -563,7 +601,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_F9:
 			game_flow.toggle_slots()
 		elif event.keycode == KEY_F8:
-			sim.harness.debug_spawn(10000, cam_rig.from_iso(camera.position))
+			sim.harness.debug_spawn(DEBUG_SPAWN_COUNT, cam_rig.from_iso(camera.position))
 		elif event.keycode == KEY_ESCAPE:
 			if game_flow.slots_panel.visible:
 				media.play("ui")
@@ -656,22 +694,25 @@ func _process(delta: float) -> void:
 		and sim.modal.has("focus_x")
 	):
 		var focus_at := cam_rig.to_iso(
-			Vector2(float(sim.modal.get("focus_x", 256.0)), float(sim.modal.get("focus_y", 256.0)))
+			Vector2(
+				float(sim.modal.get("focus_x", WORLD_HOME.x)),
+				float(sim.modal.get("focus_y", WORLD_HOME.y))
+			)
 		)
-		camera.position = camera.position.lerp(focus_at, 0.15)
+		camera.position = camera.position.lerp(focus_at, CINEMATIC_FOCUS_LERP)
 	# Follow selected thronglet continuously until clicked elsewhere
 	elif selected >= 0:
 		if selected < sim.slot_count and sim.state[selected] != Catalog.ST_VACANT:
 			if sim.held_kind != "thronglet" and not hand_pending:
 				camera.position = camera.position.lerp(
-					cam_rig.to_iso(Vector2(sim.pos_x[selected], sim.pos_y[selected])), 0.12
+					cam_rig.to_iso(Vector2(sim.pos_x[selected], sim.pos_y[selected])), FOLLOW_LERP
 				)
 		else:
 			selected = -1
 			cam_rig.request_zoom_restore()
 	var view := cam_rig.world_view()
 	sim.view_rect = view
-	sim.spatial.explore_rect(view.grow(8.0))
+	sim.spatial.explore_rect(view.grow(EXPLORE_MARGIN))
 	# Kit-drag sponge still scrubs over the world even if a Control was under the press.
 	var sponge_held := (
 		tool == Catalog.TOOL_SPONGE
@@ -700,8 +741,8 @@ func _process(delta: float) -> void:
 	if sim.hand_id != -1:
 		var cur_w := cam_rig.pointer_world()
 		if hand_vel_init:
-			var inst_v := (cur_w - hand_last_world) / maxf(delta, 0.001)
-			hand_vel = hand_vel.lerp(inst_v, 0.45)
+			var inst_v := (cur_w - hand_last_world) / maxf(delta, HAND_VEL_MIN_DELTA)
+			hand_vel = hand_vel.lerp(inst_v, HAND_VEL_SMOOTH)
 		else:
 			hand_vel = Vector2.ZERO
 			hand_vel_init = true
@@ -740,7 +781,7 @@ func _process_perf(delta: float) -> void:
 		world_boot.sync_water_animation(self, anim_time)
 	var view := cam_rig.world_view()
 	sim.view_rect = view
-	sim.spatial.explore_rect(view.grow(8.0))
+	sim.spatial.explore_rect(view.grow(EXPLORE_MARGIN))
 	world_boot.sync_world(self, cam_rig)
 	var t0 := Time.get_ticks_usec()
 	world_actor_sync.sync()
@@ -761,7 +802,7 @@ func _process_save_perf(delta: float) -> void:
 	cam_rig.move(delta, true, false)
 	var view := cam_rig.world_view()
 	sim.view_rect = view
-	sim.spatial.explore_rect(view.grow(8.0))
+	sim.spatial.explore_rect(view.grow(EXPLORE_MARGIN))
 	var tw := Time.get_ticks_usec()
 	world_boot.sync_world(self, cam_rig)
 	set_meta("save_perf_world_ms", float(Time.get_ticks_usec() - tw) * 0.001)
@@ -858,7 +899,7 @@ func _sync_hud(delta: float) -> void:
 	hint.text = info
 	if sim.save_pulse != save_pulse_seen:
 		save_pulse_seen = sim.save_pulse
-		save_flash_t = 1.6
+		save_flash_t = SAVE_FLASH_TIME
 	if save_flash_t > 0.0:
 		save_flash_t -= delta
 	if save_icon != null:
@@ -870,7 +911,7 @@ func _sync_hud(delta: float) -> void:
 		media.play("console")
 	if toast_t <= 0.0 and not toast_queue.is_empty():
 		toast_msg = str(toast_queue.pop_front())
-		toast_t = 2.8
+		toast_t = TOAST_TIME
 	if toast_t > 0.0:
 		toast_t -= delta
 	toast.visible = toast_t > 0.0
@@ -930,7 +971,7 @@ func _market_offer_row(key: String, sim: ThrongletSim) -> Control:
 		var badge := price.get_theme_stylebox("panel") as StyleBoxTexture
 		if badge != null:
 			badge = badge.duplicate() as StyleBoxTexture
-			badge.modulate_color = Color(1.35, 0.35, 0.32, 1.0)
+			badge.modulate_color = UNAFFORDABLE_BADGE_TINT
 			price.add_theme_stylebox_override("panel", badge)
 	var cost_lbl: Label = price.get_node("PriceRow/CostLabel")
 	cost_lbl.text = str(cost)
@@ -961,7 +1002,7 @@ func _build_ui() -> void:
 	var font := ui_assets.ui_font()
 	if font != null:
 		theme.default_font = font
-		theme.default_font_size = 16
+		theme.default_font_size = UI_FONT_SIZE
 	var panel := ui_assets.panel_style()
 	var slot := ui_assets.slot_style()
 	theme.set_stylebox("panel", "PanelContainer", panel)
@@ -971,7 +1012,7 @@ func _build_ui() -> void:
 	theme.set_stylebox("disabled", "Button", slot)
 	theme.set_color("font_color", "Label", Color.WHITE)
 	theme.set_color("font_color", "Button", Color.WHITE)
-	theme.set_color("font_disabled_color", "Button", Color(0.55, 0.45, 0.35))
+	theme.set_color("font_disabled_color", "Button", BUTTON_DISABLED_FONT_COLOR)
 	root.theme = theme
 	ui_theme = theme
 
@@ -1052,7 +1093,7 @@ func _build_ui() -> void:
 	console_ui.capture_layout()
 	gaze_log.gui_input.connect(console_ui.on_console_input)
 	if gaze_log.get_node_or_null("side_glyph_l") == null:
-		console_ui.add_side_glyphs(gaze_log, 2.0)
+		console_ui.add_side_glyphs(gaze_log, CONSOLE_GLYPH_EDGE)
 		console_ui.add_corner_glyphs(gaze_log, 0)
 	var gaze_scroll := gaze_text.get_v_scroll_bar()
 	gaze_scroll.modulate.a = 0.0
@@ -1187,8 +1228,8 @@ func _reset_camera() -> void:
 	if camera == null or cam_rig == null:
 		return
 	cam_rig.end_drag()
-	cam_rig.set_zoom(2.0)
-	cam_rig.focus_world(Vector2(256, 256))
+	cam_rig.set_zoom(START_ZOOM)
+	cam_rig.focus_world(WORLD_HOME)
 
 
 ## Start a fresh sim session, reset camera, and enter gameplay.

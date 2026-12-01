@@ -8,6 +8,8 @@ const PATH := "res://dev/effect_tune.json"
 const LOOK_KEYS := ["clip", "fx", "lift", "bob", "orbit", "scale", "fx_x", "fx_y"]
 ## Allowed effect hook names selectable in the tune UI.
 const FX_CHOICES := ["none", "spark", "suds", "splash", "aura", "fire", "clean"]
+## Precision that non-whole tune values are snapped to when set, loaded or saved.
+const SNAP_STEP := 0.01
 
 ## Rate defaults match ThrongletSimServer / Catalog literals.
 const DEFAULTS := {
@@ -283,7 +285,7 @@ static func set_num(id: String, key: String, value: float) -> void:
 	if bool(meta.whole):
 		snapped = float(clampi(int(round(value)), int(meta.min), int(meta.max)))
 	else:
-		snapped = snappedf(clampf(value, float(meta.min), float(meta.max)), 0.01)
+		snapped = snappedf(clampf(value, float(meta.min), float(meta.max)), SNAP_STEP)
 	_assign(id, key, snapped)
 
 
@@ -462,14 +464,14 @@ static func _read_value(id: String, key: String, raw):
 	var meta := field_meta(id, key)
 	if bool(meta.whole):
 		return float(clampi(int(round(float(raw))), int(meta.min), int(meta.max)))
-	return snappedf(clampf(float(raw), float(meta.min), float(meta.max)), 0.01)
+	return snappedf(clampf(float(raw), float(meta.min), float(meta.max)), SNAP_STEP)
 
 
 ## Internal helper for effect tune tune serialization or bench rows.
 static func _json_value(key: String, value):
 	if is_str_field(key):
 		return str(value)
-	return snappedf(float(value), 0.01)
+	return snappedf(float(value), SNAP_STEP)
 
 
 ## Internal helper for effect tune tune serialization or bench rows.

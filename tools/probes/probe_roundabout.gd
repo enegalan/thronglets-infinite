@@ -5,6 +5,23 @@ extends SceneTree
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
+## Fixed world / RNG seed so the probe is reproducible.
+const SEED := 4242
+## Fixed sim step (s): 30 fps.
+const DT := 1.0 / 30.0
+## Frames simulated (14 s at DT).
+const RUN_FRAMES := 420
+## Frames between progress log lines.
+const LOG_EVERY := 30
+## dt (s) of the one building tick before riders spawn.
+const WARM_DT := 0.2
+## Per-frame rider move (px) above this after mounting counts as a snap.
+const SNAP_DIST := 28.0
+## Tolerance (rad) on each rider keeping its angle relative to the spin.
+const SEP_TOL := 0.15
+## Slack (s) under TiovivoLabTune.DEFAULT_MIN_STAY still accepted as a long ride.
+const STAY_SLACK := 0.05
+
 
 ## Defers probe execution until the SceneTree root is ready.
 func _init() -> void:
@@ -17,8 +34,8 @@ func _run() -> void:
 	sim.testing = true
 	sim.smoke_hold = true
 	sim.shot_mode = false
-	sim.world_seed = 4242
-	seed(4242)
+	sim.world_seed = SEED
+	seed(SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -41,8 +58,8 @@ func _run() -> void:
 			break
 	if round_b.is_empty():
 		for attempt in 40:
-			var px = at.x + float((attempt % 8) - 4) * 16.0
-			var py = at.y + float(int(attempt / 8) - 2) * 16.0
+			var px = at.x + float((attempt % 8) - 4) * float(Catalog.TILE)
+			var py = at.y + float(int(attempt / 8) - 2) * float(Catalog.TILE)
 			if sim.building_sim._building_spot_free(-1, px, py, Catalog.BLD_ROUND):
 				round_b = sim.world_entities._add_building(Catalog.BLD_ROUND, px, py)
 				if not round_b.is_empty():
@@ -53,7 +70,7 @@ func _run() -> void:
 		quit(1)
 		return
 	# Idle: nobody near — must stay inactive.
-	sim.building_sim._tick_buildings(0.2)
+	sim.building_sim._tick_buildings(WARM_DT)
 	if bool(round_b.get("active", false)):
 		print("PROBE FAIL idle active")
 		quit(1)
@@ -82,7 +99,6 @@ func _run() -> void:
 			% [str(round_b.get("id", -1)), at.x, at.y, str(riders)]
 		)
 	)
-	var dt = 1.0 / 30.0
 	var mounted = {}
 	var left = {}
 	var jumps = 0
@@ -91,7 +107,7 @@ func _run() -> void:
 	var sep_bad = 0
 	var spin0 = -1.0
 	var ang0 = {}
-	for frame in 420:
+	for frame in RUN_FRAMES:
 		sim.modal = {}
 		sim.talk_pending = {}
 		sim.gaze_queue.clear()
@@ -101,8 +117,8 @@ func _run() -> void:
 		var before: Dictionary = {}
 		for id in riders:
 			before[id] = Vector2(sim.pos_x[id], sim.pos_y[id])
-		sim._step(dt)
-		var t = float(frame) * dt
+		sim._step(DT)
+		var t = float(frame) * DT
 		if bool(round_b.get("active", false)):
 			saw_active = true
 		var on_pad: Array = []
@@ -143,7 +159,7 @@ func _run() -> void:
 			var move = Vector2(sim.pos_x[id], sim.pos_y[id]) - prev
 			# Gate→seat mount teleports; only flag snaps after the mount frame.
 			if (
-				move.length() > 28.0
+				move.length() > SNAP_DIST
 				and mounted.has(key)
 				and riding
 				and t > float(mounted[key]) + 0.001
@@ -182,7 +198,7 @@ func _run() -> void:
 					var now = atan2(sim.pos_y[key] - mid.y, sim.pos_x[key] - mid.x)
 					var expect = float(ang0[key]) + dspin
 					var err = absf(fposmod(now - expect + PI, TAU) - PI)
-					if err > 0.15:
+					if err > SEP_TOL:
 						sep_bad += 1
 			for i in on_pad.size():
 				for j in range(i + 1, on_pad.size()):
@@ -190,7 +206,7 @@ func _run() -> void:
 					var ib = int(on_pad[j])
 					var gap = _dist(sim.pos_x[ia], sim.pos_y[ia], sim.pos_x[ib], sim.pos_y[ib])
 					min_pair = minf(min_pair, gap)
-		if frame % 30 == 0:
+		if frame % LOG_EVERY == 0:
 			var line = "SHOT t=%.1f active=%s" % [t, round_b.get("active", false)]
 			for id in riders:
 				var on = "R" if not sim.building_sim.ride_of(id).is_empty() else "-"
@@ -210,7 +226,7 @@ func _run() -> void:
 	for id in riders:
 		if not sim.building_sim.ride_of(int(id)).is_empty():
 			sim.agent_tick._leave_ride(int(id), round_b)
-	sim.building_sim._tick_buildings(dt)
+	sim.building_sim._tick_buildings(DT)
 	if bool(round_b.get("active", false)):
 		print("PROBE FAIL still active after leave riders=%s" % str(round_b.get("riders", [])))
 		quit(1)
@@ -230,7 +246,7 @@ func _run() -> void:
 		)
 	)
 	var ok = jumps == 0 and mounted.size() > 0 and saw_active and sep_bad == 0
-	var end_t = 420.0 * dt
+	var end_t = float(RUN_FRAMES) * DT
 	var long_ride = false
 	for id in riders:
 		var key = int(id)
@@ -246,7 +262,10 @@ func _run() -> void:
 		)
 		if (
 			m >= 0.0
-			and (rode >= SimScript.RIDE_MIN_STAY - 0.05 or stayed >= SimScript.RIDE_MIN_STAY - 0.05)
+			and (
+				rode >= TiovivoLabTune.DEFAULT_MIN_STAY - STAY_SLACK
+				or stayed >= TiovivoLabTune.DEFAULT_MIN_STAY - STAY_SLACK
+			)
 		):
 			long_ride = true
 	# Adjacent 90° slots are r*√2 apart; require that floor.

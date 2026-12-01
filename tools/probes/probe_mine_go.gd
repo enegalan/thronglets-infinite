@@ -5,6 +5,19 @@ extends SceneTree
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
+## Fixed world / RNG seed so the probe is reproducible.
+const SEED := 7777
+## Fixed sim step (s): 30 fps.
+const DT := 1.0 / 30.0
+## Frames simulated (20 s at DT).
+const RUN_FRAMES := 600
+## Frames between progress log lines.
+const LOG_EVERY := 30
+## Need level held every frame so needs never pull the agent off the mine.
+const NEED_CONTENT := 95.0
+## Agent must be within this distance (px) of the mine for ACT_WORK to count.
+const WORK_NEAR := 80.0
+
 
 ## Defers probe execution until the SceneTree root is ready.
 func _init() -> void:
@@ -16,8 +29,8 @@ func _run() -> void:
 	var sim = SimScript.new()
 	sim.testing = true
 	sim.smoke_hold = true
-	sim.world_seed = 7777
-	seed(7777)
+	sim.world_seed = SEED
+	seed(SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -100,34 +113,33 @@ func _run() -> void:
 			]
 		)
 	)
-	var dt = 1.0 / 30.0
 	var worked = false
 	var min_d = start_d
-	for frame in 600:
+	for frame in RUN_FRAMES:
 		sim.modal = {}
 		sim.talk_pending = {}
 		sim.gaze_queue.clear()
 		sim.frozen = false
-		sim.fed[id] = 95.0
-		sim.amused[id] = 95.0
-		sim.clean[id] = 95.0
+		sim.fed[id] = NEED_CONTENT
+		sim.amused[id] = NEED_CONTENT
+		sim.clean[id] = NEED_CONTENT
 		sim.cool[id] = 999.0
 		sim.mito_charge[id] = 0.0
-		sim._step(dt)
+		sim._step(DT)
 		var d = _dist(sim.pos_x[id], sim.pos_y[id], float(mine.x), float(mine.y))
 		min_d = minf(min_d, d)
 		if (
 			int(sim.act[id]) == SimScript.ACT_WORK
 			and int(sim.mine_job[id]) == int(mine.id)
-			and d < 80.0
+			and d < WORK_NEAR
 		):
 			worked = true
-		if frame % 30 == 0:
+		if frame % LOG_EVERY == 0:
 			print(
 				(
 					"SHOT t=%.1f d=%.1f job=%d act=%d pos=(%.1f,%.1f)"
 					% [
-						float(frame) * dt,
+						float(frame) * DT,
 						d,
 						int(sim.mine_job[id]),
 						int(sim.act[id]),

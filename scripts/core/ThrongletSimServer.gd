@@ -80,12 +80,6 @@ const BATH_DONE := 95.0
 const BATH_MIN_STAY := 8.0
 ## Approach time before tub soaking begins.
 const BATH_ENTER_T := 1.2
-## Fallback fun-per-second on the carousel if lab tune is missing.
-const RIDE_FUN_RATE := 2.5
-## Fun threshold that ends a carousel visit.
-const RIDE_DONE := 95.0
-## Minimum carousel ride before exit is allowed.
-const RIDE_MIN_STAY := 8.0
 
 
 ## Carousel lab tuning (seat count, rates) cached via TiovivoLabTune for roundabout fun.
@@ -96,17 +90,17 @@ func _ride_cfg() -> Dictionary:
 
 ## Per-second amusement gain while a thronglet rides the carousel, from lab tune.
 func _ride_fun_rate() -> float:
-	return float(_ride_cfg().get("ride_fun_rate", RIDE_FUN_RATE))
+	return float(_ride_cfg().get("ride_fun_rate", TiovivoLabTune.DEFAULT_RIDE_FUN_RATE))
 
 
 ## Amusement level that marks the fun need satisfied so riders may exit the roundabout.
 func _ride_done_need() -> float:
-	return float(_ride_cfg().get("ride_done", RIDE_DONE))
+	return float(_ride_cfg().get("ride_done", TiovivoLabTune.DEFAULT_RIDE_DONE))
 
 
 ## Minimum dwell time on the carousel before fun counts as fulfilled and exit is allowed.
 func _ride_min_stay_need() -> float:
-	return float(_ride_cfg().get("min_stay", RIDE_MIN_STAY))
+	return float(_ride_cfg().get("min_stay", TiovivoLabTune.DEFAULT_MIN_STAY))
 
 
 ## Amusement passed to neighbors during play animations.
@@ -115,6 +109,18 @@ const PLAY_AURA_FUN := 6.0
 const BALL_KICK_FUN := 8.0
 ## Open grass around the egg so the opening shot stays clear of trees.
 const SPAWN_CLEAR := 110.0
+## Fixed RNG seed for smoke, shot, and save-perf runs so captures are reproducible.
+const TEST_WORLD_SEED := 12345
+## Frame counter wraps back to 1 past this to avoid unbounded growth.
+const FRAME_I_WRAP := 1000000
+## Bitmask on frame_i: entity lists compact every (mask + 1) frames even when not dirty.
+const COMPACT_EVERY_MASK := 7
+## Seconds between milestone checks.
+const MILESTONE_COOL := 0.35
+## Save-perf mode prints its step breakdown every this many frames.
+const SAVE_PERF_LOG_EVERY := 30
+## Microseconds to milliseconds for save-perf timing.
+const USEC_TO_MS := 0.001
 
 ## Automated harness is running instead of a normal player session.
 var testing := false
@@ -677,14 +683,14 @@ func _ready() -> void:
 	if testing and not save_perf_mode:
 		# Keep smoke/shot/perf saves inside the project so headless CI sandboxes can write.
 		save_path = ProjectSettings.globalize_path("res://shots/thronglets_smoke.save")
-		world_seed = 12345
+		world_seed = TEST_WORLD_SEED
 		seed(world_seed)
 		# Perf / pick-zoom repro must keep the sim stepping; smoke/shot freeze until harness moves.
 		smoke_hold = not perf_mode and not pick_zoom_repro
 	elif save_perf_mode:
 		# Keep the real user:// slot path; harness loads the player's save.
 		smoke_hold = false
-		world_seed = 12345
+		world_seed = TEST_WORLD_SEED
 		seed(world_seed)
 	else:
 		world_seed = randi()
@@ -705,8 +711,8 @@ func _process(delta: float) -> void:
 	if save_perf_mode:
 		var t0 := Time.get_ticks_usec()
 		_step(delta)
-		set_meta("save_perf_step_ms", float(Time.get_ticks_usec() - t0) * 0.001)
-		if (frame_i % 30) == 0:
+		set_meta("save_perf_step_ms", float(Time.get_ticks_usec() - t0) * USEC_TO_MS)
+		if (frame_i % SAVE_PERF_LOG_EVERY) == 0:
 			print("SAVE PERF step_parts %s" % str(get_meta("save_perf_parts", {})))
 	else:
 		_step(delta)
@@ -753,7 +759,7 @@ func _begin_smoke() -> void:
 ## Central per-frame simulation pass: world systems, agents, barks, milestones, voice, and autosave.
 func _step(delta: float) -> void:
 	frame_i += 1
-	if frame_i > 1000000:
+	if frame_i > FRAME_I_WRAP:
 		frame_i = 1
 	if celebrate_t > 0.0:
 		celebrate_t = maxf(0.0, celebrate_t - delta)
@@ -767,34 +773,34 @@ func _step(delta: float) -> void:
 		var mark := Time.get_ticks_usec()
 		if not frozen:
 			item_physics.tick_items(delta)
-			parts["items"] = float(Time.get_ticks_usec() - mark) * 0.001
+			parts["items"] = float(Time.get_ticks_usec() - mark) * USEC_TO_MS
 			mark = Time.get_ticks_usec()
 			world_tick._tick_trees(delta)
-			parts["trees"] = float(Time.get_ticks_usec() - mark) * 0.001
+			parts["trees"] = float(Time.get_ticks_usec() - mark) * USEC_TO_MS
 			mark = Time.get_ticks_usec()
 			world_tick._tick_props(delta)
-			parts["props"] = float(Time.get_ticks_usec() - mark) * 0.001
+			parts["props"] = float(Time.get_ticks_usec() - mark) * USEC_TO_MS
 			mark = Time.get_ticks_usec()
 			world_tick._tick_monoliths(delta)
-			parts["mono"] = float(Time.get_ticks_usec() - mark) * 0.001
+			parts["mono"] = float(Time.get_ticks_usec() - mark) * USEC_TO_MS
 			mark = Time.get_ticks_usec()
 			building_sim._tick_buildings(delta)
-			parts["bld"] = float(Time.get_ticks_usec() - mark) * 0.001
+			parts["bld"] = float(Time.get_ticks_usec() - mark) * USEC_TO_MS
 			mark = Time.get_ticks_usec()
 			building_sim._tick_auras(delta)
-			parts["aura"] = float(Time.get_ticks_usec() - mark) * 0.001
+			parts["aura"] = float(Time.get_ticks_usec() - mark) * USEC_TO_MS
 			mark = Time.get_ticks_usec()
 			agent_tick._tick_agents(delta)
 			world_tick._tick_corpses(delta)
-			parts["agents"] = float(Time.get_ticks_usec() - mark) * 0.001
-			parts["agent_walk_ms"] = float(get_meta("_ap_walk_us", 0)) * 0.001
+			parts["agents"] = float(Time.get_ticks_usec() - mark) * USEC_TO_MS
+			parts["agent_walk_ms"] = float(get_meta("_ap_walk_us", 0)) * USEC_TO_MS
 			parts["move_blocked_n"] = int(get_meta("_ap_move_n", 0))
 			parts["walk_cells_n"] = int(get_meta("_ap_walk_cells_n", 0))
 			set_meta("_ap_walk_us", 0)
 			set_meta("_ap_move_n", 0)
 			set_meta("_ap_walk_cells_n", 0)
 			mark = Time.get_ticks_usec()
-			if lists_dirty or (frame_i & 7) == 0:
+			if lists_dirty or (frame_i & COMPACT_EVERY_MASK) == 0:
 				var item_n := items.size()
 				var bld_n := buildings.size()
 				var feat_n := features.size()
@@ -804,7 +810,7 @@ func _step(delta: float) -> void:
 				lists_dirty = false
 				if items.size() != item_n or buildings.size() != bld_n or features.size() != feat_n:
 					world_entities._rebuild_kind_indexes()
-			parts["compact"] = float(Time.get_ticks_usec() - mark) * 0.001
+			parts["compact"] = float(Time.get_ticks_usec() - mark) * USEC_TO_MS
 		elif str(modal.get("event", "")) == "monolith_appear":
 			world_tick._tick_monoliths(delta, false)
 		mark = Time.get_ticks_usec()
@@ -812,11 +818,11 @@ func _step(delta: float) -> void:
 		dialogue._tick_pops(delta, not frozen)
 		_milestone_cool = maxf(0.0, _milestone_cool - delta)
 		if _milestone_cool <= 0.0:
-			_milestone_cool = 0.35
+			_milestone_cool = MILESTONE_COOL
 			dialogue._check_milestones()
 		dialogue._tick_voice(delta)
 		save_system.tick_autosave(delta)
-		parts["tail"] = float(Time.get_ticks_usec() - mark) * 0.001
+		parts["tail"] = float(Time.get_ticks_usec() - mark) * USEC_TO_MS
 		set_meta("save_perf_parts", parts)
 		return
 	if not frozen:
@@ -829,7 +835,7 @@ func _step(delta: float) -> void:
 		agent_tick._tick_agents(delta)
 		world_tick._tick_corpses(delta)
 		# Compacting 3k+ feature dicts every frame was a large sync tax; only when dirty or periodically.
-		if lists_dirty or (frame_i & 7) == 0:
+		if lists_dirty or (frame_i & COMPACT_EVERY_MASK) == 0:
 			var item_n := items.size()
 			var bld_n := buildings.size()
 			var feat_n := features.size()
@@ -846,7 +852,7 @@ func _step(delta: float) -> void:
 	dialogue._tick_pops(delta, not frozen)
 	_milestone_cool = maxf(0.0, _milestone_cool - delta)
 	if _milestone_cool <= 0.0:
-		_milestone_cool = 0.35
+		_milestone_cool = MILESTONE_COOL
 		dialogue._check_milestones()
 	dialogue._tick_voice(delta)
 	save_system.tick_autosave(delta)

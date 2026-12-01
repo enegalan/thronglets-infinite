@@ -8,6 +8,24 @@ class_name PropTune
 const PATH := "res://dev/prop_tune.json"
 ## Flag file path used to auto-open the prop bench on next launch.
 const BOOT := "user://dev_bench.flag"
+## Largest footprint size (tiles per axis) the bench accepts.
+const FOOTPRINT_MAX := 8
+## Smallest sprite scale the bench accepts.
+const SCALE_MIN := 0.01
+## Largest sprite scale the bench accepts.
+const SCALE_MAX := 3.0
+## Per-axis limit (world px) for sprite offsets, applied as +/-.
+const OFFSET_MAX := 160.0
+## z offset limit, applied as +/-.
+const Z_MAX := 40.0
+## Rotation limit in degrees, applied as +/-.
+const ROT_MAX := 180.0
+## Smallest fixed reach ellipse radius (world px) the bench accepts.
+const REACH_MIN := 4.0
+## Largest fixed reach ellipse radius (world px) the bench accepts.
+const REACH_MAX := 160.0
+## Precision that tune values are snapped to when set, loaded or saved.
+const SNAP_STEP := 0.01
 
 ## Building tuning, keyed by Catalog.BLD_* kind. Omitted keys use the [default].
 ##   footprint      Vector2i Iso tiles the pad covers (x, y); also used for placement. [(1, 1)]
@@ -237,35 +255,39 @@ static func change_count() -> int:
 
 ## Overrides iso footprint width and height for a prop id.
 static func set_footprint(id: String, x: int, y: int) -> void:
-	_assign(id, "footprint", Vector2i(clampi(x, 1, 8), clampi(y, 1, 8)))
+	_assign(id, "footprint", Vector2i(clampi(x, 1, FOOTPRINT_MAX), clampi(y, 1, FOOTPRINT_MAX)))
 
 
 ## Overrides draw scale for a prop id.
 static func set_scale(id: String, value: float) -> void:
-	_assign(id, "scale", snappedf(clampf(value, 0.01, 3.0), 0.01))
+	_assign(id, "scale", snappedf(clampf(value, SCALE_MIN, SCALE_MAX), SNAP_STEP))
 
 
 ## Overrides world draw offset for a prop id.
 static func set_offset(id: String, x: float, y: float) -> void:
 	var at := Vector2(
-		snappedf(clampf(x, -160.0, 160.0), 0.01), snappedf(clampf(y, -160.0, 160.0), 0.01)
+		snappedf(clampf(x, -OFFSET_MAX, OFFSET_MAX), SNAP_STEP),
+		snappedf(clampf(y, -OFFSET_MAX, OFFSET_MAX), SNAP_STEP)
 	)
 	_assign(id, "offset", at)
 
 
 ## Overrides draw Z index for a prop id.
 static func set_z(id: String, value: float) -> void:
-	_assign(id, "z", snappedf(clampf(value, -40.0, 40.0), 0.01))
+	_assign(id, "z", snappedf(clampf(value, -Z_MAX, Z_MAX), SNAP_STEP))
 
 
 ## Overrides draw rotation for a prop id.
 static func set_rot(id: String, value: float) -> void:
-	_assign(id, "rot", snappedf(clampf(value, -180.0, 180.0), 0.01))
+	_assign(id, "rot", snappedf(clampf(value, -ROT_MAX, ROT_MAX), SNAP_STEP))
 
 
 ## Overrides approach ellipse radii for a prop id.
 static func set_reach(id: String, x: float, y: float) -> void:
-	var at := Vector2(snappedf(clampf(x, 4.0, 160.0), 0.01), snappedf(clampf(y, 4.0, 160.0), 0.01))
+	var at := Vector2(
+		snappedf(clampf(x, REACH_MIN, REACH_MAX), SNAP_STEP),
+		snappedf(clampf(y, REACH_MIN, REACH_MAX), SNAP_STEP)
+	)
 	_assign(id, "reach", at)
 
 
@@ -274,7 +296,8 @@ static func set_active_offset(id: String, x: float, y: float) -> void:
 	if not Catalog.building_has_active(int(entry(id).get("kind", -1))):
 		return
 	var at := Vector2(
-		snappedf(clampf(x, -160.0, 160.0), 0.01), snappedf(clampf(y, -160.0, 160.0), 0.01)
+		snappedf(clampf(x, -OFFSET_MAX, OFFSET_MAX), SNAP_STEP),
+		snappedf(clampf(y, -OFFSET_MAX, OFFSET_MAX), SNAP_STEP)
 	)
 	_assign(id, "active_offset", at)
 
@@ -573,25 +596,27 @@ static func _read_value(key: String, raw):
 		if typeof(raw) != TYPE_ARRAY or raw.size() < 2:
 			return null
 		if key == "footprint":
-			return Vector2i(clampi(int(raw[0]), 1, 8), clampi(int(raw[1]), 1, 8))
+			return Vector2i(
+				clampi(int(raw[0]), 1, FOOTPRINT_MAX), clampi(int(raw[1]), 1, FOOTPRINT_MAX)
+			)
 		if key == "reach":
 			return Vector2(
-				snappedf(clampf(float(raw[0]), 4.0, 160.0), 0.01),
-				snappedf(clampf(float(raw[1]), 4.0, 160.0), 0.01)
+				snappedf(clampf(float(raw[0]), REACH_MIN, REACH_MAX), SNAP_STEP),
+				snappedf(clampf(float(raw[1]), REACH_MIN, REACH_MAX), SNAP_STEP)
 			)
 		return Vector2(
-			snappedf(clampf(float(raw[0]), -160.0, 160.0), 0.01),
-			snappedf(clampf(float(raw[1]), -160.0, 160.0), 0.01)
+			snappedf(clampf(float(raw[0]), -OFFSET_MAX, OFFSET_MAX), SNAP_STEP),
+			snappedf(clampf(float(raw[1]), -OFFSET_MAX, OFFSET_MAX), SNAP_STEP)
 		)
 	if key != "scale" and key != "z" and key != "rot":
 		return null
 	if typeof(raw) != TYPE_FLOAT and typeof(raw) != TYPE_INT:
 		return null
 	if key == "scale":
-		return snappedf(clampf(float(raw), 0.01, 3.0), 0.01)
+		return snappedf(clampf(float(raw), SCALE_MIN, SCALE_MAX), SNAP_STEP)
 	if key == "rot":
-		return snappedf(clampf(float(raw), -180.0, 180.0), 0.01)
-	return snappedf(clampf(float(raw), -40.0, 40.0), 0.01)
+		return snappedf(clampf(float(raw), -ROT_MAX, ROT_MAX), SNAP_STEP)
+	return snappedf(clampf(float(raw), -Z_MAX, Z_MAX), SNAP_STEP)
 
 
 ## Internal helper for prop tune tune serialization or bench rows.
@@ -659,10 +684,10 @@ static func _json_value(key: String, value):
 		return [size.x, size.y]
 	if key == "offset" or key == "reach" or key == "active_offset":
 		var at: Vector2 = value
-		return [snappedf(at.x, 0.01), snappedf(at.y, 0.01)]
+		return [snappedf(at.x, SNAP_STEP), snappedf(at.y, SNAP_STEP)]
 	if key == "scale":
-		return snappedf(float(value), 0.01)
-	return snappedf(float(value), 0.01)
+		return snappedf(float(value), SNAP_STEP)
+	return snappedf(float(value), SNAP_STEP)
 
 
 ## Internal helper for prop tune tune serialization or bench rows.

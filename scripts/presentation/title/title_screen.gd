@@ -3,6 +3,23 @@ class_name TitleScreen
 
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 
+## Title music level after entering the title screen (dB).
+const TITLE_MUSIC_DB := -6.0
+## Seconds to tween title music to [constant TITLE_MUSIC_DB].
+const TITLE_MUSIC_FADE_T := 1.0
+## Stage edge length below which cloud layout is skipped (px).
+const TITLE_MIN_STAGE_PX := 8.0
+## Fallback cloud speed (track loops per second) when the node lacks "speed" meta.
+const CLOUD_DEFAULT_SPEED := 0.03
+## Fallback cloud width as a fraction of stage width.
+const CLOUD_DEFAULT_WIDTH := 0.25
+## Fallback cloud track center height as a fraction of stage height.
+const CLOUD_DEFAULT_CY := 0.2
+## Fallback cloud ellipse horizontal radius as a fraction of stage width.
+const CLOUD_DEFAULT_RX := 0.5
+## Fallback cloud ellipse vertical radius as a fraction of stage height.
+const CLOUD_DEFAULT_RY := 0.05
+
 ## Main scene node whose flags and child panels are reset when entering title.
 var host: Node2D
 ## Fades title music and plays menu SFX for start, settings, and video actions.
@@ -115,7 +132,7 @@ func show_title() -> void:
 	fill_title()
 	if media != null and media.music != null:
 		var tween: Tween = host.create_tween()
-		tween.tween_property(media.music, "volume_db", -6.0, 1.0)
+		tween.tween_property(media.music, "volume_db", TITLE_MUSIC_DB, TITLE_MUSIC_FADE_T)
 
 
 ## Binds title root scene and wires menu buttons.
@@ -145,11 +162,11 @@ func bind(root: Control) -> void:
 				{
 					"node": cloud,
 					"phase": float(cloud.get_meta("phase", 0.0)),
-					"speed": float(cloud.get_meta("speed", 0.03)),
-					"width": float(cloud.get_meta("width", 0.25)),
-					"cy": float(cloud.get_meta("cy", 0.2)),
-					"rx": float(cloud.get_meta("rx", 0.5)),
-					"ry": float(cloud.get_meta("ry", 0.05)),
+					"speed": float(cloud.get_meta("speed", CLOUD_DEFAULT_SPEED)),
+					"width": float(cloud.get_meta("width", CLOUD_DEFAULT_WIDTH)),
+					"cy": float(cloud.get_meta("cy", CLOUD_DEFAULT_CY)),
+					"rx": float(cloud.get_meta("rx", CLOUD_DEFAULT_RX)),
+					"ry": float(cloud.get_meta("ry", CLOUD_DEFAULT_RY)),
 				}
 			)
 	title_hud = root.get_node("TitleHud")
@@ -208,7 +225,7 @@ func tick(delta: float) -> void:
 		return
 	title_time += delta
 	var area := title_stage.size
-	if area.x < 8.0 or area.y < 8.0:
+	if area.x < TITLE_MIN_STAGE_PX or area.y < TITLE_MIN_STAGE_PX:
 		return
 	var cx := area.x * 0.5
 	for cloud in title_clouds:

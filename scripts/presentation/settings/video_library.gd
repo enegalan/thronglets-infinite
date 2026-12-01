@@ -14,6 +14,15 @@ const VIDEO_LIBRARY := [
 	{"id": "SEQ_6.2", "label": "MOV_06_FFFDA7.MOV", "thumb": "6.2"},
 ]
 
+## Size of each thumbnail button and of the EXIT button (px).
+const VIDEO_CELL_BUTTON_SIZE := Vector2(96, 64)
+## Gap between a cell's button and its filename label (px).
+const VIDEO_CELL_SEP := 2
+## Font size for filename labels (and the invisible spacer under EXIT).
+const VIDEO_LABEL_FONT_SIZE := 10
+## Font size of the EXIT button text.
+const VIDEO_EXIT_FONT_SIZE := 18
+
 ## Main scene node used for viewport sizing and parenting the overlay.
 var host: Node2D
 ## Plays UI feedback and full-screen clips when the user picks an unlocked entry.
@@ -98,17 +107,17 @@ func fill() -> void:
 	for entry in VIDEO_LIBRARY:
 		video_library_grid.add_child(video_library_cell(entry))
 	var exit_wrap := VBoxContainer.new()
-	exit_wrap.add_theme_constant_override("separation", 2)
+	exit_wrap.add_theme_constant_override("separation", VIDEO_CELL_SEP)
 	exit_wrap.alignment = BoxContainer.ALIGNMENT_CENTER
 	exit_wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	exit_wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var exit_btn := Button.new()
 	exit_btn.text = "EXIT"
-	exit_btn.custom_minimum_size = Vector2(96, 64)
+	exit_btn.custom_minimum_size = VIDEO_CELL_BUTTON_SIZE
 	exit_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	exit_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	exit_btn.add_theme_font_override("font", ui_assets.dos_font())
-	exit_btn.add_theme_font_size_override("font_size", 18)
+	exit_btn.add_theme_font_size_override("font_size", VIDEO_EXIT_FONT_SIZE)
 	exit_btn.add_theme_color_override("font_color", VIDEO_SHELL_INK)
 	exit_btn.add_theme_color_override("font_hover_color", VIDEO_SHELL_INK)
 	exit_btn.add_theme_color_override("font_pressed_color", VIDEO_SHELL_INK)
@@ -131,7 +140,7 @@ func fill() -> void:
 	var exit_pad := Label.new()
 	exit_pad.text = " "
 	exit_pad.add_theme_font_override("font", ui_assets.dos_font())
-	exit_pad.add_theme_font_size_override("font_size", 10)
+	exit_pad.add_theme_font_size_override("font_size", VIDEO_LABEL_FONT_SIZE)
 	exit_pad.modulate = Color(1, 1, 1, 0)
 	exit_wrap.add_child(exit_pad)
 	video_library_grid.add_child(exit_wrap)
@@ -150,7 +159,7 @@ func video_library_cell(entry: Dictionary) -> VBoxContainer:
 		]
 	)
 	var cell := VBoxContainer.new()
-	cell.add_theme_constant_override("separation", 2)
+	cell.add_theme_constant_override("separation", VIDEO_CELL_SEP)
 	cell.alignment = BoxContainer.ALIGNMENT_CENTER
 	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cell.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -159,7 +168,7 @@ func video_library_cell(entry: Dictionary) -> VBoxContainer:
 	btn.ignore_texture_size = true
 	btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 	btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	btn.custom_minimum_size = Vector2(96, 64)
+	btn.custom_minimum_size = VIDEO_CELL_BUTTON_SIZE
 	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	btn.pressed.connect(video_library_pick.bind(clip_id, unlocked))
@@ -168,7 +177,7 @@ func video_library_cell(entry: Dictionary) -> VBoxContainer:
 	label.text = str(entry.label)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_override("font", ui_assets.dos_font())
-	label.add_theme_font_size_override("font_size", 10)
+	label.add_theme_font_size_override("font_size", VIDEO_LABEL_FONT_SIZE)
 	label.add_theme_color_override("font_color", VIDEO_SHELL_INK)
 	cell.add_child(label)
 	return cell

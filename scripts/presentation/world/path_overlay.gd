@@ -5,6 +5,36 @@ const UIAssets := preload("res://scripts/presentation/ui/ui_assets.gd")
 const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
 const PathLabTune := preload("res://scripts/data/tune/path_lab_tune.gd")
 
+# Path tile source pixels
+## Side length in pixels of one raw path tile.
+const PATH_PX := 16
+## Last pixel index of a raw path tile.
+const PATH_PX_LAST := 15
+## Pixel-space center of a raw path tile.
+const PATH_PX_CENTER := 7.5
+## Horizontal pixel stride between tiles in path_overlay.png.
+const PATH_SHEET_STRIDE := 32
+## Sheet pixels per raw tile pixel (the sheet is stored at 2x).
+const PATH_SHEET_SCALE := 2
+## Pixels at or below this alpha are treated as transparent.
+const PATH_ALPHA_CUTOFF := 40.0 / 255.0
+## Fill color used when a path tile has no opaque pixels.
+const PATH_FALLBACK_COLOR := Color(0.47, 0.33, 0.2, 1.0)
+
+# Baked iso diamond
+## Width in pixels of the baked iso path diamond.
+const DIAMOND_W := 36
+## Height in pixels of the baked iso path diamond.
+const DIAMOND_H := 20
+## Horizontal center of the baked diamond.
+const DIAMOND_HALF_W := 18
+## Vertical center of the baked diamond.
+const DIAMOND_HALF_H := 10
+## Slack on the diamond edge test so boundary pixels are kept.
+const DIAMOND_EDGE_SLACK := 1.02
+## Sprite scale so neighboring diamonds overlap and cover the shared corner.
+const PATH_SPRITE_OVERLAP := Vector2(1.12, 1.12)
+
 ## Main-world path Sprite2D instances keyed by tile cell.
 var path_nodes := {}
 ## Focus sub-viewport path sprites keyed by tile cell.
@@ -58,7 +88,7 @@ func paint_path_cell(paths: TileMapLayer, cell: Vector2i, tile: int) -> void:
 	sprite.texture = path_iso_tex(PathLabTune.piece_for(card, diag))
 	sprite.position = _cam_rig.to_iso(Catalog.cell_world(cell))
 	# Slight overlap so neighboring diamonds cover the shared corner.
-	sprite.scale = Vector2(1.12, 1.12)
+	sprite.scale = PATH_SPRITE_OVERLAP
 
 
 ## Four-neighbor bitmask for path connectivity at [param cell].
@@ -95,9 +125,9 @@ func path_diag(cell: Vector2i) -> int:
 
 ## True if pixel ([param px], [param py]) lies inside the iso diamond.
 func path_in_diamond(px: int, py: int) -> bool:
-	var dx := absf(float(px) - 18.0) / 18.0
-	var dy := absf(float(py) - 10.0) / 10.0
-	return dx + dy <= 1.02
+	var dx := absf(float(px) - float(DIAMOND_HALF_W)) / float(DIAMOND_HALF_W)
+	var dy := absf(float(py) - float(DIAMOND_HALF_H)) / float(DIAMOND_HALF_H)
+	return dx + dy <= DIAMOND_EDGE_SLACK
 
 
 ## Average opaque color from 16x16 path tile [param tile].
@@ -106,17 +136,17 @@ func path_fill_color(tile: Image) -> Color:
 	var g := 0.0
 	var b := 0.0
 	var n := 0
-	for y in 16:
-		for x in 16:
+	for y in PATH_PX:
+		for x in PATH_PX:
 			var color := tile.get_pixel(x, y)
-			if color.a <= 40.0 / 255.0:
+			if color.a <= PATH_ALPHA_CUTOFF:
 				continue
 			r += color.r
 			g += color.g
 			b += color.b
 			n += 1
 	if n <= 0:
-		return Color(0.47, 0.33, 0.2, 1.0)
+		return PATH_FALLBACK_COLOR
 	var inv := 1.0 / float(n)
 	return Color(r * inv, g * inv, b * inv, 1.0)
 
@@ -132,20 +162,20 @@ func path_iso_tex(piece: String) -> Texture2D:
 	for i in ops.length():
 		tile = path_turn(tile, ops.substr(i, 1))
 	var fill := path_fill_color(tile)
-	var baked := Image.create(36, 20, false, Image.FORMAT_RGBA8)
+	var baked := Image.create(DIAMOND_W, DIAMOND_H, false, Image.FORMAT_RGBA8)
 	baked.fill(Color(0, 0, 0, 0))
-	for py in 20:
-		for px in 36:
-			var dx := px - 18
-			var dy := py - 10
+	for py in DIAMOND_H:
+		for px in DIAMOND_W:
+			var dx := px - DIAMOND_HALF_W
+			var dy := py - DIAMOND_HALF_H
 			var lx := dx * 0.5 + float(dy)
 			var ly := float(dy) - dx * 0.5
-			var sx := int(round(lx + 7.5))
-			var sy := int(round(ly + 7.5))
-			if sx < 0 or sy < 0 or sx > 15 or sy > 15:
+			var sx := int(round(lx + PATH_PX_CENTER))
+			var sy := int(round(ly + PATH_PX_CENTER))
+			if sx < 0 or sy < 0 or sx > PATH_PX_LAST or sy > PATH_PX_LAST:
 				continue
 			var color := tile.get_pixel(sx, sy)
-			if color.a <= 40.0 / 255.0:
+			if color.a <= PATH_ALPHA_CUTOFF:
 				continue
 			baked.set_pixel(px, py, color)
 	var tex := ImageTexture.create_from_image(baked)
@@ -158,27 +188,29 @@ func path_raw(index: int) -> Image:
 	if path_sheet == null:
 		var tex: Texture2D = _ui_assets.tex("res://resources/tiles/path_overlay.png")
 		path_sheet = tex.get_image()
-	var raw := Image.create(16, 16, false, Image.FORMAT_RGBA8)
-	var ox := index * 32
-	for y in 16:
-		for x in 16:
-			raw.set_pixel(x, y, path_sheet.get_pixel(ox + x * 2, y * 2))
+	var raw := Image.create(PATH_PX, PATH_PX, false, Image.FORMAT_RGBA8)
+	var ox := index * PATH_SHEET_STRIDE
+	for y in PATH_PX:
+		for x in PATH_PX:
+			raw.set_pixel(
+				x, y, path_sheet.get_pixel(ox + x * PATH_SHEET_SCALE, y * PATH_SHEET_SCALE)
+			)
 	return raw
 
 
 ## Flips or rotates [param src] per transform op in [param op].
 func path_turn(src: Image, op: String) -> Image:
-	var out := Image.create(16, 16, false, Image.FORMAT_RGBA8)
-	for y in 16:
-		for x in 16:
+	var out := Image.create(PATH_PX, PATH_PX, false, Image.FORMAT_RGBA8)
+	for y in PATH_PX:
+		for x in PATH_PX:
 			var sx := x
 			var sy := y
 			if op == "h":
-				sx = 15 - x
+				sx = PATH_PX_LAST - x
 			elif op == "v":
-				sy = 15 - y
+				sy = PATH_PX_LAST - y
 			else:
-				sx = 15 - y
+				sx = PATH_PX_LAST - y
 				sy = x
 			out.set_pixel(x, y, src.get_pixel(sx, sy))
 	return out

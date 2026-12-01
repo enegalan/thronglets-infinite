@@ -18,6 +18,42 @@ const WASTE_VARIANTS := 6
 const WATER_FRAMES := 4
 ## Water animation speed in frames per second.
 const WATER_ANIM_SPEED := 6.0
+## Atlas tile id of the first alternate grass variant.
+const GRASS_ALT_ATLAS_A := 10
+## Atlas tile id of the second alternate grass variant.
+const GRASS_ALT_ATLAS_B := 11
+## Grass variants picked by the cell hash (base plus two alternates).
+const GRASS_VARIANTS := 3
+## Number of tiles in the path overlay atlas.
+const PATH_TILE_COUNT := 15
+
+# Tilesets
+## Iso diamond size in pixels for terrain and path tilesets.
+const ISO_TILE_SIZE := Vector2i(32, 16)
+## Pixel width/height of one atlas cell in the terrain and path sheets.
+const ATLAS_TILE_PX := 32
+## Atlas region size for terrain and path tiles.
+const ATLAS_REGION := Vector2i(ATLAS_TILE_PX, ATLAS_TILE_PX)
+
+# Layering
+## CanvasLayer index of the starfield backdrop (behind the world).
+const SKY_LAYER := -1
+## z-index of the terrain tilemap.
+const Z_TERRAIN := 0
+## z-index of the path tilemap and path sprites.
+const Z_PATHS := 1
+## z-index of static features and the world prop layer.
+const Z_WORLD := 2
+## z-index of the far-view thronglet crowd multimesh.
+const Z_CROWD := 3
+## z-index of void-depth props drawn behind the island.
+const Z_VOID_BACK := -1
+
+# Streaming
+## World-space margin around the camera view whose chunks get painted.
+const VIEW_PAINT_MARGIN := 128.0
+## Initial MultiMesh instance capacity (grown on demand).
+const MESH_INITIAL_INSTANCES := 16
 
 ## Cached terrain and path atlases loaded when building tilesets and painting.
 var _ui_assets: UIAssets
@@ -36,7 +72,7 @@ func setup(ui_assets: UIAssets, path_overlay = null) -> void:
 ## Builds the starfield backdrop behind the island.
 func build_sky(host: Node2D) -> void:
 	var sky := CanvasLayer.new()
-	sky.layer = -1
+	sky.layer = SKY_LAYER
 	host.add_child(sky)
 	var stars := TextureRect.new()
 	stars.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -51,40 +87,40 @@ func build_sky(host: Node2D) -> void:
 func build_world(host: Node2D) -> void:
 	host.tilemap = TileMapLayer.new()
 	host.tilemap.tile_set = make_tileset()
-	host.tilemap.z_index = 0
+	host.tilemap.z_index = Z_TERRAIN
 	host.add_child(host.tilemap)
 	host.pathmap = TileMapLayer.new()
 	host.pathmap.tile_set = make_path_tileset()
-	host.pathmap.z_index = 1
+	host.pathmap.z_index = Z_PATHS
 	host.pathmap.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	host.add_child(host.pathmap)
 	# Water is painted as terrain tiles on the main tilemap (uniform, no shore/corner shaping).
 	host.path_root = Node2D.new()
-	host.path_root.z_index = 1
+	host.path_root.z_index = Z_PATHS
 	host.add_child(host.path_root)
 	host._attach_world_overlay_nodes()
 	# Static quiet features sit under world_layer so far-view thronglets read on top.
 	host.feat_static = Node2D.new()
-	host.feat_static.z_index = 2
+	host.feat_static.z_index = Z_WORLD
 	host.feat_static.visible = false
 	host.add_child(host.feat_static)
 	host._feat_bands = []
 	host.world_layer = Node2D.new()
-	host.world_layer.z_index = 2
+	host.world_layer.z_index = Z_WORLD
 	host.add_child(host.world_layer)
 	host.world = MultiMeshInstance2D.new()
 	host.world.multimesh = mesh(true, Vector2(WORLD_CELL, WORLD_CELL))
 	host.world_layer.add_child(host.world)
 	host._prop_bands = [host.world]
 	host.throng_crowd = MultiMeshInstance2D.new()
-	host.throng_crowd.z_index = 3
+	host.throng_crowd.z_index = Z_CROWD
 	host.throng_crowd_mesh = mesh(true, Vector2(WORLD_CELL, WORLD_CELL))
 	host.throng_crowd.multimesh = host.throng_crowd_mesh
 	host.throng_crowd_mesh.visible_instance_count = 0
 	host.throng_crowd.visible = false
 	host.add_child(host.throng_crowd)
 	host.void_back = Node2D.new()
-	host.void_back.z_index = -1
+	host.void_back.z_index = Z_VOID_BACK
 	host.add_child(host.void_back)
 	host._void_bands = []
 	host.camera = Camera2D.new()
@@ -97,13 +133,13 @@ func make_tileset() -> TileSet:
 	var tileset := TileSet.new()
 	tileset.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
 	tileset.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
-	tileset.tile_size = Vector2i(32, 16)
+	tileset.tile_size = ISO_TILE_SIZE
 	var atlas := TileSetAtlasSource.new()
 	var terrain := _ui_assets.tex("res://resources/tiles/terrain_tileset.png")
 	atlas.texture = terrain
-	atlas.texture_region_size = Vector2i(32, 32)
+	atlas.texture_region_size = ATLAS_REGION
 	tileset.add_source(atlas, 0)
-	for i in terrain.get_width() / 32:
+	for i in terrain.get_width() / ATLAS_TILE_PX:
 		var coord := Vector2i(i, 0)
 		if not atlas.has_tile(coord):
 			atlas.create_tile(coord)
@@ -115,13 +151,13 @@ func make_path_tileset() -> TileSet:
 	var tileset := TileSet.new()
 	tileset.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
 	tileset.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
-	tileset.tile_size = Vector2i(32, 16)
+	tileset.tile_size = ISO_TILE_SIZE
 	var atlas := TileSetAtlasSource.new()
 	var path_tex := _ui_assets.tex("res://resources/tiles/path_overlay.png")
 	atlas.texture = path_tex
-	atlas.texture_region_size = Vector2i(32, 32)
+	atlas.texture_region_size = ATLAS_REGION
 	tileset.add_source(atlas, 0)
-	for i in 15:
+	for i in PATH_TILE_COUNT:
 		atlas.create_tile(Vector2i(i, 0))
 	return tileset
 
@@ -153,7 +189,7 @@ func sync_world(host: Node2D, cam_rig: CameraRig) -> void:
 				_path_overlay.drop_path_at(cell, true)
 	for ck in sim.spatial.take_dirty():
 		paint_chunk(host, str(ck), not sim.spatial.chunk_shown(str(ck)), null)
-	var rect := cam_rig.world_view().grow(128.0)
+	var rect := cam_rig.world_view().grow(VIEW_PAINT_MARGIN)
 	var size := float(Catalog.TILE * Catalog.CHUNK)
 	var x0 := int(floor(rect.position.x / size))
 	var y0 := int(floor(rect.position.y / size))
@@ -218,11 +254,11 @@ func paint_chunk(host: Node2D, ck: String, fog: bool, into = null) -> void:
 			else:
 				var atlas_x := tile
 				if tile == Catalog.TILE_GRASS:
-					var pick := absi((lx * 13 + ly * 7) % 3)
+					var pick := absi((lx * 13 + ly * 7) % GRASS_VARIANTS)
 					if pick == 1:
-						atlas_x = 10
+						atlas_x = GRASS_ALT_ATLAS_A
 					elif pick == 2:
-						atlas_x = 11
+						atlas_x = GRASS_ALT_ATLAS_B
 				elif tile == Catalog.TILE_WATER:
 					var variant := absi((cell.x * 3 + cell.y * 5) % WATER_FRAMES)
 					atlas_x = RIVER_ATLAS + variant
@@ -254,6 +290,6 @@ func mesh(colored: bool, size: Vector2) -> MultiMesh:
 	m.use_custom_data = true
 	m.use_colors = colored
 	m.mesh = quad
-	m.instance_count = 16
+	m.instance_count = MESH_INITIAL_INSTANCES
 	m.visible_instance_count = 0
 	return m

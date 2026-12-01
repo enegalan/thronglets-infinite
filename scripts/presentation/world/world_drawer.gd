@@ -6,6 +6,19 @@ const WorldBootstrap := preload("res://scripts/presentation/world/world_bootstra
 const IsoDraw := preload("res://scripts/presentation/world/iso_draw.gd")
 const AnimTune := preload("res://scripts/data/tune/anim_tune.gd")
 
+## Tool charge above which the charged target gets an outline.
+const TOOL_CHARGE_VISIBLE := 0.02
+## Sort Y that forces a draw behind every other prop (ore features).
+const SORT_Y_BACK := -1000000.0
+## Outline tint for tool-targetable features.
+const TARGET_OUTLINE_COLOR := Color(0.35, 1.0, 0.45, 1.0)
+## Multimesh instances per outlined draw (eight outline offsets plus the sprite).
+const OUTLINE_INSTANCES := 9
+## First atlas frame that is a tintable prop (lower frames are loose cell textures).
+const PROP_FRAME_FIRST := 24
+## One past the last tintable prop atlas frame.
+const PROP_FRAME_END := 144
+
 ## World-layer host holding multimesh bands, monoliths, and placement ghosts.
 var host: Node2D
 ## Iso draw-at helpers for batched features and overlay pushes.
@@ -143,7 +156,7 @@ func push_far_feat_overlays(draws: Array, view: Rect2, time_pre: float) -> void:
 			feat_rot
 		)
 	var outline_ids: Array = host.outlined_feat_ids.keys()
-	if host.tool_charge > 0.02 and str(host.tool_charge_key).begins_with("feat:"):
+	if host.tool_charge > TOOL_CHARGE_VISIBLE and str(host.tool_charge_key).begins_with("feat:"):
 		outline_ids.append(int(str(host.tool_charge_key).substr(5)))
 	for raw_id in outline_ids:
 		var fid := int(raw_id)
@@ -165,7 +178,7 @@ func push_far_feat_overlays(draws: Array, view: Rect2, time_pre: float) -> void:
 		)
 		var feat_sort_y := NAN
 		if sim.building_sim._ore_tier(feat_kind) > 0:
-			feat_sort_y = -1000000.0
+			feat_sort_y = SORT_Y_BACK
 		iso.push_iso(
 			draws,
 			feat_at2,
@@ -174,7 +187,7 @@ func push_far_feat_overlays(draws: Array, view: Rect2, time_pre: float) -> void:
 			0.0,
 			feat_scale2,
 			feat_sort_y,
-			Color(0.35, 1.0, 0.45, 1.0)
+			TARGET_OUTLINE_COLOR
 		)
 	# Keep already-tracked monolith sprites alive; discovery happens in near view.
 	for mid in host._monoliths.keys():
@@ -380,9 +393,9 @@ func write_mesh(mesh: MultiMesh, draws: Array) -> void:
 	]
 	var n := 0
 	for d in draws:
-		n += 9 if d.has("outline") else 1
+		n += OUTLINE_INSTANCES if d.has("outline") else 1
 	if mesh.instance_count < n:
-		mesh.instance_count = maxi(16, n)
+		mesh.instance_count = maxi(WorldBootstrap.MESH_INITIAL_INSTANCES, n)
 	mesh.visible_instance_count = n
 	var xf := Transform2D()
 	var i := 0
@@ -393,7 +406,7 @@ func write_mesh(mesh: MultiMesh, draws: Array) -> void:
 		var center := Vector2(0, -WorldBootstrap.WORLD_CELL * 0.5 * sprite_scale).rotated(rot)
 		var icon := int(d.icon)
 		# Loose cell textures always sample frame 0; w=1 applies prop tint.
-		var apply_tint := 0.0 if (icon < 24 or icon >= 144) else 1.0
+		var apply_tint := 0.0 if (icon < PROP_FRAME_FIRST or icon >= PROP_FRAME_END) else 1.0
 		if d.has("outline"):
 			var oc: Color = d["outline"]
 			for o in OUTLINE_OFFS:

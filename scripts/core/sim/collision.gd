@@ -3,6 +3,49 @@ extends RefCounted
 
 ## Tile blocking, movement collision, pads, and cell helpers.
 
+# --- Corner trap ---
+## Radius of the 8-direction probe ring that decides whether an agent is boxed in (half a tile).
+const CORNER_TRAP_PROBE := 8.0
+
+# --- Unstick ---
+## Squared facing length above which the current heading counts as a real "backward" to avoid.
+const UNSTICK_BACK_MIN_LEN_SQ := 0.2
+## Hop distances tried from farthest to nearest when nudging a stuck agent out (px).
+const UNSTICK_HOP_DISTS: Array[float] = [
+	48.0, 40.0, 32.0, 24.0, 20.0, 16.0, 12.0, 10.0, 8.0, 6.0, 4.0
+]
+## Score bonus per unit of alignment with the preferred (shore/inland) escape direction.
+const UNSTICK_PREFER_WEIGHT := 6.0
+## Score penalty per unit of alignment with the reversed heading (discourages bouncing back).
+const UNSTICK_BACK_PENALTY := 10.0
+## Wander timer range (s) given after a successful unstick so the agent commits to the escape.
+const UNSTICK_WANDER_MIN := 0.7
+const UNSTICK_WANDER_MAX := 1.6
+## Number of radial fallback rings searched when no hop distance worked.
+const UNSTICK_RINGS := 8
+## Radius growth per fallback ring (px); max reach = UNSTICK_RINGS * UNSTICK_RING_STEP.
+const UNSTICK_RING_STEP := 8.0
+
+# --- Clear-run probe ---
+## Sampling step (px) when measuring walkable run along a ray.
+const CLEAR_RUN_STEP := 8.0
+## Longest run measured (px); a ray clear this far reports exactly this value.
+const CLEAR_RUN_MAX := 32.0
+
+# --- Building pads ---
+## Radius (px) used to find a ground item occupying a pad cell.
+const PAD_ITEM_PROBE := 10.0
+
+# --- Rides ---
+## Extra px past the carousel seat ring still treated as the ride (seats overhang the 2x2 pad).
+const RIDE_SEAT_SLACK := 3.0
+
+# --- Approach ellipse ---
+## Number of outward retries when no point on the reach ellipse is walkable.
+const APPROACH_GROW_RINGS := 2
+## Px added to the ellipse radii per outward retry.
+const APPROACH_GROW_STEP := 8.0
+
 var sim
 
 
@@ -17,7 +60,9 @@ func _corner_trap(i: int) -> bool:
 	var open = 0
 	for n in 8:
 		var a = float(n) * TAU * 0.125
-		if not _move_blocked(sim.pos_x[i] + cos(a) * 8.0, sim.pos_y[i] + sin(a) * 8.0):
+		if not _move_blocked(
+			sim.pos_x[i] + cos(a) * CORNER_TRAP_PROBE, sim.pos_y[i] + sin(a) * CORNER_TRAP_PROBE
+		):
 			open += 1
 	return open <= 1
 
@@ -31,7 +76,7 @@ func _unstick(i: int) -> void:
 	if step == Vector2.ZERO:
 		step = sim.agent_move._open_dir(i, sim.agent_move._inland_dir(i))
 	var back = Vector2(-sim.dir_x[i], -sim.dir_y[i])
-	if back.length_squared() > 0.2:
+	if back.length_squared() > UNSTICK_BACK_MIN_LEN_SQ:
 		back = back.normalized()
 	else:
 		back = Vector2.ZERO
@@ -43,7 +88,7 @@ func _unstick(i: int) -> void:
 	for n in 16:
 		var a = float(n) * (TAU / 16.0)
 		candidates.append(Vector2(cos(a), sin(a)))
-	var try_dist: Array[float] = [48.0, 40.0, 32.0, 24.0, 20.0, 16.0, 12.0, 10.0, 8.0, 6.0, 4.0]
+	var try_dist: Array[float] = UNSTICK_HOP_DISTS
 	for dist in try_dist:
 		var best = Vector2.ZERO
 		var best_run = -1.0
@@ -56,7 +101,11 @@ func _unstick(i: int) -> void:
 			if not sim.agent_move._axis_clear(sim.pos_x[i], sim.pos_y[i], nx, ny):
 				continue
 			var run = _clear_run_at(nx, ny, cand.x, cand.y)
-			var score = run + cand.dot(prefer) * 6.0 - cand.dot(back) * 10.0
+			var score = (
+				run
+				+ cand.dot(prefer) * UNSTICK_PREFER_WEIGHT
+				- cand.dot(back) * UNSTICK_BACK_PENALTY
+			)
 			if score > best_run:
 				best_run = score
 				best = cand
@@ -65,13 +114,13 @@ func _unstick(i: int) -> void:
 			sim.pos_y[i] = sim.pos_y[i] + best.y * dist
 			sim.dir_x[i] = best.x
 			sim.dir_y[i] = best.y
-			sim.wander_t[i] = randf_range(0.7, 1.6)
+			sim.wander_t[i] = randf_range(UNSTICK_WANDER_MIN, UNSTICK_WANDER_MAX)
 			if i < sim.seek_t.size():
 				sim.seek_t[i] = 0.0
 			sim.spatial._hash_relocate(i)
 			return
-	for ring in range(1, 9):
-		var rad = float(ring) * 8.0
+	for ring in range(1, UNSTICK_RINGS + 1):
+		var rad = float(ring) * UNSTICK_RING_STEP
 		for n in 16:
 			var a = float(n) * (TAU / 16.0)
 			var nx2 = sim.pos_x[i] + cos(a) * rad
@@ -84,7 +133,7 @@ func _unstick(i: int) -> void:
 			sim.pos_y[i] = ny2
 			sim.dir_x[i] = cos(a)
 			sim.dir_y[i] = sin(a)
-			sim.wander_t[i] = randf_range(0.7, 1.6)
+			sim.wander_t[i] = randf_range(UNSTICK_WANDER_MIN, UNSTICK_WANDER_MAX)
 			if i < sim.seek_t.size():
 				sim.seek_t[i] = 0.0
 			sim.spatial._hash_relocate(i)
@@ -95,12 +144,12 @@ func _unstick(i: int) -> void:
 ## Walkable distance along a ray before a blocker is hit (unstick scoring).
 func _clear_run_at(px: float, py: float, dx: float, dy: float) -> float:
 	var clear = 0.0
-	var step = 8.0
-	while clear + step <= 32.0:
+	var step = CLEAR_RUN_STEP
+	while clear + step <= CLEAR_RUN_MAX:
 		if _move_blocked(px + dx * (clear + step), py + dy * (clear + step)):
 			return clear
 		clear += step
-	return 32.0
+	return CLEAR_RUN_MAX
 
 
 ## Whether world point is on holdable ground (not void/water/fog).
@@ -182,7 +231,7 @@ func _pad_item_soft(kind: int) -> bool:
 
 ## Whether a hard item at a point blocks building pad placement.
 func _pad_item_blocks(x: float, y: float, ignore_id: int = -1) -> bool:
-	var other = sim.world_entities._item_at(x, y, 10.0)
+	var other = sim.world_entities._item_at(x, y, PAD_ITEM_PROBE)
 	if other.is_empty() or int(other.id) == ignore_id:
 		return false
 	return not _pad_item_soft(int(other.kind))
@@ -201,7 +250,7 @@ func _clear_pad_soft(cells: Array[Vector2i]) -> void:
 			if not feat.is_empty() and not feat.dead and _pad_feature_soft(int(feat.kind)):
 				sim.world_entities._kill_feature(feat)
 		var at = sim.world_entities._cell_world(cell)
-		var it = sim.world_entities._item_at(at.x, at.y, 10.0)
+		var it = sim.world_entities._item_at(at.x, at.y, PAD_ITEM_PROBE)
 		if it.is_empty():
 			continue
 		var iid = int(it.id)
@@ -284,7 +333,7 @@ func _ride_spot_blocked(px: float, py: float, ride_b: Dictionary) -> bool:
 	var mid = sim.agent_tick._ride_center_of(ride_b)
 	var dx = px - mid.x
 	var dy = py - mid.y
-	var lim = sim.agent_tick._ride_radius(ride_b) + 3.0
+	var lim = sim.agent_tick._ride_radius(ride_b) + RIDE_SEAT_SLACK
 	if dx * dx + dy * dy <= lim * lim:
 		return Catalog.tile_blocks(_tile_at(px, py))
 	return _move_blocked(px, py)
@@ -334,8 +383,8 @@ func _approach_ellipse(x: float, y: float, rx: float, ry: float, who: int = -1) 
 			best = Vector2(px, py)
 	if best_d < 1.0e9:
 		return best
-	for grow in 2:
-		var extra = 8.0 * float(grow + 1)
+	for grow in APPROACH_GROW_RINGS:
+		var extra = APPROACH_GROW_STEP * float(grow + 1)
 		for n in 12:
 			var ang = float(n) * (TAU / 12.0)
 			var px = x + cos(ang) * (ax + extra)

@@ -5,6 +5,11 @@ extends SceneTree
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
+## Fixed world / RNG seed so the probe is reproducible.
+const SEED := 7777
+## dt (s) per seek / walk step.
+const STEP_DT := 0.2
+
 
 ## Defers probe execution until the SceneTree root is ready.
 func _init() -> void:
@@ -16,8 +21,8 @@ func _run() -> void:
 	var sim = SimScript.new()
 	sim.testing = true
 	sim.smoke_hold = true
-	sim.world_seed = 7777
-	seed(7777)
+	sim.world_seed = SEED
+	seed(SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -81,7 +86,7 @@ func _run() -> void:
 	print("blocked_spot=", sim.collision._move_blocked(spot.x, spot.y))
 	print("land_here=", sim.collision._land_inland(sim.pos_x[id], sim.pos_y[id]))
 	print("tile=", sim.collision._tile_at(sim.pos_x[id], sim.pos_y[id]))
-	var sought = sim.agent_tick._seek_mine(id, 26.0, 0.2)
+	var sought = sim.agent_tick._seek_mine(id, SimScript.MOVE_SPEED, STEP_DT)
 	print(
 		"seek=",
 		sought,
@@ -97,7 +102,7 @@ func _run() -> void:
 		sim.act[id]
 	)
 	for n in 30:
-		sim.agent_tick._seek_mine(id, 26.0, 0.2)
+		sim.agent_tick._seek_mine(id, SimScript.MOVE_SPEED, STEP_DT)
 	print(
 		"after30=",
 		sim.pos_x[id],
@@ -110,7 +115,7 @@ func _run() -> void:
 	sim.pos_x[id] = gate.x + 140.0
 	sim.pos_y[id] = gate.y + 140.0
 	for n in 30:
-		sim.agent_move._walk(id, spot.x, spot.y, 26.0, 0.2)
+		sim.agent_move._walk(id, spot.x, spot.y, SimScript.MOVE_SPEED, STEP_DT)
 	print(
 		"walk30=",
 		sim.pos_x[id],

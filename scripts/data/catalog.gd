@@ -24,6 +24,8 @@ const LOCAL_CROWD_R := 56.0
 const LOCAL_CROWD_N := 12
 ## World-space radius for "near a building" (music spot, ore seek, probes).
 const NEAR_BUILDING := 180.0
+## Default PropTune reach_pad: world px added around a building footprint for approach/enter.
+const BUILDING_REACH_PAD := 10.0
 ## Wellness threshold treated as comfortably satisfied for routine AI.
 const NEED_OK := 85.0
 ## Fed meter below which hunger seeking and apple runs dominate behavior.
@@ -810,7 +812,7 @@ static func building_reach(kind: int) -> Vector2:
 	if fixed != null:
 		return fixed
 	var size := footprint_for_building(kind)
-	var pad := float(kind_val(PropTune.BUILDING, kind, "reach_pad", 10.0))
+	var pad := float(kind_val(PropTune.BUILDING, kind, "reach_pad", BUILDING_REACH_PAD))
 	return Vector2(float(size.x) * float(TILE) * 0.5 + pad, float(size.y) * float(TILE) * 0.5 + pad)
 
 

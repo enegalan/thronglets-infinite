@@ -3,6 +3,39 @@ extends RefCounted
 
 ## Smoke shots, factory checks, and automated assertion suite.
 
+## Single-step dt (s) for one-shot deliver / building-tick calls in the factory and mine checks.
+const DELIVER_DT := 0.05
+## Coarse sim step dt (s) for smoke checks (mitosis loop, mine seek, ore deliver, ride).
+const SMOKE_DT := 0.2
+## Per-step dt (s) for the tree-corner and water-cove walk checks.
+const WALK_DT := 0.08
+## Max dialogue choices taken while draining a talk modal before giving up.
+const MODAL_GUARD := 80
+## Max dialogue choices taken while draining modals after the super-island expansion.
+const MODAL_DRAIN_GUARD := 128
+## Max SMOKE_DT steps to wait for the first mitosis.
+const MITOSIS_MAX_STEPS := 40
+## Maxed need value; forced every step so the first thronglet stays mitosis-ready.
+const NEED_FULL := 100.0
+## Comfortable need level (above Catalog.NEED_OK) for mine-check fixtures.
+const NEED_HEALTHY := 90.0
+## Tolerance (px) for "feature sits on the snap grid".
+const GRID_EPS := 0.01
+## Walk steps toward the blocking tree in the tree-corner check.
+const CORNER_WALK_STEPS := 90
+## Min distance (px) the walker must slide past the tree corner, else "stuck".
+const CORNER_MIN_PROGRESS := 12.0
+## Walk steps toward the water in the water-cove check.
+const COVE_WALK_STEPS := 120
+## Min distance (px) the walker must slide along the water corner, else "stuck".
+const COVE_MIN_PROGRESS := 28.0
+## Slack (px) beyond the ride radius before a rider counts as off the roundabout pad.
+const RIDE_PAD_SLACK := 6.0
+## Second factory for the split check must sit at least this far (px) from the first.
+const FACTORY_SPLIT_MIN_GAP := 160.0
+## Half of Catalog.TILE: offset from a cell's corner to its centre when scanning chunk cells.
+const HALF_TILE := 8
+
 var sim
 
 
@@ -970,8 +1003,8 @@ func _smoke_find_spot(kind: int, hints: Array) -> Vector2:
 			return Catalog.snap_world(at.x, at.y)
 	for ly in range(4, Catalog.CHUNK - 4, 2):
 		for lx in range(4, Catalog.CHUNK - 4, 2):
-			var wx = float(lx * Catalog.TILE + 8)
-			var wy = float(ly * Catalog.TILE + 8)
+			var wx = float(lx * Catalog.TILE + HALF_TILE)
+			var wy = float(ly * Catalog.TILE + HALF_TILE)
 			if sim.player_tools.can_place_building(kind, wx, wy):
 				return Catalog.snap_world(wx, wy)
 	return Vector2.ZERO
@@ -1014,8 +1047,8 @@ func _check_factory_fill(errors: Array) -> void:
 	if factory.is_empty():
 		for ly in range(3, Catalog.CHUNK - 3):
 			for lx in range(3, Catalog.CHUNK - 3):
-				var wx = float(lx * Catalog.TILE + 8)
-				var wy = float(ly * Catalog.TILE + 8)
+				var wx = float(lx * Catalog.TILE + HALF_TILE)
+				var wy = float(ly * Catalog.TILE + HALF_TILE)
 				var at = Catalog.snap_world(wx, wy)
 				if not sim.building_sim._building_spot_free(-1, at.x, at.y, Catalog.BLD_FACTORY):
 					continue
@@ -1042,7 +1075,7 @@ func _check_factory_fill(errors: Array) -> void:
 	var cycle = sim.building_sim._factory_cycle_time(Catalog.BLD_FACTORY)
 	# Ring tracks process time, not stock: empty at cycle start, full at the end.
 	sim.world_entities._set_carry(i, Catalog.CARRY_ORE, 1)
-	sim.agent_tick._deliver(i, sim.MOVE_SPEED, 0.05)
+	sim.agent_tick._deliver(i, sim.MOVE_SPEED, DELIVER_DT)
 	if int(factory.get("buffer", 0)) < 1:
 		errors.append("factory fill: deposit failed")
 		return
@@ -1096,7 +1129,7 @@ func _check_factory_fill(errors: Array) -> void:
 		sim.world_entities._set_carry(i, Catalog.CARRY_ORE, 1)
 		sim.pos_x[i] = float(factory.x)
 		sim.pos_y[i] = float(factory.y)
-		sim.agent_tick._deliver(i, sim.MOVE_SPEED, 0.05)
+		sim.agent_tick._deliver(i, sim.MOVE_SPEED, DELIVER_DT)
 	var piled: Array = factory.get("pile", [])
 	var order = PackedStringArray()
 	for token in piled:
@@ -1125,10 +1158,13 @@ func _check_factory_fill(errors: Array) -> void:
 	var other := {}
 	for ly in range(3, Catalog.CHUNK - 3):
 		for lx in range(3, Catalog.CHUNK - 3):
-			var wx = float(lx * Catalog.TILE + 8)
-			var wy = float(ly * Catalog.TILE + 8)
+			var wx = float(lx * Catalog.TILE + HALF_TILE)
+			var wy = float(ly * Catalog.TILE + HALF_TILE)
 			var at = Catalog.snap_world(wx, wy)
-			if sim.spatial._dist_point(at.x, at.y, float(factory.x), float(factory.y)) < 160.0:
+			if (
+				sim.spatial._dist_point(at.x, at.y, float(factory.x), float(factory.y))
+				< FACTORY_SPLIT_MIN_GAP
+			):
 				continue
 			if not sim.building_sim._building_spot_free(-1, at.x, at.y, Catalog.BLD_FACTORY):
 				continue
@@ -1148,7 +1184,7 @@ func _check_factory_fill(errors: Array) -> void:
 		sim.pos_x[0] = float(factory.x)
 		sim.pos_y[0] = float(factory.y)
 		sim.world_entities._set_carry(0, Catalog.CARRY_ORE, 1)
-		sim.agent_tick._deliver(0, sim.MOVE_SPEED, 0.05)
+		sim.agent_tick._deliver(0, sim.MOVE_SPEED, DELIVER_DT)
 		if int(factory.get("buffer", 0)) != 6:
 			errors.append("factory split filled the loaded queue")
 		if int(sim.factory_haul_bid.get(0, -1)) != int(other.id):
@@ -1164,9 +1200,9 @@ func _check_factory_fill(errors: Array) -> void:
 			sim.pos_x[1] = float(factory.x)
 			sim.pos_y[1] = float(factory.y)
 			sim.world_entities._set_carry(0, Catalog.CARRY_ORE, 1)
-			sim.agent_tick._deliver(0, sim.MOVE_SPEED, 0.05)
+			sim.agent_tick._deliver(0, sim.MOVE_SPEED, DELIVER_DT)
 			sim.world_entities._set_carry(1, Catalog.CARRY_ORE, 1)
-			sim.agent_tick._deliver(1, sim.MOVE_SPEED, 0.05)
+			sim.agent_tick._deliver(1, sim.MOVE_SPEED, DELIVER_DT)
 			var load_a = (
 				int(factory.get("buffer", 0)) + int(sim.factory_inbound.get(int(factory.id), 0))
 			)
@@ -1284,7 +1320,7 @@ func _run_checks() -> void:
 			errors.append("first_born talk missing")
 		else:
 			var guard = 0
-			while not sim.modal.is_empty() and guard < 80:
+			while not sim.modal.is_empty() and guard < MODAL_GUARD:
 				if str(sim.modal.get("event", "")) == "player_name":
 					break
 				sim.dialogue.choose(0)
@@ -1310,26 +1346,26 @@ func _run_checks() -> void:
 	if sim.living < 1:
 		errors.append("no first multi")
 	else:
-		sim.fed[0] = 100.0
-		sim.amused[0] = 100.0
-		sim.clean[0] = 100.0
+		sim.fed[0] = NEED_FULL
+		sim.amused[0] = NEED_FULL
+		sim.clean[0] = NEED_FULL
 		sim.cool[0] = 0.0
 		sim.shake_t[0] = 0.0
 		sim.mito_t[0] = 0.0
 		sim.mito_charge[0] = 0.0
-		for _n in 40:
-			sim.fed[0] = 100.0
-			sim.amused[0] = 100.0
-			sim.clean[0] = 100.0
+		for _n in MITOSIS_MAX_STEPS:
+			sim.fed[0] = NEED_FULL
+			sim.amused[0] = NEED_FULL
+			sim.clean[0] = NEED_FULL
 			sim.cool[0] = 0.0
-			sim._step(0.2)
+			sim._step(SMOKE_DT)
 			if sim.living >= 2:
 				break
 		if sim.living < 2:
 			errors.append("mitosis living %s" % sim.living)
 		sim.dialogue._queue_talk("learn_self", {})
 		var talk_guard = 0
-		while not sim.modal.is_empty() and talk_guard < 80:
+		while not sim.modal.is_empty() and talk_guard < MODAL_GUARD:
 			sim.dialogue.choose(0)
 			talk_guard += 1
 		if LineBook.lines_for("learn_self").is_empty():
@@ -1396,7 +1432,7 @@ func _run_checks() -> void:
 		errors.append("part two not reached")
 	sim.island_gen.shape_island()
 	var drain_i = 0
-	while not sim.modal.is_empty() and drain_i < 128:
+	while not sim.modal.is_empty() and drain_i < MODAL_DRAIN_GUARD:
 		sim.dialogue.choose(0)
 		drain_i += 1
 	sim.frozen = false
@@ -1522,13 +1558,13 @@ func _run_checks() -> void:
 			var back = Vector2(sim.pos_x[0], sim.pos_y[0])
 			sim.pos_x[0] = gate.x
 			sim.pos_y[0] = gate.y
-			sim.fed[0] = 90.0
-			sim.amused[0] = 90.0
-			sim.clean[0] = 90.0
+			sim.fed[0] = NEED_HEALTHY
+			sim.amused[0] = NEED_HEALTHY
+			sim.clean[0] = NEED_HEALTHY
 			sim.world_entities._set_carry(0, Catalog.CARRY_NONE)
 			sim.act[0] = 0
 			sim.act_t[0] = 0.0
-			sim.agent_tick._seek_mine(0, sim.MOVE_SPEED, 0.2)
+			sim.agent_tick._seek_mine(0, sim.MOVE_SPEED, SMOKE_DT)
 			if int(sim.act[0]) != sim.ACT_WORK:
 				errors.append("mine work not started")
 			else:
@@ -1537,14 +1573,14 @@ func _run_checks() -> void:
 				sim.act[0] = 0
 				sim.act_t[0] = 0.0
 				if (
-					sim.agent_tick._seek_mine(0, sim.MOVE_SPEED, 0.2)
+					sim.agent_tick._seek_mine(0, sim.MOVE_SPEED, SMOKE_DT)
 					or int(sim.act[0]) == sim.ACT_WORK
 				):
 					errors.append("dirty thronglet sought mine")
-				sim.clean[0] = 90.0
+				sim.clean[0] = NEED_HEALTHY
 				sim.act[0] = 0
 				sim.act_t[0] = 0.0
-				sim.agent_tick._seek_mine(0, sim.MOVE_SPEED, 0.2)
+				sim.agent_tick._seek_mine(0, sim.MOVE_SPEED, SMOKE_DT)
 				if int(sim.act[0]) != sim.ACT_WORK:
 					errors.append("mine work not resumed")
 				# Cap is 2: claim the walk so a third ready thronglet cannot join.
@@ -1557,9 +1593,9 @@ func _run_checks() -> void:
 					var helper_back = Vector2(sim.pos_x[helper], sim.pos_y[helper])
 					sim.pos_x[helper] = gate.x + 6.0
 					sim.pos_y[helper] = gate.y + 6.0
-					sim.fed[helper] = 90.0
-					sim.amused[helper] = 90.0
-					sim.clean[helper] = 90.0
+					sim.fed[helper] = NEED_HEALTHY
+					sim.amused[helper] = NEED_HEALTHY
+					sim.clean[helper] = NEED_HEALTHY
 					sim.world_entities._set_carry(helper, Catalog.CARRY_NONE)
 					sim.agent_tick._set_mine_job(0, int(dug.id))
 					sim.agent_tick._set_mine_job(helper, int(dug.id))
@@ -1573,14 +1609,14 @@ func _run_checks() -> void:
 					if third >= 0:
 						sim.pos_x[third] = gate.x - 10.0
 						sim.pos_y[third] = gate.y - 10.0
-						sim.fed[third] = 90.0
-						sim.amused[third] = 90.0
-						sim.clean[third] = 90.0
+						sim.fed[third] = NEED_HEALTHY
+						sim.amused[third] = NEED_HEALTHY
+						sim.clean[third] = NEED_HEALTHY
 						sim.world_entities._set_carry(third, Catalog.CARRY_NONE)
 						sim.act[third] = 0
 						sim.act_t[third] = 0.0
 						sim.agent_tick._set_mine_job(third, -1)
-						if sim.agent_tick._seek_mine(third, sim.MOVE_SPEED, 0.2):
+						if sim.agent_tick._seek_mine(third, sim.MOVE_SPEED, SMOKE_DT):
 							errors.append("mine over capacity seek")
 						if int(sim.act[third]) == sim.ACT_WORK:
 							errors.append("mine over capacity work")
@@ -1593,7 +1629,7 @@ func _run_checks() -> void:
 					sim.agent_tick._set_mine_job(helper, -1)
 				var stock_before = int(dug.get("buffer", 0))
 				dug.timer = 0.01
-				sim.building_sim._tick_buildings(0.05)
+				sim.building_sim._tick_buildings(DELIVER_DT)
 				if int(sim.act[0]) != sim.ACT_WORK:
 					errors.append("mine worker lost before ore drop")
 				elif int(dug.get("buffer", 0)) <= stock_before:
@@ -1605,8 +1641,8 @@ func _run_checks() -> void:
 					var factory_free = 0
 					for ly in range(3, Catalog.CHUNK - 3):
 						for lx in range(3, Catalog.CHUNK - 3):
-							var wx = float(lx * Catalog.TILE + 8)
-							var wy = float(ly * Catalog.TILE + 8)
+							var wx = float(lx * Catalog.TILE + HALF_TILE)
+							var wy = float(ly * Catalog.TILE + HALF_TILE)
 							var at = Catalog.snap_world(wx, wy)
 							if not sim.building_sim._building_spot_free(
 								-1, at.x, at.y, Catalog.BLD_FACTORY
@@ -1655,7 +1691,7 @@ func _run_checks() -> void:
 							else:
 								sim.pos_x[0] = float(factory.x)
 								sim.pos_y[0] = float(factory.y)
-								sim.agent_tick._deliver(0, sim.MOVE_SPEED, 0.2)
+								sim.agent_tick._deliver(0, sim.MOVE_SPEED, SMOKE_DT)
 								if sim.carry[0] != Catalog.CARRY_NONE:
 									errors.append("ore haul deliver")
 								elif int(factory.get("buffer", 0)) < 1:
@@ -1695,13 +1731,13 @@ func _run_checks() -> void:
 		sim.pos_x[0] = gate.x
 		sim.pos_y[0] = gate.y
 		sim.amused[0] = 40.0
-		sim.agent_tick._do_roundabout_ride(0, round_b, 0.2)
+		sim.agent_tick._do_roundabout_ride(0, round_b, SMOKE_DT)
 		var ride_mid = sim.agent_tick._ride_center_of(round_b)
 		if sim.collision._ride_spot_blocked(sim.pos_x[0], sim.pos_y[0], round_b):
 			errors.append("roundabout ride blocked")
 		if (
 			sim.spatial._dist_i(0, ride_mid.x, ride_mid.y)
-			> sim.agent_tick._ride_radius(round_b) + 6.0
+			> sim.agent_tick._ride_radius(round_b) + RIDE_PAD_SLACK
 		):
 			errors.append("roundabout ride off pad")
 		if sim.agent_tick._ride_building(0).is_empty():
@@ -1792,7 +1828,7 @@ func _run_checks() -> void:
 		if feat.dead:
 			continue
 		var grid = Catalog.snap_world(float(feat.x), float(feat.y))
-		if absf(float(feat.x) - grid.x) > 0.01 or absf(float(feat.y) - grid.y) > 0.01:
+		if absf(float(feat.x) - grid.x) > GRID_EPS or absf(float(feat.y) - grid.y) > GRID_EPS:
 			errors.append("feature off grid")
 			break
 	if sim.living >= 1 and sim.state[0] == Catalog.ST_LIVING:
@@ -1823,13 +1859,13 @@ func _run_checks() -> void:
 			sim.dir_y[0] = 1.0
 			var corner_start = Vector2(sim.pos_x[0], sim.pos_y[0])
 			var into_tree = 0
-			for _n in 90:
-				sim.agent_move._walk(0, block_at.x, block_at.y, sim.MOVE_SPEED, 0.08)
+			for _n in CORNER_WALK_STEPS:
+				sim.agent_move._walk(0, block_at.x, block_at.y, sim.MOVE_SPEED, WALK_DT)
 				if sim.collision._move_blocked(sim.pos_x[0], sim.pos_y[0]):
 					into_tree += 1
 			if (
 				sim.spatial._dist_point(sim.pos_x[0], sim.pos_y[0], corner_start.x, corner_start.y)
-				< 12.0
+				< CORNER_MIN_PROGRESS
 			):
 				errors.append("stuck on tree corner")
 			if into_tree > 0 or sim.collision._move_blocked(sim.pos_x[0], sim.pos_y[0]):
@@ -1861,9 +1897,12 @@ func _run_checks() -> void:
 		sim.dir_x[0] = 1.0
 		sim.dir_y[0] = 1.0
 		var start = Vector2(sim.pos_x[0], sim.pos_y[0])
-		for _n in 120:
-			sim.agent_move._walk(0, start.x + 96.0, start.y + 96.0, sim.MOVE_SPEED, 0.08)
-		if sim.spatial._dist_point(sim.pos_x[0], sim.pos_y[0], start.x, start.y) < 28.0:
+		for _n in COVE_WALK_STEPS:
+			sim.agent_move._walk(0, start.x + 96.0, start.y + 96.0, sim.MOVE_SPEED, WALK_DT)
+		if (
+			sim.spatial._dist_point(sim.pos_x[0], sim.pos_y[0], start.x, start.y)
+			< COVE_MIN_PROGRESS
+		):
 			errors.append("stuck in water corner")
 		if sim.collision._tile_at(sim.pos_x[0], sim.pos_y[0]) == Catalog.TILE_WATER:
 			errors.append("walked into water")

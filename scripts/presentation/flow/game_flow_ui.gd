@@ -3,6 +3,17 @@ class_name GameFlowUI
 
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 
+## Minimum width of pause/game-over menu buttons (px).
+const MENU_BUTTON_W := 180
+## Slot frame tint while a menu button is hovered or focused.
+const MENU_HOVER_TINT := Color(1.0, 0.82, 0.45)
+## Slot frame tint while a menu button is pressed.
+const MENU_PRESSED_TINT := Color(0.55, 0.34, 0.18)
+## Text color of disabled menu buttons.
+const MENU_DISABLED_INK := Color(0.45, 0.32, 0.22)
+## Text color of pressed menu buttons (cream).
+const MENU_PRESSED_INK := Color(1.0, 0.94, 0.82)
+
 ## Main scene node whose market, kit, and gaze panels are coordinated with pause UI.
 var host: Node2D
 ## Plays menu UI sounds and the game-over sting when panels open.
@@ -154,7 +165,7 @@ func menu_label(list: VBoxContainer, text: String) -> void:
 	title.text = text
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.add_theme_color_override("font_color", ui_assets.menu_ink())
+	title.add_theme_color_override("font_color", ui_assets.MENU_INK)
 	list.add_child(title)
 
 
@@ -165,23 +176,23 @@ func menu_button_row(
 	var button := Button.new()
 	button.text = text
 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.custom_minimum_size = Vector2(180, 0)
+	button.custom_minimum_size = Vector2(MENU_BUTTON_W, 0)
 	button.disabled = disabled
 	var hover: StyleBox = ui_assets.slot_style()
-	hover.modulate_color = Color(1.0, 0.82, 0.45)
+	hover.modulate_color = MENU_HOVER_TINT
 	var pressed: StyleBox = ui_assets.slot_style()
-	pressed.modulate_color = Color(0.55, 0.34, 0.18)
+	pressed.modulate_color = MENU_PRESSED_TINT
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("focus", hover)
 	button.add_theme_stylebox_override("pressed", pressed)
 	button.add_theme_stylebox_override("hover_pressed", pressed)
-	var ink: Color = ui_assets.menu_ink()
+	var ink: Color = ui_assets.MENU_INK
 	button.add_theme_color_override("font_color", ink)
 	button.add_theme_color_override("font_hover_color", ink)
 	button.add_theme_color_override("font_focus_color", ink)
-	button.add_theme_color_override("font_disabled_color", Color(0.45, 0.32, 0.22))
-	button.add_theme_color_override("font_pressed_color", Color(1.0, 0.94, 0.82))
-	button.add_theme_color_override("font_hover_pressed_color", Color(1.0, 0.94, 0.82))
+	button.add_theme_color_override("font_disabled_color", MENU_DISABLED_INK)
+	button.add_theme_color_override("font_pressed_color", MENU_PRESSED_INK)
+	button.add_theme_color_override("font_hover_pressed_color", MENU_PRESSED_INK)
 	button.pressed.connect(
 		func() -> void:
 			media.play("ui")

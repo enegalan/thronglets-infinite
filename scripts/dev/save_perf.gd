@@ -7,6 +7,12 @@ extends Node
 const DEFAULT_SECONDS := 3.0
 ## Delay after load before FPS measurement starts.
 const WARMUP_SECONDS := 1.5
+## Seconds skipped at the start of each zoom case so camera settle does not poison fps_min.
+const SETTLE_SKIP_SECONDS := 0.5
+## Process exit code when the save slot fails to load.
+const LOAD_FAIL_EXIT_CODE := 2
+## Max living agents averaged for the camera focus centroid.
+const FOCUS_SAMPLE_MAX := 64
 
 ## Main host running the full _process path under test.
 var main = null
@@ -87,7 +93,7 @@ func tick(delta: float) -> void:
 			if phase_t >= WARMUP_SECONDS:
 				_begin_case(0)
 		"sample":
-			if phase_t >= 0.5:
+			if phase_t >= SETTLE_SKIP_SECONDS:
 				samples.append(float(Engine.get_frames_per_second()))
 				frame_ms_samples.append(frame_ms)
 				sync_ms_samples.append(sync_ms)
@@ -122,7 +128,7 @@ func _boot() -> void:
 				"SAVE PERF failed to load slot %s path=%s" % [slot, sim.save_system.slot_path(slot)]
 			)
 			done = true
-			get_tree().quit(2)
+			get_tree().quit(LOAD_FAIL_EXIT_CODE)
 			return
 		sim.session_live = true
 		sim.testing = true
@@ -211,7 +217,7 @@ func _living_focus(sim) -> Vector2:
 		sx += sim.pos_x[i]
 		sy += sim.pos_y[i]
 		n += 1
-		if n >= 64:
+		if n >= FOCUS_SAMPLE_MAX:
 			break
 	if n <= 0:
 		return Vector2(256, 256)

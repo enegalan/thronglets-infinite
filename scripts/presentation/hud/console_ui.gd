@@ -5,6 +5,49 @@ const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
 const DialogueBook := preload("res://scripts/data/dialogue/dialogue_book.gd")
 
+## Console frame border thickness (px).
+const CONSOLE_EDGE := 2.0
+## Near-black green backdrop inside console frames.
+const CONSOLE_FILL := Color(0.0, 0.02, 0.0, 0.94)
+## Bright green of the console border rules.
+const CONSOLE_RULE_INK := Color(0.0, 224.0 / 255.0, 0.0)
+## Pure green tint applied to animated corner glyphs.
+const CORNER_GLYPH_TINT := Color(0.0, 1.0, 0.0)
+## Corner glyph size limits (px) and fraction of slot height (tuned visually).
+const CORNER_GLYPH_MAX := 36.0
+const CORNER_GLYPH_MIN := 14.0
+const CORNER_GLYPH_HEIGHT_FRAC := 0.42
+## Minimum inner height for swirl and side-glyph strips (px).
+const CONSOLE_MIN_INNER := 8.0
+## Side-glyph border inset when the strip has no "edge" meta (px).
+const SIDE_GLYPH_EDGE_FALLBACK := 3.0
+## Vertical position (0-1) of the swirl line in the log panel (pattern 0).
+const SWIRL_LINE_ALONG := 0.55
+## Swirl line strip height (px).
+const SWIRL_LINE_H := 4.0
+## Glyph size from which pin_glyphs also adds mid-side glyphs (px).
+const PIN_SIDE_MIN_SIZE := 40.0
+## Milliseconds per corner glyph animation frame.
+const GLYPH_FRAME_MS := 160.0
+
+## Gaze portrait size when a face is shown (px).
+const GAZE_FACE_SIZE := Vector2(72, 72)
+## Green console text and choice ink.
+const CONSOLE_TEXT_INK := Color(0.22, 0.86, 0.28)
+## Choice text color on hover/focus.
+const CHOICE_HOVER_INK := Color(0.7, 1.0, 0.7)
+## Choice text color while pressed.
+const CHOICE_PRESSED_INK := Color(0.1, 0.45, 0.16)
+## Choice button text padding (px), left side clears the corner glyphs.
+const CHOICE_PAD_LEFT := 32
+const CHOICE_PAD_RIGHT := 22
+const CHOICE_PAD_TOP := 10
+const CHOICE_PAD_BOTTOM := 8
+## Font size for console text and choices.
+const CONSOLE_FONT_SIZE := 16
+## Characters revealed per sync by the console typewriter.
+const CONSOLE_CHARS_PER_TICK := 4
+
 ## Main host exposing gaze panels, console glyphs, UI assets, and media cues.
 var host: Node2D
 ## Camera rig reference for future world-anchored console layout.
@@ -55,13 +98,13 @@ func _apply_log_full() -> void:
 
 
 ## Retro green frame, rules, and optional swirl art.
-func build_console_frame(panel: Control, edge: float = 2.0, pattern: int = -1) -> void:
+func build_console_frame(panel: Control, edge: float = CONSOLE_EDGE, pattern: int = -1) -> void:
 	var frame := Control.new()
 	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(frame)
 	var fill := ColorRect.new()
-	fill.color = Color(0.0, 0.02, 0.0, 0.94)
+	fill.color = CONSOLE_FILL
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fill.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fill.offset_left = edge
@@ -69,7 +112,7 @@ func build_console_frame(panel: Control, edge: float = 2.0, pattern: int = -1) -
 	fill.offset_right = -edge
 	fill.offset_bottom = -edge
 	frame.add_child(fill)
-	var ink := Color(0.0, 224.0 / 255.0, 0.0)
+	var ink := CONSOLE_RULE_INK
 	console_rule(frame, true, false, edge, ink)
 	console_rule(frame, true, true, edge, ink)
 	console_rule(frame, false, false, edge, ink)
@@ -208,7 +251,7 @@ func add_corner_glyphs(panel: Control, pattern: int) -> void:
 		glyph.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		glyph.self_modulate = Color(0.0, 1.0, 0.0)
+		glyph.self_modulate = CORNER_GLYPH_TINT
 		glyph.set_meta("corner", i)
 		glyph.set_meta("phase", pattern * 2)
 		if not host.console_glyphs.is_empty():
@@ -219,7 +262,7 @@ func add_corner_glyphs(panel: Control, pattern: int) -> void:
 
 ## Sizes corner glyphs to slot height.
 func fit_corner_glyphs(panel: Control, height: float) -> void:
-	var size := minf(36.0, maxf(14.0, height * 0.42))
+	var size := minf(CORNER_GLYPH_MAX, maxf(CORNER_GLYPH_MIN, height * CORNER_GLYPH_HEIGHT_FRAC))
 	for child in panel.get_children():
 		var glyph := child as TextureRect
 		if glyph == null or not str(glyph.name).begins_with("corner_"):
@@ -256,19 +299,19 @@ func fit_console_art(panel: Control, panel_h: float, slot_h: float) -> void:
 ## Positions swirl textures within the console panel.
 func fit_swirls(panel: Control, panel_h: float, slot_h: float, slide: float) -> void:
 	var pattern := int(panel.get_meta("pattern", 0))
-	var edge := 2.0
-	var inner := maxf(8.0, panel_h - edge * 2.0)
+	var edge := CONSOLE_EDGE
+	var inner := maxf(CONSOLE_MIN_INNER, panel_h - edge * 2.0)
 	for child in panel.get_children():
 		var rect := child as TextureRect
 		if rect == null or not str(rect.name).begins_with("swirl_"):
 			continue
 		if str(rect.name) == "swirl_line":
-			var along := 0.55 if pattern == 0 else float((pattern - 1) % 3) / 2.0
-			var y := edge + maxf(0.0, slot_h - edge * 2.0 - 4.0) * along
+			var along := SWIRL_LINE_ALONG if pattern == 0 else float((pattern - 1) % 3) / 2.0
+			var y := edge + maxf(0.0, slot_h - edge * 2.0 - SWIRL_LINE_H) * along
 			rect.offset_left = edge
 			rect.offset_right = -edge
 			rect.offset_top = y
-			rect.offset_bottom = y + 4.0
+			rect.offset_bottom = y + SWIRL_LINE_H
 			continue
 		var tex := rect.texture
 		if tex == null or tex.get_height() <= 0:
@@ -295,8 +338,8 @@ func fit_side_glyphs(
 		var tex := strip.texture
 		if tex == null or tex.get_height() <= 0:
 			continue
-		var edge := float(strip.get_meta("edge", 3.0))
-		var inner := maxf(8.0, height - edge * 2.0)
+		var edge := float(strip.get_meta("edge", SIDE_GLYPH_EDGE_FALLBACK))
+		var inner := maxf(CONSOLE_MIN_INNER, height - edge * 2.0)
 		var width := inner * float(tex.get_width()) / float(tex.get_height())
 		var shift := shift_l if str(strip.name).ends_with("_l") else shift_r
 		strip.offset_top = edge - shift * inner
@@ -334,7 +377,7 @@ func pin_glyphs(panel: Control, size: float) -> void:
 			glyph.texture = host.console_glyphs[i % host.console_glyphs.size()]
 		panel.add_child(glyph)
 		host.console_corner_glyphs.append(glyph)
-	if size < 40.0:
+	if size < PIN_SIDE_MIN_SIZE:
 		return
 	for side in 2:
 		var glyph := TextureRect.new()
@@ -425,7 +468,7 @@ func sync_gaze() -> void:
 		var line_talk: bool = sim.modal.has("lines")
 		if host.gaze_face != null:
 			host.gaze_face.visible = not line_talk
-			host.gaze_face.custom_minimum_size = Vector2.ZERO if line_talk else Vector2(72, 72)
+			host.gaze_face.custom_minimum_size = Vector2.ZERO if line_talk else GAZE_FACE_SIZE
 			if not line_talk:
 				var face_key := "base"
 				if host.ui_assets.POP_FACES.has(sim.mood_face):
@@ -460,12 +503,12 @@ func sync_gaze() -> void:
 					host.name_edit.grab_focus()
 		elif host.name_edit != null:
 			host.name_edit.visible = false
-		var ink := Color(0.22, 0.86, 0.28)
+		var ink := CONSOLE_TEXT_INK
 		var flat := StyleBoxEmpty.new()
-		flat.content_margin_left = 32
-		flat.content_margin_right = 22
-		flat.content_margin_top = 10
-		flat.content_margin_bottom = 8
+		flat.content_margin_left = CHOICE_PAD_LEFT
+		flat.content_margin_right = CHOICE_PAD_RIGHT
+		flat.content_margin_top = CHOICE_PAD_TOP
+		flat.content_margin_bottom = CHOICE_PAD_BOTTOM
 		for i in choices.size():
 			var edge: Dictionary = choices[i] if choices[i] is Dictionary else {}
 			var slot := Control.new()
@@ -473,18 +516,18 @@ func sync_gaze() -> void:
 			slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			slot.clip_contents = true
-			build_console_frame(slot, 2.0, i + 1)
+			build_console_frame(slot, CONSOLE_EDGE, i + 1)
 			var button := Button.new()
 			button.set_anchors_preset(Control.PRESET_FULL_RECT)
 			button.text = str(edge.get("label", ""))
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			button.add_theme_font_size_override("font_size", 16)
+			button.add_theme_font_size_override("font_size", CONSOLE_FONT_SIZE)
 			button.add_theme_color_override("font_color", ink)
-			button.add_theme_color_override("font_hover_color", Color(0.7, 1.0, 0.7))
-			button.add_theme_color_override("font_focus_color", Color(0.7, 1.0, 0.7))
-			button.add_theme_color_override("font_pressed_color", Color(0.1, 0.45, 0.16))
-			button.add_theme_color_override("font_hover_pressed_color", Color(0.1, 0.45, 0.16))
+			button.add_theme_color_override("font_hover_color", CHOICE_HOVER_INK)
+			button.add_theme_color_override("font_focus_color", CHOICE_HOVER_INK)
+			button.add_theme_color_override("font_pressed_color", CHOICE_PRESSED_INK)
+			button.add_theme_color_override("font_hover_pressed_color", CHOICE_PRESSED_INK)
 			button.add_theme_stylebox_override("normal", flat)
 			button.add_theme_stylebox_override("hover", flat)
 			button.add_theme_stylebox_override("focus", flat)
@@ -502,16 +545,18 @@ func sync_gaze() -> void:
 			host.gaze_box.add_child(slot)
 	if host.console_line != "":
 		if host.console_reveal < host.console_line.length():
-			host.console_reveal = mini(host.console_line.length(), host.console_reveal + 4)
+			host.console_reveal = mini(
+				host.console_line.length(), host.console_reveal + CONSOLE_CHARS_PER_TICK
+			)
 		var shown: String = host.console_line.substr(0, host.console_reveal)
 		if shown != host.console_shown:
 			host.console_shown = shown
 			host.gaze_text.clear()
-			host.gaze_text.add_theme_font_size_override("normal_font_size", 16)
-			host.gaze_text.add_theme_color_override("default_color", Color(0.22, 0.86, 0.28))
+			host.gaze_text.add_theme_font_size_override("normal_font_size", CONSOLE_FONT_SIZE)
+			host.gaze_text.add_theme_color_override("default_color", CONSOLE_TEXT_INK)
 			host.gaze_text.append_text(shown)
 	if not host.console_glyphs.is_empty():
-		var tick := int(host.anim_time * 1000.0 / 160.0)
+		var tick := int(host.anim_time * 1000.0 / GLYPH_FRAME_MS)
 		var alive: Array[TextureRect] = []
 		for i in host.console_corner_glyphs.size():
 			var node = host.console_corner_glyphs[i]
