@@ -415,29 +415,29 @@ func sync_charge_mark(delta: float = 0.0) -> void:
 	# Always show area preview for tools that act in an area.
 	match preview_tool:
 		Catalog.TOOL_PICK:
-			area_r = Catalog.PICK_RADIUS
+			area_r = Catalog.tool_radius(Catalog.TOOL_PICK)
 			tx = at.x
 			ty = at.y
 		Catalog.TOOL_SAW:
-			area_r = Catalog.SAW_RADIUS
+			area_r = Catalog.tool_radius(Catalog.TOOL_SAW)
 			tx = at.x
 			ty = at.y
 		Catalog.TOOL_MOP:
-			area_r = Catalog.MOP_RADIUS
+			area_r = Catalog.tool_radius(Catalog.TOOL_MOP)
 			tx = at.x
 			ty = at.y
 		Catalog.TOOL_GRAB:
-			area_r = Catalog.GRAB_RADIUS
+			area_r = Catalog.tool_radius(Catalog.TOOL_GRAB)
 			tx = at.x
 			ty = at.y
 		Catalog.TOOL_SWARM:
-			area_r = Catalog.SWARM_RADIUS
+			area_r = Catalog.tool_radius(Catalog.TOOL_SWARM)
 			tx = at.x
 			ty = at.y
 		Catalog.TOOL_HAMMER:
 			# Hammer shows area when smashing ore piles or generally in part_two.
 			if area_r <= 0.0 and sim.part_two:
-				area_r = Catalog.HAMMER_ORE_RADIUS
+				area_r = Catalog.tool_radius(Catalog.TOOL_HAMMER)
 				tx = at.x
 				ty = at.y
 	var center: Vector2 = host.cam_rig.to_iso(Vector2(tx, ty))

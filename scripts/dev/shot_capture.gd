@@ -1491,7 +1491,7 @@ func _tick_shot_ball() -> void:
 				% [
 					main.anim_frames.throng_sprite_scale(df),
 					main.anim_frames.throng_sprite_scale(hw),
-					Catalog.BALL_SPRITE_SCALE,
+					Catalog.item_sprite_scale(Catalog.ITEM_BALL),
 				]
 			)
 		)

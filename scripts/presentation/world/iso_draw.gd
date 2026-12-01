@@ -295,7 +295,7 @@ func push_factory_pile(draws: Array, b: Dictionary, at: Vector2) -> void:
 			frame,
 			Color.WHITE,
 			float(layer) * 6.0,
-			Catalog.ORE_CLUSTER_SPRITE_SCALE,
+			Catalog.feature_sprite_scale(Catalog.FEAT_ORE_ULTRA),
 			ore_sy + float(drawn - layer) * 0.05
 		)
 

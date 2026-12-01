@@ -53,8 +53,12 @@ func tick(delta: float) -> void:
 			phase_t += delta
 			# Force the charge-area path that arms when the pico is out.
 			var zoom_scale: float = float(main.cam_rig.zoom_level)
+			var tool_radius = Catalog.tool_radius(Catalog.TOOL_PICK)
 			var pts: PackedVector2Array = main.iso_draw.iso_ellipse_points(
-				Vector2(256, 256), Catalog.PICK_RADIUS, Catalog.PICK_RADIUS * 0.82, 48
+				Vector2(256, 256),
+				tool_radius,
+				tool_radius * 0.82,
+				48
 			)
 			main.placement_overlay.charge_area.call(
 				"set_area", pts, Color(0.35, 1.0, 0.45, 1.0), true, zoom_scale

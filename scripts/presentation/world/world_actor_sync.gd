@@ -353,7 +353,7 @@ func sync() -> void:
 						host.anim_frames.prop_frame(Catalog.ICON_APPLE),
 						Color.WHITE,
 						Catalog.APPLE_LIFTS[slot],
-						Catalog.APPLE_SPRITE_SCALE * grown,
+						Catalog.item_sprite_scale(Catalog.ITEM_APPLE) * grown,
 						fruit_sort
 					)
 	var grid_at = cam_rig.grid_pointer_world()
@@ -539,15 +539,7 @@ func sync() -> void:
 				var drag_off = Vector2.ZERO
 				if str(host.kit_drag.get("type", "")) == "tool":
 					var tid = int(host.kit_drag.get("id", -1))
-					match tid:
-						Catalog.TOOL_APPLE:
-							drag_scale = Catalog.APPLE_SPRITE_SCALE
-						Catalog.TOOL_BALL:
-							drag_scale = Catalog.BALL_SPRITE_SCALE
-						Catalog.TOOL_SPONGE:
-							drag_scale = Catalog.SPONGE_SPRITE_SCALE
-						_:
-							drag_scale = Catalog.item_sprite_scale(tid)
+					drag_scale = Catalog.tool_sprite_scale(tid)
 					if tid == Catalog.TOOL_GRAB:
 						var hand_anim = (
 							tid == host.tool_controller.charge_tool_id() and host.tool_charge > 0.0

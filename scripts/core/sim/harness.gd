@@ -149,7 +149,7 @@ func _shot_paint_building_goo(b: Dictionary) -> void:
 
 ## Runs mop over every footprint cell of a staged building for capture.
 func _shot_mop_building(b: Dictionary) -> void:
-	# Sweep the mop over every footprint cell (mines exceed one MOP_RADIUS).
+	# Sweep the mop over every footprint cell (mines exceed one mop radius).
 	for cell in sim.building_sim._footprint_cells(
 		float(b.x), float(b.y), Catalog.footprint_for_building(int(b.kind))
 	):
@@ -444,7 +444,7 @@ func _prep_shot_ball() -> void:
 			sim.pos_x[kick_id],
 			sim.pos_y[kick_id] - 6.0,
 			Catalog.ICON_BALL,
-			Catalog.BALL_SPRITE_SCALE
+			Catalog.item_sprite_scale(Catalog.ITEM_BALL)
 		)
 	sim.peak = maxi(sim.peak, 3)
 	sim.shot_focus = Vector2(ax, ay)

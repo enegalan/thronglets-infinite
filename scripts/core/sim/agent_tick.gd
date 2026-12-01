@@ -1548,7 +1548,10 @@ func _seek_fun(i: int, speed: float, dt: float) -> bool:
 				sim.dir_x[i] = 0.0
 				sim.dir_y[i] = 0.0
 				sim.dialogue._pop(
-					sim.pos_x[i], sim.pos_y[i] - 6.0, Catalog.ICON_BALL, Catalog.BALL_SPRITE_SCALE
+					sim.pos_x[i],
+					sim.pos_y[i] - 6.0,
+					Catalog.ICON_BALL,
+					Catalog.item_sprite_scale(Catalog.ITEM_BALL)
 				)
 				sim.sfx_queue.append("ball")
 			elif best > 4.0:

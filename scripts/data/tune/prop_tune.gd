@@ -1,11 +1,193 @@
 class_name PropTune
 
-## Dev bench overrides. The game never reads this.
-## res://dev/prop_tune.json is the handoff for applying the same values in code.
+## Live prop layout and sprite tuning (BUILDING / FEATURE / ITEM below), read by the game
+## through the Catalog accessors (footprint_for_*, *_sprite_scale, *_draw_off, building_reach).
+## The dev bench edits these as overrides; res://dev/prop_tune.json is the bench handoff
+## only (do_not_runtime_load). Apply it into the tables here.
 
 const PATH := "res://dev/prop_tune.json"
 ## Flag file path used to auto-open the prop bench on next launch.
 const BOOT := "user://dev_bench.flag"
+
+## Building tuning, keyed by Catalog.BLD_* kind. Omitted keys use the [default].
+##   footprint      Vector2i Iso tiles the pad covers (x, y); also used for placement. [(1, 1)]
+##   reach_pad      float    World px added around the footprint for the approach/enter
+##                           ellipse thronglets walk to. [10.0]
+##   reach          Vector2  Fixed approach ellipse radii; replaces footprint + reach_pad.
+##   scale          float    Sprite scale multiplier. [1.0]
+##   offset         Vector2  World px nudge for the idle sprite. [ZERO]
+##   active_offset  Vector2  Nudge for the occupied/active/goo sprite; replaces offset
+##                           (ZERO means "use offset"). [ZERO]
+const BUILDING := {
+	Catalog.BLD_APPLE: {
+		"reach": Vector2(10.0, 10.0)
+	},
+	Catalog.BLD_TUB: {
+		"footprint": Vector2i(1, 2),
+		"scale": 0.35,
+		"offset": Vector2(1.0, 2.0)
+	},
+	Catalog.BLD_ROUND: {
+		"footprint": Vector2i(2, 2),
+		"reach_pad": 8.0,
+		"scale": 0.45,
+		"offset": Vector2(4.0, 4.0),
+	},
+	Catalog.BLD_DWELL: {
+		"footprint": Vector2i(3, 3)
+	},
+	Catalog.BLD_FANCY: {
+		"footprint": Vector2i(3, 3)
+	},
+	Catalog.BLD_MINE: {
+		"footprint": Vector2i(6, 5),
+		"reach_pad": 12.0,
+	},
+	Catalog.BLD_MINE2: {
+		"footprint": Vector2i(5, 6),
+		"reach_pad": 12.0,
+	},
+	Catalog.BLD_FACTORY:
+	{
+		"footprint": Vector2i(4, 4),
+		"offset": Vector2(-14.0, -14.0),
+		"active_offset": Vector2(-14.0, -14.0),
+	},
+	Catalog.BLD_FACTORY2:
+	{
+		"footprint": Vector2i(4, 4),
+		"offset": Vector2(-14.0, -14.0),
+		"active_offset": Vector2(-14.0, -14.0),
+	},
+	Catalog.BLD_THEATRE:
+	{
+		"footprint": Vector2i(4, 6),
+		"reach_pad": 14.0,
+		"offset": Vector2(-12.0, -12.0),
+		"active_offset": Vector2(0.5, -0.5),
+	},
+	Catalog.BLD_MARKET: {
+		"footprint": Vector2i(5, 4),
+		"offset": Vector2(-12.0, -12.0),
+	},
+	Catalog.BLD_FLOWER: {
+		"scale": 0.5,
+		"offset": Vector2(4.0, 4.0),
+	},
+	Catalog.BLD_STATUE: {
+		"scale": 1.03,
+	},
+	Catalog.BLD_WOOD: {
+		"scale": 1.03,
+	},
+}
+
+## Feature tuning, keyed by Catalog.FEAT_* kind. Omitted keys use the [default].
+##   footprint  Vector2i Iso tiles occupied by large props (nodes); ignores ore. [(1, 1)]
+##   scale      float    Sprite scale multiplier. [1.0]
+##   offset     Vector2  World px nudge for the sprite. [ZERO]
+##   ore        Dictionary  scale/offset used instead when the feature carries ore (ore > 0).
+const FEATURE := {
+	Catalog.FEAT_STUMP: {
+		"offset": Vector2(-4.0, -4.0),
+	},
+	Catalog.FEAT_ROCK:
+	{
+		"scale": 0.25,
+		"offset": Vector2(2.0, 2.0),
+		"ore": {
+			"scale": 0.4,
+			"offset": Vector2(1.0, 1.0)
+		},
+	},
+	Catalog.FEAT_NODE: {
+		"footprint": Vector2i(4, 4),
+		"scale": 0.7,
+	},
+	Catalog.FEAT_SUPER: {
+		"footprint": Vector2i(4, 4),
+		"scale": 0.6,
+	},
+	Catalog.FEAT_FLOWER: {
+		"scale": 0.5,
+	},
+	Catalog.FEAT_MONOLITH: {
+		"offset": Vector2(4.0, 4.0),
+	},
+	Catalog.FEAT_COSMETIC: {
+		"scale": 0.6,
+		"offset": Vector2(1.0, -1.0),
+	},
+	Catalog.FEAT_COSMETIC_BAD: {
+		"scale": 0.7,
+		"offset": Vector2(-2.0, 0.0),
+	},
+	Catalog.FEAT_ORE_MEGA: {
+		"scale": 0.4,
+	},
+	Catalog.FEAT_ORE_SUPER: {
+		"scale": 0.4,
+	},
+	Catalog.FEAT_ORE_ULTRA: {
+		"scale": 0.4,
+	},
+	Catalog.FEAT_CURER: {
+		"scale": 0.3,
+	},
+	Catalog.FEAT_MSTUMP: {
+		"offset": Vector2(-4.0, -4.0),
+	},
+	Catalog.FEAT_MNODE: {
+		"footprint": Vector2i(4, 4),
+		"scale": 0.7,
+	},
+}
+
+## Loose item tuning, keyed by Catalog.ITEM_* kind. Omitted keys use the [default].
+##   scale   float    Sprite scale multiplier. [1.0]
+##   offset  Vector2  World px nudge for the sprite. [ZERO]
+const ITEM := {
+	Catalog.ITEM_APPLE: {
+		"scale": 0.15,
+		"offset": Vector2(1.0, 1.0)
+	},
+	Catalog.ITEM_BALL: {
+		"scale": 0.25
+	},
+	Catalog.ITEM_WOOD: {
+		"scale": 0.5
+	},
+	Catalog.ITEM_BONE: {
+		"scale": 0.25, "offset": Vector2(1.0, 1.0)
+	},
+	Catalog.ITEM_ORE: {
+		"scale": 0.4
+	},
+	Catalog.ITEM_TNT: {
+		"scale": 0.25, "offset": Vector2(2.0, 2.0)
+	},
+	Catalog.ITEM_EGG: {
+		"scale": 0.4
+	},
+}
+
+## Kit tool tuning for the drag ghost, keyed by Catalog.TOOL_* id. Omitted keys use the
+## [default]. Not listed on purpose: tools in Catalog.TOOL_DROPS (apple, ball) use their
+## dropped item's ITEM scale; TOOL_GRAB draws the hand animation, scaled by AnimTune "hand".
+##   scale   float    Sprite scale multiplier for the dragged tool icon. [1.0]
+const TOOL := {
+	Catalog.TOOL_EYE: {"scale": 1.0},
+	Catalog.TOOL_SPONGE: {"scale": 0.25},
+	Catalog.TOOL_AXE: {"scale": 0.25},
+	Catalog.TOOL_HAMMER: {"scale": 0.4},
+	Catalog.TOOL_BUG: {"scale": 0.25},
+	Catalog.TOOL_PICK: {"scale": 0.4},
+	Catalog.TOOL_SAW: {"scale": 1.0},
+	Catalog.TOOL_MOP: {"scale": 1.0},
+	Catalog.TOOL_SWARM: {"scale": 1.0},
+	Catalog.TOOL_TNT: {"scale": 1.0},
+	Catalog.TOOL_NUKE: {"scale": 1.0},
+}
 
 ## Internal cache backing prop tune tune lookups.
 static var _rows: Array = []
@@ -484,17 +666,6 @@ static func _json_value(key: String, value):
 
 
 ## Internal helper for prop tune tune serialization or bench rows.
-static func _anchor_fn(row: Dictionary) -> String:
-	if bool(row.node):
-		return "Main._sync_monolith"
-	if str(row.group) == "building":
-		return "Main.iso_draw.building_draw_at"
-	if str(row.group) == "item":
-		return "Main.iso_draw.item_draw_at"
-	return "Main.iso_draw.feature_draw_at"
-
-
-## Internal helper for prop tune tune serialization or bench rows.
 static func _shares_kind(row: Dictionary) -> bool:
 	var n := 0
 	for other in entries():
@@ -507,71 +678,42 @@ static func _shares_kind(row: Dictionary) -> bool:
 static func _only(row: Dictionary) -> String:
 	var constant := "Catalog." + str(row.constant)
 	if _shares_kind(row):
-		return (
-			"Only %s when ore == %d. Do not change the other ore values of this kind."
-			% [constant, int(row.ore)]
-		)
+		var variant := "with ore (ore > 0)" if int(row.ore) > 0 else "without ore (ore == 0)"
+		return "Only %s %s. Do not change the other variant of this kind." % [constant, variant]
 	return "Only %s. Do not change other kinds." % constant
+
+
+## Where a tuned key lives: the PropTune table slot for this row, ore variant included.
+static func _slot(row: Dictionary, key: String) -> String:
+	var table := {"building": "BUILDING", "feature": "FEATURE", "item": "ITEM"}
+	var path := "PropTune.%s[Catalog.%s]" % [table.get(str(row.group), "?"), str(row.constant)]
+	if int(row.ore) > 0 and key != "footprint":
+		path += '["ore"]'
+	return '%s["%s"]' % [path, key]
 
 
 ## Internal helper for prop tune tune serialization or bench rows.
 static func _apply_in(row: Dictionary, key: String) -> String:
 	var only := _only(row)
 	var group := str(row.group)
-	var fn := _anchor_fn(row)
-	if key == "footprint":
-		if group == "building":
-			return (
-				only
-				+ " Change that match arm in Catalog.footprint_for_building. If it falls through to the default, give it its own arm. Placement already uses this function."
-			)
-		if group == "feature":
-			var extra := ""
-			if _shares_kind(row):
-				extra = " footprint_for_feature(kind) ignores ore today, so branch on ore and leave the other variants on their current size."
-			return (
-				only
-				+ " Change Catalog.footprint_for_feature."
-				+ extra
-				+ " Placement already uses this function."
-			)
+	if key == "footprint" and group == "item":
 		return (
 			only
 			+ " Items have no footprint yet. Main.iso_draw.item_draw_at passes Vector2i(1, 1). Use this size there, the same way buildings use footprint_for_building."
 		)
-	if key == "scale":
-		if bool(row.node):
-			return (
-				only
-				+ " In Main._sync_monolith set Node2D.scale to Vector2(scale, scale). It is unset today, which means (1, 1)."
-			)
-		if group == "building":
-			return (
-				only
-				+ " Pass this scale to _pad_nudge in Main.iso_draw.building_draw_at and to iso_draw.push_iso for this building in world_actor_sync.sync, the carried ghost, the kit ghost, and the focus draw. BLD_TUB uses Catalog.TUB_SPRITE_SCALE. BLD_ROUND uses Catalog.ROUND_SPRITE_SCALE. Other buildings use 1.0."
-			)
-		if group == "item":
-			return (
-				only
-				+ " Pass this scale to _pad_nudge in Main.iso_draw.item_draw_at and to iso_draw.push_iso for this item. Items use 1.0 today."
-			)
+	if key == "scale" and bool(row.node):
 		return (
 			only
-			+ " Pass this scale to _pad_nudge in Main.iso_draw.feature_draw_at and to iso_draw.push_iso for this feature, including the held-feature ghost. Features use 1.0 today."
+			+ " In Main._sync_monolith set Node2D.scale to Vector2(scale, scale). It is unset today, which means (1, 1)."
 		)
-	if key == "offset":
-		if bool(row.node):
-			return (
-				only
-				+ " Add this world Vector2 to the position passed into Main._sync_monolith. That anchor is the snap cell, not the footprint center."
-			)
-		return (
-			only
-			+ (
-				" Add this world Vector2 at the end of %s, after footprint_center and _pad_nudge. The bench anchor already includes those, so this vector is only the extra the user dialed."
-				% fn
-			)
-		)
+	if key in ["footprint", "scale", "offset", "reach", "active_offset"]:
+		var text := " Set %s to this value." % _slot(row, key)
+		text += " Create the entry or key if missing; remove the key if it equals the default."
+		if key == "reach":
+			text += " A fixed reach replaces the footprint + reach_pad formula."
+		if key == "footprint" and group == "feature" and _shares_kind(row):
+			text += " Feature footprint ignores ore, so this changes every ore variant."
+		return only + text + " The game already reads it through the Catalog accessors."
 	if key == "rot":
 		if bool(row.node):
 			return (
@@ -611,7 +753,7 @@ static func _how() -> String:
 			PackedStringArray(
 				[
 					"Apply each object in changes and nothing else.",
-					"Do not load this file at runtime. Edit the scripts so the live values match to.",
+					"Do not load this file at runtime. Edit the PropTune tables (or the scripts named in apply_in) so the live values match to.",
 					"from is the code value at save time. to is the absolute value the bench showed.",
 					"Follow apply_in on each field. It names the constant and, when a kind has several sprites, the ore variant.",
 					"Skip fields that are not listed.",
@@ -620,8 +762,8 @@ static func _how() -> String:
 					"scale goes to both the mesh scale and _pad_nudge, or to Node2D.scale for draw node.",
 					"z on a sprite is a sort-y bias. z on a node is z_index.",
 					"rot is degrees clockwise around the anchor. 0 means no rotation.",
-					"reach is the thronglet interaction ellipse [rx, ry] on the footprint mid. Change Catalog.building_reach.",
-					"active_offset is extra world pixels for the occupied/active sprite only. Change Catalog.active_building_draw_off.",
+					"reach is the thronglet interaction ellipse [rx, ry] on the footprint mid, stored in PropTune.BUILDING.",
+					"active_offset is extra world pixels for the occupied/active sprite only, stored in PropTune.BUILDING.",
 					"Do not change costs, unlocks, or unlisted props.",
 				]
 			)
