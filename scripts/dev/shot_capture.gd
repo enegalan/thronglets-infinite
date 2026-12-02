@@ -561,7 +561,7 @@ func _tick_shot_bld_info() -> void:
 			main.get_tree().quit(0)
 
 
-## Captures market card with blue/red badges, then emptied stock.
+## Captures market orange select (no card), then card afford/mid/empty.
 func _tick_shot_market() -> void:
 	if main.ui != null:
 		main.ui.visible = true
@@ -579,6 +579,21 @@ func _tick_shot_market() -> void:
 	frames += 1
 	match market_phase:
 		0:
+			main.selected = -1
+			main.selected_bld = sim.shot_factory
+			main.market_open = false
+			main.market_sig = ""
+			main._sync_market()
+			main.world_marks_ui.sync_marks()
+			if frames < 12:
+				return
+			RenderingServer.force_draw()
+			if not save_shot(main.get_viewport(), "res://shots/market_select.png"):
+				main.get_tree().quit(1)
+				return
+			market_phase = 1
+			frames = 0
+		1:
 			sim.gems = 20
 			for key in Catalog.MARKET.keys():
 				sim.unlocks[str(key)] = false
@@ -594,9 +609,9 @@ func _tick_shot_market() -> void:
 			if not save_shot(main.get_viewport(), "res://shots/market_afford.png"):
 				main.get_tree().quit(1)
 				return
-			market_phase = 1
+			market_phase = 2
 			frames = 0
-		1:
+		2:
 			sim.gems = 250
 			sim.unlocks.pickaxe = true
 			sim.unlocks.mine = true
@@ -612,7 +627,7 @@ func _tick_shot_market() -> void:
 			if not save_shot(main.get_viewport(), "res://shots/market_mid.png"):
 				main.get_tree().quit(1)
 				return
-			market_phase = 2
+			market_phase = 3
 			frames = 0
 		_:
 			sim.gems = 0
