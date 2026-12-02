@@ -757,6 +757,9 @@ func _process(delta: float) -> void:
 		shot_capture.tick_shot()
 	world_boot.sync_world(self, cam_rig)
 	placement_overlay.sync_charge_mark(delta)
+	# Charge mark clears outlined_*; shot-outline reapplies before draw sync.
+	if sim.shot_outline and not shot_capture.done:
+		shot_capture.apply_outline_marks()
 	world_actor_sync.sync()
 	placement_overlay.sync_place_mark()
 	placement_overlay.sync_hitboxes()

@@ -29,9 +29,6 @@ const SORT_Y_HELD := 1000000.0
 const SORT_Y_HELD_HAND := 1000001.0
 ## Sort-Y step that puts a blood pool just behind its corpse.
 const BLOOD_SORT_BEHIND := 0.5
-## Relative z-index for building outline copies (behind the body sprite).
-const OUTLINE_Z := -1
-
 # Lifts
 ## Apple lift above which it draws in the airborne front pass.
 const APPLE_FRONT_LIFT := 14.0
@@ -89,12 +86,12 @@ const HELD_GHOST_TINT := Color(1, 1, 1, 0.9)
 const SCOOP_TINT := Color(1, 1, 1, 0.92)
 ## Ghost tint for kit-toolbar drag previews.
 const KIT_GHOST_TINT := Color(1, 1, 1, 0.85)
-## Outline tint for the selected building.
-const SELECTED_OUTLINE_COLOR := Color(1.0, 0.55, 0.08, 1.0)
 ## Iso offset of the grab hand from the cursor while holding a thronglet.
 const HELD_HAND_OFFSET := Vector2(10, 6)
 ## Floor on sprite scale when converting outline offsets to screen pixels.
 const MIN_SPRITE_SCALE := 0.001
+## Exterior outline on the building Sprite2D itself.
+const OUTLINE_SHADER := preload("res://scripts/shaders/sprite_outline.gdshader")
 
 ## Main presentation host owning layers, outlines, kit drag, and anim time.
 var host: Node2D
@@ -108,6 +105,8 @@ var drawer: WorldDrawer
 var anim_frames: ThrongAnimFrames
 ## PNG structure atlases for animated or active building Sprite2D paths.
 var structure_tex: StructureTextures
+## Per-building outline materials (uniforms differ when selected vs tool-target).
+var _bld_outline_mats: Dictionary = {}
 
 
 ## Wires host, camera, drawer, and texture helpers.
@@ -977,7 +976,12 @@ func push_throng_crowd_draws(draws: Array, ids: Array, time: float, far_view: bo
 		if sim.state[i] == Catalog.ST_DEAD:
 			push_corpse_blood(draws, sim, i, pos, cam_rig.to_iso(pos).y)
 		var throng_scale = host.anim_frames.throng_sprite_scale(frame)
-		iso.push_iso(draws, pos, frame, tint, lift, throng_scale, sort_y)
+		var throng_outline = (
+			WorldDrawer.TARGET_OUTLINE_COLOR
+			if host.outlined_throng_ids.has(i)
+			else Color.TRANSPARENT
+		)
+		iso.push_iso(draws, pos, frame, tint, lift, throng_scale, sort_y, throng_outline)
 		draws[draws.size() - 1]["flip"] = flip
 		draws[draws.size() - 1]["dirty"] = host.anim_frames.throng_dirty(sim.clean[i])
 		# Carry must stay readable at any zoom — haul feedback is core gameplay.
@@ -1049,7 +1053,7 @@ func sync_monolith(id: int, world_pos: Vector2, feat: Dictionary, t: float) -> v
 ## Orange for selected buildings, green for tool-target outlines.
 func _building_outline_color(bid: int) -> Color:
 	if int(host.selected_bld) == bid:
-		return SELECTED_OUTLINE_COLOR
+		return WorldDrawer.SELECTED_OUTLINE_COLOR
 	if host.outlined_bld_ids.has(bid):
 		return WorldDrawer.TARGET_OUTLINE_COLOR
 	if (
@@ -1097,7 +1101,7 @@ func sync_active_building_sprite(
 	node.set_meta("sy", sy)
 	node.visible = true
 	node.set_meta("seen", true)
-	_sync_building_outline_sprites(id, node, tex, outline, sprite_scale, rot)
+	_apply_building_outline(id, node, outline, sprite_scale)
 
 
 ## Clears the loose PNG building overlay when the sim falls back to multimesh props.
@@ -1108,74 +1112,28 @@ func hide_active_building_sprite(id: int) -> void:
 	if is_instance_valid(node):
 		node.visible = false
 		node.set_meta("seen", false)
-	_hide_building_outline_sprites(id)
+		node.material = null
+	_bld_outline_mats.erase(id)
 
 
-## Eight offset silhouette copies behind an active building sprite.
-func _sync_building_outline_sprites(
-	id: int,
-	body: Sprite2D,
-	tex: Texture2D,
-	outline: Color,
-	sprite_scale: float,
-	_rot: float
+## Enables 1px outline on the building body when outline.a > 0.
+func _apply_building_outline(
+	id: int, body: Sprite2D, outline: Color, sprite_scale: float
 ) -> void:
-	const OUTLINE_OFFS := [
-		Vector2(-1, 0),
-		Vector2(1, 0),
-		Vector2(0, -1),
-		Vector2(0, 1),
-		Vector2(-1, -1),
-		Vector2(1, -1),
-		Vector2(-1, 1),
-		Vector2(1, 1),
-		Vector2(-2, 0),
-		Vector2(2, 0),
-		Vector2(0, -2),
-		Vector2(0, 2),
-	]
-	var pack: Dictionary = {}
-	if host.has_meta("bld_outline_sprites"):
-		var raw = host.get_meta("bld_outline_sprites")
-		if typeof(raw) == TYPE_DICTIONARY:
-			pack = raw
-	var sprites: Array = pack.get(id, [])
 	if outline.a <= 0.0:
-		for spr in sprites:
-			if is_instance_valid(spr):
-				spr.visible = false
+		body.material = null
+		_bld_outline_mats.erase(id)
 		return
-	while sprites.size() < OUTLINE_OFFS.size():
-		var edge := Sprite2D.new()
-		edge.centered = true
-		edge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		edge.z_as_relative = true
-		edge.z_index = OUTLINE_Z
-		edge.show_behind_parent = true
-		body.add_child(edge)
-		sprites.append(edge)
-	pack[id] = sprites
-	host.set_meta("bld_outline_sprites", pack)
-	var px := 1.0 / maxf(sprite_scale, MIN_SPRITE_SCALE)
-	for i in OUTLINE_OFFS.size():
-		var edge: Sprite2D = sprites[i]
-		edge.texture = tex
-		edge.position = OUTLINE_OFFS[i] * px
-		edge.rotation_degrees = 0.0
-		edge.scale = Vector2.ONE
-		edge.modulate = outline
-		edge.visible = true
-		edge.show_behind_parent = true
-
-
-## Hides outline copies when the active building sprite is culled.
-func _hide_building_outline_sprites(id: int) -> void:
-	var pack = host.get_meta("bld_outline_sprites", {})
-	if typeof(pack) != TYPE_DICTIONARY or not pack.has(id):
-		return
-	for spr in pack[id]:
-		if is_instance_valid(spr):
-			spr.visible = false
+	var mat: ShaderMaterial = _bld_outline_mats.get(id)
+	if mat == null:
+		mat = ShaderMaterial.new()
+		mat.shader = OUTLINE_SHADER
+		_bld_outline_mats[id] = mat
+	# Width is in local sprite px; parent scale maps 1 local px → 1 world px.
+	mat.set_shader_parameter("enable_outline", true)
+	mat.set_shader_parameter("outline_color", outline)
+	mat.set_shader_parameter("outline_width", 1.0 / maxf(sprite_scale, MIN_SPRITE_SCALE))
+	body.material = mat
 
 
 ## Preview placement as a structure Sprite2D.

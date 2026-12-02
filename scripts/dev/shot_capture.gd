@@ -92,6 +92,8 @@ var blood_phase := 0
 var bld_info_phase := 0
 ## Market card afford / empty comparison phase.
 var market_phase := 0
+## Green tool outlines vs orange building select phase.
+var outline_phase := 0
 
 
 ## Caches Main and ThrongletSimServer references for shot runs.
@@ -122,6 +124,9 @@ func tick_shot() -> void:
 		return
 	if sim.shot_market:
 		_tick_shot_market()
+		return
+	if sim.shot_outline:
+		_tick_shot_outline()
 		return
 	if sim.shot_blood:
 		_tick_shot_blood()
@@ -557,6 +562,76 @@ func _tick_shot_bld_info() -> void:
 				main.get_tree().quit(1)
 				return
 			print("SHOT BLD INFO DONE theatre=%s throng=%s" % [sim.shot_factory, sim.shot_throng])
+			done = true
+			main.get_tree().quit(0)
+
+
+## Reapplies harness outlines after placement_overlay.sync_charge_mark clears them.
+func apply_outline_marks() -> void:
+	main.outlined_feat_ids.clear()
+	main.outlined_item_ids.clear()
+	main.outlined_throng_ids.clear()
+	main.outlined_bld_ids.clear()
+	if outline_phase != 0:
+		return
+	if sim.shot_throng >= 0:
+		main.outlined_throng_ids[sim.shot_throng] = true
+	for raw_id in sim.get_meta("shot_outline_feats", []):
+		main.outlined_feat_ids[int(raw_id)] = true
+	var tub_id := int(sim.get_meta("shot_outline_tub", -1))
+	if tub_id >= 0:
+		main.outlined_bld_ids[tub_id] = true
+
+
+## Captures green tool outlines on throng/props, then orange building select.
+func _tick_shot_outline() -> void:
+	if main.ui != null:
+		main.ui.visible = true
+	main.kit_open = false
+	main.kit_toolbar.set_kit_shown(false)
+	main._set_hud_shown(true)
+	if main.gaze_panel != null:
+		main.gaze_panel.visible = false
+	if main.task_panel != null:
+		main.task_panel.visible = false
+	main.prefs.crt_on = false
+	main.prefs.apply_crt()
+	main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
+	main.cam_rig.set_zoom(1.8)
+	frames += 1
+	match outline_phase:
+		0:
+			main.selected = -1
+			main.selected_bld = -1
+			main.market_open = false
+			apply_outline_marks()
+			main.world_marks_ui.sync_marks()
+			if frames < 12:
+				return
+			RenderingServer.force_draw()
+			if not save_shot(main.get_viewport(), "res://shots/outline_green.png"):
+				main.get_tree().quit(1)
+				return
+			outline_phase = 1
+			frames = 0
+		_:
+			main.selected = -1
+			main.selected_bld = sim.shot_factory
+			main.market_open = false
+			apply_outline_marks()
+			main.world_marks_ui.sync_marks()
+			if frames < 12:
+				return
+			RenderingServer.force_draw()
+			if not save_shot(main.get_viewport(), "res://shots/outline_orange.png"):
+				main.get_tree().quit(1)
+				return
+			print(
+				(
+					"SHOT OUTLINE DONE throng=%s theatre=%s"
+					% [sim.shot_throng, sim.shot_factory]
+				)
+			)
 			done = true
 			main.get_tree().quit(0)
 

@@ -301,6 +301,74 @@ func _prep_shot_bld_info() -> void:
 	)
 
 
+## Screenshot setup: throng + props + tub + theatre for green/orange outline stills.
+func _prep_shot_outline() -> void:
+	_clear_shot_props()
+	sim.unlocks.theatre = true
+	sim.unlocks.bathtub = true
+	sim.unlocks.axe = true
+	var taken := {}
+	var focus := Vector2(256.0, 256.0)
+	var throng_id: int = sim.world_entities._push_slot(
+		focus.x - 36.0, focus.y + 8.0, 90.0, 90.0, 90.0, 0.0, 0
+	)
+	if throng_id >= 0:
+		sim.dir_x[throng_id] = 1.0
+		sim.dir_y[throng_id] = 0.0
+		sim.act[throng_id] = 0
+		sim.peak = maxi(sim.peak, 1)
+		sim.shot_throng = throng_id
+	var feat_ids: Array = []
+	for spec in [
+		{"kind": Catalog.FEAT_TREE, "ore": 0, "off": Vector2(28.0, -20.0)},
+		{"kind": Catalog.FEAT_ROCK, "ore": 1, "off": Vector2(8.0, 36.0)},
+		{"kind": Catalog.FEAT_STUMP, "ore": 0, "off": Vector2(-52.0, 28.0)},
+	]:
+		var at: Vector2 = focus + spec.off
+		var feat: Dictionary = _shot_add_feature(int(spec.kind), at.x, at.y, int(spec.ore))
+		if feat.is_empty():
+			print("SHOT OUTLINE FAIL feat %s" % spec.kind)
+			sim.smoke_hold = true
+			return
+		feat_ids.append(int(feat.id))
+	var tub_at: Vector2 = focus + Vector2(56.0, 40.0)
+	var tub: Dictionary = sim.world_entities._add_building(Catalog.BLD_TUB, tub_at.x, tub_at.y)
+	if tub.is_empty():
+		print("SHOT OUTLINE FAIL tub")
+		sim.smoke_hold = true
+		return
+	var theatre_size: Vector2i = Catalog.footprint_for_building(Catalog.BLD_THEATRE)
+	var theatre_at: Vector2 = _shot_spot(taken, theatre_size, 1, 40.0, 0)
+	if theatre_at.x < 0.0:
+		theatre_at = focus + Vector2(-20.0, -64.0)
+	var theatre: Dictionary = sim.world_entities._add_building(
+		Catalog.BLD_THEATRE, theatre_at.x, theatre_at.y
+	)
+	if theatre.is_empty():
+		print("SHOT OUTLINE FAIL theatre")
+		sim.smoke_hold = true
+		return
+	sim.shot_factory = int(theatre.id)
+	sim.set_meta("shot_outline_feats", feat_ids)
+	sim.set_meta("shot_outline_tub", int(tub.id))
+	sim.shot_focus = focus
+	sim.shot_span = 110.0
+	sim.view_rect = Rect2(
+		sim.shot_focus.x - sim.shot_span,
+		sim.shot_focus.y - sim.shot_span,
+		sim.shot_span * 2.0,
+		sim.shot_span * 2.0
+	)
+	sim.spatial._rebuild_hash()
+	sim.smoke_hold = true
+	print(
+		(
+			"SHOT OUTLINE READY throng=%s feats=%s tub=%s theatre=%s"
+			% [sim.shot_throng, feat_ids, int(tub.id), sim.shot_factory]
+		)
+	)
+
+
 ## Screenshot setup: market stall open with mixed afford badges and orange select.
 func _prep_shot_market() -> void:
 	_clear_shot_props()
