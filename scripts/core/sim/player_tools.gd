@@ -425,10 +425,7 @@ func _tool_saw(x: float, y: float) -> void:
 	for feat in sim.features:
 		if feat.dead or int(feat.kind) != Catalog.FEAT_TREE:
 			continue
-		if (
-			sim.spatial._dist_point(x, y, float(feat.x), float(feat.y))
-			<= saw_radius
-		):
+		if sim.spatial._dist_point(x, y, float(feat.x), float(feat.y)) <= saw_radius:
 			_chop(feat)
 			hit = true
 	if hit:
@@ -446,9 +443,7 @@ func charge_tool_target(tool: int, x: float, y: float) -> Dictionary:
 	if tool == Catalog.TOOL_HAMMER:
 		if sim.part_two:
 			var hammer_radius = Catalog.tool_radius(Catalog.TOOL_HAMMER)
-			var ore_n = sim.world_entities._count_items_near(
-				Catalog.ITEM_ORE, x, y, hammer_radius
-			)
+			var ore_n = sim.world_entities._count_items_near(Catalog.ITEM_ORE, x, y, hammer_radius)
 			if ore_n > 0:
 				return {
 					"key": "ore:%d:%d" % [int(floor(x / KEY_CELL)), int(floor(y / KEY_CELL))],
@@ -472,9 +467,7 @@ func charge_tool_target(tool: int, x: float, y: float) -> Dictionary:
 	if tool == Catalog.TOOL_PICK:
 		if sim.part_two:
 			var hammer_radius = Catalog.tool_radius(Catalog.TOOL_HAMMER)
-			var ore_n = sim.world_entities._count_items_near(
-				Catalog.ITEM_ORE, x, y, hammer_radius
-			)
+			var ore_n = sim.world_entities._count_items_near(Catalog.ITEM_ORE, x, y, hammer_radius)
 			if ore_n > 0:
 				return {
 					"key": "ore:%d:%d" % [int(floor(x / KEY_CELL)), int(floor(y / KEY_CELL))],
@@ -489,10 +482,7 @@ func charge_tool_target(tool: int, x: float, y: float) -> Dictionary:
 			if feat.dead:
 				continue
 			var kind = int(feat.kind)
-			if (
-				sim.spatial._dist_point(x, y, float(feat.x), float(feat.y))
-				> pick_radius
-			):
+			if sim.spatial._dist_point(x, y, float(feat.x), float(feat.y)) > pick_radius:
 				continue
 			if (
 				sim.building_sim._is_rock(kind)
@@ -511,9 +501,7 @@ func charge_tool_target(tool: int, x: float, y: float) -> Dictionary:
 		}
 	if tool == Catalog.TOOL_SAW:
 		var saw_radius = Catalog.tool_radius(Catalog.TOOL_SAW)
-		var trees = _count_features_near(
-			Catalog.FEAT_TREE, x, y, saw_radius
-		)
+		var trees = _count_features_near(Catalog.FEAT_TREE, x, y, saw_radius)
 		if trees <= 0:
 			return {}
 		return {
@@ -574,10 +562,7 @@ func area_tool_hits(tool: int, x: float, y: float) -> Array:
 			for it in sim.items:
 				if it.dead or it.held or int(it.kind) != Catalog.ITEM_ORE:
 					continue
-				if (
-					sim.spatial._dist_point(x, y, float(it.x), float(it.y))
-					> hammer_radius
-				):
+				if sim.spatial._dist_point(x, y, float(it.x), float(it.y)) > hammer_radius:
 					continue
 				hits.append({"what": "item", "id": int(it.id), "x": float(it.x), "y": float(it.y)})
 			if not hits.is_empty():
@@ -593,10 +578,7 @@ func area_tool_hits(tool: int, x: float, y: float) -> Array:
 				or kind == Catalog.FEAT_MSTUMP
 			):
 				continue
-			if (
-				sim.spatial._dist_point(x, y, float(feat.x), float(feat.y))
-				<= pick_radius
-			):
+			if sim.spatial._dist_point(x, y, float(feat.x), float(feat.y)) <= pick_radius:
 				hits.append(
 					{"what": "feat", "id": int(feat.id), "x": float(feat.x), "y": float(feat.y)}
 				)
@@ -608,10 +590,7 @@ func area_tool_hits(tool: int, x: float, y: float) -> Array:
 		for feat in sim.features:
 			if feat.dead or int(feat.kind) != Catalog.FEAT_TREE:
 				continue
-			if (
-				sim.spatial._dist_point(x, y, float(feat.x), float(feat.y))
-				<= saw_radius
-			):
+			if sim.spatial._dist_point(x, y, float(feat.x), float(feat.y)) <= saw_radius:
 				hits.append(
 					{"what": "feat", "id": int(feat.id), "x": float(feat.x), "y": float(feat.y)}
 				)
@@ -650,10 +629,7 @@ func area_tool_hits(tool: int, x: float, y: float) -> Array:
 			var kind = int(it.kind)
 			if kind != Catalog.ITEM_WOOD and kind != Catalog.ITEM_BONE and kind != Catalog.ITEM_ORE:
 				continue
-			if (
-				sim.spatial._dist_point(x, y, float(it.x), float(it.y))
-				<= grab_radius
-			):
+			if sim.spatial._dist_point(x, y, float(it.x), float(it.y)) <= grab_radius:
 				hits.append({"what": "item", "id": int(it.id), "x": float(it.x), "y": float(it.y)})
 		for i in sim.slot_count:
 			if sim.state[i] != Catalog.ST_DEAD:
@@ -674,10 +650,7 @@ func area_tool_hits(tool: int, x: float, y: float) -> Array:
 			for it in sim.items:
 				if it.dead or it.held or int(it.kind) != Catalog.ITEM_ORE:
 					continue
-				if (
-					sim.spatial._dist_point(x, y, float(it.x), float(it.y))
-					> hammer_radius
-				):
+				if sim.spatial._dist_point(x, y, float(it.x), float(it.y)) > hammer_radius:
 					continue
 				hits.append({"what": "item", "id": int(it.id), "x": float(it.x), "y": float(it.y)})
 			if not hits.is_empty():
@@ -763,10 +736,7 @@ func scoop_gather(x: float, y: float) -> int:
 		var kind = int(it.kind)
 		if kind != Catalog.ITEM_WOOD and kind != Catalog.ITEM_BONE and kind != Catalog.ITEM_ORE:
 			continue
-		if (
-			sim.spatial._dist_point(x, y, float(it.x), float(it.y))
-			> grab_radius
-		):
+		if sim.spatial._dist_point(x, y, float(it.x), float(it.y)) > grab_radius:
 			continue
 		it.held = true
 		sim.scoop_item_ids.append(int(it.id))
@@ -1613,7 +1583,7 @@ func buy(key: String) -> bool:
 		sim.notes.append("FALTAN GEMAS.")
 		return false
 	sim.gems -= cost
-	sim.dialogue._grant(key, "COMPRADO: " + str(Catalog.MARKET[key].label))
+	sim.dialogue._grant(key, "COMPRADO: " + Catalog.market_title(key))
 	ProgressionManager.evaluate_unlocks(sim, true)
 	return true
 

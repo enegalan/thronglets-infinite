@@ -544,7 +544,9 @@ func _fill_loose_clips() -> void:
 
 ## Instantiates VideoPlayerLayer.tscn and binds player/captions.
 func build_video() -> void:
-	var layer: CanvasLayer = (preload("res://scenes/media/VideoPlayerLayer.tscn") as PackedScene).instantiate()
+	var layer: CanvasLayer = (
+		(preload("res://scenes/media/VideoPlayerLayer.tscn") as PackedScene).instantiate()
+	)
 	add_child(layer)
 	captions_layer = layer
 	var plate: ColorRect = layer.get_node("Plate")

@@ -37,31 +37,38 @@ const SNAP_STEP := 0.01
 ##   active_offset  Vector2  Nudge for the occupied/active/goo sprite; replaces offset
 ##                           (ZERO means "use offset"). [ZERO]
 const BUILDING := {
-	Catalog.BLD_APPLE: {
-		"reach": Vector2(10.0, 10.0)
+	Catalog.BLD_APPLE:
+	{
+		"reach": Vector2(10.0, 10.0),
 	},
-	Catalog.BLD_TUB: {
+	Catalog.BLD_TUB:
+	{
 		"footprint": Vector2i(1, 2),
 		"scale": 0.35,
-		"offset": Vector2(1.0, 2.0)
+		"offset": Vector2(1.0, 2.0),
 	},
-	Catalog.BLD_ROUND: {
+	Catalog.BLD_ROUND:
+	{
 		"footprint": Vector2i(2, 2),
 		"reach_pad": 8.0,
 		"scale": 0.45,
 		"offset": Vector2(4.0, 4.0),
 	},
-	Catalog.BLD_DWELL: {
-		"footprint": Vector2i(3, 3)
+	Catalog.BLD_DWELL:
+	{
+		"footprint": Vector2i(3, 3),
 	},
-	Catalog.BLD_FANCY: {
-		"footprint": Vector2i(3, 3)
+	Catalog.BLD_FANCY:
+	{
+		"footprint": Vector2i(3, 3),
 	},
-	Catalog.BLD_MINE: {
+	Catalog.BLD_MINE:
+	{
 		"footprint": Vector2i(6, 5),
 		"reach_pad": 12.0,
 	},
-	Catalog.BLD_MINE2: {
+	Catalog.BLD_MINE2:
+	{
 		"footprint": Vector2i(5, 6),
 		"reach_pad": 12.0,
 	},
@@ -84,18 +91,22 @@ const BUILDING := {
 		"offset": Vector2(-12.0, -12.0),
 		"active_offset": Vector2(0.5, -0.5),
 	},
-	Catalog.BLD_MARKET: {
+	Catalog.BLD_MARKET:
+	{
 		"footprint": Vector2i(5, 4),
 		"offset": Vector2(-12.0, -12.0),
 	},
-	Catalog.BLD_FLOWER: {
+	Catalog.BLD_FLOWER:
+	{
 		"scale": 0.5,
 		"offset": Vector2(4.0, 4.0),
 	},
-	Catalog.BLD_STATUE: {
+	Catalog.BLD_STATUE:
+	{
 		"scale": 1.03,
 	},
-	Catalog.BLD_WOOD: {
+	Catalog.BLD_WOOD:
+	{
 		"scale": 1.03,
 	},
 }
@@ -106,56 +117,66 @@ const BUILDING := {
 ##   offset     Vector2  World px nudge for the sprite. [ZERO]
 ##   ore        Dictionary  scale/offset used instead when the feature carries ore (ore > 0).
 const FEATURE := {
-	Catalog.FEAT_STUMP: {
+	Catalog.FEAT_STUMP:
+	{
 		"offset": Vector2(-4.0, -4.0),
 	},
 	Catalog.FEAT_ROCK:
 	{
 		"scale": 0.25,
 		"offset": Vector2(2.0, 2.0),
-		"ore": {
-			"scale": 0.4,
-			"offset": Vector2(1.0, 1.0)
-		},
+		"ore": {"scale": 0.4, "offset": Vector2(1.0, 1.0)},
 	},
-	Catalog.FEAT_NODE: {
+	Catalog.FEAT_NODE:
+	{
 		"footprint": Vector2i(4, 4),
 		"scale": 0.7,
 	},
-	Catalog.FEAT_SUPER: {
+	Catalog.FEAT_SUPER:
+	{
 		"footprint": Vector2i(4, 4),
 		"scale": 0.6,
 	},
-	Catalog.FEAT_FLOWER: {
+	Catalog.FEAT_FLOWER:
+	{
 		"scale": 0.5,
 	},
-	Catalog.FEAT_MONOLITH: {
+	Catalog.FEAT_MONOLITH:
+	{
 		"offset": Vector2(4.0, 4.0),
 	},
-	Catalog.FEAT_COSMETIC: {
+	Catalog.FEAT_COSMETIC:
+	{
 		"scale": 0.6,
 		"offset": Vector2(1.0, -1.0),
 	},
-	Catalog.FEAT_COSMETIC_BAD: {
+	Catalog.FEAT_COSMETIC_BAD:
+	{
 		"scale": 0.7,
 		"offset": Vector2(-2.0, 0.0),
 	},
-	Catalog.FEAT_ORE_MEGA: {
+	Catalog.FEAT_ORE_MEGA:
+	{
 		"scale": 0.4,
 	},
-	Catalog.FEAT_ORE_SUPER: {
+	Catalog.FEAT_ORE_SUPER:
+	{
 		"scale": 0.4,
 	},
-	Catalog.FEAT_ORE_ULTRA: {
+	Catalog.FEAT_ORE_ULTRA:
+	{
 		"scale": 0.4,
 	},
-	Catalog.FEAT_CURER: {
+	Catalog.FEAT_CURER:
+	{
 		"scale": 0.3,
 	},
-	Catalog.FEAT_MSTUMP: {
+	Catalog.FEAT_MSTUMP:
+	{
 		"offset": Vector2(-4.0, -4.0),
 	},
-	Catalog.FEAT_MNODE: {
+	Catalog.FEAT_MNODE:
+	{
 		"footprint": Vector2i(4, 4),
 		"scale": 0.7,
 	},
@@ -165,28 +186,13 @@ const FEATURE := {
 ##   scale   float    Sprite scale multiplier. [1.0]
 ##   offset  Vector2  World px nudge for the sprite. [ZERO]
 const ITEM := {
-	Catalog.ITEM_APPLE: {
-		"scale": 0.15,
-		"offset": Vector2(1.0, 1.0)
-	},
-	Catalog.ITEM_BALL: {
-		"scale": 0.25
-	},
-	Catalog.ITEM_WOOD: {
-		"scale": 0.5
-	},
-	Catalog.ITEM_BONE: {
-		"scale": 0.25, "offset": Vector2(1.0, 1.0)
-	},
-	Catalog.ITEM_ORE: {
-		"scale": 0.4
-	},
-	Catalog.ITEM_TNT: {
-		"scale": 0.25, "offset": Vector2(2.0, 2.0)
-	},
-	Catalog.ITEM_EGG: {
-		"scale": 0.4
-	},
+	Catalog.ITEM_APPLE: {"scale": 0.15, "offset": Vector2(1.0, 1.0)},
+	Catalog.ITEM_BALL: {"scale": 0.25},
+	Catalog.ITEM_WOOD: {"scale": 0.5},
+	Catalog.ITEM_BONE: {"scale": 0.25, "offset": Vector2(1.0, 1.0)},
+	Catalog.ITEM_ORE: {"scale": 0.4},
+	Catalog.ITEM_TNT: {"scale": 0.25, "offset": Vector2(2.0, 2.0)},
+	Catalog.ITEM_EGG: {"scale": 0.4},
 }
 
 ## Kit tool tuning for the drag ghost, keyed by Catalog.TOOL_* id. Omitted keys use the
@@ -372,102 +378,44 @@ static func consume_boot() -> bool:
 static func _build() -> void:
 	for kind in Catalog.BUILD_INFO:
 		var info: Dictionary = Catalog.BUILD_INFO[kind]
-		_push(
-			"building", int(kind), 0, str(info.label), _bld_name(int(kind)), int(info.icon), false
-		)
-	_push("feature", Catalog.FEAT_TREE, 0, "ARBOL", "FEAT_TREE", Catalog.ICON_TREE, false)
-	_push("feature", Catalog.FEAT_STUMP, 0, "TOCON", "FEAT_STUMP", Catalog.ICON_STUMP, false)
-	_push("feature", Catalog.FEAT_ROCK, 0, "ROCA", "FEAT_ROCK", Catalog.ICON_ROCK, false)
-	_push(
-		"feature", Catalog.FEAT_ROCK, 1, "ROCA MINERAL", "FEAT_ROCK", Catalog.ICON_ORE_ROCK, false
-	)
-	_push("feature", Catalog.FEAT_NODE, 0, "NODO", "FEAT_NODE", Catalog.ICON_NODE, false)
-	_push("feature", Catalog.FEAT_SUPER, 0, "SUPER", "FEAT_SUPER", Catalog.ICON_SUPER, false)
-	_push("feature", Catalog.FEAT_FLOWER, 0, "FLOR", "FEAT_FLOWER", Catalog.ICON_FLOWER, false)
-	_push(
-		"feature",
-		Catalog.FEAT_MONOLITH,
-		0,
-		"MONOLITO",
-		"FEAT_MONOLITH",
-		Catalog.ICON_MONOLITH,
-		true
-	)
-	_push(
-		"feature",
-		Catalog.FEAT_BIGROCK,
-		0,
-		"ROCA GRANDE",
-		"FEAT_BIGROCK",
-		Catalog.ICON_BIGROCK,
-		false
-	)
-	_push(
-		"feature",
-		Catalog.FEAT_COSMETIC,
-		0,
-		"ARBOL RARO",
-		"FEAT_COSMETIC",
-		Catalog.ICON_COSMETIC,
-		false
-	)
-	_push(
-		"feature",
-		Catalog.FEAT_COSMETIC_BAD,
-		0,
-		"ARBOL SECO",
-		"FEAT_COSMETIC_BAD",
-		Catalog.ICON_COSMETIC_BAD,
-		false
-	)
-	_push(
-		"feature",
-		Catalog.FEAT_ORE_MEGA,
-		0,
-		"MINERAL MEGA",
-		"FEAT_ORE_MEGA",
-		Catalog.ICON_ORE_MEGA,
-		false
-	)
-	_push(
-		"feature",
-		Catalog.FEAT_ORE_SUPER,
-		0,
-		"MINERAL SUPER",
-		"FEAT_ORE_SUPER",
-		Catalog.ICON_ORE_SUPER,
-		false
-	)
-	_push(
-		"feature",
-		Catalog.FEAT_ORE_ULTRA,
-		0,
-		"MINERAL ULTRA",
-		"FEAT_ORE_ULTRA",
-		Catalog.ICON_ORE_ULTRA,
-		false
-	)
-	_push("feature", Catalog.FEAT_FIRE, 0, "FUEGO", "FEAT_FIRE", Catalog.ICON_FIRE, false)
-	_push("feature", Catalog.FEAT_TOTEM, 0, "TOTEM", "FEAT_TOTEM", Catalog.ICON_TOTEM, false)
-	_push("feature", Catalog.FEAT_CURER, 0, "CURACION", "FEAT_CURER", Catalog.ICON_CURER, false)
-	_push(
-		"feature", Catalog.FEAT_MSTUMP, 0, "TOCON MEGA", "FEAT_MSTUMP", Catalog.ICON_MSTUMP, false
-	)
-	_push("feature", Catalog.FEAT_MNODE, 0, "NODO MEGA", "FEAT_MNODE", Catalog.ICON_MNODE, false)
-	_push("item", Catalog.ITEM_APPLE, 0, "MANZANA", "ITEM_APPLE", Catalog.ICON_APPLE, false)
-	_push("item", Catalog.ITEM_BALL, 0, "BALON", "ITEM_BALL", Catalog.ICON_BALL, false)
-	_push("item", Catalog.ITEM_WOOD, 0, "MADERA", "ITEM_WOOD", Catalog.ICON_WOOD, false)
-	_push("item", Catalog.ITEM_BONE, 0, "HUESO", "ITEM_BONE", Catalog.ICON_BONE, false)
-	_push("item", Catalog.ITEM_ORE, 0, "MINERAL", "ITEM_ORE", Catalog.ICON_ORE, false)
-	_push("item", Catalog.ITEM_TNT, 0, "TNT", "ITEM_TNT", Catalog.ICON_TNT, false)
-	_push("item", Catalog.ITEM_EGG, 0, "HUEVO", "ITEM_EGG", Catalog.ICON_EGG, false)
+		var k := int(kind)
+		_push("building", k, 0, str(info.label), _const_name("BLD_", k), int(info.icon), false)
+	_feature(Catalog.FEAT_TREE, "ARBOL", Catalog.ICON_TREE)
+	_feature(Catalog.FEAT_STUMP, "TOCON", Catalog.ICON_STUMP)
+	_feature(Catalog.FEAT_ROCK, "ROCA", Catalog.ICON_ROCK)
+	_feature(Catalog.FEAT_ROCK, "ROCA MINERAL", Catalog.ICON_ORE_ROCK, 1)
+	_feature(Catalog.FEAT_NODE, "NODO", Catalog.ICON_NODE)
+	_feature(Catalog.FEAT_SUPER, "SUPER", Catalog.ICON_SUPER)
+	_feature(Catalog.FEAT_FLOWER, "FLOR", Catalog.ICON_FLOWER)
+	_feature(Catalog.FEAT_MONOLITH, "MONOLITO", Catalog.ICON_MONOLITH, 0, true)
+	_feature(Catalog.FEAT_BIGROCK, "ROCA GRANDE", Catalog.ICON_BIGROCK)
+	_feature(Catalog.FEAT_COSMETIC, "ARBOL RARO", Catalog.ICON_COSMETIC)
+	_feature(Catalog.FEAT_COSMETIC_BAD, "ARBOL SECO", Catalog.ICON_COSMETIC_BAD)
+	_feature(Catalog.FEAT_ORE_MEGA, "MINERAL MEGA", Catalog.ICON_ORE_MEGA)
+	_feature(Catalog.FEAT_ORE_SUPER, "MINERAL SUPER", Catalog.ICON_ORE_SUPER)
+	_feature(Catalog.FEAT_ORE_ULTRA, "MINERAL ULTRA", Catalog.ICON_ORE_ULTRA)
+	_feature(Catalog.FEAT_FIRE, "FUEGO", Catalog.ICON_FIRE)
+	_feature(Catalog.FEAT_TOTEM, "TOTEM", Catalog.ICON_TOTEM)
+	_feature(Catalog.FEAT_CURER, "CURACION", Catalog.ICON_CURER)
+	_feature(Catalog.FEAT_MSTUMP, "TOCON MEGA", Catalog.ICON_MSTUMP)
+	_feature(Catalog.FEAT_MNODE, "NODO MEGA", Catalog.ICON_MNODE)
+	_item(Catalog.ITEM_APPLE, "MANZANA", Catalog.ICON_APPLE)
+	_item(Catalog.ITEM_BALL, "BALON", Catalog.ICON_BALL)
+	_item(Catalog.ITEM_WOOD, "MADERA", Catalog.ICON_WOOD)
+	_item(Catalog.ITEM_BONE, "HUESO", Catalog.ICON_BONE)
+	_item(Catalog.ITEM_ORE, "MINERAL", Catalog.ICON_ORE)
+	_item(Catalog.ITEM_TNT, "TNT", Catalog.ICON_TNT)
+	_item(Catalog.ITEM_EGG, "HUEVO", Catalog.ICON_EGG)
 
 
-## Internal helper for prop tune tune serialization or bench rows.
-static func _variants(kind: int, count: int, label: String, constant: String, icon: int) -> void:
-	for ore in count:
-		var name := label if count == 1 else "%s %d" % [label, ore + 1]
-		_push("feature", kind, ore, name, constant, icon, false)
+## Registers a feature bench row; the constant name is looked up in Catalog.
+static func _feature(kind: int, label: String, icon: int, ore := 0, node := false) -> void:
+	_push("feature", kind, ore, label, _const_name("FEAT_", kind), icon, node)
+
+
+## Registers an item bench row; the constant name is looked up in Catalog.
+static func _item(kind: int, label: String, icon: int) -> void:
+	_push("item", kind, 0, label, _const_name("ITEM_", kind), icon, false)
 
 
 ## Internal helper for prop tune tune serialization or bench rows.
@@ -491,39 +439,14 @@ static func _push(
 	_index[id] = row
 
 
-## Internal helper for prop tune tune serialization or bench rows.
-static func _bld_name(kind: int) -> String:
-	match kind:
-		Catalog.BLD_APPLE:
-			return "BLD_APPLE"
-		Catalog.BLD_TUB:
-			return "BLD_TUB"
-		Catalog.BLD_ROUND:
-			return "BLD_ROUND"
-		Catalog.BLD_DWELL:
-			return "BLD_DWELL"
-		Catalog.BLD_FANCY:
-			return "BLD_FANCY"
-		Catalog.BLD_MINE:
-			return "BLD_MINE"
-		Catalog.BLD_MINE2:
-			return "BLD_MINE2"
-		Catalog.BLD_FACTORY:
-			return "BLD_FACTORY"
-		Catalog.BLD_FACTORY2:
-			return "BLD_FACTORY2"
-		Catalog.BLD_THEATRE:
-			return "BLD_THEATRE"
-		Catalog.BLD_MARKET:
-			return "BLD_MARKET"
-		Catalog.BLD_FLOWER:
-			return "BLD_FLOWER"
-		Catalog.BLD_STATUE:
-			return "BLD_STATUE"
-		Catalog.BLD_WOOD:
-			return "BLD_WOOD"
-		_:
-			return "BLD_%d" % kind
+## Name of the int Catalog constant that starts with [param prefix] and equals [param value].
+static func _const_name(prefix: String, value: int) -> String:
+	var consts: Dictionary = (Catalog as Script).get_script_constant_map()
+	for name in consts:
+		var v: Variant = consts[name]
+		if str(name).begins_with(prefix) and typeof(v) == TYPE_INT and int(v) == value:
+			return str(name)
+	return "%s%d" % [prefix, value]
 
 
 ## Internal helper for prop tune tune serialization or bench rows.

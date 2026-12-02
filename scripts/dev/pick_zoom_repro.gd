@@ -72,10 +72,7 @@ func tick(delta: float) -> void:
 			var zoom_scale: float = float(main.cam_rig.zoom_level)
 			var tool_radius = Catalog.tool_radius(Catalog.TOOL_PICK)
 			var pts: PackedVector2Array = main.iso_draw.iso_ellipse_points(
-				Vector2(256, 256),
-				tool_radius,
-				tool_radius * CHARGE_Y_RATIO,
-				CHARGE_STEPS
+				Vector2(256, 256), tool_radius, tool_radius * CHARGE_Y_RATIO, CHARGE_STEPS
 			)
 			main.placement_overlay.charge_area.call(
 				"set_area", pts, WorldDrawer.TARGET_OUTLINE_COLOR, true, zoom_scale

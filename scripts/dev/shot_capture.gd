@@ -626,12 +626,7 @@ func _tick_shot_outline() -> void:
 			if not save_shot(main.get_viewport(), "res://shots/outline_orange.png"):
 				main.get_tree().quit(1)
 				return
-			print(
-				(
-					"SHOT OUTLINE DONE throng=%s theatre=%s"
-					% [sim.shot_throng, sim.shot_factory]
-				)
-			)
+			print("SHOT OUTLINE DONE throng=%s theatre=%s" % [sim.shot_throng, sim.shot_factory])
 			done = true
 			main.get_tree().quit(0)
 

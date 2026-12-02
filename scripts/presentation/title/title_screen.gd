@@ -158,16 +158,19 @@ func bind(root: Control) -> void:
 	var cloud_layer: Control = stage.get_node("TitleClouds")
 	for cloud in cloud_layer.get_children():
 		if cloud is TextureRect:
-			title_clouds.append(
-				{
-					"node": cloud,
-					"phase": float(cloud.get_meta("phase", 0.0)),
-					"speed": float(cloud.get_meta("speed", CLOUD_DEFAULT_SPEED)),
-					"width": float(cloud.get_meta("width", CLOUD_DEFAULT_WIDTH)),
-					"cy": float(cloud.get_meta("cy", CLOUD_DEFAULT_CY)),
-					"rx": float(cloud.get_meta("rx", CLOUD_DEFAULT_RX)),
-					"ry": float(cloud.get_meta("ry", CLOUD_DEFAULT_RY)),
-				}
+			(
+				title_clouds
+				. append(
+					{
+						"node": cloud,
+						"phase": float(cloud.get_meta("phase", 0.0)),
+						"speed": float(cloud.get_meta("speed", CLOUD_DEFAULT_SPEED)),
+						"width": float(cloud.get_meta("width", CLOUD_DEFAULT_WIDTH)),
+						"cy": float(cloud.get_meta("cy", CLOUD_DEFAULT_CY)),
+						"rx": float(cloud.get_meta("rx", CLOUD_DEFAULT_RX)),
+						"ry": float(cloud.get_meta("ry", CLOUD_DEFAULT_RY)),
+					}
+				)
 			)
 	title_hud = root.get_node("TitleHud")
 	title_bars = title_hud.get_node("TitleBars")
@@ -182,7 +185,8 @@ func bind(root: Control) -> void:
 				on_fill_settings.call()
 		)
 	title_start.pressed.connect(
-		func() -> void: media.play_sfx_then("ui_game_continue", Callable(self, "_title_press_start"))
+		func() -> void:
+			media.play_sfx_then("ui_game_continue", Callable(self, "_title_press_start"))
 	)
 	if on_start_sandbox.is_valid():
 		title_sandbox.pressed.connect(
@@ -202,7 +206,6 @@ func _title_press_start() -> void:
 		return
 	if on_start_new_game.is_valid():
 		on_start_new_game.call()
-
 
 
 ## Centers the stage and caps its width to TITLE_MAX_ASPECT so the art never stretches.
@@ -245,7 +248,6 @@ func tick(delta: float) -> void:
 		)
 		node.position = Vector2(x, y)
 		node.size = Vector2(tw, th)
-
 
 
 ## Hides settings and sets continue vs start label.

@@ -1117,9 +1117,7 @@ func hide_active_building_sprite(id: int) -> void:
 
 
 ## Enables 1px outline on the building body when outline.a > 0.
-func _apply_building_outline(
-	id: int, body: Sprite2D, outline: Color, sprite_scale: float
-) -> void:
+func _apply_building_outline(id: int, body: Sprite2D, outline: Color, sprite_scale: float) -> void:
 	if outline.a <= 0.0:
 		body.material = null
 		_bld_outline_mats.erase(id)

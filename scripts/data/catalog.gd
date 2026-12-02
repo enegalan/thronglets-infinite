@@ -946,69 +946,15 @@ static func cell_world(cell: Vector2i) -> Vector2:
 
 ## Gem shop offers in run order. name_row/desc_row index SYS.MARKET lines.
 const MARKET := {
-	"pickaxe": {
-		"cost": 15,
-		"label": "Pico",
-		"name_row": 14,
-		"desc_row": 33,
-		"icon": ICON_PICK
-	},
-	"mine": {
-		"cost": 50,
-		"label": "Mina",
-		"name_row": 16,
-		"desc_row": 34,
-		"icon": ICON_MINE
-	},
-	"dwelling": {
-		"cost": 200,
-		"label": "Vivienda",
-		"name_row": 6,
-		"desc_row": 35,
-		"icon": ICON_DWELL
-	},
-	"factory": {
-		"cost": 300,
-		"label": "Fábrica",
-		"name_row": 10,
-		"desc_row": 11,
-		"icon": ICON_FACTORY
-	},
-	"chainsaw": {
-		"cost": 400,
-		"label": "Motosierra",
-		"name_row": 2,
-		"desc_row": 36,
-		"icon": ICON_SAW
-	},
-	"theatre": {
-		"cost": 1000,
-		"label": "Teatro",
-		"name_row": 22,
-		"desc_row": 23,
-		"icon": ICON_THEATRE
-	},
-	"factory2": {
-		"cost": 5000,
-		"label": "Fábrica II",
-		"name_row": 28,
-		"desc_row": 29,
-		"icon": ICON_FACTORY2
-	},
-	"mine2": {
-		"cost": 120000,
-		"label": "Mina II",
-		"name_row": 18,
-		"desc_row": 19,
-		"icon": ICON_MINE2
-	},
-	"fancy": {
-		"cost": 200000,
-		"label": "Vivienda de lujo",
-		"name_row": 8,
-		"desc_row": 9,
-		"icon": ICON_FANCY
-	},
+	"pickaxe": {"cost": 15, "name_row": 14, "desc_row": 33, "icon": ICON_PICK},
+	"mine": {"cost": 50, "name_row": 16, "desc_row": 34, "icon": ICON_MINE},
+	"dwelling": {"cost": 200, "name_row": 6, "desc_row": 35, "icon": ICON_DWELL},
+	"factory": {"cost": 300, "name_row": 10, "desc_row": 11, "icon": ICON_FACTORY},
+	"chainsaw": {"cost": 400, "name_row": 2, "desc_row": 36, "icon": ICON_SAW},
+	"theatre": {"cost": 1000, "name_row": 22, "desc_row": 23, "icon": ICON_THEATRE},
+	"factory2": {"cost": 5000, "name_row": 28, "desc_row": 29, "icon": ICON_FACTORY2},
+	"mine2": {"cost": 120000, "name_row": 18, "desc_row": 19, "icon": ICON_MINE2},
+	"fancy": {"cost": 200000, "name_row": 8, "desc_row": 9, "icon": ICON_FANCY},
 }
 
 ## How many unowned offers the market card shows at once.
@@ -1030,13 +976,13 @@ static func market_stock(unlocks: Dictionary) -> Array:
 	return stock
 
 
-## Localized market offer title from SYS.MARKET, falling back to the catalog label.
+## Localized market offer title from SYS.MARKET, falling back to the key.
 static func market_title(key: String) -> String:
 	var row: Dictionary = MARKET.get(key, {})
 	if row.is_empty():
 		return ""
 	var text := LineBook.row("SYS.MARKET", int(row.get("name_row", -1)))
-	return text if text != "" else str(row.get("label", key))
+	return text if text != "" else key
 
 
 ## Localized market offer description from SYS.MARKET.

@@ -406,9 +406,7 @@ func write_mesh(mesh: MultiMesh, draws: Array) -> void:
 		var apply_tint := 0.0 if (icon < PROP_FRAME_FIRST or icon >= PROP_FRAME_END) else 1.0
 		var outline_z := 0.0
 		var draw_scale := sprite_scale
-		var center := Vector2(
-			0, -WorldBootstrap.WORLD_CELL * QUAD_HALF * sprite_scale
-		).rotated(rot)
+		var center := Vector2(0, -WorldBootstrap.WORLD_CELL * QUAD_HALF * sprite_scale).rotated(rot)
 		if d.has("outline"):
 			# 1px: expand quad, remap UV in thronglet_shader, paint edge.
 			var world_size := WorldBootstrap.WORLD_CELL * absf(sprite_scale)

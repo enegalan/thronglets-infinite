@@ -125,7 +125,9 @@ func bind(root: Control) -> void:
 	for child in foot.get_children():
 		if child is TextureButton and str(child.name).begins_with("SettingsTab"):
 			tab_nodes.append(child)
-	tab_nodes.sort_custom(func(a: TextureButton, b: TextureButton) -> bool: return str(a.name) < str(b.name))
+	tab_nodes.sort_custom(
+		func(a: TextureButton, b: TextureButton) -> bool: return str(a.name) < str(b.name)
+	)
 	for i in tab_nodes.size():
 		var tab: TextureButton = tab_nodes[i]
 		tab.pressed.connect(settings_set_tab.bind(i))

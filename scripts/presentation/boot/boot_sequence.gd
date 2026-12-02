@@ -57,7 +57,9 @@ func setup(p_host: Node2D, p_media, p_ui_assets) -> void:
 
 ## Binds DOS/sign from BootOpening.tscn and CRT from CrtOverlay.tscn.
 func bind_opening(boot_chrome: Control, crt_parent: Node) -> void:
-	var crt_layer: CanvasLayer = (preload("res://scenes/boot/CrtOverlay.tscn") as PackedScene).instantiate()
+	var crt_layer: CanvasLayer = (
+		(preload("res://scenes/boot/CrtOverlay.tscn") as PackedScene).instantiate()
+	)
 	crt_parent.add_child(crt_layer)
 	crt_overlay = crt_layer.get_node("CrtRect")
 	dos_root = boot_chrome.get_node("DosRoot")
