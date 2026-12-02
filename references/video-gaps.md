@@ -412,8 +412,8 @@ Situation → animation for issue #37 is **shipped** in [`thronglet-animations.m
   - [ ] Revise this for all tools and all sprites that applies. (partial: pick/saw/mop/grab/swarm + hammer ore; sponge skips circle; apple/ball are drops)
 - [ ] Small window titled `Learned discovery` and then a line of code over a group (`>> data == ♥ makes ♥`). (capturas: [17:00](video-frames/t017-00.jpg), [93:30](video-frames/t093-30.jpg))
   - [ ] When moral chooses are done by the user in dialog windows a dark window will appear with that kind of texts representing new knowledge based on chooses.
-- [ ] Red mailbox on the grass with an `i` blue button that opens a window with some mechanics' info. (capturas: [35:00](video-frames/t035-00.jpg), [37:00](video-frames/t037-00.jpg))
-  - [ ] Window screenshot is missing.
+- [x] **CANCELLED** ~~Red mailbox on the grass with an `i` blue button that opens a window with some mechanics' info. (capturas: [35:00](video-frames/t035-00.jpg), [37:00](video-frames/t037-00.jpg))~~
+  - [x] Window screenshot is missing.
 - [x] White card for one clicked thronglet instead of 3 bars on its head: `FED`, `AMUSED`, `CLEAN`. (capturas: [68:00](video-frames/t068-00.jpg), [68:30](video-frames/t068-30.jpg); shots: `needs_low.png`, `needs_card.png`)
 - [X] **CANCELLED** ~~In-game news banner, `UK Network News`, over the world. (capturas: [114:30](video-frames/t114-30.jpg))~~
   - [X] This is not part of our game history, we are not implementing it.
@@ -475,7 +475,7 @@ Situation → animation for issue #37 is **shipped** in [`thronglet-animations.m
 
   - [x] The order of the market is known. (capturas: [37:33](video-frames/t037-33.jpg), [39:14](video-frames/t039-14.jpg), [43:31](video-frames/t043-31.jpg), [46:00](video-frames/t046-00.jpg), [49:36](video-frames/t049-36.jpg), [50:59](video-frames/t050-59.jpg), [67:25](video-frames/t067-25.jpg), [74:41](video-frames/t074-41.jpg), [93:44](video-frames/t093-44.jpg))
     - [ ] `Theatre` is the only entry that is also given by an unlock card. The rest is either sold (the buildings and the tools) or given (the gifts).
-    - [ ] The `+5000` of the pile capture is the price of `Factory Mark II`, not the prize of a cycle. (capturas: [50:59](video-frames/t050-59.jpg))
+    - [x] The `+5000` of the pile capture is the price of `Factory Mark II`, not the prize of a cycle. (capturas: [50:59](video-frames/t050-59.jpg))
 - [ ] Console that shows the objects as drawings (ball, apple, thronglet...etc) for some scene animations. (capturas: [35:00](video-frames/t035-00.jpg), [39:30](video-frames/t039-30.jpg))
   - [ ] We need to define which animations will need these and define each animation making it coherent with the game history.
 
