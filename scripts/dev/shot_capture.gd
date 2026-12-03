@@ -104,64 +104,64 @@ func setup(p_main: Node2D) -> void:
 
 ## Main shot driver: routes to specialized captures or UI sequence.
 func tick_shot() -> void:
-	if sim.shot_anims:
+	if sim.dev.shot_anims:
 		_tick_shot_anims()
 		return
-	if sim.shot_dirt:
+	if sim.dev.shot_dirt:
 		_tick_shot_dirt()
 		return
-	if sim.shot_ball:
+	if sim.dev.shot_ball:
 		_tick_shot_ball()
 		return
-	if sim.shot_wash:
+	if sim.dev.shot_wash:
 		_tick_shot_wash()
 		return
-	if sim.shot_bld_goo:
+	if sim.dev.shot_bld_goo:
 		_tick_shot_bld_goo()
 		return
-	if sim.shot_bld_info:
+	if sim.dev.shot_bld_info:
 		_tick_shot_bld_info()
 		return
-	if sim.shot_market:
+	if sim.dev.shot_market:
 		_tick_shot_market()
 		return
-	if sim.shot_outline:
+	if sim.dev.shot_outline:
 		_tick_shot_outline()
 		return
-	if sim.shot_blood:
+	if sim.dev.shot_blood:
 		_tick_shot_blood()
 		return
-	if sim.shot_fx:
+	if sim.dev.shot_fx:
 		_tick_shot_fx()
 		return
-	if sim.shot_round:
+	if sim.dev.shot_round:
 		_tick_shot_round()
 		return
-	if sim.shot_carry:
+	if sim.dev.shot_carry:
 		_tick_shot_carry()
 		return
-	if sim.shot_apple:
+	if sim.dev.shot_apple:
 		_tick_shot_apple()
 		return
-	if sim.shot_needs:
+	if sim.dev.shot_needs:
 		_tick_shot_needs()
 		return
 	if board == null:
-		if sim.shot_throng >= 0:
-			main.selected = sim.shot_throng
-		if sim.shot_factory >= 0:
-			main.selected_bld = sim.shot_factory
-		var reach: float = float(sim.shot_span)
+		if sim.dev.shot_throng >= 0:
+			main.selected = sim.dev.shot_throng
+		if sim.dev.shot_factory >= 0:
+			main.selected_bld = sim.dev.shot_factory
+		var reach: float = float(sim.dev.shot_span)
 		var half_w := reach * sqrt(2.0)
 		var half_h := reach * INV_SQRT2
 		var view := main.get_viewport_rect().size
 		var zoom := minf(view.x / (half_w * 2.0 + 64.0), view.y / (half_h * 2.0 + 96.0))
 		if path_saved:
 			main.cam_rig.set_zoom(4.0)
-			main.camera.position = main.cam_rig.to_iso(sim.shot_path)
+			main.camera.position = main.cam_rig.to_iso(sim.dev.shot_path)
 		else:
 			main.cam_rig.set_zoom(zoom)
-			main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
+			main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 		frames += 1
 		if not dos_saved:
 			if main.ui != null:
@@ -179,7 +179,7 @@ func tick_shot() -> void:
 			frames = 0
 			return
 		if not console_saved:
-			var show_console: bool = float(sim.shot_span) <= 360.0
+			var show_console: bool = float(sim.dev.shot_span) <= 360.0
 			main._set_hud_shown(false)
 			if main.kit_panel != null:
 				main.kit_panel.visible = false
@@ -195,7 +195,6 @@ func tick_shot() -> void:
 				main.console_ui.layout_console()
 				if main.gaze_text != null:
 					main.gaze_text.text = "[SHOT] Placeholder console text."
-				sim.shown_dialogue = true
 			if frames < SETTLE_FRAMES:
 				return
 			if not save_shot(main.get_viewport(), "res://shots/console.png"):
@@ -342,17 +341,17 @@ func tick_shot() -> void:
 				main.focus_frame.visible = false
 			if main.focus_box != null:
 				main.focus_box.visible = false
-			if sim.barks.is_empty() and sim.shot_throng >= 0:
+			if sim.barks.is_empty() and sim.dev.shot_throng >= 0:
 				(
 					sim
 					. barks
 					. append(
 						{
-							"id": sim.shot_throng,
+							"id": sim.dev.shot_throng,
 							"icon": Catalog.ICON_APPLE,
 							"t": SHOT_BARK_T,
-							"x": sim.pos_x[sim.shot_throng],
-							"y": sim.pos_y[sim.shot_throng],
+							"x": sim.pos_x[sim.dev.shot_throng],
+							"y": sim.pos_y[sim.dev.shot_throng],
 						}
 					)
 				)
@@ -384,23 +383,23 @@ func tick_shot() -> void:
 		if not bubbles_saved:
 			if main.task_panel != null:
 				main.task_panel.visible = false
-			if sim.barks.is_empty() and sim.shot_throng >= 0:
+			if sim.barks.is_empty() and sim.dev.shot_throng >= 0:
 				(
 					sim
 					. barks
 					. append(
 						{
-							"id": sim.shot_throng,
+							"id": sim.dev.shot_throng,
 							"icon": Catalog.ICON_APPLE,
 							"t": SHOT_BARK_T,
-							"x": sim.pos_x[sim.shot_throng],
-							"y": sim.pos_y[sim.shot_throng],
+							"x": sim.pos_x[sim.dev.shot_throng],
+							"y": sim.pos_y[sim.dev.shot_throng],
 						}
 					)
 				)
-			if sim.shot_throng >= 0:
+			if sim.dev.shot_throng >= 0:
 				main.camera.position = main.cam_rig.to_iso(
-					Vector2(sim.pos_x[sim.shot_throng], sim.pos_y[sim.shot_throng])
+					Vector2(sim.pos_x[sim.dev.shot_throng], sim.pos_y[sim.dev.shot_throng])
 				)
 			main.cam_rig.set_zoom(3.0)
 			main.world_marks_ui.sync_marks()
@@ -419,7 +418,7 @@ func tick_shot() -> void:
 			if not save_shot(main.get_viewport(), "res://shots/island_all.png"):
 				main.get_tree().quit(1)
 				return
-			main.camera.position = main.cam_rig.to_iso(sim.shot_path)
+			main.camera.position = main.cam_rig.to_iso(sim.dev.shot_path)
 			main.cam_rig.set_zoom(4.0)
 			path_saved = true
 			frames = 0
@@ -455,12 +454,12 @@ func _tick_shot_bld_info() -> void:
 		main.task_panel.visible = false
 	main.prefs.crt_on = false
 	main.prefs.apply_crt()
-	main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
+	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 	frames += 1
 	match bld_info_phase:
 		0:
 			main.selected = -1
-			main.selected_bld = sim.shot_factory
+			main.selected_bld = sim.dev.shot_factory
 			sim.barks.clear()
 			main.cam_rig.set_zoom(2.0)
 			main.world_marks_ui.sync_marks()
@@ -474,7 +473,7 @@ func _tick_shot_bld_info() -> void:
 			frames = 0
 		1:
 			main.selected = -1
-			main.selected_bld = sim.shot_factory
+			main.selected_bld = sim.dev.shot_factory
 			main.cam_rig.set_zoom(1.0)
 			main.world_marks_ui.sync_marks()
 			if frames < SETTLE_FRAMES:
@@ -487,7 +486,7 @@ func _tick_shot_bld_info() -> void:
 			frames = 0
 		2:
 			main.selected = -1
-			main.selected_bld = sim.shot_factory
+			main.selected_bld = sim.dev.shot_factory
 			main.cam_rig.set_zoom(3.2)
 			main.world_marks_ui.sync_marks()
 			if frames < SETTLE_FRAMES:
@@ -504,25 +503,27 @@ func _tick_shot_bld_info() -> void:
 			if main.need_card != null:
 				main.need_card.visible = false
 			sim.barks.clear()
-			if sim.shot_throng >= 0:
+			if sim.dev.shot_throng >= 0:
 				(
 					sim
 					. barks
 					. append(
 						{
-							"id": sim.shot_throng,
+							"id": sim.dev.shot_throng,
 							"icon": Catalog.ICON_DWELL,
 							"t": SHOT_BARK_T,
-							"x": sim.pos_x[sim.shot_throng],
-							"y": sim.pos_y[sim.shot_throng],
+							"x": sim.pos_x[sim.dev.shot_throng],
+							"y": sim.pos_y[sim.dev.shot_throng],
 						}
 					)
 				)
 			main.cam_rig.set_zoom(2.0)
 			main.camera.position = (
-				main.cam_rig.to_iso(Vector2(sim.pos_x[sim.shot_throng], sim.pos_y[sim.shot_throng]))
-				if sim.shot_throng >= 0
-				else main.cam_rig.to_iso(sim.shot_focus)
+				main.cam_rig.to_iso(
+					Vector2(sim.pos_x[sim.dev.shot_throng], sim.pos_y[sim.dev.shot_throng])
+				)
+				if sim.dev.shot_throng >= 0
+				else main.cam_rig.to_iso(sim.dev.shot_focus)
 			)
 			main.world_marks_ui.sync_marks()
 			if frames < SETTLE_FRAMES:
@@ -561,7 +562,12 @@ func _tick_shot_bld_info() -> void:
 			if not save_shot(main.get_viewport(), "res://shots/bubbles_zoom_near.png"):
 				main.get_tree().quit(1)
 				return
-			print("SHOT BLD INFO DONE theatre=%s throng=%s" % [sim.shot_factory, sim.shot_throng])
+			print(
+				(
+					"SHOT BLD INFO DONE theatre=%s throng=%s"
+					% [sim.dev.shot_factory, sim.dev.shot_throng]
+				)
+			)
 			done = true
 			main.get_tree().quit(0)
 
@@ -574,8 +580,8 @@ func apply_outline_marks() -> void:
 	main.outlined_bld_ids.clear()
 	if outline_phase != 0:
 		return
-	if sim.shot_throng >= 0:
-		main.outlined_throng_ids[sim.shot_throng] = true
+	if sim.dev.shot_throng >= 0:
+		main.outlined_throng_ids[sim.dev.shot_throng] = true
 	for raw_id in sim.get_meta("shot_outline_feats", []):
 		main.outlined_feat_ids[int(raw_id)] = true
 	var tub_id := int(sim.get_meta("shot_outline_tub", -1))
@@ -596,7 +602,7 @@ func _tick_shot_outline() -> void:
 		main.task_panel.visible = false
 	main.prefs.crt_on = false
 	main.prefs.apply_crt()
-	main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
+	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 	main.cam_rig.set_zoom(1.8)
 	frames += 1
 	match outline_phase:
@@ -616,7 +622,7 @@ func _tick_shot_outline() -> void:
 			frames = 0
 		_:
 			main.selected = -1
-			main.selected_bld = sim.shot_factory
+			main.selected_bld = sim.dev.shot_factory
 			main.market_open = false
 			apply_outline_marks()
 			main.world_marks_ui.sync_marks()
@@ -626,7 +632,12 @@ func _tick_shot_outline() -> void:
 			if not save_shot(main.get_viewport(), "res://shots/outline_orange.png"):
 				main.get_tree().quit(1)
 				return
-			print("SHOT OUTLINE DONE throng=%s theatre=%s" % [sim.shot_throng, sim.shot_factory])
+			print(
+				(
+					"SHOT OUTLINE DONE throng=%s theatre=%s"
+					% [sim.dev.shot_throng, sim.dev.shot_factory]
+				)
+			)
 			done = true
 			main.get_tree().quit(0)
 
@@ -644,13 +655,13 @@ func _tick_shot_market() -> void:
 		main.task_panel.visible = false
 	main.prefs.crt_on = false
 	main.prefs.apply_crt()
-	main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
+	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 	main.cam_rig.set_zoom(1.6)
 	frames += 1
 	match market_phase:
 		0:
 			main.selected = -1
-			main.selected_bld = sim.shot_factory
+			main.selected_bld = sim.dev.shot_factory
 			main.market_open = false
 			main.market_sig = ""
 			main._sync_market()
@@ -668,7 +679,7 @@ func _tick_shot_market() -> void:
 			for key in Catalog.MARKET.keys():
 				sim.unlocks[str(key)] = false
 			main.selected = -1
-			main.selected_bld = sim.shot_factory
+			main.selected_bld = sim.dev.shot_factory
 			main.market_open = true
 			main.market_sig = ""
 			main._sync_market()
@@ -686,7 +697,7 @@ func _tick_shot_market() -> void:
 			sim.unlocks.pickaxe = true
 			sim.unlocks.mine = true
 			main.selected = -1
-			main.selected_bld = sim.shot_factory
+			main.selected_bld = sim.dev.shot_factory
 			main.market_open = true
 			main.market_sig = ""
 			main._sync_market()
@@ -704,7 +715,7 @@ func _tick_shot_market() -> void:
 			for key in Catalog.MARKET.keys():
 				sim.unlocks[str(key)] = true
 			main.selected = -1
-			main.selected_bld = sim.shot_factory
+			main.selected_bld = sim.dev.shot_factory
 			main.market_open = true
 			main.market_sig = ""
 			main._sync_market()
@@ -715,7 +726,7 @@ func _tick_shot_market() -> void:
 			if not save_shot(main.get_viewport(), "res://shots/market_empty.png"):
 				main.get_tree().quit(1)
 				return
-			print("SHOT MARKET DONE market=%s" % sim.shot_factory)
+			print("SHOT MARKET DONE market=%s" % sim.dev.shot_factory)
 			done = true
 			main.get_tree().quit(0)
 
@@ -732,22 +743,22 @@ func _tick_shot_needs() -> void:
 		main.gaze_panel.visible = false
 	main.prefs.crt_on = false
 	main.prefs.apply_crt()
-	if sim.shot_throng >= 0:
-		main.selected = sim.shot_throng
+	if sim.dev.shot_throng >= 0:
+		main.selected = sim.dev.shot_throng
 	main.cam_rig.set_zoom(3.2)
-	main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
+	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 	main._sync_hud(0.0)
 	if "task_panel" in main and main.task_panel != null:
 		main.task_panel.visible = false
 	frames += 1
-	if frames == 8 and sim.shot_throng >= 0:
-		sim.fed[sim.shot_throng] = 18.0
-		sim.amused[sim.shot_throng] = 0.0
-		sim.clean[sim.shot_throng] = 0.0
-	if frames == 18 and sim.shot_throng >= 0:
-		sim.fed[sim.shot_throng] = 100.0
-		sim.amused[sim.shot_throng] = 100.0
-		sim.clean[sim.shot_throng] = 100.0
+	if frames == 8 and sim.dev.shot_throng >= 0:
+		sim.fed[sim.dev.shot_throng] = 18.0
+		sim.amused[sim.dev.shot_throng] = 0.0
+		sim.clean[sim.dev.shot_throng] = 0.0
+	if frames == 18 and sim.dev.shot_throng >= 0:
+		sim.fed[sim.dev.shot_throng] = 100.0
+		sim.amused[sim.dev.shot_throng] = 100.0
+		sim.clean[sim.dev.shot_throng] = 100.0
 	main.world_marks_ui.sync_need_bars()
 	if frames == 14:
 		RenderingServer.force_draw()
@@ -765,9 +776,9 @@ func _tick_shot_needs() -> void:
 		(
 			"SHOT NEEDS DONE fed=%.0f amused=%.0f clean=%.0f"
 			% [
-				sim.fed[sim.shot_throng] if sim.shot_throng >= 0 else -1.0,
-				sim.amused[sim.shot_throng] if sim.shot_throng >= 0 else -1.0,
-				sim.clean[sim.shot_throng] if sim.shot_throng >= 0 else -1.0,
+				sim.fed[sim.dev.shot_throng] if sim.dev.shot_throng >= 0 else -1.0,
+				sim.amused[sim.dev.shot_throng] if sim.dev.shot_throng >= 0 else -1.0,
+				sim.clean[sim.dev.shot_throng] if sim.dev.shot_throng >= 0 else -1.0,
 			]
 		)
 	)
@@ -785,9 +796,9 @@ func _tick_shot_carry() -> void:
 		main.task_panel.visible = false
 	main.prefs.crt_on = false
 	main.prefs.apply_crt()
-	main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
+	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 	var view := main.get_viewport_rect().size
-	var reach: float = float(sim.shot_span)
+	var reach: float = float(sim.dev.shot_span)
 	var half_w := reach * sqrt(2.0)
 	var half_h := reach * INV_SQRT2
 	var zoom := minf(view.x / (half_w * 2.0 + 48.0), view.y / (half_h * 2.0 + 64.0))
@@ -804,7 +815,7 @@ func _tick_shot_carry() -> void:
 		if sim.state[i] != Catalog.ST_LIVING:
 			continue
 		carriers += 1
-		carry_fs.append(main.anim_frames.frame(i, sim.time))
+		carry_fs.append(main.anim_frames.frame(i, main.anim_time))
 	print(
 		(
 			"SHOT CARRY frames=%s ore=%d wood=%d bone=%d carriers=%d carry=%s"
@@ -834,7 +845,7 @@ func _tick_shot_round() -> void:
 		main.task_panel.visible = false
 	main.prefs.crt_on = false
 	main.prefs.apply_crt()
-	main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
+	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 	main.cam_rig.set_zoom(5.0)
 	var round_b := {}
 	for b in sim.buildings:
@@ -953,26 +964,26 @@ func _tick_shot_fx() -> void:
 		{"id": "feat:fire", "wait": FX_WAIT_FRAMES, "path": "res://shots/fx_feat_fire.png"},
 	]
 	if not fx_saved:
-		if not main.dev_on:
-			main._enter_dev()
+		if not main.dev_client.dev_on:
+			main.dev_client.enter_bench()
 			frames = 0
 			return
-		if main.dev_bench == null:
+		if main.dev_client.dev_bench == null:
 			print("SHOT FAIL no dev_bench")
 			main.get_tree().quit(1)
 			return
-		if not bool(main.dev_bench.effect_mode):
-			main.dev_bench._show_effects()
+		if not bool(main.dev_client.dev_bench.effect_mode):
+			main.dev_client.dev_bench._show_effects()
 			frames = 0
 			return
 		var spec: Dictionary = cases[mini(fx_i, cases.size() - 1)]
-		if str(main.dev_bench.effect_id) != str(spec.id):
-			main.dev_bench._select_effect(str(spec.id))
-			main.dev_bench.effect_playing = true
-			main.dev_bench._sync_effect_play_button()
+		if str(main.dev_client.dev_bench.effect_id) != str(spec.id):
+			main.dev_client.dev_bench._select_effect(str(spec.id))
+			main.dev_client.dev_bench.effect_playing = true
+			main.dev_client.dev_bench._sync_effect_play_button()
 			for _i in FX_PREROLL_STEPS:
-				main.dev_bench._tick_effect(FX_PREROLL_DT)
-			main.dev_bench.effect_t = 2.5
+				main.dev_client.dev_bench._tick_effect(FX_PREROLL_DT)
+			main.dev_client.dev_bench.effect_t = 2.5
 			frames = 0
 			return
 		frames += 1
@@ -983,18 +994,18 @@ func _tick_shot_fx() -> void:
 				"SHOT FX id=%s fed=%.1f fun=%.1f clean=%.1f clip=%s gauge=%s ring=%s ui=%s"
 				% [
 					spec.id,
-					main.dev_bench.effect_fed,
-					main.dev_bench.effect_fun,
-					main.dev_bench.effect_clean,
-					main.dev_bench.effect_clip,
+					main.dev_client.dev_bench.effect_fed,
+					main.dev_client.dev_bench.effect_fun,
+					main.dev_client.dev_bench.effect_clean,
+					main.dev_client.dev_bench.effect_clip,
 					(
-						main.dev_bench.effect_gauge.visible
-						if main.dev_bench.effect_gauge != null
+						main.dev_client.dev_bench.effect_gauge.visible
+						if main.dev_client.dev_bench.effect_gauge != null
 						else false
 					),
 					(
-						main.dev_bench.effect_ring.visible
-						if main.dev_bench.effect_ring != null
+						main.dev_client.dev_bench.effect_ring.visible
+						if main.dev_client.dev_bench.effect_ring != null
 						else false
 					),
 					main.ui.visible if main.ui != null else false,
@@ -1039,7 +1050,7 @@ func _tick_shot_apple() -> void:
 	main.prefs.crt_on = false
 	main.prefs.apply_crt()
 	main.cam_rig.set_zoom(5.5)
-	main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
+	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 
 	if apple_phase == 0:
 		# Keep simulation held while binding actors and capturing initial state.
@@ -1253,12 +1264,12 @@ func _bld_goo_hide_ui() -> void:
 ## Frames camera from shot_span around shot_focus.
 func _bld_goo_frame_camera() -> void:
 	var view := main.get_viewport_rect().size
-	var reach: float = float(sim.shot_span)
+	var reach: float = float(sim.dev.shot_span)
 	var half_w := reach * sqrt(2.0)
 	var half_h := reach * INV_SQRT2
 	var zoom := minf(view.x / (half_w * 2.0 + 64.0), view.y / (half_h * 2.0 + 96.0))
 	main.cam_rig.set_zoom(clampf(zoom, 1.2, 3.5))
-	main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
+	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 
 
 ## Validates idle/active/goo sprites before goo PNG.
@@ -1332,29 +1343,29 @@ func _bld_goo_assert_overlays(row: Dictionary, name: String) -> bool:
 func _tick_shot_bld_goo() -> void:
 	# Per kind: idle | active | goo row shot, then mop before/after + logic sweep.
 	_bld_goo_hide_ui()
-	var kinds: Array = sim.harness._shot_bld_goo_kinds()
+	var kinds: Array = sim.dev.harness._shot_bld_goo_kinds()
 	if bld_goo_phase == 0:
 		if bld_goo_i >= kinds.size():
 			bld_goo_phase = 1
 			frames = 0
 			# Prep mop scene on dwell.
 			var dwell_kind := Catalog.BLD_DWELL
-			sim.harness._clear_shot_props()
-			var at: Vector2 = sim.harness._shot_force_pad(dwell_kind, 256.0, 256.0)
+			sim.dev.harness._clear_shot_props()
+			var at: Vector2 = sim.dev.harness._shot_force_pad(dwell_kind, 256.0, 256.0)
 			var b: Dictionary = sim.world_entities._add_building(dwell_kind, at.x, at.y)
 			if b.is_empty():
 				print("SHOT BLD GOO FAIL mop place dwell")
 				main.get_tree().quit(1)
 				return
-			sim.harness._shot_paint_building_goo(b)
+			sim.dev.harness._shot_paint_building_goo(b)
 			bld_goo_mop_id = int(b.id)
-			sim.shot_focus = Vector2(float(b.x), float(b.y))
-			sim.shot_span = 90.0
+			sim.dev.shot_focus = Vector2(float(b.x), float(b.y))
+			sim.dev.shot_span = 90.0
 			sim.view_rect = Rect2(
-				sim.shot_focus.x - sim.shot_span,
-				sim.shot_focus.y - sim.shot_span,
-				sim.shot_span * 2.0,
-				sim.shot_span * 2.0
+				sim.dev.shot_focus.x - sim.dev.shot_span,
+				sim.dev.shot_focus.y - sim.dev.shot_span,
+				sim.dev.shot_span * 2.0,
+				sim.dev.shot_span * 2.0
 			)
 			sim.smoke_hold = true
 			sim.spatial._rebuild_hash()
@@ -1367,7 +1378,7 @@ func _tick_shot_bld_goo() -> void:
 			return
 		var spec: Dictionary = kinds[bld_goo_i]
 		if frames == 0:
-			var row: Dictionary = sim.harness._shot_place_bld_row(int(spec.kind))
+			var row: Dictionary = sim.dev.harness._shot_place_bld_row(int(spec.kind))
 			if row.has("error"):
 				print("SHOT BLD GOO FAIL %s" % str(row.error))
 				main.get_tree().quit(1)
@@ -1404,7 +1415,7 @@ func _tick_shot_bld_goo() -> void:
 		if not save_shot(main.get_viewport(), "res://shots/bld_mop_before.png"):
 			main.get_tree().quit(1)
 			return
-		sim.harness._shot_mop_building(b)
+		sim.dev.harness._shot_mop_building(b)
 		sim.building_sim._tick_buildings(FRAME_DT)
 		if sim.building_sim.building_is_polluted(b):
 			print("SHOT BLD GOO FAIL mop left dwell polluted")
@@ -1427,19 +1438,19 @@ func _tick_shot_bld_goo() -> void:
 		# Logic sweep: every goo-capable kind pollutes then cleans under mop.
 		for spec in kinds:
 			var kind := int(spec.kind)
-			sim.harness._clear_shot_props()
-			var at: Vector2 = sim.harness._shot_force_pad(kind, 256.0, 256.0)
+			sim.dev.harness._clear_shot_props()
+			var at: Vector2 = sim.dev.harness._shot_force_pad(kind, 256.0, 256.0)
 			var b2: Dictionary = sim.world_entities._add_building(kind, at.x, at.y)
 			if b2.is_empty():
 				print("SHOT BLD GOO FAIL mop-loop place %s" % str(spec.name))
 				main.get_tree().quit(1)
 				return
-			sim.harness._shot_paint_building_goo(b2)
+			sim.dev.harness._shot_paint_building_goo(b2)
 			if not sim.building_sim.building_is_polluted(b2):
 				print("SHOT BLD GOO FAIL mop-loop %s not polluted" % str(spec.name))
 				main.get_tree().quit(1)
 				return
-			sim.harness._shot_mop_building(b2)
+			sim.dev.harness._shot_mop_building(b2)
 			sim.building_sim._tick_buildings(FRAME_DT)
 			if sim.building_sim.building_is_polluted(b2):
 				print("SHOT BLD GOO FAIL mop-loop %s still polluted" % str(spec.name))
@@ -1465,7 +1476,7 @@ func _tick_shot_blood() -> void:
 		main.prefs.crt_on = false
 		main.prefs.apply_crt()
 		main.cam_rig.set_zoom(3.0)
-		main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
+		main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 	frames += 1
 	if blood_phase == 0:
 		if frames < SETTLE_FRAMES:
@@ -1486,7 +1497,7 @@ func _tick_shot_blood() -> void:
 			main.get_tree().quit(1)
 			return
 		main.cam_rig.set_zoom(5.0)
-		main.camera.position = main.cam_rig.to_iso(sim.shot_focus + Vector2(48.0, 0.0))
+		main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus + Vector2(48.0, 0.0))
 		blood_phase = 1
 		frames = 0
 		return
@@ -1515,7 +1526,7 @@ func _tick_shot_wash() -> void:
 		main.prefs.apply_crt()
 		main.tool = Catalog.TOOL_SPONGE
 		main.cam_rig.set_zoom(3.0)
-		main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
+		main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 		print(
 			(
 				"SHOT WASH SCALE sponge_suds=%.2f sparkle=%.2f stroke_min=%.2f"
@@ -1530,7 +1541,7 @@ func _tick_shot_wash() -> void:
 	main.sponge_tracking = true
 	# Simulate gentle rub (was failing when stroke_min was 2.0).
 	var scrub_at = Vector2(
-		sim.shot_focus.x - 36.0 + sin(float(frames) * 0.9) * 3.0, sim.shot_focus.y
+		sim.dev.shot_focus.x - 36.0 + sin(float(frames) * 0.9) * 3.0, sim.dev.shot_focus.y
 	)
 	var stroke := 0.0 if frames <= 1 else scrub_at.distance_to(main.sponge_last)
 	main.sponge_last = scrub_at
@@ -1590,7 +1601,7 @@ func _tick_shot_ball() -> void:
 		main.prefs.crt_on = false
 		main.prefs.apply_crt()
 		main.cam_rig.set_zoom(3.0)
-		main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
+		main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 		var hw := ThrongClips.frame_at("ThrongA_Happy_Walk", 0)
 		var df := ThrongClips.frame_at("ThrongA_Default", 0)
 		print(
@@ -1653,7 +1664,7 @@ func _tick_shot_dirt() -> void:
 			if sim.state[i] == Catalog.ST_LIVING:
 				sim.state[i] = Catalog.ST_VACANT
 		main.cam_rig.set_zoom(2.0)
-		main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
+		main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 		_build_dirt_screen_board()
 	frames += 1
 	if frames < SETTLE_FRAMES:

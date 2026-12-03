@@ -8,7 +8,6 @@ const ProgressionCatalog := preload("res://scripts/data/progression_catalog.gd")
 const TiovivoLabTune := preload("res://scripts/data/tune/tiovivo_lab_tune.gd")
 const SaveSystemScript := preload("res://scripts/core/sim/save_system.gd")
 const IslandGenScript := preload("res://scripts/core/sim/island_gen.gd")
-const SimHarnessScript := preload("res://scripts/core/sim/harness.gd")
 const SimPlayerToolsScript := preload("res://scripts/core/sim/player_tools.gd")
 const SimDialogueScript := preload("res://scripts/core/sim/dialogue.gd")
 const SimBuildingSimScript := preload("res://scripts/core/sim/building_sim.gd")
@@ -109,8 +108,6 @@ const PLAY_AURA_FUN := 6.0
 const BALL_KICK_FUN := 8.0
 ## Open grass around the egg so the opening shot stays clear of trees.
 const SPAWN_CLEAR := 110.0
-## Fixed RNG seed for smoke, shot, and save-perf runs so captures are reproducible.
-const TEST_WORLD_SEED := 12345
 ## Frame counter wraps back to 1 past this to avoid unbounded growth.
 const FRAME_I_WRAP := 1000000
 ## Bitmask on frame_i: entity lists compact every (mask + 1) frames even when not dirty.
@@ -126,8 +123,6 @@ const USEC_TO_MS := 0.001
 var testing := false
 ## Pauses advancement after bootstrap for deterministic smoke captures.
 var smoke_hold := false
-## Samples frame cost without pacing gameplay for benchmarks.
-var perf_mode := false
 ## Measures save/load only, without smoke-world hold.
 var save_perf_mode := false
 ## user:// path used for the next write or read of colony state.
@@ -218,46 +213,6 @@ var barks: Array = []
 var wear := {}
 ## Maps worn cells back to the agent or tool that caused them.
 var wear_from := {}
-## CLI flag to render marketing stills instead of playing.
-var shot_mode := false
-## Capture pass includes particle and pop effects.
-var shot_fx := false
-## Capture pass stages thronglets carrying haulables.
-var shot_carry := false
-## Capture pass stages the carousel scene.
-var shot_round := false
-## Capture pass stages apple-tree food loop.
-var shot_apple := false
-## Capture pass exaggerates need meters for readability.
-var shot_needs := false
-## Capture pass cycles showcase animation states.
-var shot_anims := false
-## Capture pass highlights dirt and cleaning.
-var shot_dirt := false
-## Capture pass highlights ball play.
-var shot_ball := false
-## Capture pass highlights sponge scrubbing.
-var shot_wash := false
-## Capture pass highlights goo on buildings.
-var shot_bld_goo := false
-## Capture pass highlights selected-building i-tooltip and HUD zoom scale.
-var shot_bld_info := false
-## Capture pass highlights the market card, orange select, and afford badges.
-var shot_market := false
-## Capture pass highlights VeniceSprites green tool outlines and orange building select.
-var shot_outline := false
-## Capture pass highlights violent death residue.
-var shot_blood := false
-## World point the marketing camera orbits.
-var shot_focus := Vector2(256, 256)
-## Radius around the focus point included in still framing.
-var shot_span := 210.0
-## Agent slot staged as hero for stills, or -1 for auto.
-var shot_throng := -1
-## Building id staged for factory stills, or -1.
-var shot_factory := -1
-## Waypoint used to pose walkers in still shots.
-var shot_path := Vector2(256, 256)
 ## Counter driving low-rate ambient sound variety.
 var ambient_n := 0
 ## Clean level below which ground wear decals accumulate.
@@ -594,8 +549,8 @@ var _rng := RandomNumberGenerator.new()
 var item_physics: ItemPhysics
 ## Delegated helper for island growth and prop scatter.
 var island_gen: IslandGen
-## Delegated smoke shots and automated assertion suite.
-var harness: SimHarness
+## Dev-only CLI test modes and harness; null in release builds.
+var dev: DevMode = null
 ## Delegated player tool actions.
 var player_tools: SimPlayerTools
 ## Delegated talks, gaze, ethics, and milestones.
@@ -618,12 +573,11 @@ var agent_move: SimAgentMove
 var agent_tick: SimAgentTick
 
 
-## Initializes physics, island gen, save slot, CLI modes, and bootstrap or smoke harness worlds.
+## Initializes physics, island gen, save slot, and (debug builds) the dev test-mode seam.
 func _ready() -> void:
 	item_physics = ItemPhysics.new(self)
 	island_gen = IslandGenScript.new(self)
 	save_system = SaveSystemScript.new(self)
-	harness = SimHarnessScript.new(self)
 	player_tools = SimPlayerToolsScript.new(self)
 	dialogue = SimDialogueScript.new(self)
 	building_sim = SimBuildingSimScript.new(self)
@@ -635,78 +589,17 @@ func _ready() -> void:
 	agent_move = SimAgentMoveScript.new(self)
 	agent_tick = SimAgentTickScript.new(self)
 	save_path = save_system.slot_path(SaveSystem.LIVE_SLOT)
-	var args := OS.get_cmdline_user_args()
-	perf_mode = args.has("--perf")
-	save_perf_mode = args.has("--save-perf")
-	shot_mode = (
-		args.has("--shot")
-		or args.has("--shot-fx")
-		or args.has("--shot-carry")
-		or args.has("--shot-round")
-		or args.has("--shot-apple")
-		or args.has("--shot-needs")
-		or args.has("--shot-anims")
-		or args.has("--shot-dirt")
-		or args.has("--shot-ball")
-		or args.has("--shot-wash")
-		or args.has("--shot-bld-goo")
-		or args.has("--shot-bld-info")
-		or args.has("--shot-market")
-		or args.has("--shot-outline")
-		or args.has("--shot-blood")
-	)
-	var pick_zoom_repro := args.has("--pick-zoom-repro")
-	testing = args.has("--smoke") or shot_mode or perf_mode or pick_zoom_repro or save_perf_mode
-	if args.has("--shot-fx"):
-		shot_fx = true
-	if args.has("--shot-carry"):
-		shot_carry = true
-	if args.has("--shot-round"):
-		shot_round = true
-	if args.has("--shot-apple"):
-		shot_apple = true
-	if args.has("--shot-needs"):
-		shot_needs = true
-	if args.has("--shot-anims"):
-		shot_anims = true
-	if args.has("--shot-dirt"):
-		shot_dirt = true
-	if args.has("--shot-ball"):
-		shot_ball = true
-	if args.has("--shot-wash"):
-		shot_wash = true
-	if args.has("--shot-bld-goo"):
-		shot_bld_goo = true
-	if args.has("--shot-bld-info"):
-		shot_bld_info = true
-	if args.has("--shot-market"):
-		shot_market = true
-	if args.has("--shot-outline"):
-		shot_outline = true
-	if args.has("--shot-blood"):
-		shot_blood = true
-	if testing and not save_perf_mode:
-		# Keep smoke/shot/perf saves inside the project so headless CI sandboxes can write.
-		save_path = ProjectSettings.globalize_path("res://shots/thronglets_smoke.save")
-		world_seed = TEST_WORLD_SEED
-		seed(world_seed)
-		# Perf / pick-zoom repro must keep the sim stepping; smoke/shot freeze until harness moves.
-		smoke_hold = not perf_mode and not pick_zoom_repro
-	elif save_perf_mode:
-		# Keep the real user:// slot path; harness loads the player's save.
-		smoke_hold = false
-		world_seed = TEST_WORLD_SEED
-		seed(world_seed)
-	else:
-		world_seed = randi()
+	world_seed = randi()
+	if OS.is_debug_build():
+		dev = DevMode.from_cmdline(self)
+		dev.configure(self)
 	hash_head.resize(Catalog.HASH_SIZE)
 	hash_head.fill(-1)
 	world_entities._load_biomes()
 	dialogue._init_unlocks()
-	if testing and not save_perf_mode:
+	if dev != null and dev.bootstraps_world():
 		world_entities._bootstrap_new()
-	if testing and not perf_mode and not pick_zoom_repro and not save_perf_mode:
-		_begin_smoke()
+		dev.start(self)
 
 
 ## Godot frame driver: runs one simulation step unless paused or held for smoke captures.
@@ -727,40 +620,6 @@ func _process(delta: float) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and not testing and session_live and not game_over:
 		save_system.save_progress()
-
-
-## After one frame, runs screenshot prep scenes or the automated smoke assertion suite.
-func _begin_smoke() -> void:
-	await get_tree().process_frame
-	if shot_mode:
-		if shot_carry:
-			harness._prep_shot_carry()
-		elif shot_round:
-			harness._prep_shot_round()
-		elif shot_apple:
-			harness._prep_shot_apple()
-		elif shot_needs:
-			harness._prep_shot_needs()
-		elif shot_dirt:
-			harness._prep_shot_dirt()
-		elif shot_ball:
-			harness._prep_shot_ball()
-		elif shot_wash:
-			harness._prep_shot_wash()
-		elif shot_bld_goo:
-			harness._prep_shot_bld_goo()
-		elif shot_bld_info:
-			harness._prep_shot_bld_info()
-		elif shot_market:
-			harness._prep_shot_market()
-		elif shot_outline:
-			harness._prep_shot_outline()
-		elif shot_blood:
-			harness._prep_shot_blood()
-		else:
-			harness._prep_shot_world()
-		return
-	harness._run_checks()
 
 
 ## Central per-frame simulation pass: world systems, agents, barks, milestones, voice, and autosave.

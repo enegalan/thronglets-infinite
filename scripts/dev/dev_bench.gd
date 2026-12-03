@@ -727,7 +727,7 @@ func input(event: InputEvent) -> void:
 					lab_drag_agent = -1
 					lab_drag_carousel = false
 				else:
-					main._leave_dev()
+					main.dev_client.leave_bench()
 				main.get_viewport().set_input_as_handled()
 				return
 			if event.keycode == KEY_DELETE or event.keycode == KEY_BACKSPACE:
@@ -754,7 +754,7 @@ func input(event: InputEvent) -> void:
 			elif move_uid >= 0:
 				move_uid = -1
 			else:
-				main._leave_dev()
+				main.dev_client.leave_bench()
 			main.get_viewport().set_input_as_handled()
 
 
@@ -1545,7 +1545,7 @@ func _build_ui() -> void:
 	actions.add_child(_text_button("EFFECTS", _show_effects))
 	actions.add_child(_text_button("LAB TIOVIVO", _show_lab))
 	actions.add_child(_text_button("LAB PATH", _show_path_lab))
-	actions.add_child(_text_button("MENU", main._leave_dev))
+	actions.add_child(_text_button("MENU", main.dev_client.leave_bench))
 	status = Label.new()
 	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -2039,7 +2039,7 @@ func _build_throng_ui(theme: Theme, root: Control) -> void:
 	save_row.add_child(_text_button("EFFECTS", _show_effects))
 	save_row.add_child(_text_button("LAB TIOVIVO", _show_lab))
 	save_row.add_child(_text_button("LAB PATH", _show_path_lab))
-	save_row.add_child(_text_button("MENU", main._leave_dev))
+	save_row.add_child(_text_button("MENU", main.dev_client.leave_bench))
 	throng_status = Label.new()
 	throng_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	throng_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -2117,7 +2117,7 @@ func _build_effect_ui(theme: Theme, root: Control) -> void:
 	actions.add_child(_text_button("ANIM", _show_throng))
 	actions.add_child(_text_button("LAB TIOVIVO", _show_lab))
 	actions.add_child(_text_button("LAB PATH", _show_path_lab))
-	actions.add_child(_text_button("MENU", main._leave_dev))
+	actions.add_child(_text_button("MENU", main.dev_client.leave_bench))
 	effect_status = Label.new()
 	effect_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	effect_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -3990,7 +3990,7 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 	actions.add_child(_text_button("ANIM", _show_throng))
 	actions.add_child(_text_button("EFFECTS", _show_effects))
 	actions.add_child(_text_button("LAB PATH", _show_path_lab))
-	actions.add_child(_text_button("MENU", main._leave_dev))
+	actions.add_child(_text_button("MENU", main.dev_client.leave_bench))
 	lab_status = Label.new()
 	lab_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lab_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

@@ -252,13 +252,13 @@ func _shot_place_bld_row(kind: int) -> Dictionary:
 	_shot_activate_building(out.active)
 	_shot_paint_building_goo(out.goo)
 	var span = gap + float(size.x) * float(Catalog.TILE) * 0.75
-	sim.shot_focus = out.focus
-	sim.shot_span = maxf(120.0, span)
+	sim.dev.shot_focus = out.focus
+	sim.dev.shot_span = maxf(120.0, span)
 	sim.view_rect = Rect2(
-		sim.shot_focus.x - sim.shot_span,
-		sim.shot_focus.y - sim.shot_span,
-		sim.shot_span * 2.0,
-		sim.shot_span * 2.0
+		sim.dev.shot_focus.x - sim.dev.shot_span,
+		sim.dev.shot_focus.y - sim.dev.shot_span,
+		sim.dev.shot_span * 2.0,
+		sim.dev.shot_span * 2.0
 	)
 	sim.spatial._rebuild_hash()
 	sim.smoke_hold = true
@@ -281,28 +281,31 @@ func _prep_shot_bld_info() -> void:
 		print("SHOT BLD INFO FAIL theatre place")
 		sim.smoke_hold = true
 		return
-	sim.shot_factory = int(theatre.id)
+	sim.dev.shot_factory = int(theatre.id)
 	var throng_at := at + Vector2(48.0, 16.0)
-	sim.shot_throng = sim.world_entities._push_slot(
+	sim.dev.shot_throng = sim.world_entities._push_slot(
 		throng_at.x, throng_at.y, 90.0, 90.0, 90.0, 0.0, 0
 	)
-	if sim.shot_throng >= 0:
-		sim.dir_x[sim.shot_throng] = 0.0
-		sim.dir_y[sim.shot_throng] = 0.0
-		sim.act[sim.shot_throng] = 0
+	if sim.dev.shot_throng >= 0:
+		sim.dir_x[sim.dev.shot_throng] = 0.0
+		sim.dir_y[sim.dev.shot_throng] = 0.0
+		sim.act[sim.dev.shot_throng] = 0
 		sim.peak = maxi(sim.peak, 1)
-	sim.shot_focus = at
-	sim.shot_span = 96.0
+	sim.dev.shot_focus = at
+	sim.dev.shot_span = 96.0
 	sim.view_rect = Rect2(
-		sim.shot_focus.x - sim.shot_span,
-		sim.shot_focus.y - sim.shot_span,
-		sim.shot_span * 2.0,
-		sim.shot_span * 2.0
+		sim.dev.shot_focus.x - sim.dev.shot_span,
+		sim.dev.shot_focus.y - sim.dev.shot_span,
+		sim.dev.shot_span * 2.0,
+		sim.dev.shot_span * 2.0
 	)
 	sim.spatial._rebuild_hash()
 	sim.smoke_hold = true
 	print(
-		"SHOT BLD INFO READY theatre=%s throng=%s at=%s" % [sim.shot_factory, sim.shot_throng, at]
+		(
+			"SHOT BLD INFO READY theatre=%s throng=%s at=%s"
+			% [sim.dev.shot_factory, sim.dev.shot_throng, at]
+		)
 	)
 
 
@@ -322,7 +325,7 @@ func _prep_shot_outline() -> void:
 		sim.dir_y[throng_id] = 0.0
 		sim.act[throng_id] = 0
 		sim.peak = maxi(sim.peak, 1)
-		sim.shot_throng = throng_id
+		sim.dev.shot_throng = throng_id
 	var feat_ids: Array = []
 	for spec in [
 		{"kind": Catalog.FEAT_TREE, "ore": 0, "off": Vector2(28.0, -20.0)},
@@ -353,23 +356,23 @@ func _prep_shot_outline() -> void:
 		print("SHOT OUTLINE FAIL theatre")
 		sim.smoke_hold = true
 		return
-	sim.shot_factory = int(theatre.id)
+	sim.dev.shot_factory = int(theatre.id)
 	sim.set_meta("shot_outline_feats", feat_ids)
 	sim.set_meta("shot_outline_tub", int(tub.id))
-	sim.shot_focus = focus
-	sim.shot_span = 110.0
+	sim.dev.shot_focus = focus
+	sim.dev.shot_span = 110.0
 	sim.view_rect = Rect2(
-		sim.shot_focus.x - sim.shot_span,
-		sim.shot_focus.y - sim.shot_span,
-		sim.shot_span * 2.0,
-		sim.shot_span * 2.0
+		sim.dev.shot_focus.x - sim.dev.shot_span,
+		sim.dev.shot_focus.y - sim.dev.shot_span,
+		sim.dev.shot_span * 2.0,
+		sim.dev.shot_span * 2.0
 	)
 	sim.spatial._rebuild_hash()
 	sim.smoke_hold = true
 	print(
 		(
 			"SHOT OUTLINE READY throng=%s feats=%s tub=%s theatre=%s"
-			% [sim.shot_throng, feat_ids, int(tub.id), sim.shot_factory]
+			% [sim.dev.shot_throng, feat_ids, int(tub.id), sim.dev.shot_factory]
 		)
 	)
 
@@ -393,18 +396,18 @@ func _prep_shot_market() -> void:
 		print("SHOT MARKET FAIL market place")
 		sim.smoke_hold = true
 		return
-	sim.shot_factory = int(market.id)
-	sim.shot_focus = at
-	sim.shot_span = 110.0
+	sim.dev.shot_factory = int(market.id)
+	sim.dev.shot_focus = at
+	sim.dev.shot_span = 110.0
 	sim.view_rect = Rect2(
-		sim.shot_focus.x - sim.shot_span,
-		sim.shot_focus.y - sim.shot_span,
-		sim.shot_span * 2.0,
-		sim.shot_span * 2.0
+		sim.dev.shot_focus.x - sim.dev.shot_span,
+		sim.dev.shot_focus.y - sim.dev.shot_span,
+		sim.dev.shot_span * 2.0,
+		sim.dev.shot_span * 2.0
 	)
 	sim.spatial._rebuild_hash()
 	sim.smoke_hold = true
-	print("SHOT MARKET READY market=%s at=%s gems=%s" % [sim.shot_factory, at, sim.gems])
+	print("SHOT MARKET READY market=%s at=%s gems=%s" % [sim.dev.shot_factory, at, sim.gems])
 
 
 ## Screenshot setup: unlocks major buildings and frames the goo comparison scene.
@@ -419,13 +422,13 @@ func _prep_shot_bld_goo() -> void:
 	sim.unlocks.factory2 = true
 	sim.unlocks.mop = true
 	_clear_shot_props()
-	sim.shot_focus = Vector2(256.0, 256.0)
-	sim.shot_span = 140.0
+	sim.dev.shot_focus = Vector2(256.0, 256.0)
+	sim.dev.shot_span = 140.0
 	sim.view_rect = Rect2(
-		sim.shot_focus.x - sim.shot_span,
-		sim.shot_focus.y - sim.shot_span,
-		sim.shot_span * 2.0,
-		sim.shot_span * 2.0
+		sim.dev.shot_focus.x - sim.dev.shot_span,
+		sim.dev.shot_focus.y - sim.dev.shot_span,
+		sim.dev.shot_span * 2.0,
+		sim.dev.shot_span * 2.0
 	)
 	sim.smoke_hold = true
 	print("SHOT BLD GOO READY")
@@ -453,13 +456,13 @@ func _prep_shot_blood() -> void:
 		sim.dir_y[splash_id] = 0.0
 		sim.player_tools._splash_kill(sim.pos_x[splash_id], sim.pos_y[splash_id], 8.0)
 	sim.peak = maxi(sim.peak, 3)
-	sim.shot_focus = Vector2(ax, ay)
-	sim.shot_span = 80.0
+	sim.dev.shot_focus = Vector2(ax, ay)
+	sim.dev.shot_span = 80.0
 	sim.view_rect = Rect2(
-		sim.shot_focus.x - sim.shot_span,
-		sim.shot_focus.y - sim.shot_span,
-		sim.shot_span * 2.0,
-		sim.shot_span * 2.0
+		sim.dev.shot_focus.x - sim.dev.shot_span,
+		sim.dev.shot_focus.y - sim.dev.shot_span,
+		sim.dev.shot_span * 2.0,
+		sim.dev.shot_span * 2.0
 	)
 	sim.smoke_hold = true
 	sim.spatial._rebuild_hash()
@@ -503,13 +506,13 @@ func _prep_shot_wash() -> void:
 		sim.cheer_t[done_id] = sim.WASH_FX_LIFE
 		sim.player_tools._pop_wash_sparkle(done_id)
 	sim.peak = maxi(sim.peak, 2)
-	sim.shot_focus = Vector2(ax, ay)
-	sim.shot_span = 72.0
+	sim.dev.shot_focus = Vector2(ax, ay)
+	sim.dev.shot_span = 72.0
 	sim.view_rect = Rect2(
-		sim.shot_focus.x - sim.shot_span,
-		sim.shot_focus.y - sim.shot_span,
-		sim.shot_span * 2.0,
-		sim.shot_span * 2.0
+		sim.dev.shot_focus.x - sim.dev.shot_span,
+		sim.dev.shot_focus.y - sim.dev.shot_span,
+		sim.dev.shot_span * 2.0,
+		sim.dev.shot_span * 2.0
 	)
 	sim.unlocks.sponge = true
 	sim.smoke_hold = true
@@ -553,13 +556,13 @@ func _prep_shot_ball() -> void:
 			Catalog.item_sprite_scale(Catalog.ITEM_BALL)
 		)
 	sim.peak = maxi(sim.peak, 3)
-	sim.shot_focus = Vector2(ax, ay)
-	sim.shot_span = 80.0
+	sim.dev.shot_focus = Vector2(ax, ay)
+	sim.dev.shot_span = 80.0
 	sim.view_rect = Rect2(
-		sim.shot_focus.x - sim.shot_span,
-		sim.shot_focus.y - sim.shot_span,
-		sim.shot_span * 2.0,
-		sim.shot_span * 2.0
+		sim.dev.shot_focus.x - sim.dev.shot_span,
+		sim.dev.shot_focus.y - sim.dev.shot_span,
+		sim.dev.shot_span * 2.0,
+		sim.dev.shot_span * 2.0
 	)
 	sim.unlocks.ball = true
 	sim.smoke_hold = true
@@ -603,15 +606,15 @@ func _prep_shot_dirt() -> void:
 		sim.act_t[held_id] = 0.0
 		sim.held_kind = "thronglet"
 		sim.held_ref = held_id
-		sim.shot_throng = held_id
+		sim.dev.shot_throng = held_id
 	sim.peak = maxi(sim.peak, 2)
-	sim.shot_focus = Vector2(ax, ay)
-	sim.shot_span = 64.0
+	sim.dev.shot_focus = Vector2(ax, ay)
+	sim.dev.shot_span = 64.0
 	sim.view_rect = Rect2(
-		sim.shot_focus.x - sim.shot_span,
-		sim.shot_focus.y - sim.shot_span,
-		sim.shot_span * 2.0,
-		sim.shot_span * 2.0
+		sim.dev.shot_focus.x - sim.dev.shot_span,
+		sim.dev.shot_focus.y - sim.dev.shot_span,
+		sim.dev.shot_span * 2.0,
+		sim.dev.shot_span * 2.0
 	)
 	sim.smoke_hold = true
 	sim.spatial._rebuild_hash()
@@ -634,26 +637,26 @@ func _prep_shot_needs() -> void:
 	# One thronglet with mixed needs so the HUD card matches the video card.
 	var ax = 256.0
 	var ay = 256.0
-	sim.shot_throng = sim.world_entities._push_slot(ax, ay, 18.0, 62.0, 12.0, 0.0, 0)
-	if sim.shot_throng >= 0:
+	sim.dev.shot_throng = sim.world_entities._push_slot(ax, ay, 18.0, 62.0, 12.0, 0.0, 0)
+	if sim.dev.shot_throng >= 0:
 		# First capture (needs_low) matches video 68:00; second bumps to full cyan.
-		sim.fed[sim.shot_throng] = 18.0
-		sim.amused[sim.shot_throng] = 0.0
-		sim.clean[sim.shot_throng] = 0.0
-		sim.dir_x[sim.shot_throng] = 0.0
-		sim.dir_y[sim.shot_throng] = 0.0
-		sim.act[sim.shot_throng] = 0
-		sim.act_t[sim.shot_throng] = 0.0
+		sim.fed[sim.dev.shot_throng] = 18.0
+		sim.amused[sim.dev.shot_throng] = 0.0
+		sim.clean[sim.dev.shot_throng] = 0.0
+		sim.dir_x[sim.dev.shot_throng] = 0.0
+		sim.dir_y[sim.dev.shot_throng] = 0.0
+		sim.act[sim.dev.shot_throng] = 0
+		sim.act_t[sim.dev.shot_throng] = 0.0
 		sim.peak = maxi(sim.peak, 1)
 	sim.world_entities._add_item(Catalog.ITEM_APPLE, ax + 18.0, ay + 4.0, 1)
 	sim.world_entities._add_item(Catalog.ITEM_BALL, ax + 40.0, ay - 6.0, 1)
-	sim.shot_focus = Vector2(ax, ay)
-	sim.shot_span = 72.0
+	sim.dev.shot_focus = Vector2(ax, ay)
+	sim.dev.shot_span = 72.0
 	sim.view_rect = Rect2(
-		sim.shot_focus.x - sim.shot_span,
-		sim.shot_focus.y - sim.shot_span,
-		sim.shot_span * 2.0,
-		sim.shot_span * 2.0
+		sim.dev.shot_focus.x - sim.dev.shot_span,
+		sim.dev.shot_focus.y - sim.dev.shot_span,
+		sim.dev.shot_span * 2.0,
+		sim.dev.shot_span * 2.0
 	)
 	sim.unlocks.apple = true
 	sim.unlocks.ball = true
@@ -664,10 +667,10 @@ func _prep_shot_needs() -> void:
 		(
 			"SHOT NEEDS READY throng=%s fed=%.0f amused=%.0f clean=%.0f"
 			% [
-				sim.shot_throng,
-				sim.fed[sim.shot_throng] if sim.shot_throng >= 0 else -1.0,
-				sim.amused[sim.shot_throng] if sim.shot_throng >= 0 else -1.0,
-				sim.clean[sim.shot_throng] if sim.shot_throng >= 0 else -1.0,
+				sim.dev.shot_throng,
+				sim.fed[sim.dev.shot_throng] if sim.dev.shot_throng >= 0 else -1.0,
+				sim.amused[sim.dev.shot_throng] if sim.dev.shot_throng >= 0 else -1.0,
+				sim.clean[sim.dev.shot_throng] if sim.dev.shot_throng >= 0 else -1.0,
 			]
 		)
 	)
@@ -701,13 +704,13 @@ func _prep_shot_apple() -> void:
 		sim.dir_y[b] = 0.0
 		sim.act[b] = 0
 		sim.act_t[b] = 0.0
-	sim.shot_focus = Vector2(ax, ay)
-	sim.shot_span = 56.0
+	sim.dev.shot_focus = Vector2(ax, ay)
+	sim.dev.shot_span = 56.0
 	sim.view_rect = Rect2(
-		sim.shot_focus.x - sim.shot_span,
-		sim.shot_focus.y - sim.shot_span,
-		sim.shot_span * 2.0,
-		sim.shot_span * 2.0
+		sim.dev.shot_focus.x - sim.dev.shot_span,
+		sim.dev.shot_focus.y - sim.dev.shot_span,
+		sim.dev.shot_span * 2.0,
+		sim.dev.shot_span * 2.0
 	)
 	sim.unlocks.apple = true
 	sim.spatial._rebuild_hash()
@@ -735,22 +738,22 @@ func _prep_shot_carry() -> void:
 		sim.dir_y[id] = 0.0
 		sim.act[id] = 0
 		sim.act_t[id] = 0.0
-		if sim.shot_throng < 0:
-			sim.shot_throng = id
-	sim.shot_focus = focus
-	sim.shot_span = 72.0
+		if sim.dev.shot_throng < 0:
+			sim.dev.shot_throng = id
+	sim.dev.shot_focus = focus
+	sim.dev.shot_span = 72.0
 	sim.view_rect = Rect2(
-		sim.shot_focus.x - sim.shot_span,
-		sim.shot_focus.y - sim.shot_span,
-		sim.shot_span * 2.0,
-		sim.shot_span * 2.0
+		sim.dev.shot_focus.x - sim.dev.shot_span,
+		sim.dev.shot_focus.y - sim.dev.shot_span,
+		sim.dev.shot_span * 2.0,
+		sim.dev.shot_span * 2.0
 	)
 	sim.spatial._rebuild_hash()
 	sim.smoke_hold = true
 	print(
 		(
 			"SHOT CARRY READY throng=%s items=%s living=%s"
-			% [sim.shot_throng, sim.items.size(), sim.living]
+			% [sim.dev.shot_throng, sim.items.size(), sim.living]
 		)
 	)
 
@@ -781,13 +784,13 @@ func _prep_shot_round() -> void:
 		print("SHOT ROUND FAIL no roundabout")
 		return
 	# Idle frame first: carousel planted, nobody near, must stay still.
-	sim.shot_focus = at + Catalog.ROUND_RIDE_OFF
-	sim.shot_span = 56.0
+	sim.dev.shot_focus = at + Catalog.ROUND_RIDE_OFF
+	sim.dev.shot_span = 56.0
 	sim.view_rect = Rect2(
-		sim.shot_focus.x - sim.shot_span,
-		sim.shot_focus.y - sim.shot_span,
-		sim.shot_span * 2.0,
-		sim.shot_span * 2.0
+		sim.dev.shot_focus.x - sim.dev.shot_span,
+		sim.dev.shot_focus.y - sim.dev.shot_span,
+		sim.dev.shot_span * 2.0,
+		sim.dev.shot_span * 2.0
 	)
 	sim.spatial._rebuild_hash()
 	sim.smoke_hold = true
@@ -859,29 +862,29 @@ func _prep_shot_world() -> void:
 		var at = _shot_spot(taken, size, halo, 40.0, 1)
 		if at.x < 0.0 or _shot_add_feature(kind, at.x, at.y, int(spec.ore)).is_empty():
 			missed.append("feature %s" % kind)
-	sim.shot_throng = sim.world_entities._push_slot(200.0, 300.0, 55.0, 70.0, 8.0, 0.0, 0)
-	if sim.shot_throng >= 0:
+	sim.dev.shot_throng = sim.world_entities._push_slot(200.0, 300.0, 55.0, 70.0, 8.0, 0.0, 0)
+	if sim.dev.shot_throng >= 0:
 		sim.peak = maxi(sim.peak, 1)
 	for b in sim.buildings:
 		if int(b.kind) == Catalog.BLD_FACTORY:
 			_shot_fill_factory(b)
-			sim.shot_factory = int(b.id)
+			sim.dev.shot_factory = int(b.id)
 			break
-	if sim.shot_factory < 0:
+	if sim.dev.shot_factory < 0:
 		var at = _shot_spot(taken, Catalog.footprint_for_building(Catalog.BLD_FACTORY), 0, 16.0, 0)
 		if at.x >= 0.0:
 			var placed = sim.world_entities._add_building(Catalog.BLD_FACTORY, at.x, at.y)
 			if not placed.is_empty():
 				_shot_fill_factory(placed)
-				sim.shot_factory = int(placed.id)
+				sim.dev.shot_factory = int(placed.id)
 	var path_cells = _stamp_shot_path()
-	sim.shot_focus = Vector2(256, 256)
-	sim.shot_span = sim.island_gen.island_reach() + 48.0
+	sim.dev.shot_focus = Vector2(256, 256)
+	sim.dev.shot_span = sim.island_gen.island_reach() + 48.0
 	sim.view_rect = Rect2(
-		sim.shot_focus.x - sim.shot_span,
-		sim.shot_focus.y - sim.shot_span,
-		sim.shot_span * 2.0,
-		sim.shot_span * 2.0
+		sim.dev.shot_focus.x - sim.dev.shot_span,
+		sim.dev.shot_focus.y - sim.dev.shot_span,
+		sim.dev.shot_span * 2.0,
+		sim.dev.shot_span * 2.0
 	)
 	sim.unlocks.bathtub = true
 	sim.unlocks.apple_tree = true
@@ -907,7 +910,7 @@ func _prep_shot_world() -> void:
 				sim.buildings.size(),
 				sim.features.size(),
 				sim.items.size(),
-				sim.shot_factory,
+				sim.dev.shot_factory,
 				path_cells,
 				missed
 			]
@@ -977,7 +980,7 @@ func _stamp_shot_path() -> int:
 	for cell in cells:
 		sim.wear["%d,%d" % [cell.x, cell.y]] = sim.WEAR_NEED
 		sim.paths._mark_path(cell)
-	sim.shot_path = Catalog.cell_world(origin + Vector2i(3, 1))
+	sim.dev.shot_path = Catalog.cell_world(origin + Vector2i(3, 1))
 	return cells.size()
 
 

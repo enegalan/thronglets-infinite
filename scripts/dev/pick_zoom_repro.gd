@@ -120,9 +120,9 @@ func _boot() -> void:
 		sim.unlocks["pickaxe"] = true
 		sim.unlocks["unlock_pickaxe"] = true
 	if count > 0:
-		sim.harness.debug_perf_busy(Vector2(256, 256), BUSY_SCALE)
+		sim.dev.harness.debug_perf_busy(Vector2(256, 256), BUSY_SCALE)
 		main.seen_epoch = -1
-		sim.harness.debug_spawn(count, Vector2(256, 256))
+		sim.dev.harness.debug_spawn(count, Vector2(256, 256))
 	main.cam_rig.set_zoom(CameraRig.ZOOM_MIN)
 	main.cam_rig.focus_world(Vector2(256, 256))
 	print(

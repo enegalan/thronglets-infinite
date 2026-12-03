@@ -11,6 +11,8 @@ var crt_on := true
 var show_fps := false
 ## Whether placement and collision debug overlays stay enabled.
 var show_hitboxes := false
+## Hitbox choice as saved in opening.cfg; kept even when release builds force the overlay off.
+var _saved_show_hitboxes := false
 ## Language name persisted in opening.cfg for the settings screen.
 var settings_lang := SETTINGS_LANGS[0]
 
@@ -52,7 +54,9 @@ func load_prefs() -> void:
 	_media.captions_on = bool(cfg.get_value("opening", "captions", true))
 	crt_on = bool(cfg.get_value("opening", "crt", true))
 	show_fps = bool(cfg.get_value("opening", "show_fps", false))
-	show_hitboxes = bool(cfg.get_value("opening", "show_hitboxes", false))
+	_saved_show_hitboxes = bool(cfg.get_value("opening", "show_hitboxes", false))
+	# Hitbox overlay is a dev aid; a saved choice must not enable it in release builds.
+	show_hitboxes = OS.is_debug_build() and _saved_show_hitboxes
 	_media.sfx_vol = clampf(float(cfg.get_value("opening", "sfx", 1.0)), 0.0, 1.0)
 	_media.music_vol = clampf(float(cfg.get_value("opening", "music", 1.0)), 0.0, 1.0)
 	var lang := str(cfg.get_value("opening", "lang", settings_lang))
@@ -66,7 +70,7 @@ func save_prefs() -> void:
 	cfg.set_value("opening", "captions", _media.captions_on)
 	cfg.set_value("opening", "crt", crt_on)
 	cfg.set_value("opening", "show_fps", show_fps)
-	cfg.set_value("opening", "show_hitboxes", show_hitboxes)
+	cfg.set_value("opening", "show_hitboxes", _saved_show_hitboxes)
 	cfg.set_value("opening", "sfx", _media.sfx_vol)
 	cfg.set_value("opening", "music", _media.music_vol)
 	cfg.set_value("opening", "lang", settings_lang)
@@ -141,6 +145,7 @@ func toggle_show_fps() -> void:
 ## Toggles hitbox debug overlay and persists.
 func toggle_show_hitboxes() -> void:
 	show_hitboxes = not show_hitboxes
+	_saved_show_hitboxes = show_hitboxes
 	if not show_hitboxes:
 		if _on_hide_hitboxes.is_valid():
 			_on_hide_hitboxes.call()
