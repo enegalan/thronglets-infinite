@@ -32,12 +32,12 @@ Autoload: `ThrongletSimServer` (`scripts/core/ThrongletSimServer.gd`). Presentat
 
 ### In-game hotkeys
 
-| Key | Action                                      |
-| --- | ------------------------------------------- |
-| F5  | Save progress                               |
+| Key | Action                                                         |
+| --- | -------------------------------------------------------------- |
+| F5  | Save progress                                                  |
 | F8  | Debug-spawn 10000 thronglets at the camera (debug builds only) |
-| F9  | Toggle save slots                           |
-| Esc | Pause menu / close slots                    |
+| F9  | Toggle save slots                                              |
+| Esc | Pause menu / close slots                                       |
 
 ### Dev bench
 
