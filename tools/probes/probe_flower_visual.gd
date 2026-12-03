@@ -13,7 +13,6 @@ func _go() -> void:
 	var sim: Node = root.get_node("ThrongletSimServer")
 	# Skip title/logo and shot harness; keep normal Main._process sync.
 	sim.set("testing", true)
-	sim.set("shot_mode", false)
 	sim.call("new_sandbox_game")
 	await process_frame
 	sim.set("sandbox_mode", true)

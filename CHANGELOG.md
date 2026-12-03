@@ -2,6 +2,10 @@
 
 ## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v3.2.0...HEAD)
 
+### 2026-12-03
+
+- Development features are separated from core: CLI test modes, the smoke/shot harness and debug spawn live behind `DevMode` (sim) and `DevClient` (Main) in `scripts/dev/`. The DEV bench button, Hitboxes toggle and F8 debug spawn are only available in debug builds. ([#74](https://github.com/enegalan/thronglets-infinite/issues/74))
+
 ### 2026-11-28
 
 - Tapping a thronglet eases the camera zoom in (`CameraRig.SELECT_ZOOM`); deselecting eases back. Buildings stay focused without zoom and show an i-tooltip from `Sprites-Tooltip`. Speech bubbles and that card scale inversely with camera zoom. ([#30](https://github.com/enegalan/thronglets-infinite/issues/30))

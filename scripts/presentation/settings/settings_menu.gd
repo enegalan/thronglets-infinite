@@ -251,9 +251,12 @@ func fill_cog() -> void:
 	var extras := HBoxContainer.new()
 	extras.add_theme_constant_override("separation", EXTRAS_SEP)
 	extras.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	extras.add_child(
-		SettingsWidgets.settings_blue_button("DEV", on_enter_dev, ui_assets, media, DEV_BUTTON_W)
-	)
+	if OS.is_debug_build() and on_enter_dev.is_valid():
+		extras.add_child(
+			SettingsWidgets.settings_blue_button(
+				"DEV", on_enter_dev, ui_assets, media, DEV_BUTTON_W
+			)
+		)
 	extras.add_child(
 		SettingsWidgets.settings_blue_button(
 			"SALIR", on_quit_game, ui_assets, media, SHORT_BUTTON_W
@@ -308,11 +311,12 @@ func fill_edit() -> void:
 			"FPS", prefs.show_fps, on_toggle_show_fps, ui_assets, media
 		)
 	)
-	settings_body.add_child(
-		SettingsWidgets.settings_check_row(
-			"Hitboxes", prefs.show_hitboxes, on_toggle_show_hitboxes, ui_assets, media
+	if OS.is_debug_build():
+		settings_body.add_child(
+			SettingsWidgets.settings_check_row(
+				"Hitboxes", prefs.show_hitboxes, on_toggle_show_hitboxes, ui_assets, media
+			)
 		)
-	)
 	var lang := HBoxContainer.new()
 	lang.add_theme_constant_override("separation", LANG_ROW_SEP)
 	lang.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -35,19 +35,19 @@ Autoload: `ThrongletSimServer` (`scripts/core/ThrongletSimServer.gd`). Presentat
 | Key | Action                                      |
 | --- | ------------------------------------------- |
 | F5  | Save progress                               |
-| F8  | Debug-spawn 10000 thronglets at the camera  |
+| F8  | Debug-spawn 10000 thronglets at the camera (debug builds only) |
 | F9  | Toggle save slots                           |
 | Esc | Pause menu / close slots                    |
 
 ### Dev bench
 
-Title → settings (cog) → **DEV**. Opens the layout playground (`scripts/dev/dev_bench.gd`): prop footprints, anim/effect labs, path lab (`dev/path_lab.json`). Esc / quit in the bench returns to the title.
+Title → settings (cog) → **DEV** (debug builds only; hidden in release exports, as is the Hitboxes toggle). Opens the layout playground (`scripts/dev/dev_bench.gd`): prop footprints, anim/effect labs, path lab (`dev/path_lab.json`). Esc / quit in the bench returns to the title.
 
 Sandbox mode (title → sandbox island) unlocks terrain props and island resize from the pause menu (`ISLA +` / `ISLA -`).
 
 ## CLI test modes
 
-Pass user args after `--`. Most modes use a fixed seed and write under `shots/` (gitignored).
+Pass user args after `--`. CLI test modes are parsed by `DevMode` and only work in debug builds (editor binary or debug export). Most modes use a fixed seed and write under `shots/` (gitignored).
 
 ```bash
 # Smoke assertion suite (exit 0 = SMOKE OK)

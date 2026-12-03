@@ -27,7 +27,6 @@ func _run() -> void:
 	var sim = SimScript.new()
 	sim.testing = true
 	sim.smoke_hold = true
-	sim.shot_mode = false
 	sim.world_seed = SEED
 	seed(SEED)
 	root.add_child(sim)

@@ -30,7 +30,6 @@ func _run() -> void:
 	var sim = SimScript.new()
 	sim.testing = true
 	sim.smoke_hold = true
-	sim.shot_mode = false
 	sim.world_seed = SEED
 	seed(SEED)
 	root.add_child(sim)
@@ -156,7 +155,7 @@ func _run() -> void:
 		if living >= 6:
 			break
 	if living < 2:
-		sim.harness.debug_spawn(6, Vector2(float(mine.x) + 24.0, float(mine.y) + 28.0))
+		sim.dev.harness.debug_spawn(6, Vector2(float(mine.x) + 24.0, float(mine.y) + 28.0))
 		for i in sim.slot_count:
 			if sim.state[i] != Catalog.ST_LIVING:
 				continue

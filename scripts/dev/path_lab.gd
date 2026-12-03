@@ -391,7 +391,7 @@ func _build_ui() -> void:
 	row_nav.add_child(_btn("ANIM", func(): bench._show_throng()))
 	row_nav.add_child(_btn("EFFECTS", func(): bench._show_effects()))
 	row_nav.add_child(_btn("LAB TIOVIVO", func(): bench._show_lab()))
-	row_nav.add_child(_btn("MENU", main._leave_dev))
+	row_nav.add_child(_btn("MENU", main.dev_client.leave_bench))
 	status_label = Label.new()
 	status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

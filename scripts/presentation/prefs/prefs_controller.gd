@@ -52,7 +52,7 @@ func load_prefs() -> void:
 	_media.captions_on = bool(cfg.get_value("opening", "captions", true))
 	crt_on = bool(cfg.get_value("opening", "crt", true))
 	show_fps = bool(cfg.get_value("opening", "show_fps", false))
-	show_hitboxes = bool(cfg.get_value("opening", "show_hitboxes", false))
+	show_hitboxes = OS.is_debug_build() and bool(cfg.get_value("opening", "show_hitboxes", false))
 	_media.sfx_vol = clampf(float(cfg.get_value("opening", "sfx", 1.0)), 0.0, 1.0)
 	_media.music_vol = clampf(float(cfg.get_value("opening", "music", 1.0)), 0.0, 1.0)
 	var lang := str(cfg.get_value("opening", "lang", settings_lang))

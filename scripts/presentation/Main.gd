@@ -1,14 +1,9 @@
 extends Node2D
 
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
-const DevBench := preload("res://scripts/dev/dev_bench.gd")
 const ProgressionManager := preload("res://scripts/core/sim/progression_manager.gd")
 const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
 const UIAssets := preload("res://scripts/presentation/ui/ui_assets.gd")
-const ShotCaptureScript := preload("res://scripts/dev/shot_capture.gd")
-const PerfBenchScript := preload("res://scripts/dev/perf_bench.gd")
-const SavePerfScript := preload("res://scripts/dev/save_perf.gd")
-const PickZoomReproScript := preload("res://scripts/dev/pick_zoom_repro.gd")
 const PathOverlay := preload("res://scripts/presentation/world/path_overlay.gd")
 const StructureTextures := preload("res://scripts/presentation/structures/structure_textures.gd")
 const ThrongAnimFrames := preload("res://scripts/presentation/anim/throng_anim_frames.gd")
@@ -34,8 +29,6 @@ const GameFlowUI := preload("res://scripts/presentation/flow/game_flow_ui.gd")
 const WORLD_HOME := Vector2(256, 256)
 ## Camera zoom applied on new game.
 const START_ZOOM := 2.0
-## Camera zoom used by the screenshot harness.
-const SHOT_ZOOM := 3.0
 ## Per-frame camera blend toward a cinematic focus point.
 const CINEMATIC_FOCUS_LERP := 0.15
 ## Per-frame camera blend while following the selected thronglet.
@@ -62,10 +55,6 @@ const UI_FONT_SIZE := 16
 const BUTTON_DISABLED_FONT_COLOR := Color(0.55, 0.45, 0.35)
 ## Edge inset passed to the console side glyphs.
 const CONSOLE_GLYPH_EDGE := 2.0
-
-# Dev
-## Thronglets spawned by the F8 debug hotkey.
-const DEBUG_SPAWN_COUNT := 10000
 
 ## Active Camera2D the rig positions for the main world view.
 var camera: Camera2D
@@ -112,14 +101,8 @@ var game_flow: GameFlowUI
 
 ## UI assets singleton used while building HUD and world chrome.
 var ui_assets: UIAssets
-## Screenshot harness child (only active in shot test mode).
-var shot_capture: ShotCapture
-## Perf bench child node (only active in perf test mode).
-var perf_bench = null
-## Save perf child node (only active in save-perf test mode).
-var save_perf = null
-## Pick/zoom repro child node (only active with CLI repro flag).
-var pick_zoom_repro = null
+## Dev tooling seam (bench, shots, perf, F8 spawn); null in release builds.
+var dev_client: DevClient = null
 ## Media controller child handling SFX, music, birds, and fullscreen video.
 var media: Node
 ## Primary terrain TileMapLayer painted by world bootstrap chunks.
@@ -296,10 +279,6 @@ var hud_top: Control
 var save_icon: TextureRect
 ## Bottom-left frames-per-second label toggled via prefs.
 var fps_label: Label
-## Whether DevBench mode has taken over input and hidden play HUD.
-var dev_on := false
-## Live DevBench child while developer overlay is open.
-var dev_bench = null
 ## Snapshot of root UI child visibility before dev bench blanks the HUD.
 var dev_hud_vis := {}
 ## World point where the current hand grab started.
@@ -415,8 +394,9 @@ func _ready() -> void:
 	media.host = self
 	media.build_audio()
 	media.build_video()
-	shot_capture = ShotCaptureScript.new()
-	shot_capture.setup(self)
+	if OS.is_debug_build():
+		dev_client = DevClient.new()
+		dev_client.setup(self)
 	cam_rig = CameraRig.new()
 	cam_rig.setup(
 		camera,
@@ -482,30 +462,12 @@ func _ready() -> void:
 		media.get_boot = func(): return boot_seq.boot
 		media.get_logo_started = func(): return boot_seq.logo_started
 	cam_rig.focus_world(WORLD_HOME)
+	if dev_client != null and dev_client.start():
+		return
 	if ThrongletSimServer.testing:
 		in_title = false
-		if ThrongletSimServer.shot_mode:
-			cam_rig.set_zoom(SHOT_ZOOM)
-			cam_rig.focus_world(WORLD_HOME)
-			if ui != null:
-				ui.visible = false
-		elif ThrongletSimServer.save_perf_mode:
-			save_perf = SavePerfScript.new()
-			add_child(save_perf)
-			save_perf.setup(self)
-		elif ThrongletSimServer.perf_mode:
-			perf_bench = PerfBenchScript.new()
-			add_child(perf_bench)
-			perf_bench.setup(self)
-		elif OS.get_cmdline_user_args().has("--pick-zoom-repro"):
-			pick_zoom_repro = PickZoomReproScript.new()
-			add_child(pick_zoom_repro)
-			pick_zoom_repro.setup(self)
 	else:
-		if PropTune.consume_boot():
-			_enter_dev()
-		else:
-			boot_seq.begin_logo()
+		boot_seq.begin_logo()
 
 
 ## Handle boot skips, video stop, and zoom before controls consume events.
@@ -538,10 +500,9 @@ func _input(event: InputEvent) -> void:
 		event is InputEventMouseButton
 		and event.button_index == MOUSE_BUTTON_LEFT
 		and not event.pressed
-		and dev_on
+		and is_dev_on()
 	):
-		if dev_bench != null:
-			dev_bench.release_drag()
+		dev_client.release_drag()
 	elif (
 		event is InputEventMouseButton
 		and event.button_index == MOUSE_BUTTON_LEFT
@@ -581,9 +542,8 @@ func _input(event: InputEvent) -> void:
 
 ## Handle pan, save keys, pause, kit hotkeys, and tool clicks after UI.
 func _unhandled_input(event: InputEvent) -> void:
-	if dev_on:
-		if dev_bench != null:
-			dev_bench.input(event)
+	if is_dev_on():
+		dev_client.bench_input(event)
 		return
 	if in_title or ThrongletSimServer.game_over:
 		return
@@ -600,8 +560,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			ThrongletSimServer.save_system.save_progress()
 		elif event.keycode == KEY_F9:
 			game_flow.toggle_slots()
-		elif event.keycode == KEY_F8:
-			sim.harness.debug_spawn(DEBUG_SPAWN_COUNT, cam_rig.from_iso(camera.position))
+		elif event.keycode == KEY_F8 and dev_client != null:
+			dev_client.debug_spawn()
 		elif event.keycode == KEY_ESCAPE:
 			if game_flow.slots_panel.visible:
 				media.play("ui")
@@ -636,24 +596,7 @@ func _process(delta: float) -> void:
 	media.tick_captions()
 	_sync_tutorial()
 	kit_toolbar.sync_active_tool()
-	if ThrongletSimServer.perf_mode and perf_bench != null and not perf_bench.done:
-		_process_perf(delta)
-		perf_bench.tick(delta)
-		return
-	if ThrongletSimServer.save_perf_mode and save_perf != null and not save_perf.done:
-		_process_save_perf(delta)
-		save_perf.tick(delta)
-		return
-	if pick_zoom_repro != null and str(pick_zoom_repro.phase) != "quit":
-		pick_zoom_repro.tick(delta)
-	if dev_on:
-		var _focus := get_viewport().gui_get_focus_owner()
-		var _typing := _focus is LineEdit or _focus is TextEdit
-		cam_rig.move(delta, _typing, dev_on)
-		if dev_bench != null:
-			dev_bench.tick()
-		if ThrongletSimServer.shot_mode and not shot_capture.done:
-			shot_capture.tick_shot()
+	if dev_client != null and dev_client.process(delta):
 		return
 	media.sync_music(in_title, cam_rig.camera_biome(is_inside_tree()))
 	media.tick_birds(delta)
@@ -673,8 +616,8 @@ func _process(delta: float) -> void:
 				cam_rig.request_zoom_restore()
 			world_marks_ui.sync_need_bars()
 		world_marks_ui.hide_marks()
-		if ThrongletSimServer.shot_mode and not shot_capture.done:
-			shot_capture.tick_shot()
+		if dev_client != null:
+			dev_client.tick_shot()
 		return
 	var sim: ThrongletSim = ThrongletSimServer
 	game_flow.sync_game_over()
@@ -685,7 +628,7 @@ func _process(delta: float) -> void:
 		world_boot.sync_water_animation(self, anim_time)
 	var _focus := get_viewport().gui_get_focus_owner()
 	var _typing := _focus is LineEdit or _focus is TextEdit
-	cam_rig.move(delta, _typing, dev_on)
+	cam_rig.move(delta, _typing, false)
 	# TODO: Condition looks hacky: str(sim.modal.get("event", "")) == "monolith_appear"
 	# Cinematic focus (e.g. monolith appearance)
 	if (
@@ -734,9 +677,9 @@ func _process(delta: float) -> void:
 		)
 		sim.player_tools.scrub(at.x, at.y, stroke, stroke >= stroke_min)
 	else:
-		if sponge_tracking and not sim.shot_mode:
+		if sponge_tracking and not _shot_mode():
 			sim.player_tools.sponge_release()
-		if not sim.shot_mode:
+		if not _shot_mode():
 			sponge_tracking = false
 	if sim.hand_id != -1:
 		var cur_w := cam_rig.pointer_world()
@@ -753,18 +696,18 @@ func _process(delta: float) -> void:
 	tool_controller.tick_tool_charge(delta)
 	tool_controller.tick_hand_hold(delta)
 	# Shot harness mutates pose/FX before the draw sync.
-	if sim.shot_mode and not shot_capture.done:
-		shot_capture.tick_shot()
+	if dev_client != null:
+		dev_client.tick_shot()
 	world_boot.sync_world(self, cam_rig)
 	placement_overlay.sync_charge_mark(delta)
 	# Charge mark clears outlined_*; shot-outline reapplies before draw sync.
-	if sim.shot_outline and not shot_capture.done:
-		shot_capture.apply_outline_marks()
+	if dev_client != null:
+		dev_client.apply_outline()
 	world_actor_sync.sync()
 	placement_overlay.sync_place_mark()
 	placement_overlay.sync_hitboxes()
 	placement_overlay.sync_agent_debug()
-	if not sim.shot_mode:
+	if not _shot_mode():
 		_sync_hud(delta)
 	world_marks_ui.sync_need_bars()
 	world_marks_ui.sync_marks()
@@ -774,55 +717,6 @@ func _process(delta: float) -> void:
 	focus_viewport.sync_focus(delta)
 	for name in sim.spatial.take_sfx():
 		media.play(str(name))
-
-
-## Run a trimmed play tick while perf bench records sync and HUD timings.
-func _process_perf(delta: float) -> void:
-	var sim: ThrongletSim = ThrongletSimServer
-	if not sim.paused:
-		anim_time += delta
-		world_boot.sync_water_animation(self, anim_time)
-	var view := cam_rig.world_view()
-	sim.view_rect = view
-	sim.spatial.explore_rect(view.grow(EXPLORE_MARGIN))
-	world_boot.sync_world(self, cam_rig)
-	var t0 := Time.get_ticks_usec()
-	world_actor_sync.sync()
-	set_meta("perf_sync_ms", float(Time.get_ticks_usec() - t0) * 0.001)
-	placement_overlay.sync_place_mark()
-	_sync_hud(delta)
-	world_marks_ui.sync_need_bars()
-	world_marks_ui.sync_marks()
-
-
-## Run play systems with meta timers while save-perf bench measures cost.
-func _process_save_perf(delta: float) -> void:
-	# Same systems as normal play, with timers so we can see where the save burns time.
-	var sim: ThrongletSim = ThrongletSimServer
-	if not sim.paused:
-		anim_time += delta
-		world_boot.sync_water_animation(self, anim_time)
-	cam_rig.move(delta, true, false)
-	var view := cam_rig.world_view()
-	sim.view_rect = view
-	sim.spatial.explore_rect(view.grow(EXPLORE_MARGIN))
-	var tw := Time.get_ticks_usec()
-	world_boot.sync_world(self, cam_rig)
-	set_meta("save_perf_world_ms", float(Time.get_ticks_usec() - tw) * 0.001)
-	placement_overlay.sync_charge_mark(delta)
-	var ts := Time.get_ticks_usec()
-	world_actor_sync.sync()
-	set_meta("save_perf_sync_ms", float(Time.get_ticks_usec() - ts) * 0.001)
-	placement_overlay.sync_place_mark()
-	_sync_hud(delta)
-	world_marks_ui.sync_need_bars()
-	world_marks_ui.sync_marks()
-	world_marks_ui.sync_glitch(delta)
-	_sync_market()
-	console_ui.sync_gaze()
-	focus_viewport.sync_focus(delta)
-	# Sim _process already ran; expose its last step cost if present.
-	set_meta("save_perf_step_ms", float(sim.get_meta("save_perf_step_ms", 0.0)))
 
 
 ## Free monolith nodes and active building sprites tracked on Main.
@@ -1141,7 +1035,7 @@ func _build_ui() -> void:
 		title,
 		func(): title.fill_title(),
 		title.show_title,
-		_enter_dev,
+		dev_client.enter_bench if dev_client != null else Callable(),
 		_quit_game,
 		prefs.save_prefs,
 		prefs.set_sfx_vol,
@@ -1279,14 +1173,18 @@ func _sandbox_resize(delta: int) -> void:
 	game_flow.close_slots()
 
 
-## Open DevBench, pause sim, blank HUD, and hide play overlays.
-func _enter_dev() -> void:
-	if dev_on and dev_bench != null:
-		return
-	var sim: ThrongletSim = ThrongletSimServer
-	sim.player_tools.cancel_hold()
-	sim.paused = true
-	dev_on = true
+## Whether the dev bench has taken over input and the screen.
+func is_dev_on() -> bool:
+	return dev_client != null and dev_client.dev_on
+
+
+## Whether a screenshot test run is staging stills.
+func _shot_mode() -> bool:
+	return dev_client != null and dev_client.shot_mode()
+
+
+## Blank HUD and hide play overlays while the dev bench owns the screen.
+func hide_play_view_for_bench() -> void:
 	in_title = false
 	prefs.crt_on = false
 	prefs.apply_crt()
@@ -1310,21 +1208,10 @@ func _enter_dev() -> void:
 	for id in _monoliths.keys():
 		var node: Node2D = _monoliths[id]
 		node.visible = false
-	dev_bench = DevBench.new()
-	dev_bench.setup(self)
-	add_child(dev_bench)
-	dev_bench.open()
 
 
-## Tear down DevBench, clear dev paint state, restore HUD, return to title.
-func _leave_dev() -> void:
-	if not dev_on:
-		return
-	dev_on = false
-	if dev_bench != null:
-		dev_bench.close()
-		dev_bench.queue_free()
-		dev_bench = null
+## Clear dev paint state, restore HUD, and return to title after the dev bench closes.
+func restore_play_view_after_bench() -> void:
 	world_drawer.paint_props([])
 	painted.clear()
 	seen_epoch = -1
