@@ -18,8 +18,6 @@ const ITEM_PICK_R := 10.0
 const TNT_PICK_R := 14.0
 ## Radius for finding the ore node a mine is placed on.
 const ORE_NODE_PICK_R := 12.0
-## Radius of the per-cell item overlap check on building footprints.
-const FOOTPRINT_ITEM_R := 10.0
 ## Half of Catalog.TILE (16): offset from a cell corner to its center.
 const TILE_HALF := 8
 ## Hold-to-use target key quantization (world units per key bucket, half a tile).
@@ -1378,10 +1376,9 @@ func _clear_held() -> void:
 
 
 ## Revealed chunk tile that is not movement-blocked for placement.
-func _can_drop(x: float, y: float, allow_ore: bool = false, allow_soft: bool = false) -> bool:
+func _can_drop(x: float, y: float, allow_ore: bool = false) -> bool:
 	return (
-		sim.revealed.has(sim.spatial._ck_of(x, y))
-		and not sim.collision._blocked(x, y, allow_ore, allow_soft)
+		sim.revealed.has(sim.spatial._ck_of(x, y)) and not sim.collision._blocked(x, y, allow_ore)
 	)
 
 
@@ -1482,7 +1479,7 @@ func place_building(kind: int, x: float, y: float) -> bool:
 			at = Catalog.snap_world(float(ore_feat.x), float(ore_feat.y))
 	var allow_ore = not ore_feat.is_empty()
 	if (
-		not _can_drop(at.x, at.y, allow_ore, true)
+		not _can_drop(at.x, at.y, allow_ore)
 		or not sim.building_sim._building_spot_free(-1, at.x, at.y, kind)
 	):
 		sim.notes.append("AHI NO SE PUEDE CONSTRUIR.")
@@ -1527,7 +1524,7 @@ func spot_ok(
 		var held_kind = int(held.get("kind", -1))
 		allow_ore = held_kind == Catalog.BLD_MINE or held_kind == Catalog.BLD_MINE2
 	var placing_bld = building_id >= 0 or build_kind >= 0
-	if not _can_drop(at.x, at.y, allow_ore, placing_bld):
+	if not _can_drop(at.x, at.y, allow_ore):
 		return false
 	if placing_bld:
 		var kind = build_kind
@@ -1541,8 +1538,7 @@ func spot_ok(
 				at.x, at.y, Catalog.footprint_for_building(kind)
 			):
 				var mid = sim.world_entities._cell_world(cell)
-				var other = sim.world_entities._item_at(mid.x, mid.y, FOOTPRINT_ITEM_R)
-				if not other.is_empty() and int(other.id) != ignore_item_id:
+				if sim.collision._pad_item_blocks(mid.x, mid.y, ignore_item_id):
 					return false
 		return true
 	if not sim.world_entities._item_spot_free(at.x, at.y, ignore_item_id):

@@ -35,6 +35,11 @@ const RIDE_PAD_SLACK := 6.0
 const FACTORY_SPLIT_MIN_GAP := 160.0
 ## Half of Catalog.TILE: offset from a cell's corner to its centre when scanning chunk cells.
 const HALF_TILE := 8
+## Smoke market scan window (px), clear of the tree-corner patch near (140, 140).
+const SMOKE_MARKET_SCAN_MIN := 224
+const SMOKE_MARKET_SCAN_MAX := 480
+## Item physics steps (of WALK_DT) for a pad-shoved item to settle outside the pad.
+const PAD_SHOVE_STEPS := 40
 
 var sim
 
@@ -1087,6 +1092,51 @@ func _shot_fill_factory(b: Dictionary) -> void:
 	b.buffer = piled.size()
 
 
+## Smoke assertion: pads shove loose items aside and are blocked by eggs.
+func _check_pad_items(errors: Array) -> void:
+	var was_frozen = sim.frozen
+	sim.frozen = false
+	var spot = Vector2.ZERO
+	for ly in range(4, Catalog.CHUNK - 4, 2):
+		for lx in range(4, Catalog.CHUNK - 4, 2):
+			var at = Catalog.snap_world(
+				float(lx * Catalog.TILE + HALF_TILE), float(ly * Catalog.TILE + HALF_TILE)
+			)
+			if (
+				spot == Vector2.ZERO
+				and sim.player_tools.spot_ok(at.x, at.y, -1, -1, Catalog.BLD_STATUE)
+			):
+				spot = at
+	if spot == Vector2.ZERO:
+		errors.append("pad items no spot")
+		sim.frozen = was_frozen
+		return
+	var egg = sim.world_entities._add_item(Catalog.ITEM_EGG, spot.x, spot.y, 0)
+	if sim.player_tools.spot_ok(spot.x, spot.y, -1, -1, Catalog.BLD_STATUE):
+		errors.append("egg did not block pad")
+	egg.dead = true
+	var apple = sim.world_entities._add_item(Catalog.ITEM_APPLE, spot.x, spot.y, 1)
+	if not sim.player_tools.spot_ok(spot.x, spot.y, -1, -1, Catalog.BLD_STATUE):
+		errors.append("apple blocked pad")
+	var statue = sim.world_entities._add_building(Catalog.BLD_STATUE, spot.x, spot.y)
+	if statue.is_empty():
+		errors.append("pad over apple not placed")
+	else:
+		for _n in PAD_SHOVE_STEPS:
+			sim.item_physics.tick_items(WALK_DT)
+		if apple.dead:
+			errors.append("pad killed apple")
+		elif (
+			int(sim.building_cell.get(sim.spatial._cell_vec(apple.x, apple.y), -1))
+			== int(statue.id)
+		):
+			errors.append("apple stuck in pad")
+		statue.dead = true
+		sim.building_sim._unbind_building(statue)
+	apple.dead = true
+	sim.frozen = was_frozen
+
+
 ## Smoke assertion for factory ring wedges, delivery, pile order, and spend.
 func _check_factory_fill(errors: Array) -> void:
 	var factory = {}
@@ -1536,24 +1586,14 @@ func _run_checks() -> void:
 		elif sim.island_gen.count_mine_nodes(0, 0) < 1:
 			errors.append("mine ate every ore node")
 	sim.frozen = false
-	var market_at = Vector2(256.0, 200.0)
-	var market_ok = false
-	for spot in [
-		Vector2(256.0, 200.0),
-		Vector2(220.0, 220.0),
-		Vector2(280.0, 220.0),
-		Vector2(256.0, 300.0),
-		Vector2(180.0, 320.0),
-		Vector2(320.0, 160.0),
-		Vector2(160.0, 200.0),
-		Vector2(300.0, 300.0)
-	]:
-		if sim.player_tools.can_place_building(Catalog.BLD_MARKET, spot.x, spot.y):
-			market_at = spot
-			market_ok = true
-			break
+	# Pads need clear cells; scan away from the (140, 140) tree-corner patch.
+	var market_hints: Array = []
+	for hy in range(SMOKE_MARKET_SCAN_MIN, SMOKE_MARKET_SCAN_MAX, Catalog.TILE):
+		for hx in range(SMOKE_MARKET_SCAN_MIN, SMOKE_MARKET_SCAN_MAX, Catalog.TILE):
+			market_hints.append(Vector2(hx + HALF_TILE, hy + HALF_TILE))
+	var market_at = _smoke_find_spot(Catalog.BLD_MARKET, market_hints)
 	if (
-		not market_ok
+		market_at == Vector2.ZERO
 		or not sim.player_tools.place_building(Catalog.BLD_MARKET, market_at.x, market_at.y)
 	):
 		errors.append("market place free")
@@ -2062,6 +2102,7 @@ func _run_checks() -> void:
 	if not sim.game_over:
 		errors.append("no game over")
 	_check_factory_fill(errors)
+	_check_pad_items(errors)
 	_check_opening(errors)
 	print("SMOKE " + ("OK" if errors.is_empty() else "FAIL"))
 	for err in errors:
