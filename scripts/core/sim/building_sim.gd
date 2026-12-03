@@ -827,18 +827,9 @@ func _building_spot_free(id: int, x: float, y: float, kind: int = -1) -> bool:
 		if bid >= 0 and bid != id:
 			return false
 		var fid = int(sim.feature_cell.get(cell, -1))
-		if fid >= 0:
-			# Ore nodes are multi-cell; a mine may cover every cell of the same node.
-			if mine and fid == mine_feat_id:
-				pass
-			else:
-				var feat = sim.feature_by_id.get(fid, {})
-				if (
-					feat.is_empty()
-					or feat.dead
-					or not sim.collision._pad_feature_soft(int(feat.kind))
-				):
-					return false
+		# Pads need clear cells; only a mine may cover every cell of its own ore node.
+		if fid >= 0 and not (mine and fid == mine_feat_id) and _feature_live(fid):
+			return false
 		if sim.collision._pad_item_blocks(at.x, at.y):
 			return false
 	return true
@@ -873,7 +864,15 @@ func _unbind_building(b: Dictionary) -> void:
 		sim.building_cell.erase(cell)
 
 
-## Place building footprint, clear soft pad clutter, and index cells.
+## Whether a feature id names a live feature (stale cell entries are ignored).
+func _feature_live(fid: int) -> bool:
+	if fid < 0:
+		return false
+	var feat = sim.feature_by_id.get(fid, {})
+	return not feat.is_empty() and not feat.dead
+
+
+## Place building footprint on clear cells, index them, and shove loose items aside.
 func _bind_building_at(b: Dictionary, x: float, y: float) -> bool:
 	var cells = _footprint_cells(x, y, Catalog.footprint_for_building(int(b.kind)))
 	if not _footprint_holds(cells):
@@ -882,17 +881,14 @@ func _bind_building_at(b: Dictionary, x: float, y: float) -> bool:
 		var bid = int(sim.building_cell.get(cell, -1))
 		if bid >= 0 and bid != int(b.id):
 			return false
-		var fid = int(sim.feature_cell.get(cell, -1))
-		if fid >= 0:
-			var feat = sim.feature_by_id.get(fid, {})
-			if feat.is_empty() or feat.dead or not sim.collision._pad_feature_soft(int(feat.kind)):
-				return false
-	sim.collision._clear_pad_soft(cells)
+		if _feature_live(int(sim.feature_cell.get(cell, -1))):
+			return false
 	_unbind_building(b)
 	b.x = x
 	b.y = y
 	for cell in cells:
 		sim.building_cell[cell] = int(b.id)
+	sim.collision._wake_pad_items(b, cells)
 	return true
 
 

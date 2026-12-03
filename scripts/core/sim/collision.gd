@@ -202,75 +202,54 @@ func _land_inland_cell(cell: Vector2i) -> bool:
 	return ok
 
 
-## Feature kinds auto-cleared when a building pad claims their cells.
-func _pad_feature_soft(kind: int) -> bool:
-	# Cleared when a building claims the pad. Ore nodes and monuments stay hard.
-	return (
-		kind == Catalog.FEAT_TREE
-		or kind == Catalog.FEAT_STUMP
-		or kind == Catalog.FEAT_MSTUMP
-		or kind == Catalog.FEAT_ROCK
-		or kind == Catalog.FEAT_BIGROCK
-		or kind == Catalog.FEAT_FLOWER
-		or kind == Catalog.FEAT_COSMETIC
-		or kind == Catalog.FEAT_COSMETIC_BAD
-		or kind == Catalog.FEAT_FIRE
-	)
+## Loose ground clutter a building pad shoves aside instead of being blocked by.
+func _pad_item_movable(it: Dictionary) -> bool:
+	# Anything with item physics gets shoved; fixed props stay put.
+	return sim.item_physics.has_physics(it)
 
 
-## Item kinds auto-removed when a building pad claims their cells.
-func _pad_item_soft(kind: int) -> bool:
-	# Ground clutter claimed with the pad. Ore / TNT / eggs stay hard.
-	return (
-		kind == Catalog.ITEM_WOOD
-		or kind == Catalog.ITEM_APPLE
-		or kind == Catalog.ITEM_BALL
-		or kind == Catalog.ITEM_BONE
-	)
-
-
-## Whether a hard item at a point blocks building pad placement.
+## Whether an unmovable ground item at a point blocks building pad placement.
 func _pad_item_blocks(x: float, y: float, ignore_id: int = -1) -> bool:
-	var other = sim.world_entities._item_at(x, y, PAD_ITEM_PROBE)
-	if other.is_empty() or int(other.id) == ignore_id:
-		return false
-	return not _pad_item_soft(int(other.kind))
+	for it in sim.items:
+		if it.dead or it.held or int(it.id) == ignore_id:
+			continue
+		if sim.spatial._dist_point(x, y, float(it.x), float(it.y)) > PAD_ITEM_PROBE:
+			continue
+		if not _pad_item_movable(it):
+			return true
+	return false
 
 
-## Kill soft features and items occupying cells in a building footprint.
-func _clear_pad_soft(cells: Array[Vector2i]) -> void:
-	# Pad claim only clears blockers. Wood comes from the axe, not from placement.
-	var seen = {}
-	var seen_item = {}
+## Wake movable items on a freshly claimed solid pad so item physics ejects them.
+func _wake_pad_items(b: Dictionary, cells: Array[Vector2i]) -> void:
+	if cells.is_empty() or not Catalog.building_blocks(int(b.kind)):
+		return
+	var lo: Vector2 = sim.world_entities._cell_world(cells[0])
+	var hi: Vector2 = lo
 	for cell in cells:
-		var fid = int(sim.feature_cell.get(cell, -1))
-		if fid >= 0 and not seen.has(fid):
-			seen[fid] = true
-			var feat = sim.feature_by_id.get(fid, {})
-			if not feat.is_empty() and not feat.dead and _pad_feature_soft(int(feat.kind)):
-				sim.world_entities._kill_feature(feat)
-		var at = sim.world_entities._cell_world(cell)
-		var it = sim.world_entities._item_at(at.x, at.y, PAD_ITEM_PROBE)
-		if it.is_empty():
+		var w: Vector2 = sim.world_entities._cell_world(cell)
+		lo = Vector2(minf(lo.x, w.x), minf(lo.y, w.y))
+		hi = Vector2(maxf(hi.x, w.x), maxf(hi.y, w.y))
+	# Cell centres to pad edges, plus the item radius so edge-overlapping items move too.
+	var reach = float(Catalog.TILE) * 0.5 + ItemPhysics.ITEM_RADIUS
+	for it in sim.items:
+		if it.dead or it.held or not _pad_item_movable(it):
 			continue
-		var iid = int(it.id)
-		if seen_item.has(iid) or it.dead or it.held:
+		var ix = float(it.x)
+		var iy = float(it.y)
+		if ix < lo.x - reach or ix > hi.x + reach or iy < lo.y - reach or iy > hi.y + reach:
 			continue
-		if not _pad_item_soft(int(it.kind)):
-			continue
-		seen_item[iid] = true
-		it.dead = true
-	if not seen_item.is_empty():
-		sim.world_entities._invalidate_item_counts()
+		# Any air marks the item as moving; the obstacle pass then pops it out of the pad box.
+		it.air = maxf(float(it.get("air", 0.0)), ItemPhysics.BOUNCE_MIN_AIR)
 
 
 ## Point probe for terrain, features, and buildings that block solid placement.
-func _blocked(px: float, py: float, allow_ore: bool = false, allow_soft: bool = false) -> bool:
-	return _blocked_cell(sim.spatial._cell_vec(px, py), allow_ore, allow_soft)
+func _blocked(px: float, py: float, allow_ore: bool = false) -> bool:
+	return _blocked_cell(sim.spatial._cell_vec(px, py), allow_ore)
 
 
-## Cell blocking with ore-node walk exceptions and soft cosmetic pads.
-func _blocked_cell(cell: Vector2i, _allow_ore: bool = false, allow_soft: bool = false) -> bool:
+## Cell blocking with ore-node walk exceptions.
+func _blocked_cell(cell: Vector2i, _allow_ore: bool = false) -> bool:
 	var tile = _tile_at_cell(cell)
 	if Catalog.tile_blocks(tile):
 		return true
@@ -279,8 +258,6 @@ func _blocked_cell(cell: Vector2i, _allow_ore: bool = false, allow_soft: bool = 
 		if not feat.is_empty() and not feat.dead and Catalog.feature_blocks(int(feat.kind)):
 			# Mine zones (ore nodes) are ground zones: walkable surface exception.
 			if sim.building_sim._ore_tier(int(feat.kind)) > 0:
-				return false
-			if allow_soft and _pad_feature_soft(int(feat.kind)):
 				return false
 			return true
 	if sim.building_cell.has(cell):
