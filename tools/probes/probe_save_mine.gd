@@ -8,6 +8,19 @@ const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 ## On-disk slot_0 save path exercised for regression probes.
 const SAVE = "/Users/egalan/Library/Application Support/Godot/app_userdata/Thronglets- Infinite/thronglets_slot_0.save"
 
+## Fixed sim step (s): 30 fps.
+const DT := 1.0 / 30.0
+## Frames simulated (10 s at DT).
+const RUN_FRAMES := 300
+## Radius (px) for "near a mine" in the census and why-not report.
+const MINE_SEARCH_R := 360.0
+## dt (s) of the forced seek step.
+const STEP_DT := 0.2
+## Worker cap assumed for a basic mine in the why-not report.
+const MINE_CAP := 2
+## Worker cap assumed for a big mine in the why-not report.
+const MINE2_CAP := 6
+
 
 ## Defers probe execution until the SceneTree root is ready.
 func _init() -> void:
@@ -144,7 +157,7 @@ func _run() -> void:
 		if int(sim.carry[i]) != Catalog.CARRY_NONE:
 			hauling += 1
 		var mine = sim.building_sim._nearest_building_kinds(
-			sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_MINE, Catalog.BLD_MINE2], 360.0
+			sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_MINE, Catalog.BLD_MINE2], MINE_SEARCH_R
 		)
 		if not mine.is_empty():
 			near_mine += 1
@@ -185,13 +198,12 @@ func _run() -> void:
 	var gems0: int = int(sim.gems)
 	var ore0: int = ore
 	var jobs_max: int = 0
-	var dt = 1.0 / 30.0
-	for frame in 300:
+	for frame in RUN_FRAMES:
 		sim.modal = {}
 		sim.talk_pending = {}
 		sim.gaze_queue.clear()
 		sim.frozen = false
-		sim._step(dt)
+		sim._step(DT)
 		var jobs = 0
 		for i in sim.slot_count:
 			if sim.state[i] == Catalog.ST_LIVING and int(sim.mine_job[i]) >= 0:
@@ -226,7 +238,7 @@ func _run() -> void:
 			sim.act[i] = 0
 			sim.act_t[i] = 0.0
 			sim.mine_job[i] = -1
-			var ok = sim.agent_tick._seek_mine(i, 26.0, 0.2)
+			var ok = sim.agent_tick._seek_mine(i, SimScript.MOVE_SPEED, STEP_DT)
 			print(
 				(
 					"FORCE seek throng=%d mine=%s ok=%s act=%d job=%d"
@@ -265,11 +277,11 @@ func _why_not_mine(sim, i: int) -> String:
 		if not ore_it.is_empty():
 			return "haul_ore"
 	var mine = sim.building_sim._nearest_building_kinds(
-		sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_MINE, Catalog.BLD_MINE2], 360.0
+		sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_MINE, Catalog.BLD_MINE2], MINE_SEARCH_R
 	)
 	if mine.is_empty():
 		return "mine_too_far_or_missing"
-	var cap = 6 if int(mine.kind) == Catalog.BLD_MINE2 else 2
+	var cap = MINE2_CAP if int(mine.kind) == Catalog.BLD_MINE2 else MINE_CAP
 	if sim.agent_tick._mine_jobs(mine) >= cap and int(sim.mine_job[i]) != int(mine.id):
 		return "mine_full"
 	return "should_mine"

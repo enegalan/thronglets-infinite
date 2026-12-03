@@ -5,6 +5,35 @@ const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
 const AnimTune := preload("res://scripts/data/tune/anim_tune.gd")
 
+## Seconds the egg focus stays up after the starter egg lands.
+const EGG_FOCUS_HOLD := 0.45
+## Tutorial sign horizontal inset from each side of the focus frame (px).
+const SIGN_INSET_X := 40
+## Tutorial sign top, measured up from the frame bottom (px).
+const SIGN_BOTTOM_OFFSET := 98
+## Tutorial sign height (px).
+const SIGN_H := 64
+## Inset from the focus frame to the see-through hole (px).
+const FOCUS_FRAME_INSET := 22.0
+## Minimum hole height above the talk console (px).
+const FOCUS_HOLE_MIN_H := 64.0
+## Minimum focus SubViewport edge (px).
+const FOCUS_PORT_MIN := 8
+## Focus camera zoom while gaze talk is up.
+const FOCUS_ZOOM_TALK := 2.7
+## Focus camera zoom while following the starter egg.
+const FOCUS_ZOOM_EGG := 3.4
+## Screen lift above a falling egg for the focus subject (px).
+const EGG_FOCUS_LIFT := 8.0
+## Screen lift above the gaze crowd center for the focus subject (px).
+const TALK_FOCUS_LIFT := 14.0
+## World point used when no gaze-home thronglets exist.
+const TALK_FALLBACK_WORLD := Vector2(256, 256)
+## Extra half-extent around the focus view for culling sprites (px).
+const FOCUS_CULL_MARGIN := Vector2(40.0, 48.0)
+## Apple air height above which it draws in front of the focus scene (px).
+const APPLE_FRONT_LIFT := 14.0
+
 ## Main host owning focus layers, gaze console, tutorial sign, and anim time.
 var host: Node2D
 ## World camera rig used to center the focus cam on talk or egg subjects.
@@ -68,7 +97,7 @@ func sync_focus(delta: float) -> void:
 	var egg = starter_egg()
 	var falling = not egg.is_empty() and float(egg.get("air", 0.0)) > 0.0
 	if falling:
-		host.focus_hold = 0.45
+		host.focus_hold = EGG_FOCUS_HOLD
 	elif host.focus_hold > 0.0:
 		host.focus_hold = maxf(0.0, host.focus_hold - delta)
 	var show_egg: bool = not talk and not egg.is_empty() and (falling or host.focus_hold > 0.0)
@@ -90,41 +119,42 @@ func sync_focus(delta: float) -> void:
 	if not show:
 		return
 	if monolith_reveal:
-		var view = host.get_viewport_rect().size
-		var console_h = maxf(132.0, round(view.y * 0.34))
-		var text = Rect2(Vector2(8.0, view.y - console_h - 4.0), Vector2(view.x - 16.0, console_h))
-		on_set_box.call(host.gaze_panel, text)
+		_apply_layout_rect(host.gaze_panel, host.talk_console_rect)
 		on_layout_console.call()
 		return
-	var frame = focus_frame_rect(talk)
-	on_set_box.call(host.focus_frame, frame)
+	var frame_layout: Control = host.talk_frame_rect if talk else host.egg_frame_rect
+	var frame: Rect2 = _layout_rect(frame_layout)
+	_apply_layout_rect(host.focus_frame, frame_layout)
 	if host.boot_seq.sign_button != null:
 		var signing = sim.tutorial_i >= 0 and not talk
 		host.boot_seq.sign_button.visible = signing
 		if signing:
 			host.boot_seq.sign_button.text = sim.dialogue.tutorial_line()
-			host.boot_seq.sign_button.position = frame.position + Vector2(40, frame.size.y - 98)
-			host.boot_seq.sign_button.size = Vector2(frame.size.x - 80, 64)
-	var inner = frame.grow(-22.0)
+			host.boot_seq.sign_button.position = (
+				frame.position + Vector2(SIGN_INSET_X, frame.size.y - SIGN_BOTTOM_OFFSET)
+			)
+			host.boot_seq.sign_button.size = Vector2(frame.size.x - SIGN_INSET_X * 2, SIGN_H)
+	var inner = frame.grow(-FOCUS_FRAME_INSET)
 	var hole = inner
 	if talk:
-		var view = host.get_viewport_rect().size
-		var console_h = maxf(132.0, round(view.y * 0.34))
-		var text = Rect2(Vector2(8.0, view.y - console_h - 4.0), Vector2(view.x - 16.0, console_h))
-		on_set_box.call(host.gaze_panel, text)
+		var text: Rect2 = _layout_rect(host.talk_console_rect)
+		_apply_layout_rect(host.gaze_panel, host.talk_console_rect)
 		on_layout_console.call()
 		hole = Rect2(
-			inner.position, Vector2(inner.size.x, maxf(64.0, text.position.y - inner.position.y))
+			inner.position,
+			Vector2(inner.size.x, maxf(FOCUS_HOLE_MIN_H, text.position.y - inner.position.y))
 		)
 	var view_size = host.get_viewport_rect().size
 	var uv_pos = hole.position / view_size
 	var uv_end = hole.end / view_size
 	host.focus_shade.set_shader_parameter("hole", Vector4(uv_pos.x, uv_pos.y, uv_end.x, uv_end.y))
 	on_set_box.call(host.focus_box, hole)
-	var pix = Vector2i(maxi(int(hole.size.x), 8), maxi(int(hole.size.y), 8))
+	var pix = Vector2i(
+		maxi(int(hole.size.x), FOCUS_PORT_MIN), maxi(int(hole.size.y), FOCUS_PORT_MIN)
+	)
 	if host.focus_port.size != pix:
 		host.focus_port.size = pix
-	var zoom = 2.7 if talk else 3.4
+	var zoom = FOCUS_ZOOM_TALK if talk else FOCUS_ZOOM_EGG
 	var subject = talk_iso() if talk else egg_iso(egg)
 	host.focus_cam_node.zoom = Vector2(zoom, zoom)
 	host.focus_cam_node.position = subject.snapped(Vector2(1.0 / zoom, 1.0 / zoom))
@@ -133,18 +163,20 @@ func sync_focus(delta: float) -> void:
 	on_write_focus_draws.call(focus_draws())
 
 
-## Screen rect for the focus picture frame.
-func focus_frame_rect(talk: bool) -> Rect2:
-	var view = host.get_viewport_rect().size
-	var size = Vector2(500, 340) if talk else Vector2(360, 220)
-	var origin = (view - size) * 0.5
-	if not talk:
-		origin.y = maxf(origin.y, 68.0)
-	else:
-		origin.y = 8.0
-	origin = origin.round()
-	size = size.round()
-	return Rect2(origin, size)
+## Global-ish rect of an editor layout guide Control under FocusOverlay.
+func _layout_rect(layout: Control) -> Rect2:
+	if layout == null:
+		return Rect2()
+	return layout.get_global_rect()
+
+
+## Copies anchors/offsets from an editor layout guide onto a live chrome Control.
+func _apply_layout_rect(node: Control, layout: Control) -> void:
+	if node == null or layout == null:
+		return
+	node.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	var r := layout.get_rect()
+	on_set_box.call(node, r)
 
 
 ## Fixed starter egg item dictionary if present.
@@ -160,14 +192,14 @@ func starter_egg() -> Dictionary:
 ## Isometric screen point for a falling egg.
 func egg_iso(it: Dictionary) -> Vector2:
 	var at = host.cam_rig.to_iso(Vector2(float(it.x), float(it.y)))
-	at.y -= float(it.get("air", 0.0)) + 8.0
+	at.y -= float(it.get("air", 0.0)) + EGG_FOCUS_LIFT
 	return at
 
 
 ## Isometric anchor for gaze dialogue crowd.
 func talk_iso() -> Vector2:
 	var at = host.cam_rig.to_iso(talk_world())
-	at.y -= 14.0
+	at.y -= TALK_FOCUS_LIFT
 	return at
 
 
@@ -183,7 +215,7 @@ func talk_world() -> Vector2:
 		sum += Vector2(sim.pos_x[i], sim.pos_y[i])
 		n += 1
 	if n == 0:
-		return Vector2(256, 256)
+		return TALK_FALLBACK_WORLD
 	return sum / float(n)
 
 
@@ -201,7 +233,7 @@ func paint_focus(anchor: Vector2) -> void:
 func focus_sees(world_pos: Vector2, lift: float) -> bool:
 	var at = host.cam_rig.to_iso(world_pos)
 	at.y -= lift
-	var half = Vector2(host.focus_port.size) / host.focus_cam_node.zoom * 0.5 + Vector2(40.0, 48.0)
+	var half = Vector2(host.focus_port.size) / host.focus_cam_node.zoom * 0.5 + FOCUS_CULL_MARGIN
 	var delta = at - host.focus_cam_node.position
 	return absf(delta.x) <= half.x and absf(delta.y) <= half.y
 
@@ -239,7 +271,7 @@ func focus_draws() -> Array:
 			feat_rot = AnimTune.frame_rot(feat_tune_id, feat_idx)
 		var feat_sort_y = NAN
 		if sim.building_sim._ore_tier(int(feat.kind)) > 0:
-			feat_sort_y = -1000000.0
+			feat_sort_y = WorldDrawer.SORT_Y_BACK
 		on_push_iso.call(
 			draws,
 			feat_at,
@@ -299,7 +331,7 @@ func focus_draws() -> Array:
 			continue
 		elif int(it.kind) == Catalog.ITEM_APPLE:
 			item_frame = on_apple_frame.call(it)
-			if lift > 14.0:
+			if lift > APPLE_FRONT_LIFT:
 				on_push_iso.call(egg_front, p2, item_frame, Color.WHITE, lift, item_scale)
 				continue
 			on_push_iso.call(draws, p2, item_frame, Color.WHITE, lift, item_scale)
@@ -315,7 +347,7 @@ func focus_draws() -> Array:
 			var bld_frame = on_prop_frame.call(Catalog.icon_for_building(b_kind))
 			var focus_sort_y = NAN
 			if b_kind == Catalog.BLD_MINE or b_kind == Catalog.BLD_MINE2:
-				focus_sort_y = -1000000.0
+				focus_sort_y = WorldDrawer.SORT_Y_BACK
 			on_push_iso.call(
 				draws,
 				draw_at,

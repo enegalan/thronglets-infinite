@@ -11,6 +11,28 @@ const DEFAULT_SECONDS := 4.0
 const WARMUP_SECONDS := 1.0
 ## Default JSON output path for the performance report.
 const REPORT_PATH := "res://shots/perf_report.json"
+## Seconds skipped at the start of each zoom case so camera settle does not poison fps_min.
+const SETTLE_SKIP_SECONDS := 0.5
+## Percentile fraction reported as "p1" (1st percentile FPS).
+const LOW_PERCENTILE := 0.01
+## Living count from which the strictest FPS gate applies.
+const HUGE_COLONY := 50000
+## Living count from which the mid-tier FPS gates apply.
+const LARGE_COLONY := 5000
+## Required average FPS (zoom_mid and zoom_out) at HUGE_COLONY and above.
+const FPS_NEED_HUGE := 100.0
+## Required zoom_mid average FPS at LARGE_COLONY and above.
+const MID_FPS_NEED_LARGE := 70.0
+## Required zoom_mid average FPS below LARGE_COLONY.
+const MID_FPS_NEED_SMALL := 55.0
+## Required zoom_out average FPS at LARGE_COLONY and above.
+const OUT_FPS_NEED_LARGE := 60.0
+## Required zoom_out average FPS below LARGE_COLONY.
+const OUT_FPS_NEED_SMALL := 45.0
+## Required 1st-percentile FPS per case when living reaches Catalog.MAX_SLOTS.
+const CAP_P1_FPS_NEED := 90.0
+## Process exit code when the FPS gates fail.
+const FAIL_EXIT_CODE := 2
 
 ## Main scene host providing camera rig and FPS overlay prefs.
 var main = null
@@ -102,7 +124,7 @@ func tick(delta: float) -> void:
 				_begin_case(0)
 		"sample":
 			# Skip the first half-second so zoom/camera settle does not poison fps_min.
-			if phase_t >= 0.5:
+			if phase_t >= SETTLE_SKIP_SECONDS:
 				samples.append(float(Engine.get_frames_per_second()))
 				frame_ms_samples.append(frame_ms)
 				sync_ms_samples.append(sync_ms)
@@ -217,7 +239,7 @@ func _stats(values: PackedFloat32Array) -> Dictionary:
 		maxv = maxf(maxv, v)
 		sorted.append(v)
 	sorted.sort()
-	var p1_i := clampi(int(floor(float(sorted.size()) * 0.01)), 0, sorted.size() - 1)
+	var p1_i := clampi(int(floor(float(sorted.size()) * LOW_PERCENTILE)), 0, sorted.size() - 1)
 	return {
 		"avg": sum / float(values.size()),
 		"minv": minv,
@@ -268,8 +290,16 @@ func _write_report() -> void:
 func _passes(cases: Array) -> bool:
 	# Cap target is Catalog.MAX_SLOTS (120k): hold near vsync, including zoomed out.
 	var living_n := int(ThrongletSimServer.living)
-	var mid_need := 100.0 if living_n >= 50000 else (70.0 if living_n >= 5000 else 55.0)
-	var out_need := 100.0 if living_n >= 50000 else (60.0 if living_n >= 5000 else 45.0)
+	var mid_need := (
+		FPS_NEED_HUGE
+		if living_n >= HUGE_COLONY
+		else (MID_FPS_NEED_LARGE if living_n >= LARGE_COLONY else MID_FPS_NEED_SMALL)
+	)
+	var out_need := (
+		FPS_NEED_HUGE
+		if living_n >= HUGE_COLONY
+		else (OUT_FPS_NEED_LARGE if living_n >= LARGE_COLONY else OUT_FPS_NEED_SMALL)
+	)
 	for raw in cases:
 		var c: Dictionary = raw
 		if str(c.name) == "zoom_out" and float(c.fps_avg) < out_need:
@@ -277,7 +307,7 @@ func _passes(cases: Array) -> bool:
 		if str(c.name) == "zoom_mid" and float(c.fps_avg) < mid_need:
 			return false
 		# Ignore single-frame hitches; use 1st percentile when at the slot cap.
-		if living_n >= 120000 and float(c.get("fps_p1", c.fps_min)) < 90.0:
+		if living_n >= Catalog.MAX_SLOTS and float(c.get("fps_p1", c.fps_min)) < CAP_P1_FPS_NEED:
 			return false
 	return true
 
@@ -285,6 +315,6 @@ func _passes(cases: Array) -> bool:
 ## Ends the process with exit code 0 on pass or 2 on failure.
 func _quit() -> void:
 	done = true
-	var code := 0 if _passes(results) else 2
+	var code := 0 if _passes(results) else FAIL_EXIT_CODE
 	print("PERF BENCH quit code=%s" % code)
 	get_tree().quit(code)

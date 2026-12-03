@@ -7,6 +7,12 @@ const SHEET_COLS := 16
 const SHEET_ROWS := 47
 ## First frame index where packed-sheet throng animations begin.
 const BASE := 144
+## Single sheet frame shown for an unknown clip or an empty pool.
+const FALLBACK_FRAME := 20
+## Upper clamp for frame_along so along = 1.0 stays on the last frame.
+const ALONG_MAX := 0.999
+## Playback rate (frames per second) for clips chosen by pick().
+const POOL_FPS := 8.0
 
 ## Packed-sheet frame ranges keyed by Unity animation clip name.
 const CLIPS := {
@@ -244,13 +250,13 @@ static func has_clip(clip: String) -> bool:
 
 ## Frame count for a clip from CLIPS or strip manifest metadata.
 static func frame_count(clip: String) -> int:
-	var box: Vector2i = CLIPS.get(clip, Vector2i(20, 1))
+	var box: Vector2i = CLIPS.get(clip, Vector2i(FALLBACK_FRAME, 1))
 	return maxi(box.y, 1)
 
 
 ## Absolute sheet frame index for a clip at a simulation tick.
 static func frame_at(clip: String, tick: int) -> int:
-	var box: Vector2i = CLIPS.get(clip, Vector2i(20, 1))
+	var box: Vector2i = CLIPS.get(clip, Vector2i(FALLBACK_FRAME, 1))
 	if box.y <= 1:
 		return box.x
 	return box.x + posmod(tick, box.y)
@@ -258,19 +264,19 @@ static func frame_at(clip: String, tick: int) -> int:
 
 ## Frame index from normalized along value for timed cutscenes.
 static func frame_along(clip: String, along: float) -> int:
-	var box: Vector2i = CLIPS.get(clip, Vector2i(20, 1))
+	var box: Vector2i = CLIPS.get(clip, Vector2i(FALLBACK_FRAME, 1))
 	var n := maxi(box.y, 1)
-	return box.x + clampi(int(clampf(along, 0.0, 0.999) * float(n)), 0, n - 1)
+	return box.x + clampi(int(clampf(along, 0.0, ALONG_MAX) * float(n)), 0, n - 1)
 
 
 ## Chooses a pooled clip frame based on agent index and held time.
 static func pick(pool: Array, index: int, time: float, hold: float) -> int:
 	if pool.is_empty():
-		return 20
+		return FALLBACK_FRAME
 	var which := int(time / hold) + index
 	var name := str(pool[posmod(which, pool.size())])
 	var local := time - float(int(time / hold)) * hold
-	return frame_at(name, int(local * 8.0))
+	return frame_at(name, int(local * POOL_FPS))
 
 
 ## Filename for a clip's standalone strip PNG.

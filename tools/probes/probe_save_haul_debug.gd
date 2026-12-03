@@ -8,6 +8,15 @@ const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 ## On-disk slot_0 save path exercised for regression probes.
 const SAVE = "/Users/egalan/Library/Application Support/Godot/app_userdata/Thronglets- Infinite/thronglets_slot_0.save"
 
+## Fixed sim step (s): 30 fps.
+const DT := 1.0 / 30.0
+## Frames simulated (30 s at DT).
+const RUN_FRAMES := 900
+## Frames between progress log lines.
+const LOG_EVERY := 30
+## Maxed need value that keeps the hauler on task.
+const NEED_FULL := 100.0
+
 
 ## Defers probe execution until the SceneTree root is ready.
 func _init() -> void:
@@ -79,9 +88,9 @@ func _run() -> void:
 	sim.pos_x[id] = gate.x
 	sim.pos_y[id] = gate.y
 	sim.spatial._hash_relocate(id)
-	sim.fed[id] = 100.0
-	sim.clean[id] = 100.0
-	sim.amused[id] = 100.0
+	sim.fed[id] = NEED_FULL
+	sim.clean[id] = NEED_FULL
+	sim.amused[id] = NEED_FULL
 	sim.cool[id] = 999.0
 	sim.mito_charge[id] = 0.0
 	sim.world_entities._set_carry(id, Catalog.CARRY_ORE, 1)
@@ -97,25 +106,24 @@ func _run() -> void:
 		)
 	)
 
-	var dt = 1.0 / 30.0
 	var gems0 = int(sim.gems)
-	for frame in 900:
-		sim.fed[id] = 100.0
-		sim.clean[id] = 100.0
-		sim.amused[id] = 100.0
+	for frame in RUN_FRAMES:
+		sim.fed[id] = NEED_FULL
+		sim.clean[id] = NEED_FULL
+		sim.amused[id] = NEED_FULL
 		sim.modal = {}
 		sim.talk_pending = {}
 		sim.gaze_queue.clear()
 		# Buildings tick (factory spend) + forced decide for this carrier.
-		sim.building_sim._tick_buildings(dt)
-		if sim.agent_tick._tick_busy(id, dt, true):
-			sim.agent_tick._tick_decide(id, dt)
-		if frame % 30 == 0 or int(sim.carry[id]) == Catalog.CARRY_NONE:
+		sim.building_sim._tick_buildings(DT)
+		if sim.agent_tick._tick_busy(id, DT, true):
+			sim.agent_tick._tick_decide(id, DT)
+		if frame % LOG_EVERY == 0 or int(sim.carry[id]) == Catalog.CARRY_NONE:
 			print(
 				(
 					"t=%.1f carry=%d act=%d pos=(%.1f,%.1f) d_fact=%.1f fbuf=%d gems=%d"
 					% [
-						float(frame) * dt,
+						float(frame) * DT,
 						int(sim.carry[id]),
 						int(sim.act[id]),
 						sim.pos_x[id],
@@ -135,7 +143,7 @@ func _run() -> void:
 			print(
 				(
 					"HAUL OK t=%.1f fbuf=%d gems=%d->%d"
-					% [float(frame) * dt, int(factory.get("buffer", 0)), gems0, sim.gems]
+					% [float(frame) * DT, int(factory.get("buffer", 0)), gems0, sim.gems]
 				)
 			)
 			print("PROBE PASS")

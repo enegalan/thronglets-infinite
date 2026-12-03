@@ -29,6 +29,44 @@ const SettingsMenu := preload("res://scripts/presentation/settings/settings_menu
 const VideoLibrary := preload("res://scripts/presentation/settings/video_library.gd")
 const GameFlowUI := preload("res://scripts/presentation/flow/game_flow_ui.gd")
 
+# Camera
+## World point the camera centers on at boot and new game.
+const WORLD_HOME := Vector2(256, 256)
+## Camera zoom applied on new game.
+const START_ZOOM := 2.0
+## Camera zoom used by the screenshot harness.
+const SHOT_ZOOM := 3.0
+## Per-frame camera blend toward a cinematic focus point.
+const CINEMATIC_FOCUS_LERP := 0.15
+## Per-frame camera blend while following the selected thronglet.
+const FOLLOW_LERP := 0.12
+## World-space margin around the view marked as explored each frame.
+const EXPLORE_MARGIN := 8.0
+
+# Hand tool
+## Floor on frame delta when measuring hand drag velocity.
+const HAND_VEL_MIN_DELTA := 0.001
+## Blend toward the instantaneous hand velocity each frame.
+const HAND_VEL_SMOOTH := 0.45
+
+# HUD
+## Seconds the save icon stays visible after a save.
+const SAVE_FLASH_TIME := 1.6
+## Seconds each toast message stays on screen.
+const TOAST_TIME := 2.8
+## Tint for the price badge of an unaffordable market offer.
+const UNAFFORDABLE_BADGE_TINT := Color(1.35, 0.35, 0.32, 1.0)
+## Default UI font size for the HUD theme.
+const UI_FONT_SIZE := 16
+## Font color for disabled buttons in the HUD theme.
+const BUTTON_DISABLED_FONT_COLOR := Color(0.55, 0.45, 0.35)
+## Edge inset passed to the console side glyphs.
+const CONSOLE_GLYPH_EDGE := 2.0
+
+# Dev
+## Thronglets spawned by the F8 debug hotkey.
+const DEBUG_SPAWN_COUNT := 10000
+
 ## Active Camera2D the rig positions for the main world view.
 var camera: Camera2D
 ## Live camera rig instance wired to tilemap, viewport, and pointer callbacks.
@@ -244,6 +282,7 @@ var kit_tabs: HBoxContainer
 ## HBoxContainer of draggable kit tool and structure icons.
 var kit_icons: HBoxContainer
 ## Wood, bone, and ore totals label (hidden unless dev or tutorial needs it).
+# TODO: Remove this as it is not used anymore.
 var res_label: Label
 ## Whether the kit tray is expanded from the toolbar button.
 var kit_open := false
@@ -276,9 +315,15 @@ var sponge_last := Vector2.ZERO
 ## Whether sponge stroke distance should contribute scrub sim calls.
 var sponge_tracking := false
 ## Centered modal PanelContainer listing gem unlock purchases.
-var market_panel: PanelContainer
+var market_panel: Control
 ## VBoxContainer of dynamic market offer rows inside the market panel.
 var market_list: VBoxContainer
+## Scene template for one market offer row (edited in MarketOfferRow.tscn).
+var market_offer_proto: Control
+## Scene template for an empty market slot (edited in MarketEmptyRow.tscn).
+var market_empty_proto: Control
+## Title plank + Mercado label layered over the top frame rail.
+var market_title: Control
 ## Root control stacking the green dialogue console and side chrome.
 var gaze_panel: Control
 ## Console frame control receiving gaze clicks and glyph borders.
@@ -319,6 +364,12 @@ var focus_tilemap: TileMapLayer
 var focus_cam_node: Camera2D
 ## Goal banner anchor control slotted beside the population badge.
 var task_panel: Control
+## Editor-owned talk focus frame rect (FocusOverlay child).
+var talk_frame_rect: Control
+## Editor-owned egg/tutorial focus frame rect (FocusOverlay child).
+var egg_frame_rect: Control
+## Editor-owned talk console rect (FocusOverlay child).
+var talk_console_rect: Control
 ## Whether focus dialogue mode has raised the subviewport overlay.
 var focus_on := false
 ## Seconds focus overlay has been held open for framing ease-in.
@@ -430,12 +481,12 @@ func _ready() -> void:
 			media.on_near_spot = cam_rig.near_spot
 		media.get_boot = func(): return boot_seq.boot
 		media.get_logo_started = func(): return boot_seq.logo_started
-	cam_rig.focus_world(Vector2(256, 256))
+	cam_rig.focus_world(WORLD_HOME)
 	if ThrongletSimServer.testing:
 		in_title = false
 		if ThrongletSimServer.shot_mode:
-			cam_rig.set_zoom(3.0)
-			cam_rig.focus_world(Vector2(256, 256))
+			cam_rig.set_zoom(SHOT_ZOOM)
+			cam_rig.focus_world(WORLD_HOME)
 			if ui != null:
 				ui.visible = false
 		elif ThrongletSimServer.save_perf_mode:
@@ -550,7 +601,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_F9:
 			game_flow.toggle_slots()
 		elif event.keycode == KEY_F8:
-			sim.harness.debug_spawn(10000, cam_rig.from_iso(camera.position))
+			sim.harness.debug_spawn(DEBUG_SPAWN_COUNT, cam_rig.from_iso(camera.position))
 		elif event.keycode == KEY_ESCAPE:
 			if game_flow.slots_panel.visible:
 				media.play("ui")
@@ -643,22 +694,25 @@ func _process(delta: float) -> void:
 		and sim.modal.has("focus_x")
 	):
 		var focus_at := cam_rig.to_iso(
-			Vector2(float(sim.modal.get("focus_x", 256.0)), float(sim.modal.get("focus_y", 256.0)))
+			Vector2(
+				float(sim.modal.get("focus_x", WORLD_HOME.x)),
+				float(sim.modal.get("focus_y", WORLD_HOME.y))
+			)
 		)
-		camera.position = camera.position.lerp(focus_at, 0.15)
+		camera.position = camera.position.lerp(focus_at, CINEMATIC_FOCUS_LERP)
 	# Follow selected thronglet continuously until clicked elsewhere
 	elif selected >= 0:
 		if selected < sim.slot_count and sim.state[selected] != Catalog.ST_VACANT:
 			if sim.held_kind != "thronglet" and not hand_pending:
 				camera.position = camera.position.lerp(
-					cam_rig.to_iso(Vector2(sim.pos_x[selected], sim.pos_y[selected])), 0.12
+					cam_rig.to_iso(Vector2(sim.pos_x[selected], sim.pos_y[selected])), FOLLOW_LERP
 				)
 		else:
 			selected = -1
 			cam_rig.request_zoom_restore()
 	var view := cam_rig.world_view()
 	sim.view_rect = view
-	sim.spatial.explore_rect(view.grow(8.0))
+	sim.spatial.explore_rect(view.grow(EXPLORE_MARGIN))
 	# Kit-drag sponge still scrubs over the world even if a Control was under the press.
 	var sponge_held := (
 		tool == Catalog.TOOL_SPONGE
@@ -687,8 +741,8 @@ func _process(delta: float) -> void:
 	if sim.hand_id != -1:
 		var cur_w := cam_rig.pointer_world()
 		if hand_vel_init:
-			var inst_v := (cur_w - hand_last_world) / maxf(delta, 0.001)
-			hand_vel = hand_vel.lerp(inst_v, 0.45)
+			var inst_v := (cur_w - hand_last_world) / maxf(delta, HAND_VEL_MIN_DELTA)
+			hand_vel = hand_vel.lerp(inst_v, HAND_VEL_SMOOTH)
 		else:
 			hand_vel = Vector2.ZERO
 			hand_vel_init = true
@@ -703,6 +757,9 @@ func _process(delta: float) -> void:
 		shot_capture.tick_shot()
 	world_boot.sync_world(self, cam_rig)
 	placement_overlay.sync_charge_mark(delta)
+	# Charge mark clears outlined_*; shot-outline reapplies before draw sync.
+	if sim.shot_outline and not shot_capture.done:
+		shot_capture.apply_outline_marks()
 	world_actor_sync.sync()
 	placement_overlay.sync_place_mark()
 	placement_overlay.sync_hitboxes()
@@ -727,7 +784,7 @@ func _process_perf(delta: float) -> void:
 		world_boot.sync_water_animation(self, anim_time)
 	var view := cam_rig.world_view()
 	sim.view_rect = view
-	sim.spatial.explore_rect(view.grow(8.0))
+	sim.spatial.explore_rect(view.grow(EXPLORE_MARGIN))
 	world_boot.sync_world(self, cam_rig)
 	var t0 := Time.get_ticks_usec()
 	world_actor_sync.sync()
@@ -748,7 +805,7 @@ func _process_save_perf(delta: float) -> void:
 	cam_rig.move(delta, true, false)
 	var view := cam_rig.world_view()
 	sim.view_rect = view
-	sim.spatial.explore_rect(view.grow(8.0))
+	sim.spatial.explore_rect(view.grow(EXPLORE_MARGIN))
 	var tw := Time.get_ticks_usec()
 	world_boot.sync_world(self, cam_rig)
 	set_meta("save_perf_world_ms", float(Time.get_ticks_usec() - tw) * 0.001)
@@ -782,18 +839,6 @@ func _clear_world_sprite_registry() -> void:
 	_building_active_sprites.clear()
 
 
-## Resize gem plaque width from label minimum size for part-two HUD.
-func _fit_gem_plaque() -> void:
-	if gem_panel == null or gem_label == null:
-		return
-	const PLAQUE_H := 36
-	var text_w := gem_label.get_minimum_size().x
-	var width := int(ceil(10.0 + 17.0 + 10.0 + text_w + 14.0))
-	width = maxi(width, 96)
-	gem_panel.custom_minimum_size = Vector2(width, PLAQUE_H)
-	gem_panel.size = Vector2(width, PLAQUE_H)
-
-
 ## Refresh population, gems, goals, hints, toasts, kit bars, and save flash.
 func _sync_hud(delta: float) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
@@ -812,12 +857,6 @@ func _sync_hud(delta: float) -> void:
 		pop_face.texture = ui_assets.tex(ui_assets.POP_FACES[face_key])
 	gem_panel.visible = sim.part_two
 	gem_label.text = str(sim.gems)
-	_fit_gem_plaque()
-	# Task banner sits beside the badge at x=72; shift right when the gem slot appears.
-	var task_x := 72.0
-	if gem_panel.visible:
-		task_x = 72.0 + gem_panel.get_combined_minimum_size().x + 6.0
-	task_panel.position.x = task_x
 	# count_item is generation-cached; one ensure covers wood/bone/ore for this HUD pass.
 	goal_label.text = sim.dialogue.goal_line()
 	res_label.text = (
@@ -863,7 +902,7 @@ func _sync_hud(delta: float) -> void:
 	hint.text = info
 	if sim.save_pulse != save_pulse_seen:
 		save_pulse_seen = sim.save_pulse
-		save_flash_t = 1.6
+		save_flash_t = SAVE_FLASH_TIME
 	if save_flash_t > 0.0:
 		save_flash_t -= delta
 	if save_icon != null:
@@ -875,7 +914,7 @@ func _sync_hud(delta: float) -> void:
 		media.play("console")
 	if toast_t <= 0.0 and not toast_queue.is_empty():
 		toast_msg = str(toast_queue.pop_front())
-		toast_t = 2.8
+		toast_t = TOAST_TIME
 	if toast_t > 0.0:
 		toast_t -= delta
 	toast.visible = toast_t > 0.0
@@ -894,49 +933,79 @@ func _sync_market() -> void:
 	market_panel.visible = market_open and sim.building_sim.has_building_kind(Catalog.BLD_MARKET)
 	if not market_panel.visible:
 		return
-	var sig := "%d:%d" % [sim.gems, sim.unlock_serial]
+	var stock: Array = Catalog.market_stock(sim.unlocks)
+	var sig := "%d:%d:%s" % [sim.gems, sim.unlock_serial, ",".join(stock)]
 	if sig == market_sig:
 		return
 	market_sig = sig
 	for child in market_list.get_children():
 		child.queue_free()
-	var title := Label.new()
-	title.text = "MERCADO  %d GEMAS" % sim.gems
-	market_list.add_child(title)
-	for key in Catalog.MARKET.keys():
-		var row: Dictionary = Catalog.MARKET[key]
-		var button := Button.new()
-		var owned := bool(sim.unlocks.get(key, false))
-		button.text = "%s  %d" % [str(row.label), int(row.cost)]
-		button.disabled = owned or sim.gems < int(row.cost)
-		if owned:
-			button.text += "  LISTO"
-		var buy_key := str(key)
-		button.pressed.connect(
-			func():
-				ThrongletSimServer.player_tools.buy(buy_key)
+	var shown := 0
+	for key in stock:
+		market_list.add_child(_market_offer_row(str(key), sim))
+		shown += 1
+	while shown < Catalog.MARKET_VISIBLE:
+		market_list.add_child(_market_empty_row())
+		shown += 1
+
+
+## Duplicates MarketOfferRow.tscn and fills icon/title/price for one stock key.
+func _market_offer_row(key: String, sim: ThrongletSim) -> Control:
+	var row: Dictionary = Catalog.MARKET[key]
+	var cost := int(row.cost)
+	var pc: Dictionary = ProgressionCatalog.by_id(key)
+	if not pc.is_empty():
+		cost = maxi(cost, int(pc.get("baseGemCost", cost)))
+	var can_buy := sim.gems >= cost
+	var wrap: Control = market_offer_proto.duplicate() as Control
+	wrap.visible = true
+	var icon: TextureRect = wrap.get_node("PicSlot/IconHole/Icon")
+	var icon_id := int(row.get("icon", Catalog.ICON_GEM))
+	var icon_path := Catalog.menu_icon_path(icon_id)
+	if icon_path != "":
+		icon.texture = ui_assets.tex(icon_path)
+	var slot: Button = wrap.get_node("PicSlot")
+	slot.disabled = not can_buy
+	slot.mouse_default_cursor_shape = (
+		Control.CURSOR_POINTING_HAND if can_buy else Control.CURSOR_ARROW
+	)
+	var price: Panel = slot.get_node("PriceBadge")
+	if not can_buy:
+		var badge := price.get_theme_stylebox("panel") as StyleBoxTexture
+		if badge != null:
+			badge = badge.duplicate() as StyleBoxTexture
+			badge.modulate_color = UNAFFORDABLE_BADGE_TINT
+			price.add_theme_stylebox_override("panel", badge)
+	var cost_lbl: Label = price.get_node("PriceRow/CostLabel")
+	cost_lbl.text = str(cost)
+	var buy_key := key
+	slot.pressed.connect(
+		func():
+			if ThrongletSimServer.player_tools.buy(buy_key):
 				market_sig = ""
-		)
-		market_list.add_child(button)
-	var close := Button.new()
-	close.text = "CERRAR"
-	close.pressed.connect(func(): market_open = false)
-	market_list.add_child(close)
+	)
+	wrap.get_node("TextCol/NameLabel").text = Catalog.market_title(key)
+	wrap.get_node("TextCol/BlurbLabel").text = Catalog.market_blurb(key)
+	return wrap
 
 
-## Construct CanvasLayer HUD, focus stack, console, title roots, and wire modules.
+## Duplicates MarketEmptyRow.tscn for unfilled market slots.
+func _market_empty_row() -> Control:
+	var wrap: Control = market_empty_proto.duplicate() as Control
+	wrap.visible = true
+	wrap.get_node("EmptyLabel").text = Catalog.market_empty_label()
+	return wrap
+
+
+## Bind HUD leaf scenes under Main/UI and wire modules.
 func _build_ui() -> void:
-	ui = CanvasLayer.new()
-	add_child(ui)
-	var root := Control.new()
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ui.add_child(root)
+	ui = get_node("UI") as CanvasLayer
+	var root: Control = ui.get_node("Root")
 	var theme := Theme.new()
 	var font := ui_assets.ui_font()
 	if font != null:
 		theme.default_font = font
-		theme.default_font_size = 16
+		theme.default_font_size = UI_FONT_SIZE
 	var panel := ui_assets.panel_style()
 	var slot := ui_assets.slot_style()
 	theme.set_stylebox("panel", "PanelContainer", panel)
@@ -946,319 +1015,63 @@ func _build_ui() -> void:
 	theme.set_stylebox("disabled", "Button", slot)
 	theme.set_color("font_color", "Label", Color.WHITE)
 	theme.set_color("font_color", "Button", Color.WHITE)
-	theme.set_color("font_disabled_color", "Button", Color(0.55, 0.45, 0.35))
+	theme.set_color("font_disabled_color", "Button", BUTTON_DISABLED_FONT_COLOR)
 	root.theme = theme
 	ui_theme = theme
 
-	hud_top = Control.new()
-	hud_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var top_row := HBoxContainer.new()
-	top_row.position = Vector2(6, 6)
-	top_row.add_theme_constant_override("separation", 6)
-	top_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud_top.add_child(top_row)
-	var badge := Control.new()
-	# Native ThrongletCounter cell is 60x60; keep 1:1 so the cream ring is not cropped.
-	badge.custom_minimum_size = Vector2(60, 60)
-	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var ring := TextureRect.new()
-	ring.texture = ui_assets.tex("res://resources/ui/thronglet_counter.png")
-	# Atlas Sprites-ThrongletCounter ships FilterMode bilinear; nearest makes the
-	# cream ring look thin and the face eyes read as white plates.
-	ring.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	ring.custom_minimum_size = Vector2(60, 60)
-	ring.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	ring.stretch_mode = TextureRect.STRETCH_KEEP
-	ring.size = Vector2(60, 60)
-	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge.add_child(ring)
-	pop_face = TextureRect.new()
-	pop_face.texture = ui_assets.tex(ui_assets.POP_FACES["base"])
+	hud_top = root.get_node("HudTop")
+	pop_face = hud_top.get_node("HudCluster/TopRow/Badge/PopFace")
 	pop_face_key = "base"
-	pop_face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	pop_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pop_face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	# Face + count sit as one tight cluster in the dark well.
-	pop_face.position = Vector2(22, 17)
-	pop_face.size = Vector2(16, 13)
-	pop_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge.add_child(pop_face)
-	pop_label = Label.new()
-	pop_label.position = Vector2(0, 29)
-	pop_label.size = Vector2(60, 16)
-	pop_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pop_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	pop_label.add_theme_font_size_override("font_size", 14)
-	pop_label.add_theme_color_override("font_color", Color.WHITE)
-	pop_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	pop_label.add_theme_constant_override("outline_size", 2)
-	pop_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1))
-	pop_label.add_theme_constant_override("shadow_offset_x", 1)
-	pop_label.add_theme_constant_override("shadow_offset_y", 1)
-	pop_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge.add_child(pop_label)
-	top_row.add_child(badge)
-	# Plaque scales above the native 28px cell; badge is 60px so keep SHRINK_CENTER.
-	gem_panel = Control.new()
-	gem_panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	gem_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	gem_panel.custom_minimum_size = Vector2(96, 36)
-	gem_panel.size = Vector2(96, 36)
-	gem_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gem_panel.visible = false
-	var gem_bg := NinePatchRect.new()
-	gem_bg.texture = ui_assets.tex("res://resources/ui/gem_frame.png")
-	gem_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	gem_bg.patch_margin_left = 17
-	gem_bg.patch_margin_right = 19
-	gem_bg.patch_margin_top = 5
-	gem_bg.patch_margin_bottom = 5
-	gem_bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	gem_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gem_panel.add_child(gem_bg)
-	var gem_row := HBoxContainer.new()
-	gem_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	gem_row.offset_left = 10
-	gem_row.offset_top = 0
-	gem_row.offset_right = -14
-	gem_row.offset_bottom = 0
-	gem_row.add_theme_constant_override("separation", 10)
-	gem_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	gem_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var gem_icon_slot := CenterContainer.new()
-	gem_icon_slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	gem_icon_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gem_icon_rect = TextureRect.new()
-	gem_icon_rect.texture = ui_assets.tex("res://resources/ui/gem_icon.png")
-	gem_icon_rect.custom_minimum_size = Vector2(17, 18)
-	gem_icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	gem_icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	gem_icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	gem_icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gem_icon_slot.add_child(gem_icon_rect)
-	gem_row.add_child(gem_icon_slot)
-	var gem_label_slot := CenterContainer.new()
-	gem_label_slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	gem_label_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gem_label = Label.new()
-	gem_label.text = "0"
-	gem_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	gem_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	gem_label.add_theme_font_size_override("font_size", 18)
-	gem_label.add_theme_constant_override("line_spacing", -2)
-	gem_label.add_theme_color_override("font_color", Color.WHITE)
-	gem_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	gem_label.add_theme_constant_override("outline_size", 2)
-	gem_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1))
-	gem_label.add_theme_constant_override("shadow_offset_x", 1)
-	gem_label.add_theme_constant_override("shadow_offset_y", 1)
-	gem_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gem_label_slot.add_child(gem_label)
-	gem_row.add_child(gem_label_slot)
-	gem_panel.add_child(gem_row)
-	top_row.add_child(gem_panel)
-	# Banner is positioned beside the badge (not inside the HBox) so it keeps original height.
-	var goal_wrap := Control.new()
-	goal_wrap.position = Vector2(72, 18)
-	goal_wrap.size = Vector2(380, 34)
-	goal_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var goal_panel := PanelContainer.new()
-	task_panel = goal_wrap
-	goal_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	goal_panel.add_theme_stylebox_override("panel", ui_assets.goal_outer_style())
-	goal_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var cyan_panel := PanelContainer.new()
-	cyan_panel.add_theme_stylebox_override("panel", ui_assets.goal_cyan_style())
-	cyan_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var goal_row := HBoxContainer.new()
-	goal_row.add_theme_constant_override("separation", 0)
-	goal_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var tag_panel := PanelContainer.new()
-	tag_panel.custom_minimum_size = Vector2(56, 0)
-	tag_panel.add_theme_stylebox_override("panel", ui_assets.goal_tag_style())
-	tag_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var tag_label := Label.new()
-	tag_label.text = "TAREA"
-	tag_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	tag_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	tag_label.add_theme_font_size_override("font_size", 13)
-	tag_label.add_theme_color_override("font_color", ui_assets.goal_ink())
-	tag_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tag_panel.add_child(tag_label)
-	goal_row.add_child(tag_panel)
-	var body_panel := PanelContainer.new()
-	body_panel.custom_minimum_size = Vector2(280, 0)
-	body_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body_panel.add_theme_stylebox_override("panel", ui_assets.goal_body_style())
-	body_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	goal_label = Label.new()
-	goal_label.text = ""
-	goal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	goal_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	goal_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	goal_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	goal_label.add_theme_font_size_override("font_size", 13)
-	goal_label.add_theme_color_override("font_color", ui_assets.goal_ink())
-	goal_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	body_panel.add_child(goal_label)
-	goal_row.add_child(body_panel)
-	cyan_panel.add_child(goal_row)
-	goal_panel.add_child(cyan_panel)
-	goal_wrap.add_child(goal_panel)
-	hud_top.add_child(goal_wrap)
-	root.add_child(hud_top)
+	pop_label = hud_top.get_node("HudCluster/TopRow/Badge/PopLabel")
+	gem_panel = hud_top.get_node("HudCluster/TopRow/GemPanel")
+	gem_icon_rect = gem_panel.get_node("GemRow/GemIconSlot/GemIcon")
+	gem_label = gem_panel.get_node("GemRow/GemLabelSlot/GemLabel")
+	task_panel = hud_top.get_node("HudCluster/TaskPanel")
+	goal_label = task_panel.get_node("GoalPanel/CyanPanel/GoalRow/BodyPanel/GoalLabel")
 
-	fps_label = Label.new()
-	fps_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	fps_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	fps_label.offset_left = 6
-	fps_label.offset_top = -28
-	fps_label.offset_right = 84
-	fps_label.offset_bottom = -6
-	fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	fps_label.add_theme_font_size_override("font_size", 14)
-	fps_label.add_theme_color_override("font_color", Color.WHITE)
-	fps_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	fps_label.add_theme_constant_override("outline_size", 2)
-	fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fps_label.visible = false
-	fps_label.z_index = 5
-	root.add_child(fps_label)
+	fps_label = root.get_node("FpsLabel")
+	toast = root.get_node("Toast")
+	hint = root.get_node("Hint")
+	res_label = root.get_node("ResLabel")
+	save_icon = root.get_node("SaveIcon")
 
-	toast = Label.new()
-	toast.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	toast.offset_top = 44
-	toast.offset_left = -160
-	toast.offset_right = 160
-	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	toast.visible = false
-	root.add_child(toast)
-
-	kit_tab_row = PanelContainer.new()
-	kit_tab_row.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	kit_tab_row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	kit_tab_row.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	kit_tab_row.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	kit_tab_row.visible = false
-	kit_tabs = HBoxContainer.new()
-	kit_tabs.add_theme_constant_override("separation", -kit_toolbar.TRAY_FRAME)
-	kit_tab_row.add_child(kit_tabs)
-	root.add_child(kit_tab_row)
-	kit_panel = PanelContainer.new()
-	kit_panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	kit_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	kit_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	kit_panel.offset_left = -180
-	kit_panel.offset_top = -56
-	kit_panel.offset_right = -68
-	kit_panel.offset_bottom = -8
-	kit_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	kit_panel.visible = false
-	kit_icons = HBoxContainer.new()
-	kit_icons.add_theme_constant_override("separation", -kit_toolbar.TRAY_FRAME)
-	kit_panel.add_child(kit_icons)
-	root.add_child(kit_panel)
-	hint = Label.new()
-	hint.visible = false
-	root.add_child(hint)
-	res_label = Label.new()
-	res_label.visible = false
-	root.add_child(res_label)
-	var kit_button := TextureButton.new()
-	kit_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	kit_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	kit_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	kit_button.offset_left = -76
-	kit_button.offset_top = -62
-	kit_button.offset_right = -4
-	kit_button.offset_bottom = 0
-	kit_button.ignore_texture_size = true
-	kit_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	kit_button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	kit_button.texture_normal = ui_assets.tex("res://resources/ui/toolbar_button.png")
+	var kit_tray: Control = root.get_node("KitTray")
+	kit_tab_row = kit_tray.get_node("KitTabRow")
+	kit_tabs = kit_tray.get_node("KitTabRow/KitTabs")
+	kit_panel = kit_tray.get_node("KitPanel")
+	kit_icons = kit_tray.get_node("KitPanel/KitIcons")
+	var kit_button: TextureButton = kit_tray.get_node("KitButton")
 	kit_button.pressed.connect(kit_toolbar.toggle_kit)
-	root.add_child(kit_button)
 
-	market_panel = PanelContainer.new()
-	market_panel.set_anchors_preset(Control.PRESET_CENTER)
-	market_panel.offset_left = -90
-	market_panel.offset_top = -80
-	market_panel.offset_right = 90
-	market_panel.offset_bottom = 80
-	market_panel.visible = false
-	market_list = VBoxContainer.new()
-	market_panel.add_child(market_list)
-	root.add_child(market_panel)
-	world_marks_ui.build_need_card(root)
-	world_marks_ui.build_task_panel(root)
+	market_panel = root.get_node("MarketPanel")
+	market_list = market_panel.get_node("MarketStack/MarketBody/MarketList")
+	market_title = market_panel.get_node("MarketStack/MarketTitle")
+	market_offer_proto = market_list.get_node("OfferRow")
+	market_empty_proto = market_list.get_node("EmptyRow")
+	market_list.remove_child(market_offer_proto)
+	market_list.remove_child(market_empty_proto)
 
-	focus_dim = ColorRect.new()
-	focus_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	focus_dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	focus_dim.color = Color.WHITE
-	focus_dim.visible = false
-	focus_dim.z_index = 30
-	var shade := Shader.new()
-	shade.code = "shader_type canvas_item;\nuniform vec4 hole = vec4(0.2, 0.2, 0.8, 0.8);\nvoid fragment() {\n\tfloat inside = step(hole.x, UV.x) * step(UV.x, hole.z) * step(hole.y, UV.y) * step(UV.y, hole.w);\n\tCOLOR = vec4(0.0, 0.0, 0.0, 0.72 * (1.0 - inside));\n}\n"
-	focus_shade = ShaderMaterial.new()
-	focus_shade.shader = shade
-	focus_dim.material = focus_shade
-	root.add_child(focus_dim)
-	focus_box = SubViewportContainer.new()
-	focus_box.stretch = true
-	focus_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	focus_box.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	focus_box.visible = false
-	focus_box.z_index = 31
-	focus_port = SubViewport.new()
-	focus_port.disable_3d = true
-	focus_port.transparent_bg = false
-	focus_port.gui_disable_input = true
-	focus_port.handle_input_locally = false
-	focus_port.canvas_item_default_texture_filter = (
-		Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
-	)
-	focus_port.size = Vector2i(320, 180)
-	focus_port.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	focus_box.add_child(focus_port)
-	var focus_sky := CanvasLayer.new()
-	focus_sky.layer = -1
-	focus_port.add_child(focus_sky)
-	var focus_stars := TextureRect.new()
-	focus_stars.set_anchors_preset(Control.PRESET_FULL_RECT)
-	focus_stars.texture = ui_assets.tex("res://resources/tiles/space.png")
-	focus_stars.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	focus_stars.stretch_mode = TextureRect.STRETCH_SCALE
-	focus_stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	focus_sky.add_child(focus_stars)
-	focus_tilemap = TileMapLayer.new()
+	world_marks_ui.bind_need_card(root.get_node("NeedCard"))
+	world_marks_ui.bind_task_panel(root.get_node("AgentTaskPanel"))
+
+	var focus_overlay: Control = root.get_node("FocusOverlay")
+	focus_dim = focus_overlay.get_node("FocusDim")
+	focus_shade = focus_dim.material as ShaderMaterial
+	focus_box = focus_overlay.get_node("FocusBox")
+	focus_port = focus_box.get_node("FocusPort")
+	focus_tilemap = focus_port.get_node("FocusTilemap")
 	focus_tilemap.tile_set = tilemap.tile_set
-	focus_port.add_child(focus_tilemap)
-	focus_pathmap = TileMapLayer.new()
+	focus_pathmap = focus_port.get_node("FocusPathmap")
 	focus_pathmap.tile_set = pathmap.tile_set
-	focus_pathmap.z_index = 1
-	focus_port.add_child(focus_pathmap)
-	focus_path_root = Node2D.new()
-	focus_path_root.z_index = 1
-	focus_port.add_child(focus_path_root)
-	focus_root = Node2D.new()
-	focus_root.z_index = 2
-	focus_port.add_child(focus_root)
+	focus_path_root = focus_port.get_node("FocusPathRoot")
+	focus_root = focus_port.get_node("FocusRoot")
 	_focus_bands = []
-	focus_cam_node = Camera2D.new()
-	focus_port.add_child(focus_cam_node)
-	root.add_child(focus_box)
+	focus_cam_node = focus_port.get_node("FocusCam")
+	focus_frame = focus_overlay.get_node("FocusFrame")
+	talk_frame_rect = focus_overlay.get_node("TalkFrameRect")
+	egg_frame_rect = focus_overlay.get_node("EggFrameRect")
+	talk_console_rect = focus_overlay.get_node("TalkConsoleRect")
 	focus_cam_node.make_current()
-	focus_frame = Panel.new()
-	focus_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	focus_frame.visible = false
-	focus_frame.z_index = 32
-	var border := ui_assets.box_style("res://resources/ui/dialogue_frame.png", 22, 0)
-	border.draw_center = false
-	focus_frame.add_theme_stylebox_override("panel", border)
-	root.add_child(focus_frame)
 
 	var glyph_atlas := "res://resources/ui/atlas/Sprites-ConsoleUI/"
 	var glyph_sheets := [
@@ -1274,71 +1087,23 @@ func _build_ui() -> void:
 		var glyph_tex := ui_assets.tex(glyph_atlas + sheet)
 		if glyph_tex != null:
 			console_glyphs.append(glyph_tex)
-	gaze_panel = Control.new()
-	gaze_panel.visible = false
-	gaze_panel.z_index = 33
-	gaze_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gaze_log = Control.new()
-	gaze_log.set_anchors_preset(Control.PRESET_FULL_RECT)
-	gaze_log.mouse_filter = Control.MOUSE_FILTER_STOP
+
+	gaze_panel = root.get_node("Console")
+	gaze_log = gaze_panel.get_node("GazeLog")
+	gaze_text = gaze_panel.get_node("GazeLog/GazeMargin/GazeCol/GazeText")
+	name_edit = gaze_panel.get_node("GazeLog/GazeMargin/GazeCol/NameEdit")
+	gaze_box = gaze_panel.get_node("GazeBox")
+	console_ui.capture_layout()
 	gaze_log.gui_input.connect(console_ui.on_console_input)
-	console_ui.build_console_frame(gaze_log, 2.0, 0)
-	var gaze_margin := MarginContainer.new()
-	gaze_margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	gaze_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gaze_margin.add_theme_constant_override("margin_left", 40)
-	gaze_margin.add_theme_constant_override("margin_right", 40)
-	gaze_margin.add_theme_constant_override("margin_top", 18)
-	gaze_margin.add_theme_constant_override("margin_bottom", 16)
-	gaze_text = RichTextLabel.new()
-	gaze_text.bbcode_enabled = true
-	gaze_text.fit_content = false
-	gaze_text.scroll_active = true
-	gaze_text.scroll_following = true
-	gaze_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gaze_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	gaze_text.add_theme_font_size_override("normal_font_size", 16)
-	gaze_text.add_theme_color_override("default_color", Color(0.22, 0.86, 0.28))
-	var gaze_col := VBoxContainer.new()
-	gaze_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gaze_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	gaze_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gaze_col.add_theme_constant_override("separation", 4)
-	gaze_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gaze_col.add_child(gaze_text)
+	if gaze_log.get_node_or_null("side_glyph_l") == null:
+		console_ui.add_side_glyphs(gaze_log, CONSOLE_GLYPH_EDGE)
+		console_ui.add_corner_glyphs(gaze_log, 0)
 	var gaze_scroll := gaze_text.get_v_scroll_bar()
 	gaze_scroll.modulate.a = 0.0
 	gaze_scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	name_edit = LineEdit.new()
-	name_edit.visible = false
-	name_edit.max_length = 24
-	name_edit.placeholder_text = ">>"
-	name_edit.caret_blink = true
-	name_edit.custom_minimum_size = Vector2(0, 22)
-	name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_edit.add_theme_font_override("font", ui_assets.ui_font())
-	name_edit.add_theme_font_size_override("font_size", 16)
-	name_edit.add_theme_color_override("font_color", Color(0.22, 0.86, 0.28))
-	name_edit.add_theme_color_override("font_placeholder_color", Color(0.22, 0.86, 0.28, 0.45))
-	name_edit.add_theme_color_override("caret_color", Color(0.22, 0.86, 0.28))
-	var field := StyleBoxEmpty.new()
-	name_edit.add_theme_stylebox_override("normal", field)
-	name_edit.add_theme_stylebox_override("focus", field)
-	name_edit.add_theme_stylebox_override("read_only", field)
-	gaze_col.add_child(name_edit)
-	gaze_margin.add_child(gaze_col)
-	gaze_log.add_child(gaze_margin)
-	gaze_box = VBoxContainer.new()
-	gaze_box.anchor_left = 1.0
-	gaze_box.anchor_right = 1.0
-	gaze_box.anchor_bottom = 1.0
-	gaze_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gaze_box.add_theme_constant_override("separation", 4)
-	gaze_panel.add_child(gaze_log)
-	gaze_panel.add_child(gaze_box)
-	root.add_child(gaze_panel)
+
 	world_marks_ui.build_marks()
-	world_marks_ui.build_glitch(root)
+	world_marks_ui.bind_glitch(root.get_node("GlitchOverlay"))
 
 	boot_seq = BootSequence.new()
 	boot_seq.setup(self, media, ui_assets)
@@ -1409,34 +1174,12 @@ func _build_ui() -> void:
 		func(): return tool,
 		func(v: int): tool = v,
 	)
-	game_flow.build_pause(root)
-	save_icon = TextureRect.new()
-	save_icon.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	save_icon.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	save_icon.offset_left = -54
-	save_icon.offset_top = 4
-	save_icon.offset_right = -32
-	save_icon.offset_bottom = 28
-	save_icon.z_index = 42
-	save_icon.texture = ui_assets.tex("res://resources/ui/save_disk.png")
-	save_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	save_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	save_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	save_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	save_icon.visible = false
-	root.add_child(save_icon)
+	game_flow.bind_pause(root.get_node("PauseMenu"))
 
-	title.title_root = Control.new()
-	title.title_root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	title.title_root.mouse_filter = Control.MOUSE_FILTER_STOP
-	title.title_root.visible = false
-	title.title_root.z_index = 70
-	title.build_backdrop(title.title_root)
-	title.build_hud(title.title_root)
-	settings_menu.build(title.title_root)
-	video_lib.build(title.title_root)
-	root.add_child(title.title_root)
-	boot_seq.build_opening(root)
+	title.bind(root.get_node("TitleRoot"))
+	settings_menu.bind(title.title_root.get_node("SettingsMenu"))
+	video_lib.bind(title.title_root.get_node("VideoLibrary"))
+	boot_seq.bind_opening(root.get_node("BootChrome"), self)
 	if not ThrongletSimServer.testing:
 		prefs.load_prefs()
 		prefs.apply_all()
@@ -1488,8 +1231,8 @@ func _reset_camera() -> void:
 	if camera == null or cam_rig == null:
 		return
 	cam_rig.end_drag()
-	cam_rig.set_zoom(2.0)
-	cam_rig.focus_world(Vector2(256, 256))
+	cam_rig.set_zoom(START_ZOOM)
+	cam_rig.focus_world(WORLD_HOME)
 
 
 ## Start a fresh sim session, reset camera, and enter gameplay.

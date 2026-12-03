@@ -8,6 +8,8 @@ const PATH := "res://dev/effect_tune.json"
 const LOOK_KEYS := ["clip", "fx", "lift", "bob", "orbit", "scale", "fx_x", "fx_y"]
 ## Allowed effect hook names selectable in the tune UI.
 const FX_CHOICES := ["none", "spark", "suds", "splash", "aura", "fire", "clean"]
+## Precision that non-whole tune values are snapped to when set, loaded or saved.
+const SNAP_STEP := 0.01
 
 ## Rate defaults match ThrongletSimServer / Catalog literals.
 const DEFAULTS := {
@@ -31,6 +33,11 @@ const DEFAULTS := {
 	"act:round": {"fun": 2.5},
 	"act:sponge": {"radius": 30.0, "stroke_min": 0.35, "stroke_cap": 6.0, "gain": 1.25},
 	"act:mop": {"radius": 48.0, "clean": 100.0},
+	"tool:saw": {"radius": 40.0},
+	"tool:pick": {"radius": 42.0},
+	"tool:hammer": {"radius": 48.0},
+	"tool:grab": {"radius": 48.0},
+	"tool:swarm": {"radius": 36.0},
 }
 
 ## Presentation — Main reads via anim_frames.effect_look_clip / iso_draw.effect_look_lift.
@@ -171,6 +178,16 @@ static func get_tune(id: String) -> Dictionary:
 	return tune
 
 
+## One numeric field (default plus bench override) without building the full tune dict.
+## Cheap enough for sim hot paths such as tool radius checks.
+static func num(id: String, key: String, fallback: float) -> float:
+	var over: Dictionary = overrides.get(id, {})
+	if over.has(key):
+		return float(over[key])
+	var base: Dictionary = DEFAULTS.get(id, {})
+	return float(base.get(key, fallback))
+
+
 ## Whether an effect row differs from shipped defaults.
 static func is_dirty(id: String) -> bool:
 	return overrides.has(id) and not (overrides[id] as Dictionary).is_empty()
@@ -268,7 +285,7 @@ static func set_num(id: String, key: String, value: float) -> void:
 	if bool(meta.whole):
 		snapped = float(clampi(int(round(value)), int(meta.min), int(meta.max)))
 	else:
-		snapped = snappedf(clampf(value, float(meta.min), float(meta.max)), 0.01)
+		snapped = snappedf(clampf(value, float(meta.min), float(meta.max)), SNAP_STEP)
 	_assign(id, key, snapped)
 
 
@@ -355,15 +372,22 @@ static func _build() -> void:
 	_push("ACTION", "act:round", "TIOVIVO", ["fun"])
 	_push("ACTION", "act:sponge", "ESPONJA", ["radius", "stroke_min", "stroke_cap", "gain"])
 	_push("ACTION", "act:mop", "FREGONA", ["radius", "clean"])
+	_push("TOOL", "tool:saw", "MOTOSIERRA", ["radius"], false)
+	_push("TOOL", "tool:pick", "PICO", ["radius"], false)
+	_push("TOOL", "tool:hammer", "MARTILLO MINERAL", ["radius"], false)
+	_push("TOOL", "tool:grab", "MANO", ["radius"], false)
+	_push("TOOL", "tool:swarm", "ENJAMBRE", ["radius"], false)
 
 
 ## Internal helper for effect tune tune serialization or bench rows.
-static func _push(group: String, id: String, label: String, keys: Array) -> void:
+## [param look] adds the presentation LOOK_KEYS; tool rows have no thronglet look.
+static func _push(group: String, id: String, label: String, keys: Array, look: bool = true) -> void:
 	var packed := PackedStringArray()
 	for key in keys:
 		packed.append(str(key))
-	for key in LOOK_KEYS:
-		packed.append(str(key))
+	if look:
+		for key in LOOK_KEYS:
+			packed.append(str(key))
 	var row := {
 		"id": id,
 		"group": group,
@@ -440,14 +464,14 @@ static func _read_value(id: String, key: String, raw):
 	var meta := field_meta(id, key)
 	if bool(meta.whole):
 		return float(clampi(int(round(float(raw))), int(meta.min), int(meta.max)))
-	return snappedf(clampf(float(raw), float(meta.min), float(meta.max)), 0.01)
+	return snappedf(clampf(float(raw), float(meta.min), float(meta.max)), SNAP_STEP)
 
 
 ## Internal helper for effect tune tune serialization or bench rows.
 static func _json_value(key: String, value):
 	if is_str_field(key):
 		return str(value)
-	return snappedf(float(value), 0.01)
+	return snappedf(float(value), SNAP_STEP)
 
 
 ## Internal helper for effect tune tune serialization or bench rows.
@@ -610,7 +634,7 @@ static func _apply_in(id: String, key: String) -> String:
 		"act:sponge":
 			match key:
 				"radius":
-					return "ThrongletSimServer.player_tools.scrub query_radius."
+					return 'Set DEFAULTS["act:sponge"].radius. Read via Catalog.tool_radius(TOOL_SPONGE): scrub, tool hits and area preview.'
 				"stroke_min":
 					return "ThrongletSimServer.player_tools.scrub: ignore strokes below this."
 				"stroke_cap":
@@ -620,9 +644,14 @@ static func _apply_in(id: String, key: String) -> String:
 		"act:mop":
 			match key:
 				"radius":
-					return "ThrongletSimServer.player_tools._mop query_radius and tile clear radius."
+					return 'Set DEFAULTS["act:mop"].radius. Read via Catalog.tool_radius(TOOL_MOP): mop hits, tile clear and area preview.'
 				"clean":
 					return "ThrongletSimServer.player_tools._mop: clean[id] = value for living thronglets in radius."
+	if id.begins_with("tool:") and key == "radius":
+		return (
+			'Set DEFAULTS["%s"].radius. Read via Catalog.tool_radius: tool hits and area preview.'
+			% id
+		)
 	return "ThrongletSimServer / Catalog / Main for %s.%s" % [id, key]
 
 

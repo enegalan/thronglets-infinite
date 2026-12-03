@@ -1,0 +1,46 @@
+extends SceneTree
+## Smoke: instantiate Main, assert HUD scene binds, quit.
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var packed: PackedScene = load("res://scenes/main/Main.tscn")
+	var main: Node = packed.instantiate()
+	root.add_child(main)
+	await process_frame
+	await process_frame
+	await process_frame
+	var ui_layer: Node = main.get_node_or_null("UI")
+	var checks := {
+		"ui_layer": ui_layer,
+		"ui": main.get("ui"),
+		"hud_top": main.get("hud_top"),
+		"gem_panel": main.get("gem_panel"),
+		"gaze_panel": main.get("gaze_panel"),
+		"focus_dim": main.get("focus_dim"),
+		"market_panel": main.get("market_panel"),
+		"kit_panel": main.get("kit_panel"),
+		"title_root": main.title.title_root if main.title else null,
+		"settings": main.settings_menu.title_menu if main.settings_menu else null,
+		"video_lib": main.video_lib.video_library if main.video_lib else null,
+		"dos": main.boot_seq.dos_root if main.boot_seq else null,
+		"crt": main.boot_seq.crt_overlay if main.boot_seq else null,
+		"video_player": main.media.video_player if main.media else null,
+		"need_card": main.get("need_card"),
+		"menu_button": main.game_flow.menu_button if main.game_flow else null,
+	}
+	var failed: Array = []
+	for key in checks:
+		if checks[key] == null:
+			failed.append(key)
+	if main.get_node_or_null("PlayHudRoot") != null:
+		failed.append("PlayHudRoot_still_present")
+	if not failed.is_empty():
+		push_error("probe_hud_scenes FAIL missing=%s" % ",".join(failed))
+		quit(1)
+		return
+	print("PROBE HUD SCENES OK nodes=%d" % checks.size())
+	quit(0)

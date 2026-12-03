@@ -5,6 +5,9 @@ extends SceneTree
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
+## Fixed frame dt (s, ~1/60) for the single building tick.
+const FRAME_DT := 0.016
+
 
 ## Defers probe execution until the SceneTree root is ready.
 func _init() -> void:
@@ -67,7 +70,7 @@ func _run() -> void:
 
 	b.guests = [{"id": 0, "left": 10.0}]
 	b.active = true
-	sim.building_sim._tick_buildings(0.016)
+	sim.building_sim._tick_buildings(FRAME_DT)
 	if bool(b.get("active", true)):
 		print("PROBE FAIL polluted dwell still active")
 		quit(1)

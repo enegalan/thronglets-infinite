@@ -3,6 +3,17 @@ class_name GameFlowUI
 
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 
+## Minimum width of pause/game-over menu buttons (px).
+const MENU_BUTTON_W := 180
+## Slot frame tint while a menu button is hovered or focused.
+const MENU_HOVER_TINT := Color(1.0, 0.82, 0.45)
+## Slot frame tint while a menu button is pressed.
+const MENU_PRESSED_TINT := Color(0.55, 0.34, 0.18)
+## Text color of disabled menu buttons.
+const MENU_DISABLED_INK := Color(0.45, 0.32, 0.22)
+## Text color of pressed menu buttons (cream).
+const MENU_PRESSED_INK := Color(1.0, 0.94, 0.82)
+
 ## Main scene node whose market, kit, and gaze panels are coordinated with pause UI.
 var host: Node2D
 ## Plays menu UI sounds and the game-over sting when panels open.
@@ -76,63 +87,20 @@ func setup(
 	on_set_tool = p_on_set_tool
 
 
-## Pause dim, menu button, slots and game-over panels.
-func build_pause(root: Control) -> void:
-	var dim := ColorRect.new()
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0, 0, 0, 0.45)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	dim.visible = false
-	dim.z_index = 40
-	dim.gui_input.connect(
+## Binds pause chrome from PauseMenu.tscn.
+func bind_pause(root: Control) -> void:
+	menu_dim = root.get_node("MenuDim")
+	menu_dim.gui_input.connect(
 		func(event: InputEvent):
 			if event is InputEventMouseButton and event.pressed:
 				close_slots()
 	)
-	root.add_child(dim)
-	menu_dim = dim
-
-	menu_button = Button.new()
-	menu_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	menu_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	menu_button.offset_left = -30
-	menu_button.offset_top = 4
-	menu_button.offset_right = -4
-	menu_button.offset_bottom = 28
-	menu_button.z_index = 42
+	menu_button = root.get_node("MenuButton")
 	menu_button.pressed.connect(toggle_slots)
-	var empty := StyleBoxEmpty.new()
-	menu_button.add_theme_stylebox_override("normal", empty)
-	menu_button.add_theme_stylebox_override("hover", empty)
-	menu_button.add_theme_stylebox_override("focus", empty)
-	menu_button.add_theme_stylebox_override("pressed", empty)
-	menu_button.add_theme_stylebox_override("hover_pressed", empty)
-	var menu_icon := TextureRect.new()
-	menu_icon.set_anchors_preset(Control.PRESET_FULL_RECT)
-	menu_icon.texture = ui_assets.tex("res://resources/ui/menu_bars.png")
-	menu_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	menu_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	menu_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	menu_button.add_child(menu_icon)
-	root.add_child(menu_button)
-
-	var pause_center := CenterContainer.new()
-	pause_center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	pause_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pause_center.z_index = 41
-	slots_panel = PanelContainer.new()
-	slots_panel.visible = false
-	slots_list = VBoxContainer.new()
-	slots_list.add_theme_constant_override("separation", 3)
-	slots_panel.add_child(slots_list)
-	pause_center.add_child(slots_panel)
-	over_panel = PanelContainer.new()
-	over_panel.visible = false
-	over_list = VBoxContainer.new()
-	over_list.add_theme_constant_override("separation", 3)
-	over_panel.add_child(over_list)
-	pause_center.add_child(over_panel)
-	root.add_child(pause_center)
+	slots_panel = root.get_node("PauseCenter/SlotsPanel")
+	slots_list = slots_panel.get_node("SlotsList")
+	over_panel = root.get_node("PauseCenter/OverPanel")
+	over_list = over_panel.get_node("OverList")
 
 
 ## Opens or closes the pause slots menu.
@@ -197,7 +165,7 @@ func menu_label(list: VBoxContainer, text: String) -> void:
 	title.text = text
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.add_theme_color_override("font_color", ui_assets.menu_ink())
+	title.add_theme_color_override("font_color", ui_assets.MENU_INK)
 	list.add_child(title)
 
 
@@ -208,23 +176,23 @@ func menu_button_row(
 	var button := Button.new()
 	button.text = text
 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.custom_minimum_size = Vector2(180, 0)
+	button.custom_minimum_size = Vector2(MENU_BUTTON_W, 0)
 	button.disabled = disabled
 	var hover: StyleBox = ui_assets.slot_style()
-	hover.modulate_color = Color(1.0, 0.82, 0.45)
+	hover.modulate_color = MENU_HOVER_TINT
 	var pressed: StyleBox = ui_assets.slot_style()
-	pressed.modulate_color = Color(0.55, 0.34, 0.18)
+	pressed.modulate_color = MENU_PRESSED_TINT
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("focus", hover)
 	button.add_theme_stylebox_override("pressed", pressed)
 	button.add_theme_stylebox_override("hover_pressed", pressed)
-	var ink: Color = ui_assets.menu_ink()
+	var ink: Color = ui_assets.MENU_INK
 	button.add_theme_color_override("font_color", ink)
 	button.add_theme_color_override("font_hover_color", ink)
 	button.add_theme_color_override("font_focus_color", ink)
-	button.add_theme_color_override("font_disabled_color", Color(0.45, 0.32, 0.22))
-	button.add_theme_color_override("font_pressed_color", Color(1.0, 0.94, 0.82))
-	button.add_theme_color_override("font_hover_pressed_color", Color(1.0, 0.94, 0.82))
+	button.add_theme_color_override("font_disabled_color", MENU_DISABLED_INK)
+	button.add_theme_color_override("font_pressed_color", MENU_PRESSED_INK)
+	button.add_theme_color_override("font_hover_pressed_color", MENU_PRESSED_INK)
 	button.pressed.connect(
 		func() -> void:
 			media.play("ui")

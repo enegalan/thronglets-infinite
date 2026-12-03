@@ -6,6 +6,29 @@ const WorldBootstrap := preload("res://scripts/presentation/world/world_bootstra
 const IsoDraw := preload("res://scripts/presentation/world/iso_draw.gd")
 const AnimTune := preload("res://scripts/data/tune/anim_tune.gd")
 
+## Tool charge above which the charged target gets an outline.
+const TOOL_CHARGE_VISIBLE := 0.02
+## Sort Y that forces a draw behind every other prop (ore features).
+const SORT_Y_BACK := -1000000.0
+## Outline tint for tool-targetable features.
+const TARGET_OUTLINE_COLOR := Color(0.35, 1.0, 0.45, 1.0)
+## Orange select outline.
+const SELECTED_OUTLINE_COLOR := Color(0.825, 0.542, 0.179, 1.0)
+## World-pixel pad added around an outlined multimesh quad (VeniceSprites thickness=1).
+const OUTLINE_PAD := 1.0
+## Opposite edges that receive OUTLINE_PAD when expanding the quad (left+right / top+bottom).
+const OUTLINE_PAD_AXES := 2.0
+## INSTANCE_CUSTOM.z integer part for green tool outlines (must match thronglet_shader).
+const OUTLINE_MODE_GREEN := 1.0
+## INSTANCE_CUSTOM.z integer part for orange select outlines (must match thronglet_shader).
+const OUTLINE_MODE_ORANGE := 2.0
+## Half-extent factor for bottom-anchoring a centered MultiMesh quad.
+const QUAD_HALF := 0.5
+## First atlas frame that is a tintable prop (lower frames are loose cell textures).
+const PROP_FRAME_FIRST := 24
+## One past the last tintable prop atlas frame.
+const PROP_FRAME_END := 144
+
 ## World-layer host holding multimesh bands, monoliths, and placement ghosts.
 var host: Node2D
 ## Iso draw-at helpers for batched features and overlay pushes.
@@ -143,7 +166,7 @@ func push_far_feat_overlays(draws: Array, view: Rect2, time_pre: float) -> void:
 			feat_rot
 		)
 	var outline_ids: Array = host.outlined_feat_ids.keys()
-	if host.tool_charge > 0.02 and str(host.tool_charge_key).begins_with("feat:"):
+	if host.tool_charge > TOOL_CHARGE_VISIBLE and str(host.tool_charge_key).begins_with("feat:"):
 		outline_ids.append(int(str(host.tool_charge_key).substr(5)))
 	for raw_id in outline_ids:
 		var fid := int(raw_id)
@@ -165,7 +188,7 @@ func push_far_feat_overlays(draws: Array, view: Rect2, time_pre: float) -> void:
 		)
 		var feat_sort_y := NAN
 		if sim.building_sim._ore_tier(feat_kind) > 0:
-			feat_sort_y = -1000000.0
+			feat_sort_y = SORT_Y_BACK
 		iso.push_iso(
 			draws,
 			feat_at2,
@@ -174,7 +197,7 @@ func push_far_feat_overlays(draws: Array, view: Rect2, time_pre: float) -> void:
 			0.0,
 			feat_scale2,
 			feat_sort_y,
-			Color(0.35, 1.0, 0.45, 1.0)
+			TARGET_OUTLINE_COLOR
 		)
 	# Keep already-tracked monolith sprites alive; discovery happens in near view.
 	for mid in host._monoliths.keys():
@@ -368,21 +391,9 @@ func prop_band(index: int) -> MultiMeshInstance2D:
 
 ## Fills multimesh instances from draw dictionaries.
 func write_mesh(mesh: MultiMesh, draws: Array) -> void:
-	const OUTLINE_OFFS := [
-		Vector2(-1, 0),
-		Vector2(1, 0),
-		Vector2(0, -1),
-		Vector2(0, 1),
-		Vector2(-1, -1),
-		Vector2(1, -1),
-		Vector2(-1, 1),
-		Vector2(1, 1),
-	]
-	var n := 0
-	for d in draws:
-		n += 9 if d.has("outline") else 1
+	var n := draws.size()
 	if mesh.instance_count < n:
-		mesh.instance_count = maxi(16, n)
+		mesh.instance_count = maxi(WorldBootstrap.MESH_INITIAL_INSTANCES, n)
 	mesh.visible_instance_count = n
 	var xf := Transform2D()
 	var i := 0
@@ -390,25 +401,35 @@ func write_mesh(mesh: MultiMesh, draws: Array) -> void:
 		var sprite_scale := float(d.get("scale", 1.0))
 		var flip := float(d.get("flip", 1.0))
 		var rot := deg_to_rad(float(d.get("rot", 0.0)))
-		var center := Vector2(0, -WorldBootstrap.WORLD_CELL * 0.5 * sprite_scale).rotated(rot)
 		var icon := int(d.icon)
 		# Loose cell textures always sample frame 0; w=1 applies prop tint.
-		var apply_tint := 0.0 if (icon < 24 or icon >= 144) else 1.0
+		var apply_tint := 0.0 if (icon < PROP_FRAME_FIRST or icon >= PROP_FRAME_END) else 1.0
+		var outline_z := 0.0
+		var draw_scale := sprite_scale
+		var center := Vector2(0, -WorldBootstrap.WORLD_CELL * QUAD_HALF * sprite_scale).rotated(rot)
 		if d.has("outline"):
-			var oc: Color = d["outline"]
-			for o in OUTLINE_OFFS:
-				xf = Transform2D(
-					rot, Vector2(sprite_scale * flip, sprite_scale), 0.0, d.p + o + center
-				)
-				mesh.set_instance_transform_2d(i, xf)
-				mesh.set_instance_custom_data(i, Color(0.0, 0.0, 1.0, 0.0))
-				mesh.set_instance_color(i, oc)
-				i += 1
-		xf = Transform2D(rot, Vector2(sprite_scale * flip, sprite_scale), 0.0, d.p + center)
+			# 1px: expand quad, remap UV in thronglet_shader, paint edge.
+			var world_size := WorldBootstrap.WORLD_CELL * absf(sprite_scale)
+			var padded_size := world_size + OUTLINE_PAD_AXES * OUTLINE_PAD
+			var border := OUTLINE_PAD / padded_size
+			outline_z = _outline_mode(d["outline"]) + border
+			draw_scale = padded_size / WorldBootstrap.WORLD_CELL
+			if sprite_scale < 0.0:
+				draw_scale = -draw_scale
+			center = Vector2(0, -(world_size * QUAD_HALF + OUTLINE_PAD)).rotated(rot)
+		xf = Transform2D(rot, Vector2(draw_scale * flip, draw_scale), 0.0, d.p + center)
 		mesh.set_instance_transform_2d(i, xf)
-		mesh.set_instance_custom_data(i, Color(0.0, float(d.get("dirty", 0.0)), 0.0, apply_tint))
+		mesh.set_instance_custom_data(
+			i, Color(0.0, float(d.get("dirty", 0.0)), outline_z, apply_tint)
+		)
 		mesh.set_instance_color(i, d.tint)
 		i += 1
+
+
+## Green tool vs orange select packed into INSTANCE_CUSTOM.z (thronglet_shader).
+func _outline_mode(outline: Color) -> float:
+	# Tool green is green-dominant; building select orange is red-dominant.
+	return OUTLINE_MODE_GREEN if outline.g >= outline.r else OUTLINE_MODE_ORANGE
 
 
 ## Loads and caches a world cell texture by frame.

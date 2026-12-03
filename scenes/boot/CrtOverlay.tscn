@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://clpw0eg61fr0x"]
+
+[ext_resource type="Shader" uid="uid://coieb5hkyvcwr" path="res://resources/ui/crt_overlay.gdshader" id="1_wjt0n"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_l8y8v"]
+shader = ExtResource("1_wjt0n")
+
+[node name="CrtOverlay" type="CanvasLayer" unique_id=959877944]
+unique_name_in_owner = true
+layer = 128
+
+[node name="CrtRect" type="ColorRect" parent="." unique_id=815510964]
+unique_name_in_owner = true
+visible = false
+material = SubResource("ShaderMaterial_l8y8v")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2

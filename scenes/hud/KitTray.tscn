@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://resources/ui/toolbar_button.png" id="1_b3efe"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_40uhr"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_23cmp"]
+
+[node name="KitTray" type="Control" unique_id=1862612407]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="KitTabRow" type="PanelContainer" parent="." unique_id=1197695125]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_40uhr")
+
+[node name="KitTabs" type="HBoxContainer" parent="KitTabRow" unique_id=659777167]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = -8
+
+[node name="KitPanel" type="PanelContainer" parent="." unique_id=167997957]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -180.0
+offset_top = -56.0
+offset_right = -68.0
+offset_bottom = -8.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_23cmp")
+
+[node name="KitIcons" type="HBoxContainer" parent="KitPanel" unique_id=2081645547]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = -8
+
+[node name="KitButton" type="TextureButton" parent="." unique_id=349911765]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -76.0
+offset_top = -62.0
+offset_right = -4.0
+grow_horizontal = 0
+grow_vertical = 0
+texture_normal = ExtResource("1_b3efe")
+ignore_texture_size = true
+stretch_mode = 5

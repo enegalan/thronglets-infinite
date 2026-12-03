@@ -5,6 +5,17 @@ extends SceneTree
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
+## Fixed world / RNG seed so the probe is reproducible.
+const SEED := 7777
+## Fixed sim step (s): 30 fps.
+const DT := 1.0 / 30.0
+## Frames simulated (8 s at DT).
+const RUN_FRAMES := 240
+## Frames between progress log lines.
+const LOG_EVERY := 30
+## Max concurrent mine jobs expected on a basic mine.
+const MINE_CAP := 2
+
 
 ## Defers probe execution until the SceneTree root is ready.
 func _init() -> void:
@@ -17,8 +28,8 @@ func _run() -> void:
 	sim.testing = true
 	sim.smoke_hold = true
 	sim.shot_mode = false
-	sim.world_seed = 7777
-	seed(7777)
+	sim.world_seed = SEED
+	seed(SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -70,8 +81,8 @@ func _run() -> void:
 		return
 	var tub = {}
 	for attempt in 48:
-		var px = float(mine.x) + 112.0 + float((attempt % 6) - 2) * 16.0
-		var py = float(mine.y) + 48.0 + float(int(attempt / 6) - 2) * 16.0
+		var px = float(mine.x) + 112.0 + float((attempt % 6) - 2) * float(Catalog.TILE)
+		var py = float(mine.y) + 48.0 + float(int(attempt / 6) - 2) * float(Catalog.TILE)
 		var at = Catalog.snap_world(px, py)
 		if sim.building_sim._building_spot_free(-1, at.x, at.y, Catalog.BLD_TUB):
 			tub = sim.world_entities._add_building(Catalog.BLD_TUB, at.x, at.y)
@@ -108,28 +119,27 @@ func _run() -> void:
 			% [float(mine.x), float(mine.y), str(not tub.is_empty()), ids.size()]
 		)
 	)
-	var dt = 1.0 / 30.0
 	var max_jobs = 0
 	var dirty_mined = false
-	for frame in 240:
+	for frame in RUN_FRAMES:
 		sim.modal = {}
 		sim.talk_pending = {}
 		sim.gaze_queue.clear()
 		if sim.frozen:
 			sim.dialogue._restore_gaze()
 			sim.frozen = false
-		sim._step(dt)
+		sim._step(DT)
 		var jobs = sim.agent_tick._mine_jobs(mine)
 		max_jobs = maxi(max_jobs, jobs)
 		var dirty = ids[0]
 		if int(sim.mine_job[dirty]) == int(mine.id):
 			dirty_mined = true
-		if frame % 30 == 0:
+		if frame % LOG_EVERY == 0:
 			print(
 				(
 					"SHOT t=%.1f jobs=%d workers=%d dirty_clean=%.0f dirty_job=%d dirty_act=%d"
 					% [
-						float(frame) * dt,
+						float(frame) * DT,
 						jobs,
 						sim.building_sim._workers_near(mine, 8),
 						sim.clean[dirty],
@@ -138,7 +148,7 @@ func _run() -> void:
 					]
 				)
 			)
-	var pass_ok = max_jobs <= 2 and not dirty_mined
+	var pass_ok = max_jobs <= MINE_CAP and not dirty_mined
 	print("PROBE max_jobs=%d dirty_mined=%s" % [max_jobs, str(dirty_mined)])
 	print("PROBE result=%s" % ("PASS" if pass_ok else "FAIL"))
 	quit(0 if pass_ok else 1)

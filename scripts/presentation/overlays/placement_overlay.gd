@@ -4,6 +4,109 @@ class_name PlacementOverlay
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const DashArea := preload("res://scripts/presentation/overlays/dash_area.gd")
 const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
+const WorldDrawer := preload("res://scripts/presentation/world/world_drawer.gd")
+
+# Layering
+## z-index of placement footprint diamonds.
+const Z_PLACE_MARKS := 1
+## z-index of the tool-radius dashed preview.
+const Z_CHARGE_AREA := 3
+## z-index of the charge progress ring.
+const Z_CHARGE_RING := 4
+## z-index of hitbox debug shapes.
+const Z_HITBOX := 5
+## z-index of the selected agent's debug path.
+const Z_AGENT_PATH := 6
+
+# Line widths
+## Stroke width of the agent debug path.
+const AGENT_PATH_WIDTH := 2.5
+## Stroke width of the charge progress ring.
+const CHARGE_RING_WIDTH := 3.0
+## Stroke width of placement footprint edges.
+const PLACE_EDGE_WIDTH := 2.0
+## Stroke width of hitbox debug edges.
+const HITBOX_EDGE_WIDTH := 1.5
+
+# Agent debug
+## Color of the selected agent's debug path.
+const AGENT_PATH_COLOR := Color(0.15, 0.95, 1.0, 0.95)
+## Font size of agent task rows.
+const TASK_FONT_SIZE := 13
+## Default font color of agent task rows.
+const TASK_FONT_COLOR := Color(0.92, 0.94, 1.0)
+## Outline size of agent task row text.
+const TASK_OUTLINE_SIZE := 2
+## Font color of the active agent task row.
+const TASK_ACTIVE_COLOR := Color(1.0, 0.92, 0.35)
+## Font color of inactive agent task rows.
+const TASK_IDLE_COLOR := Color(0.85, 0.88, 0.95)
+## Gap between the task panel and the right viewport edge.
+const TASK_PANEL_MARGIN_RIGHT := 24.0
+## Screen Y of the task panel's top edge.
+const TASK_PANEL_TOP := 72.0
+
+# Hitbox debug
+## World-space margin around the view for hitbox debug culling.
+const HITBOX_VIEW_MARGIN := 32.0
+## Fill for tree hitbox cells.
+const HITBOX_TREE_FILL := Color(0.15, 0.95, 0.45, 0.4)
+## Edge for tree hitbox cells.
+const HITBOX_TREE_EDGE := Color(0.55, 1.0, 0.7, 0.95)
+## Fill for rock hitbox cells.
+const HITBOX_ROCK_FILL := Color(1.0, 0.55, 0.15, 0.35)
+## Edge for rock hitbox cells.
+const HITBOX_ROCK_EDGE := Color(1.0, 0.75, 0.35, 0.95)
+## Fill for other blocking feature hitbox cells.
+const HITBOX_FEAT_FILL := Color(0.85, 0.25, 1.0, 0.35)
+## Edge for other blocking feature hitbox cells.
+const HITBOX_FEAT_EDGE := Color(0.95, 0.55, 1.0, 0.95)
+## Fill for the yellow tree sprite draw-point marker.
+const HITBOX_ANCHOR_FILL := Color(1.0, 0.95, 0.2, 0.12)
+## Edge for the yellow tree sprite draw-point marker.
+const HITBOX_ANCHOR_EDGE := Color(1.0, 0.9, 0.1, 0.95)
+## Diamond scale of the tree sprite draw-point marker.
+const HITBOX_ANCHOR_SCALE := 0.55
+## Fill for building hitbox cells.
+const HITBOX_BLD_FILL := Color(0.25, 0.45, 1.0, 0.3)
+## Edge for building hitbox cells.
+const HITBOX_BLD_EDGE := Color(0.55, 0.75, 1.0, 0.9)
+## Fill for thronglet hitbox markers.
+const HITBOX_THRONG_FILL := Color(1.0, 0.2, 0.75, 0.55)
+## Edge for thronglet hitbox markers.
+const HITBOX_THRONG_EDGE := Color(1.0, 0.55, 0.9, 1.0)
+## Diamond scale of thronglet hitbox markers.
+const HITBOX_THRONG_SCALE := 0.35
+
+# Placement
+## Radius checked for an existing feature when placing a generic prop.
+const PROP_FEATURE_CLEARANCE := 8.0
+## Fill for a valid placement cell.
+const PLACE_OK_FILL := Color(0.3, 1.0, 0.5, 0.55)
+## Fill for an invalid placement cell.
+const PLACE_BAD_FILL := Color(1.0, 0.25, 0.22, 0.55)
+## Edge for a valid placement cell.
+const PLACE_OK_EDGE := Color(0.75, 1.0, 0.85, 1.0)
+## Edge for an invalid placement cell.
+const PLACE_BAD_EDGE := Color(1.0, 0.55, 0.5, 1.0)
+
+# Tool charge / area preview
+## Seconds for the area preview ease-in when a tool is selected.
+const AREA_ANIM_TIME := 0.16
+## Starting scale of the area preview ease-in.
+const AREA_ANIM_FROM := 0.9
+## Y/X radius ratio of the area preview ellipse.
+const AREA_ELLIPSE_RATIO := 0.82
+## Segments in the area preview ellipse.
+const AREA_ELLIPSE_STEPS := 48
+## World radius used to pick the thronglet under the bug tool.
+const BUG_PICK_RADIUS := 14.0
+## Iso radius of the charge progress ring.
+const CHARGE_RING_RADIUS := 18.0
+## Color of the charge progress ring.
+const CHARGE_RING_COLOR := Color(1.0, 0.92, 0.35, 0.95)
+## Segments in a full charge ring (scaled by progress).
+const CHARGE_ARC_STEPS := 28.0
 
 ## Main scene node that owns tilemap, tools, and overlay child nodes.
 var host: Node2D
@@ -58,27 +161,27 @@ func setup(p_host: Node2D, p_cam_rig: CameraRig) -> void:
 ## Spawns placement, hitbox, path, and charge overlay nodes on [param world_host].
 func attach_world_nodes(world_host: Node2D) -> void:
 	place_marks = Node2D.new()
-	place_marks.z_index = 1
+	place_marks.z_index = Z_PLACE_MARKS
 	world_host.add_child(place_marks)
 	hitbox_marks = Node2D.new()
-	hitbox_marks.z_index = 5
+	hitbox_marks.z_index = Z_HITBOX
 	world_host.add_child(hitbox_marks)
 	agent_path_line = Line2D.new()
-	agent_path_line.z_index = 6
-	agent_path_line.width = 2.5
-	agent_path_line.default_color = Color(0.15, 0.95, 1.0, 0.95)
+	agent_path_line.z_index = Z_AGENT_PATH
+	agent_path_line.width = AGENT_PATH_WIDTH
+	agent_path_line.default_color = AGENT_PATH_COLOR
 	agent_path_line.joint_mode = Line2D.LINE_JOINT_ROUND
 	agent_path_line.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	agent_path_line.end_cap_mode = Line2D.LINE_CAP_ROUND
 	agent_path_line.visible = false
 	world_host.add_child(agent_path_line)
 	charge_area = DashArea.new()
-	charge_area.z_index = 3
+	charge_area.z_index = Z_CHARGE_AREA
 	charge_area.visible = false
 	world_host.add_child(charge_area)
 	charge_ring = Line2D.new()
-	charge_ring.z_index = 4
-	charge_ring.width = 3.0
+	charge_ring.z_index = Z_CHARGE_RING
+	charge_ring.width = CHARGE_RING_WIDTH
 	charge_ring.joint_mode = Line2D.LINE_JOINT_ROUND
 	charge_ring.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	charge_ring.end_cap_mode = Line2D.LINE_CAP_ROUND
@@ -119,12 +222,12 @@ func place_footprint_kind() -> Dictionary:
 func ensure_place_marks(n: int) -> void:
 	while place_fills.size() < n:
 		var fill := Polygon2D.new()
-		fill.z_index = 1
+		fill.z_index = Z_PLACE_MARKS
 		place_marks.add_child(fill)
 		place_fills.append(fill)
 		var edge := Line2D.new()
-		edge.z_index = 1
-		edge.width = 2.0
+		edge.z_index = Z_PLACE_MARKS
+		edge.width = PLACE_EDGE_WIDTH
 		edge.joint_mode = Line2D.LINE_JOINT_ROUND
 		edge.begin_cap_mode = Line2D.LINE_CAP_ROUND
 		edge.end_cap_mode = Line2D.LINE_CAP_ROUND
@@ -144,12 +247,12 @@ func hide_place_marks() -> void:
 func ensure_hitbox_marks(n: int) -> void:
 	while hitbox_fills.size() < n:
 		var fill := Polygon2D.new()
-		fill.z_index = 5
+		fill.z_index = Z_HITBOX
 		hitbox_marks.add_child(fill)
 		hitbox_fills.append(fill)
 		var edge := Line2D.new()
-		edge.z_index = 5
-		edge.width = 1.5
+		edge.z_index = Z_HITBOX
+		edge.width = HITBOX_EDGE_WIDTH
 		edge.joint_mode = Line2D.LINE_JOINT_ROUND
 		edge.begin_cap_mode = Line2D.LINE_CAP_ROUND
 		edge.end_cap_mode = Line2D.LINE_CAP_ROUND
@@ -180,10 +283,10 @@ func ensure_task_rows(n: int) -> void:
 	while agent_task_rows.size() < n:
 		var row := Label.new()
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_theme_font_size_override("font_size", 13)
-		row.add_theme_color_override("font_color", Color(0.92, 0.94, 1.0))
+		row.add_theme_font_size_override("font_size", TASK_FONT_SIZE)
+		row.add_theme_color_override("font_color", TASK_FONT_COLOR)
 		row.add_theme_color_override("font_outline_color", Color.BLACK)
-		row.add_theme_constant_override("outline_size", 2)
+		row.add_theme_constant_override("outline_size", TASK_OUTLINE_SIZE)
 		agent_task_panel.get_node("body").add_child(row)
 		agent_task_rows.append(row)
 
@@ -223,14 +326,16 @@ func sync_agent_debug() -> void:
 		var mark := ">" if bool(task.active) else " "
 		agent_task_rows[i].text = "%s %-11s %6.1f" % [mark, str(task.label), float(task.priority)]
 		agent_task_rows[i].add_theme_color_override(
-			"font_color", Color(1.0, 0.92, 0.35) if bool(task.active) else Color(0.85, 0.88, 0.95)
+			"font_color", TASK_ACTIVE_COLOR if bool(task.active) else TASK_IDLE_COLOR
 		)
 		agent_task_rows[i].visible = true
 	agent_task_panel.reset_size()
 	var panel_size := agent_task_panel.get_combined_minimum_size()
 	agent_task_panel.size = panel_size
 	var view: Vector2 = host.get_viewport().get_visible_rect().size
-	agent_task_panel.position = Vector2(view.x - panel_size.x - 24.0, 72.0)
+	agent_task_panel.position = Vector2(
+		view.x - panel_size.x - TASK_PANEL_MARGIN_RIGHT, TASK_PANEL_TOP
+	)
 	agent_task_panel.visible = true
 
 
@@ -251,7 +356,7 @@ func sync_hitboxes() -> void:
 		hide_hitboxes()
 		return
 	var sim: ThrongletSim = ThrongletSimServer
-	var view: Rect2 = host.cam_rig.world_view().grow(32.0)
+	var view: Rect2 = host.cam_rig.world_view().grow(HITBOX_VIEW_MARGIN)
 	var marks: Array = []
 	var poly := place_cell_poly()
 	for feat in sim.features:
@@ -263,16 +368,16 @@ func sync_hitboxes() -> void:
 		var origin := Vector2(float(feat.x), float(feat.y))
 		if not view.has_point(origin):
 			continue
-		var fill_c := Color(0.15, 0.95, 0.45, 0.4)
-		var edge_c := Color(0.55, 1.0, 0.7, 0.95)
+		var fill_c := HITBOX_TREE_FILL
+		var edge_c := HITBOX_TREE_EDGE
 		if kind == Catalog.FEAT_TREE:
 			pass
 		elif kind == Catalog.FEAT_ROCK or kind == Catalog.FEAT_BIGROCK:
-			fill_c = Color(1.0, 0.55, 0.15, 0.35)
-			edge_c = Color(1.0, 0.75, 0.35, 0.95)
+			fill_c = HITBOX_ROCK_FILL
+			edge_c = HITBOX_ROCK_EDGE
 		else:
-			fill_c = Color(0.85, 0.25, 1.0, 0.35)
-			edge_c = Color(0.95, 0.55, 1.0, 0.95)
+			fill_c = HITBOX_FEAT_FILL
+			edge_c = HITBOX_FEAT_EDGE
 		for spot in sim.building_sim.footprint_world(kind, origin.x, origin.y, false):
 			hitbox_push(marks, host.cam_rig.to_iso(spot), fill_c, edge_c)
 		# Yellow outline at sprite draw point — mismatch vs green cell = visual walk-through.
@@ -280,9 +385,7 @@ func sync_hitboxes() -> void:
 			var draw_at: Vector2 = host.cam_rig.to_iso(
 				on_feature_draw_at.call(kind, origin, int(feat.ore))
 			)
-			hitbox_push(
-				marks, draw_at, Color(1.0, 0.95, 0.2, 0.12), Color(1.0, 0.9, 0.1, 0.95), 0.55
-			)
+			hitbox_push(marks, draw_at, HITBOX_ANCHOR_FILL, HITBOX_ANCHOR_EDGE, HITBOX_ANCHOR_SCALE)
 	for b in sim.buildings:
 		if b.dead or not Catalog.building_blocks(int(b.kind)):
 			continue
@@ -290,12 +393,7 @@ func sync_hitboxes() -> void:
 		if not view.has_point(origin):
 			continue
 		for spot in sim.building_sim.footprint_world(int(b.kind), origin.x, origin.y, true):
-			hitbox_push(
-				marks,
-				host.cam_rig.to_iso(spot),
-				Color(0.25, 0.45, 1.0, 0.3),
-				Color(0.55, 0.75, 1.0, 0.9)
-			)
+			hitbox_push(marks, host.cam_rig.to_iso(spot), HITBOX_BLD_FILL, HITBOX_BLD_EDGE)
 	for i in sim.slot_count:
 		if sim.state[i] == Catalog.ST_VACANT:
 			continue
@@ -305,9 +403,9 @@ func sync_hitboxes() -> void:
 		hitbox_push(
 			marks,
 			host.cam_rig.to_iso(at),
-			Color(1.0, 0.2, 0.75, 0.55),
-			Color(1.0, 0.55, 0.9, 1.0),
-			0.35
+			HITBOX_THRONG_FILL,
+			HITBOX_THRONG_EDGE,
+			HITBOX_THRONG_SCALE
 		)
 	ensure_hitbox_marks(marks.size())
 	for i in hitbox_fills.size():
@@ -356,7 +454,7 @@ func sync_place_mark() -> void:
 		else:
 			ok = (
 				not Catalog.tile_blocks(tile)
-				and sim.world_entities._feature_at(at.x, at.y, 8.0).is_empty()
+				and sim.world_entities._feature_at(at.x, at.y, PROP_FEATURE_CLEARANCE).is_empty()
 			)
 	elif host.placing >= 0:
 		ok = sim.player_tools.can_place_building(host.placing, at.x, at.y)
@@ -371,8 +469,8 @@ func sync_place_mark() -> void:
 		spots = sim.building_sim.footprint_world(kind, at.x, at.y, bool(info.building))
 	ensure_place_marks(spots.size())
 	var poly := place_cell_poly()
-	var fill_c := Color(0.3, 1.0, 0.5, 0.55) if ok else Color(1.0, 0.25, 0.22, 0.55)
-	var edge_c := Color(0.75, 1.0, 0.85, 1.0) if ok else Color(1.0, 0.55, 0.5, 1.0)
+	var fill_c := PLACE_OK_FILL if ok else PLACE_BAD_FILL
+	var edge_c := PLACE_OK_EDGE if ok else PLACE_BAD_EDGE
 	for i in place_fills.size():
 		if i >= spots.size():
 			place_fills[i].visible = false
@@ -415,29 +513,29 @@ func sync_charge_mark(delta: float = 0.0) -> void:
 	# Always show area preview for tools that act in an area.
 	match preview_tool:
 		Catalog.TOOL_PICK:
-			area_r = Catalog.PICK_RADIUS
+			area_r = Catalog.tool_radius(Catalog.TOOL_PICK)
 			tx = at.x
 			ty = at.y
 		Catalog.TOOL_SAW:
-			area_r = Catalog.SAW_RADIUS
+			area_r = Catalog.tool_radius(Catalog.TOOL_SAW)
 			tx = at.x
 			ty = at.y
 		Catalog.TOOL_MOP:
-			area_r = Catalog.MOP_RADIUS
+			area_r = Catalog.tool_radius(Catalog.TOOL_MOP)
 			tx = at.x
 			ty = at.y
 		Catalog.TOOL_GRAB:
-			area_r = Catalog.GRAB_RADIUS
+			area_r = Catalog.tool_radius(Catalog.TOOL_GRAB)
 			tx = at.x
 			ty = at.y
 		Catalog.TOOL_SWARM:
-			area_r = Catalog.SWARM_RADIUS
+			area_r = Catalog.tool_radius(Catalog.TOOL_SWARM)
 			tx = at.x
 			ty = at.y
 		Catalog.TOOL_HAMMER:
 			# Hammer shows area when smashing ore piles or generally in part_two.
 			if area_r <= 0.0 and sim.part_two:
-				area_r = Catalog.HAMMER_ORE_RADIUS
+				area_r = Catalog.tool_radius(Catalog.TOOL_HAMMER)
 				tx = at.x
 				ty = at.y
 	var center: Vector2 = host.cam_rig.to_iso(Vector2(tx, ty))
@@ -469,10 +567,10 @@ func sync_charge_mark(delta: float = 0.0) -> void:
 		if charge_area_key != key:
 			charge_area_key = key
 			charge_area_anim = 0.0
-		charge_area_anim = minf(1.0, charge_area_anim + delta / 0.16)
-		var anim_scale := lerpf(0.9, 1.0, smoothstep(0.0, 1.0, charge_area_anim))
+		charge_area_anim = minf(1.0, charge_area_anim + delta / AREA_ANIM_TIME)
+		var anim_scale := lerpf(AREA_ANIM_FROM, 1.0, smoothstep(0.0, 1.0, charge_area_anim))
 		var affectable := not hits.is_empty()
-		var area_color := Color(0.35, 1.0, 0.45, 1.0) if affectable else Color.WHITE
+		var area_color := WorldDrawer.TARGET_OUTLINE_COLOR if affectable else Color.WHITE
 		# Elliptical dashed area preview in world space.
 		charge_area.visible = true
 		var zoom_scale := 1.0
@@ -483,7 +581,10 @@ func sync_charge_mark(delta: float = 0.0) -> void:
 		charge_area.call(
 			"set_area",
 			iso_ellipse_points(
-				Vector2(tx, ty), area_r * anim_scale, area_r * 0.82 * anim_scale, 48
+				Vector2(tx, ty),
+				area_r * anim_scale,
+				area_r * AREA_ELLIPSE_RATIO * anim_scale,
+				AREA_ELLIPSE_STEPS
 			),
 			area_color,
 			true,
@@ -491,16 +592,16 @@ func sync_charge_mark(delta: float = 0.0) -> void:
 		)
 	# Single-target hover highlight for bug host.tool.
 	if preview_tool == Catalog.TOOL_BUG and not sim.player_tools.has_scoop():
-		var bug_id := sim.spatial.find_thronglet(at.x, at.y, 14.0, false)
+		var bug_id := sim.spatial.find_thronglet(at.x, at.y, BUG_PICK_RADIUS, false)
 		if bug_id >= 0:
 			host.outlined_throng_ids[bug_id] = true
 	if (
 		used >= 0
-		and host.tool_charge > 0.02
+		and host.tool_charge > WorldDrawer.TOOL_CHARGE_VISIBLE
 		and (used != Catalog.TOOL_GRAB or int(target.get("n", 0)) > 0)
 	):
-		charge_ring.points = charge_arc_points(center, 18.0, host.tool_charge)
-		charge_ring.default_color = Color(1.0, 0.92, 0.35, 0.95)
+		charge_ring.points = charge_arc_points(center, CHARGE_RING_RADIUS, host.tool_charge)
+		charge_ring.default_color = CHARGE_RING_COLOR
 		charge_ring.visible = true
 	else:
 		charge_ring.visible = false
@@ -528,7 +629,7 @@ func iso_ellipse_points(
 func charge_arc_points(center_iso: Vector2, radius: float, progress: float) -> PackedVector2Array:
 	var pts := PackedVector2Array()
 	var filled := clampf(progress, 0.0, 1.0)
-	var steps := maxi(2, int(ceil(28.0 * filled)))
+	var steps := maxi(2, int(ceil(CHARGE_ARC_STEPS * filled)))
 	for i in steps + 1:
 		var t := float(i) / float(steps)
 		var ang := -PI * 0.5 + TAU * filled * t

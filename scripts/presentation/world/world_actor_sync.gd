@@ -10,6 +10,89 @@ const DrawContext := preload("res://scripts/presentation/world/draw_context.gd")
 const IsoDraw := preload("res://scripts/presentation/world/iso_draw.gd")
 const WorldDrawer := preload("res://scripts/presentation/world/world_drawer.gd")
 
+# View / LOD
+## World-space margin around the camera view kept for culling.
+const VIEW_CULL_MARGIN := 64.0
+## Zoom below which the frame counts as far view (throng anim LOD).
+const FAR_PROPS_ZOOM := 2.5
+## Squared distance from ride center under which a rider snaps to the center.
+const RIDE_RING_MIN_SQ := 0.25
+
+# Sorting
+## Sort-Y bias so items falling into the void draw in front of nearby props.
+const VOID_FALL_SORT_BIAS := 120.0
+## Sort-Y bias so tree fruit draws in front of the apple tree.
+const FRUIT_SORT_BIAS := 10.0
+## Sort Y that keeps the held thronglet above every world prop.
+const SORT_Y_HELD := 1000000.0
+## Sort Y for the grab hand, one above the held thronglet.
+const SORT_Y_HELD_HAND := 1000001.0
+## Sort-Y step that puts a blood pool just behind its corpse.
+const BLOOD_SORT_BEHIND := 0.5
+# Lifts
+## Apple lift above which it draws in the airborne front pass.
+const APPLE_FRONT_LIFT := 14.0
+## Lift for held items, rocks, buildings, and kit ghosts previewed on the island.
+const HELD_DROP_LIFT := 10.0
+## Lift for items gathered by the scoop tool.
+const SCOOP_LIFT := 12.0
+## Lift for the item a thronglet is carrying.
+const CARRY_LIFT := 12.0
+## Smallest growth scale drawn for tree fruit.
+const FRUIT_MIN_GROWN := 0.15
+
+# Jitter / bob
+## Horizontal shake amplitude of a hatching egg.
+const EGG_SHAKE_X := 1.5
+## Vertical shake amplitude of a hatching egg.
+const EGG_SHAKE_Y := 1.0
+## Shake amplitude for a shaking thronglet.
+const THRONG_SHAKE := 1.5
+## Bob rate of an active building without a dedicated active sprite.
+const BUILDING_BOB_RATE := 8.0
+## Bob amplitude of an active building without a dedicated active sprite.
+const BUILDING_BOB_AMP := 2.2
+## Bob rate of a bathing thronglet that has no tub seat.
+const BATH_BOB_RATE := 9.0
+## Bob amplitude of a bathing thronglet that has no tub seat.
+const BATH_BOB_AMP := 2.2
+## Bob rate for generic timed actions.
+const ACT_BOB_RATE := 16.0
+## Bob amplitude for generic timed actions.
+const ACT_BOB_AMP := 3.5
+
+# Animation
+## Flower bed animation speed in frames per second.
+const FLOWER_ANIM_FPS := 6.0
+## Crowd-LOD walk cycle speed in frames per second.
+const CROWD_WALK_FPS := 8.0
+## Direction magnitude (|x|+|y|) at or above which a crowd thronglet counts as walking.
+const CROWD_MOVE_EPS := 0.01
+## Clean level below which a crowd thronglet shows the sad body.
+const CROWD_SAD_CLEAN := 12.0
+## Fed level below which a crowd thronglet shows the sad body.
+const CROWD_SAD_FED := 25.0
+## Pop lifetime used when a pop has no explicit life.
+const POP_LIFE_DEFAULT := 0.55
+## Floor on pop lifetime to avoid dividing by zero.
+const POP_LIFE_MIN := 0.01
+
+# Tints / offsets
+## Tint applied to an active bath tub.
+const TUB_ACTIVE_TINT := Color(0.85, 0.95, 1.0)
+## Ghost tint for held items, rocks, and buildings previewed on the island.
+const HELD_GHOST_TINT := Color(1, 1, 1, 0.9)
+## Tint for items gathered by the scoop tool.
+const SCOOP_TINT := Color(1, 1, 1, 0.92)
+## Ghost tint for kit-toolbar drag previews.
+const KIT_GHOST_TINT := Color(1, 1, 1, 0.85)
+## Iso offset of the grab hand from the cursor while holding a thronglet.
+const HELD_HAND_OFFSET := Vector2(10, 6)
+## Floor on sprite scale when converting outline offsets to screen pixels.
+const MIN_SPRITE_SCALE := 0.001
+## Exterior outline on the building Sprite2D itself.
+const OUTLINE_SHADER := preload("res://scripts/shaders/sprite_outline.gdshader")
+
 ## Main presentation host owning layers, outlines, kit drag, and anim time.
 var host: Node2D
 ## Camera used to grow the cull rect and map feet to iso screen space.
@@ -22,6 +105,8 @@ var drawer: WorldDrawer
 var anim_frames: ThrongAnimFrames
 ## PNG structure atlases for animated or active building Sprite2D paths.
 var structure_tex: StructureTextures
+## Per-building outline materials (uniforms differ when selected vs tool-target).
+var _bld_outline_mats: Dictionary = {}
 
 
 ## Wires host, camera, drawer, and texture helpers.
@@ -44,8 +129,8 @@ func setup(
 ## Builds sorted draw lists for everything in view.
 func sync() -> void:
 	var sim: ThrongletSim = ThrongletSimServer
-	var view = cam_rig.world_view().grow(64.0)
-	var far_props = cam_rig.zoom_level < 2.5
+	var view = cam_rig.world_view().grow(VIEW_CULL_MARGIN)
+	var far_props = cam_rig.zoom_level < FAR_PROPS_ZOOM
 	var ctx = DrawContext.make(host, cam_rig, host.anim_time, view, far_props)
 	var draws: Array = ctx.draws
 	var egg_front: Array = ctx.egg_front
@@ -72,14 +157,14 @@ func sync() -> void:
 		if view.has_point(p) or view.has_point(feat_at):
 			var feat_outline = Color.TRANSPARENT
 			if host.outlined_feat_ids.has(fid):
-				feat_outline = Color(0.35, 1.0, 0.45, 1.0)
+				feat_outline = WorldDrawer.TARGET_OUTLINE_COLOR
 			elif (
-				host.tool_charge > 0.02
+				host.tool_charge > WorldDrawer.TOOL_CHARGE_VISIBLE
 				and str(host.tool_charge_key).begins_with("feat:")
 				and int(str(host.tool_charge_key).substr(5)) == fid
 			):
 				# Axe and hammer both charge on a single feature (tree / stump).
-				feat_outline = Color(0.35, 1.0, 0.45, 1.0)
+				feat_outline = WorldDrawer.TARGET_OUTLINE_COLOR
 			var feat_anim = host.anim_frames.feature_anim(feat_kind, time_pre, int(feat.ore))
 			var feat_frame = int(feat_anim.get("frame", -1))
 			var feat_scale = Catalog.feature_sprite_scale(feat_kind, int(feat.ore))
@@ -98,7 +183,7 @@ func sync() -> void:
 			var feat_sort_y = NAN
 			if sim.building_sim._ore_tier(feat_kind) > 0:
 				# Mine zones (ore nodes) are ground zones: above ground, below sprites on top.
-				feat_sort_y = -1000000.0
+				feat_sort_y = WorldDrawer.SORT_Y_BACK
 			iso.push_iso(
 				draws,
 				feat_at,
@@ -124,7 +209,7 @@ func sync() -> void:
 			var item_frame = host.anim_frames.prop_frame(Catalog.icon_for_item(int(it.kind)))
 			var item_scale = Catalog.item_sprite_scale(int(it.kind))
 			var item_outline = (
-				Color(0.35, 1.0, 0.45, 1.0)
+				WorldDrawer.TARGET_OUTLINE_COLOR
 				if host.outlined_item_ids.has(int(it.id))
 				else Color.TRANSPARENT
 			)
@@ -138,7 +223,10 @@ func sync() -> void:
 				item_off = AnimTune.frame_offset("egg", egg_idx)
 				item_rot = AnimTune.frame_rot("egg", egg_idx)
 				if float(it.get("shake", 0.0)) > 0.0:
-					p2 += Vector2(randf_range(-1.5, 1.5), randf_range(-1.0, 1.0))
+					p2 += Vector2(
+						randf_range(-EGG_SHAKE_X, EGG_SHAKE_X),
+						randf_range(-EGG_SHAKE_Y, EGG_SHAKE_Y)
+					)
 				if lift > 0.0:
 					iso.push_iso(
 						egg_front,
@@ -177,13 +265,13 @@ func sync() -> void:
 							Color.WHITE,
 							lift,
 							item_scale,
-							cam_rig.to_iso(world_pos).y + 120.0,
+							cam_rig.to_iso(world_pos).y + VOID_FALL_SORT_BIAS,
 							item_outline,
 							item_off,
 							item_rot
 						)
 					continue
-				if lift > 14.0:
+				if lift > APPLE_FRONT_LIFT:
 					iso.push_iso(
 						egg_front,
 						p2,
@@ -232,7 +320,7 @@ func sync() -> void:
 						Color.WHITE,
 						lift,
 						item_scale,
-						cam_rig.to_iso(world_pos).y + 120.0,
+						cam_rig.to_iso(world_pos).y + VOID_FALL_SORT_BIAS,
 						item_outline,
 						item_off,
 						item_rot
@@ -266,7 +354,7 @@ func sync() -> void:
 			var b_rot = 0.0
 			var anim_idx = -1
 			if b_kind == Catalog.BLD_FLOWER:
-				anim_idx = posmod(int(time_pre * 6.0), StructureTextures.FLOWER_ANIM_N)
+				anim_idx = posmod(int(time_pre * FLOWER_ANIM_FPS), StructureTextures.FLOWER_ANIM_N)
 				b_off = AnimTune.frame_offset("flower", anim_idx)
 			elif b_kind == Catalog.BLD_ROUND:
 				# Disk wedges follow the same spin the riders orbit on.
@@ -282,16 +370,18 @@ func sync() -> void:
 				b_rot = AnimTune.frame_rot("round", anim_idx)
 			if bool(b.get("active", false)) and b_kind != Catalog.BLD_APPLE:
 				if b_kind == Catalog.BLD_TUB:
-					b_tint = Color(0.85, 0.95, 1.0)
+					b_tint = TUB_ACTIVE_TINT
 				elif b_kind != Catalog.BLD_ROUND and not Catalog.building_has_active(b_kind):
-					b_lift = absf(sin(time_pre * 8.0 + float(b.id))) * 2.2
+					b_lift = (
+						absf(sin(time_pre * BUILDING_BOB_RATE + float(b.id))) * BUILDING_BOB_AMP
+					)
 			var b_scale = Catalog.building_sprite_scale(b_kind)
 			if b_kind == Catalog.BLD_ROUND and anim_idx >= 0:
 				b_scale *= AnimTune.frame_scale("round", anim_idx)
 			var b_sort_y = NAN
 			if b_kind == Catalog.BLD_MINE or b_kind == Catalog.BLD_MINE2:
 				# Mines are walkable ground pads: render above ground but below entities on top.
-				b_sort_y = -1000000.0
+				b_sort_y = WorldDrawer.SORT_Y_BACK
 			var polluted = (
 				sim.building_sim.has_method("building_is_polluted")
 				and bool(sim.building_sim.building_is_polluted(b))
@@ -320,30 +410,14 @@ func sync() -> void:
 				sprite_tex = host.structure_tex.idle_structure_texture(b_kind)
 			if sprite_tex != null:
 				var bid = int(b.id)
-				var b_outline = Color.TRANSPARENT
-				if host.outlined_bld_ids.has(bid):
-					b_outline = Color(0.35, 1.0, 0.45, 1.0)
-				elif (
-					host.tool_charge > 0.02
-					and str(host.tool_charge_key).begins_with("bld:")
-					and int(str(host.tool_charge_key).substr(4)) == bid
-				):
-					b_outline = Color(0.35, 1.0, 0.45, 1.0)
+				var b_outline = _building_outline_color(bid)
 				sync_active_building_sprite(
 					bid, b_kind, p3, b_scale, b_sort_y, sprite_tex, b_tint, b_outline, b_off, b_rot
 				)
 			else:
 				hide_active_building_sprite(int(b.id))
-				var b_outline = Color.TRANSPARENT
 				var bid = int(b.id)
-				if host.outlined_bld_ids.has(bid):
-					b_outline = Color(0.35, 1.0, 0.45, 1.0)
-				elif (
-					host.tool_charge > 0.02
-					and str(host.tool_charge_key).begins_with("bld:")
-					and int(str(host.tool_charge_key).substr(4)) == bid
-				):
-					b_outline = Color(0.35, 1.0, 0.45, 1.0)
+				var b_outline = _building_outline_color(bid)
 				iso.push_iso(
 					draws,
 					draw_at,
@@ -359,17 +433,17 @@ func sync() -> void:
 			if b_kind == Catalog.BLD_FACTORY or b_kind == Catalog.BLD_FACTORY2:
 				iso.push_factory_pile(draws, b, draw_at)
 			if b_kind == Catalog.BLD_APPLE:
-				var fruit_sort = cam_rig.to_iso(Vector2(float(b.x), float(b.y))).y + 10.0
+				var fruit_sort = cam_rig.to_iso(Vector2(float(b.x), float(b.y))).y + FRUIT_SORT_BIAS
 				for fruit in b.get("fruits", []):
 					var slot = clampi(int(fruit.slot), 0, 2)
-					var grown = clampf(float(fruit.s), 0.15, 1.0)
+					var grown = clampf(float(fruit.s), FRUIT_MIN_GROWN, 1.0)
 					iso.push_iso(
 						draws,
 						Vector2(float(b.x), float(b.y)) + Catalog.APPLE_SPOTS[slot],
 						host.anim_frames.prop_frame(Catalog.ICON_APPLE),
 						Color.WHITE,
 						Catalog.APPLE_LIFTS[slot],
-						Catalog.APPLE_SPRITE_SCALE * grown,
+						Catalog.item_sprite_scale(Catalog.ITEM_APPLE) * grown,
 						fruit_sort
 					)
 	var grid_at = cam_rig.grid_pointer_world()
@@ -395,8 +469,8 @@ func sync() -> void:
 				draws,
 				iso.item_draw_at(int(hand.kind), hand_at),
 				hand_frame,
-				Color(1, 1, 1, 0.9),
-				10.0,
+				HELD_GHOST_TINT,
+				HELD_DROP_LIFT,
 				hand_scale,
 				NAN,
 				Color.TRANSPARENT,
@@ -441,8 +515,8 @@ func sync() -> void:
 				draws,
 				iso.item_draw_at(int(scooped.kind), Vector2(float(scooped.x), float(scooped.y))),
 				scooped_frame,
-				Color(1, 1, 1, 0.92),
-				12.0,
+				SCOOP_TINT,
+				SCOOP_LIFT,
 				scooped_scale,
 				NAN,
 				Color.TRANSPARENT,
@@ -459,8 +533,8 @@ func sync() -> void:
 					host.anim_frames.prop_frame(
 						Catalog.icon_for_feature(int(rock.kind), int(rock.ore))
 					),
-					Color(1, 1, 1, 0.9),
-					10.0,
+					HELD_GHOST_TINT,
+					HELD_DROP_LIFT,
 					Catalog.feature_sprite_scale(int(rock.kind), int(rock.ore))
 				)
 			else:
@@ -486,13 +560,13 @@ func sync() -> void:
 			if host.tool_controller.drop_on_island():
 				var carried_sort_y = NAN
 				if carried_kind == Catalog.BLD_MINE or carried_kind == Catalog.BLD_MINE2:
-					carried_sort_y = -1000000.0
+					carried_sort_y = WorldDrawer.SORT_Y_BACK
 				iso.push_iso(
 					draws,
 					iso.building_draw_at(carried_kind, grid_at),
 					host.anim_frames.prop_frame(Catalog.icon_for_building(carried_kind)),
-					Color(1, 1, 1, 0.9),
-					10.0,
+					HELD_GHOST_TINT,
+					HELD_DROP_LIFT,
 					carried_scale,
 					carried_sort_y
 				)
@@ -512,7 +586,7 @@ func sync() -> void:
 	drag_front.clear()
 	hide_place_ghost_sprite()
 	if not host.kit_drag.is_empty():
-		var ghost = Color(1, 1, 1, 0.85)
+		var ghost = KIT_GHOST_TINT
 		var drag_icon = host.kit_toolbar.kit_drag_icon()
 		var drag_tool_id = (
 			int(host.kit_drag.get("id", -1)) if str(host.kit_drag.get("type", "")) == "tool" else -1
@@ -531,7 +605,7 @@ func sync() -> void:
 				var ghost_scale = Catalog.building_sprite_scale(ghost_kind)
 				var ghost_sort_y = NAN
 				if ghost_kind == Catalog.BLD_MINE or ghost_kind == Catalog.BLD_MINE2:
-					ghost_sort_y = -1000000.0
+					ghost_sort_y = WorldDrawer.SORT_Y_BACK
 				# Buildings with loose PNGs preview as Sprite2D — same path as after place.
 				if (
 					ghost_kind >= 0
@@ -544,7 +618,7 @@ func sync() -> void:
 						iso.building_draw_at(ghost_kind, grid_at),
 						host.anim_frames.prop_frame(drag_icon),
 						ghost,
-						10.0,
+						HELD_DROP_LIFT,
 						ghost_scale,
 						ghost_sort_y
 					)
@@ -555,15 +629,7 @@ func sync() -> void:
 				var drag_off = Vector2.ZERO
 				if str(host.kit_drag.get("type", "")) == "tool":
 					var tid = int(host.kit_drag.get("id", -1))
-					match tid:
-						Catalog.TOOL_APPLE:
-							drag_scale = Catalog.APPLE_SPRITE_SCALE
-						Catalog.TOOL_BALL:
-							drag_scale = Catalog.BALL_SPRITE_SCALE
-						Catalog.TOOL_SPONGE:
-							drag_scale = Catalog.SPONGE_SPRITE_SCALE
-						_:
-							drag_scale = Catalog.item_sprite_scale(tid)
+					drag_scale = Catalog.tool_sprite_scale(tid)
 					if tid == Catalog.TOOL_GRAB:
 						var hand_anim = (
 							tid == host.tool_controller.charge_tool_id() and host.tool_charge > 0.0
@@ -623,7 +689,10 @@ func sync() -> void:
 			var ball_play: bool = doing == ThrongletSim.ACT_PLAY and sim.building_sim.has_ball(i)
 			if not sim.frozen:
 				if not far_view and sim.shake_t[i] > 0.0:
-					pos += Vector2(randf_range(-1.5, 1.5), randf_range(-1.5, 1.5))
+					pos += Vector2(
+						randf_range(-THRONG_SHAKE, THRONG_SHAKE),
+						randf_range(-THRONG_SHAKE, THRONG_SHAKE)
+					)
 				if doing == ThrongletSim.ACT_EAT:
 					lift = iso.effect_look_lift(EffectTune.get_tune("act:eat"), time, float(i))
 				elif doing == ThrongletSim.ACT_PLAY and ball_play:
@@ -644,7 +713,7 @@ func sync() -> void:
 							var mid = sim.agent_tick._ride_center_of(ride)
 							var ring = pos - mid
 							var rr = sim.agent_tick._ride_radius(ride)
-							if ring.length_squared() >= 0.25 and rr > 0.0:
+							if ring.length_squared() >= RIDE_RING_MIN_SQ and rr > 0.0:
 								pos = mid + ring.normalized() * rr
 							else:
 								pos = mid
@@ -654,7 +723,7 @@ func sync() -> void:
 				elif doing == ThrongletSimServer.ACT_BATH:
 					var tub: Dictionary = sim.building_sim.seat_of(i)
 					if tub.is_empty():
-						lift = absf(sin(time * 9.0 + float(i))) * 2.2
+						lift = absf(sin(time * BATH_BOB_RATE + float(i))) * BATH_BOB_AMP
 					else:
 						var tub_origin = Vector2(float(tub.x), float(tub.y))
 						pos = tub_origin + Catalog.TUB_SEAT_OFF
@@ -675,7 +744,7 @@ func sync() -> void:
 				elif doing == ThrongletSimServer.ACT_WORK:
 					lift = 0.0
 				elif sim.act_t[i] > 0.0:
-					lift = sin(time * 16.0 + float(i)) * 3.5
+					lift = sin(time * ACT_BOB_RATE + float(i)) * ACT_BOB_AMP
 			if prop_anchor.x == INF:
 				prop_anchor = iso.use_prop_anchor(pos)
 			if is_nan(sort_y):
@@ -688,7 +757,7 @@ func sync() -> void:
 			var throng_sort_y = sort_y if not is_nan(sort_y) else cam_rig.to_iso(pos).y
 			var throng_outline = Color.TRANSPARENT
 			if host.outlined_throng_ids.has(i):
-				throng_outline = Color(0.35, 1.0, 0.45, 1.0)
+				throng_outline = WorldDrawer.TARGET_OUTLINE_COLOR
 			if sim.state[i] == Catalog.ST_DEAD:
 				push_corpse_blood(draws, sim, i, pos, throng_sort_y)
 			iso.push_iso(
@@ -721,7 +790,7 @@ func sync() -> void:
 					pos,
 					host.anim_frames.prop_frame(carry_icon),
 					Color.WHITE,
-					12.0,
+					CARRY_LIFT,
 					carry_scale,
 					sort_y
 				)
@@ -734,7 +803,7 @@ func sync() -> void:
 			. append(
 				{
 					"p": host.get_global_mouse_position(),
-					"sy": 1000000.0,
+					"sy": SORT_Y_HELD,
 					"icon": held_frame,
 					"tint": htint,
 					"flip": host.anim_frames.throng_flip(hi),
@@ -756,10 +825,10 @@ func sync() -> void:
 						"p":
 						(
 							host.get_global_mouse_position()
-							+ Vector2(10, 6)
+							+ HELD_HAND_OFFSET
 							+ (cam_rig.to_iso(hand_off_h) - cam_rig.to_iso(Vector2.ZERO))
 						),
-						"sy": 1000001.0,
+						"sy": SORT_Y_HELD_HAND,
 						"icon": hand_frame,
 						"tint": Color.WHITE,
 						"flip": 1.0,
@@ -772,8 +841,8 @@ func sync() -> void:
 	var bath_exit_tune: Dictionary = EffectTune.get_tune("act:bath_exit")
 	var wash_sparkle_tune: Dictionary = EffectTune.get_tune("act:wash_sparkle")
 	for pop in sim.pops:
-		var pop_life = float(pop.get("life", 0.55))
-		var fade = clampf(float(pop.t) / maxf(pop_life, 0.01), 0.0, 1.0)
+		var pop_life = float(pop.get("life", POP_LIFE_DEFAULT))
+		var fade = clampf(float(pop.t) / maxf(pop_life, POP_LIFE_MIN), 0.0, 1.0)
 		var picon = int(pop.icon)
 		var frame = host.anim_frames.pop_frame(picon)
 		var pop_scale = float(pop.get("scale", 1.0))
@@ -804,7 +873,7 @@ func sync() -> void:
 					)
 				)
 			iso.paint_clean_sparkle(
-				draws, pop_at, NAN, sparkle_tune, fade, pop_elapsed / maxf(pop_life, 0.01)
+				draws, pop_at, NAN, sparkle_tune, fade, pop_elapsed / maxf(pop_life, POP_LIFE_MIN)
 			)
 			continue
 		iso.push_iso(
@@ -852,7 +921,7 @@ func push_throng_crowd_draws(draws: Array, ids: Array, time: float, far_view: bo
 	ensure_crowd_frames()
 	var sim: ThrongletSim = ThrongletSimServer
 	var tint_n = Catalog.TINTS.size()
-	var walk_tick = int(time * 8.0)
+	var walk_tick = int(time * CROWD_WALK_FPS)
 	for raw in ids:
 		var i = int(raw)
 		if sim.held_kind == "thronglet" and i == sim.held_ref:
@@ -883,13 +952,13 @@ func push_throng_crowd_draws(draws: Array, ids: Array, time: float, far_view: bo
 							Catalog.BLD_ROUND, Vector2(float(ride.x), float(ride.y))
 						)
 					)
-		elif absf(sim.dir_x[i]) + absf(sim.dir_y[i]) >= 0.01:
+		elif absf(sim.dir_x[i]) + absf(sim.dir_y[i]) >= CROWD_MOVE_EPS:
 			frame = (
 				ThrongClips.frame_at("Throng_Walk_Anim_Spritesheet", walk_tick + i)
 				if not far_view
 				else host._crowd_walk_frame
 			)
-		elif sim.clean[i] < 12.0 or sim.fed[i] < 25.0:
+		elif sim.clean[i] < CROWD_SAD_CLEAN or sim.fed[i] < CROWD_SAD_FED:
 			frame = host._crowd_sad_frame
 		var tint: Color = (
 			Color.WHITE
@@ -907,7 +976,12 @@ func push_throng_crowd_draws(draws: Array, ids: Array, time: float, far_view: bo
 		if sim.state[i] == Catalog.ST_DEAD:
 			push_corpse_blood(draws, sim, i, pos, cam_rig.to_iso(pos).y)
 		var throng_scale = host.anim_frames.throng_sprite_scale(frame)
-		iso.push_iso(draws, pos, frame, tint, lift, throng_scale, sort_y)
+		var throng_outline = (
+			WorldDrawer.TARGET_OUTLINE_COLOR
+			if host.outlined_throng_ids.has(i)
+			else Color.TRANSPARENT
+		)
+		iso.push_iso(draws, pos, frame, tint, lift, throng_scale, sort_y, throng_outline)
 		draws[draws.size() - 1]["flip"] = flip
 		draws[draws.size() - 1]["dirty"] = host.anim_frames.throng_dirty(sim.clean[i])
 		# Carry must stay readable at any zoom — haul feedback is core gameplay.
@@ -916,7 +990,12 @@ func push_throng_crowd_draws(draws: Array, ids: Array, time: float, far_view: bo
 			var carry_icon = host.anim_frames.carry_icon(carry_kind)
 			var carry_scale = Catalog.item_sprite_scale(host.anim_frames.carry_item(carry_kind))
 			iso.push_iso(
-				draws, pos, host.anim_frames.prop_frame(carry_icon), Color.WHITE, 12.0, carry_scale
+				draws,
+				pos,
+				host.anim_frames.prop_frame(carry_icon),
+				Color.WHITE,
+				CARRY_LIFT,
+				carry_scale
 			)
 
 
@@ -946,7 +1025,15 @@ func push_corpse_blood(
 	var blood_frame = ThrongClips.frame_at("Throng_Prop_Blood_A", 0)
 	var blood_look = host.anim_frames.throng_sprite_look(blood_frame)
 	# Slightly behind the corpse so the pool sits on the ground under it.
-	iso.push_iso(draws, pos, blood_frame, Color.WHITE, 0.0, float(blood_look.scale), sort_y - 0.5)
+	iso.push_iso(
+		draws,
+		pos,
+		blood_frame,
+		Color.WHITE,
+		0.0,
+		float(blood_look.scale),
+		sort_y - BLOOD_SORT_BEHIND
+	)
 
 
 ## Creates or updates a monolith prop node.
@@ -961,6 +1048,21 @@ func sync_monolith(id: int, world_pos: Vector2, feat: Dictionary, t: float) -> v
 	node.set_meta("seen", true)
 	if node.has_method("sync_state"):
 		node.sync_state(feat, t)
+
+
+## Orange for selected buildings, green for tool-target outlines.
+func _building_outline_color(bid: int) -> Color:
+	if int(host.selected_bld) == bid:
+		return WorldDrawer.SELECTED_OUTLINE_COLOR
+	if host.outlined_bld_ids.has(bid):
+		return WorldDrawer.TARGET_OUTLINE_COLOR
+	if (
+		host.tool_charge > WorldDrawer.TOOL_CHARGE_VISIBLE
+		and str(host.tool_charge_key).begins_with("bld:")
+		and int(str(host.tool_charge_key).substr(4)) == bid
+	):
+		return WorldDrawer.TARGET_OUTLINE_COLOR
+	return Color.TRANSPARENT
 
 
 ## Shows an animated or active building Sprite2D.
@@ -991,7 +1093,7 @@ func sync_active_building_sprite(
 	node.texture = tex
 	node.scale = Vector2(sprite_scale, sprite_scale)
 	node.rotation_degrees = rot
-	node.modulate = tint if outline.a <= 0.0 else outline
+	node.modulate = tint
 	var anchor = iso.building_active_draw_at(kind, origin)
 	var screen_p = cam_rig.to_iso(anchor + offset)
 	node.position = screen_p + host.structure_tex.structure_sprite_lift(tex, sprite_scale)
@@ -999,6 +1101,7 @@ func sync_active_building_sprite(
 	node.set_meta("sy", sy)
 	node.visible = true
 	node.set_meta("seen", true)
+	_apply_building_outline(id, node, outline, sprite_scale)
 
 
 ## Clears the loose PNG building overlay when the sim falls back to multimesh props.
@@ -1009,6 +1112,26 @@ func hide_active_building_sprite(id: int) -> void:
 	if is_instance_valid(node):
 		node.visible = false
 		node.set_meta("seen", false)
+		node.material = null
+	_bld_outline_mats.erase(id)
+
+
+## Enables 1px outline on the building body when outline.a > 0.
+func _apply_building_outline(id: int, body: Sprite2D, outline: Color, sprite_scale: float) -> void:
+	if outline.a <= 0.0:
+		body.material = null
+		_bld_outline_mats.erase(id)
+		return
+	var mat: ShaderMaterial = _bld_outline_mats.get(id)
+	if mat == null:
+		mat = ShaderMaterial.new()
+		mat.shader = OUTLINE_SHADER
+		_bld_outline_mats[id] = mat
+	# Width is in local sprite px; parent scale maps 1 local px → 1 world px.
+	mat.set_shader_parameter("enable_outline", true)
+	mat.set_shader_parameter("outline_color", outline)
+	mat.set_shader_parameter("outline_width", 1.0 / maxf(sprite_scale, MIN_SPRITE_SCALE))
+	body.material = mat
 
 
 ## Preview placement as a structure Sprite2D.

@@ -1,6 +1,21 @@
 extends Node2D
 class_name DashArea
 
+## Lower clamp on zoom used for dash/width scaling (guards extreme zoom-out).
+const ZOOM_SCALE_MIN := 0.25
+## Upper clamp on zoom used for dash/width scaling (guards extreme zoom-in).
+const ZOOM_SCALE_MAX := 8.0
+## Outline stroke width in screen pixels before zoom compensation.
+const LINE_WIDTH := 2.0
+## Dash length in screen pixels before zoom compensation.
+const DASH_LEN := 10.0
+## Shortest allowed dash length in iso units.
+const DASH_LEN_MIN := 2.0
+## Longest allowed dash length in iso units.
+const DASH_LEN_MAX := 48.0
+## Squared segment length below which a segment is skipped as degenerate.
+const MIN_SEG_LEN_SQ := 0.0001
+
 ## Iso-space vertices of the tool-radius preview loop to stroke.
 var pts: PackedVector2Array = PackedVector2Array()
 ## Line color for the preview outline (valid vs empty targets).
@@ -18,7 +33,7 @@ func set_area(p: PackedVector2Array, c: Color, d: bool = true, z: float = 1.0) -
 	dashed = d
 	# Keep dashes in a stable world-space band; extreme zoom used to make the
 	# custom dash stepper run unbounded when a point went non-finite.
-	zoom_scale = clampf(z, 0.25, 8.0)
+	zoom_scale = clampf(z, ZOOM_SCALE_MIN, ZOOM_SCALE_MAX)
 	queue_redraw()
 
 
@@ -36,16 +51,16 @@ func _draw() -> void:
 	clean.resize(n)
 	if clean.size() < 2:
 		return
-	var w: float = maxf(1.0, 2.0 / zoom_scale)
+	var w: float = maxf(1.0, LINE_WIDTH / zoom_scale)
 	if not dashed:
 		draw_polyline(clean, color, w, true)
 		return
 	# Engine dashed stroke (finite-only). Avoids a custom while-loop that can
 	# hang forever if total length becomes INF/NaN (silent hard exit on macOS).
-	var dash_len: float = clampf(10.0 / zoom_scale, 2.0, 48.0)
+	var dash_len: float = clampf(DASH_LEN / zoom_scale, DASH_LEN_MIN, DASH_LEN_MAX)
 	for i in range(clean.size() - 1):
 		var a: Vector2 = clean[i]
 		var b: Vector2 = clean[i + 1]
-		if a.distance_squared_to(b) < 0.0001:
+		if a.distance_squared_to(b) < MIN_SEG_LEN_SQ:
 			continue
 		draw_dashed_line(a, b, color, w, dash_len, false, true)

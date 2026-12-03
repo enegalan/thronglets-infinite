@@ -4,6 +4,31 @@ class_name SettingsWidgets
 ## Default deep blue tint matching TuckerSoft-style settings buttons.
 const SETTINGS_BLUE := Color(0.0, 0.0, 170.0 / 255.0)
 
+## Font size for settings labels and blue buttons.
+const SETTINGS_FONT_SIZE := 14
+## Minimum height of blue settings buttons (px).
+const SETTINGS_BUTTON_H := 28
+## Button text tint while pressed (pale blue-white).
+const SETTINGS_PRESSED_TINT := Color(0.9, 0.9, 1.0)
+## Gap between a check row's label and its checkbox (px).
+const CHECK_ROW_SEP := 12
+## Checkbox button edge length (px).
+const CHECKBOX_SIZE := 24
+## Gap between widgets in a volume slider row (px).
+const SLIDER_ROW_SEP := 8
+## Fixed width of a slider row's label column (px).
+const SLIDER_LABEL_W := 150
+## Edge length of the slider's minus/plus buttons (px).
+const SLIDER_STEP_BUTTON_SIZE := 14
+## Volume change applied by the minus/plus buttons.
+const VOLUME_STEP := 0.1
+## Slider value granularity.
+const SLIDER_STEP := 0.01
+## Minimum slider width (px).
+const SLIDER_W := 120
+## Minimum slider height (px).
+const SLIDER_H := 20
+
 
 ## Nine-patch style for blue settings buttons.
 static func settings_blue_style(ui_assets) -> StyleBoxTexture:
@@ -27,17 +52,17 @@ static func settings_blue_button(
 	var button := Button.new()
 	button.text = text
 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.custom_minimum_size = Vector2(min_w, 28)
+	button.custom_minimum_size = Vector2(min_w, SETTINGS_BUTTON_H)
 	var style := settings_blue_style(ui_assets)
 	button.add_theme_stylebox_override("normal", style)
 	button.add_theme_stylebox_override("hover", style)
 	button.add_theme_stylebox_override("pressed", style)
 	button.add_theme_stylebox_override("focus", style)
 	button.add_theme_font_override("font", ui_assets.dos_font())
-	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_font_size_override("font_size", SETTINGS_FONT_SIZE)
 	button.add_theme_color_override("font_color", Color.WHITE)
 	button.add_theme_color_override("font_hover_color", Color.WHITE)
-	button.add_theme_color_override("font_pressed_color", Color(0.9, 0.9, 1.0))
+	button.add_theme_color_override("font_pressed_color", SETTINGS_PRESSED_TINT)
 	button.add_theme_color_override("font_focus_color", Color.WHITE)
 	button.pressed.connect(
 		func() -> void:
@@ -52,7 +77,7 @@ static func settings_label(text: String, ui_assets) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.add_theme_font_override("font", ui_assets.dos_font())
-	label.add_theme_font_size_override("font_size", 14)
+	label.add_theme_font_size_override("font_size", SETTINGS_FONT_SIZE)
 	label.add_theme_color_override("font_color", Color.WHITE)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return label
@@ -63,13 +88,13 @@ static func settings_check_row(
 	text: String, on: bool, call: Callable, ui_assets, media
 ) -> HBoxContainer:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+	row.add_theme_constant_override("separation", CHECK_ROW_SEP)
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var label := settings_label(text, ui_assets)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(label)
 	var box := TextureButton.new()
-	box.custom_minimum_size = Vector2(24, 24)
+	box.custom_minimum_size = Vector2(CHECKBOX_SIZE, CHECKBOX_SIZE)
 	box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	box.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -101,21 +126,21 @@ static func settings_slider_row(
 	on_refresh: Callable,
 ) -> HBoxContainer:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	row.add_theme_constant_override("separation", SLIDER_ROW_SEP)
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var label := settings_label(text, ui_assets)
-	label.custom_minimum_size = Vector2(150, 0)
+	label.custom_minimum_size = Vector2(SLIDER_LABEL_W, 0)
 	row.add_child(label)
 	var minus := TextureButton.new()
 	minus.texture_normal = ui_assets.tex_rgba("res://resources/ui/settings/slider_minus.png")
 	minus.ignore_texture_size = true
 	minus.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	minus.custom_minimum_size = Vector2(14, 14)
+	minus.custom_minimum_size = Vector2(SLIDER_STEP_BUTTON_SIZE, SLIDER_STEP_BUTTON_SIZE)
 	minus.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	minus.pressed.connect(
 		func() -> void:
 			media.play("ui")
-			call.call(clampf(value - 0.1, 0.0, 1.0))
+			call.call(clampf(value - VOLUME_STEP, 0.0, 1.0))
 			if on_refresh.is_valid():
 				on_refresh.call()
 	)
@@ -123,10 +148,10 @@ static func settings_slider_row(
 	var slider := HSlider.new()
 	slider.min_value = 0.0
 	slider.max_value = 1.0
-	slider.step = 0.01
+	slider.step = SLIDER_STEP
 	slider.value = value
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	slider.custom_minimum_size = Vector2(120, 20)
+	slider.custom_minimum_size = Vector2(SLIDER_W, SLIDER_H)
 	slider.add_theme_stylebox_override("slider", settings_slider_track())
 	slider.add_theme_stylebox_override("grabber_area", StyleBoxEmpty.new())
 	slider.add_theme_stylebox_override("grabber_area_highlight", StyleBoxEmpty.new())
@@ -142,12 +167,12 @@ static func settings_slider_row(
 	plus.texture_normal = ui_assets.tex_rgba("res://resources/ui/settings/slider_plus.png")
 	plus.ignore_texture_size = true
 	plus.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	plus.custom_minimum_size = Vector2(14, 14)
+	plus.custom_minimum_size = Vector2(SLIDER_STEP_BUTTON_SIZE, SLIDER_STEP_BUTTON_SIZE)
 	plus.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	plus.pressed.connect(
 		func() -> void:
 			media.play("ui")
-			call.call(clampf(value + 0.1, 0.0, 1.0))
+			call.call(clampf(value + VOLUME_STEP, 0.0, 1.0))
 			if on_refresh.is_valid():
 				on_refresh.call()
 	)

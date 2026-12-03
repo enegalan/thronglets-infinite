@@ -3,6 +3,23 @@ class_name TitleScreen
 
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 
+## Title music level after entering the title screen (dB).
+const TITLE_MUSIC_DB := -6.0
+## Seconds to tween title music to [constant TITLE_MUSIC_DB].
+const TITLE_MUSIC_FADE_T := 1.0
+## Stage edge length below which cloud layout is skipped (px).
+const TITLE_MIN_STAGE_PX := 8.0
+## Fallback cloud speed (track loops per second) when the node lacks "speed" meta.
+const CLOUD_DEFAULT_SPEED := 0.03
+## Fallback cloud width as a fraction of stage width.
+const CLOUD_DEFAULT_WIDTH := 0.25
+## Fallback cloud track center height as a fraction of stage height.
+const CLOUD_DEFAULT_CY := 0.2
+## Fallback cloud ellipse horizontal radius as a fraction of stage width.
+const CLOUD_DEFAULT_RX := 0.5
+## Fallback cloud ellipse vertical radius as a fraction of stage height.
+const CLOUD_DEFAULT_RY := 0.05
+
 ## Main scene node whose flags and child panels are reset when entering title.
 var host: Node2D
 ## Fades title music and plays menu SFX for start, settings, and video actions.
@@ -38,6 +55,15 @@ var title_front: TextureRect
 var title_side: TextureRect
 ## Egg prop completing the promotional cast on the title hill.
 var title_egg: TextureRect
+## Widest aspect ratio the backdrop art is laid out at; wider windows get dark side bands.
+const TITLE_MAX_ASPECT := 16.0 / 9.0
+## Pixels of extra window width over which the side fades ramp from invisible to full.
+const TITLE_FADE_RAMP_PX := 48.0
+## Aspect-capped container holding sky, clouds, grass, cast and logo.
+var title_stage: Control
+## Dark gradients covering the stage edges when the window is wider than the art.
+var title_fade_left: TextureRect
+var title_fade_right: TextureRect
 ## Last viewport size applied to backdrop and HUD to avoid redundant layout.
 var title_layout_size := Vector2.ZERO
 
@@ -106,197 +132,72 @@ func show_title() -> void:
 	fill_title()
 	if media != null and media.music != null:
 		var tween: Tween = host.create_tween()
-		tween.tween_property(media.music, "volume_db", -6.0, 1.0)
+		tween.tween_property(media.music, "volume_db", TITLE_MUSIC_DB, TITLE_MUSIC_FADE_T)
 
 
-## Sky, clouds, grass, cast, and logo layers.
-func build_backdrop(root: Control) -> void:
+## Binds title root scene and wires menu buttons.
+func bind(root: Control) -> void:
+	title_root = root
 	title_clouds.clear()
 	title_time = 0.0
 	title_layout_size = Vector2.ZERO
-	var stage := Control.new()
-	stage.name = "TitleBackdrop"
-	stage.set_anchors_preset(Control.PRESET_FULL_RECT)
-	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(stage)
-
-	var sky := _title_sprite("res://resources/ui/menu/sky_gradient.png")
-	sky.set_anchors_preset(Control.PRESET_FULL_RECT)
-	sky.stretch_mode = TextureRect.STRETCH_SCALE
-	stage.add_child(sky)
-
-	title_flare = _title_sprite("res://resources/ui/menu/sun_flare.png", true)
-	title_flare.stretch_mode = TextureRect.STRETCH_SCALE
-	title_flare.modulate = Color(1, 1, 1, 1)
-	stage.add_child(title_flare)
-
-	var cloud_layer := Control.new()
-	cloud_layer.name = "TitleClouds"
-	cloud_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
-	cloud_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cloud_layer.clip_contents = false
-	stage.add_child(cloud_layer)
-	var cloud_tracks := [
-		{
-			"path": "res://resources/ui/menu/cloud_3.png",
-			"width": 0.20,
-			"cy": 0.13,
-			"rx": 0.50,
-			"ry": 0.045,
-			"speed": 0.045,
-			"phase": 0.10
-		},
-		{
-			"path": "res://resources/ui/menu/cloud_2.png",
-			"width": 0.28,
-			"cy": 0.25,
-			"rx": 0.56,
-			"ry": 0.065,
-			"speed": 0.038,
-			"phase": 0.25
-		},
-		{
-			"path": "res://resources/ui/menu/cloud_1.png",
-			"width": 0.34,
-			"cy": 0.37,
-			"rx": 0.62,
-			"ry": 0.080,
-			"speed": 0.030,
-			"phase": 0.40
-		},
-	]
-	for track in cloud_tracks:
-		for twin in [0.0, 0.5]:
-			var cloud := _title_sprite(str(track.path), true)
-			cloud.stretch_mode = TextureRect.STRETCH_SCALE
-			cloud_layer.add_child(cloud)
+	var backdrop: Control = root.get_node("TitleBackdrop")
+	var stage: Control = backdrop.get_node("TitleStage")
+	title_stage = stage
+	title_fade_left = stage.get_node("TitleFadeLeft")
+	title_fade_right = stage.get_node("TitleFadeRight")
+	backdrop.resized.connect(func() -> void: _layout_title_stage(backdrop))
+	_layout_title_stage(backdrop)
+	title_flare = stage.get_node("TitleFlare")
+	title_grass = stage.get_node("TitleGrass")
+	title_logo = stage.get_node("TitleLogo")
+	var cast: Control = stage.get_node("TitleCast")
+	title_front = cast.get_node("TitleFront")
+	title_side = cast.get_node("TitleSide")
+	title_egg = cast.get_node("TitleEgg")
+	var cloud_layer: Control = stage.get_node("TitleClouds")
+	for cloud in cloud_layer.get_children():
+		if cloud is TextureRect:
 			(
 				title_clouds
 				. append(
 					{
 						"node": cloud,
-						"phase": float(track.phase) + twin,
-						"speed": float(track.speed),
-						"width": float(track.width),
-						"cy": float(track.cy),
-						"rx": float(track.rx),
-						"ry": float(track.ry),
+						"phase": float(cloud.get_meta("phase", 0.0)),
+						"speed": float(cloud.get_meta("speed", CLOUD_DEFAULT_SPEED)),
+						"width": float(cloud.get_meta("width", CLOUD_DEFAULT_WIDTH)),
+						"cy": float(cloud.get_meta("cy", CLOUD_DEFAULT_CY)),
+						"rx": float(cloud.get_meta("rx", CLOUD_DEFAULT_RX)),
+						"ry": float(cloud.get_meta("ry", CLOUD_DEFAULT_RY)),
 					}
 				)
 			)
-
-	title_grass = _title_sprite("res://resources/ui/menu/grass.png", true)
-	title_grass.stretch_mode = TextureRect.STRETCH_SCALE
-	stage.add_child(title_grass)
-
-	var cast := Control.new()
-	cast.name = "TitleCast"
-	cast.set_anchors_preset(Control.PRESET_FULL_RECT)
-	cast.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stage.add_child(cast)
-
-	title_front = _title_sprite("res://resources/ui/menu/thronglet_front.png", true)
-	title_front.stretch_mode = TextureRect.STRETCH_SCALE
-	cast.add_child(title_front)
-
-	title_side = _title_sprite("res://resources/ui/menu/thronglet_side.png", true)
-	title_side.stretch_mode = TextureRect.STRETCH_SCALE
-	cast.add_child(title_side)
-
-	title_egg = _title_sprite("res://resources/ui/menu/egg.png", true)
-	title_egg.stretch_mode = TextureRect.STRETCH_SCALE
-	cast.add_child(title_egg)
-
-	title_logo = _title_sprite("res://resources/ui/menu/logo.png", true)
-	title_logo.stretch_mode = TextureRect.STRETCH_SCALE
-	stage.add_child(title_logo)
-
-
-## Menu buttons on the title overlay.
-func build_hud(root: Control) -> void:
-	title_hud = Control.new()
-	title_hud.name = "TitleHud"
-	title_hud.set_anchors_preset(Control.PRESET_FULL_RECT)
-	title_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(title_hud)
-	title_bars = _title_icon_button("res://resources/ui/menu_bars.png", on_fill_settings)
-	title_bars.modulate = Color(1.25, 1.05, 0.85)
-	title_hud.add_child(title_bars)
-	title_start = _title_wood_button(Callable(self, "_title_press_start"))
-	title_hud.add_child(title_start)
-	title_sandbox = _title_wood_button(on_start_sandbox)
-	title_sandbox.text = "Sandbox"
-	title_sandbox.add_theme_font_size_override("font_size", 16)
-	title_hud.add_child(title_sandbox)
-	title_video = _title_icon_button(
-		"res://resources/ui/menu/video.png", on_open_video_library, false
-	)
-	title_video.flat = false
-	var video_plate: StyleBox = ui_assets.oldos_plate_style(4)
-	title_video.add_theme_stylebox_override("normal", video_plate)
-	title_video.add_theme_stylebox_override("hover", video_plate)
-	title_video.add_theme_stylebox_override("pressed", video_plate)
-	title_video.add_theme_stylebox_override("focus", video_plate)
-	title_video.add_theme_stylebox_override("hover_pressed", video_plate)
-	title_hud.add_child(title_video)
-
-
-## Wood-plate text button with continue SFX.
-func _title_wood_button(call: Callable) -> Button:
-	var button := Button.new()
-	button.flat = false
-	button.text = "Comenzar"
-	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.mouse_filter = Control.MOUSE_FILTER_STOP
-	button.add_theme_font_override("font", ui_assets.ui_font())
-	button.add_theme_font_size_override("font_size", 22)
-	var ink := Color(1.0, 1.0, 0.96)
-	button.add_theme_color_override("font_color", ink)
-	button.add_theme_color_override("font_hover_color", ink)
-	button.add_theme_color_override("font_pressed_color", Color(0.92, 0.88, 0.78))
-	button.add_theme_color_override("font_focus_color", ink)
-	button.add_theme_constant_override("outline_size", 2)
-	button.add_theme_color_override("font_outline_color", Color(0.14, 0.08, 0.04))
-	var wood: StyleBox = ui_assets.box_style("res://resources/ui/menu/start.png", 8, 0)
-	button.add_theme_stylebox_override("normal", wood)
-	button.add_theme_stylebox_override("hover", wood)
-	button.add_theme_stylebox_override("pressed", wood)
-	button.add_theme_stylebox_override("focus", wood)
-	button.add_theme_stylebox_override("hover_pressed", wood)
-	if call.is_valid():
-		button.pressed.connect(func() -> void: media.play_sfx_then("ui_game_continue", call))
-	return button
-
-
-## Icon-only texture button.
-func _title_icon_button(path: String, call: Callable, fill: bool = false) -> Button:
-	var button := Button.new()
-	button.flat = true
-	var empty := StyleBoxEmpty.new()
-	button.add_theme_stylebox_override("normal", empty)
-	button.add_theme_stylebox_override("hover", empty)
-	button.add_theme_stylebox_override("focus", empty)
-	button.add_theme_stylebox_override("pressed", empty)
-	button.add_theme_stylebox_override("hover_pressed", empty)
-	button.mouse_filter = Control.MOUSE_FILTER_STOP
-	var icon := TextureRect.new()
-	icon.set_anchors_preset(Control.PRESET_FULL_RECT)
-	icon.texture = ui_assets.tex_rgba(path)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = (
-		TextureRect.STRETCH_SCALE if fill else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	)
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	button.add_child(icon)
-	button.set_meta("icon", icon)
-	if call.is_valid():
-		button.pressed.connect(
+	title_hud = root.get_node("TitleHud")
+	title_bars = title_hud.get_node("TitleBars")
+	title_start = title_hud.get_node("TitleStart")
+	title_sandbox = title_hud.get_node("TitleSandbox")
+	title_video = title_hud.get_node("TitleVideo")
+	title_video.set_meta("icon", title_video.get_node("Icon"))
+	if on_fill_settings.is_valid():
+		title_bars.pressed.connect(
 			func() -> void:
 				media.play("ui")
-				call.call()
+				on_fill_settings.call()
 		)
-	return button
+	title_start.pressed.connect(
+		func() -> void:
+			media.play_sfx_then("ui_game_continue", Callable(self, "_title_press_start"))
+	)
+	if on_start_sandbox.is_valid():
+		title_sandbox.pressed.connect(
+			func() -> void: media.play_sfx_then("ui_game_continue", on_start_sandbox)
+		)
+	if on_open_video_library.is_valid():
+		title_video.pressed.connect(
+			func() -> void:
+				media.play("ui")
+				on_open_video_library.call()
+		)
 
 
 ## Continue save or start new game.
@@ -307,80 +208,28 @@ func _title_press_start() -> void:
 		on_start_new_game.call()
 
 
-## Builds a non-interactive menu sprite, using RGBA loading when the art needs transparency.
-func _title_sprite(path: String, keep_alpha: bool = false) -> TextureRect:
-	var node := TextureRect.new()
-	node.texture = ui_assets.tex_rgba(path) if keep_alpha else ui_assets.tex(path)
-	node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return node
-
-
-## Size preserving aspect for a target height.
-func _title_fit(node: TextureRect, height: float) -> Vector2:
-	var tex: Texture2D = node.texture
-	if tex == null or tex.get_height() < 1:
-		return Vector2(height, height)
-	var aspect := float(tex.get_width()) / float(tex.get_height())
-	return Vector2(height * aspect, height)
-
-
-## Positions sprite with feet at center.y.
-func _title_place(node: TextureRect, center: Vector2, size: Vector2) -> void:
-	node.size = size
-	node.position = Vector2(center.x - size.x * 0.5, center.y - size.y)
-
-
-## Layouts backdrop and HUD for viewport size.
-func sync_title_layout(area: Vector2) -> void:
-	if title_flare == null:
+## Centers the stage and caps its width to TITLE_MAX_ASPECT so the art never stretches.
+func _layout_title_stage(backdrop: Control) -> void:
+	var area := backdrop.size
+	if area.y < 1.0:
 		return
-	var flare_size := Vector2(area.x * 0.78, area.y * 0.58)
-	title_flare.size = flare_size
-	title_flare.position = Vector2((area.x - flare_size.x) * 0.5, area.y * 0.22)
-
-	var grass_tex: Texture2D = title_grass.texture
-	var grass_aspect := 2.285
-	if grass_tex != null and grass_tex.get_height() > 0:
-		grass_aspect = float(grass_tex.get_width()) / float(grass_tex.get_height())
-	var grass_h := area.x / grass_aspect
-	title_grass.size = Vector2(area.x, grass_h)
-	title_grass.position = Vector2(0.0, area.y - grass_h)
-
-	var feet := area.y * 0.60
-	var front_size := _title_fit(title_front, area.y * 0.355)
-	var side_size := _title_fit(title_side, area.y * 0.285)
-	var egg_size := _title_fit(title_egg, area.y * 0.180)
-	_title_place(title_front, Vector2(area.x * 0.515, feet), front_size)
-	_title_place(title_side, Vector2(area.x * 0.665, feet), side_size)
-	_title_place(title_egg, Vector2(area.x * 0.365, feet), egg_size)
-
-	var logo_size := _title_fit(title_logo, area.y * 0.21)
-	if logo_size.x > area.x * 0.58 and title_logo.texture != null:
-		logo_size.x = area.x * 0.58
-		logo_size.y = (
-			logo_size.x
-			* float(title_logo.texture.get_height())
-			/ float(title_logo.texture.get_width())
-		)
-	title_logo.size = logo_size
-	title_logo.position = Vector2((area.x - logo_size.x) * 0.5, area.y * 0.035)
-
-	sync_title_hud(area)
+	var stage_w := minf(area.x, area.y * TITLE_MAX_ASPECT)
+	title_stage.position = Vector2(floorf((area.x - stage_w) * 0.5), 0.0)
+	title_stage.size = Vector2(stage_w, area.y)
+	var fade_alpha := clampf((area.x - stage_w) / TITLE_FADE_RAMP_PX, 0.0, 1.0)
+	for fade in [title_fade_left, title_fade_right]:
+		fade.visible = fade_alpha > 0.0
+		fade.modulate.a = fade_alpha
 
 
-## Animates clouds along elliptical tracks.
+## Animates clouds along elliptical tracks (motion only).
 func tick(delta: float) -> void:
 	if title_root == null or not title_root.visible:
 		return
 	title_time += delta
-	var area := title_root.size
-	if area.x < 8.0 or area.y < 8.0:
+	var area := title_stage.size
+	if area.x < TITLE_MIN_STAGE_PX or area.y < TITLE_MIN_STAGE_PX:
 		return
-	if area != title_layout_size:
-		title_layout_size = area
-		sync_title_layout(area)
 	var cx := area.x * 0.5
 	for cloud in title_clouds:
 		var node: TextureRect = cloud.node
@@ -399,36 +248,6 @@ func tick(delta: float) -> void:
 		)
 		node.position = Vector2(x, y)
 		node.size = Vector2(tw, th)
-
-
-## Positions title menu buttons proportionally.
-func sync_title_hud(area: Vector2) -> void:
-	if title_hud == null:
-		return
-	var bars_s := Vector2(area.x * 0.048, area.x * 0.040)
-	title_bars.size = bars_s
-	title_bars.position = Vector2(area.x * 0.022, area.y * 0.038)
-	var start_s := Vector2(area.x * 0.265, area.y * 0.155)
-	title_start.size = start_s
-	title_start.position = Vector2(area.x * 0.383, area.y * 0.755)
-	if title_sandbox != null:
-		var sand_s := Vector2(area.x * 0.18, area.y * 0.08)
-		title_sandbox.size = sand_s
-		title_sandbox.position = Vector2(
-			title_start.position.x + (start_s.x - sand_s.x) * 0.5,
-			title_start.position.y + start_s.y + area.y * 0.012
-		)
-	var video_s := Vector2(area.x * 0.128, area.y * 0.150)
-	title_video.size = video_s
-	title_video.position = Vector2(area.x * 0.795, area.y * 0.725)
-	var video_icon: TextureRect = title_video.get_meta("icon") as TextureRect
-	if video_icon != null:
-		var inset := video_s.y * 0.22
-		video_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		video_icon.offset_left = inset
-		video_icon.offset_top = inset
-		video_icon.offset_right = -inset
-		video_icon.offset_bottom = -inset
 
 
 ## Hides settings and sets continue vs start label.

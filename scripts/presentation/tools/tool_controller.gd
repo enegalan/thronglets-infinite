@@ -8,6 +8,26 @@ const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
 var host: Node2D
 ## Hold duration before a press on a thronglet becomes a grab instead of select.
 const HAND_HOLD := 0.22
+## Search radius (world px) for the thronglet under an eye-tool click.
+const EYE_PICK_RADIUS := 14.0
+## Max screen-px mouse travel between press and release that still counts as a click.
+const SHORT_CLICK_PX := 12.0
+## Screen-px offset below the cursor used as the spatial probe point (aims at feet).
+const PICK_PROBE_LIFT := 10.0
+## Spatial query radius (world px) for thronglet hit-test candidates.
+const PICK_QUERY_RADIUS := 40.0
+## Thronglet screen hitbox: half width around the feet (px).
+const THRONG_HIT_HALF_W := 12.0
+## Thronglet screen hitbox: extent below the feet (px).
+const THRONG_HIT_BELOW := 4.0
+## Thronglet screen hitbox: extent above the feet, negative = up (px).
+const THRONG_HIT_ABOVE := -24.0
+## Egg screen hitbox: half width around the base (px).
+const EGG_HIT_HALF_W := 8.0
+## Egg screen hitbox: extent below the base (px).
+const EGG_HIT_BELOW := 3.0
+## Egg screen hitbox: extent above the base, negative = up (px).
+const EGG_HIT_ABOVE := -18.0
 
 
 ## Attaches the presentation host that owns camera and input state.
@@ -19,7 +39,7 @@ func setup(p_host: Node2D, _p_cam_rig: CameraRig) -> void:
 func world_click() -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	var aim = aim_thronglet(false)
-	var tid = sim.spatial.find_thronglet(aim.x, aim.y, 14.0, false)
+	var tid = sim.spatial.find_thronglet(aim.x, aim.y, EYE_PICK_RADIUS, false)
 	if tid >= 0 and (sim.mito_t[tid] > 0.0 or sim.mito_charge[tid] > 0.0):
 		tid = -1
 	if tid >= 0:
@@ -45,6 +65,8 @@ func world_click() -> void:
 ## Selects [param tid], centers the camera, and eases zoom in.
 func select_thronglet(tid: int) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
+	host.market_open = false
+	host.market_sig = ""
 	host.selected = tid
 	host.selected_bld = -1
 	if tid < 0 or tid >= sim.slot_count or sim.state[tid] == Catalog.ST_VACANT:
@@ -65,6 +87,8 @@ func select_building(bid: int) -> void:
 		clear_selection()
 		return
 	var had_throng: bool = host.selected >= 0
+	host.market_open = false
+	host.market_sig = ""
 	host.selected = -1
 	host.selected_bld = bid
 	host.camera.position = host.cam_rig.to_iso(Vector2(float(bld.x), float(bld.y)))
@@ -72,11 +96,27 @@ func select_building(bid: int) -> void:
 		host.cam_rig.request_zoom_restore()
 
 
+## Opens the gem market card and keeps the market building orange-selected.
+func open_market(bid: int) -> void:
+	var sim: ThrongletSim = ThrongletSimServer
+	var bld: Dictionary = sim.building_by_id.get(bid, {})
+	if bld.is_empty() or bool(bld.get("dead", false)) or int(bld.kind) != Catalog.BLD_MARKET:
+		clear_selection()
+		return
+	host.selected = -1
+	host.selected_bld = bid
+	host.market_open = true
+	host.market_sig = ""
+	host.camera.position = host.cam_rig.to_iso(Vector2(float(bld.x), float(bld.y)))
+
+
 ## Clears throng/building selection and eases zoom back out when either was selected.
 func clear_selection() -> void:
-	var had_focus: bool = host.selected >= 0 or host.selected_bld >= 0
+	var had_focus: bool = host.selected >= 0 or host.selected_bld >= 0 or host.market_open
 	host.selected = -1
 	host.selected_bld = -1
+	host.market_open = false
+	host.market_sig = ""
 	if had_focus:
 		host.cam_rig.request_zoom_restore()
 
@@ -214,8 +254,7 @@ func hand_press() -> void:
 		else:
 			select_thronglet(tid)
 	elif kind == "market":
-		host.market_open = true
-		clear_selection()
+		open_market(int(hit.id))
 	elif kind == "building" or kind == "factory":
 		select_building(int(hit.id))
 	else:
@@ -230,7 +269,8 @@ func hand_release() -> void:
 	if not sim.player_tools.is_holding():
 		if pending_click_id >= 0:
 			var short_click = (
-				host.get_viewport().get_mouse_position().distance_to(host.hand_from) < 12.0
+				host.get_viewport().get_mouse_position().distance_to(host.hand_from)
+				< SHORT_CLICK_PX
 			)
 			if (
 				short_click
@@ -241,7 +281,9 @@ func hand_release() -> void:
 			else:
 				clear_selection()
 		return
-	var short_click = host.get_viewport().get_mouse_position().distance_to(host.hand_from) < 12.0
+	var short_click = (
+		host.get_viewport().get_mouse_position().distance_to(host.hand_from) < SHORT_CLICK_PX
+	)
 	if not drop_on_island():
 		sim.player_tools.cancel_hold()
 		return
@@ -261,8 +303,7 @@ func hand_release() -> void:
 	if kind == "thronglet":
 		select_thronglet(int(hit.id))
 	elif kind == "market":
-		host.market_open = true
-		clear_selection()
+		open_market(int(hit.id))
 	elif held_thronglet:
 		clear_selection()
 	else:
@@ -282,11 +323,11 @@ func aim_thronglet(living_only: bool) -> Vector2:
 func throng_under_cursor(living_only: bool) -> int:
 	var sim: ThrongletSim = ThrongletSimServer
 	var mouse = host.get_global_mouse_position()
-	var probe = host.cam_rig.from_iso(mouse + Vector2(0.0, 10.0))
+	var probe = host.cam_rig.from_iso(mouse + Vector2(0.0, PICK_PROBE_LIFT))
 	var best = -1
 	var best_feet = -1.0e9
 	var best_live = false
-	for raw in sim.spatial.query_radius(probe.x, probe.y, 40.0):
+	for raw in sim.spatial.query_radius(probe.x, probe.y, PICK_QUERY_RADIUS):
 		var i = int(raw)
 		var st = int(sim.state[i])
 		if st != Catalog.ST_LIVING and st != Catalog.ST_DEAD:
@@ -298,7 +339,11 @@ func throng_under_cursor(living_only: bool) -> int:
 			continue
 		var feet = host.cam_rig.to_iso(Vector2(sim.pos_x[i], sim.pos_y[i]))
 		var delta = mouse - feet
-		if absf(delta.x) > 12.0 or delta.y > 4.0 or delta.y < -24.0:
+		if (
+			absf(delta.x) > THRONG_HIT_HALF_W
+			or delta.y > THRONG_HIT_BELOW
+			or delta.y < THRONG_HIT_ABOVE
+		):
 			continue
 		if best >= 0 and live == best_live and feet.y < best_feet:
 			continue
@@ -321,7 +366,7 @@ func egg_under_cursor() -> Dictionary:
 		var feet = host.cam_rig.to_iso(Vector2(float(it.x), float(it.y)))
 		feet.y -= float(it.get("air", 0.0))
 		var delta = mouse - feet
-		if absf(delta.x) > 8.0 or delta.y > 3.0 or delta.y < -18.0:
+		if absf(delta.x) > EGG_HIT_HALF_W or delta.y > EGG_HIT_BELOW or delta.y < EGG_HIT_ABOVE:
 			continue
 		if feet.y < best_feet:
 			continue

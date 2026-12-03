@@ -7,6 +7,8 @@ const SLOT_COUNT := 4
 const LIVE_SLOT := 0
 ## Persistent path for sandbox free-build sessions.
 const SANDBOX_PATH := "user://thronglets_sandbox.save"
+## Save-format version written to "v"; load_game rejects files with any other value.
+const SAVE_VERSION := 1
 
 var _sim
 
@@ -243,7 +245,7 @@ func save_game() -> bool:
 	sim.world_entities._compact(sim.features)
 	sim.world_entities._compact(sim.buildings)
 	var data := {
-		"v": 1,
+		"v": SAVE_VERSION,
 		"seed": sim.world_seed,
 		"peak": sim.peak,
 		"gems": sim.gems,
@@ -330,7 +332,11 @@ func load_game() -> bool:
 	if file == null:
 		return false
 	var data = file.get_var(true)
-	if typeof(data) != TYPE_DICTIONARY or int(data.get("v", 0)) != 1 or not data.has("pos_x"):
+	if (
+		typeof(data) != TYPE_DICTIONARY
+		or int(data.get("v", 0)) != SAVE_VERSION
+		or not data.has("pos_x")
+	):
 		sim.notes.append("PARTIDA ILEGIBLE.")
 		return false
 	sim.world_entities._reset_world()

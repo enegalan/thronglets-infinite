@@ -22,6 +22,46 @@ const PAINT_ORIGIN := Vector2i(22, 8)
 ## Paint playground size in cells.
 const PAINT_SIZE := Vector2i(14, 14)
 
+# --- Gallery ---
+## Gallery clusters per row.
+const GALLERY_COLS := 4
+## Highlight cell that matches nothing (no forced piece).
+const NO_HIGHLIGHT := Vector2i(-999, -999)
+## Max quarter-turn rotation index for a piece.
+const ROT_MAX := 3
+## Draw z_index of the lab overlay node.
+const LAB_Z := 7
+
+# --- Panel layout ---
+## Gap in px between rail/bar and the screen edge.
+const PANEL_MARGIN := 4
+## Separation in px between controls in action rows.
+const ROW_SEP := 4
+## Right edge of the piece rail.
+const RAIL_RIGHT := 230
+## Left edge of the edit bar (just past the rail).
+const BAR_LEFT := 238
+## Top offset (from bottom) of the edit bar.
+const BAR_TOP := -198
+## Typing precision of non-integer spins.
+const SPIN_FINE_STEP := 0.01
+## Minimum size of edit spin boxes.
+const SPIN_SIZE := Vector2(52, 22)
+
+# --- Captions ---
+## Screen offset of a cell caption above its cell.
+const CAPTION_LIFT := Vector2(0, -22)
+## Font size of cell captions.
+const CAPTION_FONT := 10
+## Font size of section titles.
+const TITLE_FONT := 12
+## Drop shadow color behind captions and titles.
+const TEXT_SHADOW := Color(0, 0, 0, 0.85)
+## Drop shadow offset behind captions and titles.
+const SHADOW_OFFSET := Vector2(1, 1)
+## Outline color of fill demo cells.
+const FILL_DEMO_EDGE := Color(1.0, 0.7, 0.25, 0.35)
+
 ## Ordered fill plaza demos: solid rects + stepped 2x2+stub (T → tile 14).
 const FILL_DEMOS := [
 	{"label": "2x2", "size": Vector2i(2, 2)},
@@ -160,7 +200,7 @@ func setup(host, owner_bench, ui_theme: Theme) -> void:
 	main = host
 	bench = owner_bench
 	theme = ui_theme
-	z_index = 7
+	z_index = LAB_Z
 	baker = PathOverlay.new()
 	baker.setup(null, self, null, self, main.ui_assets, main.cam_rig)
 	cfg = PathLabTune.load_saved()
@@ -248,10 +288,10 @@ func _build_ui() -> void:
 
 	rail = PanelContainer.new()
 	rail.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	rail.offset_left = 4
-	rail.offset_top = 4
-	rail.offset_right = 230
-	rail.offset_bottom = -4
+	rail.offset_left = PANEL_MARGIN
+	rail.offset_top = PANEL_MARGIN
+	rail.offset_right = RAIL_RIGHT
+	rail.offset_bottom = -PANEL_MARGIN
 	rail.mouse_filter = Control.MOUSE_FILTER_STOP
 	rail.theme = theme
 	rail.visible = false
@@ -271,7 +311,7 @@ func _build_ui() -> void:
 	list.add_child(hint)
 
 	_section(list, "FINAS")
-	for mask in range(16):
+	for mask in range(PathLabTune.MASK_COUNT):
 		_add_type_button(PathLabTune.thin_id(mask))
 	_section(list, "RELLENO (blob)")
 	for id in PathLabTune.FILL_IDS:
@@ -279,10 +319,10 @@ func _build_ui() -> void:
 
 	bar = PanelContainer.new()
 	bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	bar.offset_left = 238
-	bar.offset_top = -198
-	bar.offset_right = -4
-	bar.offset_bottom = -4
+	bar.offset_left = BAR_LEFT
+	bar.offset_top = BAR_TOP
+	bar.offset_right = -PANEL_MARGIN
+	bar.offset_bottom = -PANEL_MARGIN
 	bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	bar.theme = theme
 	bar.visible = false
@@ -316,7 +356,7 @@ func _build_ui() -> void:
 	flip_v = CheckBox.new()
 	flip_v.text = "V"
 	flip_v.focus_mode = Control.FOCUS_NONE
-	rot_spin = _spin(0, 3, 1, true)
+	rot_spin = _spin(0, ROT_MAX, 1, true)
 	rot_spin.tooltip_text = "Rotaciones 90 deg CCW (r)"
 	piece_label = Label.new()
 	piece_label.custom_minimum_size = Vector2(80, 0)
@@ -333,20 +373,20 @@ func _build_ui() -> void:
 	actions.custom_minimum_size = Vector2(0, 72)
 	actions.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var row_piece := HBoxContainer.new()
-	row_piece.add_theme_constant_override("separation", 4)
+	row_piece.add_theme_constant_override("separation", ROW_SEP)
 	row_piece.add_child(_btn("<<", _select_prev))
 	row_piece.add_child(_btn(">>", _select_next))
 	row_piece.add_child(_btn("DEFAULT", _reset_selected))
 	row_piece.add_child(_btn("DEFAULT ALL", _reset_all))
 	actions.add_child(row_piece)
 	var row_io := HBoxContainer.new()
-	row_io.add_theme_constant_override("separation", 4)
+	row_io.add_theme_constant_override("separation", ROW_SEP)
 	row_io.add_child(_btn("LIMPIAR PINTURA", _clear_paint))
 	row_io.add_child(_btn("GUARDAR JSON", _save))
 	row_io.add_child(_btn("CARGAR JSON", _load))
 	actions.add_child(row_io)
 	var row_nav := HBoxContainer.new()
-	row_nav.add_theme_constant_override("separation", 4)
+	row_nav.add_theme_constant_override("separation", ROW_SEP)
 	row_nav.add_child(_btn("PROPS", func(): bench._show_props()))
 	row_nav.add_child(_btn("ANIM", func(): bench._show_throng()))
 	row_nav.add_child(_btn("EFFECTS", func(): bench._show_effects()))
@@ -371,7 +411,7 @@ func _build_ui() -> void:
 ## Rebuilds ordered type id list.
 func _rebuild_type_ids() -> void:
 	type_ids.clear()
-	for mask in range(16):
+	for mask in range(PathLabTune.MASK_COUNT):
 		type_ids.append(PathLabTune.thin_id(mask))
 	for id in PathLabTune.FILL_IDS:
 		type_ids.append(id)
@@ -481,7 +521,9 @@ func _on_edit(_v: float) -> void:
 func _reset_selected() -> void:
 	var piece := ""
 	if selected_id.begins_with("thin_"):
-		piece = PathLabTune.DEFAULT_THIN[clampi(int(selected_id.substr(5)), 0, 15)]
+		piece = PathLabTune.DEFAULT_THIN[clampi(
+			int(selected_id.substr(5)), 0, PathLabTune.MASK_COUNT - 1
+		)]
 	else:
 		piece = str(PathLabTune.DEFAULT_FILL.get(selected_id, "8"))
 	_set_piece_for_id(selected_id, piece)
@@ -528,7 +570,7 @@ func _load() -> void:
 ## Reads piece string for a type id from cfg.
 func _piece_for_id(id: String) -> String:
 	if id.begins_with("thin_"):
-		var mask := clampi(int(id.substr(5)), 0, 15)
+		var mask := clampi(int(id.substr(5)), 0, PathLabTune.MASK_COUNT - 1)
 		var thin = cfg.get("thin", cfg.get("pieces", []))
 		if typeof(thin) == TYPE_ARRAY and thin.size() > mask:
 			var row = thin[mask]
@@ -550,11 +592,11 @@ func _set_piece_for_id(id: String, piece: String) -> void:
 	if cfg.is_empty():
 		cfg = PathLabTune.defaults()
 	if id.begins_with("thin_"):
-		var mask := clampi(int(id.substr(5)), 0, 15)
+		var mask := clampi(int(id.substr(5)), 0, PathLabTune.MASK_COUNT - 1)
 		if not cfg.has("thin") or typeof(cfg.thin) != TYPE_ARRAY:
 			cfg = PathLabTune.defaults()
 		var thin: Array = cfg.thin
-		while thin.size() < 16:
+		while thin.size() < PathLabTune.MASK_COUNT:
 			var m := thin.size()
 			(
 				thin
@@ -626,8 +668,8 @@ func _rebuild_world() -> void:
 	hotspots.clear()
 
 	# Thin gallery: 4x4 clusters with stub neighbors (no diagonals → thin types).
-	for mask in range(16):
-		var cluster := Vector2i(mask % 4, int(mask / 4))
+	for mask in range(PathLabTune.MASK_COUNT):
+		var cluster := Vector2i(mask % GALLERY_COLS, int(mask / GALLERY_COLS))
 		var center := GALLERY_ORIGIN + cluster * CLUSTER_STRIDE + Vector2i(1, 1)
 		var worn := {"%d,%d" % [center.x, center.y]: true}
 		if mask & PathLabTune.N:
@@ -654,7 +696,7 @@ func _rebuild_world() -> void:
 			for y in size.y:
 				for x in size.x:
 					worn["%d,%d" % [origin.x + x, origin.y + y]] = true
-		_stamp_worn(worn, "", Vector2i(-999, -999))
+		_stamp_worn(worn, "", NO_HIGHLIGHT)
 		_place_label(origin + Vector2i(0, -1), str(demo.label), false)
 		for key in worn.keys():
 			var parts := str(key).split(",")
@@ -664,7 +706,7 @@ func _rebuild_world() -> void:
 			)
 
 	# Paint playground
-	_stamp_worn(paint_cells, "", Vector2i(-999, -999), true)
+	_stamp_worn(paint_cells, "", NO_HIGHLIGHT, true)
 
 
 ## Stamps sprites/labels for every cell in [param worn].
@@ -719,7 +761,7 @@ func _place_sprite(cell: Vector2i, piece: String, highlight: bool) -> void:
 	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	spr.texture = baker.path_iso_tex(piece)
 	spr.position = main.cam_rig.to_iso(Catalog.cell_world(cell))
-	spr.scale = Vector2(1.12, 1.12)
+	spr.scale = PathOverlay.PATH_SPRITE_OVERLAP
 	if highlight:
 		spr.modulate = Color(1.15, 1.05, 0.75)
 	add_child(spr)
@@ -733,7 +775,7 @@ func _place_label(cell: Vector2i, text: String, selected: bool) -> void:
 		captions
 		. append(
 			{
-				"pos": iso + Vector2(0, -22),
+				"pos": iso + CAPTION_LIFT,
 				"text": text,
 				"selected": selected,
 			}
@@ -843,48 +885,47 @@ func _draw() -> void:
 			if demo.has("cells"):
 				for offset in demo.cells:
 					var o: Vector2i = offset
-					_stroke_cell(origin + o, poly, Color(1.0, 0.7, 0.25, 0.35), Color(0, 0, 0, 0))
+					_stroke_cell(origin + o, poly, FILL_DEMO_EDGE, Color(0, 0, 0, 0))
 			else:
 				var size: Vector2i = demo.size
 				for y in size.y:
 					for x in size.x:
 						_stroke_cell(
-							origin + Vector2i(x, y),
-							poly,
-							Color(1.0, 0.7, 0.25, 0.35),
-							Color(0, 0, 0, 0)
+							origin + Vector2i(x, y), poly, FILL_DEMO_EDGE, Color(0, 0, 0, 0)
 						)
 	for row in captions:
 		var text := str(row.text)
 		var pos: Vector2 = row.pos
 		var selected := bool(row.selected)
 		var color := Color(1.0, 0.92, 0.45) if selected else Color(0.95, 0.9, 0.8)
-		var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10)
+		var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, CAPTION_FONT)
 		var at := pos - Vector2(size.x * 0.5, 0)
 		draw_string(
-			font, at + Vector2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0, 0, 0, 0.85)
+			font, at + SHADOW_OFFSET, text, HORIZONTAL_ALIGNMENT_LEFT, -1, CAPTION_FONT, TEXT_SHADOW
 		)
-		draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, color)
+		draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, CAPTION_FONT, color)
 	var g_title: Vector2 = main.cam_rig.to_iso(Catalog.cell_world(GALLERY_ORIGIN + Vector2i(1, -1)))
 	draw_string(
 		font,
-		g_title + Vector2(1, 1),
+		g_title + SHADOW_OFFSET,
 		"FINAS",
 		HORIZONTAL_ALIGNMENT_LEFT,
 		-1,
-		12,
-		Color(0, 0, 0, 0.85)
+		TITLE_FONT,
+		TEXT_SHADOW
 	)
-	draw_string(font, g_title, "FINAS", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.95, 0.75))
+	draw_string(
+		font, g_title, "FINAS", HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_FONT, Color(1, 0.95, 0.75)
+	)
 	var f_title: Vector2 = main.cam_rig.to_iso(Catalog.cell_world(FILL_ORIGIN + Vector2i(0, -2)))
 	draw_string(
 		font,
-		f_title + Vector2(1, 1),
+		f_title + SHADOW_OFFSET,
 		"RELLENOS 2xN / MxN",
 		HORIZONTAL_ALIGNMENT_LEFT,
 		-1,
-		12,
-		Color(0, 0, 0, 0.85)
+		TITLE_FONT,
+		TEXT_SHADOW
 	)
 	draw_string(
 		font,
@@ -892,21 +933,27 @@ func _draw() -> void:
 		"RELLENOS 2xN / MxN",
 		HORIZONTAL_ALIGNMENT_LEFT,
 		-1,
-		12,
+		TITLE_FONT,
 		Color(1.0, 0.75, 0.35)
 	)
 	var p_title: Vector2 = main.cam_rig.to_iso(Catalog.cell_world(PAINT_ORIGIN + Vector2i(0, -1)))
 	draw_string(
 		font,
-		p_title + Vector2(1, 1),
+		p_title + SHADOW_OFFSET,
 		"PINTURA (click)",
 		HORIZONTAL_ALIGNMENT_LEFT,
 		-1,
-		12,
-		Color(0, 0, 0, 0.85)
+		TITLE_FONT,
+		TEXT_SHADOW
 	)
 	draw_string(
-		font, p_title, "PINTURA (click)", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.55, 0.85, 1.0)
+		font,
+		p_title,
+		"PINTURA (click)",
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		TITLE_FONT,
+		Color(0.55, 0.85, 1.0)
 	)
 
 
@@ -942,9 +989,9 @@ func _spin(lo: float, hi: float, step: float, whole: bool = false) -> SpinBox:
 	var box := SpinBox.new()
 	box.min_value = lo
 	box.max_value = hi
-	box.step = step if whole else 0.01
+	box.step = step if whole else SPIN_FINE_STEP
 	box.rounded = whole
-	box.custom_minimum_size = Vector2(52, 22)
+	box.custom_minimum_size = SPIN_SIZE
 	box.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return box
 

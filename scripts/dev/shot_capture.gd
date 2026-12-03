@@ -4,6 +4,29 @@ class_name ShotCapture
 ## Shared world mesh/cell sizing used when building shot review boards.
 const WorldBootstrap := preload("res://scripts/presentation/world/world_bootstrap.gd")
 
+## Frames to let the view settle before most shot captures.
+const SETTLE_FRAMES := 8
+## Fixed frame dt (s, ~1/60) for manual focus-sync and building ticks during shots.
+const FRAME_DT := 0.016
+## 1 / sqrt(2): iso half-height factor of a square span (half-width uses sqrt(2)).
+const INV_SQRT2 := 0.70710678
+## Frames an apple-bite shot phase may wait before failing.
+const APPLE_TIMEOUT_FRAMES := 1200
+## Lifetime (s) of barks injected for shots; long enough to outlast the capture.
+const SHOT_BARK_T := 30.0
+## Tolerance (rad) on roundabout rider separation vs. PI (riders opposite).
+const ROUND_SEP_TOL := 0.12
+## Frames each dev-bench effect plays before its fx_*.png capture.
+const FX_WAIT_FRAMES := 24
+## Effect ticks run when switching effect, before capture frames start.
+const FX_PREROLL_STEPS := 40
+## dt (s) per effect pre-roll tick.
+const FX_PREROLL_DT := 0.05
+## Expected Happy_Walk sprite scale in the ball-kick shot.
+const HAPPY_WALK_SCALE := 0.4
+## Tolerance on the Happy_Walk sprite scale check.
+const HAPPY_WALK_SCALE_TOL := 0.01
+
 ## Main scene driving viewport capture and camera framing.
 var main: Node2D
 
@@ -67,6 +90,10 @@ var bld_goo_mop_id := -1
 var blood_phase := 0
 ## Selected-building i-tooltip / bubble zoom comparison phase.
 var bld_info_phase := 0
+## Market card afford / empty comparison phase.
+var market_phase := 0
+## Green tool outlines vs orange building select phase.
+var outline_phase := 0
 
 
 ## Caches Main and ThrongletSimServer references for shot runs.
@@ -95,6 +122,12 @@ func tick_shot() -> void:
 	if sim.shot_bld_info:
 		_tick_shot_bld_info()
 		return
+	if sim.shot_market:
+		_tick_shot_market()
+		return
+	if sim.shot_outline:
+		_tick_shot_outline()
+		return
 	if sim.shot_blood:
 		_tick_shot_blood()
 		return
@@ -120,7 +153,7 @@ func tick_shot() -> void:
 			main.selected_bld = sim.shot_factory
 		var reach: float = float(sim.shot_span)
 		var half_w := reach * sqrt(2.0)
-		var half_h := reach * 0.70710678
+		var half_h := reach * INV_SQRT2
 		var view := main.get_viewport_rect().size
 		var zoom := minf(view.x / (half_w * 2.0 + 64.0), view.y / (half_h * 2.0 + 96.0))
 		if path_saved:
@@ -163,7 +196,7 @@ func tick_shot() -> void:
 				if main.gaze_text != null:
 					main.gaze_text.text = "[SHOT] Placeholder console text."
 				sim.shown_dialogue = true
-			if frames < 8:
+			if frames < SETTLE_FRAMES:
 				return
 			if not save_shot(main.get_viewport(), "res://shots/console.png"):
 				main.get_tree().quit(1)
@@ -181,7 +214,7 @@ func tick_shot() -> void:
 			main.title.fill_title()
 			main.title.title_layout_size = Vector2.ZERO
 			main.title.tick(0.0)
-			if frames < 8:
+			if frames < SETTLE_FRAMES:
 				return
 			if not save_shot(main.get_viewport(), "res://shots/title.png"):
 				main.get_tree().quit(1)
@@ -238,8 +271,7 @@ func tick_shot() -> void:
 				main.video_lib.fill()
 			if main.video_lib.video_library != null:
 				main.video_lib.video_library.visible = true
-				main.video_lib.layout_shell()
-			if frames < 8:
+			if frames < SETTLE_FRAMES:
 				return
 			if not save_shot(main.get_viewport(), "res://shots/video_library.png"):
 				main.get_tree().quit(1)
@@ -294,11 +326,11 @@ func tick_shot() -> void:
 					if main.ui != null:
 						main.ui.visible = true
 					main._set_hud_shown(true)
-					main.focus_viewport.sync_focus(0.016)
+					main.focus_viewport.sync_focus(FRAME_DT)
 					return
 				if main.focus_hold > 0.0:
-					main.focus_hold = maxf(0.0, main.focus_hold - 0.016)
-					main.focus_viewport.sync_focus(0.016)
+					main.focus_hold = maxf(0.0, main.focus_hold - FRAME_DT)
+					main.focus_viewport.sync_focus(FRAME_DT)
 					return
 				egg_done = true
 				frames = 0
@@ -318,7 +350,7 @@ func tick_shot() -> void:
 						{
 							"id": sim.shot_throng,
 							"icon": Catalog.ICON_APPLE,
-							"t": 30.0,
+							"t": SHOT_BARK_T,
 							"x": sim.pos_x[sim.shot_throng],
 							"y": sim.pos_y[sim.shot_throng],
 						}
@@ -360,7 +392,7 @@ func tick_shot() -> void:
 						{
 							"id": sim.shot_throng,
 							"icon": Catalog.ICON_APPLE,
-							"t": 30.0,
+							"t": SHOT_BARK_T,
 							"x": sim.pos_x[sim.shot_throng],
 							"y": sim.pos_y[sim.shot_throng],
 						}
@@ -372,7 +404,7 @@ func tick_shot() -> void:
 				)
 			main.cam_rig.set_zoom(3.0)
 			main.world_marks_ui.sync_marks()
-			if frames < 8:
+			if frames < SETTLE_FRAMES:
 				return
 			if not save_shot(main.get_viewport(), "res://shots/bubbles_now.png"):
 				main.get_tree().quit(1)
@@ -445,7 +477,7 @@ func _tick_shot_bld_info() -> void:
 			main.selected_bld = sim.shot_factory
 			main.cam_rig.set_zoom(1.0)
 			main.world_marks_ui.sync_marks()
-			if frames < 8:
+			if frames < SETTLE_FRAMES:
 				return
 			RenderingServer.force_draw()
 			if not save_shot(main.get_viewport(), "res://shots/bld_info_far.png"):
@@ -458,7 +490,7 @@ func _tick_shot_bld_info() -> void:
 			main.selected_bld = sim.shot_factory
 			main.cam_rig.set_zoom(3.2)
 			main.world_marks_ui.sync_marks()
-			if frames < 8:
+			if frames < SETTLE_FRAMES:
 				return
 			RenderingServer.force_draw()
 			if not save_shot(main.get_viewport(), "res://shots/bld_info_near.png"):
@@ -480,7 +512,7 @@ func _tick_shot_bld_info() -> void:
 						{
 							"id": sim.shot_throng,
 							"icon": Catalog.ICON_DWELL,
-							"t": 30.0,
+							"t": SHOT_BARK_T,
 							"x": sim.pos_x[sim.shot_throng],
 							"y": sim.pos_y[sim.shot_throng],
 						}
@@ -493,7 +525,7 @@ func _tick_shot_bld_info() -> void:
 				else main.cam_rig.to_iso(sim.shot_focus)
 			)
 			main.world_marks_ui.sync_marks()
-			if frames < 8:
+			if frames < SETTLE_FRAMES:
 				return
 			RenderingServer.force_draw()
 			if not save_shot(main.get_viewport(), "res://shots/bubbles_zoom_mid.png"):
@@ -508,7 +540,7 @@ func _tick_shot_bld_info() -> void:
 				main.need_card.visible = false
 			main.cam_rig.set_zoom(1.0)
 			main.world_marks_ui.sync_marks()
-			if frames < 8:
+			if frames < SETTLE_FRAMES:
 				return
 			RenderingServer.force_draw()
 			if not save_shot(main.get_viewport(), "res://shots/bubbles_zoom_far.png"):
@@ -523,13 +555,167 @@ func _tick_shot_bld_info() -> void:
 				main.need_card.visible = false
 			main.cam_rig.set_zoom(3.2)
 			main.world_marks_ui.sync_marks()
-			if frames < 8:
+			if frames < SETTLE_FRAMES:
 				return
 			RenderingServer.force_draw()
 			if not save_shot(main.get_viewport(), "res://shots/bubbles_zoom_near.png"):
 				main.get_tree().quit(1)
 				return
 			print("SHOT BLD INFO DONE theatre=%s throng=%s" % [sim.shot_factory, sim.shot_throng])
+			done = true
+			main.get_tree().quit(0)
+
+
+## Reapplies harness outlines after placement_overlay.sync_charge_mark clears them.
+func apply_outline_marks() -> void:
+	main.outlined_feat_ids.clear()
+	main.outlined_item_ids.clear()
+	main.outlined_throng_ids.clear()
+	main.outlined_bld_ids.clear()
+	if outline_phase != 0:
+		return
+	if sim.shot_throng >= 0:
+		main.outlined_throng_ids[sim.shot_throng] = true
+	for raw_id in sim.get_meta("shot_outline_feats", []):
+		main.outlined_feat_ids[int(raw_id)] = true
+	var tub_id := int(sim.get_meta("shot_outline_tub", -1))
+	if tub_id >= 0:
+		main.outlined_bld_ids[tub_id] = true
+
+
+## Captures green tool outlines on throng/props, then orange building select.
+func _tick_shot_outline() -> void:
+	if main.ui != null:
+		main.ui.visible = true
+	main.kit_open = false
+	main.kit_toolbar.set_kit_shown(false)
+	main._set_hud_shown(true)
+	if main.gaze_panel != null:
+		main.gaze_panel.visible = false
+	if main.task_panel != null:
+		main.task_panel.visible = false
+	main.prefs.crt_on = false
+	main.prefs.apply_crt()
+	main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
+	main.cam_rig.set_zoom(1.8)
+	frames += 1
+	match outline_phase:
+		0:
+			main.selected = -1
+			main.selected_bld = -1
+			main.market_open = false
+			apply_outline_marks()
+			main.world_marks_ui.sync_marks()
+			if frames < 12:
+				return
+			RenderingServer.force_draw()
+			if not save_shot(main.get_viewport(), "res://shots/outline_green.png"):
+				main.get_tree().quit(1)
+				return
+			outline_phase = 1
+			frames = 0
+		_:
+			main.selected = -1
+			main.selected_bld = sim.shot_factory
+			main.market_open = false
+			apply_outline_marks()
+			main.world_marks_ui.sync_marks()
+			if frames < 12:
+				return
+			RenderingServer.force_draw()
+			if not save_shot(main.get_viewport(), "res://shots/outline_orange.png"):
+				main.get_tree().quit(1)
+				return
+			print("SHOT OUTLINE DONE throng=%s theatre=%s" % [sim.shot_throng, sim.shot_factory])
+			done = true
+			main.get_tree().quit(0)
+
+
+## Captures market orange select (no card), then card afford/mid/empty.
+func _tick_shot_market() -> void:
+	if main.ui != null:
+		main.ui.visible = true
+	main.kit_open = false
+	main.kit_toolbar.set_kit_shown(false)
+	main._set_hud_shown(true)
+	if main.gaze_panel != null:
+		main.gaze_panel.visible = false
+	if main.task_panel != null:
+		main.task_panel.visible = false
+	main.prefs.crt_on = false
+	main.prefs.apply_crt()
+	main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
+	main.cam_rig.set_zoom(1.6)
+	frames += 1
+	match market_phase:
+		0:
+			main.selected = -1
+			main.selected_bld = sim.shot_factory
+			main.market_open = false
+			main.market_sig = ""
+			main._sync_market()
+			main.world_marks_ui.sync_marks()
+			if frames < 12:
+				return
+			RenderingServer.force_draw()
+			if not save_shot(main.get_viewport(), "res://shots/market_select.png"):
+				main.get_tree().quit(1)
+				return
+			market_phase = 1
+			frames = 0
+		1:
+			sim.gems = 20
+			for key in Catalog.MARKET.keys():
+				sim.unlocks[str(key)] = false
+			main.selected = -1
+			main.selected_bld = sim.shot_factory
+			main.market_open = true
+			main.market_sig = ""
+			main._sync_market()
+			main.world_marks_ui.sync_marks()
+			if frames < 12:
+				return
+			RenderingServer.force_draw()
+			if not save_shot(main.get_viewport(), "res://shots/market_afford.png"):
+				main.get_tree().quit(1)
+				return
+			market_phase = 2
+			frames = 0
+		2:
+			sim.gems = 250
+			sim.unlocks.pickaxe = true
+			sim.unlocks.mine = true
+			main.selected = -1
+			main.selected_bld = sim.shot_factory
+			main.market_open = true
+			main.market_sig = ""
+			main._sync_market()
+			main.world_marks_ui.sync_marks()
+			if frames < 10:
+				return
+			RenderingServer.force_draw()
+			if not save_shot(main.get_viewport(), "res://shots/market_mid.png"):
+				main.get_tree().quit(1)
+				return
+			market_phase = 3
+			frames = 0
+		_:
+			sim.gems = 0
+			for key in Catalog.MARKET.keys():
+				sim.unlocks[str(key)] = true
+			main.selected = -1
+			main.selected_bld = sim.shot_factory
+			main.market_open = true
+			main.market_sig = ""
+			main._sync_market()
+			main.world_marks_ui.sync_marks()
+			if frames < 10:
+				return
+			RenderingServer.force_draw()
+			if not save_shot(main.get_viewport(), "res://shots/market_empty.png"):
+				main.get_tree().quit(1)
+				return
+			print("SHOT MARKET DONE market=%s" % sim.shot_factory)
 			done = true
 			main.get_tree().quit(0)
 
@@ -603,11 +789,11 @@ func _tick_shot_carry() -> void:
 	var view := main.get_viewport_rect().size
 	var reach: float = float(sim.shot_span)
 	var half_w := reach * sqrt(2.0)
-	var half_h := reach * 0.70710678
+	var half_h := reach * INV_SQRT2
 	var zoom := minf(view.x / (half_w * 2.0 + 48.0), view.y / (half_h * 2.0 + 64.0))
 	main.cam_rig.set_zoom(clampf(zoom, 3.0, 6.0))
 	frames += 1
-	if frames < 8:
+	if frames < SETTLE_FRAMES:
 		return
 	var wood_f: int = int(main.anim_frames.prop_frame(Catalog.ICON_WOOD))
 	var bone_f: int = int(main.anim_frames.prop_frame(Catalog.ICON_BONE))
@@ -742,7 +928,7 @@ func _tick_shot_round() -> void:
 			]
 		)
 	)
-	if absf(sep - PI) > 0.12:
+	if absf(sep - PI) > ROUND_SEP_TOL:
 		print("SHOT ROUND FAIL unsynced sep=%.2f at %d" % [sep, deg])
 		main.get_tree().quit(1)
 		return
@@ -760,11 +946,11 @@ func _tick_shot_round() -> void:
 ## Steps dev bench effects and saves each fx_*.png.
 func _tick_shot_fx() -> void:
 	var cases := [
-		{"id": "aura:flower", "wait": 24, "path": "res://shots/fx_aura_flower.png"},
-		{"id": "act:bath", "wait": 24, "path": "res://shots/fx_act_bath.png"},
-		{"id": "act:sponge", "wait": 24, "path": "res://shots/fx_act_sponge.png"},
-		{"id": "visit:dwell", "wait": 24, "path": "res://shots/fx_visit_dwell.png"},
-		{"id": "feat:fire", "wait": 24, "path": "res://shots/fx_feat_fire.png"},
+		{"id": "aura:flower", "wait": FX_WAIT_FRAMES, "path": "res://shots/fx_aura_flower.png"},
+		{"id": "act:bath", "wait": FX_WAIT_FRAMES, "path": "res://shots/fx_act_bath.png"},
+		{"id": "act:sponge", "wait": FX_WAIT_FRAMES, "path": "res://shots/fx_act_sponge.png"},
+		{"id": "visit:dwell", "wait": FX_WAIT_FRAMES, "path": "res://shots/fx_visit_dwell.png"},
+		{"id": "feat:fire", "wait": FX_WAIT_FRAMES, "path": "res://shots/fx_feat_fire.png"},
 	]
 	if not fx_saved:
 		if not main.dev_on:
@@ -784,8 +970,8 @@ func _tick_shot_fx() -> void:
 			main.dev_bench._select_effect(str(spec.id))
 			main.dev_bench.effect_playing = true
 			main.dev_bench._sync_effect_play_button()
-			for _i in 40:
-				main.dev_bench._tick_effect(0.05)
+			for _i in FX_PREROLL_STEPS:
+				main.dev_bench._tick_effect(FX_PREROLL_DT)
 			main.dev_bench.effect_t = 2.5
 			frames = 0
 			return
@@ -934,7 +1120,7 @@ func _tick_shot_apple() -> void:
 				main.get_tree().quit(1)
 				return
 			return
-		if apple_wait > 1200:
+		if apple_wait > APPLE_TIMEOUT_FRAMES:
 			print(
 				(
 					"SHOT APPLE TIMEOUT phase1 bites=%s fedA=%s"
@@ -972,7 +1158,7 @@ func _tick_shot_apple() -> void:
 				main.get_tree().quit(1)
 				return
 			return
-		if apple_wait > 1200:
+		if apple_wait > APPLE_TIMEOUT_FRAMES:
 			print(
 				(
 					"SHOT APPLE TIMEOUT phase2 bites=%s fedB=%s"
@@ -1000,7 +1186,7 @@ func _tick_shot_apple() -> void:
 			print("SHOT APPLE DONE")
 			main.get_tree().quit(0)
 			return
-		if apple_wait > 1200:
+		if apple_wait > APPLE_TIMEOUT_FRAMES:
 			print("SHOT APPLE TIMEOUT phase3 gone=%s" % gone)
 			save_shot(main.get_viewport(), "res://shots/apple_bites_timeout_3.png")
 			main.get_tree().quit(1)
@@ -1069,7 +1255,7 @@ func _bld_goo_frame_camera() -> void:
 	var view := main.get_viewport_rect().size
 	var reach: float = float(sim.shot_span)
 	var half_w := reach * sqrt(2.0)
-	var half_h := reach * 0.70710678
+	var half_h := reach * INV_SQRT2
 	var zoom := minf(view.x / (half_w * 2.0 + 64.0), view.y / (half_h * 2.0 + 96.0))
 	main.cam_rig.set_zoom(clampf(zoom, 1.2, 3.5))
 	main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
@@ -1207,7 +1393,7 @@ func _tick_shot_bld_goo() -> void:
 	if bld_goo_phase == 1:
 		_bld_goo_frame_camera()
 		frames += 1
-		if frames < 8:
+		if frames < SETTLE_FRAMES:
 			return
 		var b: Dictionary = sim.building_by_id.get(bld_goo_mop_id, {})
 		if b.is_empty() or not sim.building_sim.building_is_polluted(b):
@@ -1219,7 +1405,7 @@ func _tick_shot_bld_goo() -> void:
 			main.get_tree().quit(1)
 			return
 		sim.harness._shot_mop_building(b)
-		sim.building_sim._tick_buildings(0.016)
+		sim.building_sim._tick_buildings(FRAME_DT)
 		if sim.building_sim.building_is_polluted(b):
 			print("SHOT BLD GOO FAIL mop left dwell polluted")
 			main.get_tree().quit(1)
@@ -1232,7 +1418,7 @@ func _tick_shot_bld_goo() -> void:
 	if bld_goo_phase == 2:
 		_bld_goo_frame_camera()
 		frames += 1
-		if frames < 8:
+		if frames < SETTLE_FRAMES:
 			return
 		RenderingServer.force_draw()
 		if not save_shot(main.get_viewport(), "res://shots/bld_mop_after.png"):
@@ -1254,7 +1440,7 @@ func _tick_shot_bld_goo() -> void:
 				main.get_tree().quit(1)
 				return
 			sim.harness._shot_mop_building(b2)
-			sim.building_sim._tick_buildings(0.016)
+			sim.building_sim._tick_buildings(FRAME_DT)
 			if sim.building_sim.building_is_polluted(b2):
 				print("SHOT BLD GOO FAIL mop-loop %s still polluted" % str(spec.name))
 				main.get_tree().quit(1)
@@ -1282,7 +1468,7 @@ func _tick_shot_blood() -> void:
 		main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
 	frames += 1
 	if blood_phase == 0:
-		if frames < 8:
+		if frames < SETTLE_FRAMES:
 			return
 		var blood_n := 0
 		var dead_n := 0
@@ -1413,7 +1599,7 @@ func _tick_shot_ball() -> void:
 				% [
 					main.anim_frames.throng_sprite_scale(df),
 					main.anim_frames.throng_sprite_scale(hw),
-					Catalog.BALL_SPRITE_SCALE,
+					Catalog.item_sprite_scale(Catalog.ITEM_BALL),
 				]
 			)
 		)
@@ -1439,7 +1625,7 @@ func _tick_shot_ball() -> void:
 		return
 	var hw2: int = ThrongClips.frame_at("ThrongA_Happy_Walk", 0)
 	var sc: float = float(main.anim_frames.throng_sprite_scale(hw2))
-	if absf(sc - 0.4) > 0.01:
+	if absf(sc - HAPPY_WALK_SCALE) > HAPPY_WALK_SCALE_TOL:
 		print("SHOT BALL FAIL Happy_Walk scale=%.3f expected 0.4" % sc)
 		main.get_tree().quit(1)
 		return
@@ -1470,7 +1656,7 @@ func _tick_shot_dirt() -> void:
 		main.camera.position = main.cam_rig.to_iso(sim.shot_focus)
 		_build_dirt_screen_board()
 	frames += 1
-	if frames < 8:
+	if frames < SETTLE_FRAMES:
 		return
 	var far: bool = main.cam_rig.zoom_level < 2.5
 	print(

@@ -19,6 +19,8 @@ const HUD_ZOOM_REF := 0.5
 const ZOOM_LERP := 0.12
 ## Absolute delta under which an animated zoom is considered finished.
 const ZOOM_SNAP_EPS := 0.01
+## Keyboard pan speed in screen pixels per second (divided by zoom).
+const PAN_SPEED := 220.0
 
 ## Current uniform zoom factor pushed to the Camera2D each frame.
 var zoom_level := 2.0
@@ -168,7 +170,7 @@ func move(delta: float, typing: bool, dev_on: bool) -> void:
 			keys.y -= 1.0
 		if Input.is_key_pressed(KEY_S) or (not dev_on and Input.is_key_pressed(KEY_DOWN)):
 			keys.y += 1.0
-	_camera.position += keys * 220.0 * delta / zoom_level
+	_camera.position += keys * PAN_SPEED * delta / zoom_level
 	if dragging:
 		var drag := Vector2(_get_mouse_viewport.call()) - drag_from
 		_camera.position = cam_from - drag / zoom_level

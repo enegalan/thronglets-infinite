@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/title/TitleBackdrop.tscn" id="1_mlcrx"]
+[ext_resource type="PackedScene" path="res://scenes/title/TitleHud.tscn" id="2_dra2p"]
+[ext_resource type="PackedScene" path="res://scenes/title/SettingsMenu.tscn" id="3_pykvc"]
+[ext_resource type="PackedScene" path="res://scenes/title/VideoLibrary.tscn" id="4_mb3ws"]
+
+[node name="TitleRoot" type="Control" unique_id=2136263884]
+unique_name_in_owner = true
+visible = false
+z_index = 70
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="TitleBackdrop" type="Control" parent="." unique_id=177610736 instance=ExtResource("1_mlcrx")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="TitleHud" type="Control" parent="." unique_id=571703984 instance=ExtResource("2_dra2p")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="SettingsMenu" type="Control" parent="." unique_id=53859329 instance=ExtResource("3_pykvc")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="VideoLibrary" type="Control" parent="." unique_id=1089045023 instance=ExtResource("4_mb3ws")]
+unique_name_in_owner = true
+visible = false
+z_index = 5
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0

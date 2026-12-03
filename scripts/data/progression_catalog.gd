@@ -67,15 +67,15 @@ static var CATALOG: Array = [
 	entry("axe", "Hacha", "tool", [cond_population(6)], 0, 1.0, 0),
 	entry("bug", "El Bug", "tool", [cond_unlocked("__monolith_tier1__")], 0, 1.0, 0),
 	entry("pickaxe", "Pico", "tool", [cond_unlocked("hammer"), cond_gems(15)], 15, 1.0, 2),
-	entry("mine", "Mina", "building", [cond_unlocked("market")], 0, 1.0, 1),
-	entry("dwelling", "Vivienda", "building", [cond_gems(200)], 10, 1.0, 2),
-	entry("factory", "Fábrica", "building", [cond_unlocked("market")], 20, 1.0, 2),
+	entry("mine", "Mina", "building", [cond_unlocked("market")], 50, 1.0, 1),
+	entry("dwelling", "Vivienda", "building", [cond_gems(200)], 200, 1.0, 2),
+	entry("factory", "Fábrica", "building", [cond_unlocked("market")], 300, 1.0, 2),
 	entry(
 		"chainsaw", "Motosierra", "tool", [cond_unlocked("axe"), cond_gems(400)], 400, 1.0, 3, "axe"
 	),
 	entry("grabber", "Mano", "tool", [cond_metric("trees_cut", 12)], 150, 1.0, 3),
 	entry("mop", "Fregona", "tool", [cond_metric("pollution", 25)], 250, 1.0, 3, "sponge"),
-	entry("theatre", "Teatro", "building", [cond_gems(1000)], 200, 1.0, 3),
+	entry("theatre", "Teatro", "building", [cond_gems(1000)], 1000, 1.0, 3),
 	entry(
 		"swarm", "Enjambre", "tool", [cond_unlocked("bug"), cond_gems(2500)], 2500, 1.0, 3, "bug"
 	),

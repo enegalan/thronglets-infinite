@@ -2,6 +2,17 @@ extends RefCounted
 class_name BootSequence
 ## Logo video, DOS intro typing, and transition into the title flow.
 
+## Logo video playback gain in dB (tuned by ear).
+const LOGO_VOLUME_DB := 6.0
+## Seconds without playback before the logo video is re-kicked with play().
+const LOGO_RETRY_T := 1.0
+## Seconds without playback before giving up on the logo and opening DOS.
+const LOGO_GIVE_UP_T := 2.0
+## Characters revealed per frame by the DOS typewriter.
+const DOS_CHARS_PER_TICK := 3
+## Seconds the finished DOS text stays on screen before auto-advancing.
+const DOS_HOLD_T := 1.2
+
 ## Main presentation host (media, title, pause flags).
 var host: Node2D
 ## Media controller used for the logo/SEQ videos and SFX.
@@ -44,81 +55,18 @@ func setup(p_host: Node2D, p_media, p_ui_assets) -> void:
 	ui_assets = p_ui_assets
 
 
-## Creates CRT, DOS intro, and sign UI under [param root].
-func build_opening(root: Control) -> void:
-	# CRT overlay layer.
-	var crt_layer := CanvasLayer.new()
-	crt_layer.layer = 128
-	host.add_child(crt_layer)
-	crt_overlay = ColorRect.new()
-	crt_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	crt_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	crt_overlay.visible = false
-	var crt_mat := ShaderMaterial.new()
-	crt_mat.shader = load("res://resources/ui/crt_overlay.gdshader")
-	crt_overlay.material = crt_mat
-	crt_layer.add_child(crt_overlay)
-
-	# DOS intro layer.
-	dos_root = Control.new()
-	dos_root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dos_root.mouse_filter = Control.MOUSE_FILTER_STOP
-	dos_root.visible = false
-	dos_root.z_index = 72
-	var dos_bg := ColorRect.new()
-	dos_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dos_bg.color = Color(0, 0, 0, 1)
-	dos_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dos_root.add_child(dos_bg)
-	dos_label = Label.new()
-	dos_label.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dos_label.offset_left = 16
-	dos_label.offset_top = 12
-	dos_label.offset_right = -72
-	dos_label.offset_bottom = -28
-	dos_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	dos_label.add_theme_font_override("font", ui_assets.dos_font())
-	dos_label.add_theme_font_size_override("font_size", 16)
-	dos_label.add_theme_color_override("font_color", Color(0.35, 1.0, 0.4))
-	dos_root.add_child(dos_label)
-	root.add_child(dos_root)
-
-	# Tutorial sign button.
-	sign_button = Button.new()
-	sign_button.visible = false
-	sign_button.z_index = 34
-	sign_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sign_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sign_button.add_theme_font_override("font", ui_assets.ui_font())
-	sign_button.add_theme_font_size_override("font_size", 14)
-	var ink := Color(0.1, 0.07, 0.04)
-	sign_button.add_theme_color_override("font_color", ink)
-	sign_button.add_theme_color_override("font_hover_color", ink)
-	sign_button.add_theme_color_override("font_pressed_color", ink)
-	sign_button.add_theme_color_override("font_focus_color", ink)
-	var wood: StyleBox = ui_assets.box_style("res://resources/ui/sign_plank.png", 8, 6)
-	sign_button.add_theme_stylebox_override("normal", wood)
-	sign_button.add_theme_stylebox_override("hover", wood)
-	sign_button.add_theme_stylebox_override("pressed", wood)
-	sign_button.add_theme_stylebox_override("focus", wood)
-	var arrow := TextureRect.new()
-	arrow.texture = ui_assets.tex("res://resources/ui/sign_arrow.png")
-	arrow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	arrow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	arrow.stretch_mode = TextureRect.STRETCH_SCALE
-	arrow.anchor_left = 1.0
-	arrow.anchor_top = 1.0
-	arrow.anchor_right = 1.0
-	arrow.anchor_bottom = 1.0
-	arrow.offset_left = -16.0
-	arrow.offset_top = -12.0
-	arrow.offset_right = -11.0
-	arrow.offset_bottom = -9.0
-	sign_button.add_child(arrow)
-	if on_advance_sign.is_valid():
+## Binds DOS/sign from BootOpening.tscn and CRT from CrtOverlay.tscn.
+func bind_opening(boot_chrome: Control, crt_parent: Node) -> void:
+	var crt_layer: CanvasLayer = (
+		(preload("res://scenes/boot/CrtOverlay.tscn") as PackedScene).instantiate()
+	)
+	crt_parent.add_child(crt_layer)
+	crt_overlay = crt_layer.get_node("CrtRect")
+	dos_root = boot_chrome.get_node("DosRoot")
+	dos_label = dos_root.get_node("DosLabel")
+	sign_button = boot_chrome.get_node("SignButton")
+	if on_advance_sign.is_valid() and not sign_button.pressed.is_connected(on_advance_sign):
 		sign_button.pressed.connect(on_advance_sign)
-	root.add_child(sign_button)
 
 
 ## Starts the TuckerSoft logo video and pauses gameplay.
@@ -137,7 +85,7 @@ func begin_logo() -> void:
 	if not media.play_video("tuckersoft_logo_30fps_1MB", true):
 		begin_dos()
 	else:
-		media.video_player.volume_db = 6.0
+		media.video_player.volume_db = LOGO_VOLUME_DB
 
 
 ## Advances logo playback or falls through to DOS on [param delta].
@@ -151,9 +99,9 @@ func tick_logo(delta: float) -> void:
 	if logo_started:
 		begin_dos()
 		return
-	if logo_wait > 1.0 and media.video_player.stream != null:
+	if logo_wait > LOGO_RETRY_T and media.video_player.stream != null:
 		media.video_player.play()
-	if logo_wait > 2.0:
+	if logo_wait > LOGO_GIVE_UP_T:
 		begin_dos()
 
 
@@ -195,13 +143,13 @@ func tick_dos(delta: float) -> void:
 	if dos_root == null or not dos_root.visible:
 		return
 	if dos_shown < dos_full.length():
-		dos_shown = mini(dos_full.length(), dos_shown + 3)
+		dos_shown = mini(dos_full.length(), dos_shown + DOS_CHARS_PER_TICK)
 		dos_label.text = dos_full.substr(0, dos_shown)
 		return
 	if ThrongletSimServer.testing:
 		return
 	dos_hold += delta
-	if dos_hold > 1.2:
+	if dos_hold > DOS_HOLD_T:
 		finish_dos()
 
 

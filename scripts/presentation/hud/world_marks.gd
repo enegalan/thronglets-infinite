@@ -4,6 +4,116 @@ class_name WorldMarks
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
 
+## Draw layers for world marks (higher draws on top).
+const Z_RING := 5
+const Z_FACTORY := 6
+const Z_MARK_BACK := 7
+const Z_MARK_FRONT := 8
+const Z_CARD := 9
+
+## Pooled speech bubbles (max simultaneous barks shown).
+const BUBBLE_POOL := 3
+## Pooled capacity bars and occupancy labels.
+const CAP_MARK_POOL := 24
+## Dash segments in the selected-building reach ring.
+const RING_DASHES := 12
+## Reach ring dash line width (px).
+const RING_WIDTH := 1.5
+## Reach ring dash color.
+const RING_COLOR := Color(1, 1, 1, 0.9)
+
+## Bark glyph display size inside a bubble (px).
+const BUBBLE_GLYPH_SIZE := Vector2(16, 16)
+## Screen lift from thronglet feet to the bubble tip (px).
+const BUBBLE_TIP_LIFT := 14.0
+## Milliseconds per bubble frame variant.
+const BUBBLE_FRAME_MS := 160.0
+## Number of speech bubble frame variants (speech_bubble_0..4).
+const BUBBLE_FRAMES := 5
+## Minimum bubble size near the native frame so the tail is not 9-slice-stretched (px).
+const BUBBLE_MIN_W := 38.0
+const BUBBLE_MIN_H := 40.0
+
+## Pollution icon scale over the selected thronglet.
+const POLLUTION_THRONG_SCALE := Vector2(0.28, 0.28)
+## Pollution icon scale over a polluted building.
+const POLLUTION_BLD_SCALE := Vector2(0.35, 0.35)
+## Pollution icon offset from the selected thronglet's feet (px).
+const POLLUTION_THRONG_OFFSET := Vector2(-24, -28)
+## Pollution icon offset above a polluted building (px).
+const POLLUTION_BLD_OFFSET := Vector2(0, -36)
+## Cleanliness below which the selected thronglet shows the pollution icon.
+const DIRTY_CLEAN := 40.0
+## "New item" sign scale above markets.
+const MARKET_SIGN_SCALE := Vector2(0.45, 0.45)
+## "New item" sign offset above market buildings (px).
+const MARKET_SIGN_OFFSET := Vector2(8, -46)
+
+## Capacity bar size (px).
+const BAR_W := 52.0
+const BAR_H := 10.0
+## Gauge nine-patch horizontal cap width (px).
+const GAUGE_PATCH_MARGIN := 4
+## Capacity bar backplate tint.
+const GAUGE_TRACK_TINT := Color(0.15, 0.15, 0.18, 0.92)
+## Minimum non-empty gauge fill width so the 9-patch caps read as a stub (px).
+const GAUGE_MIN_FILL_W := 10.0
+## Fill fraction below which a gauge fill is hidden.
+const GAUGE_MIN_SHOWN := 0.02
+## Gauge fill color for full buildings and low needs.
+const GAUGE_RED := Color(0.95, 0.28, 0.28)
+## Default gauge fill color (#5BC6E6).
+const GAUGE_CYAN := Color(91.0 / 255.0, 198.0 / 255.0, 230.0 / 255.0)
+## Screen lift for capacity marks on visit buildings (over the chimney) (px).
+const CAP_LIFT_VISIT := 56.0
+## Screen lift for capacity marks on mines (px).
+const CAP_LIFT_MINE := 30.0
+## Capacity bar vertical offset from the mark anchor (px).
+const CAP_BAR_Y := -6.0
+## Occupancy label offset: x, and y with or without a bar below it (px).
+const CAP_LABEL_X := -18
+const CAP_LABEL_Y_OVER_BAR := -22.0
+const CAP_LABEL_Y := -8.0
+## Full scale of a need meter.
+const NEED_MAX := 100.0
+## Need level below which its gauge turns red (video 68:00).
+const NEED_LOW_RED := 35.0
+
+## Factory frame sprite scale.
+const FACTORY_FRAME_SCALE := 0.55
+## Factory wedge scale (frame scale corrected for wedge vs frame art size).
+const FACTORY_FILL_SCALE := FACTORY_FRAME_SCALE * (19.0 / 16.87)
+## Factory mark offset above the building origin (px).
+const FACTORY_MARK_OFFSET := Vector2(0, -28)
+## Pixel alpha at or below which factory_slice.png texels are skipped.
+const SLICE_ALPHA_MIN := 0.05
+
+## Seconds of glitch_t that map to full shader intensity.
+const GLITCH_FULL_T := 1.4
+## Minimum glitch shader intensity while active.
+const GLITCH_MIN_INTENSITY := 0.35
+
+## Building card nine-patch slice (px).
+const CARD_TEX_MARGIN := 18
+## Building card text padding (px).
+const CARD_PAD_X := 16
+const CARD_PAD_TOP := 22
+const CARD_PAD_BOTTOM := 14
+## Gap between card title and body (px).
+const CARD_SEP := 6
+## Building card font sizes.
+const CARD_TITLE_FONT_SIZE := 30
+const CARD_BODY_FONT_SIZE := 18
+## Building card title (brown) and body (charcoal) ink.
+const CARD_TITLE_INK := Color(0.55, 0.32, 0.08)
+const CARD_BODY_INK := Color(0.18, 0.18, 0.2)
+## Fraction of the info icon that overhangs the card top.
+const CARD_ICON_OVERHANG := 0.55
+## Card tip offset above the building sprite anchor (px).
+const CARD_OFFSET := Vector2(0, -64.0)
+## Structures tileset cell size (px).
+const ATLAS_CELL := 16
+
 ## World or HUD host receiving mark nodes and reading cam_rig each sync.
 var host: Node2D
 ## Camera used to project mark anchors from world feet to screen space.
@@ -84,31 +194,31 @@ func setup(p_host: Node2D, p_cam_rig: CameraRig) -> void:
 func attach_world_nodes(world_host: Node2D, p_ui_assets) -> void:
 	host = world_host
 	market_signs = Node2D.new()
-	market_signs.z_index = 8
+	market_signs.z_index = Z_MARK_FRONT
 	world_host.add_child(market_signs)
 	# TODO: fixed HUD position, do not attach it.
 	pollution_mark = Sprite2D.new()
 	pollution_mark.texture = p_ui_assets.tex("res://resources/ui/pollution_throng.png")
 	pollution_mark.visible = false
-	pollution_mark.z_index = 7
-	pollution_mark.scale = Vector2(0.28, 0.28)
+	pollution_mark.z_index = Z_MARK_BACK
+	pollution_mark.scale = POLLUTION_THRONG_SCALE
 	world_host.add_child(pollution_mark)
 	pollution_bld = Sprite2D.new()
 	pollution_bld.texture = p_ui_assets.tex("res://resources/ui/pollution_building.png")
 	pollution_bld.visible = false
-	pollution_bld.z_index = 7
-	pollution_bld.scale = Vector2(0.35, 0.35)
+	pollution_bld.z_index = Z_MARK_BACK
+	pollution_bld.scale = POLLUTION_BLD_SCALE
 	world_host.add_child(pollution_bld)
 	ensure_factory_slice_texs()
 
 
 ## Creates speech bubbles, capacity labels, and ring dashes.
 func build_marks() -> void:
-	for _i in 3:
+	for _i in BUBBLE_POOL:
 		var panel := PanelContainer.new()
 		panel.visible = false
 		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		panel.z_index = 8
+		panel.z_index = Z_MARK_FRONT
 		panel.clip_contents = true
 		panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		panel.add_theme_stylebox_override("panel", host.ui_assets.speech_bubble_style())
@@ -119,7 +229,7 @@ func build_marks() -> void:
 		panel.add_child(hold)
 
 		var glyph := TextureRect.new()
-		glyph.custom_minimum_size = Vector2(16, 16)
+		glyph.custom_minimum_size = BUBBLE_GLYPH_SIZE
 		glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -137,41 +247,32 @@ func build_marks() -> void:
 		var tail := TextureRect.new()
 		tail.visible = false
 		bubble_tails.append(tail)
-	for _i in 24:
+	for _i in CAP_MARK_POOL:
 		var label := Label.new()
 		label.theme = host.ui_theme
 		label.text = "0/4"
 		label.visible = false
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		label.z_index = 8
+		label.z_index = Z_MARK_FRONT
 		label.add_theme_color_override("font_color", Color.WHITE)
 		host.add_child(label)
 		full_labels.append(label)
-	build_capacity_bars(24)
-	for _i in 12:
+	build_capacity_bars(CAP_MARK_POOL)
+	for _i in RING_DASHES:
 		var dash := Line2D.new()
-		dash.width = 1.5
-		dash.default_color = Color(1, 1, 1, 0.9)
-		dash.z_index = 5
+		dash.width = RING_WIDTH
+		dash.default_color = RING_COLOR
+		dash.z_index = Z_RING
 		dash.visible = false
 		host.add_child(dash)
 		ring_lines.append(dash)
 	build_building_card()
 
 
-## Fullscreen glitch shader overlay on the HUD root.
-func build_glitch(root: Control) -> void:
-	host.glitch_overlay = ColorRect.new()
-	host.glitch_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	host.glitch_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.glitch_overlay.visible = false
-	host.glitch_overlay.z_index = 31
-	var shader := load("res://resources/ui/fullscreen_glitch.gdshader") as Shader
-	if shader != null:
-		host.glitch_mat = ShaderMaterial.new()
-		host.glitch_mat.shader = shader
-		host.glitch_overlay.material = host.glitch_mat
-	root.add_child(host.glitch_overlay)
+## Binds glitch overlay from GlitchOverlay.tscn.
+func bind_glitch(node: ColorRect) -> void:
+	host.glitch_overlay = node
+	host.glitch_mat = node.material as ShaderMaterial
 
 
 ## Turns off all world overlay widgets.
@@ -211,7 +312,7 @@ func sync_marks() -> void:
 		var throng_id := int(bark.get("id", -1))
 		# Prefer live feet: gaze teleport moves pos_* while bark.x/y can lag while frozen.
 		var at := Vector2(float(bark.x), float(bark.y))
-		var tip_lift := 14.0
+		var tip_lift := BUBBLE_TIP_LIFT
 		if (
 			throng_id >= 0
 			and throng_id < sim.slot_count
@@ -237,14 +338,16 @@ func sync_marks() -> void:
 			continue
 		said.visible = false
 		tail.visible = false
-		glyph.custom_minimum_size = Vector2(16, 16)
-		glyph.size = Vector2(16, 16)
+		glyph.custom_minimum_size = BUBBLE_GLYPH_SIZE
+		glyph.size = BUBBLE_GLYPH_SIZE
 		var icon_changed := int(glyph.get_meta("bark_icon", -999)) != icon
 		if icon_changed:
 			glyph.texture = bark_icon(icon)
 			glyph.set_meta("bark_icon", icon)
 		glyph.visible = true
-		var frame := int(host.anim_time * 1000.0 / 160.0 + int(bark.get("id", 0))) % 5
+		var frame := (
+			int(host.anim_time * 1000.0 / BUBBLE_FRAME_MS + int(bark.get("id", 0))) % BUBBLE_FRAMES
+		)
 		var frame_changed := int(panel.get_meta("bark_frame", -1)) != frame
 		if frame_changed:
 			host.ui_assets.apply_bubble_frame(panel, frame)
@@ -254,8 +357,8 @@ func sync_marks() -> void:
 			panel.reset_size()
 			size = panel.get_combined_minimum_size()
 			# Keep near native Unity frame size so the hooked pico is not 9-slice-stretched.
-			size.x = maxf(size.x, 38.0)
-			size.y = maxf(size.y, 40.0)
+			size.x = maxf(size.x, BUBBLE_MIN_W)
+			size.y = maxf(size.y, BUBBLE_MIN_H)
 			panel.size = size
 			panel.set_meta("bark_size", size)
 		else:
@@ -268,12 +371,18 @@ func sync_marks() -> void:
 		panel.visible = true
 	sync_capacity_marks(sim, view)
 	var bld: Dictionary = sim.building_by_id.get(host.selected_bld, {})
-	var show_ring := not bld.is_empty() and not bool(bld.get("dead", true))
+	var show_ring := (
+		not bld.is_empty()
+		and not bool(bld.get("dead", true))
+		and Catalog.building_selectable(int(bld.kind))
+	)
 	if show_ring:
 		var size := Catalog.footprint_for_building(int(bld.kind))
 		var center := Vector2(float(bld.x), float(bld.y)) + Catalog.footprint_center(size)
 		var reach := Catalog.building_reach(int(bld.kind))
-		var pts: PackedVector2Array = on_iso_ellipse_points.call(center, reach.x, reach.y, 24)
+		var pts: PackedVector2Array = on_iso_ellipse_points.call(
+			center, reach.x, reach.y, RING_DASHES * 2
+		)
 		for i in ring_lines.size():
 			var dash: Line2D = ring_lines[i]
 			dash.points = PackedVector2Array([pts[i * 2], pts[i * 2 + 1]])
@@ -294,23 +403,23 @@ func build_capacity_bars(n: int) -> void:
 	for _i in n:
 		var track := NinePatchRect.new()
 		track.texture = gauge_tex
-		track.patch_margin_left = 4
-		track.patch_margin_right = 4
-		track.size = Vector2(52, 10)
+		track.patch_margin_left = GAUGE_PATCH_MARGIN
+		track.patch_margin_right = GAUGE_PATCH_MARGIN
+		track.size = Vector2(BAR_W, BAR_H)
 		track.visible = false
 		track.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		track.z_index = 7
-		track.modulate = Color(0.15, 0.15, 0.18, 0.92)
+		track.z_index = Z_MARK_BACK
+		track.modulate = GAUGE_TRACK_TINT
 		host.add_child(track)
 		cap_tracks.append(track)
 		var fill := NinePatchRect.new()
 		fill.texture = gauge_tex
-		fill.patch_margin_left = 4
-		fill.patch_margin_right = 4
-		fill.size = Vector2(52, 10)
+		fill.patch_margin_left = GAUGE_PATCH_MARGIN
+		fill.patch_margin_right = GAUGE_PATCH_MARGIN
+		fill.size = Vector2(BAR_W, BAR_H)
 		fill.visible = false
 		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		fill.z_index = 8
+		fill.z_index = Z_MARK_FRONT
 		host.add_child(fill)
 		cap_fills.append(fill)
 
@@ -319,8 +428,6 @@ func build_capacity_bars(n: int) -> void:
 func sync_capacity_marks(sim: ThrongletSim, view: Rect2) -> void:
 	var full_n := 0
 	var bar_n := 0
-	const BAR_W := 52.0
-	const BAR_H := 10.0
 	for b in sim.buildings:
 		if b.dead:
 			continue
@@ -345,35 +452,33 @@ func sync_capacity_marks(sim: ThrongletSim, view: Rect2) -> void:
 		if not (view.has_point(origin) or view.has_point(mark_world)):
 			continue
 		# Houses/theatre need more lift so the bar sits over the chimney like the video.
-		var screen_lift := 56.0 if visit else 30.0
+		var screen_lift := CAP_LIFT_VISIT if visit else CAP_LIFT_MINE
 		var screen: Vector2 = host.cam_rig.to_iso(mark_world) + Vector2(0, -screen_lift)
 		# Same gauge for mines and visit homes/theatre (fill level); LLENO only when full.
 		var show_bar := mine or visit
 		if show_bar and bar_n < cap_tracks.size():
 			var track: NinePatchRect = cap_tracks[bar_n]
 			var fill: NinePatchRect = cap_fills[bar_n]
-			track.position = screen + Vector2(-BAR_W * 0.5, -6.0)
+			track.position = screen + Vector2(-BAR_W * 0.5, CAP_BAR_Y)
 			track.size = Vector2(BAR_W, BAR_H)
 			track.visible = true
 			var amount := float(n) / float(cap)
 			var width := BAR_W * amount
 			if amount > 0.0:
-				width = maxf(width, 10.0)
+				width = maxf(width, GAUGE_MIN_FILL_W)
 			fill.position = track.position
 			fill.size = Vector2(width, BAR_H)
-			fill.visible = amount >= 0.02
-			fill.modulate = (
-				Color(0.95, 0.28, 0.28)
-				if full
-				else Color(91.0 / 255.0, 198.0 / 255.0, 230.0 / 255.0)
-			)
+			fill.visible = amount >= GAUGE_MIN_SHOWN
+			fill.modulate = (GAUGE_RED if full else GAUGE_CYAN)
 			bar_n += 1
 		var cap_text: String = sim.building_sim.occupancy_text(b)
 		if cap_text != "" and full_n < full_labels.size():
 			var label: Label = full_labels[full_n]
 			label.visible = true
 			label.text = cap_text
-			label.position = screen + Vector2(-18, -22.0 if show_bar else -8.0)
+			label.position = (
+				screen + Vector2(CAP_LABEL_X, CAP_LABEL_Y_OVER_BAR if show_bar else CAP_LABEL_Y)
+			)
 			full_n += 1
 	for i in range(bar_n, cap_tracks.size()):
 		cap_tracks[i].visible = false
@@ -405,7 +510,7 @@ func ensure_factory_slice_texs() -> void:
 	for y in h:
 		for x in w:
 			var px: Color = img.get_pixel(x, y)
-			if px.a <= 0.05:
+			if px.a <= SLICE_ALPHA_MIN:
 				continue
 			var deg := rad_to_deg(atan2(float(x) - cx, -(float(y) - cy)))
 			if deg < 0.0:
@@ -419,12 +524,12 @@ func ensure_factory_slice_texs() -> void:
 ## Spawns one factory frame and wedge sprite set.
 func make_factory_mark() -> Dictionary:
 	ensure_factory_slice_texs()
-	var fill_scale := 0.55 * (19.0 / 16.87)
+	var fill_scale := FACTORY_FILL_SCALE
 	var frame := Sprite2D.new()
 	frame.texture = host.ui_assets.tex("res://resources/ui/factory_frame.png")
 	frame.visible = false
-	frame.z_index = 6
-	frame.scale = Vector2(0.55, 0.55)
+	frame.z_index = Z_FACTORY
+	frame.scale = Vector2(FACTORY_FRAME_SCALE, FACTORY_FRAME_SCALE)
 	frame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	host.add_child(frame)
 	var slices: Array[Sprite2D] = []
@@ -432,7 +537,7 @@ func make_factory_mark() -> Dictionary:
 		var slice := Sprite2D.new()
 		slice.texture = tex
 		slice.visible = false
-		slice.z_index = 6
+		slice.z_index = Z_FACTORY
 		slice.scale = Vector2(fill_scale, fill_scale)
 		slice.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		host.add_child(slice)
@@ -483,7 +588,7 @@ func sync_factory_mark(sim: ThrongletSim) -> void:
 			0,
 			ThrongletSimServer.FACTORY_WEDGES
 		)
-		var at: Vector2 = host.cam_rig.to_iso(at_world) + Vector2(0, -28)
+		var at: Vector2 = host.cam_rig.to_iso(at_world) + FACTORY_MARK_OFFSET
 		frame.position = at
 		frame.visible = true
 		mark.id = int(b.id)
@@ -513,7 +618,7 @@ func sync_building_alert(sim: ThrongletSim) -> void:
 		if not sim.building_sim.building_is_polluted(b):
 			continue
 		pollution_bld.position = (
-			host.cam_rig.to_iso(Vector2(float(b.x), float(b.y))) + Vector2(0, -36)
+			host.cam_rig.to_iso(Vector2(float(b.x), float(b.y))) + POLLUTION_BLD_OFFSET
 		)
 		pollution_bld.visible = true
 		found = true
@@ -531,40 +636,16 @@ func sync_glitch(delta: float) -> void:
 	if host.glitch_overlay != null:
 		host.glitch_overlay.visible = on
 		if on and host.glitch_mat != null:
-			host.glitch_mat.set_shader_parameter("intensity", clampf(sim.glitch_t / 1.4, 0.35, 1.0))
+			host.glitch_mat.set_shader_parameter(
+				"intensity", clampf(sim.glitch_t / GLITCH_FULL_T, GLITCH_MIN_INTENSITY, 1.0)
+			)
 
 
-## Agent task list panel on the HUD root.
-func build_task_panel(root: Control) -> void:
+## Binds agent task panel from AgentTaskPanel.tscn.
+func bind_task_panel(panel: PanelContainer) -> void:
 	agent_task_rows.clear()
-	agent_task_panel = PanelContainer.new()
-	agent_task_panel.visible = false
-	agent_task_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	agent_task_panel.z_index = 18
-	agent_task_panel.custom_minimum_size = Vector2(188, 0)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.02, 0.04, 0.1, 0.82)
-	style.border_color = Color(0.35, 0.85, 1.0, 0.9)
-	style.set_border_width_all(2)
-	style.content_margin_left = 10
-	style.content_margin_right = 10
-	style.content_margin_top = 8
-	style.content_margin_bottom = 8
-	agent_task_panel.add_theme_stylebox_override("panel", style)
-	var body := VBoxContainer.new()
-	body.name = "body"
-	body.add_theme_constant_override("separation", 3)
-	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	agent_task_panel.add_child(body)
-	agent_task_title = Label.new()
-	agent_task_title.text = "TAREAS"
-	agent_task_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	agent_task_title.add_theme_font_size_override("font_size", 14)
-	agent_task_title.add_theme_color_override("font_color", Color(0.55, 0.95, 1.0))
-	agent_task_title.add_theme_color_override("font_outline_color", Color.BLACK)
-	agent_task_title.add_theme_constant_override("outline_size", 2)
-	body.add_child(agent_task_title)
-	root.add_child(agent_task_panel)
+	agent_task_panel = panel
+	agent_task_title = panel.get_node("body/AgentTaskTitle")
 
 
 ## White i-tooltip card shown above a selected building.
@@ -575,7 +656,7 @@ func build_building_card() -> void:
 	bld_card = Control.new()
 	bld_card.visible = false
 	bld_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bld_card.z_index = 9
+	bld_card.z_index = Z_CARD
 	bld_card.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	bld_card.clip_contents = false
 	bld_card.size = Vector2(CARD_W, CARD_H)
@@ -591,19 +672,19 @@ func build_building_card() -> void:
 	style.texture = host.ui_assets.tex(
 		"res://resources/ui/atlas/Sprites-Tooltip/UI_TooltipUI_SpriteSheet.png"
 	)
-	style.texture_margin_left = 18
-	style.texture_margin_right = 18
-	style.texture_margin_top = 18
-	style.texture_margin_bottom = 18
-	style.content_margin_left = 16
-	style.content_margin_right = 16
-	style.content_margin_top = 22
-	style.content_margin_bottom = 14
+	style.texture_margin_left = CARD_TEX_MARGIN
+	style.texture_margin_right = CARD_TEX_MARGIN
+	style.texture_margin_top = CARD_TEX_MARGIN
+	style.texture_margin_bottom = CARD_TEX_MARGIN
+	style.content_margin_left = CARD_PAD_X
+	style.content_margin_right = CARD_PAD_X
+	style.content_margin_top = CARD_PAD_TOP
+	style.content_margin_bottom = CARD_PAD_BOTTOM
 	panel.add_theme_stylebox_override("panel", style)
 	bld_card.add_child(panel)
 	var col := VBoxContainer.new()
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_theme_constant_override("separation", 6)
+	col.add_theme_constant_override("separation", CARD_SEP)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.add_child(col)
 	bld_card_title = Label.new()
@@ -613,8 +694,8 @@ func build_building_card() -> void:
 	var font: Font = host.ui_assets.ui_font()
 	if font != null:
 		bld_card_title.add_theme_font_override("font", font)
-	bld_card_title.add_theme_font_size_override("font_size", 30)
-	bld_card_title.add_theme_color_override("font_color", Color(0.55, 0.32, 0.08))
+	bld_card_title.add_theme_font_size_override("font_size", CARD_TITLE_FONT_SIZE)
+	bld_card_title.add_theme_color_override("font_color", CARD_TITLE_INK)
 	col.add_child(bld_card_title)
 	bld_card_body = Label.new()
 	bld_card_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -623,8 +704,8 @@ func build_building_card() -> void:
 	bld_card_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if font != null:
 		bld_card_body.add_theme_font_override("font", font)
-	bld_card_body.add_theme_font_size_override("font_size", 18)
-	bld_card_body.add_theme_color_override("font_color", Color(0.18, 0.18, 0.2))
+	bld_card_body.add_theme_font_size_override("font_size", CARD_BODY_FONT_SIZE)
+	bld_card_body.add_theme_color_override("font_color", CARD_BODY_INK)
 	col.add_child(bld_card_body)
 	var icon := TextureRect.new()
 	icon.texture = host.ui_assets.tex(
@@ -634,7 +715,7 @@ func build_building_card() -> void:
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.size = Vector2(ICON, ICON)
-	icon.position = Vector2((CARD_W - ICON) * 0.5, -ICON * 0.55)
+	icon.position = Vector2((CARD_W - ICON) * 0.5, -ICON * CARD_ICON_OVERHANG)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.z_index = 1
 	bld_card.add_child(icon)
@@ -671,120 +752,18 @@ func sync_building_card(sim: ThrongletSim, view: Rect2) -> void:
 	var hud_scale: float = host.cam_rig.hud_zoom_scale()
 	bld_card.pivot_offset = Vector2(size.x * 0.5, size.y)
 	bld_card.scale = Vector2(hud_scale, hud_scale)
-	var tip: Vector2 = host.cam_rig.to_iso(mark_world) + Vector2(0, -64.0)
+	var tip: Vector2 = host.cam_rig.to_iso(mark_world) + CARD_OFFSET
 	bld_card.position = Vector2(tip.x - size.x * 0.5, tip.y - size.y)
 	bld_card.visible = true
 
 
-## Selected thronglet needs tooltip card.
-func build_need_card(root: Control) -> void:
+## Binds need card from NeedCard.tscn.
+func bind_need_card(card: Control) -> void:
 	host.need_fills.clear()
-	const GRID_W := 210.0
-	const GRID_H := 108.0
-	const PAD := 7.0
-	const TOP := 25.0
-	const CARD_W := GRID_W + PAD * 2.0
-	const CARD_H := GRID_H + TOP + PAD
-	const COL_SPLIT := 105.0
-	const ROW_H := GRID_H / 3.0
-	const GAUGE_W := 72.0
-	const GAUGE_H := 12.0
-	const ICON := 52.0
-	const CARD_SCALE := 0.75
-	host.need_card = Control.new()
-	host.need_card.visible = false
-	host.need_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.need_card.z_index = 18
-	host.need_card.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	host.need_card.custom_minimum_size = Vector2(CARD_W, CARD_H)
-	host.need_card.size = Vector2(CARD_W, CARD_H)
-	host.need_card.scale = Vector2(CARD_SCALE, CARD_SCALE)
-	host.need_card.set_meta("card_scale", CARD_SCALE)
-	root.add_child(host.need_card)
-	var panel := PanelContainer.new()
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var style := StyleBoxTexture.new()
-	style.texture = host.ui_assets.tex("res://resources/ui/tooltip_panel.png")
-	style.texture_margin_left = 4
-	style.texture_margin_right = 4
-	style.texture_margin_top = 4
-	style.texture_margin_bottom = 4
-	style.content_margin_left = 0
-	style.content_margin_right = 0
-	style.content_margin_top = 0
-	style.content_margin_bottom = 0
-	panel.add_theme_stylebox_override("panel", style)
-	host.need_card.add_child(panel)
-	const LINE := 2.0
-	const LINE_COLOR := Color(255.0 / 255.0, 203.0 / 255.0, 0.0)
-	var vline := ColorRect.new()
-	vline.color = LINE_COLOR
-	vline.position = Vector2(PAD + COL_SPLIT - LINE * 0.5, TOP)
-	vline.size = Vector2(LINE, GRID_H)
-	vline.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.need_card.add_child(vline)
-	for r in 2:
-		var hline := ColorRect.new()
-		hline.color = LINE_COLOR
-		hline.position = Vector2(PAD, TOP + ROW_H * float(r + 1) - LINE * 0.5)
-		hline.size = Vector2(GRID_W, LINE)
-		hline.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		host.need_card.add_child(hline)
-	var names := ["ALIMENTADO", "ENTRETENIDO", "ASEADO"]
-	var font: Font = host.ui_assets.ui_font()
-	var gauge_tex: Texture2D = host.ui_assets.tex_rgba("res://resources/ui/tooltip_gauge.png")
-	var right_w := GRID_W - COL_SPLIT
-	var gauge_x := PAD + COL_SPLIT + (right_w - GAUGE_W) * 0.5
+	host.need_card = card
+	host.need_icon = card.get_node("NeedIcon")
 	for i in 3:
-		var row_y := TOP + ROW_H * float(i)
-		var tag := Label.new()
-		tag.text = names[i]
-		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		tag.position = Vector2(PAD, row_y)
-		tag.size = Vector2(COL_SPLIT, ROW_H)
-		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if font != null:
-			tag.add_theme_font_override("font", font)
-		tag.add_theme_font_size_override("font_size", 16)
-		tag.add_theme_constant_override("line_spacing", -6)
-		tag.add_theme_color_override("font_color", Color(0.06, 0.06, 0.08))
-		host.need_card.add_child(tag)
-		var gauge_y := row_y + (ROW_H - GAUGE_H) * 0.5
-		var track := NinePatchRect.new()
-		track.texture = gauge_tex
-		track.patch_margin_left = 4
-		track.patch_margin_right = 4
-		track.position = Vector2(gauge_x, gauge_y)
-		track.size = Vector2(GAUGE_W, GAUGE_H)
-		track.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		track.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		track.modulate = Color(0.62, 0.62, 0.64)
-		host.need_card.add_child(track)
-		var fill := NinePatchRect.new()
-		fill.texture = gauge_tex
-		fill.patch_margin_left = 4
-		fill.patch_margin_right = 4
-		fill.position = Vector2(gauge_x, gauge_y)
-		fill.size = Vector2(0.0, GAUGE_H)
-		fill.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		fill.visible = false
-		fill.modulate = Color(91.0 / 255.0, 198.0 / 255.0, 230.0 / 255.0)
-		fill.set_meta("gauge_w", GAUGE_W)
-		host.need_card.add_child(fill)
-		host.need_fills.append(fill)
-	host.need_icon = TextureRect.new()
-	host.need_icon.texture = host.ui_assets.tex("res://resources/ui/tooltip_info.png")
-	host.need_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	host.need_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	host.need_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	host.need_icon.size = Vector2(ICON, ICON)
-	host.need_icon.position = Vector2((CARD_W - ICON) * 0.5, -ICON * 0.5)
-	host.need_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.need_card.add_child(host.need_icon)
+		host.need_fills.append(card.get_node("NeedFill%d" % i))
 
 
 ## Fills need gauges and pollution throng marker.
@@ -802,41 +781,31 @@ func sync_need_bars() -> void:
 		if pollution_mark != null:
 			pollution_mark.visible = false
 		return
-	var view: Vector2 = host.get_viewport().get_visible_rect().size
-	var card_scale: float = float(host.need_card.get_meta("card_scale", 1.0))
-	var card_size: Vector2 = host.need_card.size * card_scale
-	if card_size.x < 1.0:
-		card_size = host.need_card.get_combined_minimum_size() * card_scale
-	var icon_over := 0.0
-	if host.need_icon != null:
-		icon_over = maxf(0.0, -host.need_icon.position.y) * card_scale
-	const HUD_LEFT := 36.0
-	host.need_card.position = Vector2(HUD_LEFT, (view.y - card_size.y) * 0.5 + icon_over * 0.35)
 	var amounts := [sim.fed[host.selected], sim.amused[host.selected], sim.clean[host.selected]]
 	for i in 3:
 		var fill: NinePatchRect = host.need_fills[i]
-		var amount: float = clampf(amounts[i] / 100.0, 0.0, 1.0)
+		var amount: float = clampf(amounts[i] / NEED_MAX, 0.0, 1.0)
 		var gauge_w: float = float(fill.get_meta("gauge_w"))
 		var width := gauge_w * amount
 		# Keep enough width for the 9-patch caps so a low need reads as a stub, not a dot.
 		if amount > 0.0:
-			width = maxf(width, 10.0)
+			width = maxf(width, GAUGE_MIN_FILL_W)
 		fill.size = Vector2(width, fill.size.y)
-		fill.visible = amount >= 0.02
+		fill.visible = amount >= GAUGE_MIN_SHOWN
 		# Original: cyan gauges; low needs tip red (video 68:00).
-		if amounts[i] < 35.0:
-			fill.modulate = Color(0.95, 0.28, 0.28)
+		if amounts[i] < NEED_LOW_RED:
+			fill.modulate = GAUGE_RED
 		else:
-			fill.modulate = Color(91.0 / 255.0, 198.0 / 255.0, 230.0 / 255.0)
+			fill.modulate = GAUGE_CYAN
 	if pollution_mark != null:
 		var origin: Vector2 = host.cam_rig.to_iso(
 			Vector2(sim.pos_x[host.selected], sim.pos_y[host.selected])
 		)
 		var dirty := (
-			sim.state[host.selected] == Catalog.ST_LIVING and sim.clean[host.selected] < 40.0
+			sim.state[host.selected] == Catalog.ST_LIVING and sim.clean[host.selected] < DIRTY_CLEAN
 		)
 		pollution_mark.visible = dirty
-		pollution_mark.position = origin + Vector2(-24, -28)
+		pollution_mark.position = origin + POLLUTION_THRONG_OFFSET
 
 
 ## AtlasTexture slice from the structures tileset.
@@ -847,7 +816,7 @@ func atlas_icon(icon: int) -> AtlasTexture:
 	atlas.atlas = host.ui_assets.tex("res://resources/structures/structures_tileset.png")
 	var col := icon % Catalog.ATLAS_COLUMNS
 	var row := int(icon / Catalog.ATLAS_COLUMNS)
-	atlas.region = Rect2(col * 16, row * 16, 16, 16)
+	atlas.region = Rect2(col * ATLAS_CELL, row * ATLAS_CELL, ATLAS_CELL, ATLAS_CELL)
 	_atlas_tex_cache[icon] = atlas
 	return atlas
 
@@ -908,9 +877,11 @@ func sync_market_sign(sim: ThrongletSim) -> void:
 				sprite.centered = true
 				sprite.texture = host.ui_assets.tex("res://resources/ui/new_item.png")
 				sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-				sprite.scale = Vector2(0.45, 0.45)
+				sprite.scale = MARKET_SIGN_SCALE
 				market_signs.add_child(sprite)
-			sprite.position = host.cam_rig.to_iso(Vector2(float(b.x), float(b.y))) + Vector2(8, -46)
+			sprite.position = (
+				host.cam_rig.to_iso(Vector2(float(b.x), float(b.y))) + MARKET_SIGN_OFFSET
+			)
 			sprite.visible = true
 			n += 1
 	for i in range(n, market_signs.get_child_count()):

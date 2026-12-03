@@ -8,6 +8,17 @@ const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 ## On-disk slot_0 save path exercised for regression probes.
 const SAVE = "/Users/egalan/Library/Application Support/Godot/app_userdata/Thronglets- Infinite/thronglets_slot_0.save"
 
+## Fixed sim step (s): 30 fps.
+const DT := 1.0 / 30.0
+## Frames simulated (50 s at DT).
+const RUN_FRAMES := 1500
+## Maxed need value used to keep agents near the mine work-ready.
+const NEED_FULL := 100.0
+## Frames between need top-ups of agents near the mine.
+const TOP_UP_EVERY := 15
+## Max agents topped up per pass.
+const TOP_UP_MAX := 8
+
 
 ## Defers probe execution until the SceneTree root is ready.
 func _init() -> void:
@@ -104,9 +115,9 @@ func _run() -> void:
 			continue
 		if _dist(sim.pos_x[i], sim.pos_y[i], float(mine.x), float(mine.y)) > 220.0:
 			continue
-		sim.fed[i] = maxf(sim.fed[i], 100.0)
-		sim.clean[i] = maxf(sim.clean[i], 100.0)
-		sim.amused[i] = maxf(sim.amused[i], 100.0)
+		sim.fed[i] = maxf(sim.fed[i], NEED_FULL)
+		sim.clean[i] = maxf(sim.clean[i], NEED_FULL)
+		sim.amused[i] = maxf(sim.amused[i], NEED_FULL)
 		ready += 1
 	print("NEAR_READY=%d view=%s" % [ready, str(sim.view_rect)])
 
@@ -118,14 +129,13 @@ func _run() -> void:
 	var saw_stock_up = false
 	var max_stock = stock0
 	var max_factory = factory0
-	var dt = 1.0 / 30.0
-	for _frame in 1500:
+	for _frame in RUN_FRAMES:
 		sim.modal = {}
 		sim.talk_pending = {}
 		sim.gaze_queue.clear()
 		sim.frozen = false
 		# Keep a handful near the mine work-ready (camera colony).
-		if (_frame % 15) == 0:
+		if (_frame % TOP_UP_EVERY) == 0:
 			var topped = 0
 			for i in sim.slot_count:
 				if sim.state[i] != Catalog.ST_LIVING:
@@ -135,13 +145,13 @@ func _run() -> void:
 					> Catalog.NEAR_BUILDING
 				):
 					continue
-				sim.fed[i] = 100.0
-				sim.clean[i] = 100.0
-				sim.amused[i] = 100.0
+				sim.fed[i] = NEED_FULL
+				sim.clean[i] = NEED_FULL
+				sim.amused[i] = NEED_FULL
 				topped += 1
-				if topped >= 8:
+				if topped >= TOP_UP_MAX:
 					break
-		sim._step(dt)
+		sim._step(DT)
 		var stock = int(mine.get("buffer", 0))
 		if stock > stock0:
 			saw_stock_up = true

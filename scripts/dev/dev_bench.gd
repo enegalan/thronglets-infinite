@@ -24,6 +24,268 @@ const TiovivoLabTune := preload("res://scripts/data/tune/tiovivo_lab_tune.gd")
 const PathLabScript := preload("res://scripts/dev/path_lab.gd")
 const WorldBootstrap := preload("res://scripts/presentation/world/world_bootstrap.gd")
 
+# --- Stage and camera ---
+## Pad cell where the preview thronglet and lab carousel are staged.
+const STAGE_CELL := Vector2i(8, 16)
+## Pad cell the camera centers on when the carousel lab opens.
+const LAB_CAM_CELL := Vector2i(12, 18)
+## Camera zoom applied when the carousel lab opens.
+const LAB_ZOOM := 1.6
+## Draw z_index of the bench overlay node.
+const BENCH_Z := 6
+## Alpha of the palette drag ghost prop.
+const GHOST_ALPHA := 0.45
+## World-unit margin around the camera view when listing grid cells to draw.
+const VIEW_CELL_MARGIN := 24.0
+
+# --- Panel layout ---
+## Gap in px between rails/bars and the screen edge.
+const PANEL_MARGIN := 4
+## Separation in px between controls in bench rows.
+const ROW_SEP := 4
+## Right edge of the prop palette rail.
+const PROP_RAIL_RIGHT := 56
+## Left edge of the prop inspector bar (just past the prop rail).
+const PROP_BAR_LEFT := 60
+## Top offset (from bottom) of the prop inspector bar.
+const PROP_BAR_TOP := -178
+## Right edge of the throng and effect rails.
+const SIDE_RAIL_RIGHT := 188
+## Left edge of the throng and effect bars (just past their rail).
+const SIDE_BAR_LEFT := 196
+## Top offset (from bottom) of the throng anim bar.
+const THRONG_BAR_TOP := -152
+## Top offset (from bottom) of the effect bar.
+const EFFECT_BAR_TOP := -188
+## Right edge of the carousel lab rail.
+const LAB_RAIL_RIGHT := 220
+## Left edge of the carousel lab bar (just past the lab rail).
+const LAB_BAR_LEFT := 228
+## Top offset (from bottom) of the carousel lab bar.
+const LAB_BAR_TOP := -132
+## Height in px of spin boxes and option buttons.
+const CONTROL_H := 22
+## Minimum size of inspector spin boxes.
+const SPIN_SIZE := Vector2(52, CONTROL_H)
+## Width of the one-letter label beside an inspector spin.
+const PAIR_LABEL_W := 16
+## Square size of prop palette icon buttons.
+const ICON_BUTTON_SIZE := Vector2(32, 32)
+## Square size of throng frame strip buttons.
+const FRAME_BUTTON_SIZE := Vector2(28, 28)
+## Minimum height of the frame strip scroller.
+const FRAME_STRIP_H := 32
+## Minimum height of text rows in clip/effect lists.
+const LIST_ROW_H := 20
+## Label column width in carousel lab rows.
+const LAB_LABEL_W := 54
+
+# --- Inspector spin ranges ---
+## Max prop footprint size in cells.
+const FOOTPRINT_MAX := 8
+## Min interaction reach in world units.
+const REACH_MIN := 4
+## Max interaction reach in world units.
+const REACH_MAX := 160
+## Symmetric range for sprite X/Y offset spins (world units).
+const OFFSET_SPIN := 160
+## Symmetric range for rotation spins (degrees).
+const ROT_SPIN := 180
+## Symmetric range for the z sort bias spin.
+const Z_SPIN := 40
+## Min sprite scale.
+const SCALE_MIN := 0.01
+## Max sprite scale.
+const SCALE_MAX := 3.0
+## Arrow step for scale spins.
+const SCALE_STEP := 0.05
+## Min clip FPS.
+const FPS_MIN := 0.5
+## Max clip FPS.
+const FPS_MAX := 24.0
+## Arrow step for the FPS spin.
+const FPS_STEP := 0.5
+## Typing precision of non-integer spins.
+const SPIN_FINE_STEP := 0.01
+
+# --- Overlay colors ---
+## Modulate for the armed/selected palette entry.
+const SELECTED_TINT := Color(1, 0.86, 0.4)
+## Modulate for palette entries with unsaved tune edits.
+const DIRTY_TINT := Color(0.65, 1.0, 0.7)
+## Footprint outline when a move or drop would not fit.
+const BLOCKED_EDGE := Color(1.0, 0.35, 0.3, 0.95)
+## Effect radius ring color.
+const EFFECT_RING_COLOR := Color(1.0, 0.75, 0.15, 1.0)
+## Effect radius ring line width.
+const EFFECT_RING_W := 2.4
+## Effect radius ring z_index (absolute).
+const EFFECT_RING_Z := 12
+## Segments used to draw effect and carousel rings.
+const RING_STEPS := 36
+## Segments used to draw a prop's reach ellipse.
+const REACH_STEPS := 28
+
+# --- Preview animation ---
+## Fallback FPS when a clip has no tuned fps.
+const DEFAULT_FPS := 8.0
+## Idle blink clock rate (ticks per second).
+const BLINK_RATE := 2.0
+## Ticks per idle blink cycle.
+const BLINK_CYCLE := 5
+## Tick in the cycle that shows the blink clip.
+const BLINK_PHASE := 4
+## Egg item preview frame rate.
+const EGG_FPS := 4.0
+## Frames in the egg item sheet loop.
+const EGG_FRAMES := 5
+## Roundabout structure preview frame rate.
+const ROUND_FPS := 8.0
+## Flower structure preview frame rate.
+const FLOWER_FPS := 6.0
+## Bath clip frame rate in the effect preview.
+const BATH_FPS := 4.0
+## First bath frame fully soaked (uses TUB_SOAK_LIFT).
+const BATH_SOAK_FRAME := 5
+## Frame span over which bath lift eases from enter to soak.
+const BATH_ENTER_SPAN := 4.0
+## Screen-Y sort bias so the thronglet draws over its pad.
+const SORT_LIFT := 8.0
+## Sort bias of clean sparkles above the thronglet.
+const SPARKLE_SORT := 0.4
+## Per-slot sort step so carousel riders keep a stable order.
+const RIDER_SORT_STEP := 0.01
+## Clamp on per-frame dt in the anim strip player (s).
+const MAX_FRAME_DT := 0.1
+
+# --- Effect preview needs ---
+## Full need value (needs are 0..100).
+const NEED_MAX := 100.0
+## Neutral staged need for the "need" effect and startup.
+const NEED_MID := 50.0
+## Staged low need so the effect visibly refills it.
+const NEED_LOW := 20.0
+## Staged high need for needs the effect does not touch.
+const NEED_HIGH := 70.0
+## Staged need for effects without a preset.
+const NEED_NEUTRAL := 40.0
+## Tolerance when checking a need reached its target.
+const NEED_EPS := 0.01
+## Seconds full before the eat preview drops fed again.
+const EAT_REFILL_DELAY := 1.2
+## Seconds between ball-play fun pulses.
+const BALL_PULSE := 1.2
+## Seconds between sponge strokes.
+const SPONGE_PULSE := 0.35
+## Fraction of the sponge stroke gain applied per pulse (tuned visually).
+const SPONGE_GAIN_SCALE := 0.25
+## Seconds clean before the mop preview drops clean again.
+const MOP_REFILL_DELAY := 1.5
+## Cells around the stage thronglet painted with goo.
+const GOO_SPILL := 2
+## Need gauge z_index.
+const GAUGE_Z := 20
+## Number of need gauge rows (fed, fun, clean).
+const GAUGE_COUNT := 3
+## Vertical px between need gauge rows.
+const GAUGE_ROW_H := 18.0
+## Size of a full need gauge bar.
+const GAUGE_BAR_SIZE := Vector2(90, 10)
+## Screen offset of the need gauge from the thronglet.
+const GAUGE_OFFSET := Vector2(-20, -56)
+
+# --- Carousel lab ---
+## Spin range for the carousel center offset (world units).
+const LAB_CENTER_SPIN := 64
+## Max for lab count spins (slots, wave size, boarding).
+const LAB_COUNT_MAX := 12
+## Max for lab timing spins (s).
+const LAB_TIME_MAX := 30.0
+## Arrow step for lab timing spins (s).
+const LAB_TIME_STEP := 0.25
+## Center offset used when the cfg array is malformed.
+const LAB_OFFSET_FALLBACK := 12.0
+## Seat spacing used when cfg spacing is negative.
+const LAB_SPACING_FALLBACK := 12.0
+## Default seat ring radius (and legacy cfg radius).
+const LAB_RADIUS := 4.0
+## Default directional frame offset for riders.
+const LAB_DIR_OFFSET := 4
+## Default minimum ride time (s).
+const LAB_MIN_STAY := 8.0
+## Default fun gained per second riding.
+const LAB_FUN_RATE := 2.5
+## Default fun at which riders get off.
+const LAB_RIDE_DONE := 95.0
+## Default seconds between admissions in interval mode.
+const LAB_INTERVAL := 2.0
+## Default pause between waves (s).
+const LAB_WAVE_PAUSE := 4.0
+## Default number of agents to spawn.
+const LAB_SPAWN_COUNT := 6
+## Default spawn ring radius around the carousel.
+const LAB_RING_RADIUS := 80.0
+## Default fun of spawned and re-entering agents.
+const LAB_START_FUN := 20.0
+## Min spawn ring radius jitter factor.
+const LAB_RING_JITTER_MIN := 0.7
+## Max spawn ring radius jitter factor.
+const LAB_RING_JITTER_MAX := 1.1
+## Random queue_t jitter for fresh spawns (s).
+const LAB_QUEUE_JITTER := 0.1
+## Random queue_t jitter for re-entering agents (s).
+const LAB_REENTER_JITTER := 0.2
+## Minimum gap between admissions in continuous mode (s).
+const LAB_CONTINUOUS_GAP := 0.15
+## Admission budget when the queue is off (effectively unlimited).
+const LAB_ADMIT_ANY := 99
+## Distance past the ring radius where exiting riders walk to.
+const LAB_EXIT_CLEAR := 28.0
+## Exit target offset from center when none was set.
+const LAB_EXIT_FALLBACK := Vector2(0, 40)
+## Walk speed of exiting agents.
+const LAB_EXIT_SPEED := 34.0
+## Distance to exit target that counts as arrived.
+const LAB_EXIT_ARRIVE := 3.0
+## Cooldown after exiting before re-entering (s).
+const LAB_COOLDOWN := 1.5
+## Walk speed of boarding agents.
+const LAB_BOARD_SPEED := 32.0
+## Distance to seat that counts as mounted.
+const LAB_SEAT_ARRIVE := 1.5
+## Walk speed of queuing agents.
+const LAB_QUEUE_SPEED := 22.0
+## Walk speed of agents holding near a seat.
+const LAB_HOLD_SPEED := 20.0
+## Agents farther than this from their seat walk to the hold point.
+const LAB_HOLD_DIST := 14.0
+## Hold point distance outside the seat.
+const LAB_APPROACH := 10.0
+## Queue ring rows (agents stagger by idx % rows).
+const LAB_QUEUE_ROWS := 3
+## Seatless queue ring gap past the ring radius.
+const LAB_QUEUE_GAP := 34.0
+## Seatless queue ring spacing between rows.
+const LAB_QUEUE_ROW := 8.0
+## Waiting (queue on) ring gap past the ring radius.
+const LAB_WAIT_GAP := 40.0
+## Waiting (queue on) ring spacing between rows.
+const LAB_WAIT_ROW := 10.0
+## Sprite lift of riding agents.
+const LAB_RIDE_LIFT := 2.0
+## Click pick radius for lab agents.
+const LAB_PICK_AGENT := 18.0
+## Click pick radius for the carousel center or base.
+const LAB_PICK_CAROUSEL := 28.0
+## Fixed step for single-stepping the paused lab (s).
+const LAB_FIXED_DT := 1.0 / 30.0
+## Vector lengths below this count as zero.
+const DIR_EPS := 0.001
+## Screen-X threshold before flipping a walking sprite.
+const FLIP_EPS := 0.01
+## Seat radius denominator below this is treated as degenerate.
+const SEAT_DENOM_EPS := 0.0001
+
 ## Main scene host providing camera, world drawer, and dev entry.
 var main = null
 ## Left scrollable rail for prop palette and layout actions.
@@ -170,11 +432,11 @@ var effect_play_button: Button
 ## Whether effect preview time is advancing.
 var effect_playing := true
 ## Staged throng hunger need for effect gauge display.
-var effect_fed := 50.0
+var effect_fed := NEED_MID
 ## Staged throng fun need for effect gauge display.
-var effect_fun := 50.0
+var effect_fun := NEED_MID
 ## Staged throng clean need for effect gauge display.
-var effect_clean := 50.0
+var effect_clean := NEED_MID
 ## Elapsed seconds within the looping effect preview.
 var effect_t := 0.0
 ## Short impulse timer for replay and ring flash.
@@ -252,11 +514,11 @@ var mirror := false
 ## Attaches to Main, creates the effect ring, and builds prop UI and gauge.
 func setup(host) -> void:
 	main = host
-	z_index = 6
+	z_index = BENCH_Z
 	effect_ring = Line2D.new()
-	effect_ring.width = 2.4
-	effect_ring.default_color = Color(1.0, 0.75, 0.15, 1.0)
-	effect_ring.z_index = 12
+	effect_ring.width = EFFECT_RING_W
+	effect_ring.default_color = EFFECT_RING_COLOR
+	effect_ring.z_index = EFFECT_RING_Z
 	effect_ring.z_as_relative = false
 	effect_ring.visible = false
 	add_child(effect_ring)
@@ -272,7 +534,7 @@ func open() -> void:
 	_clear_placed()
 	_paint_ground()
 	main.cam_rig.set_zoom(2.0)
-	main.camera.position = main.cam_rig.to_iso(Catalog.cell_world(Vector2i(8, 16)))
+	main.camera.position = main.cam_rig.to_iso(Catalog.cell_world(STAGE_CELL))
 	PropTune.load_saved()
 	ThrongTune.load_saved()
 	AnimTune.load_saved()
@@ -394,7 +656,7 @@ func tick() -> void:
 		var ghost := _row_for(drag_id)
 		if not ghost.is_empty():
 			var origin := Catalog.cell_world(_cursor_cell())
-			_paint_inst(draws, ghost, origin, 0.45, -1, _node_used)
+			_paint_inst(draws, ghost, origin, GHOST_ALPHA, -1, _node_used)
 	draws.sort_custom(func(a, b): return float(a.sy) < float(b.sy))
 	main.world_drawer.paint_props(draws)
 	_lift_nodes()
@@ -525,7 +787,7 @@ func _draw() -> void:
 			else Color(1.0, 0.82, 0.25, 0.28) if on else Color(0.35, 0.85, 0.5, 0.16)
 		)
 		var edge := (
-			Color(1.0, 0.35, 0.3, 0.95)
+			BLOCKED_EDGE
 			if bad
 			else Color(1.0, 0.9, 0.4, 0.95) if on else Color(0.55, 1.0, 0.7, 0.75)
 		)
@@ -543,7 +805,7 @@ func _draw() -> void:
 	var ghost_tune: Dictionary = PropTune.get_tune(drag_id)
 	var ghost_at := Catalog.cell_world(_cursor_cell())
 	var ghost_ok := _fits(ghost_at, ghost_tune.footprint, -1)
-	var ghost_edge := Color(0.55, 0.86, 1.0, 0.95) if ghost_ok else Color(1.0, 0.35, 0.3, 0.95)
+	var ghost_edge := Color(0.55, 0.86, 1.0, 0.95) if ghost_ok else BLOCKED_EDGE
 	var ghost_fill := Color(0.4, 0.7, 1.0, 0.14) if ghost_ok else Color(0.9, 0.25, 0.2, 0.2)
 	for cell in _cells(ghost_at, ghost_tune.footprint):
 		_stroke(cell, poly, ghost_edge, ghost_fill)
@@ -805,7 +1067,11 @@ func _row_for(id: String) -> Dictionary:
 
 ## Idle clip name for throng preview at a given time.
 func _throng_idle_clip(time: float) -> String:
-	return "ThrongA_Default Blink" if int(time * 2.0) % 5 == 4 else "ThrongA_Default"
+	return (
+		"ThrongA_Default Blink"
+		if int(time * BLINK_RATE) % BLINK_CYCLE == BLINK_PHASE
+		else "ThrongA_Default"
+	)
 
 
 ## Appends world draw entries and structure sprites for one placement.
@@ -893,12 +1159,12 @@ func _frame_of(row: Dictionary) -> int:
 		return frame
 	if str(row.group) == "item":
 		if kind == Catalog.ITEM_EGG:
-			return AnimTune.sheet_frame("egg", posmod(int(time * 4.0), 5))
+			return AnimTune.sheet_frame("egg", posmod(int(time * EGG_FPS), EGG_FRAMES))
 		return main.anim_frames.prop_frame(Catalog.icon_for_item(kind))
 	if kind == Catalog.BLD_ROUND:
-		return posmod(int(time * 8.0), StructureTextures.ROUND_ANIM_N)
+		return posmod(int(time * ROUND_FPS), StructureTextures.ROUND_ANIM_N)
 	if kind == Catalog.BLD_FLOWER:
-		return posmod(int(time * 6.0), StructureTextures.FLOWER_ANIM_N)
+		return posmod(int(time * FLOWER_FPS), StructureTextures.FLOWER_ANIM_N)
 	return main.anim_frames.prop_frame(int(row.icon))
 
 
@@ -1152,7 +1418,7 @@ func _index_of(uid: int) -> int:
 
 ## Pad cells currently visible for grid overlay drawing.
 func _view_cells() -> Array[Vector2i]:
-	var rect: Rect2 = main.cam_rig.world_view().grow(24.0)
+	var rect: Rect2 = main.cam_rig.world_view().grow(VIEW_CELL_MARGIN)
 	var tile := float(Catalog.TILE)
 	var x0 := int(floor(rect.position.x / tile))
 	var y0 := int(floor(rect.position.y / tile))
@@ -1193,10 +1459,10 @@ func _build_ui() -> void:
 	var root: Control = main.ui.get_child(0)
 	rail = PanelContainer.new()
 	rail.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	rail.offset_left = 4
-	rail.offset_top = 4
-	rail.offset_right = 56
-	rail.offset_bottom = -4
+	rail.offset_left = PANEL_MARGIN
+	rail.offset_top = PANEL_MARGIN
+	rail.offset_right = PROP_RAIL_RIGHT
+	rail.offset_bottom = -PANEL_MARGIN
 	rail.mouse_filter = Control.MOUSE_FILTER_STOP
 	rail.theme = theme
 	rail.visible = false
@@ -1214,10 +1480,10 @@ func _build_ui() -> void:
 
 	bar = PanelContainer.new()
 	bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	bar.offset_left = 60
-	bar.offset_top = -178
-	bar.offset_right = -4
-	bar.offset_bottom = -4
+	bar.offset_left = PROP_BAR_LEFT
+	bar.offset_top = PROP_BAR_TOP
+	bar.offset_right = -PANEL_MARGIN
+	bar.offset_bottom = -PANEL_MARGIN
 	bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	bar.theme = theme
 	bar.visible = false
@@ -1231,18 +1497,18 @@ func _build_ui() -> void:
 	name_label.clip_text = true
 	box.add_child(name_label)
 	var metrics := HBoxContainer.new()
-	metrics.add_theme_constant_override("separation", 4)
-	grid_x = _spin(1, 8, 1, true)
-	grid_y = _spin(1, 8, 1, true)
-	reach_x = _spin(4, 160, 1)
-	reach_y = _spin(4, 160, 1)
-	scale_box = _spin(0.01, 3.0, 0.05)
-	off_x = _spin(-160, 160, 1)
-	off_y = _spin(-160, 160, 1)
-	active_x = _spin(-160, 160, 1)
-	active_y = _spin(-160, 160, 1)
-	z_box = _spin(-40, 40, 1)
-	rot_box = _spin(-180, 180, 1)
+	metrics.add_theme_constant_override("separation", ROW_SEP)
+	grid_x = _spin(1, FOOTPRINT_MAX, 1, true)
+	grid_y = _spin(1, FOOTPRINT_MAX, 1, true)
+	reach_x = _spin(REACH_MIN, REACH_MAX, 1)
+	reach_y = _spin(REACH_MIN, REACH_MAX, 1)
+	scale_box = _spin(SCALE_MIN, SCALE_MAX, SCALE_STEP)
+	off_x = _spin(-OFFSET_SPIN, OFFSET_SPIN, 1)
+	off_y = _spin(-OFFSET_SPIN, OFFSET_SPIN, 1)
+	active_x = _spin(-OFFSET_SPIN, OFFSET_SPIN, 1)
+	active_y = _spin(-OFFSET_SPIN, OFFSET_SPIN, 1)
+	z_box = _spin(-Z_SPIN, Z_SPIN, 1)
+	rot_box = _spin(-ROT_SPIN, ROT_SPIN, 1)
 	grid_x.tooltip_text = "Celdas que ocupa en X"
 	grid_y.tooltip_text = "Celdas que ocupa en Y"
 	reach_x.tooltip_text = "Eje X de la elipse de interaccion (pixeles de mundo). Los thronglets se acercan por este anillo."
@@ -1267,7 +1533,7 @@ func _build_ui() -> void:
 	_pair(metrics, "R", rot_box)
 	box.add_child(metrics)
 	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 4)
+	actions.add_theme_constant_override("separation", ROW_SEP)
 	actions.add_child(_text_button("RESET", _reset_kind))
 	quit_button = _text_button("QUITAR", _remove_selected)
 	actions.add_child(quit_button)
@@ -1311,7 +1577,7 @@ func _build_list() -> void:
 	var multi := Button.new()
 	multi.icon = main.ui_assets.tex("res://resources/ui/face_base.png")
 	multi.tooltip_text = "MULTI"
-	multi.custom_minimum_size = Vector2(32, 32)
+	multi.custom_minimum_size = ICON_BUTTON_SIZE
 	multi.expand_icon = true
 	multi.focus_mode = Control.FOCUS_NONE
 	multi.button_down.connect(_begin_drag.bind(THRONG_ID))
@@ -1344,7 +1610,7 @@ func _add_palette(row: Dictionary) -> void:
 	var button := Button.new()
 	button.icon = main.world_marks_ui.atlas_icon(int(row.icon))
 	button.tooltip_text = str(row.label)
-	button.custom_minimum_size = Vector2(32, 32)
+	button.custom_minimum_size = ICON_BUTTON_SIZE
 	button.expand_icon = true
 	button.focus_mode = Control.FOCUS_NONE
 	button.button_down.connect(_begin_drag.bind(str(row.id)))
@@ -1366,11 +1632,11 @@ func _spin(lo: float, hi: float, step: float, whole: bool = false) -> SpinBox:
 	var box := SpinBox.new()
 	box.min_value = lo
 	box.max_value = hi
-	box.step = step if whole else 0.01
-	if not whole and not is_equal_approx(step, 0.01):
+	box.step = step if whole else SPIN_FINE_STEP
+	if not whole and not is_equal_approx(step, SPIN_FINE_STEP):
 		box.custom_arrow_step = step
 	box.rounded = whole
-	box.custom_minimum_size = Vector2(52, 22)
+	box.custom_minimum_size = SPIN_SIZE
 	box.update_on_text_changed = whole
 	box.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return box
@@ -1380,7 +1646,7 @@ func _spin(lo: float, hi: float, step: float, whole: bool = false) -> SpinBox:
 func _pair(row: HBoxContainer, title: String, box: SpinBox) -> void:
 	var label := Label.new()
 	label.text = title
-	label.custom_minimum_size = Vector2(16, 0)
+	label.custom_minimum_size = Vector2(PAIR_LABEL_W, 0)
 	row.add_child(label)
 	row.add_child(box)
 
@@ -1498,9 +1764,9 @@ func _mark_buttons() -> void:
 		if str(id) == drag_id:
 			button.modulate = Color(0.65, 0.88, 1.0)
 		elif picked.has(str(id)) or str(id) == armed:
-			button.modulate = Color(1, 0.86, 0.4)
+			button.modulate = SELECTED_TINT
 		elif dirty:
-			button.modulate = Color(0.65, 1.0, 0.7)
+			button.modulate = DIRTY_TINT
 		else:
 			button.modulate = Color.WHITE
 
@@ -1669,7 +1935,7 @@ func _stroke_reach(origin: Vector2, tune: Dictionary, color: Color) -> void:
 	var size: Vector2i = tune.footprint
 	var center: Vector2 = origin + Catalog.footprint_center(size)
 	var pts := PackedVector2Array()
-	var steps := 28
+	var steps := REACH_STEPS
 	for i in steps + 1:
 		var ang := TAU * float(i) / float(steps)
 		var world := center + Vector2(cos(ang) * reach.x, sin(ang) * reach.y)
@@ -1682,10 +1948,10 @@ func _stroke_reach(origin: Vector2, tune: Dictionary, color: Color) -> void:
 func _build_throng_ui(theme: Theme, root: Control) -> void:
 	throng_rail = PanelContainer.new()
 	throng_rail.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	throng_rail.offset_left = 4
-	throng_rail.offset_top = 4
-	throng_rail.offset_right = 188
-	throng_rail.offset_bottom = -4
+	throng_rail.offset_left = PANEL_MARGIN
+	throng_rail.offset_top = PANEL_MARGIN
+	throng_rail.offset_right = SIDE_RAIL_RIGHT
+	throng_rail.offset_bottom = -PANEL_MARGIN
 	throng_rail.mouse_filter = Control.MOUSE_FILTER_STOP
 	throng_rail.theme = theme
 	throng_rail.visible = false
@@ -1711,10 +1977,10 @@ func _build_throng_ui(theme: Theme, root: Control) -> void:
 
 	throng_bar = PanelContainer.new()
 	throng_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	throng_bar.offset_left = 196
-	throng_bar.offset_top = -152
-	throng_bar.offset_right = -4
-	throng_bar.offset_bottom = -4
+	throng_bar.offset_left = SIDE_BAR_LEFT
+	throng_bar.offset_top = THRONG_BAR_TOP
+	throng_bar.offset_right = -PANEL_MARGIN
+	throng_bar.offset_bottom = -PANEL_MARGIN
 	throng_bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	throng_bar.theme = theme
 	throng_bar.visible = false
@@ -1728,12 +1994,12 @@ func _build_throng_ui(theme: Theme, root: Control) -> void:
 	throng_name.clip_text = true
 	box.add_child(throng_name)
 	var metrics := HBoxContainer.new()
-	metrics.add_theme_constant_override("separation", 4)
-	fps_box = _spin(0.5, 24.0, 0.5)
-	throng_scale = _spin(0.01, 3.0, 0.05)
-	throng_x = _spin(-160, 160, 1)
-	throng_y = _spin(-160, 160, 1)
-	throng_rot = _spin(-180, 180, 1)
+	metrics.add_theme_constant_override("separation", ROW_SEP)
+	fps_box = _spin(FPS_MIN, FPS_MAX, FPS_STEP)
+	throng_scale = _spin(SCALE_MIN, SCALE_MAX, SCALE_STEP)
+	throng_x = _spin(-OFFSET_SPIN, OFFSET_SPIN, 1)
+	throng_y = _spin(-OFFSET_SPIN, OFFSET_SPIN, 1)
+	throng_rot = _spin(-ROT_SPIN, ROT_SPIN, 1)
 	fps_box.tooltip_text = "Fotogramas por segundo. Un frame, mitosis y el bano no guardan fps."
 	throng_scale.tooltip_text = "Escala. Aplica a frames/clips seleccionados."
 	throng_x.tooltip_text = "Offset X. Aplica a frames/clips seleccionados."
@@ -1746,7 +2012,7 @@ func _build_throng_ui(theme: Theme, root: Control) -> void:
 	_pair(metrics, "R", throng_rot)
 	box.add_child(metrics)
 	var frame_scroll := ScrollContainer.new()
-	frame_scroll.custom_minimum_size = Vector2(0, 32)
+	frame_scroll.custom_minimum_size = Vector2(0, FRAME_STRIP_H)
 	frame_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	frame_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	strip = HBoxContainer.new()
@@ -1754,7 +2020,7 @@ func _build_throng_ui(theme: Theme, root: Control) -> void:
 	frame_scroll.add_child(strip)
 	box.add_child(frame_scroll)
 	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 4)
+	actions.add_theme_constant_override("separation", ROW_SEP)
 	play_button = _text_button("PAUSA", _toggle_play)
 	actions.add_child(play_button)
 	actions.add_child(_text_button("<", _step.bind(-1)))
@@ -1767,7 +2033,7 @@ func _build_throng_ui(theme: Theme, root: Control) -> void:
 	actions.add_child(_text_button("RESET", _reset_clip))
 	box.add_child(actions)
 	var save_row := HBoxContainer.new()
-	save_row.add_theme_constant_override("separation", 4)
+	save_row.add_theme_constant_override("separation", ROW_SEP)
 	save_row.add_child(_text_button("SAVE & RESTART", _save_restart))
 	save_row.add_child(_text_button("PROPS", _show_props))
 	save_row.add_child(_text_button("EFFECTS", _show_effects))
@@ -1793,10 +2059,10 @@ func _build_throng_ui(theme: Theme, root: Control) -> void:
 func _build_effect_ui(theme: Theme, root: Control) -> void:
 	effect_rail = PanelContainer.new()
 	effect_rail.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	effect_rail.offset_left = 4
-	effect_rail.offset_top = 4
-	effect_rail.offset_right = 188
-	effect_rail.offset_bottom = -4
+	effect_rail.offset_left = PANEL_MARGIN
+	effect_rail.offset_top = PANEL_MARGIN
+	effect_rail.offset_right = SIDE_RAIL_RIGHT
+	effect_rail.offset_bottom = -PANEL_MARGIN
 	effect_rail.mouse_filter = Control.MOUSE_FILTER_STOP
 	effect_rail.theme = theme
 	effect_rail.visible = false
@@ -1814,10 +2080,10 @@ func _build_effect_ui(theme: Theme, root: Control) -> void:
 
 	effect_bar = PanelContainer.new()
 	effect_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	effect_bar.offset_left = 196
-	effect_bar.offset_top = -188
-	effect_bar.offset_right = -4
-	effect_bar.offset_bottom = -4
+	effect_bar.offset_left = SIDE_BAR_LEFT
+	effect_bar.offset_top = EFFECT_BAR_TOP
+	effect_bar.offset_right = -PANEL_MARGIN
+	effect_bar.offset_bottom = -PANEL_MARGIN
 	effect_bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	effect_bar.theme = theme
 	effect_bar.visible = false
@@ -1834,13 +2100,13 @@ func _build_effect_ui(theme: Theme, root: Control) -> void:
 	effect_live.clip_text = true
 	box.add_child(effect_live)
 	effect_look = HBoxContainer.new()
-	effect_look.add_theme_constant_override("separation", 4)
+	effect_look.add_theme_constant_override("separation", ROW_SEP)
 	box.add_child(effect_look)
 	effect_metrics = HBoxContainer.new()
-	effect_metrics.add_theme_constant_override("separation", 4)
+	effect_metrics.add_theme_constant_override("separation", ROW_SEP)
 	box.add_child(effect_metrics)
 	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 4)
+	actions.add_theme_constant_override("separation", ROW_SEP)
 	effect_play_button = _text_button("PAUSA", _toggle_effect_play)
 	actions.add_child(effect_play_button)
 	actions.add_child(_text_button("REPLAY", _replay_effect))
@@ -1879,7 +2145,7 @@ func _build_effect_list() -> void:
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.clip_text = true
 		button.focus_mode = Control.FOCUS_NONE
-		button.custom_minimum_size = Vector2(0, 20)
+		button.custom_minimum_size = Vector2(0, LIST_ROW_H)
 		button.pressed.connect(_select_effect.bind(str(row.id)))
 		effect_list.add_child(button)
 		effect_buttons[str(row.id)] = button
@@ -1943,7 +2209,7 @@ func _fill_effect_look(tune: Dictionary) -> void:
 	clip_label.text = "CLIP"
 	effect_look.add_child(clip_label)
 	effect_clip_box = OptionButton.new()
-	effect_clip_box.custom_minimum_size = Vector2(180, 22)
+	effect_clip_box.custom_minimum_size = Vector2(180, CONTROL_H)
 	effect_clip_box.focus_mode = Control.FOCUS_NONE
 	var clip_names: PackedStringArray = ThrongTune.game_names()
 	var rest: PackedStringArray = ThrongTune.rest_names()
@@ -1958,7 +2224,7 @@ func _fill_effect_look(tune: Dictionary) -> void:
 	fx_label.text = "FX"
 	effect_look.add_child(fx_label)
 	effect_fx_box = OptionButton.new()
-	effect_fx_box.custom_minimum_size = Vector2(90, 22)
+	effect_fx_box.custom_minimum_size = Vector2(90, CONTROL_H)
 	effect_fx_box.focus_mode = Control.FOCUS_NONE
 	for fx in EffectTune.FX_CHOICES:
 		effect_fx_box.add_item(str(fx))
@@ -2039,9 +2305,9 @@ func _mark_effects() -> void:
 		var button: Button = effect_buttons[id]
 		var dirty := EffectTune.is_dirty(str(id))
 		if str(id) == effect_id:
-			button.modulate = Color(1, 0.86, 0.4)
+			button.modulate = SELECTED_TINT
 		elif dirty:
-			button.modulate = Color(0.65, 1.0, 0.7)
+			button.modulate = DIRTY_TINT
 		else:
 			button.modulate = Color.WHITE
 
@@ -2110,33 +2376,33 @@ func _effect_reset_needs() -> void:
 	effect_pulse = 0.0
 	match effect_id:
 		"goo", "feat:fire":
-			effect_fed = 100.0
-			effect_fun = 100.0
-			effect_clean = 100.0
+			effect_fed = NEED_MAX
+			effect_fun = NEED_MAX
+			effect_clean = NEED_MAX
 		"need":
-			effect_fed = 50.0
-			effect_fun = 50.0
-			effect_clean = 50.0
+			effect_fed = NEED_MID
+			effect_fun = NEED_MID
+			effect_clean = NEED_MID
 		"act:eat":
-			effect_fed = 20.0
-			effect_fun = 70.0
-			effect_clean = 70.0
+			effect_fed = NEED_LOW
+			effect_fun = NEED_HIGH
+			effect_clean = NEED_HIGH
 		"act:bath", "act:sponge", "act:mop", "feat:curer":
-			effect_fed = 70.0
-			effect_fun = 70.0
-			effect_clean = 20.0
+			effect_fed = NEED_HIGH
+			effect_fun = NEED_HIGH
+			effect_clean = NEED_LOW
 		"act:play", "act:ball", "act:round", "visit:theatre", "aura:flower", "aura:statue", "aura:wood", "aura:ball", "feat:totem":
-			effect_fed = 70.0
-			effect_fun = 20.0
-			effect_clean = 70.0
+			effect_fed = NEED_HIGH
+			effect_fun = NEED_LOW
+			effect_clean = NEED_HIGH
 		"visit:dwell", "visit:fancy":
-			effect_fed = 20.0
-			effect_fun = 70.0
-			effect_clean = 20.0
+			effect_fed = NEED_LOW
+			effect_fun = NEED_HIGH
+			effect_clean = NEED_LOW
 		_:
-			effect_fed = 40.0
-			effect_fun = 40.0
-			effect_clean = 40.0
+			effect_fed = NEED_NEUTRAL
+			effect_fun = NEED_NEUTRAL
+			effect_clean = NEED_NEUTRAL
 
 
 ## Catalog building kind drawn as effect partner, if any.
@@ -2183,10 +2449,10 @@ func _stage_effect() -> void:
 	effect_playing = true
 	_sync_effect_play_button()
 	_effect_reset_needs()
-	var throng_cell := Vector2i(8, 16)
+	var throng_cell := STAGE_CELL
 	if effect_id == "goo":
-		for oy in range(-2, 3):
-			for ox in range(-2, 3):
+		for oy in range(-GOO_SPILL, GOO_SPILL + 1):
+			for ox in range(-GOO_SPILL, GOO_SPILL + 1):
 				var cell := throng_cell + Vector2i(ox, oy)
 				main.tilemap.set_cell(
 					cell,
@@ -2229,48 +2495,50 @@ func _tick_effect(dt: float) -> void:
 		"need":
 			pass
 		"visit:dwell", "visit:fancy", "visit:theatre":
-			effect_fed = minf(100.0, effect_fed + float(tune.fed) * step)
-			effect_clean = minf(100.0, effect_clean + float(tune.clean) * step)
-			effect_fun = minf(100.0, effect_fun + float(tune.fun) * step)
+			effect_fed = minf(NEED_MAX, effect_fed + float(tune.fed) * step)
+			effect_clean = minf(NEED_MAX, effect_clean + float(tune.clean) * step)
+			effect_fun = minf(NEED_MAX, effect_fun + float(tune.fun) * step)
 		"aura:flower", "aura:statue", "aura:wood", "feat:totem", "aura:ball":
-			effect_fun = minf(100.0, effect_fun + float(tune.fun) * step)
+			effect_fun = minf(NEED_MAX, effect_fun + float(tune.fun) * step)
 		"feat:curer":
-			effect_fed = minf(100.0, effect_fed + float(tune.fed) * step)
-			effect_clean = minf(100.0, effect_clean + float(tune.clean) * step)
-			effect_fun = minf(100.0, effect_fun + float(tune.fun) * step)
+			effect_fed = minf(NEED_MAX, effect_fed + float(tune.fed) * step)
+			effect_clean = minf(NEED_MAX, effect_clean + float(tune.clean) * step)
+			effect_fun = minf(NEED_MAX, effect_fun + float(tune.fun) * step)
 		"feat:fire":
 			effect_clean = maxf(0.0, effect_clean - float(tune.clean) * step)
 		"act:bath":
-			effect_clean = minf(100.0, effect_clean + float(tune.clean) * step)
+			effect_clean = minf(NEED_MAX, effect_clean + float(tune.clean) * step)
 		"act:play", "act:round":
-			effect_fun = minf(100.0, effect_fun + float(tune.fun) * step)
+			effect_fun = minf(NEED_MAX, effect_fun + float(tune.fun) * step)
 		"act:eat":
 			effect_pulse += step
 			if effect_pulse >= float(tune.bite):
 				effect_pulse = 0.0
 				effect_fed = float(tune.fed)
 				effect_t = 0.0
-			elif effect_fed >= float(tune.fed) - 0.01 and effect_t > 1.2:
-				effect_fed = 20.0
+			elif effect_fed >= float(tune.fed) - NEED_EPS and effect_t > EAT_REFILL_DELAY:
+				effect_fed = NEED_LOW
 		"act:ball":
 			effect_pulse += step
-			if effect_pulse >= 1.2:
+			if effect_pulse >= BALL_PULSE:
 				effect_pulse = 0.0
-				effect_fun = minf(100.0, effect_fun + float(tune.fun))
+				effect_fun = minf(NEED_MAX, effect_fun + float(tune.fun))
 		"act:sponge":
 			effect_pulse += step
-			if effect_pulse >= 0.35:
+			if effect_pulse >= SPONGE_PULSE:
 				effect_pulse = 0.0
 				var stroke := float(tune.stroke_cap)
-				effect_clean = minf(100.0, effect_clean + stroke * float(tune.gain) * 0.25)
+				effect_clean = minf(
+					NEED_MAX, effect_clean + stroke * float(tune.gain) * SPONGE_GAIN_SCALE
+				)
 		"act:mop":
 			effect_pulse += step
 			if effect_pulse >= 1.0:
 				effect_pulse = 0.0
 				effect_clean = float(tune.clean)
 				effect_t = 0.0
-			elif effect_clean >= float(tune.clean) - 0.01 and effect_t > 1.5:
-				effect_clean = 20.0
+			elif effect_clean >= float(tune.clean) - NEED_EPS and effect_t > MOP_REFILL_DELAY:
+				effect_clean = NEED_LOW
 
 
 ## World anchor for the staged effect thronglet.
@@ -2278,7 +2546,7 @@ func _effect_throng_origin() -> Vector2:
 	for inst in placed:
 		if str(inst.id) == THRONG_ID:
 			return _live_at(inst)
-	return Catalog.cell_world(Vector2i(8, 16))
+	return Catalog.cell_world(STAGE_CELL)
 
 
 ## World position for partner prop/building beside throng.
@@ -2305,9 +2573,9 @@ func _paint_effect_partner(draws: Array, origin: Vector2, alpha: float) -> float
 		var before := draws.size()
 		var prop_frame := -1
 		if kind == Catalog.BLD_ROUND:
-			prop_frame = posmod(int(effect_t * 8.0), StructureTextures.ROUND_ANIM_N)
+			prop_frame = posmod(int(effect_t * ROUND_FPS), StructureTextures.ROUND_ANIM_N)
 		elif kind == Catalog.BLD_FLOWER:
-			prop_frame = posmod(int(effect_t * 6.0), StructureTextures.FLOWER_ANIM_N)
+			prop_frame = posmod(int(effect_t * FLOWER_FPS), StructureTextures.FLOWER_ANIM_N)
 		_paint_building(draws, kind, partner_at, alpha, prop_frame)
 		if draws.size() > before:
 			return float(draws[draws.size() - 1].get("sy", 0.0)) + 1.0
@@ -2333,11 +2601,11 @@ func _paint_effect_throng(draws: Array, origin: Vector2, alpha: float) -> void:
 		return
 	var clip := effect_clip
 	var box: Vector2i = ThrongClips.CLIPS.get(clip, Vector2i(ThrongClips.BASE, 1))
-	var fps := float(ThrongTune.get_tune(clip).get("fps", 8.0))
+	var fps := float(ThrongTune.get_tune(clip).get("fps", DEFAULT_FPS))
 	var index := 0
 	if box.y > 1:
 		if clip == BATH_CLIP:
-			index = clampi(int(effect_t * 4.0) % box.y, 0, box.y - 1)
+			index = clampi(int(effect_t * BATH_FPS) % box.y, 0, box.y - 1)
 		else:
 			index = posmod(int(effect_t * fps), box.y)
 	var frame := ThrongClips.frame_at(clip, index)
@@ -2348,14 +2616,14 @@ func _paint_effect_throng(draws: Array, origin: Vector2, alpha: float) -> void:
 		pos = origin + Catalog.TUB_SEAT_OFF + off
 		lift = _bath_lift(index)
 	if is_nan(sort_y):
-		sort_y = main.cam_rig.to_iso(origin).y + 8.0
+		sort_y = main.cam_rig.to_iso(origin).y + SORT_LIFT
 	else:
-		sort_y = maxf(sort_y, main.cam_rig.to_iso(origin).y + 8.0)
+		sort_y = maxf(sort_y, main.cam_rig.to_iso(origin).y + SORT_LIFT)
 	main.iso_draw.push_iso(
 		draws, pos, frame, Color(1, 1, 1, alpha), lift, ThrongTune.frame_scale(clip, index), sort_y
 	)
 	draws[draws.size() - 1]["rot"] = ThrongTune.frame_rot(clip, index)
-	draws[draws.size() - 1]["dirty"] = 1.0 - clampf(effect_clean / 100.0, 0.0, 1.0)
+	draws[draws.size() - 1]["dirty"] = 1.0 - clampf(effect_clean / NEED_MAX, 0.0, 1.0)
 	_paint_effect_fx(draws, pos, sort_y + 1.0, tune)
 
 
@@ -2365,12 +2633,14 @@ func _paint_effect_fx(draws: Array, pos: Vector2, sort_y: float, tune: Dictionar
 		"act:sponge":
 			main.iso_draw.paint_sponge_suds(draws, pos, sort_y, effect_t, tune)
 		"act:wash_sparkle", "act:bath_exit":
-			main.iso_draw.paint_clean_sparkle(draws, pos, sort_y + 0.4, tune, 1.0, -1.0, effect_t)
+			main.iso_draw.paint_clean_sparkle(
+				draws, pos, sort_y + SPARKLE_SORT, tune, 1.0, -1.0, effect_t
+			)
 		"act:mop":
 			main.iso_draw.paint_clean_sparkle(
 				draws,
 				pos,
-				sort_y + 0.4,
+				sort_y + SPARKLE_SORT,
 				EffectTune.get_tune("act:wash_sparkle"),
 				1.0,
 				-1.0,
@@ -2386,16 +2656,16 @@ func _build_effect_gauge() -> void:
 	effect_gauge = Control.new()
 	effect_gauge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	effect_gauge.visible = false
-	effect_gauge.z_index = 20
+	effect_gauge.z_index = GAUGE_Z
 	root.add_child(effect_gauge)
 	effect_gauge_fills.clear()
 	effect_gauge_labels.clear()
 	var names := ["FED", "FUN", "CLEAN"]
 	var colors := [Color(0.86, 0.22, 0.24), Color(0.95, 0.72, 0.22), Color(0.32, 0.62, 0.9)]
-	for i in 3:
+	for i in GAUGE_COUNT:
 		var row := HBoxContainer.new()
-		row.position = Vector2(0, float(i) * 18.0)
-		row.add_theme_constant_override("separation", 4)
+		row.position = Vector2(0, float(i) * GAUGE_ROW_H)
+		row.add_theme_constant_override("separation", ROW_SEP)
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var tag := Label.new()
 		tag.text = names[i]
@@ -2403,13 +2673,13 @@ func _build_effect_gauge() -> void:
 		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(tag)
 		var track := ColorRect.new()
-		track.custom_minimum_size = Vector2(90, 10)
+		track.custom_minimum_size = GAUGE_BAR_SIZE
 		track.color = Color(0, 0, 0, 0.65)
 		track.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(track)
 		var fill := ColorRect.new()
 		fill.color = colors[i]
-		fill.size = Vector2(90, 10)
+		fill.size = GAUGE_BAR_SIZE
 		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		track.add_child(fill)
 		effect_gauge_fills.append(fill)
@@ -2428,14 +2698,16 @@ func _sync_effect_need_bars() -> void:
 	var origin := _effect_throng_origin()
 	if effect_id == "act:bath":
 		origin += Catalog.TUB_SEAT_OFF
-	var world: Vector2 = main.cam_rig.to_iso(origin) + Vector2(-20, -56)
+	var world: Vector2 = main.cam_rig.to_iso(origin) + GAUGE_OFFSET
 	var screen: Vector2 = main.get_viewport().get_canvas_transform() * world
 	effect_gauge.position = screen
 	effect_gauge.visible = true
 	var amounts := [effect_fed, effect_fun, effect_clean]
-	for i in 3:
+	for i in GAUGE_COUNT:
 		var fill: ColorRect = effect_gauge_fills[i]
-		fill.size = Vector2(90.0 * clampf(amounts[i] / 100.0, 0.0, 1.0), 10)
+		fill.size = Vector2(
+			GAUGE_BAR_SIZE.x * clampf(amounts[i] / NEED_MAX, 0.0, 1.0), GAUGE_BAR_SIZE.y
+		)
 		var label: Label = effect_gauge_labels[i]
 		label.text = str(int(round(amounts[i])))
 	main.need_show = false
@@ -2470,7 +2742,7 @@ func _sync_effect_ring() -> void:
 	var radius := float(tune.radius)
 	var center := _effect_radius_center()
 	var pts := PackedVector2Array()
-	var steps := 36
+	var steps := RING_STEPS
 	for i in steps + 1:
 		var ang := TAU * float(i) / float(steps)
 		pts.append(main.cam_rig.to_iso(center + Vector2(cos(ang) * radius, sin(ang) * radius)))
@@ -2516,7 +2788,7 @@ func _add_clip_button(clip: String, title: String) -> void:
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.clip_text = true
 	button.focus_mode = Control.FOCUS_NONE
-	button.custom_minimum_size = Vector2(0, 20)
+	button.custom_minimum_size = Vector2(0, LIST_ROW_H)
 	button.pressed.connect(_select_clip.bind(clip))
 	clip_list.add_child(button)
 	clip_buttons[clip] = button
@@ -2664,8 +2936,8 @@ func _show_path_lab() -> void:
 	_clear_placed()
 	main.world_drawer.paint_props([])
 	_paint_ground()
-	main.cam_rig.set_zoom(1.6)
-	main.camera.position = main.cam_rig.to_iso(Catalog.cell_world(Vector2i(12, 18)))
+	main.cam_rig.set_zoom(LAB_ZOOM)
+	main.camera.position = main.cam_rig.to_iso(Catalog.cell_world(LAB_CAM_CELL))
 	if path_lab != null:
 		path_lab.open()
 	queue_redraw()
@@ -2682,7 +2954,7 @@ func _ensure_stage() -> void:
 		return
 	var uid := next_uid
 	next_uid += 1
-	placed.append({"uid": uid, "id": THRONG_ID, "at": Catalog.cell_world(Vector2i(8, 16))})
+	placed.append({"uid": uid, "id": THRONG_ID, "at": Catalog.cell_world(STAGE_CELL)})
 	_arm(THRONG_ID, uid)
 
 
@@ -2778,7 +3050,7 @@ func _advance() -> void:
 	var now := Time.get_ticks_msec()
 	if play_ms == 0:
 		play_ms = now
-	var dt := minf(float(now - play_ms) / 1000.0, 0.1)
+	var dt := minf(float(now - play_ms) / 1000.0, MAX_FRAME_DT)
 	play_ms = now
 	if throng_mode and playing and clip_name != "":
 		play_t += dt
@@ -2806,8 +3078,8 @@ func _box() -> Vector2i:
 ## Effective preview FPS from AnimTune or clip default.
 func _clip_fps() -> float:
 	if _is_anim(clip_name):
-		return float(AnimTune.get_tune(_anim_key(clip_name)).get("fps", 8.0))
-	return float(ThrongTune.get_tune(clip_name).get("fps", 8.0))
+		return float(AnimTune.get_tune(_anim_key(clip_name)).get("fps", DEFAULT_FPS))
+	return float(ThrongTune.get_tune(clip_name).get("fps", DEFAULT_FPS))
 
 
 ## World offset applied to throng preview from ThrongTune.
@@ -2930,9 +3202,9 @@ func _partner_kind(clip: String) -> int:
 
 ## Extra Y lift for bath clip frames on the pad.
 func _bath_lift(index: int) -> float:
-	if index >= 5:
+	if index >= BATH_SOAK_FRAME:
 		return Catalog.TUB_SOAK_LIFT
-	return lerpf(Catalog.TUB_ENTER_LIFT, Catalog.TUB_SOAK_LIFT, float(index) / 4.0)
+	return lerpf(Catalog.TUB_ENTER_LIFT, Catalog.TUB_SOAK_LIFT, float(index) / BATH_ENTER_SPAN)
 
 
 ## Draws static or animated building preview for a kind.
@@ -3187,9 +3459,9 @@ func _sync_play_button() -> void:
 	if play_button:
 		play_button.text = "PAUSA" if playing else "PLAY"
 	if mirror_button:
-		mirror_button.modulate = Color(1, 0.86, 0.4) if mirror else Color.WHITE
+		mirror_button.modulate = SELECTED_TINT if mirror else Color.WHITE
 	if all_button:
-		all_button.modulate = Color(1, 0.86, 0.4) if apply_all else Color.WHITE
+		all_button.modulate = SELECTED_TINT if apply_all else Color.WHITE
 
 
 ## Rebuilds per-frame pin buttons for the armed clip.
@@ -3208,7 +3480,7 @@ func _build_strip() -> void:
 	for i in box.y:
 		var button := Button.new()
 		button.icon = main.world_drawer.cell_tex(box.x + i)
-		button.custom_minimum_size = Vector2(28, 28)
+		button.custom_minimum_size = FRAME_BUTTON_SIZE
 		button.expand_icon = true
 		button.focus_mode = Control.FOCUS_NONE
 		button.pressed.connect(_pin_frame.bind(i))
@@ -3288,7 +3560,7 @@ func _fill_clip() -> void:
 		if _is_anim(clip_name)
 		else ThrongTune.fps_editable(clip_name)
 	)
-	fps_box.set_value_no_signal(float(tune.get("fps", 8.0)))
+	fps_box.set_value_no_signal(float(tune.get("fps", DEFAULT_FPS)))
 	_fill = false
 	_rot_shown = -1
 	_sync_rot_box()
@@ -3332,9 +3604,9 @@ func _mark_clips() -> void:
 			AnimTune.is_dirty(_anim_key(clip)) if _is_anim(clip) else ThrongTune.is_dirty(clip)
 		)
 		if picked.has(clip):
-			button.modulate = Color(1, 0.86, 0.4)
+			button.modulate = SELECTED_TINT
 		elif dirty:
-			button.modulate = Color(0.65, 1.0, 0.7)
+			button.modulate = DIRTY_TINT
 		else:
 			button.modulate = Color.WHITE
 
@@ -3355,7 +3627,7 @@ func _mark_frames() -> void:
 		var button: Button = frame_buttons[i]
 		if not is_instance_valid(button):
 			continue
-		button.modulate = Color(1, 0.86, 0.4) if picked.has(i) else Color.WHITE
+		button.modulate = SELECTED_TINT if picked.has(i) else Color.WHITE
 
 
 ## Persists FPS override to AnimTune for edit targets.
@@ -3518,10 +3790,10 @@ func _show_lab() -> void:
 func _build_lab_ui(theme: Theme, root: Control) -> void:
 	lab_rail = PanelContainer.new()
 	lab_rail.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	lab_rail.offset_left = 4
-	lab_rail.offset_top = 4
-	lab_rail.offset_right = 220
-	lab_rail.offset_bottom = -4
+	lab_rail.offset_left = PANEL_MARGIN
+	lab_rail.offset_top = PANEL_MARGIN
+	lab_rail.offset_right = LAB_RAIL_RIGHT
+	lab_rail.offset_bottom = -PANEL_MARGIN
 	lab_rail.mouse_filter = Control.MOUSE_FILTER_STOP
 	lab_rail.theme = theme
 	lab_rail.visible = false
@@ -3543,10 +3815,24 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 
 	v.add_child(_lab_section("TIOVIVO / GIRO"))
 	_lab_add_spin(
-		v, "CX", "carousel", "center_offset_x", -64, 64, 0.5, "Offset X del centro de giro (mundo)"
+		v,
+		"CX",
+		"carousel",
+		"center_offset_x",
+		-LAB_CENTER_SPIN,
+		LAB_CENTER_SPIN,
+		0.5,
+		"Offset X del centro de giro (mundo)"
 	)
 	_lab_add_spin(
-		v, "CY", "carousel", "center_offset_y", -64, 64, 0.5, "Offset Y del centro de giro (mundo)"
+		v,
+		"CY",
+		"carousel",
+		"center_offset_y",
+		-LAB_CENTER_SPIN,
+		LAB_CENTER_SPIN,
+		0.5,
+		"Offset Y del centro de giro (mundo)"
 	)
 	_lab_add_spin(
 		v,
@@ -3558,7 +3844,7 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 		0.5,
 		"Distancia entre plazas montadas (separacion entre thronglets)"
 	)
-	_lab_add_spin(v, "SLOTS", "carousel", "slots", 1, 12, 1, "Numero de plazas", true)
+	_lab_add_spin(v, "SLOTS", "carousel", "slots", 1, LAB_COUNT_MAX, 1, "Numero de plazas", true)
 	_lab_add_spin(
 		v, "GIRO", "carousel", "spin_speed", -12.0, 12.0, 0.1, "Velocidad de giro (rad/s)"
 	)
@@ -3567,8 +3853,8 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 		"ANG0",
 		"carousel",
 		"slot_base_deg",
-		-180,
-		180,
+		-ROT_SPIN,
+		ROT_SPIN,
 		5,
 		"Angulo base de las plazas (puntos concretos sobre el carrusel)"
 	)
@@ -3605,7 +3891,7 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 		v, "FUN/s", "carousel", "ride_fun_rate", 0.0, 20.0, 0.25, "Diversion por segundo montado"
 	)
 	_lab_add_spin(
-		v, "DONE", "carousel", "ride_done", 0.0, 100.0, 1.0, "Diversion objetivo para bajar"
+		v, "DONE", "carousel", "ride_done", 0.0, NEED_MAX, 1.0, "Diversion objetivo para bajar"
 	)
 
 	v.add_child(_lab_section("SINCRONIZACION"))
@@ -3618,13 +3904,40 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 		"Modo de entrada: continuo, intervalo fijo, u oleadas"
 	)
 	_lab_add_spin(
-		v, "INTER", "sync", "interval", 0.0, 30.0, 0.25, "Intervalo minimo entre entradas (s)"
+		v,
+		"INTER",
+		"sync",
+		"interval",
+		0.0,
+		LAB_TIME_MAX,
+		LAB_TIME_STEP,
+		"Intervalo minimo entre entradas (s)"
 	)
-	_lab_add_spin(v, "OLEADA", "sync", "wave_size", 1, 12, 1, "Entradas por oleada", true)
-	_lab_add_spin(v, "PAUSA", "sync", "wave_pause", 0.0, 30.0, 0.25, "Pausa entre oleadas (s)")
-	_lab_add_spin(v, "ABORD", "sync", "max_boarding", 1, 12, 1, "Maximo abordando a la vez", true)
 	_lab_add_spin(
-		v, "DELAY", "sync", "initial_delay", 0.0, 30.0, 0.25, "Retardo inicial antes de abrir"
+		v, "OLEADA", "sync", "wave_size", 1, LAB_COUNT_MAX, 1, "Entradas por oleada", true
+	)
+	_lab_add_spin(
+		v,
+		"PAUSA",
+		"sync",
+		"wave_pause",
+		0.0,
+		LAB_TIME_MAX,
+		LAB_TIME_STEP,
+		"Pausa entre oleadas (s)"
+	)
+	_lab_add_spin(
+		v, "ABORD", "sync", "max_boarding", 1, LAB_COUNT_MAX, 1, "Maximo abordando a la vez", true
+	)
+	_lab_add_spin(
+		v,
+		"DELAY",
+		"sync",
+		"initial_delay",
+		0.0,
+		LAB_TIME_MAX,
+		LAB_TIME_STEP,
+		"Retardo inicial antes de abrir"
 	)
 	_lab_add_toggle(v, "COLA", "sync", "queue", "Respetar cola/turno (evita apelotonarse)")
 	_lab_add_toggle(v, "REENTRA", "sync", "reenter", "Tras bajar, vuelven a intentar entrar")
@@ -3641,10 +3954,10 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 		5.0,
 		"Radio de aparicion alrededor del tiovivo"
 	)
-	_lab_add_spin(v, "FUN0", "spawn", "initial_fun", 0.0, 100.0, 5.0, "Diversion inicial")
+	_lab_add_spin(v, "FUN0", "spawn", "initial_fun", 0.0, NEED_MAX, 5.0, "Diversion inicial")
 
 	var spawn_row := HBoxContainer.new()
-	spawn_row.add_theme_constant_override("separation", 4)
+	spawn_row.add_theme_constant_override("separation", ROW_SEP)
 	spawn_row.add_child(_text_button("+1", func(): _lab_spawn(1)))
 	spawn_row.add_child(_text_button("+5", func(): _lab_spawn(5)))
 	spawn_row.add_child(_text_button("GENERAR", _lab_respawn_all))
@@ -3653,10 +3966,10 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 
 	lab_bar = PanelContainer.new()
 	lab_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	lab_bar.offset_left = 228
-	lab_bar.offset_top = -132
-	lab_bar.offset_right = -4
-	lab_bar.offset_bottom = -4
+	lab_bar.offset_left = LAB_BAR_LEFT
+	lab_bar.offset_top = LAB_BAR_TOP
+	lab_bar.offset_right = -PANEL_MARGIN
+	lab_bar.offset_bottom = -PANEL_MARGIN
 	lab_bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	lab_bar.theme = theme
 	lab_bar.visible = false
@@ -3667,7 +3980,7 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 	lab_name.clip_text = true
 	box.add_child(lab_name)
 	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 4)
+	actions.add_theme_constant_override("separation", ROW_SEP)
 	actions.add_child(_text_button("PAUSA/PLAY", _lab_toggle_run))
 	actions.add_child(_text_button("STEP", _lab_step_once))
 	actions.add_child(_text_button("RESET", func(): _lab_reset_state(true)))
@@ -3726,10 +4039,10 @@ func _lab_add_spin(
 	whole: bool = false
 ) -> SpinBox:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
+	row.add_theme_constant_override("separation", ROW_SEP)
 	var label := Label.new()
 	label.text = title
-	label.custom_minimum_size = Vector2(54, 0)
+	label.custom_minimum_size = Vector2(LAB_LABEL_W, 0)
 	label.tooltip_text = tip
 	row.add_child(label)
 	var box := _spin(mn, mx, step, whole)
@@ -3748,10 +4061,10 @@ func _lab_add_option(
 	parent: VBoxContainer, title: String, group: String, key: String, opts: Array, tip: String
 ) -> OptionButton:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
+	row.add_theme_constant_override("separation", ROW_SEP)
 	var label := Label.new()
 	label.text = title
-	label.custom_minimum_size = Vector2(54, 0)
+	label.custom_minimum_size = Vector2(LAB_LABEL_W, 0)
 	label.tooltip_text = tip
 	row.add_child(label)
 	var ob := OptionButton.new()
@@ -3787,15 +4100,19 @@ func _lab_on_spin(group: String, key: String, v: float, whole: bool) -> void:
 		return
 	# special mapping for vector-like offsets stored as arrays
 	if group == "carousel" and key == "center_offset_x":
-		var arr = lab_cfg.get("carousel", {}).get("center_offset", [18.0, 18.0])
+		var arr = lab_cfg.get("carousel", {}).get(
+			"center_offset", [Catalog.ROUND_RIDE_OFF.x, Catalog.ROUND_RIDE_OFF.y]
+		)
 		if typeof(arr) != TYPE_ARRAY or arr.size() < 2:
-			arr = [18.0, 18.0]
+			arr = [Catalog.ROUND_RIDE_OFF.x, Catalog.ROUND_RIDE_OFF.y]
 		arr[0] = v
 		_lab_cfg_set("carousel", "center_offset", arr)
 	elif group == "carousel" and key == "center_offset_y":
-		var arr = lab_cfg.get("carousel", {}).get("center_offset", [18.0, 18.0])
+		var arr = lab_cfg.get("carousel", {}).get(
+			"center_offset", [Catalog.ROUND_RIDE_OFF.x, Catalog.ROUND_RIDE_OFF.y]
+		)
 		if typeof(arr) != TYPE_ARRAY or arr.size() < 2:
-			arr = [18.0, 18.0]
+			arr = [Catalog.ROUND_RIDE_OFF.x, Catalog.ROUND_RIDE_OFF.y]
 		arr[1] = v
 		_lab_cfg_set("carousel", "center_offset", arr)
 	else:
@@ -3823,34 +4140,38 @@ func _lab_on_toggle(group: String, key: String, v: bool) -> void:
 func _lab_sync_ui_from_cfg() -> void:
 	_fill = true
 	var car: Dictionary = lab_cfg.get("carousel", {})
-	var off = car.get("center_offset", [18.0, 18.0])
-	var offx := float(off[0]) if typeof(off) == TYPE_ARRAY and off.size() > 0 else 12.0
-	var offy := float(off[1]) if typeof(off) == TYPE_ARRAY and off.size() > 1 else 12.0
+	var off = car.get("center_offset", [Catalog.ROUND_RIDE_OFF.x, Catalog.ROUND_RIDE_OFF.y])
+	var offx := (
+		float(off[0]) if typeof(off) == TYPE_ARRAY and off.size() > 0 else LAB_OFFSET_FALLBACK
+	)
+	var offy := (
+		float(off[1]) if typeof(off) == TYPE_ARRAY and off.size() > 1 else LAB_OFFSET_FALLBACK
+	)
 	_lab_set_spin("carousel:center_offset_x", offx)
 	_lab_set_spin("carousel:center_offset_y", offy)
 	_lab_set_spin("carousel:seat_spacing", float(car.get("seat_spacing", 0.0)))
-	_lab_set_spin("carousel:slots", int(car.get("slots", 4)))
-	_lab_set_spin("carousel:spin_speed", float(car.get("spin_speed", -2.8)))
+	_lab_set_spin("carousel:slots", int(car.get("slots", Catalog.ROUND_RIDE_SLOTS)))
+	_lab_set_spin("carousel:spin_speed", float(car.get("spin_speed", Catalog.ROUND_SPIN_RATE)))
 	_lab_set_spin("carousel:slot_base_deg", float(car.get("slot_base_deg", 0.0)))
 	_lab_set_option("carousel:face_mode", str(car.get("face_mode", "inward")))
-	_lab_set_spin("carousel:sprite_dir_offset", int(car.get("sprite_dir_offset", 4)))
+	_lab_set_spin("carousel:sprite_dir_offset", int(car.get("sprite_dir_offset", LAB_DIR_OFFSET)))
 	_lab_set_check("carousel:sprite_dir_follow", bool(car.get("sprite_dir_follow", true)))
-	_lab_set_spin("carousel:min_stay", float(car.get("min_stay", 8.0)))
-	_lab_set_spin("carousel:ride_fun_rate", float(car.get("ride_fun_rate", 2.5)))
-	_lab_set_spin("carousel:ride_done", float(car.get("ride_done", 95.0)))
+	_lab_set_spin("carousel:min_stay", float(car.get("min_stay", LAB_MIN_STAY)))
+	_lab_set_spin("carousel:ride_fun_rate", float(car.get("ride_fun_rate", LAB_FUN_RATE)))
+	_lab_set_spin("carousel:ride_done", float(car.get("ride_done", LAB_RIDE_DONE)))
 	var sync: Dictionary = lab_cfg.get("sync", {})
 	_lab_set_option("sync:mode", str(sync.get("mode", "continuous")))
-	_lab_set_spin("sync:interval", float(sync.get("interval", 2.0)))
+	_lab_set_spin("sync:interval", float(sync.get("interval", LAB_INTERVAL)))
 	_lab_set_spin("sync:wave_size", int(sync.get("wave_size", 1)))
-	_lab_set_spin("sync:wave_pause", float(sync.get("wave_pause", 4.0)))
+	_lab_set_spin("sync:wave_pause", float(sync.get("wave_pause", LAB_WAVE_PAUSE)))
 	_lab_set_spin("sync:max_boarding", int(sync.get("max_boarding", 1)))
 	_lab_set_spin("sync:initial_delay", float(sync.get("initial_delay", 0.0)))
 	_lab_set_check("sync:queue", bool(sync.get("queue", true)))
 	_lab_set_check("sync:reenter", bool(sync.get("reenter", true)))
 	var sp: Dictionary = lab_cfg.get("spawn", {})
-	_lab_set_spin("spawn:count", int(sp.get("count", 6)))
-	_lab_set_spin("spawn:ring_radius", float(sp.get("ring_radius", 80.0)))
-	_lab_set_spin("spawn:initial_fun", float(sp.get("initial_fun", 20.0)))
+	_lab_set_spin("spawn:count", int(sp.get("count", LAB_SPAWN_COUNT)))
+	_lab_set_spin("spawn:ring_radius", float(sp.get("ring_radius", LAB_RING_RADIUS)))
+	_lab_set_spin("spawn:initial_fun", float(sp.get("initial_fun", LAB_START_FUN)))
 	_fill = false
 
 
@@ -3890,33 +4211,37 @@ func _lab_apply_cfg_to_runtime() -> void:
 	if lab_carousel.is_empty():
 		return
 	var car: Dictionary = lab_cfg.get("carousel", {})
-	var off = car.get("center_offset", [18.0, 18.0])
-	var offx := float(off[0]) if typeof(off) == TYPE_ARRAY and off.size() > 0 else 12.0
-	var offy := float(off[1]) if typeof(off) == TYPE_ARRAY and off.size() > 1 else 12.0
+	var off = car.get("center_offset", [Catalog.ROUND_RIDE_OFF.x, Catalog.ROUND_RIDE_OFF.y])
+	var offx := (
+		float(off[0]) if typeof(off) == TYPE_ARRAY and off.size() > 0 else LAB_OFFSET_FALLBACK
+	)
+	var offy := (
+		float(off[1]) if typeof(off) == TYPE_ARRAY and off.size() > 1 else LAB_OFFSET_FALLBACK
+	)
 	lab_carousel.center_offset = Vector2(offx, offy)
-	var slots_n := maxi(1, int(car.get("slots", 4)))
+	var slots_n := maxi(1, int(car.get("slots", Catalog.ROUND_RIDE_SLOTS)))
 	var spacing := float(car.get("seat_spacing", float(lab_carousel.get("seat_spacing", 0.0))))
 	if car.has("radius"):
-		spacing = 2.0 * float(car.get("radius", 4.0)) * sin(PI / maxf(1.0, float(slots_n)))
+		spacing = 2.0 * float(car.get("radius", LAB_RADIUS)) * sin(PI / maxf(1.0, float(slots_n)))
 		car.erase("radius")
 	if spacing < 0.0:
-		spacing = 12.0
+		spacing = LAB_SPACING_FALLBACK
 	lab_carousel.seat_spacing = spacing
 	car["seat_spacing"] = spacing
 	lab_carousel.slot_base_deg = float(car.get("slot_base_deg", 0.0))
 	lab_carousel.face_mode = str(car.get("face_mode", "inward"))
-	lab_carousel.sprite_dir_offset = int(car.get("sprite_dir_offset", 4))
+	lab_carousel.sprite_dir_offset = int(car.get("sprite_dir_offset", LAB_DIR_OFFSET))
 	lab_carousel.sprite_dir_follow = bool(car.get("sprite_dir_follow", true))
-	if slots_n != int(lab_carousel.get("slots", 4)):
+	if slots_n != int(lab_carousel.get("slots", Catalog.ROUND_RIDE_SLOTS)):
 		lab_carousel.slots = slots_n
 		_lab_reseat_agents()
 	else:
 		lab_carousel.slots = slots_n
 	lab_carousel.radius = _lab_seat_radius(slots_n, spacing)
-	lab_carousel.spin_speed = float(car.get("spin_speed", -2.8))
-	lab_carousel.min_stay = float(car.get("min_stay", 8.0))
-	lab_carousel.ride_fun_rate = float(car.get("ride_fun_rate", 2.5))
-	lab_carousel.ride_done = float(car.get("ride_done", 95.0))
+	lab_carousel.spin_speed = float(car.get("spin_speed", Catalog.ROUND_SPIN_RATE))
+	lab_carousel.min_stay = float(car.get("min_stay", LAB_MIN_STAY))
+	lab_carousel.ride_fun_rate = float(car.get("ride_fun_rate", LAB_FUN_RATE))
+	lab_carousel.ride_done = float(car.get("ride_done", LAB_RIDE_DONE))
 	_lab_update_status()
 
 
@@ -3951,20 +4276,28 @@ func _lab_reset_state(respawn: bool) -> void:
 	lab_drag_carousel = false
 	lab_running = not bool(lab_cfg.get("paused", false))
 	var car: Dictionary = lab_cfg.get("carousel", {})
-	var cell_arr = car.get("cell", [8, 16])
-	var cx := int(cell_arr[0]) if typeof(cell_arr) == TYPE_ARRAY and cell_arr.size() > 0 else 8
-	var cy := int(cell_arr[1]) if typeof(cell_arr) == TYPE_ARRAY and cell_arr.size() > 1 else 16
-	var off = car.get("center_offset", [18.0, 18.0])
-	var offx := float(off[0]) if typeof(off) == TYPE_ARRAY and off.size() > 0 else 12.0
-	var offy := float(off[1]) if typeof(off) == TYPE_ARRAY and off.size() > 1 else 12.0
-	var slots_n := maxi(1, int(car.get("slots", 4)))
+	var cell_arr = car.get("cell", [STAGE_CELL.x, STAGE_CELL.y])
+	var cx := (
+		int(cell_arr[0]) if typeof(cell_arr) == TYPE_ARRAY and cell_arr.size() > 0 else STAGE_CELL.x
+	)
+	var cy := (
+		int(cell_arr[1]) if typeof(cell_arr) == TYPE_ARRAY and cell_arr.size() > 1 else STAGE_CELL.y
+	)
+	var off = car.get("center_offset", [Catalog.ROUND_RIDE_OFF.x, Catalog.ROUND_RIDE_OFF.y])
+	var offx := (
+		float(off[0]) if typeof(off) == TYPE_ARRAY and off.size() > 0 else LAB_OFFSET_FALLBACK
+	)
+	var offy := (
+		float(off[1]) if typeof(off) == TYPE_ARRAY and off.size() > 1 else LAB_OFFSET_FALLBACK
+	)
+	var slots_n := maxi(1, int(car.get("slots", Catalog.ROUND_RIDE_SLOTS)))
 	var spacing := float(car.get("seat_spacing", 0.0))
 	if car.has("radius"):
 		# compat: old configs used orbit radius; convert to distance between plazas
-		spacing = 2.0 * float(car.get("radius", 4.0)) * sin(PI / maxf(1.0, float(slots_n)))
+		spacing = 2.0 * float(car.get("radius", LAB_RADIUS)) * sin(PI / maxf(1.0, float(slots_n)))
 		car.erase("radius")
 	if spacing < 0.0:
-		spacing = 12.0
+		spacing = LAB_SPACING_FALLBACK
 	car["seat_spacing"] = spacing
 	lab_carousel = {
 		"pos": Catalog.cell_world(Vector2i(cx, cy)),
@@ -3973,14 +4306,14 @@ func _lab_reset_state(respawn: bool) -> void:
 		"seat_spacing": spacing,
 		"radius": _lab_seat_radius(slots_n, spacing),
 		"slots": slots_n,
-		"spin_speed": float(car.get("spin_speed", -2.8)),
+		"spin_speed": float(car.get("spin_speed", Catalog.ROUND_SPIN_RATE)),
 		"slot_base_deg": float(car.get("slot_base_deg", 0.0)),
 		"face_mode": str(car.get("face_mode", "inward")),
-		"sprite_dir_offset": int(car.get("sprite_dir_offset", 4)),
+		"sprite_dir_offset": int(car.get("sprite_dir_offset", LAB_DIR_OFFSET)),
 		"sprite_dir_follow": bool(car.get("sprite_dir_follow", true)),
-		"min_stay": float(car.get("min_stay", 8.0)),
-		"ride_fun_rate": float(car.get("ride_fun_rate", 2.5)),
-		"ride_done": float(car.get("ride_done", 95.0)),
+		"min_stay": float(car.get("min_stay", LAB_MIN_STAY)),
+		"ride_fun_rate": float(car.get("ride_fun_rate", LAB_FUN_RATE)),
+		"ride_done": float(car.get("ride_done", LAB_RIDE_DONE)),
 	}
 	if respawn:
 		_lab_respawn_all()
@@ -3992,7 +4325,7 @@ func _lab_reset_state(respawn: bool) -> void:
 func _lab_respawn_all() -> void:
 	lab_agents.clear()
 	lab_selected_agent = -1
-	var n := maxi(1, int(lab_cfg.get("spawn", {}).get("count", 6)))
+	var n := maxi(1, int(lab_cfg.get("spawn", {}).get("count", LAB_SPAWN_COUNT)))
 	_lab_spawn(n, true)
 	_lab_update_status()
 
@@ -4007,8 +4340,8 @@ func _lab_clear_agents() -> void:
 ## Adds n wandering lab agents around the carousel ring.
 func _lab_spawn(n: int, reset_ring: bool = false) -> void:
 	var sp: Dictionary = lab_cfg.get("spawn", {})
-	var ring := float(sp.get("ring_radius", 80.0))
-	var fun0 := float(sp.get("initial_fun", 20.0))
+	var ring := float(sp.get("ring_radius", LAB_RING_RADIUS))
+	var fun0 := float(sp.get("initial_fun", LAB_START_FUN))
 	var center := _lab_ride_center()
 	for i in n:
 		var ang := (
@@ -4018,7 +4351,7 @@ func _lab_spawn(n: int, reset_ring: bool = false) -> void:
 		)
 		if not reset_ring:
 			ang = randf() * TAU
-		var r := ring * randf_range(0.7, 1.1)
+		var r := ring * randf_range(LAB_RING_JITTER_MIN, LAB_RING_JITTER_MAX)
 		var pos := center + Vector2(cos(ang) * r, sin(ang) * r)
 		(
 			lab_agents
@@ -4032,7 +4365,7 @@ func _lab_spawn(n: int, reset_ring: bool = false) -> void:
 					"age": 0.0,
 					"fun": fun0,
 					"cooldown": 0.0,
-					"queue_t": randf() * 0.1,
+					"queue_t": randf() * LAB_QUEUE_JITTER,
 				}
 			)
 		)
@@ -4046,7 +4379,7 @@ func _lab_seat_radius(slots_n: int, spacing: float) -> float:
 	if slots_n <= 1:
 		return 0.0
 	var denom := 2.0 * sin(PI / float(slots_n))
-	if absf(denom) < 0.0001:
+	if absf(denom) < SEAT_DENOM_EPS:
 		return 0.0
 	return spacing / denom
 
@@ -4055,12 +4388,15 @@ func _lab_seat_radius(slots_n: int, spacing: float) -> float:
 func _lab_ride_center() -> Vector2:
 	if lab_carousel.is_empty():
 		return Vector2.ZERO
-	return Vector2(lab_carousel.pos) + Vector2(lab_carousel.get("center_offset", Vector2(18, 18)))
+	return (
+		Vector2(lab_carousel.pos)
+		+ Vector2(lab_carousel.get("center_offset", Catalog.ROUND_RIDE_OFF))
+	)
 
 
 ## Angle in radians for carousel seat index.
 func _lab_slot_ang(slot: int) -> float:
-	var n := maxf(1.0, float(lab_carousel.get("slots", 4)))
+	var n := maxf(1.0, float(lab_carousel.get("slots", Catalog.ROUND_RIDE_SLOTS)))
 	var base := deg_to_rad(float(lab_carousel.get("slot_base_deg", 0.0)))
 	return float(lab_carousel.get("spin", 0.0)) + base + float(slot) * TAU / n
 
@@ -4069,7 +4405,7 @@ func _lab_slot_ang(slot: int) -> float:
 func _lab_slot_pos(slot: int) -> Vector2:
 	var center := _lab_ride_center()
 	var ang := _lab_slot_ang(slot)
-	var r := float(lab_carousel.get("radius", 4.0))
+	var r := float(lab_carousel.get("radius", LAB_RADIUS))
 	return center + Vector2(cos(ang) * r, sin(ang) * r)
 
 
@@ -4082,17 +4418,17 @@ func _lab_slot_dir(slot: int) -> Vector2:
 	match mode:
 		"inward":
 			var d := center - pos
-			return d.normalized() if d.length() > 0.001 else Vector2(cos(ang + PI), sin(ang + PI))
+			return d.normalized() if d.length() > DIR_EPS else Vector2(cos(ang + PI), sin(ang + PI))
 		"outward":
 			var d := pos - center
-			return d.normalized() if d.length() > 0.001 else Vector2(cos(ang), sin(ang))
+			return d.normalized() if d.length() > DIR_EPS else Vector2(cos(ang), sin(ang))
 		"tangent":
 			return Vector2(cos(ang + PI * 0.5), sin(ang + PI * 0.5))
 		"spin":
 			return Vector2(cos(ang - PI * 0.5), sin(ang - PI * 0.5))
 		_:
 			var d := center - pos
-			return d.normalized() if d.length() > 0.001 else Vector2(cos(ang + PI), sin(ang + PI))
+			return d.normalized() if d.length() > DIR_EPS else Vector2(cos(ang + PI), sin(ang + PI))
 
 
 ## Stand position agents use before boarding a slot.
@@ -4101,9 +4437,9 @@ func _lab_approach_pos(slot: int) -> Vector2:
 	var seat := _lab_slot_pos(slot)
 	var center := _lab_ride_center()
 	var out := seat - center
-	if out.length() < 0.001:
+	if out.length() < DIR_EPS:
 		out = Vector2(1, 0)
-	return seat + out.normalized() * 10.0
+	return seat + out.normalized() * LAB_APPROACH
 
 
 ## Queue gate position for slot admission logic.
@@ -4129,7 +4465,7 @@ func _lab_taken_slots(except_id: int = -1) -> Dictionary:
 ## First unoccupied carousel seat index, or -1.
 func _lab_free_slot() -> int:
 	var taken := _lab_taken_slots()
-	for s in int(lab_carousel.get("slots", 4)):
+	for s in int(lab_carousel.get("slots", Catalog.ROUND_RIDE_SLOTS)):
 		if not taken.has(s):
 			return s
 	return -1
@@ -4164,14 +4500,14 @@ func _lab_mark_admitted() -> void:
 	var sync: Dictionary = lab_cfg.get("sync", {})
 	var mode := str(sync.get("mode", "continuous"))
 	if mode == "interval":
-		lab_admit_t = maxf(lab_admit_t, float(sync.get("interval", 2.0)))
+		lab_admit_t = maxf(lab_admit_t, float(sync.get("interval", LAB_INTERVAL)))
 	elif mode == "wave":
 		lab_wave_count += 1
 		if lab_wave_count >= int(sync.get("wave_size", 1)):
-			lab_wave_pause_t = float(sync.get("wave_pause", 4.0))
+			lab_wave_pause_t = float(sync.get("wave_pause", LAB_WAVE_PAUSE))
 			lab_wave_count = 0
 	else:
-		lab_admit_t = maxf(lab_admit_t, 0.15)
+		lab_admit_t = maxf(lab_admit_t, LAB_CONTINUOUS_GAP)
 
 
 ## Simulates agent movement, boarding, riding, and exit one dt.
@@ -4190,15 +4526,16 @@ func _lab_step(dt: float) -> void:
 			break
 	if spinning:
 		lab_carousel.spin = (
-			float(lab_carousel.get("spin", 0.0)) + float(lab_carousel.get("spin_speed", -2.8)) * dt
+			float(lab_carousel.get("spin", 0.0))
+			+ float(lab_carousel.get("spin_speed", Catalog.ROUND_SPIN_RATE)) * dt
 		)
 
 	var sync: Dictionary = lab_cfg.get("sync", {})
 	var reenter := bool(sync.get("reenter", true))
 	var queue_on := bool(sync.get("queue", true))
-	var ride_done := float(lab_carousel.get("ride_done", 95.0))
-	var min_stay := float(lab_carousel.get("min_stay", 8.0))
-	var fun_rate := float(lab_carousel.get("ride_fun_rate", 2.5))
+	var ride_done := float(lab_carousel.get("ride_done", LAB_RIDE_DONE))
+	var min_stay := float(lab_carousel.get("min_stay", LAB_MIN_STAY))
+	var fun_rate := float(lab_carousel.get("ride_fun_rate", LAB_FUN_RATE))
 	var center := _lab_ride_center()
 
 	# stable queue order
@@ -4214,7 +4551,7 @@ func _lab_step(dt: float) -> void:
 			)
 	)
 
-	var admit_budget := 99
+	var admit_budget := LAB_ADMIT_ANY
 	if queue_on:
 		admit_budget = (
 			1 if str(sync.get("mode", "continuous")) != "wave" else int(sync.get("wave_size", 1))
@@ -4227,8 +4564,8 @@ func _lab_step(dt: float) -> void:
 			if a.cooldown <= 0.0:
 				if reenter:
 					a.state = "seek"
-					a.fun = float(lab_cfg.get("spawn", {}).get("initial_fun", 20.0))
-					a.queue_t = lab_sim_t + randf() * 0.2
+					a.fun = float(lab_cfg.get("spawn", {}).get("initial_fun", LAB_START_FUN))
+					a.queue_t = lab_sim_t + randf() * LAB_REENTER_JITTER
 				else:
 					a.state = "idle"
 			continue
@@ -4236,7 +4573,7 @@ func _lab_step(dt: float) -> void:
 			continue
 		if st == "riding":
 			a.age = float(a.get("age", 0.0)) + dt
-			a.fun = minf(100.0, float(a.get("fun", 0.0)) + fun_rate * dt)
+			a.fun = minf(NEED_MAX, float(a.get("fun", 0.0)) + fun_rate * dt)
 			var slot := int(a.get("slot", 0))
 			a.pos = _lab_slot_pos(slot)
 			a.dir = _lab_slot_dir(slot)
@@ -4246,14 +4583,17 @@ func _lab_step(dt: float) -> void:
 				var ang := _lab_slot_ang(slot)
 				a["exit_target"] = (
 					center
-					+ Vector2(cos(ang), sin(ang)) * (float(lab_carousel.get("radius", 4.0)) + 28.0)
+					+ (
+						Vector2(cos(ang), sin(ang))
+						* (float(lab_carousel.get("radius", LAB_RADIUS)) + LAB_EXIT_CLEAR)
+					)
 				)
 			continue
 		if st == "exit":
-			var target: Vector2 = a.get("exit_target", center + Vector2(0, 40))
-			if _lab_move_toward(a, target, 34.0, dt) < 3.0:
+			var target: Vector2 = a.get("exit_target", center + LAB_EXIT_FALLBACK)
+			if _lab_move_toward(a, target, LAB_EXIT_SPEED, dt) < LAB_EXIT_ARRIVE:
 				a.state = "cooldown"
-				a.cooldown = 1.5
+				a.cooldown = LAB_COOLDOWN
 			continue
 		if st == "boarding":
 			var slot := int(a.get("slot", -1))
@@ -4262,8 +4602,8 @@ func _lab_step(dt: float) -> void:
 				continue
 			var seat := _lab_slot_pos(slot)
 			# Mount onto the concrete seat point on the carousel (entry can come from any direction)
-			var left := _lab_move_toward(a, seat, 32.0, dt)
-			if left <= 1.5:
+			var left := _lab_move_toward(a, seat, LAB_BOARD_SPEED, dt)
+			if left <= LAB_SEAT_ARRIVE:
 				a.pos = seat
 				a.dir = _lab_slot_dir(slot)
 				a.state = "riding"
@@ -4295,10 +4635,14 @@ func _lab_step(dt: float) -> void:
 				center
 				+ (
 					Vector2(cos(qang), sin(qang))
-					* (float(lab_carousel.get("radius", 4.0)) + 34.0 + float(idx % 3) * 8.0)
+					* (
+						float(lab_carousel.get("radius", LAB_RADIUS))
+						+ LAB_QUEUE_GAP
+						+ float(idx % LAB_QUEUE_ROWS) * LAB_QUEUE_ROW
+					)
 				)
 			)
-			_lab_move_toward(a, qpos, 22.0, dt)
+			_lab_move_toward(a, qpos, LAB_QUEUE_SPEED, dt)
 			a.state = "queue"
 			continue
 		var seat := _lab_slot_pos(slot)
@@ -4313,16 +4657,20 @@ func _lab_step(dt: float) -> void:
 					center
 					+ (
 						Vector2(cos(qang), sin(qang))
-						* (float(lab_carousel.get("radius", 4.0)) + 40.0 + float(idx % 3) * 10.0)
+						* (
+							float(lab_carousel.get("radius", LAB_RADIUS))
+							+ LAB_WAIT_GAP
+							+ float(idx % LAB_QUEUE_ROWS) * LAB_WAIT_ROW
+						)
 					)
 				)
-				_lab_move_toward(a, qpos, 22.0, dt)
+				_lab_move_toward(a, qpos, LAB_QUEUE_SPEED, dt)
 				a.state = "queue"
 			else:
 				# free approach from anywhere, but do not mount until admitted
 				var hold := _lab_approach_pos(slot)
-				if a.get("pos", Vector2.ZERO).distance_to(seat) > 14.0:
-					_lab_move_toward(a, hold, 20.0, dt)
+				if a.get("pos", Vector2.ZERO).distance_to(seat) > LAB_HOLD_DIST:
+					_lab_move_toward(a, hold, LAB_HOLD_SPEED, dt)
 				a.state = "seek"
 	_lab_update_status()
 
@@ -4332,7 +4680,7 @@ func _lab_move_toward(a: Dictionary, target: Vector2, speed: float, dt: float) -
 	var pos: Vector2 = a.get("pos", Vector2.ZERO)
 	var d := target - pos
 	var dist := d.length()
-	if dist > 0.001:
+	if dist > DIR_EPS:
 		var step: float = minf(dist, speed * dt)
 		var dir: Vector2 = d / dist
 		pos += dir * step
@@ -4350,7 +4698,7 @@ func _lab_tick_draw() -> void:
 	# carousel building
 	var carousel_sy_base := -INF
 	if not lab_carousel.is_empty():
-		var pos: Vector2 = lab_carousel.get("pos", Catalog.cell_world(Vector2i(8, 16)))
+		var pos: Vector2 = lab_carousel.get("pos", Catalog.cell_world(STAGE_CELL))
 		var spin: float = float(lab_carousel.get("spin", 0.0))
 		var prop_frame: int = posmod(
 			int(floor(spin / (TAU / float(StructureTextures.ROUND_ANIM_N)))),
@@ -4376,12 +4724,12 @@ func _lab_tick_draw() -> void:
 		elif st == "cooldown" or st == "idle":
 			clip = "ThrongA_Default"
 		var box: Vector2i = ThrongClips.CLIPS.get(clip, Vector2i(ThrongClips.BASE, 1))
-		var fps := 8.0
+		var fps := DEFAULT_FPS
 		if st != "riding":
 			fps = (
-				float(ThrongTune.get_tune(clip).get("fps", 8.0))
+				float(ThrongTune.get_tune(clip).get("fps", DEFAULT_FPS))
 				if not ThrongTune.get_tune(clip).is_empty()
-				else 8.0
+				else DEFAULT_FPS
 			)
 		var idx := 0
 		if st == "riding":
@@ -4399,7 +4747,7 @@ func _lab_tick_draw() -> void:
 		var pos: Vector2 = _lab_slot_pos(slot) if st == "riding" else a.get("pos", Vector2.ZERO)
 		var lift := 0.0
 		if st == "riding":
-			lift = 2.0
+			lift = LAB_RIDE_LIFT
 		var off := Vector2.ZERO
 		var t = ThrongTune.get_tune(clip)
 		if st != "riding" and not t.is_empty():
@@ -4410,10 +4758,10 @@ func _lab_tick_draw() -> void:
 		var tint := Color(1, 1, 1, 1)
 		if int(a.get("id", -1)) == lab_selected_agent:
 			tint = Color(1.0, 1.0, 0.55, 1.0)
-		var sy := float(main.cam_rig.to_iso(pos).y) + 8.0
+		var sy := float(main.cam_rig.to_iso(pos).y) + SORT_LIFT
 		if st == "riding" and carousel_sy_base > -INF:
 			# Flat disk: all riders stay above the carousel.
-			sy = carousel_sy_base + 1.0 + float(slot) * 0.01
+			sy = carousel_sy_base + 1.0 + float(slot) * RIDER_SORT_STEP
 		main.iso_draw.push_iso(draws, pos + off, frame, tint, lift, sc, sy)
 		if st == "riding":
 			# directional ride sprites already encode orientation; avoid extra flip/rotation jitter
@@ -4422,11 +4770,11 @@ func _lab_tick_draw() -> void:
 				draws[draws.size() - 1]["rot"] = trot
 		else:
 			var move_dir: Vector2 = a.get("dir", Vector2(0, 1))
-			if move_dir.length() > 0.001:
+			if move_dir.length() > DIR_EPS:
 				var sdir: Vector2 = main.cam_rig.to_iso(pos + move_dir) - main.cam_rig.to_iso(pos)
-				if sdir.x < -0.01:
+				if sdir.x < -FLIP_EPS:
 					draws[draws.size() - 1]["flip"] = -1.0
-				elif sdir.x > 0.01:
+				elif sdir.x > FLIP_EPS:
 					draws[draws.size() - 1]["flip"] = 1.0
 	draws.sort_custom(func(a, b): return float(a.sy) < float(b.sy))
 	main.world_drawer.paint_props(draws)
@@ -4453,15 +4801,15 @@ func _lab_draw() -> void:
 	# ride center and slots
 	var center := _lab_ride_center()
 	_cross(center)
-	var steps := 36
-	var r := float(lab_carousel.get("radius", 4.0))
+	var steps := RING_STEPS
+	var r := float(lab_carousel.get("radius", LAB_RADIUS))
 	for i in steps:
 		var a0 := TAU * float(i) / float(steps)
 		var a1 := TAU * float(i + 1) / float(steps)
 		var p0: Vector2 = main.cam_rig.to_iso(center + Vector2(cos(a0) * r, sin(a0) * r))
 		var p1: Vector2 = main.cam_rig.to_iso(center + Vector2(cos(a1) * r, sin(a1) * r))
 		draw_line(p0, p1, Color(0.2, 0.9, 1.0, 0.5), 2.0)
-	var slots_n := int(lab_carousel.get("slots", 4))
+	var slots_n := int(lab_carousel.get("slots", Catalog.ROUND_RIDE_SLOTS))
 	for s in slots_n:
 		var sp := _lab_slot_pos(s)
 		var c := Color(0.3, 1.0, 0.4, 0.8)
@@ -4498,7 +4846,7 @@ func _lab_click(shift: bool) -> void:
 		return
 	# pick agent
 	var best := -1
-	var best_d := 18.0
+	var best_d := LAB_PICK_AGENT
 	for a in lab_agents:
 		var d := world.distance_to(a.get("pos", Vector2.ZERO))
 		if d < best_d:
@@ -4513,7 +4861,7 @@ func _lab_click(shift: bool) -> void:
 	if not lab_carousel.is_empty():
 		var base: Vector2 = lab_carousel.get("pos", Vector2.ZERO)
 		var c := _lab_ride_center()
-		if world.distance_to(c) < 28.0 or world.distance_to(base) < 28.0:
+		if world.distance_to(c) < LAB_PICK_CAROUSEL or world.distance_to(base) < LAB_PICK_CAROUSEL:
 			lab_drag_carousel = true
 			lab_selected_agent = -1
 			return
@@ -4531,7 +4879,7 @@ func _lab_click(shift: bool) -> void:
 ## Ends agent or carousel drag and re-seats riders.
 func _lab_release_drag() -> void:
 	if lab_drag_carousel and not lab_carousel.is_empty():
-		var cell := _cell_of(lab_carousel.get("pos", Catalog.cell_world(Vector2i(8, 16))))
+		var cell := _cell_of(lab_carousel.get("pos", Catalog.cell_world(STAGE_CELL)))
 		var car: Dictionary = lab_cfg.get("carousel", {})
 		car["cell"] = [cell.x, cell.y]
 		lab_cfg["carousel"] = car
@@ -4565,7 +4913,7 @@ func _lab_step_once() -> void:
 		return
 	var was := lab_running
 	lab_running = false
-	_lab_step(1.0 / 30.0)
+	_lab_step(LAB_FIXED_DT)
 	lab_running = was
 	_lab_update_status()
 
@@ -4574,7 +4922,7 @@ func _lab_step_once() -> void:
 func _lab_save() -> void:
 	# sync carousel cell and paused
 	if not lab_carousel.is_empty():
-		var cell := _cell_of(lab_carousel.get("pos", Catalog.cell_world(Vector2i(8, 16))))
+		var cell := _cell_of(lab_carousel.get("pos", Catalog.cell_world(STAGE_CELL)))
 		var car: Dictionary = lab_cfg.get("carousel", {})
 		car["cell"] = [cell.x, cell.y]
 		lab_cfg["carousel"] = car
@@ -4625,10 +4973,10 @@ func _lab_update_status() -> void:
 		lab_name.text = (
 			"LABORATORIO TIOVIVO  -  centro(%.1f,%.1f) dist=%.1f slots=%d  ang0=%.0f miran=%s"
 			% [
-				float(lab_carousel.get("center_offset", Vector2(18, 18)).x),
-				float(lab_carousel.get("center_offset", Vector2(18, 18)).y),
+				float(lab_carousel.get("center_offset", Catalog.ROUND_RIDE_OFF).x),
+				float(lab_carousel.get("center_offset", Catalog.ROUND_RIDE_OFF).y),
 				float(lab_carousel.get("seat_spacing", 0.0)),
-				int(lab_carousel.get("slots", 4)),
+				int(lab_carousel.get("slots", Catalog.ROUND_RIDE_SLOTS)),
 				float(lab_carousel.get("slot_base_deg", 0.0)),
 				str(lab_carousel.get("face_mode", "inward"))
 			]

@@ -5,6 +5,23 @@ extends SceneTree
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
+## Fixed world / RNG seed so the probe is reproducible.
+const SEED := 4242
+## Fixed sim step (s): 30 fps.
+const DT := 1.0 / 30.0
+## Frames simulated (3 s at DT).
+const RUN_FRAMES := 90
+## |dir_x| + |dir_y| above this counts the seeker as walking.
+const WALK_EPS := 0.15
+## Band (px) beyond the ride radius that counts as camping the rim.
+const RIM_BAND := 36.0
+## Roundabout search radius (px) for the seeker.
+const SEEK_R := 320.0
+## Rim-camping frames tolerated before failing.
+const MAX_CAMP_FRAMES := 45
+## Distance (px) the seeker must move to count as having left.
+const MIN_MOVED := 8.0
+
 
 ## Defers probe execution until the SceneTree root is ready.
 func _init() -> void:
@@ -17,8 +34,8 @@ func _run() -> void:
 	sim.testing = true
 	sim.smoke_hold = true
 	sim.shot_mode = false
-	sim.world_seed = 4242
-	seed(4242)
+	sim.world_seed = SEED
+	seed(SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -34,8 +51,8 @@ func _run() -> void:
 			feat.dead = true
 	var round_b = {}
 	for attempt in 40:
-		var px = at.x + float((attempt % 8) - 4) * 16.0
-		var py = at.y + float(int(attempt / 8) - 2) * 16.0
+		var px = at.x + float((attempt % 8) - 4) * float(Catalog.TILE)
+		var py = at.y + float(int(attempt / 8) - 2) * float(Catalog.TILE)
 		if sim.building_sim._building_spot_free(-1, px, py, Catalog.BLD_ROUND):
 			round_b = sim.world_entities._add_building(Catalog.BLD_ROUND, px, py)
 			if not round_b.is_empty():
@@ -92,32 +109,31 @@ func _run() -> void:
 	sim.frozen = false
 	sim.smoke_hold = false
 	# Full ride must be invisible to a seeker with no seat claim.
-	var nearest = sim.agent_tick._nearest_roundabout(seeker, 320.0)
+	var nearest = sim.agent_tick._nearest_roundabout(seeker, SEEK_R)
 	if not nearest.is_empty():
 		print("PROBE FAIL nearest still returns full ride")
 		quit(1)
 		return
 	var before = Vector2(sim.pos_x[seeker], sim.pos_y[seeker])
 	var camp = 0
-	var dt = 1.0 / 30.0
-	for _frame in 90:
+	for _frame in RUN_FRAMES:
 		for id in riders:
 			if sim.state[id] == Catalog.ST_LIVING and sim.agent_tick._ride_building(id).is_empty():
 				sim.amused[id] = 20.0
-				sim.agent_tick._do_roundabout_ride(id, round_b, dt)
+				sim.agent_tick._do_roundabout_ride(id, round_b, DT)
 		sim.modal = {}
 		sim.talk_pending = {}
 		sim.gaze_queue.clear()
 		if sim.frozen:
 			sim.dialogue._restore_gaze()
 			sim.frozen = false
-		sim._step(dt)
+		sim._step(DT)
 		await process_frame
 		var d = _dist(sim.pos_x[seeker], sim.pos_y[seeker], mid.x, mid.y)
 		var on_ride = not sim.agent_tick._ride_building(seeker).is_empty()
 		var has_slot = sim.agent_tick._ride_slot_of(round_b, seeker) >= 0
-		var walking = absf(sim.dir_x[seeker]) + absf(sim.dir_y[seeker]) > 0.15
-		var near_rim = d < sim.agent_tick._ride_radius(round_b) + 36.0
+		var walking = absf(sim.dir_x[seeker]) + absf(sim.dir_y[seeker]) > WALK_EPS
+		var near_rim = d < sim.agent_tick._ride_radius(round_b) + RIM_BAND
 		if (
 			near_rim
 			and walking
@@ -138,12 +154,15 @@ func _run() -> void:
 				moved,
 				fun_now,
 				sim.building_sim.structure_full(round_b),
-				sim._nearest_roundabout(seeker, 320.0).is_empty(),
+				sim._nearest_roundabout(seeker, SEEK_R).is_empty(),
 			]
 		)
 	)
 	# Must not camp the rim; should leave or play elsewhere.
-	var ok: bool = camp < 45 and (moved > 8.0 or fun_gain > 1.0 or fun_now >= Catalog.NEED_FUN)
+	var ok: bool = (
+		camp < MAX_CAMP_FRAMES
+		and (moved > MIN_MOVED or fun_gain > 1.0 or fun_now >= Catalog.NEED_FUN)
+	)
 	if not ok:
 		print("PROBE FAIL round_full_abandon")
 		quit(1)

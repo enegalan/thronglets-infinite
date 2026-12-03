@@ -24,6 +24,8 @@ const LOCAL_CROWD_R := 56.0
 const LOCAL_CROWD_N := 12
 ## World-space radius for "near a building" (music spot, ore seek, probes).
 const NEAR_BUILDING := 180.0
+## Default PropTune reach_pad: world px added around a building footprint for approach/enter.
+const BUILDING_REACH_PAD := 10.0
 ## Wellness threshold treated as comfortably satisfied for routine AI.
 const NEED_OK := 85.0
 ## Fed meter below which hunger seeking and apple runs dominate behavior.
@@ -58,64 +60,12 @@ const ROUND_RIDE_RADIUS := 0.0
 const ROUND_RIDE_SLOTS := 4
 ## Carousel angular speed scaling how fast the ride sprite spins.
 const ROUND_SPIN_RATE := -2.8
-## Draw scale for the bathtub building prop in world presentation.
-const TUB_SPRITE_SCALE := 0.35
-## Draw scale for the tiovivo carousel prop.
-const ROUND_SPRITE_SCALE := 0.45
-## Draw scale for decorative flower feature props.
-const FLOWER_SPRITE_SCALE := 0.5
-## Draw scale for standard ore node features.
-const NODE_SPRITE_SCALE := 0.7
-## Draw scale for oversized super-node features.
-const SUPER_SPRITE_SCALE := 0.6
-## Draw scale for loose ore item pickups.
-const ORE_SPRITE_SCALE := 0.4
-## Draw scale for the tutorial egg world prop.
-const EGG_SPRITE_SCALE := 0.4
-## Draw scale for plain surface rocks without ore.
-const ROCK_SPRITE_SCALE := 0.25
-## Draw scale for ore-bearing surface rocks.
-const ROCK_ORE_SPRITE_SCALE := 0.4
-## Draw scale for mega, super, and ultra ore clusters.
-const ORE_CLUSTER_SPRITE_SCALE := 0.4
-## Draw scale for ball items kicked for amusement.
-const BALL_SPRITE_SCALE := 0.25
-## Draw scale for log and plank wood haulables.
-const WOOD_SPRITE_SCALE := 0.5
-## Draw scale for bone loot left after defleshing.
-const BONE_SPRITE_SCALE := 0.25
-## Draw scale for explosive TNT charges on the ground.
-const TNT_SPRITE_SCALE := 0.25
-## Draw scale for the rare curer landmark feature.
-const CURER_SPRITE_SCALE := 0.3
-## Draw scale for positive cosmetic world decorations.
-const COSMETIC_SPRITE_SCALE := 0.6
-## Draw scale for negative cosmetic clutter props.
-const COSMETIC_BAD_SPRITE_SCALE := 0.7
-## Draw scale for dropped apple food pickups.
-const APPLE_SPRITE_SCALE := 0.15
-## Draw scale for sponge items when carried or dropped.
-const SPONGE_SPRITE_SCALE := 0.25
 ## Vertical lift applied while a thronglet soaks in the tub.
 const TUB_SOAK_LIFT := 4.0
 ## Extra lift during the tub entry splash animation.
 const TUB_ENTER_LIFT := 11.0
 ## Normalized seconds to fully charge a hold-to-use player tool.
 const TOOL_CHARGE := 0.55
-## World radius of the chainsaw clear-cut area while charged.
-const SAW_RADIUS := 40.0
-## World radius of the pickaxe smash affecting rocks and stumps.
-const PICK_RADIUS := 42.0
-## World radius for hammer strikes on ore and structures.
-const HAMMER_ORE_RADIUS := 48.0
-## World radius scooped when the grabber tool gathers ground loot.
-const GRAB_RADIUS := 48.0
-## World radius cleaned by the mop on goo and dirty thronglets.
-const MOP_RADIUS := 48.0
-## World radius reached by a sponge scrub pass.
-const SPONGE_RADIUS := 30.0
-## World radius for the swarm tool deflesh burst.
-const SWARM_RADIUS := 36.0
 ## Debug tint drawn for valid tool hover reach while aiming.
 const TOOL_REACH_COLOR := Color(0.28, 0.92, 0.32, 0.95)
 ## Debug tint drawn for tool charge fill during hold actions.
@@ -595,7 +545,23 @@ const TOOL_INFO := [
 	},
 ]
 
-## Placement metadata for buildings: unlock key, wood cost, label, and icon.
+## Per-building rules, keyed by BLD_* kind. Read through the building_* / icon_for_building
+## accessors; any omitted key falls back to the default shown in [brackets].
+## Layout and sprite tuning (footprint, reach, scale, offsets) lives in PropTune.BUILDING.
+##
+## Placement and UI:
+##   unlock      String   Key in sim.unlocks that makes the building placeable.
+##   wood        int      Wood cost to place it.
+##   label       String   Uppercase name for the toolbar and notes.
+##   icon        int      ICON_* atlas index for toolbar and world sprite. [ICON_MARKET]
+##   title       String   Name on the selected-building info card. [label]
+##   blurb       String   Description on the info card. [""]
+##
+## Pathing and visual states:
+##   blocks      bool     Pad cells block walking and items (mines are walkable). [false]
+##   active      bool     Has an occupied/working sprite state. [false]
+##   goo         bool     Can accumulate pollution goo overlays. [false]
+##   selectable  bool     Tapping focuses it and opens the info card. [false]
 const BUILD_INFO := {
 	BLD_APPLE:
 	{
@@ -604,7 +570,8 @@ const BUILD_INFO := {
 		"label": "MANZANO",
 		"icon": ICON_APPLE_TREE,
 		"title": "Manzano",
-		"blurb": "Crecen manzanas que alimentan a los multis"
+		"blurb": "Crecen manzanas que alimentan a los multis",
+		"blocks": true
 	},
 	BLD_TUB:
 	{
@@ -613,7 +580,8 @@ const BUILD_INFO := {
 		"label": "BANERA",
 		"icon": ICON_TUB,
 		"title": "Banera",
-		"blurb": "Limpia a quien se mete"
+		"blurb": "Limpia a quien se mete",
+		"blocks": true
 	},
 	BLD_ROUND:
 	{
@@ -622,7 +590,8 @@ const BUILD_INFO := {
 		"label": "TIOVIVO",
 		"icon": ICON_ROUND,
 		"title": "Tiovivo",
-		"blurb": "Los multis giran alrededor"
+		"blurb": "Los multis giran alrededor",
+		"blocks": true
 	},
 	BLD_DWELL:
 	{
@@ -631,7 +600,11 @@ const BUILD_INFO := {
 		"label": "VIVIENDA",
 		"icon": ICON_DWELL,
 		"title": "Vivienda",
-		"blurb": "Alimenta y asea a varios multis a la vez"
+		"blurb": "Alimenta y asea a varios multis a la vez",
+		"active": true,
+		"goo": true,
+		"selectable": true,
+		"blocks": true
 	},
 	BLD_FANCY:
 	{
@@ -640,7 +613,11 @@ const BUILD_INFO := {
 		"label": "VIVIENDA DE LUJO",
 		"icon": ICON_FANCY,
 		"title": "Vivienda de lujo",
-		"blurb": "Alimenta y asea a un número mayor de multis"
+		"blurb": "Alimenta y asea a un número mayor de multis",
+		"active": true,
+		"goo": true,
+		"selectable": true,
+		"blocks": true
 	},
 	BLD_MINE:
 	{
@@ -649,7 +626,10 @@ const BUILD_INFO := {
 		"label": "MINA",
 		"icon": ICON_MINE,
 		"title": "Mina",
-		"blurb": "Extrae mineral de las profundidades"
+		"blurb": "Extrae mineral de las profundidades",
+		"active": true,
+		"goo": true,
+		"selectable": true
 	},
 	BLD_MINE2:
 	{
@@ -658,7 +638,10 @@ const BUILD_INFO := {
 		"label": "MINA II",
 		"icon": ICON_MINE2,
 		"title": "Mina II",
-		"blurb": "Extrae mineral más potente de las profundidades"
+		"blurb": "Extrae mineral más potente de las profundidades",
+		"active": true,
+		"goo": true,
+		"selectable": true
 	},
 	BLD_FACTORY:
 	{
@@ -667,7 +650,11 @@ const BUILD_INFO := {
 		"label": "FABRICA",
 		"icon": ICON_FACTORY,
 		"title": "Fabrica",
-		"blurb": "Convierte el mineral en gemas"
+		"blurb": "Convierte el mineral en gemas",
+		"active": true,
+		"goo": true,
+		"selectable": true,
+		"blocks": true
 	},
 	BLD_FACTORY2:
 	{
@@ -676,7 +663,11 @@ const BUILD_INFO := {
 		"label": "FABRICA II",
 		"icon": ICON_FACTORY2,
 		"title": "Fabrica II",
-		"blurb": "Convierte el mineral en gemas a mayor velocidad"
+		"blurb": "Convierte el mineral en gemas a mayor velocidad",
+		"active": true,
+		"goo": true,
+		"selectable": true,
+		"blocks": true
 	},
 	BLD_THEATRE:
 	{
@@ -685,7 +676,11 @@ const BUILD_INFO := {
 		"label": "TEATRO",
 		"icon": ICON_THEATRE,
 		"title": "Teatro",
-		"blurb": "Entretiene a muchos multis y aplica un efecto de velocidad"
+		"blurb": "Entretiene a muchos multis y aplica un efecto de velocidad",
+		"active": true,
+		"goo": true,
+		"selectable": true,
+		"blocks": true
 	},
 	BLD_MARKET:
 	{
@@ -694,7 +689,8 @@ const BUILD_INFO := {
 		"label": "MERCADO",
 		"icon": ICON_MARKET,
 		"title": "Mercado",
-		"blurb": "Compra herramientas y estructuras con gemas"
+		"blurb": "Compra herramientas y estructuras con gemas",
+		"blocks": true
 	},
 	BLD_FLOWER:
 	{
@@ -703,7 +699,8 @@ const BUILD_INFO := {
 		"label": "FLOR",
 		"icon": ICON_FLOWER,
 		"title": "Flor",
-		"blurb": "Es bonita"
+		"blurb": "Es bonita",
+		"blocks": true
 	},
 	BLD_STATUE:
 	{
@@ -712,7 +709,8 @@ const BUILD_INFO := {
 		"label": "ESCULTURA",
 		"icon": ICON_STATUE,
 		"title": "Escultura",
-		"blurb": "Escultura simbólica para los multis"
+		"blurb": "Escultura simbólica para los multis",
+		"blocks": true
 	},
 	BLD_WOOD:
 	{
@@ -721,191 +719,182 @@ const BUILD_INFO := {
 		"label": "TALLA",
 		"icon": ICON_WOOD_STATUE,
 		"title": "Talla",
-		"blurb": "Escultura simbólica para los multis"
+		"blurb": "Escultura simbólica para los multis",
+		"blocks": true
 	},
 }
+
+## Per-feature rules (trees, rocks, nodes, props...), keyed by FEAT_* kind. Read through
+## the feature_* / icon_for_feature accessors; omitted keys use the [default].
+## Footprint and sprite tuning (scale, offset) lives in PropTune.FEATURE.
+##
+##   icon        int      ICON_* atlas index for toolbar and world sprite. [ICON_ROCK]
+##   blocks      bool     Blocks walking and items on its cells. [false]
+##   ore         Dictionary  Keys above that change when the feature carries ore (ore > 0).
+const FEATURE_INFO := {
+	FEAT_TREE: {"icon": ICON_TREE, "blocks": true},
+	FEAT_STUMP: {"icon": ICON_STUMP},
+	FEAT_ROCK: {"icon": ICON_ROCK, "blocks": true, "ore": {"icon": ICON_ORE_ROCK}},
+	FEAT_NODE: {"icon": ICON_NODE, "blocks": true},
+	FEAT_SUPER: {"icon": ICON_SUPER, "blocks": true},
+	FEAT_FLOWER: {"icon": ICON_FLOWER},
+	FEAT_MONOLITH: {"icon": ICON_MONOLITH, "blocks": true},
+	FEAT_BIGROCK: {"icon": ICON_BIGROCK, "blocks": true},
+	FEAT_COSMETIC: {"icon": ICON_COSMETIC, "blocks": true},
+	FEAT_COSMETIC_BAD: {"icon": ICON_COSMETIC_BAD, "blocks": true},
+	FEAT_ORE_MEGA: {"icon": ICON_ORE_MEGA, "blocks": true},
+	FEAT_ORE_SUPER: {"icon": ICON_ORE_SUPER, "blocks": true},
+	FEAT_ORE_ULTRA: {"icon": ICON_ORE_ULTRA, "blocks": true},
+	FEAT_FIRE: {"icon": ICON_FIRE},
+	FEAT_TOTEM: {"icon": ICON_TOTEM, "blocks": true},
+	FEAT_CURER: {"icon": ICON_CURER},
+	FEAT_MSTUMP: {"icon": ICON_MSTUMP},
+	FEAT_MNODE: {"icon": ICON_MNODE, "blocks": true},
+}
+
+## Per-item rules (loose ground items), keyed by ITEM_* kind. Read through the item_* /
+## icon_for_item accessors; omitted keys use the [default].
+## Sprite tuning (scale, offset) lives in PropTune.ITEM.
+##
+##   icon        int      ICON_* atlas index for HUD and world sprite. [ICON_APPLE]
+##   free_drop   bool     Dropping keeps the cursor position instead of snapping to the
+##                        tile grid (care drops: apple, ball, egg). [false]
+const ITEM_INFO := {
+	ITEM_APPLE: {"icon": ICON_APPLE, "free_drop": true},
+	ITEM_BALL: {"icon": ICON_BALL, "free_drop": true},
+	ITEM_WOOD: {"icon": ICON_WOOD},
+	ITEM_BONE: {"icon": ICON_BONE},
+	ITEM_ORE: {"icon": ICON_ORE},
+	ITEM_TNT: {"icon": ICON_TNT},
+	ITEM_EGG: {"icon": ICON_EGG, "free_drop": true},
+}
+
+
+## Reads [param key] for [param kind] from a per-kind table (Catalog *_INFO or PropTune),
+## or [param fallback] when the kind or key is missing. With ore > 0 the entry's "ore"
+## overrides win over the base entry.
+static func kind_val(
+	table: Dictionary, kind: int, key: String, fallback: Variant, ore: int = 0
+) -> Variant:
+	var info: Dictionary = table.get(kind, {})
+	if ore > 0:
+		var variant: Dictionary = info.get("ore", {})
+		if variant.has(key):
+			return variant[key]
+	return info.get(key, fallback)
+
+
+## Reads one building rule from BUILD_INFO.
+static func _build_val(kind: int, key: String, fallback: Variant) -> Variant:
+	return kind_val(BUILD_INFO, kind, key, fallback)
+
+
+## Reads one feature rule from FEATURE_INFO, with ore overrides.
+static func _feature_val(kind: int, ore: int, key: String, fallback: Variant) -> Variant:
+	return kind_val(FEATURE_INFO, kind, key, fallback, ore)
+
+
+## Reads one item rule from ITEM_INFO.
+static func _item_val(kind: int, key: String, fallback: Variant) -> Variant:
+	return kind_val(ITEM_INFO, kind, key, fallback)
 
 
 ## Tiles the sprite stands on. Measured against the thronglet (18px) and the rock
 ## (13px): one tile is the 32px diamond. The sprite is drawn at the pad center.
 static func footprint_for_building(kind: int) -> Vector2i:
-	match kind:
-		BLD_TUB:
-			return Vector2i(1, 2)
-		BLD_MINE:
-			return Vector2i(6, 5)
-		BLD_MINE2:
-			return Vector2i(5, 6)
-		BLD_FACTORY, BLD_FACTORY2:
-			return Vector2i(4, 4)
-		BLD_THEATRE:
-			return Vector2i(4, 6)
-		BLD_MARKET:
-			return Vector2i(5, 4)
-		BLD_ROUND:
-			return Vector2i(2, 2)
-		BLD_DWELL, BLD_FANCY:
-			return Vector2i(3, 3)
-		_:
-			return Vector2i(1, 1)
+	return kind_val(PropTune.BUILDING, kind, "footprint", Vector2i(1, 1))
 
 
 ## World ellipse axes for thronglet approach / enter. Centered on the footprint mid.
+## A fixed PropTune "reach" wins; otherwise half the footprint plus "reach_pad".
 static func building_reach(kind: int) -> Vector2:
-	match kind:
-		BLD_APPLE:
-			return Vector2(10.0, 10.0)
+	var fixed: Variant = kind_val(PropTune.BUILDING, kind, "reach", null)
+	if fixed != null:
+		return fixed
 	var size := footprint_for_building(kind)
-	var pad := 10.0
-	match kind:
-		BLD_ROUND:
-			pad = 8.0
-		BLD_THEATRE:
-			pad = 14.0
-		BLD_MINE, BLD_MINE2:
-			pad = 12.0
-		BLD_TUB, BLD_FLOWER, BLD_STATUE, BLD_WOOD:
-			pad = 10.0
-		_:
-			pad = 10.0
+	var pad := float(kind_val(PropTune.BUILDING, kind, "reach_pad", BUILDING_REACH_PAD))
 	return Vector2(float(size.x) * float(TILE) * 0.5 + pad, float(size.y) * float(TILE) * 0.5 + pad)
 
 
 ## Iso tile footprint size for large world feature props.
 static func footprint_for_feature(kind: int) -> Vector2i:
-	match kind:
-		FEAT_NODE, FEAT_MNODE:
-			return Vector2i(4, 4)
-		FEAT_SUPER:
-			return Vector2i(4, 4)
-		_:
-			return Vector2i(1, 1)
+	return kind_val(PropTune.FEATURE, kind, "footprint", Vector2i(1, 1))
 
 
 ## Presentation scale multiplier for building sprites.
 static func building_sprite_scale(kind: int) -> float:
-	match kind:
-		BLD_TUB:
-			return TUB_SPRITE_SCALE
-		BLD_ROUND:
-			return ROUND_SPRITE_SCALE
-		BLD_FLOWER:
-			return FLOWER_SPRITE_SCALE
-		BLD_STATUE, BLD_WOOD:
-			return 1.03
-		_:
-			return 1.0
+	return float(kind_val(PropTune.BUILDING, kind, "scale", 1.0))
 
 
 ## Presentation scale multiplier for feature props with ore variants.
 static func feature_sprite_scale(kind: int, ore: int = 0) -> float:
-	match kind:
-		FEAT_NODE, FEAT_MNODE:
-			return NODE_SPRITE_SCALE
-		FEAT_SUPER:
-			return SUPER_SPRITE_SCALE
-		FEAT_FLOWER:
-			return FLOWER_SPRITE_SCALE
-		FEAT_ROCK:
-			return ROCK_ORE_SPRITE_SCALE if ore == 1 else ROCK_SPRITE_SCALE
-		FEAT_ORE_MEGA, FEAT_ORE_SUPER, FEAT_ORE_ULTRA:
-			return ORE_CLUSTER_SPRITE_SCALE
-		FEAT_CURER:
-			return CURER_SPRITE_SCALE
-		FEAT_COSMETIC:
-			return COSMETIC_SPRITE_SCALE
-		FEAT_COSMETIC_BAD:
-			return COSMETIC_BAD_SPRITE_SCALE
-		_:
-			return 1.0
+	return float(kind_val(PropTune.FEATURE, kind, "scale", 1.0, ore))
 
 
 ## Presentation scale multiplier for loose ground items.
 static func item_sprite_scale(kind: int) -> float:
-	match kind:
-		ITEM_ORE:
-			return ORE_SPRITE_SCALE
-		ITEM_EGG:
-			return EGG_SPRITE_SCALE
-		ITEM_BALL:
-			return BALL_SPRITE_SCALE
-		ITEM_WOOD:
-			return WOOD_SPRITE_SCALE
-		ITEM_BONE:
-			return BONE_SPRITE_SCALE
-		ITEM_TNT:
-			return TNT_SPRITE_SCALE
-		ITEM_APPLE:
-			return APPLE_SPRITE_SCALE
-		_:
-			return 1.0
+	return float(kind_val(PropTune.ITEM, kind, "scale", 1.0))
+
+
+## EffectTune row whose "radius" is each area tool's reach. Tools not listed act on a
+## single target and have no radius.
+const TOOL_RADIUS_TUNE := {
+	TOOL_SAW: "tool:saw",
+	TOOL_PICK: "tool:pick",
+	TOOL_HAMMER: "tool:hammer",
+	TOOL_GRAB: "tool:grab",
+	TOOL_MOP: "act:mop",
+	TOOL_SPONGE: "act:sponge",
+	TOOL_SWARM: "tool:swarm",
+}
+
+
+## World radius an area tool acts on (hammer: ore piles), from EffectTune including bench
+## overrides. 0.0 for single-target tools.
+static func tool_radius(tool: int) -> float:
+	if not TOOL_RADIUS_TUNE.has(tool):
+		return 0.0
+	return EffectTune.num(TOOL_RADIUS_TUNE[tool], "radius", 0.0)
+
+
+## Loose item each care tool drops on use (player_tools.apply).
+const TOOL_DROPS := {
+	TOOL_APPLE: ITEM_APPLE,
+	TOOL_BALL: ITEM_BALL,
+}
+
+
+## Presentation scale multiplier for a kit tool's drag ghost. Tools that drop an item
+## (TOOL_DROPS) match that item's scale; the rest read PropTune.TOOL.
+static func tool_sprite_scale(tool: int) -> float:
+	if TOOL_DROPS.has(tool):
+		return item_sprite_scale(int(TOOL_DROPS[tool]))
+	return float(kind_val(PropTune.TOOL, tool, "scale", 1.0))
 
 
 ## World sprite nudge applied when drawing idle buildings.
 static func building_draw_off(kind: int) -> Vector2:
-	match kind:
-		BLD_TUB:
-			return Vector2(1.0, 2.0)
-		BLD_ROUND, BLD_FLOWER:
-			return Vector2(4.0, 4.0)
-		BLD_FACTORY, BLD_FACTORY2:
-			return Vector2(-14.0, -14.0)
-		BLD_THEATRE:
-			return Vector2(-12.0, -12.0)
-		BLD_MARKET:
-			return Vector2(-12.0, -12.0)
-		_:
-			return Vector2.ZERO
+	return kind_val(PropTune.BUILDING, kind, "offset", Vector2.ZERO)
 
 
 ## Extra world offset for occupied/active/goo building sprites.
 static func active_building_draw_off(kind: int) -> Vector2:
-	match kind:
-		BLD_THEATRE:
-			return Vector2(0.5, -0.5)
-		BLD_FACTORY, BLD_FACTORY2:
-			return Vector2(-14.0, -14.0)
-		_:
-			return Vector2.ZERO
+	return kind_val(PropTune.BUILDING, kind, "active_offset", Vector2.ZERO)
 
 
 ## Whether a building kind shows an occupied/active visual state.
 static func building_has_active(kind: int) -> bool:
-	return (
-		kind == BLD_DWELL
-		or kind == BLD_FANCY
-		or kind == BLD_THEATRE
-		or kind == BLD_MINE
-		or kind == BLD_MINE2
-		or kind == BLD_FACTORY
-		or kind == BLD_FACTORY2
-	)
+	return bool(_build_val(kind, "active", false))
 
 
 ## Whether a building kind can accumulate pollution goo overlays.
 static func building_has_goo(kind: int) -> bool:
-	return (
-		kind == BLD_DWELL
-		or kind == BLD_FANCY
-		or kind == BLD_THEATRE
-		or kind == BLD_MINE
-		or kind == BLD_MINE2
-		or kind == BLD_FACTORY
-		or kind == BLD_FACTORY2
-	)
+	return bool(_build_val(kind, "goo", false))
 
 
 ## Whether tapping the building should focus/select it (market opens its UI without an i-card).
 static func building_selectable(kind: int) -> bool:
-	return (
-		kind == BLD_DWELL
-		or kind == BLD_FANCY
-		or kind == BLD_THEATRE
-		or kind == BLD_MINE
-		or kind == BLD_MINE2
-		or kind == BLD_FACTORY
-		or kind == BLD_FACTORY2
-	)
+	return bool(_build_val(kind, "selectable", false))
 
 
 ## Display title for the selected-building info card.
@@ -916,38 +905,17 @@ static func building_title(kind: int) -> String:
 
 ## Display blurb for the selected-building info card.
 static func building_blurb(kind: int) -> String:
-	var info: Dictionary = BUILD_INFO.get(kind, {})
-	return str(info.get("blurb", ""))
+	return str(_build_val(kind, "blurb", ""))
 
 
 ## World sprite nudge for features including ore variants.
 static func feature_draw_off(kind: int, ore: int = 0) -> Vector2:
-	match kind:
-		FEAT_STUMP, FEAT_MSTUMP:
-			return Vector2(-4.0, -4.0)
-		FEAT_ROCK:
-			return Vector2(1.0, 1.0) if ore == 1 else Vector2(2.0, 2.0)
-		FEAT_MONOLITH:
-			return Vector2(4.0, 4.0)
-		FEAT_COSMETIC:
-			return Vector2(1.0, -1.0)
-		FEAT_COSMETIC_BAD:
-			return Vector2(-2.0, 0.0)
-		_:
-			return Vector2.ZERO
+	return kind_val(PropTune.FEATURE, kind, "offset", Vector2.ZERO, ore)
 
 
 ## World sprite nudge for loose items such as apples and TNT.
 static func item_draw_off(kind: int) -> Vector2:
-	match kind:
-		ITEM_APPLE:
-			return Vector2(1.0, 1.0)
-		ITEM_BONE:
-			return Vector2(1.0, 1.0)
-		ITEM_TNT:
-			return Vector2(2.0, 2.0)
-		_:
-			return Vector2.ZERO
+	return kind_val(PropTune.ITEM, kind, "offset", Vector2.ZERO)
 
 
 ## World offset from the snap cell to the center of the pad. 1x1 stays put.
@@ -976,16 +944,60 @@ static func cell_world(cell: Vector2i) -> Vector2:
 	return Vector2(float(cell.x) * float(TILE) + half, float(cell.y) * float(TILE) + half)
 
 
-## Gem shop price table for catalog unlock purchases.
+## Gem shop offers in run order. name_row/desc_row index SYS.MARKET lines.
 const MARKET := {
-	"pickaxe": {"cost": 15, "label": "PICO"},
-	"dwelling": {"cost": 200, "label": "VIVIENDA"},
-	"chainsaw": {"cost": 400, "label": "MOTOSIERRA"},
-	"theatre": {"cost": 1000, "label": "TEATRO"},
-	"factory2": {"cost": 5000, "label": "FABRICA II"},
-	"mine2": {"cost": 120000, "label": "MINA II"},
-	"fancy": {"cost": 200000, "label": "VIVIENDA DE LUJO"},
+	"pickaxe": {"cost": 15, "name_row": 14, "desc_row": 33, "icon": ICON_PICK},
+	"mine": {"cost": 50, "name_row": 16, "desc_row": 34, "icon": ICON_MINE},
+	"dwelling": {"cost": 200, "name_row": 6, "desc_row": 35, "icon": ICON_DWELL},
+	"factory": {"cost": 300, "name_row": 10, "desc_row": 11, "icon": ICON_FACTORY},
+	"chainsaw": {"cost": 400, "name_row": 2, "desc_row": 36, "icon": ICON_SAW},
+	"theatre": {"cost": 1000, "name_row": 22, "desc_row": 23, "icon": ICON_THEATRE},
+	"factory2": {"cost": 5000, "name_row": 28, "desc_row": 29, "icon": ICON_FACTORY2},
+	"mine2": {"cost": 120000, "name_row": 18, "desc_row": 19, "icon": ICON_MINE2},
+	"fancy": {"cost": 200000, "name_row": 8, "desc_row": 9, "icon": ICON_FANCY},
 }
+
+## How many unowned offers the market card shows at once.
+const MARKET_VISIBLE := 2
+
+## SYS.MARKET row for an empty offer slot.
+const MARKET_EMPTY_ROW := 32
+
+
+## Next unowned market keys in catalog order, capped at MARKET_VISIBLE.
+static func market_stock(unlocks: Dictionary) -> Array:
+	var stock: Array = []
+	for key in MARKET.keys():
+		if bool(unlocks.get(str(key), false)):
+			continue
+		stock.append(str(key))
+		if stock.size() >= MARKET_VISIBLE:
+			break
+	return stock
+
+
+## Localized market offer title from SYS.MARKET, falling back to the key.
+static func market_title(key: String) -> String:
+	var row: Dictionary = MARKET.get(key, {})
+	if row.is_empty():
+		return ""
+	var text := LineBook.row("SYS.MARKET", int(row.get("name_row", -1)))
+	return text if text != "" else key
+
+
+## Localized market offer description from SYS.MARKET.
+static func market_blurb(key: String) -> String:
+	var row: Dictionary = MARKET.get(key, {})
+	if row.is_empty():
+		return ""
+	return LineBook.row("SYS.MARKET", int(row.get("desc_row", -1)))
+
+
+## Empty-slot caption shown when the market has nothing left to sell.
+static func market_empty_label() -> String:
+	var text := LineBook.row("SYS.MARKET", MARKET_EMPTY_ROW)
+	return text if text != "" else "[Vacío]"
+
 
 ## Talk events point at DialogueBook trees. allow gates confirm actions by final choice index.
 const GAZE := {
@@ -1029,107 +1041,28 @@ const GAZE := {
 
 ## Maps a world feature kind (and ore tier) to a toolbar atlas icon.
 static func icon_for_feature(kind: int, ore: int) -> int:
-	if kind == FEAT_TREE:
-		return ICON_TREE
-	if kind == FEAT_STUMP:
-		return ICON_STUMP
-	if kind == FEAT_ROCK:
-		return ICON_ORE_ROCK if ore > 0 else ICON_ROCK
-	if kind == FEAT_NODE:
-		return ICON_NODE
-	if kind == FEAT_SUPER:
-		return ICON_SUPER
-	if kind == FEAT_FLOWER:
-		return ICON_FLOWER
-	if kind == FEAT_MONOLITH:
-		return ICON_MONOLITH
-	if kind == FEAT_BIGROCK:
-		return ICON_BIGROCK
-	if kind == FEAT_COSMETIC:
-		return ICON_COSMETIC
-	if kind == FEAT_COSMETIC_BAD:
-		return ICON_COSMETIC_BAD
-	if kind == FEAT_ORE_MEGA:
-		return ICON_ORE_MEGA
-	if kind == FEAT_ORE_SUPER:
-		return ICON_ORE_SUPER
-	if kind == FEAT_ORE_ULTRA:
-		return ICON_ORE_ULTRA
-	if kind == FEAT_FIRE:
-		return ICON_FIRE
-	if kind == FEAT_TOTEM:
-		return ICON_TOTEM
-	if kind == FEAT_CURER:
-		return ICON_CURER
-	if kind == FEAT_MSTUMP:
-		return ICON_MSTUMP
-	if kind == FEAT_MNODE:
-		return ICON_MNODE
-	return ICON_ROCK
+	return int(_feature_val(kind, ore, "icon", ICON_ROCK))
 
 
 ## Maps a loose item kind to its HUD and world icon index.
 static func icon_for_item(kind: int) -> int:
-	if kind == ITEM_APPLE:
-		return ICON_APPLE
-	if kind == ITEM_BALL:
-		return ICON_BALL
-	if kind == ITEM_WOOD:
-		return ICON_WOOD
-	if kind == ITEM_BONE:
-		return ICON_BONE
-	if kind == ITEM_ORE:
-		return ICON_ORE
-	if kind == ITEM_TNT:
-		return ICON_TNT
-	if kind == ITEM_EGG:
-		return ICON_EGG
-	return ICON_APPLE
+	return int(_item_val(kind, "icon", ICON_APPLE))
 
 
 ## Maps a building kind to its placement and UI icon index.
 static func icon_for_building(kind: int) -> int:
-	if BUILD_INFO.has(kind):
-		return int(BUILD_INFO[kind].icon)
-	return ICON_MARKET
+	return int(_build_val(kind, "icon", ICON_MARKET))
 
 
 ## Returns whether a feature kind blocks walking on its cells.
 static func feature_blocks(kind: int) -> bool:
-	return (
-		kind == FEAT_TREE
-		or kind == FEAT_ROCK
-		or kind == FEAT_BIGROCK
-		or kind == FEAT_NODE
-		or kind == FEAT_SUPER
-		or kind == FEAT_MNODE
-		or kind == FEAT_COSMETIC
-		or kind == FEAT_COSMETIC_BAD
-		or kind == FEAT_ORE_MEGA
-		or kind == FEAT_ORE_SUPER
-		or kind == FEAT_ORE_ULTRA
-		or kind == FEAT_MONOLITH
-		or kind == FEAT_TOTEM
-	)
+	return bool(_feature_val(kind, 0, "blocks", false))
 
 
 ## Returns whether a placed building occupies blocking footprint cells.
+## Mine footprints are walkable ground pads; they still occupy cells for placement.
 static func building_blocks(kind: int) -> bool:
-	# Mine footprints are walkable ground pads; they still occupy cells for placement.
-	return (
-		kind == BLD_TUB
-		or kind == BLD_APPLE
-		or kind == BLD_ROUND
-		or kind == BLD_DWELL
-		or kind == BLD_FANCY
-		or kind == BLD_FACTORY
-		or kind == BLD_FACTORY2
-		or kind == BLD_THEATRE
-		or kind == BLD_MARKET
-		or kind == BLD_FLOWER
-		or kind == BLD_STATUE
-		or kind == BLD_WOOD
-	)
+	return bool(_build_val(kind, "blocks", false))
 
 
 ## Returns whether a terrain tile id is impassable for pathing.
@@ -1150,12 +1083,6 @@ static func snap_world(x: float, y: float) -> Vector2:
 	return Vector2(floor(x / size) * size + half, floor(y / size) * size + half)
 
 
-## Vector2 wrapper around snap_world for cursor placement.
-static func snap_vec(pos: Vector2) -> Vector2:
-	return snap_world(pos.x, pos.y)
-
-
 ## Whether an item kind uses grid snapping instead of free cursor drop.
 static func item_snaps_grid(kind: int) -> bool:
-	# Care drops (apple/ball/egg) keep free cursor coords like the ball.
-	return kind != ITEM_BALL and kind != ITEM_EGG and kind != ITEM_APPLE
+	return not bool(_item_val(kind, "free_drop", false))

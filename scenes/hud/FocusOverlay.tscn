@@ -1,0 +1,142 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://resources/tiles/space.png" id="1_3uqsq"]
+[ext_resource type="Texture2D" path="res://resources/ui/dialogue_frame.png" id="2_jxsg3"]
+
+[sub_resource type="Shader" id="Shader_m0wa3"]
+code = "shader_type canvas_item;
+uniform vec4 hole = vec4(0.2, 0.2, 0.8, 0.8);
+void fragment() {
+	float inside = step(hole.x, UV.x) * step(UV.x, hole.z) * step(hole.y, UV.y) * step(UV.y, hole.w);
+	COLOR = vec4(0.0, 0.0, 0.0, 0.72 * (1.0 - inside));
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_jdi2m"]
+shader = SubResource("Shader_m0wa3")
+shader_parameter/hole = null
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_a6xwh"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("2_jxsg3")
+texture_margin_left = 22.0
+texture_margin_top = 22.0
+texture_margin_right = 22.0
+texture_margin_bottom = 22.0
+draw_center = false
+
+[node name="FocusOverlay" type="Control" unique_id=2130795026]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="FocusDim" type="ColorRect" parent="." unique_id=484531670]
+unique_name_in_owner = true
+visible = false
+z_index = 30
+material = SubResource("ShaderMaterial_jdi2m")
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="FocusBox" type="SubViewportContainer" parent="." unique_id=1338427614]
+unique_name_in_owner = true
+visible = false
+z_index = 31
+texture_filter = 1
+layout_mode = 0
+mouse_filter = 2
+stretch = true
+
+[node name="FocusPort" type="SubViewport" parent="FocusBox" unique_id=1072671727]
+unique_name_in_owner = true
+disable_3d = true
+handle_input_locally = false
+canvas_item_default_texture_filter = 0
+gui_disable_input = true
+size = Vector2i(320, 180)
+render_target_update_mode = 0
+
+[node name="FocusSky" type="CanvasLayer" parent="FocusBox/FocusPort" unique_id=446704742]
+unique_name_in_owner = true
+layer = -1
+
+[node name="FocusStars" type="TextureRect" parent="FocusBox/FocusPort/FocusSky" unique_id=231820094]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("1_3uqsq")
+expand_mode = 1
+
+[node name="FocusTilemap" type="TileMapLayer" parent="FocusBox/FocusPort" unique_id=431320637]
+unique_name_in_owner = true
+
+[node name="FocusPathmap" type="TileMapLayer" parent="FocusBox/FocusPort" unique_id=209009440]
+unique_name_in_owner = true
+z_index = 1
+
+[node name="FocusPathRoot" type="Node2D" parent="FocusBox/FocusPort" unique_id=1487626684]
+unique_name_in_owner = true
+z_index = 1
+
+[node name="FocusRoot" type="Node2D" parent="FocusBox/FocusPort" unique_id=19856032]
+unique_name_in_owner = true
+z_index = 2
+
+[node name="FocusCam" type="Camera2D" parent="FocusBox/FocusPort" unique_id=606413055]
+unique_name_in_owner = true
+
+[node name="FocusFrame" type="Panel" parent="." unique_id=486686330]
+unique_name_in_owner = true
+visible = false
+z_index = 32
+layout_mode = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_a6xwh")
+
+[node name="TalkFrameRect" type="Control" parent="." unique_id=1046582560]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -250.0
+offset_top = 8.0
+offset_right = 250.0
+offset_bottom = 348.0
+mouse_filter = 2
+
+[node name="EggFrameRect" type="Control" parent="." unique_id=1536446867]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_top = -110.0
+offset_right = 180.0
+offset_bottom = 110.0
+mouse_filter = 2
+
+[node name="TalkConsoleRect" type="Control" parent="." unique_id=1117552937]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -136.0
+offset_right = -8.0
+offset_bottom = -4.0
+mouse_filter = 2

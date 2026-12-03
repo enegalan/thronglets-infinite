@@ -12,6 +12,19 @@ const DT = 0.08
 ## Throng walk speed in world units per second for path stepping.
 const SPEED = 26.0
 
+## Fixed world / RNG seed so the probe is reproducible.
+const SEED := 4242
+## Distance (px) to the goal that ends a walk loop.
+const ARRIVE_DIST := 2.0
+## Final distance (px) to the goal above which a case missed it.
+const GOAL_TOL := 3.0
+## Per-step x motion (px) below which a step is ignored for zig-zag sign flips.
+const STEP_DX_EPS := 0.05
+## Max sideways x drift (px) on the straight-line case before it counts as zig-zag.
+const MAX_X_DRIFT := 1.6
+## Max x-direction sign flips tolerated on the straight-line case.
+const MAX_SIGN_FLIPS := 2
+
 
 ## Defers probe execution until the SceneTree root is ready.
 func _init() -> void:
@@ -23,8 +36,8 @@ func _run() -> void:
 	var sim = SimScript.new()
 	sim.testing = true
 	sim.smoke_hold = true
-	sim.world_seed = 4242
-	seed(4242)
+	sim.world_seed = SEED
+	seed(SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -149,7 +162,7 @@ func _walk_until(sim, id: int, goal: Vector2, steps: int) -> Dictionary:
 		prev = cur
 		if sim.collision._move_blocked(cur.x, cur.y):
 			blocked_hits += 1
-		if cur.distance_to(goal) < 2.0:
+		if cur.distance_to(goal) < ARRIVE_DIST:
 			break
 	return {
 		"pos": Vector2(sim.pos_x[id], sim.pos_y[id]),
@@ -190,7 +203,7 @@ func _case_corner_trap(sim, origin: Vector2i) -> Array[String]:
 	var result: Dictionary = _walk_until(sim, id, goal, 220)
 	if int(result.blocked_hits) > 0:
 		errors.append("corner: stood on blocked (%d)" % int(result.blocked_hits))
-	if float(result.dist) > 3.0:
+	if float(result.dist) > GOAL_TOL:
 		errors.append("corner: missed goal d=%.1f at %s" % [float(result.dist), str(result.pos)])
 	var opt: float = _manhattan(start_at, goal)
 	if float(result.path_len) > opt * 2.2 + 16.0:
@@ -227,7 +240,7 @@ func _case_narrow_gap(sim, origin: Vector2i) -> Array[String]:
 	var result: Dictionary = _walk_until(sim, id, goal, 280)
 	if int(result.blocked_hits) > 0:
 		errors.append("gap: stood on blocked (%d)" % int(result.blocked_hits))
-	if float(result.dist) > 3.0:
+	if float(result.dist) > GOAL_TOL:
 		errors.append("gap: missed corridor goal d=%.1f" % float(result.dist))
 	var opt: float = _manhattan(start_at, goal)
 	if float(result.path_len) > opt * 1.8 + 12.0:
@@ -270,7 +283,7 @@ func _case_rock_detour(sim, origin: Vector2i) -> Array[String]:
 	var result: Dictionary = _walk_until(sim, id, goal, 320)
 	if int(result.blocked_hits) > 0:
 		errors.append("rock: stood on blocked (%d)" % int(result.blocked_hits))
-	if float(result.dist) > 3.0:
+	if float(result.dist) > GOAL_TOL:
 		errors.append(
 			"rock: missed detour goal d=%.1f at %s" % [float(result.dist), str(result.pos)]
 		)
@@ -317,7 +330,7 @@ func _case_forest_maze(sim, origin: Vector2i) -> Array[String]:
 	var result: Dictionary = _walk_until(sim, id, goal, 400)
 	if int(result.blocked_hits) > 0:
 		errors.append("maze: stood on blocked (%d)" % int(result.blocked_hits))
-	if float(result.dist) > 3.0:
+	if float(result.dist) > GOAL_TOL:
 		errors.append("maze: missed goal d=%.1f at %s" % [float(result.dist), str(result.pos)])
 	var opt: float = _manhattan(start_at, goal) + float(Catalog.TILE) * 4.0
 	if float(result.path_len) > opt * 2.5 + 32.0:
@@ -359,18 +372,22 @@ func _case_linear_up(sim, origin: Vector2i) -> Array[String]:
 		if drift > max_drift:
 			max_drift = drift
 		var step_dx: float = after.x - before.x
-		if absf(step_dx) > 0.05 and absf(prev_dx) > 0.05 and signf(step_dx) != signf(prev_dx):
+		if (
+			absf(step_dx) > STEP_DX_EPS
+			and absf(prev_dx) > STEP_DX_EPS
+			and signf(step_dx) != signf(prev_dx)
+		):
 			sign_flips += 1
-		if absf(step_dx) > 0.05:
+		if absf(step_dx) > STEP_DX_EPS:
 			prev_dx = step_dx
-		if after.distance_to(goal) < 2.0:
+		if after.distance_to(goal) < ARRIVE_DIST:
 			break
 	var end_d: float = Vector2(sim.pos_x[id], sim.pos_y[id]).distance_to(goal)
-	if end_d > 3.0:
+	if end_d > GOAL_TOL:
 		errors.append("linear: missed goal d=%.1f" % end_d)
-	if max_drift > 1.6:
+	if max_drift > MAX_X_DRIFT:
 		errors.append("linear: x drift %.2f (zigzag)" % max_drift)
-	if sign_flips > 2:
+	if sign_flips > MAX_SIGN_FLIPS:
 		errors.append("linear: x sign flips %d" % sign_flips)
 	print("linear d=%.1f drift=%.2f flips=%d" % [end_d, max_drift, sign_flips])
 	return errors

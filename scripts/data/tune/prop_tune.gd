@@ -1,11 +1,217 @@
 class_name PropTune
 
-## Dev bench overrides. The game never reads this.
-## res://dev/prop_tune.json is the handoff for applying the same values in code.
+## Live prop layout and sprite tuning (BUILDING / FEATURE / ITEM below), read by the game
+## through the Catalog accessors (footprint_for_*, *_sprite_scale, *_draw_off, building_reach).
+## The dev bench edits these as overrides; res://dev/prop_tune.json is the bench handoff
+## only (do_not_runtime_load). Apply it into the tables here.
 
 const PATH := "res://dev/prop_tune.json"
 ## Flag file path used to auto-open the prop bench on next launch.
 const BOOT := "user://dev_bench.flag"
+## Largest footprint size (tiles per axis) the bench accepts.
+const FOOTPRINT_MAX := 8
+## Smallest sprite scale the bench accepts.
+const SCALE_MIN := 0.01
+## Largest sprite scale the bench accepts.
+const SCALE_MAX := 3.0
+## Per-axis limit (world px) for sprite offsets, applied as +/-.
+const OFFSET_MAX := 160.0
+## z offset limit, applied as +/-.
+const Z_MAX := 40.0
+## Rotation limit in degrees, applied as +/-.
+const ROT_MAX := 180.0
+## Smallest fixed reach ellipse radius (world px) the bench accepts.
+const REACH_MIN := 4.0
+## Largest fixed reach ellipse radius (world px) the bench accepts.
+const REACH_MAX := 160.0
+## Precision that tune values are snapped to when set, loaded or saved.
+const SNAP_STEP := 0.01
+
+## Building tuning, keyed by Catalog.BLD_* kind. Omitted keys use the [default].
+##   footprint      Vector2i Iso tiles the pad covers (x, y); also used for placement. [(1, 1)]
+##   reach_pad      float    World px added around the footprint for the approach/enter
+##                           ellipse thronglets walk to. [10.0]
+##   reach          Vector2  Fixed approach ellipse radii; replaces footprint + reach_pad.
+##   scale          float    Sprite scale multiplier. [1.0]
+##   offset         Vector2  World px nudge for the idle sprite. [ZERO]
+##   active_offset  Vector2  Nudge for the occupied/active/goo sprite; replaces offset
+##                           (ZERO means "use offset"). [ZERO]
+const BUILDING := {
+	Catalog.BLD_APPLE:
+	{
+		"reach": Vector2(10.0, 10.0),
+	},
+	Catalog.BLD_TUB:
+	{
+		"footprint": Vector2i(1, 2),
+		"scale": 0.35,
+		"offset": Vector2(1.0, 2.0),
+	},
+	Catalog.BLD_ROUND:
+	{
+		"footprint": Vector2i(2, 2),
+		"reach_pad": 8.0,
+		"scale": 0.45,
+		"offset": Vector2(4.0, 4.0),
+	},
+	Catalog.BLD_DWELL:
+	{
+		"footprint": Vector2i(3, 3),
+	},
+	Catalog.BLD_FANCY:
+	{
+		"footprint": Vector2i(3, 3),
+	},
+	Catalog.BLD_MINE:
+	{
+		"footprint": Vector2i(6, 5),
+		"reach_pad": 12.0,
+	},
+	Catalog.BLD_MINE2:
+	{
+		"footprint": Vector2i(5, 6),
+		"reach_pad": 12.0,
+	},
+	Catalog.BLD_FACTORY:
+	{
+		"footprint": Vector2i(4, 4),
+		"offset": Vector2(-14.0, -14.0),
+		"active_offset": Vector2(-14.0, -14.0),
+	},
+	Catalog.BLD_FACTORY2:
+	{
+		"footprint": Vector2i(4, 4),
+		"offset": Vector2(-14.0, -14.0),
+		"active_offset": Vector2(-14.0, -14.0),
+	},
+	Catalog.BLD_THEATRE:
+	{
+		"footprint": Vector2i(4, 6),
+		"reach_pad": 14.0,
+		"offset": Vector2(-12.0, -12.0),
+		"active_offset": Vector2(0.5, -0.5),
+	},
+	Catalog.BLD_MARKET:
+	{
+		"footprint": Vector2i(5, 4),
+		"offset": Vector2(-12.0, -12.0),
+	},
+	Catalog.BLD_FLOWER:
+	{
+		"scale": 0.5,
+		"offset": Vector2(4.0, 4.0),
+	},
+	Catalog.BLD_STATUE:
+	{
+		"scale": 1.03,
+	},
+	Catalog.BLD_WOOD:
+	{
+		"scale": 1.03,
+	},
+}
+
+## Feature tuning, keyed by Catalog.FEAT_* kind. Omitted keys use the [default].
+##   footprint  Vector2i Iso tiles occupied by large props (nodes); ignores ore. [(1, 1)]
+##   scale      float    Sprite scale multiplier. [1.0]
+##   offset     Vector2  World px nudge for the sprite. [ZERO]
+##   ore        Dictionary  scale/offset used instead when the feature carries ore (ore > 0).
+const FEATURE := {
+	Catalog.FEAT_STUMP:
+	{
+		"offset": Vector2(-4.0, -4.0),
+	},
+	Catalog.FEAT_ROCK:
+	{
+		"scale": 0.25,
+		"offset": Vector2(2.0, 2.0),
+		"ore": {"scale": 0.4, "offset": Vector2(1.0, 1.0)},
+	},
+	Catalog.FEAT_NODE:
+	{
+		"footprint": Vector2i(4, 4),
+		"scale": 0.7,
+	},
+	Catalog.FEAT_SUPER:
+	{
+		"footprint": Vector2i(4, 4),
+		"scale": 0.6,
+	},
+	Catalog.FEAT_FLOWER:
+	{
+		"scale": 0.5,
+	},
+	Catalog.FEAT_MONOLITH:
+	{
+		"offset": Vector2(4.0, 4.0),
+	},
+	Catalog.FEAT_COSMETIC:
+	{
+		"scale": 0.6,
+		"offset": Vector2(1.0, -1.0),
+	},
+	Catalog.FEAT_COSMETIC_BAD:
+	{
+		"scale": 0.7,
+		"offset": Vector2(-2.0, 0.0),
+	},
+	Catalog.FEAT_ORE_MEGA:
+	{
+		"scale": 0.4,
+	},
+	Catalog.FEAT_ORE_SUPER:
+	{
+		"scale": 0.4,
+	},
+	Catalog.FEAT_ORE_ULTRA:
+	{
+		"scale": 0.4,
+	},
+	Catalog.FEAT_CURER:
+	{
+		"scale": 0.3,
+	},
+	Catalog.FEAT_MSTUMP:
+	{
+		"offset": Vector2(-4.0, -4.0),
+	},
+	Catalog.FEAT_MNODE:
+	{
+		"footprint": Vector2i(4, 4),
+		"scale": 0.7,
+	},
+}
+
+## Loose item tuning, keyed by Catalog.ITEM_* kind. Omitted keys use the [default].
+##   scale   float    Sprite scale multiplier. [1.0]
+##   offset  Vector2  World px nudge for the sprite. [ZERO]
+const ITEM := {
+	Catalog.ITEM_APPLE: {"scale": 0.15, "offset": Vector2(1.0, 1.0)},
+	Catalog.ITEM_BALL: {"scale": 0.25},
+	Catalog.ITEM_WOOD: {"scale": 0.5},
+	Catalog.ITEM_BONE: {"scale": 0.25, "offset": Vector2(1.0, 1.0)},
+	Catalog.ITEM_ORE: {"scale": 0.4},
+	Catalog.ITEM_TNT: {"scale": 0.25, "offset": Vector2(2.0, 2.0)},
+	Catalog.ITEM_EGG: {"scale": 0.4},
+}
+
+## Kit tool tuning for the drag ghost, keyed by Catalog.TOOL_* id. Omitted keys use the
+## [default]. Not listed on purpose: tools in Catalog.TOOL_DROPS (apple, ball) use their
+## dropped item's ITEM scale; TOOL_GRAB draws the hand animation, scaled by AnimTune "hand".
+##   scale   float    Sprite scale multiplier for the dragged tool icon. [1.0]
+const TOOL := {
+	Catalog.TOOL_EYE: {"scale": 1.0},
+	Catalog.TOOL_SPONGE: {"scale": 0.25},
+	Catalog.TOOL_AXE: {"scale": 0.25},
+	Catalog.TOOL_HAMMER: {"scale": 0.4},
+	Catalog.TOOL_BUG: {"scale": 0.25},
+	Catalog.TOOL_PICK: {"scale": 0.4},
+	Catalog.TOOL_SAW: {"scale": 1.0},
+	Catalog.TOOL_MOP: {"scale": 1.0},
+	Catalog.TOOL_SWARM: {"scale": 1.0},
+	Catalog.TOOL_TNT: {"scale": 1.0},
+	Catalog.TOOL_NUKE: {"scale": 1.0},
+}
 
 ## Internal cache backing prop tune tune lookups.
 static var _rows: Array = []
@@ -55,35 +261,39 @@ static func change_count() -> int:
 
 ## Overrides iso footprint width and height for a prop id.
 static func set_footprint(id: String, x: int, y: int) -> void:
-	_assign(id, "footprint", Vector2i(clampi(x, 1, 8), clampi(y, 1, 8)))
+	_assign(id, "footprint", Vector2i(clampi(x, 1, FOOTPRINT_MAX), clampi(y, 1, FOOTPRINT_MAX)))
 
 
 ## Overrides draw scale for a prop id.
 static func set_scale(id: String, value: float) -> void:
-	_assign(id, "scale", snappedf(clampf(value, 0.01, 3.0), 0.01))
+	_assign(id, "scale", snappedf(clampf(value, SCALE_MIN, SCALE_MAX), SNAP_STEP))
 
 
 ## Overrides world draw offset for a prop id.
 static func set_offset(id: String, x: float, y: float) -> void:
 	var at := Vector2(
-		snappedf(clampf(x, -160.0, 160.0), 0.01), snappedf(clampf(y, -160.0, 160.0), 0.01)
+		snappedf(clampf(x, -OFFSET_MAX, OFFSET_MAX), SNAP_STEP),
+		snappedf(clampf(y, -OFFSET_MAX, OFFSET_MAX), SNAP_STEP)
 	)
 	_assign(id, "offset", at)
 
 
 ## Overrides draw Z index for a prop id.
 static func set_z(id: String, value: float) -> void:
-	_assign(id, "z", snappedf(clampf(value, -40.0, 40.0), 0.01))
+	_assign(id, "z", snappedf(clampf(value, -Z_MAX, Z_MAX), SNAP_STEP))
 
 
 ## Overrides draw rotation for a prop id.
 static func set_rot(id: String, value: float) -> void:
-	_assign(id, "rot", snappedf(clampf(value, -180.0, 180.0), 0.01))
+	_assign(id, "rot", snappedf(clampf(value, -ROT_MAX, ROT_MAX), SNAP_STEP))
 
 
 ## Overrides approach ellipse radii for a prop id.
 static func set_reach(id: String, x: float, y: float) -> void:
-	var at := Vector2(snappedf(clampf(x, 4.0, 160.0), 0.01), snappedf(clampf(y, 4.0, 160.0), 0.01))
+	var at := Vector2(
+		snappedf(clampf(x, REACH_MIN, REACH_MAX), SNAP_STEP),
+		snappedf(clampf(y, REACH_MIN, REACH_MAX), SNAP_STEP)
+	)
 	_assign(id, "reach", at)
 
 
@@ -92,7 +302,8 @@ static func set_active_offset(id: String, x: float, y: float) -> void:
 	if not Catalog.building_has_active(int(entry(id).get("kind", -1))):
 		return
 	var at := Vector2(
-		snappedf(clampf(x, -160.0, 160.0), 0.01), snappedf(clampf(y, -160.0, 160.0), 0.01)
+		snappedf(clampf(x, -OFFSET_MAX, OFFSET_MAX), SNAP_STEP),
+		snappedf(clampf(y, -OFFSET_MAX, OFFSET_MAX), SNAP_STEP)
 	)
 	_assign(id, "active_offset", at)
 
@@ -167,102 +378,44 @@ static func consume_boot() -> bool:
 static func _build() -> void:
 	for kind in Catalog.BUILD_INFO:
 		var info: Dictionary = Catalog.BUILD_INFO[kind]
-		_push(
-			"building", int(kind), 0, str(info.label), _bld_name(int(kind)), int(info.icon), false
-		)
-	_push("feature", Catalog.FEAT_TREE, 0, "ARBOL", "FEAT_TREE", Catalog.ICON_TREE, false)
-	_push("feature", Catalog.FEAT_STUMP, 0, "TOCON", "FEAT_STUMP", Catalog.ICON_STUMP, false)
-	_push("feature", Catalog.FEAT_ROCK, 0, "ROCA", "FEAT_ROCK", Catalog.ICON_ROCK, false)
-	_push(
-		"feature", Catalog.FEAT_ROCK, 1, "ROCA MINERAL", "FEAT_ROCK", Catalog.ICON_ORE_ROCK, false
-	)
-	_push("feature", Catalog.FEAT_NODE, 0, "NODO", "FEAT_NODE", Catalog.ICON_NODE, false)
-	_push("feature", Catalog.FEAT_SUPER, 0, "SUPER", "FEAT_SUPER", Catalog.ICON_SUPER, false)
-	_push("feature", Catalog.FEAT_FLOWER, 0, "FLOR", "FEAT_FLOWER", Catalog.ICON_FLOWER, false)
-	_push(
-		"feature",
-		Catalog.FEAT_MONOLITH,
-		0,
-		"MONOLITO",
-		"FEAT_MONOLITH",
-		Catalog.ICON_MONOLITH,
-		true
-	)
-	_push(
-		"feature",
-		Catalog.FEAT_BIGROCK,
-		0,
-		"ROCA GRANDE",
-		"FEAT_BIGROCK",
-		Catalog.ICON_BIGROCK,
-		false
-	)
-	_push(
-		"feature",
-		Catalog.FEAT_COSMETIC,
-		0,
-		"ARBOL RARO",
-		"FEAT_COSMETIC",
-		Catalog.ICON_COSMETIC,
-		false
-	)
-	_push(
-		"feature",
-		Catalog.FEAT_COSMETIC_BAD,
-		0,
-		"ARBOL SECO",
-		"FEAT_COSMETIC_BAD",
-		Catalog.ICON_COSMETIC_BAD,
-		false
-	)
-	_push(
-		"feature",
-		Catalog.FEAT_ORE_MEGA,
-		0,
-		"MINERAL MEGA",
-		"FEAT_ORE_MEGA",
-		Catalog.ICON_ORE_MEGA,
-		false
-	)
-	_push(
-		"feature",
-		Catalog.FEAT_ORE_SUPER,
-		0,
-		"MINERAL SUPER",
-		"FEAT_ORE_SUPER",
-		Catalog.ICON_ORE_SUPER,
-		false
-	)
-	_push(
-		"feature",
-		Catalog.FEAT_ORE_ULTRA,
-		0,
-		"MINERAL ULTRA",
-		"FEAT_ORE_ULTRA",
-		Catalog.ICON_ORE_ULTRA,
-		false
-	)
-	_push("feature", Catalog.FEAT_FIRE, 0, "FUEGO", "FEAT_FIRE", Catalog.ICON_FIRE, false)
-	_push("feature", Catalog.FEAT_TOTEM, 0, "TOTEM", "FEAT_TOTEM", Catalog.ICON_TOTEM, false)
-	_push("feature", Catalog.FEAT_CURER, 0, "CURACION", "FEAT_CURER", Catalog.ICON_CURER, false)
-	_push(
-		"feature", Catalog.FEAT_MSTUMP, 0, "TOCON MEGA", "FEAT_MSTUMP", Catalog.ICON_MSTUMP, false
-	)
-	_push("feature", Catalog.FEAT_MNODE, 0, "NODO MEGA", "FEAT_MNODE", Catalog.ICON_MNODE, false)
-	_push("item", Catalog.ITEM_APPLE, 0, "MANZANA", "ITEM_APPLE", Catalog.ICON_APPLE, false)
-	_push("item", Catalog.ITEM_BALL, 0, "BALON", "ITEM_BALL", Catalog.ICON_BALL, false)
-	_push("item", Catalog.ITEM_WOOD, 0, "MADERA", "ITEM_WOOD", Catalog.ICON_WOOD, false)
-	_push("item", Catalog.ITEM_BONE, 0, "HUESO", "ITEM_BONE", Catalog.ICON_BONE, false)
-	_push("item", Catalog.ITEM_ORE, 0, "MINERAL", "ITEM_ORE", Catalog.ICON_ORE, false)
-	_push("item", Catalog.ITEM_TNT, 0, "TNT", "ITEM_TNT", Catalog.ICON_TNT, false)
-	_push("item", Catalog.ITEM_EGG, 0, "HUEVO", "ITEM_EGG", Catalog.ICON_EGG, false)
+		var k := int(kind)
+		_push("building", k, 0, str(info.label), _const_name("BLD_", k), int(info.icon), false)
+	_feature(Catalog.FEAT_TREE, "ARBOL", Catalog.ICON_TREE)
+	_feature(Catalog.FEAT_STUMP, "TOCON", Catalog.ICON_STUMP)
+	_feature(Catalog.FEAT_ROCK, "ROCA", Catalog.ICON_ROCK)
+	_feature(Catalog.FEAT_ROCK, "ROCA MINERAL", Catalog.ICON_ORE_ROCK, 1)
+	_feature(Catalog.FEAT_NODE, "NODO", Catalog.ICON_NODE)
+	_feature(Catalog.FEAT_SUPER, "SUPER", Catalog.ICON_SUPER)
+	_feature(Catalog.FEAT_FLOWER, "FLOR", Catalog.ICON_FLOWER)
+	_feature(Catalog.FEAT_MONOLITH, "MONOLITO", Catalog.ICON_MONOLITH, 0, true)
+	_feature(Catalog.FEAT_BIGROCK, "ROCA GRANDE", Catalog.ICON_BIGROCK)
+	_feature(Catalog.FEAT_COSMETIC, "ARBOL RARO", Catalog.ICON_COSMETIC)
+	_feature(Catalog.FEAT_COSMETIC_BAD, "ARBOL SECO", Catalog.ICON_COSMETIC_BAD)
+	_feature(Catalog.FEAT_ORE_MEGA, "MINERAL MEGA", Catalog.ICON_ORE_MEGA)
+	_feature(Catalog.FEAT_ORE_SUPER, "MINERAL SUPER", Catalog.ICON_ORE_SUPER)
+	_feature(Catalog.FEAT_ORE_ULTRA, "MINERAL ULTRA", Catalog.ICON_ORE_ULTRA)
+	_feature(Catalog.FEAT_FIRE, "FUEGO", Catalog.ICON_FIRE)
+	_feature(Catalog.FEAT_TOTEM, "TOTEM", Catalog.ICON_TOTEM)
+	_feature(Catalog.FEAT_CURER, "CURACION", Catalog.ICON_CURER)
+	_feature(Catalog.FEAT_MSTUMP, "TOCON MEGA", Catalog.ICON_MSTUMP)
+	_feature(Catalog.FEAT_MNODE, "NODO MEGA", Catalog.ICON_MNODE)
+	_item(Catalog.ITEM_APPLE, "MANZANA", Catalog.ICON_APPLE)
+	_item(Catalog.ITEM_BALL, "BALON", Catalog.ICON_BALL)
+	_item(Catalog.ITEM_WOOD, "MADERA", Catalog.ICON_WOOD)
+	_item(Catalog.ITEM_BONE, "HUESO", Catalog.ICON_BONE)
+	_item(Catalog.ITEM_ORE, "MINERAL", Catalog.ICON_ORE)
+	_item(Catalog.ITEM_TNT, "TNT", Catalog.ICON_TNT)
+	_item(Catalog.ITEM_EGG, "HUEVO", Catalog.ICON_EGG)
 
 
-## Internal helper for prop tune tune serialization or bench rows.
-static func _variants(kind: int, count: int, label: String, constant: String, icon: int) -> void:
-	for ore in count:
-		var name := label if count == 1 else "%s %d" % [label, ore + 1]
-		_push("feature", kind, ore, name, constant, icon, false)
+## Registers a feature bench row; the constant name is looked up in Catalog.
+static func _feature(kind: int, label: String, icon: int, ore := 0, node := false) -> void:
+	_push("feature", kind, ore, label, _const_name("FEAT_", kind), icon, node)
+
+
+## Registers an item bench row; the constant name is looked up in Catalog.
+static func _item(kind: int, label: String, icon: int) -> void:
+	_push("item", kind, 0, label, _const_name("ITEM_", kind), icon, false)
 
 
 ## Internal helper for prop tune tune serialization or bench rows.
@@ -286,39 +439,14 @@ static func _push(
 	_index[id] = row
 
 
-## Internal helper for prop tune tune serialization or bench rows.
-static func _bld_name(kind: int) -> String:
-	match kind:
-		Catalog.BLD_APPLE:
-			return "BLD_APPLE"
-		Catalog.BLD_TUB:
-			return "BLD_TUB"
-		Catalog.BLD_ROUND:
-			return "BLD_ROUND"
-		Catalog.BLD_DWELL:
-			return "BLD_DWELL"
-		Catalog.BLD_FANCY:
-			return "BLD_FANCY"
-		Catalog.BLD_MINE:
-			return "BLD_MINE"
-		Catalog.BLD_MINE2:
-			return "BLD_MINE2"
-		Catalog.BLD_FACTORY:
-			return "BLD_FACTORY"
-		Catalog.BLD_FACTORY2:
-			return "BLD_FACTORY2"
-		Catalog.BLD_THEATRE:
-			return "BLD_THEATRE"
-		Catalog.BLD_MARKET:
-			return "BLD_MARKET"
-		Catalog.BLD_FLOWER:
-			return "BLD_FLOWER"
-		Catalog.BLD_STATUE:
-			return "BLD_STATUE"
-		Catalog.BLD_WOOD:
-			return "BLD_WOOD"
-		_:
-			return "BLD_%d" % kind
+## Name of the int Catalog constant that starts with [param prefix] and equals [param value].
+static func _const_name(prefix: String, value: int) -> String:
+	var consts: Dictionary = (Catalog as Script).get_script_constant_map()
+	for name in consts:
+		var v: Variant = consts[name]
+		if str(name).begins_with(prefix) and typeof(v) == TYPE_INT and int(v) == value:
+			return str(name)
+	return "%s%d" % [prefix, value]
 
 
 ## Internal helper for prop tune tune serialization or bench rows.
@@ -391,25 +519,27 @@ static func _read_value(key: String, raw):
 		if typeof(raw) != TYPE_ARRAY or raw.size() < 2:
 			return null
 		if key == "footprint":
-			return Vector2i(clampi(int(raw[0]), 1, 8), clampi(int(raw[1]), 1, 8))
+			return Vector2i(
+				clampi(int(raw[0]), 1, FOOTPRINT_MAX), clampi(int(raw[1]), 1, FOOTPRINT_MAX)
+			)
 		if key == "reach":
 			return Vector2(
-				snappedf(clampf(float(raw[0]), 4.0, 160.0), 0.01),
-				snappedf(clampf(float(raw[1]), 4.0, 160.0), 0.01)
+				snappedf(clampf(float(raw[0]), REACH_MIN, REACH_MAX), SNAP_STEP),
+				snappedf(clampf(float(raw[1]), REACH_MIN, REACH_MAX), SNAP_STEP)
 			)
 		return Vector2(
-			snappedf(clampf(float(raw[0]), -160.0, 160.0), 0.01),
-			snappedf(clampf(float(raw[1]), -160.0, 160.0), 0.01)
+			snappedf(clampf(float(raw[0]), -OFFSET_MAX, OFFSET_MAX), SNAP_STEP),
+			snappedf(clampf(float(raw[1]), -OFFSET_MAX, OFFSET_MAX), SNAP_STEP)
 		)
 	if key != "scale" and key != "z" and key != "rot":
 		return null
 	if typeof(raw) != TYPE_FLOAT and typeof(raw) != TYPE_INT:
 		return null
 	if key == "scale":
-		return snappedf(clampf(float(raw), 0.01, 3.0), 0.01)
+		return snappedf(clampf(float(raw), SCALE_MIN, SCALE_MAX), SNAP_STEP)
 	if key == "rot":
-		return snappedf(clampf(float(raw), -180.0, 180.0), 0.01)
-	return snappedf(clampf(float(raw), -40.0, 40.0), 0.01)
+		return snappedf(clampf(float(raw), -ROT_MAX, ROT_MAX), SNAP_STEP)
+	return snappedf(clampf(float(raw), -Z_MAX, Z_MAX), SNAP_STEP)
 
 
 ## Internal helper for prop tune tune serialization or bench rows.
@@ -477,21 +607,10 @@ static func _json_value(key: String, value):
 		return [size.x, size.y]
 	if key == "offset" or key == "reach" or key == "active_offset":
 		var at: Vector2 = value
-		return [snappedf(at.x, 0.01), snappedf(at.y, 0.01)]
+		return [snappedf(at.x, SNAP_STEP), snappedf(at.y, SNAP_STEP)]
 	if key == "scale":
-		return snappedf(float(value), 0.01)
-	return snappedf(float(value), 0.01)
-
-
-## Internal helper for prop tune tune serialization or bench rows.
-static func _anchor_fn(row: Dictionary) -> String:
-	if bool(row.node):
-		return "Main._sync_monolith"
-	if str(row.group) == "building":
-		return "Main.iso_draw.building_draw_at"
-	if str(row.group) == "item":
-		return "Main.iso_draw.item_draw_at"
-	return "Main.iso_draw.feature_draw_at"
+		return snappedf(float(value), SNAP_STEP)
+	return snappedf(float(value), SNAP_STEP)
 
 
 ## Internal helper for prop tune tune serialization or bench rows.
@@ -507,71 +626,42 @@ static func _shares_kind(row: Dictionary) -> bool:
 static func _only(row: Dictionary) -> String:
 	var constant := "Catalog." + str(row.constant)
 	if _shares_kind(row):
-		return (
-			"Only %s when ore == %d. Do not change the other ore values of this kind."
-			% [constant, int(row.ore)]
-		)
+		var variant := "with ore (ore > 0)" if int(row.ore) > 0 else "without ore (ore == 0)"
+		return "Only %s %s. Do not change the other variant of this kind." % [constant, variant]
 	return "Only %s. Do not change other kinds." % constant
+
+
+## Where a tuned key lives: the PropTune table slot for this row, ore variant included.
+static func _slot(row: Dictionary, key: String) -> String:
+	var table := {"building": "BUILDING", "feature": "FEATURE", "item": "ITEM"}
+	var path := "PropTune.%s[Catalog.%s]" % [table.get(str(row.group), "?"), str(row.constant)]
+	if int(row.ore) > 0 and key != "footprint":
+		path += '["ore"]'
+	return '%s["%s"]' % [path, key]
 
 
 ## Internal helper for prop tune tune serialization or bench rows.
 static func _apply_in(row: Dictionary, key: String) -> String:
 	var only := _only(row)
 	var group := str(row.group)
-	var fn := _anchor_fn(row)
-	if key == "footprint":
-		if group == "building":
-			return (
-				only
-				+ " Change that match arm in Catalog.footprint_for_building. If it falls through to the default, give it its own arm. Placement already uses this function."
-			)
-		if group == "feature":
-			var extra := ""
-			if _shares_kind(row):
-				extra = " footprint_for_feature(kind) ignores ore today, so branch on ore and leave the other variants on their current size."
-			return (
-				only
-				+ " Change Catalog.footprint_for_feature."
-				+ extra
-				+ " Placement already uses this function."
-			)
+	if key == "footprint" and group == "item":
 		return (
 			only
 			+ " Items have no footprint yet. Main.iso_draw.item_draw_at passes Vector2i(1, 1). Use this size there, the same way buildings use footprint_for_building."
 		)
-	if key == "scale":
-		if bool(row.node):
-			return (
-				only
-				+ " In Main._sync_monolith set Node2D.scale to Vector2(scale, scale). It is unset today, which means (1, 1)."
-			)
-		if group == "building":
-			return (
-				only
-				+ " Pass this scale to _pad_nudge in Main.iso_draw.building_draw_at and to iso_draw.push_iso for this building in world_actor_sync.sync, the carried ghost, the kit ghost, and the focus draw. BLD_TUB uses Catalog.TUB_SPRITE_SCALE. BLD_ROUND uses Catalog.ROUND_SPRITE_SCALE. Other buildings use 1.0."
-			)
-		if group == "item":
-			return (
-				only
-				+ " Pass this scale to _pad_nudge in Main.iso_draw.item_draw_at and to iso_draw.push_iso for this item. Items use 1.0 today."
-			)
+	if key == "scale" and bool(row.node):
 		return (
 			only
-			+ " Pass this scale to _pad_nudge in Main.iso_draw.feature_draw_at and to iso_draw.push_iso for this feature, including the held-feature ghost. Features use 1.0 today."
+			+ " In Main._sync_monolith set Node2D.scale to Vector2(scale, scale). It is unset today, which means (1, 1)."
 		)
-	if key == "offset":
-		if bool(row.node):
-			return (
-				only
-				+ " Add this world Vector2 to the position passed into Main._sync_monolith. That anchor is the snap cell, not the footprint center."
-			)
-		return (
-			only
-			+ (
-				" Add this world Vector2 at the end of %s, after footprint_center and _pad_nudge. The bench anchor already includes those, so this vector is only the extra the user dialed."
-				% fn
-			)
-		)
+	if key in ["footprint", "scale", "offset", "reach", "active_offset"]:
+		var text := " Set %s to this value." % _slot(row, key)
+		text += " Create the entry or key if missing; remove the key if it equals the default."
+		if key == "reach":
+			text += " A fixed reach replaces the footprint + reach_pad formula."
+		if key == "footprint" and group == "feature" and _shares_kind(row):
+			text += " Feature footprint ignores ore, so this changes every ore variant."
+		return only + text + " The game already reads it through the Catalog accessors."
 	if key == "rot":
 		if bool(row.node):
 			return (
@@ -611,7 +701,7 @@ static func _how() -> String:
 			PackedStringArray(
 				[
 					"Apply each object in changes and nothing else.",
-					"Do not load this file at runtime. Edit the scripts so the live values match to.",
+					"Do not load this file at runtime. Edit the PropTune tables (or the scripts named in apply_in) so the live values match to.",
 					"from is the code value at save time. to is the absolute value the bench showed.",
 					"Follow apply_in on each field. It names the constant and, when a kind has several sprites, the ore variant.",
 					"Skip fields that are not listed.",
@@ -620,8 +710,8 @@ static func _how() -> String:
 					"scale goes to both the mesh scale and _pad_nudge, or to Node2D.scale for draw node.",
 					"z on a sprite is a sort-y bias. z on a node is z_index.",
 					"rot is degrees clockwise around the anchor. 0 means no rotation.",
-					"reach is the thronglet interaction ellipse [rx, ry] on the footprint mid. Change Catalog.building_reach.",
-					"active_offset is extra world pixels for the occupied/active sprite only. Change Catalog.active_building_draw_off.",
+					"reach is the thronglet interaction ellipse [rx, ry] on the footprint mid, stored in PropTune.BUILDING.",
+					"active_offset is extra world pixels for the occupied/active sprite only, stored in PropTune.BUILDING.",
 					"Do not change costs, unlocks, or unlisted props.",
 				]
 			)

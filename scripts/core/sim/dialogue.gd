@@ -3,6 +3,188 @@ extends RefCounted
 
 ## Talks, gaze, ethics, voice, barks, milestones, and narrative boot hooks.
 
+# --- Thought icons ---
+## Agents within this distance of a fire think about fire (3 tiles).
+const FIRE_FEAR_R := 48.0
+## Penned check runs once every this many frames per agent (staggered by slot).
+const PENNED_CHECK_EVERY := 45
+## Probe distance in each of the 8 directions for the penned check (< one tile).
+const PENNED_PROBE := 14.0
+## Blocked probes (of 8) that count an agent as penned.
+const PENNED_MIN_BLOCKED := 6
+## Mitosis charge fraction of MITOSIS_CHARGE that shows the egg thought.
+const MITOSIS_ICON_FRAC := 0.7
+
+# --- Barks ---
+## Max bark bubbles on screen at once.
+const BARKS_MAX := 2
+## BARK_COOL multiplier when the agent is off screen (retries sooner).
+const BARK_OFFSCREEN_COOL_MUL := 0.5
+## Per-check bark chance for urgent thought icons.
+const BARK_CHANCE_URGENT := 0.0015
+## Per-check bark chance for non-urgent thought icons.
+const BARK_CHANCE := 0.0003
+## Bark bubble life in seconds for urgent icons.
+const BARK_LIFE_URGENT := 1.2
+## Bark bubble life in seconds for non-urgent icons.
+const BARK_LIFE := 1.4
+## Playback rate of Sing clips; a singing bark lasts one full clip.
+const SING_CLIP_FPS := 8.0
+
+# --- Ambient voice ---
+## Target number of living agents sampled per voice tick.
+const VOICE_SAMPLE_N := 64
+## Clean below this makes a sampled agent count as upset.
+const VOICE_UPSET_CLEAN := 20.0
+## |dir_x| + |dir_y| below this counts as idle.
+const VOICE_IDLE_DIR := 0.01
+## |dir_x| + |dir_y| above this counts as moving fast.
+const VOICE_FAST_DIR := 0.85
+## Min seconds between ambient voice ticks.
+const VOICE_WAIT_MIN := 12.0
+## Max seconds between ambient voice ticks.
+const VOICE_WAIT_MAX := 20.0
+## Chance of the idle "prrr" voice when an idle agent was sampled.
+const VOICE_PRRR_CHANCE := 0.2
+## Fast sampled agents needed before the speed sound may play.
+const VOICE_SPEED_MIN_FAST := 10
+## Chance of the speed sound once VOICE_SPEED_MIN_FAST is exceeded.
+const VOICE_SPEED_CHANCE := 0.35
+
+# --- Naming and ethics ---
+## Max player name length in characters.
+const NAME_MAX_LEN := 24
+## Banned substrings shorter than this are ignored by the profanity filter.
+const NAME_BAN_MIN_LEN := 3
+## Symmetric clamp (-K..K) on the moral score.
+const MORAL_MAX := 5
+
+# --- Pops ---
+## Default floating pop icon life in seconds.
+const POP_LIFE := 0.55
+## Rise speed of detached pop icons (world units per second).
+const POP_RISE_SPEED := 22.0
+
+# --- Gaze lineup ---
+## Columns in the gaze formation grid.
+const GAZE_COLS := 4
+## Rows in the gaze formation grid.
+const GAZE_ROWS := 2
+## Max agents staged for gaze (GAZE_COLS * GAZE_ROWS); also a perfect clearing score.
+const GAZE_MAX := 8
+## Center column offset of the gaze grid ((GAZE_COLS - 1) / 2).
+const GAZE_COL_CENTER := 1.5
+## Horizontal spacing between gaze columns.
+const GAZE_COL_GAP := 22.0
+## Distance of the first gaze row in front of the focus point.
+const GAZE_ROW_FRONT := 36.0
+## Spacing between gaze rows.
+const GAZE_ROW_GAP := 18.0
+## Fallback clearing seed when the view rect is unknown.
+const GAZE_DEFAULT_CENTER := Vector2(256, 256)
+## Rings in the clearing search around the view center.
+const GAZE_CLEAR_RINGS := 10
+## Rays per ring (after the center) in the clearing search.
+const GAZE_CLEAR_RAYS := 8
+## Radius step between clearing search rings.
+const GAZE_CLEAR_RING_STEP := 28.0
+## Steps walked outward from a blocked gaze grid slot.
+const GAZE_SPOT_STEPS := 24
+## Sideways offset of the left / right probes at each gaze slot step.
+const GAZE_SPOT_SIDE := 14.0
+## Horizontal drift per gaze slot step.
+const GAZE_SPOT_STEP_X := 6.0
+## Vertical drift per gaze slot step.
+const GAZE_SPOT_STEP_Y := 12.0
+## Rings in the fallback gaze spiral.
+const GAZE_SAFE_RINGS := 24
+## Rays per ring in the fallback gaze spiral.
+const GAZE_SAFE_RAYS := 8
+## Radius step between fallback gaze spiral rings.
+const GAZE_SAFE_RING_STEP := 12.0
+## Staged agents closer than this to a point mark it as taken.
+const GAZE_TAKEN_R := 12.0
+
+# --- Iso canopy cover ---
+## Iso projection half-width of one tile in screen px.
+const ISO_HALF_W := 16.0
+## Iso projection half-height of one tile in screen px.
+const ISO_HALF_H := 8.0
+## Half-width of a thronglet body rect in iso space for cover tests.
+const THRONG_BODY_HALF_W := 12.0
+## Height of a thronglet body rect in iso space for cover tests.
+const THRONG_BODY_H := 22.0
+## World distance scanned behind (-x) a gaze point for covering features.
+const COVER_SCAN_BACK_X := 80.0
+## World distance scanned behind (-y) a gaze point for covering features.
+const COVER_SCAN_BACK_Y := 48.0
+## World distance scanned in front (+x, +y) of a gaze point for covering features.
+const COVER_SCAN_FWD := 176.0
+## Canopy rect half-width in iso px for trees and buildings.
+const CANOPY_HALF_W := 32.0
+## Canopy rect height in iso px for trees and buildings.
+const CANOPY_H := 62.0
+## Canopies whose base is this far above the body (iso px) never cover it.
+const CANOPY_BASE_SLACK := 2.0
+## Half-size of the cursor tip rect for axe canopy picking.
+const CURSOR_TIP_HALF := 2.0
+## World distance scanned behind the cursor for canopy picking.
+const AXE_SCAN_BACK := 64.0
+## World distance scanned in front of the cursor for canopy picking.
+const AXE_SCAN_FWD := 96.0
+
+# --- Milestones and goals ---
+## Base population target for extrapolated milestones past the static ladder.
+const MILESTONE_EXTRA_POP_BASE := 40
+## Population added per extrapolated pop milestone.
+const MILESTONE_EXTRA_POP_STEP := 10
+## Base gem target for extrapolated milestones past the static ladder.
+const MILESTONE_EXTRA_GEM_BASE := 20
+## Gems added per extrapolated gem milestone.
+const MILESTONE_EXTRA_GEM_STEP := 25
+## Safety cap on land tiers advanced in one milestone check.
+const MILESTONE_GUARD := 64
+## Peak population that summons the tier-1 monolith.
+const MONOLITH1_PEAK := 25
+## Peak population before the first mitosis goal is considered done.
+const GOAL_FIRST_MITOSIS_PEAK := 2
+## Population goal shown before the axe unlock.
+const GOAL_POP_AXE := 6
+## Population goal shown after the first three builds.
+const GOAL_POP_EXPAND := 12
+## Early ore deposits seeded on entering part two.
+const PART_TWO_EARLY_ORE := 6
+
+# --- Monolith ---
+## Preferred monolith x for tier 0 (offset by MONOLITH_X_STEP per tier).
+const MONOLITH_X0 := 168.0
+## Preferred monolith x spacing per tier.
+const MONOLITH_X_STEP := 78.0
+## Preferred monolith y.
+const MONOLITH_Y := 168.0
+## Fallback monolith x when the preferred spot is blocked.
+const MONOLITH_ALT_X := 256.0
+## Fallback monolith y for tier 0 (offset by MONOLITH_ALT_Y_STEP per tier).
+const MONOLITH_ALT_Y0 := 150.0
+## Fallback monolith y spacing per tier.
+const MONOLITH_ALT_Y_STEP := 20.0
+## Monolith feature hit points.
+const MONOLITH_HP := 4
+## Seconds of the monolith rise-in animation.
+const MONOLITH_SPAWN_DUR := 1.4
+## Minimum glitch effect time after touching a monolith.
+const MONOLITH_GLITCH_T := 0.75
+
+# --- Egg ---
+## Egg shake time per player click.
+const EGG_SHAKE_T := 0.35
+## Fed, fun, and clean of the first hatched thronglet.
+const FIRST_BORN_NEED := 50.0
+## Initial cooldown of the first hatched thronglet.
+const FIRST_BORN_COOL := 4.0
+## Shake time of the first hatched thronglet.
+const HATCH_SHAKE_T := 0.45
+
 var sim
 
 
@@ -24,11 +206,11 @@ func _thought_icon(i: int) -> int:
 		for feat in sim.fires:
 			if feat.dead or int(feat.kind) != Catalog.FEAT_FIRE:
 				continue
-			if sim.spatial._dist_i(i, float(feat.x), float(feat.y)) < 48.0:
+			if sim.spatial._dist_i(i, float(feat.x), float(feat.y)) < FIRE_FEAR_R:
 				return Catalog.ICON_FIRE
 	# Penned check is expensive (8 blocked probes); sample infrequently.
 	sim.world_entities._ensure_agent_timers(i)
-	if posmod(sim.frame_i + i, 45) == 0:
+	if posmod(sim.frame_i + i, PENNED_CHECK_EVERY) == 0:
 		sim.penned_flag[i] = 1 if _is_penned(i) else 0
 	if sim.penned_flag[i] != 0:
 		return Catalog.ICON_ROCK
@@ -68,12 +250,12 @@ func _thought_icon(i: int) -> int:
 			return Catalog.ICON_BALL
 	if doing == sim.ACT_WORK and (_thought_known("mine") or _thought_known("pickaxe")):
 		return Catalog.ICON_ORE
-	if sim.mito_t[i] > 0.0 or sim.mito_charge[i] > sim.MITOSIS_CHARGE * 0.7:
+	if sim.mito_t[i] > 0.0 or sim.mito_charge[i] > sim.MITOSIS_CHARGE * MITOSIS_ICON_FRAC:
 		return Catalog.ICON_EGG
 	if (
-		sim.fed[i] >= 85.0
-		and sim.amused[i] >= 85.0
-		and sim.clean[i] >= 85.0
+		sim.fed[i] >= Catalog.NEED_OK
+		and sim.amused[i] >= Catalog.NEED_OK
+		and sim.clean[i] >= Catalog.NEED_OK
 		and _thought_known("flower")
 	):
 		return Catalog.ICON_FLOWER
@@ -93,14 +275,16 @@ func _is_penned(i: int) -> bool:
 		Vector2(-1, 1),
 		Vector2(-1, -1),
 	]:
-		if sim.collision._move_blocked(sim.pos_x[i] + d.x * 14.0, sim.pos_y[i] + d.y * 14.0):
+		if sim.collision._move_blocked(
+			sim.pos_x[i] + d.x * PENNED_PROBE, sim.pos_y[i] + d.y * PENNED_PROBE
+		):
 			blocked_n += 1
-	return blocked_n >= 6
+	return blocked_n >= PENNED_MIN_BLOCKED
 
 
 ## Rare world bark when urgent thought icons pass caps, cooldown, and visibility.
 func _maybe_bark(i: int) -> void:
-	if sim.barks.size() >= 2:
+	if sim.barks.size() >= BARKS_MAX:
 		sim.bark_cool[i] = Catalog.BARK_COOL
 		return
 	if sim.building_sim.indoors(i):
@@ -110,7 +294,7 @@ func _maybe_bark(i: int) -> void:
 		sim.view_rect.size != Vector2.ZERO
 		and not sim.view_rect.has_point(Vector2(sim.pos_x[i], sim.pos_y[i]))
 	):
-		sim.bark_cool[i] = Catalog.BARK_COOL * 0.5
+		sim.bark_cool[i] = Catalog.BARK_COOL * BARK_OFFSCREEN_COOL_MUL
 		return
 	for bark in sim.barks:
 		if int(bark.id) == i:
@@ -136,17 +320,17 @@ func _maybe_bark(i: int) -> void:
 		or icon == Catalog.ICON_THEATRE
 	)
 	if urgent:
-		if randf() > 0.0015:
+		if randf() > BARK_CHANCE_URGENT:
 			return
-	elif randf() > 0.0003:
+	elif randf() > BARK_CHANCE:
 		return
 	var sing = ""
-	var life = 1.2 if urgent else 1.4
+	var life = BARK_LIFE_URGENT if urgent else BARK_LIFE
 	if bark_can_sing(i) and not ThrongClips.BARK_SING.is_empty():
 		sing = str(ThrongClips.BARK_SING[randi() % ThrongClips.BARK_SING.size()])
 		# Hold still for exactly one playthrough of the picked Sing clip @ 8fps.
 		var frames_n = maxi(ThrongClips.frame_count(sing), 1)
-		life = float(frames_n) / 8.0
+		life = float(frames_n) / SING_CLIP_FPS
 		sim.dir_x[i] = 0.0
 		sim.dir_y[i] = 0.0
 		if i < sim.seek_t.size():
@@ -221,28 +405,28 @@ func _tick_voice(delta: float) -> void:
 	var fast = 0
 	var n = sim.living_ids.size()
 	# Sample the living list — never scan slot_count (can be 120k).
-	var step = maxi(1, n / 64)
+	var step = maxi(1, n / VOICE_SAMPLE_N)
 	var start = posmod(sim.frame_i, step)
 	for k in range(start, n, step):
 		var i = int(sim.living_ids[k])
 		if i < 0 or i >= sim.slot_count or sim.state[i] != Catalog.ST_LIVING:
 			continue
-		if sim.fed[i] < Catalog.NEED_HUNGRY or sim.clean[i] < 20.0:
+		if sim.fed[i] < Catalog.NEED_HUNGRY or sim.clean[i] < VOICE_UPSET_CLEAN:
 			upset = i
 		elif int(sim.act[i]) == sim.ACT_PLAY:
 			sing = i
-		elif absf(sim.dir_x[i]) + absf(sim.dir_y[i]) < 0.01:
+		elif absf(sim.dir_x[i]) + absf(sim.dir_y[i]) < VOICE_IDLE_DIR:
 			idle = i
-		if absf(sim.dir_x[i]) + absf(sim.dir_y[i]) > 0.85:
+		if absf(sim.dir_x[i]) + absf(sim.dir_y[i]) > VOICE_FAST_DIR:
 			fast += 1
-	sim.voice_wait = randf_range(12.0, 20.0)
+	sim.voice_wait = randf_range(VOICE_WAIT_MIN, VOICE_WAIT_MAX)
 	if upset >= 0:
 		sim.sfx_queue.append("voice_upset")
 	elif sing >= 0:
 		sim.sfx_queue.append("voice_sing")
-	elif idle >= 0 and randf() < 0.2:
+	elif idle >= 0 and randf() < VOICE_PRRR_CHANCE:
 		sim.sfx_queue.append("voice_prrr")
-	if fast > 10 and randf() < 0.35:
+	if fast > VOICE_SPEED_MIN_FAST and randf() < VOICE_SPEED_CHANCE:
 		sim.sfx_queue.append("speed")
 
 
@@ -385,7 +569,7 @@ func _choose_name(index: int) -> void:
 ## Charset and length rules for an acceptable player display name.
 func _name_chars_ok(called: String) -> bool:
 	_ensure_name_rules()
-	if sim._name_chars == "" or called.length() > 24:
+	if sim._name_chars == "" or called.length() > NAME_MAX_LEN:
 		return false
 	for i in called.length():
 		if not sim._name_chars.contains(called[i]):
@@ -398,7 +582,7 @@ func _name_banned(called: String) -> bool:
 	_ensure_name_rules()
 	var flat = _flat_name(called)
 	for ban in sim._name_bans:
-		if ban.length() >= 3 and flat.contains(ban):
+		if ban.length() >= NAME_BAN_MIN_LEN and flat.contains(ban):
 			return true
 	return false
 
@@ -424,7 +608,7 @@ func _ensure_name_rules() -> void:
 	if bans != null:
 		while not bans.eof_reached():
 			var line = _flat_name(bans.get_line())
-			if line.length() >= 3:
+			if line.length() >= NAME_BAN_MIN_LEN:
 				sim._name_bans.append(line)
 	var chars = FileAccess.open("res://data/dialogue/name_chars.txt", FileAccess.READ)
 	if chars != null:
@@ -523,7 +707,7 @@ func _pop(
 	icon: int,
 	sprite_scale: float = 1.0,
 	throng_id: int = -1,
-	life: float = 0.55,
+	life: float = POP_LIFE,
 	kind: String = ""
 ) -> void:
 	(
@@ -553,7 +737,7 @@ func _tick_pops(dt: float, age: bool = true) -> void:
 		if age:
 			pop.t = float(pop.t) - dt
 			if throng_id < 0:
-				pop.lift = float(pop.lift) + 22.0 * dt
+				pop.lift = float(pop.lift) + POP_RISE_SPEED * dt
 		if (
 			float(pop.t) <= 0.0
 			or (
@@ -803,12 +987,12 @@ func _line_up_gaze() -> void:
 	)
 	var placed = 0
 	for raw in ids:
-		if placed >= 8:
+		if placed >= GAZE_MAX:
 			break
 		var i = int(raw)
 		var here_x = sim.pos_x[i]
 		var here_y = sim.pos_y[i]
-		var spot = _gaze_spot(focus, placed % 4, int(placed / 4))
+		var spot = _gaze_spot(focus, placed % GAZE_COLS, int(placed / GAZE_COLS))
 		if is_inf(spot.x) or sim.collision._blocked(spot.x, spot.y):
 			spot = _safe_gaze_spot(focus, here_x, here_y)
 		if is_inf(spot.x) or sim.collision._blocked(spot.x, spot.y):
@@ -826,38 +1010,56 @@ func _line_up_gaze() -> void:
 func _gaze_clearing() -> Vector2:
 	var seed = sim.view_rect.get_center()
 	if sim.view_rect.size == Vector2.ZERO:
-		seed = Vector2(256, 256)
+		seed = GAZE_DEFAULT_CENTER
 	var best = seed
 	var best_score = -1
-	for ring in 10:
-		var rays = 1 if ring == 0 else 8
+	for ring in GAZE_CLEAR_RINGS:
+		var rays = 1 if ring == 0 else GAZE_CLEAR_RAYS
 		for corner in rays:
 			var ang = float(corner) * TAU / float(maxi(rays, 1))
-			var at = seed + Vector2(cos(ang), sin(ang)) * float(ring) * 28.0
+			var at = seed + Vector2(cos(ang), sin(ang)) * float(ring) * GAZE_CLEAR_RING_STEP
 			if sim.collision._blocked(at.x, at.y):
 				continue
 			var score = 0
-			for col in 4:
-				for row in 2:
-					var probe = at + Vector2((float(col) - 1.5) * 22.0, 36.0 + float(row) * 18.0)
+			for col in GAZE_COLS:
+				for row in GAZE_ROWS:
+					var probe = (
+						at
+						+ Vector2(
+							(float(col) - GAZE_COL_CENTER) * GAZE_COL_GAP,
+							GAZE_ROW_FRONT + float(row) * GAZE_ROW_GAP
+						)
+					)
 					if sim.collision._blocked(probe.x, probe.y) or _gaze_covered(probe.x, probe.y):
 						continue
 					score += 1
 			if score > best_score:
 				best_score = score
 				best = at
-				if score >= 8:
+				if score >= GAZE_MAX:
 					return best
 	return best
 
 
 ## Grid slot position for gaze lineup, stepping outward until uncovered walkable space is found.
 func _gaze_spot(focus: Vector2, col: int, row: int) -> Vector2:
-	var base = focus + Vector2((float(col) - 1.5) * 22.0, 36.0 + float(row) * 18.0)
+	var base = (
+		focus
+		+ Vector2(
+			(float(col) - GAZE_COL_CENTER) * GAZE_COL_GAP,
+			GAZE_ROW_FRONT + float(row) * GAZE_ROW_GAP
+		)
+	)
 	var fallback = Vector2(INF, INF)
-	for step in 24:
+	for step in GAZE_SPOT_STEPS:
 		for side in [-1, 0, 1]:
-			var at = base + Vector2(float(side) * 14.0 + float(step) * 6.0, float(step) * 12.0)
+			var at = (
+				base
+				+ Vector2(
+					float(side) * GAZE_SPOT_SIDE + float(step) * GAZE_SPOT_STEP_X,
+					float(step) * GAZE_SPOT_STEP_Y
+				)
+			)
 			if sim.collision._blocked(at.x, at.y) or _gaze_taken(at.x, at.y):
 				continue
 			if is_inf(fallback.x):
@@ -873,11 +1075,11 @@ func _safe_gaze_spot(focus: Vector2, here_x: float, here_y: float) -> Vector2:
 	for seed in seeds:
 		if not sim.collision._blocked(seed.x, seed.y) and not _gaze_taken(seed.x, seed.y):
 			return seed
-		for ring in 24:
-			var rays = 8
+		for ring in GAZE_SAFE_RINGS:
+			var rays = GAZE_SAFE_RAYS
 			for corner in rays:
 				var ang = float(corner) * TAU / float(rays)
-				var at = seed + Vector2(cos(ang), sin(ang)) * float(ring + 1) * 12.0
+				var at = seed + Vector2(cos(ang), sin(ang)) * float(ring + 1) * GAZE_SAFE_RING_STEP
 				if sim.collision._blocked(at.x, at.y) or _gaze_taken(at.x, at.y):
 					continue
 				return at
@@ -891,7 +1093,10 @@ func _gaze_taken(x: float, y: float) -> bool:
 		var i = int(key)
 		if i < 0 or i >= sim.slot_count:
 			continue
-		if Vector2(sim.pos_x[i], sim.pos_y[i]).distance_squared_to(at) < 144.0:
+		if (
+			Vector2(sim.pos_x[i], sim.pos_y[i]).distance_squared_to(at)
+			< GAZE_TAKEN_R * GAZE_TAKEN_R
+		):
 			return true
 	return false
 
@@ -899,15 +1104,17 @@ func _gaze_taken(x: float, y: float) -> bool:
 ## Converts world feet to isometric screen space for canopy overlap tests during gaze.
 func _iso_of(x: float, y: float) -> Vector2:
 	var cell = Vector2(x, y) / float(Catalog.TILE) - Vector2(0.5, 0.5)
-	return Vector2(16.0 * (1.0 + cell.x - cell.y), 8.0 * (1.0 + cell.x + cell.y))
+	return Vector2(ISO_HALF_W * (1.0 + cell.x - cell.y), ISO_HALF_H * (1.0 + cell.x + cell.y))
 
 
 ## Whether tree canopies or tall buildings would hide a thronglet standing at world xy in gaze.
 func _gaze_covered(x: float, y: float) -> bool:
 	var me = _iso_of(x, y)
-	var body = Rect2(me.x - 12.0, me.y - 22.0, 24.0, 22.0)
-	var c0 = sim.spatial._cell_vec(x - 80.0, y - 48.0)
-	var c1 = sim.spatial._cell_vec(x + 176.0, y + 176.0)
+	var body = Rect2(
+		me.x - THRONG_BODY_HALF_W, me.y - THRONG_BODY_H, THRONG_BODY_HALF_W * 2.0, THRONG_BODY_H
+	)
+	var c0 = sim.spatial._cell_vec(x - COVER_SCAN_BACK_X, y - COVER_SCAN_BACK_Y)
+	var c1 = sim.spatial._cell_vec(x + COVER_SCAN_FWD, y + COVER_SCAN_FWD)
 	for cy in range(c0.y, c1.y + 1):
 		for cx in range(c0.x, c1.x + 1):
 			var feat = sim.feature_by_id.get(int(sim.feature_cell.get(Vector2i(cx, cy), -1)), {})
@@ -915,12 +1122,12 @@ func _gaze_covered(x: float, y: float) -> bool:
 				continue
 			if int(feat.kind) != Catalog.FEAT_TREE:
 				continue
-			if _canopy_hits(me, body, float(feat.x), float(feat.y), 32.0, 62.0):
+			if _canopy_hits(me, body, float(feat.x), float(feat.y), CANOPY_HALF_W, CANOPY_H):
 				return true
 	for b in sim.buildings:
 		if b.dead or bool(b.get("lifted", false)):
 			continue
-		if _canopy_hits(me, body, float(b.x), float(b.y), 32.0, 62.0):
+		if _canopy_hits(me, body, float(b.x), float(b.y), CANOPY_HALF_W, CANOPY_H):
 			return true
 	return false
 
@@ -930,7 +1137,7 @@ func _canopy_hits(
 	me: Vector2, body: Rect2, x: float, y: float, half_w: float, height: float
 ) -> bool:
 	var base = _iso_of(x, y)
-	if base.y + 2.0 < me.y:
+	if base.y + CANOPY_BASE_SLACK < me.y:
 		return false
 	var canopy = Rect2(base.x - half_w, base.y - height, half_w * 2.0, height)
 	return canopy.intersects(body)
@@ -939,11 +1146,16 @@ func _canopy_hits(
 ## Picks the highest tree or cosmetic feature whose canopy covers the iso point under the cursor.
 func _canopy_feature_at(x: float, y: float) -> Dictionary:
 	var tip = _iso_of(x, y)
-	var body = Rect2(tip.x - 2.0, tip.y - 2.0, 4.0, 4.0)
+	var body = Rect2(
+		tip.x - CURSOR_TIP_HALF,
+		tip.y - CURSOR_TIP_HALF,
+		CURSOR_TIP_HALF * 2.0,
+		CURSOR_TIP_HALF * 2.0
+	)
 	var best = {}
 	var best_base_y = -1.0e9
-	var c0 = sim.spatial._cell_vec(x - 64.0, y - 64.0)
-	var c1 = sim.spatial._cell_vec(x + 96.0, y + 96.0)
+	var c0 = sim.spatial._cell_vec(x - AXE_SCAN_BACK, y - AXE_SCAN_BACK)
+	var c1 = sim.spatial._cell_vec(x + AXE_SCAN_FWD, y + AXE_SCAN_FWD)
 	for cy in range(c0.y, c1.y + 1):
 		for cx in range(c0.x, c1.x + 1):
 			var feat = sim.feature_by_id.get(int(sim.feature_cell.get(Vector2i(cx, cy), -1)), {})
@@ -956,7 +1168,7 @@ func _canopy_feature_at(x: float, y: float) -> Dictionary:
 				and kind != Catalog.FEAT_COSMETIC_BAD
 			):
 				continue
-			if not _canopy_hits(tip, body, float(feat.x), float(feat.y), 32.0, 62.0):
+			if not _canopy_hits(tip, body, float(feat.x), float(feat.y), CANOPY_HALF_W, CANOPY_H):
 				continue
 			var base_y = _iso_of(float(feat.x), float(feat.y)).y
 			if base_y >= best_base_y:
@@ -1015,7 +1227,7 @@ func _set_ethics(event: String, index: int, text: String) -> void:
 ## Applies dialogue edge moral delta and unlocks narrative mutations with HUD notes.
 func _apply_moral_edge(edge: Dictionary) -> void:
 	if edge.has("moral"):
-		sim.moral = clampi(sim.moral + int(edge.moral), -5, 5)
+		sim.moral = clampi(sim.moral + int(edge.moral), -MORAL_MAX, MORAL_MAX)
 	var flag = str(edge.get("mutate", ""))
 	if flag != "":
 		sim.mutations[flag] = true
@@ -1077,8 +1289,8 @@ func _milestone_at(tier: int) -> Dictionary:
 		return defs[tier]
 	var n_base = tier - 7
 	if (tier - 8) % 2 == 0:
-		return {"kind": "pop", "n": 40 + n_base * 10}
-	return {"kind": "gem", "n": 20 + n_base * 25}
+		return {"kind": "pop", "n": MILESTONE_EXTRA_POP_BASE + n_base * MILESTONE_EXTRA_POP_STEP}
+	return {"kind": "gem", "n": MILESTONE_EXTRA_GEM_BASE + n_base * MILESTONE_EXTRA_GEM_STEP}
 
 
 ## Tests whether peak population, gem peak, or part_two satisfies one milestone row.
@@ -1100,7 +1312,7 @@ func _check_milestones(announce: bool = true) -> void:
 	sim.total_gems_earned = maxi(sim.total_gems_earned, sim.gems_peak)
 	if sim.sandbox_mode:
 		return
-	if sim.peak >= 25:
+	if sim.peak >= MONOLITH1_PEAK:
 		var mono1 = false
 		for feat in sim.features:
 			if (
@@ -1121,7 +1333,7 @@ func _check_milestones(announce: bool = true) -> void:
 		_ensure_monolith(1)
 	var grew = false
 	var guard = 0
-	while _milestone_met(_milestone_at(sim.land_tier)) and guard < 64:
+	while _milestone_met(_milestone_at(sim.land_tier)) and guard < MILESTONE_GUARD:
 		sim.land_tier += 1
 		grew = true
 		guard += 1
@@ -1139,10 +1351,10 @@ func goal_line() -> String:
 		return "SANDBOX  ISLA %d" % sim.land_tier
 	if sim.living <= 0 and sim.world_entities._has_egg():
 		return "AYUDA AL HUEVO A ECLOSIONAR"
-	if sim.peak < 2:
+	if sim.peak < GOAL_FIRST_MITOSIS_PEAK:
 		return "CUIDA: COMIDA, LIMPIEZA Y JUEGO HASTA LA MITOSIS"
 	if not bool(sim.unlocks.get("axe", false)):
-		return "CRECE LA COLONIA  %d/6" % mini(sim.peak, 6)
+		return "CRECE LA COLONIA  %d/%d" % [mini(sim.peak, GOAL_POP_AXE), GOAL_POP_AXE]
 	if sim.trees_chopped <= 0:
 		return "TALA UN ARBOL CON EL HACHA"
 	if sim.stumps_cleared <= 0:
@@ -1153,8 +1365,8 @@ func goal_line() -> String:
 		return _goal_build("PLANTA UN MANZANO", int(Catalog.BUILD_INFO[Catalog.BLD_APPLE].wood))
 	if not sim.building_sim._has_building(Catalog.BLD_ROUND):
 		return _goal_build("COLOCA UN TIOVIVO", int(Catalog.BUILD_INFO[Catalog.BLD_ROUND].wood))
-	if sim.peak < 12:
-		return "CRECE LA COLONIA  %d/12" % mini(sim.peak, 12)
+	if sim.peak < GOAL_POP_EXPAND:
+		return "CRECE LA COLONIA  %d/%d" % [mini(sim.peak, GOAL_POP_EXPAND), GOAL_POP_EXPAND]
 	if not sim.part_two:
 		return "HAZ CRECER LA COLONIA PARA EXPANDIR LA ISLA"
 	var sand = _sandbox_goal()
@@ -1254,7 +1466,7 @@ func _enter_part_two(reason: String, talk_market: bool = true) -> void:
 	_grant("flower", "", false)
 	_grant("sculpture", "", false)
 	if first:
-		sim.world_entities._seed_early_ore(6)
+		sim.world_entities._seed_early_ore(PART_TWO_EARLY_ORE)
 		sim.notes.append("EL MERCADO ESTA LISTO. COMPRA EL PICO ALLI.")
 		if reason != "":
 			sim.notes.append(reason)
@@ -1269,17 +1481,17 @@ func _ensure_monolith(tier: int) -> void:
 		return
 	if tier == 2 and bool(sim.unlocks.get("nuke", false)):
 		return
-	var x = 168.0 + float(tier) * 78.0
-	var y = 168.0
+	var x = MONOLITH_X0 + float(tier) * MONOLITH_X_STEP
+	var y = MONOLITH_Y
 	if sim.collision._blocked(x, y):
-		x = 256.0
-		y = 150.0 + float(tier) * 20.0
-	var feat = sim.world_entities._add_feature(Catalog.FEAT_MONOLITH, x, y, 4, tier)
+		x = MONOLITH_ALT_X
+		y = MONOLITH_ALT_Y0 + float(tier) * MONOLITH_ALT_Y_STEP
+	var feat = sim.world_entities._add_feature(Catalog.FEAT_MONOLITH, x, y, MONOLITH_HP, tier)
 	if feat.is_empty():
 		return
 	sim.monolith_tier_spawned[tier] = true
 	feat.spawn_progress = 0.0
-	feat.spawn_dur = 1.4
+	feat.spawn_dur = MONOLITH_SPAWN_DUR
 	feat.age = 0.0
 	feat.triggered = false
 	feat.particle_t = 0.0
@@ -1317,7 +1529,7 @@ func _ensure_monolith(tier: int) -> void:
 func _touch_monolith(feat: Dictionary) -> void:
 	if feat.is_empty() or feat.get("dead", false):
 		return
-	sim.glitch_t = maxf(sim.glitch_t, 0.75)
+	sim.glitch_t = maxf(sim.glitch_t, MONOLITH_GLITCH_T)
 	var tier = int(feat.ore)
 	if tier == 1:
 		_grant("bug", "EL MONOLITO ENTREGA EL BICHO. ABRE UN CUERPO Y DEJA HUESO.")
@@ -1349,7 +1561,7 @@ func _help_egg(it: Dictionary) -> void:
 	if float(it.get("air", 0.0)) > 0.0:
 		return
 	it.hatch = int(it.get("hatch", 0)) + 1
-	it.shake = 0.35
+	it.shake = EGG_SHAKE_T
 	sim.sfx_queue.append("egg_crack")
 	if int(it.hatch) >= int(it.get("need", sim.EGG_NEED)):
 		_hatch_egg(it)
@@ -1368,9 +1580,11 @@ func _hatch_egg(it: Dictionary) -> void:
 		sim.hand_id = -1
 	if sim.peak > 0 or sim.living > 0:
 		return
-	var id = sim.world_entities._push_slot(x, y, 50.0, 50.0, 50.0, 4.0, 0)
+	var id = sim.world_entities._push_slot(
+		x, y, FIRST_BORN_NEED, FIRST_BORN_NEED, FIRST_BORN_NEED, FIRST_BORN_COOL, 0
+	)
 	if id >= 0:
-		sim.shake_t[id] = 0.45
+		sim.shake_t[id] = HATCH_SHAKE_T
 	_know_count()
 	sim.sfx_queue.append("egg_hatch")
 	sim.sfx_queue.append("hatch")

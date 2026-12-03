@@ -11,6 +11,42 @@ var host: Node2D
 var cam_rig: CameraRig
 ## Nine-slice border width in pixels for scaled toolbar frame art.
 const TRAY_FRAME := 5
+## Source border width (px) of toolbar_border.png before resizing to TRAY_FRAME.
+const BORDER_SRC_FRAME := 20
+## Source border width (px) of toolbar_slot.png before resizing to TRAY_FRAME.
+const SLOT_SRC_FRAME := 24
+## Default inset of an icon inside its tray cell (px).
+const FACE_PAD := 8.0
+## Inset of a tab glyph inside its tray cell (px).
+const TAB_FACE_PAD := 6.0
+## Tab cell width (px).
+const TAB_CELL_W := 44.0
+## Item cell width (px).
+const ITEM_CELL_W := 54.0
+## Height of tab and item cells (px).
+const CELL_H := 44.0
+## Kit panel right edge offset from the screen's right side (px).
+const KIT_RIGHT_EDGE := -60.0
+## Kit panel bottom edge offset from the screen bottom (px).
+const KIT_BOTTOM_EDGE := -8.0
+## Price row horizontal inset inside a cell (px).
+const PRICE_ROW_INSET_X := 4.0
+## Price row top/bottom offsets from the cell bottom (px).
+const PRICE_ROW_TOP := -16.0
+const PRICE_ROW_BOTTOM := -2.0
+## Gap between price icon and amount (px).
+const PRICE_ROW_SEP := 2
+## Price resource icon size (px).
+const PRICE_ICON_SIZE := 12
+## Price amount font size and outline width.
+const PRICE_FONT_SIZE := 11
+const PRICE_OUTLINE := 2
+## Tool button tint when not being dragged.
+const TOOL_IDLE_TINT := Color(0.7, 0.7, 0.75)
+## Build button tint while being dragged (warm highlight).
+const BUILD_ACTIVE_TINT := Color(1, 0.95, 0.6)
+## Build button tint when not being dragged.
+const BUILD_IDLE_TINT := Color(0.75, 0.75, 0.8)
 ## Resized tray border textures keyed by asset path and source frame size.
 var _tray_tex_cache := {}
 ## Host hook: true when a kit tool id uses hold-to-charge instead of click.
@@ -203,7 +239,7 @@ func tab_icon(label: String) -> String:
 
 
 ## Centered icon TextureRect padded inside a cell.
-func tray_face(icon: int, pad: float = 8.0) -> TextureRect:
+func tray_face(icon: int, pad: float = FACE_PAD) -> TextureRect:
 	var glyph := TextureRect.new()
 	var hq := Catalog.menu_icon_path(icon)
 	if hq != "":
@@ -270,13 +306,13 @@ func tray_cell(
 	cell.custom_minimum_size = Vector2(wide, tall)
 	cell.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var path := "res://resources/ui/toolbar_border.png"
-	var src_frame := 20
+	var src_frame := BORDER_SRC_FRAME
 	if kind == "all" or kind == "on":
 		path = "res://resources/ui/toolbar_slot.png"
-		src_frame = 24
+		src_frame = SLOT_SRC_FRAME
 	cell.add_theme_stylebox_override("panel", tray_style(path, src_frame))
 	if glyph != null:
-		var face := tray_face(0, 6.0)
+		var face := tray_face(0, TAB_FACE_PAD)
 		face.texture = glyph
 		cell.add_child(face)
 	elif icon >= 0:
@@ -290,11 +326,11 @@ func tray_cell(
 func tray_price_row(cell: Panel, resource: String, amount: int) -> void:
 	var row := HBoxContainer.new()
 	row.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	row.offset_left = 4.0
-	row.offset_right = -4.0
-	row.offset_top = -16.0
-	row.offset_bottom = -2.0
-	row.add_theme_constant_override("separation", 2)
+	row.offset_left = PRICE_ROW_INSET_X
+	row.offset_right = -PRICE_ROW_INSET_X
+	row.offset_top = PRICE_ROW_TOP
+	row.offset_bottom = PRICE_ROW_BOTTOM
+	row.add_theme_constant_override("separation", PRICE_ROW_SEP)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var icon := TextureRect.new()
@@ -302,7 +338,7 @@ func tray_price_row(cell: Panel, resource: String, amount: int) -> void:
 		icon.texture = on_atlas_icon.call(Catalog.ICON_WOOD)
 	else:
 		icon.texture = on_atlas_icon.call(Catalog.ICON_GEM)
-	icon.custom_minimum_size = Vector2(12, 12)
+	icon.custom_minimum_size = Vector2(PRICE_ICON_SIZE, PRICE_ICON_SIZE)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -310,10 +346,10 @@ func tray_price_row(cell: Panel, resource: String, amount: int) -> void:
 	row.add_child(icon)
 	var label := Label.new()
 	label.text = str(amount)
-	label.add_theme_font_size_override("font_size", 11)
+	label.add_theme_font_size_override("font_size", PRICE_FONT_SIZE)
 	label.add_theme_color_override("font_color", Color.WHITE)
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
-	label.add_theme_constant_override("outline_size", 2)
+	label.add_theme_constant_override("outline_size", PRICE_OUTLINE)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(label)
 	cell.add_child(row)
@@ -376,16 +412,16 @@ func rebuild_bars() -> void:
 		pending.append({"kind": "prop", "prop": str(prop), "icon": int(pinfo.icon)})
 		count += 1
 	var tab_n := ready.size() if host.kit_tabs.visible else 0
-	var tab_w := row_span(tab_n, 44.0)
-	var item_w := row_span(maxi(count, 1), 54.0)
-	var item_h := 44.0
+	var tab_w := row_span(tab_n, TAB_CELL_W)
+	var item_w := row_span(maxi(count, 1), ITEM_CELL_W)
+	var item_h := CELL_H
 	if host.kit_tabs.visible:
 		for i in ready:
 			var tab: Dictionary = tabs[i]
 			var tab_i := int(i)
 			var tab_kind := "on" if tab_i == host.kit_tab else "border"
 			var tab_button := tray_cell(
-				0, 44.0, 44.0, tab_kind, host.ui_assets.tex(tab_icon(str(tab.label)))
+				0, TAB_CELL_W, CELL_H, tab_kind, host.ui_assets.tex(tab_icon(str(tab.label)))
 			)
 			tab_button.pressed.connect(set_kit_tab.bind(tab_i))
 			host.kit_tabs.add_child(tab_button.get_parent())
@@ -394,7 +430,7 @@ func rebuild_bars() -> void:
 		host.kit_icons.add_child(tray_cell(-1, gap, item_h, "border").get_parent())
 		item_w = tab_w
 	for item in pending:
-		var face := tray_cell(int(item.icon), 54.0, 44.0, "all")
+		var face := tray_cell(int(item.icon), ITEM_CELL_W, CELL_H, "all")
 		var cell: Panel = face.get_parent()
 		if str(item.kind) == "prop":
 			face.button_down.connect(begin_kit_prop_drag.bind(str(item.prop)))
@@ -414,15 +450,15 @@ func rebuild_bars() -> void:
 					if resource == "gem" or resource == "wood":
 						tray_price_row(cell, resource, int(cost.get("amount", 0)))
 		host.kit_icons.add_child(cell)
-	var edge := -60.0
-	var tab_h := 44.0
+	var edge := KIT_RIGHT_EDGE
+	var tab_h := CELL_H
 	var bar_w := maxf(tab_w, item_w)
 	host.kit_panel.offset_right = edge
-	host.kit_panel.offset_bottom = -8.0
+	host.kit_panel.offset_bottom = KIT_BOTTOM_EDGE
 	host.kit_panel.offset_left = edge - bar_w
-	host.kit_panel.offset_top = -8.0 - item_h
+	host.kit_panel.offset_top = KIT_BOTTOM_EDGE - item_h
 	host.kit_tab_row.offset_right = edge
-	host.kit_tab_row.offset_bottom = -8.0 - item_h + float(TRAY_FRAME)
+	host.kit_tab_row.offset_bottom = KIT_BOTTOM_EDGE - item_h + float(TRAY_FRAME)
 	host.kit_tab_row.offset_left = edge - tab_w
 	host.kit_tab_row.offset_top = host.kit_tab_row.offset_bottom - tab_h
 	set_kit_shown(host.kit_open)
@@ -631,10 +667,10 @@ func mark_selected() -> void:
 			drag_build = int(host.kit_drag.get("id", -1))
 	for id in host.tool_buttons.keys():
 		var button: Button = host.tool_buttons[id]
-		button.modulate = Color(1, 1, 1) if int(id) == drag_tool else Color(0.7, 0.7, 0.75)
+		button.modulate = Color(1, 1, 1) if int(id) == drag_tool else TOOL_IDLE_TINT
 	for id in host.build_buttons.keys():
 		var button2: Button = host.build_buttons[id]
-		button2.modulate = Color(1, 0.95, 0.6) if int(id) == drag_build else Color(0.75, 0.75, 0.8)
+		button2.modulate = BUILD_ACTIVE_TINT if int(id) == drag_build else BUILD_IDLE_TINT
 
 
 ## Digit hotkeys select unlocked tools in order.

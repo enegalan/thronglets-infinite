@@ -66,6 +66,8 @@ Pass user args after `--`. Most modes use a fixed seed and write under `shots/` 
 "$GODOT_BIN" --path . -- --shot-wash
 "$GODOT_BIN" --path . -- --shot-bld-goo
 "$GODOT_BIN" --path . -- --shot-bld-info
+"$GODOT_BIN" --path . -- --shot-market
+"$GODOT_BIN" --path . -- --shot-outline
 "$GODOT_BIN" --path . -- --shot-blood
 
 # FPS bench (wrapper writes shots/perf_report.json)

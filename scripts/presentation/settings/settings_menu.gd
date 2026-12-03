@@ -5,6 +5,25 @@ const SettingsWidgets := preload("res://scripts/presentation/settings/settings_w
 const PrefsController := preload("res://scripts/presentation/prefs/prefs_controller.gd")
 const TitleScreen := preload("res://scripts/presentation/title/title_screen.gd")
 
+## Width of the wide support/FAQ buttons on the mail tab (px).
+const WIDE_BUTTON_W := 240
+## Default width of standard settings buttons (back, achievements, reset, languages) (px).
+const BUTTON_W := 160
+## Width of medium buttons (credits, current language) (px).
+const MEDIUM_BUTTON_W := 120
+## Width of short buttons (quit, reset confirm/cancel) (px).
+const SHORT_BUTTON_W := 80
+## Width of the DEV button (px).
+const DEV_BUTTON_W := 70
+## Vertical gap between the mail tab's stacked buttons (px).
+const MAIL_STACK_SEP := 14
+## Gap between buttons sharing a row (px).
+const BUTTON_ROW_SEP := 10
+## Gap between the DEV and quit buttons (px).
+const EXTRAS_SEP := 6
+## Gap between the language label and its button (px).
+const LANG_ROW_SEP := 12
+
 ## Main scene node that owns overlays and receives injected callbacks.
 var host: Node2D
 ## Plays UI clicks and routes volume changes while adjusting settings.
@@ -88,137 +107,33 @@ func setup(
 	on_toggle_show_hitboxes = p_on_toggle_show_hitboxes
 
 
-## Constructs dimmed settings shell on the title root.
-func build(root: Control) -> void:
-	title_menu = Control.new()
-	title_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
-	title_menu.mouse_filter = Control.MOUSE_FILTER_STOP
-	title_menu.visible = false
-	var dim := ColorRect.new()
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0, 0, 0, 0.35)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	title_menu.add_child(dim)
-
-	settings_shell = Control.new()
-	settings_shell.set_anchors_preset(Control.PRESET_FULL_RECT)
-	settings_shell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	title_menu.add_child(settings_shell)
-
-	var col := VBoxContainer.new()
-	col.anchor_left = 0.5
-	col.anchor_right = 0.5
-	col.anchor_top = 0.5
-	col.anchor_bottom = 0.5
-	col.offset_left = -210
-	col.offset_right = 210
-	col.offset_top = -128
-	col.offset_bottom = 148
-	col.add_theme_constant_override("separation", 6)
-	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	settings_shell.add_child(col)
-
-	var panel_wrap := Control.new()
-	panel_wrap.custom_minimum_size = Vector2(420, 210)
-	panel_wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(panel_wrap)
-
-	var panel := PanelContainer.new()
-	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color(0, 0, 0, 1)
-	panel_style.border_color = Color(1, 1, 1, 1)
-	panel_style.set_border_width_all(2)
-	panel_style.content_margin_left = 16
-	panel_style.content_margin_right = 16
-	panel_style.content_margin_top = 22
-	panel_style.content_margin_bottom = 14
-	panel.add_theme_stylebox_override("panel", panel_style)
-	panel_wrap.add_child(panel)
-
-	settings_body = VBoxContainer.new()
-	settings_body.add_theme_constant_override("separation", 12)
-	settings_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	settings_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	settings_body.alignment = BoxContainer.ALIGNMENT_BEGIN
-	panel.add_child(settings_body)
-
-	var logo := TextureRect.new()
-	logo.texture = ui_assets.tex_rgba("res://resources/ui/settings/tuckersoft.png")
-	logo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	logo.position = Vector2(8, -10)
-	logo.size = Vector2(150, 20)
-	panel_wrap.add_child(logo)
-
-	var close := TextureButton.new()
-	close.texture_normal = ui_assets.tex_rgba("res://resources/ui/settings/close.png")
-	close.ignore_texture_size = true
-	close.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	close.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	close.anchor_left = 1.0
-	close.anchor_right = 1.0
-	close.offset_left = -30
-	close.offset_right = -4
-	close.offset_top = -12
-	close.offset_bottom = 16
+## Binds settings shell from SettingsMenu.tscn and wires tabs/close.
+func bind(root: Control) -> void:
+	title_menu = root
+	settings_shell = root.get_node("SettingsShell")
+	settings_body = root.get_node("SettingsShell/Col/PanelWrap/Panel/SettingsBody")
+	var close: TextureButton = root.get_node("SettingsShell/Col/PanelWrap/Close")
 	close.pressed.connect(
 		func() -> void:
 			media.play("ui")
 			if on_fill_title.is_valid():
 				on_fill_title.call()
 	)
-	panel_wrap.add_child(close)
-
-	var foot := HBoxContainer.new()
-	foot.add_theme_constant_override("separation", 6)
-	foot.alignment = BoxContainer.ALIGNMENT_BEGIN
-	col.add_child(foot)
-
-	var icons := [
-		"res://resources/ui/settings/icon_mail.png",
-		"res://resources/ui/settings/icon_cog.png",
-		"res://resources/ui/settings/icon_sound.png",
-		"res://resources/ui/settings/icon_edit.png",
-	]
 	settings_tabs.clear()
-	for i in icons.size():
-		var tab := TextureButton.new()
-		tab.ignore_texture_size = true
-		tab.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-		tab.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		tab.custom_minimum_size = Vector2(36, 38)
+	var foot: HBoxContainer = root.get_node("SettingsShell/Col/Foot")
+	var tab_nodes: Array[TextureButton] = []
+	for child in foot.get_children():
+		if child is TextureButton and str(child.name).begins_with("SettingsTab"):
+			tab_nodes.append(child)
+	tab_nodes.sort_custom(
+		func(a: TextureButton, b: TextureButton) -> bool: return str(a.name) < str(b.name)
+	)
+	for i in tab_nodes.size():
+		var tab: TextureButton = tab_nodes[i]
 		tab.pressed.connect(settings_set_tab.bind(i))
-		var icon := TextureRect.new()
-		icon.texture = ui_assets.tex_rgba(icons[i])
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		icon.set_anchors_preset(Control.PRESET_FULL_RECT)
-		icon.offset_left = 6
-		icon.offset_top = 6
-		icon.offset_right = -6
-		icon.offset_bottom = -6
-		tab.add_child(icon)
-		foot.add_child(tab)
 		settings_tabs.append(tab)
-
-	var ver := Label.new()
+	var ver: Label = foot.get_node("Version")
 	ver.text = game_version()
-	ver.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	ver.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	ver.add_theme_font_override("font", ui_assets.dos_font())
-	ver.add_theme_font_size_override("font_size", 12)
-	ver.add_theme_color_override("font_color", Color(1, 1, 1, 1))
-	foot.add_child(ver)
-
-	root.add_child(title_menu)
 
 
 ## Shows shell and fills the active tab body.
@@ -295,17 +210,17 @@ func git_tag_version() -> String:
 ## Support and FAQ tab content.
 func fill_mail() -> void:
 	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 14)
+	stack.add_theme_constant_override("separation", MAIL_STACK_SEP)
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
 	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var support := SettingsWidgets.settings_blue_button(
-		LineBook.row("SYS.SETTINGS", 10), settings_support, ui_assets, media, 240
+		LineBook.row("SYS.SETTINGS", 10), settings_support, ui_assets, media, WIDE_BUTTON_W
 	)
 	support.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	stack.add_child(support)
 	var faq := SettingsWidgets.settings_blue_button(
-		LineBook.row("SYS.SETTINGS", 11), settings_faq, ui_assets, media, 240
+		LineBook.row("SYS.SETTINGS", 11), settings_faq, ui_assets, media, WIDE_BUTTON_W
 	)
 	faq.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	stack.add_child(faq)
@@ -315,32 +230,34 @@ func fill_mail() -> void:
 ## Achievements, credits, reset, dev, and quit rows.
 func fill_cog() -> void:
 	var grid := HBoxContainer.new()
-	grid.add_theme_constant_override("separation", 10)
+	grid.add_theme_constant_override("separation", BUTTON_ROW_SEP)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_child(
 		SettingsWidgets.settings_blue_button(
-			LineBook.row("SYS.SETTINGS", 8), settings_achievements, ui_assets, media, 160
+			LineBook.row("SYS.SETTINGS", 8), settings_achievements, ui_assets, media, BUTTON_W
 		)
 	)
 	grid.add_child(
 		SettingsWidgets.settings_blue_button(
-			LineBook.row("SYS.SETTINGS", 12), settings_credits, ui_assets, media, 120
+			LineBook.row("SYS.SETTINGS", 12), settings_credits, ui_assets, media, MEDIUM_BUTTON_W
 		)
 	)
 	settings_body.add_child(grid)
 	settings_body.add_child(
 		SettingsWidgets.settings_blue_button(
-			LineBook.row("SYS.SETTINGS", 4), settings_ask_reset, ui_assets, media, 160
+			LineBook.row("SYS.SETTINGS", 4), settings_ask_reset, ui_assets, media, BUTTON_W
 		)
 	)
 	var extras := HBoxContainer.new()
-	extras.add_theme_constant_override("separation", 6)
+	extras.add_theme_constant_override("separation", EXTRAS_SEP)
 	extras.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	extras.add_child(
-		SettingsWidgets.settings_blue_button("DEV", on_enter_dev, ui_assets, media, 70)
+		SettingsWidgets.settings_blue_button("DEV", on_enter_dev, ui_assets, media, DEV_BUTTON_W)
 	)
 	extras.add_child(
-		SettingsWidgets.settings_blue_button("SALIR", on_quit_game, ui_assets, media, 80)
+		SettingsWidgets.settings_blue_button(
+			"SALIR", on_quit_game, ui_assets, media, SHORT_BUTTON_W
+		)
 	)
 	settings_body.add_child(extras)
 
@@ -397,14 +314,14 @@ func fill_edit() -> void:
 		)
 	)
 	var lang := HBoxContainer.new()
-	lang.add_theme_constant_override("separation", 12)
+	lang.add_theme_constant_override("separation", LANG_ROW_SEP)
 	lang.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var label := SettingsWidgets.settings_label(LineBook.row("SYS.SETTINGS", 0), ui_assets)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lang.add_child(label)
 	lang.add_child(
 		SettingsWidgets.settings_blue_button(
-			prefs.settings_lang, settings_languages, ui_assets, media, 120
+			prefs.settings_lang, settings_languages, ui_assets, media, MEDIUM_BUTTON_W
 		)
 	)
 	settings_body.add_child(lang)
@@ -418,11 +335,11 @@ func settings_languages() -> void:
 	)
 	for name in PrefsController.SETTINGS_LANGS:
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
+		row.add_theme_constant_override("separation", BUTTON_ROW_SEP)
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(
 			SettingsWidgets.settings_blue_button(
-				name, settings_pick_lang.bind(name), ui_assets, media, 160
+				name, settings_pick_lang.bind(name), ui_assets, media, BUTTON_W
 			)
 		)
 		if name == prefs.settings_lang:
@@ -431,13 +348,15 @@ func settings_languages() -> void:
 			mark.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			mark.custom_minimum_size = Vector2(24, 24)
+			mark.custom_minimum_size = Vector2(
+				SettingsWidgets.CHECKBOX_SIZE, SettingsWidgets.CHECKBOX_SIZE
+			)
 			mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.add_child(mark)
 		settings_body.add_child(row)
 	settings_body.add_child(
 		SettingsWidgets.settings_blue_button(
-			LineBook.row("SYS.SETTINGS", 3), fill, ui_assets, media, 160
+			LineBook.row("SYS.SETTINGS", 3), fill, ui_assets, media, BUTTON_W
 		)
 	)
 
@@ -468,7 +387,7 @@ func settings_achievements() -> void:
 	settings_body.add_child(SettingsWidgets.settings_label("—", ui_assets))
 	settings_body.add_child(
 		SettingsWidgets.settings_blue_button(
-			LineBook.row("SYS.SETTINGS", 3), fill, ui_assets, media, 160
+			LineBook.row("SYS.SETTINGS", 3), fill, ui_assets, media, BUTTON_W
 		)
 	)
 
@@ -481,7 +400,7 @@ func settings_credits() -> void:
 	settings_body.add_child(SettingsWidgets.settings_label("Thronglets: Infinite", ui_assets))
 	settings_body.add_child(
 		SettingsWidgets.settings_blue_button(
-			LineBook.row("SYS.SETTINGS", 3), fill, ui_assets, media, 160
+			LineBook.row("SYS.SETTINGS", 3), fill, ui_assets, media, BUTTON_W
 		)
 	)
 
@@ -493,15 +412,15 @@ func settings_ask_reset() -> void:
 		SettingsWidgets.settings_label(LineBook.row("SYS.SETTINGS", 5), ui_assets)
 	)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
+	row.add_theme_constant_override("separation", BUTTON_ROW_SEP)
 	row.add_child(
 		SettingsWidgets.settings_blue_button(
-			LineBook.row("SYS.SETTINGS", 6), settings_reset, ui_assets, media, 80
+			LineBook.row("SYS.SETTINGS", 6), settings_reset, ui_assets, media, SHORT_BUTTON_W
 		)
 	)
 	row.add_child(
 		SettingsWidgets.settings_blue_button(
-			LineBook.row("SYS.SETTINGS", 7), fill, ui_assets, media, 80
+			LineBook.row("SYS.SETTINGS", 7), fill, ui_assets, media, SHORT_BUTTON_W
 		)
 	)
 	settings_body.add_child(row)
