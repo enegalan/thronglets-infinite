@@ -19,7 +19,7 @@ func _run() -> void:
 	vp.transparent_bg = true
 	root.add_child(vp)
 
-	var main: Node = (preload("res://scenes/main/Main.tscn") as PackedScene).instantiate()
+	var main: Node = (load("res://scenes/main/Main.tscn") as PackedScene).instantiate()
 	var hud: Control = main.get_node("UI/Root/HudTop").duplicate() as Control
 	main.free()
 	hud.position = Vector2.ZERO
