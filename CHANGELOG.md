@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v3.2.5...HEAD)
+## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v3.3.0...HEAD)
 
 ### 2026-12-04
 
@@ -207,6 +207,16 @@
 - Eating has its own little animation.
 - Land outside the home island stays hidden until the world opens.
 - First playable version: care for the thronglets, use tools and buildings, and grow the island.
+
+## [v3.3.0](https://github.com/enegalan/thronglets-infinite/compare/v3.2.5...v3.3.0) - 2026-12-04
+
+### What's Changed
+
+* Update CHANGELOG for v3.2.5 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/79
+* core(remove): root asset frames by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/80
+* chore: set application version to 3.3.0 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/81
+
+**Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v3.2.5...v3.3.0
 
 ## [v3.2.5](https://github.com/enegalan/thronglets-infinite/compare/v3.2.0...v3.2.5) - 2026-12-03
 
