@@ -1,10 +1,6 @@
 class_name ThrongClips
 extends Object
 
-## Column count of the legacy packed throng sprite sheet.
-const SHEET_COLS := 16
-## Row count of the legacy packed throng sprite sheet.
-const SHEET_ROWS := 47
 ## First frame index where packed-sheet throng animations begin.
 const BASE := 144
 ## Single sheet frame shown for an unknown clip or an empty pool.
@@ -214,11 +210,6 @@ const POSSESSED := [
 	"ThrongA_Possessed_EarRaise_Spritesheet",
 ]
 
-## Celebration clips after mitosis or positive events.
-const CELEBRATE := [
-	"ThrongA_Celebrate_Spritesheet",
-]
-
 ## Panic run and freak-out clips for danger reactions.
 const PANIC := [
 	"ThrongA_FreakOut",
@@ -226,21 +217,12 @@ const PANIC := [
 	"ThrongA_ReactToKill",
 ]
 
-## Resource folder holding per-clip PNG animation strips.
-const STRIP_DIR := "res://resources/sprites/throng_anims/"
-## JSON manifest describing strip frame counts and cell sizes.
-const STRIP_MANIFEST := STRIP_DIR + "manifest.json"
-
 ## Packed lookup from absolute frame index to clip name.
 static var _frame_clip: PackedStringArray = PackedStringArray()
 ## Packed lookup from absolute frame index to local clip index.
 static var _frame_index: PackedInt32Array = PackedInt32Array()
 ## True after reverse frame maps have been built.
 static var _frame_map_ready := false
-## Cache of loaded strip textures keyed by clip name.
-static var _strip_tex: Dictionary = {}
-## Parsed manifest metadata keyed by clip name.
-static var _strip_meta: Dictionary = {}
 
 
 ## Returns whether a named animation exists in the CLIPS table.
@@ -248,7 +230,7 @@ static func has_clip(clip: String) -> bool:
 	return CLIPS.has(clip)
 
 
-## Frame count for a clip from CLIPS or strip manifest metadata.
+## Frame count for a clip from CLIPS.
 static func frame_count(clip: String) -> int:
 	var box: Vector2i = CLIPS.get(clip, Vector2i(FALLBACK_FRAME, 1))
 	return maxi(box.y, 1)
@@ -277,76 +259,6 @@ static func pick(pool: Array, index: int, time: float, hold: float) -> int:
 	var name := str(pool[posmod(which, pool.size())])
 	var local := time - float(int(time / hold)) * hold
 	return frame_at(name, int(local * POOL_FPS))
-
-
-## Filename for a clip's standalone strip PNG.
-static func strip_file(clip: String) -> String:
-	return str(clip).replace(" ", "_").replace("/", "_") + ".png"
-
-
-## Full res:// path to a clip's strip texture.
-static func strip_path(clip: String) -> String:
-	return STRIP_DIR + strip_file(clip)
-
-
-## Loads strip manifest metadata once for frame sizing.
-static func _ensure_strip_meta() -> void:
-	if not _strip_meta.is_empty():
-		return
-	if not FileAccess.file_exists(STRIP_MANIFEST):
-		return
-	var raw := FileAccess.get_file_as_string(STRIP_MANIFEST)
-	var parsed: Variant = JSON.parse_string(raw)
-	if typeof(parsed) != TYPE_DICTIONARY:
-		return
-	var clips: Variant = parsed.get("clips", {})
-	if typeof(clips) != TYPE_DICTIONARY:
-		return
-	_strip_meta = clips
-
-
-## Loads and caches the strip texture for a clip name.
-static func strip_tex(clip: String) -> Texture2D:
-	if _strip_tex.has(clip):
-		return _strip_tex[clip]
-	var path := strip_path(clip)
-	var tex: Texture2D = null
-	if ResourceLoader.exists(path):
-		tex = load(path) as Texture2D
-	if tex == null:
-		var abs_path := ProjectSettings.globalize_path(path)
-		if FileAccess.file_exists(path) or FileAccess.file_exists(abs_path):
-			var img := Image.load_from_file(abs_path)
-			if img != null and not img.is_empty():
-				tex = ImageTexture.create_from_image(img)
-	_strip_tex[clip] = tex
-	return tex
-
-
-## Builds an AtlasTexture frame from a strip clip and tick.
-static func strip_frame(clip: String, tick: int) -> AtlasTexture:
-	var sheet := strip_tex(clip)
-	if sheet == null:
-		return null
-	_ensure_strip_meta()
-	var meta: Variant = _strip_meta.get(clip, {})
-	var count := frame_count(clip)
-	var cell_w := 0
-	var cell_h := 0
-	if typeof(meta) == TYPE_DICTIONARY:
-		count = maxi(int(meta.get("frames", count)), 1)
-		cell_w = int(meta.get("cell_w", 0))
-		cell_h = int(meta.get("cell_h", 0))
-	if cell_w <= 0:
-		cell_w = maxi(sheet.get_width() / count, 1)
-	if cell_h <= 0:
-		cell_h = sheet.get_height()
-	var idx := posmod(tick, count)
-	var atlas := AtlasTexture.new()
-	atlas.atlas = sheet
-	atlas.region = Rect2(idx * cell_w, 0, cell_w, cell_h)
-	atlas.filter_clip = true
-	return atlas
 
 
 ## Builds reverse maps from absolute frames to clip names.
@@ -386,11 +298,3 @@ static func clip_index_at(frame: int) -> int:
 	if frame < 0 or frame >= _frame_index.size():
 		return -1
 	return _frame_index[frame]
-
-
-## Returns clip name and local index dict for an absolute frame.
-static func info_at(frame: int) -> Dictionary:
-	var clip := clip_name_at(frame)
-	if clip.is_empty():
-		return {}
-	return {"clip": clip, "index": clip_index_at(frame)}

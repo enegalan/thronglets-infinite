@@ -32,7 +32,7 @@ jobs:
         uses: Scony/godot-gdscript-toolkit@master
 
       - name: Check formatting
-        run: gdformat --check scripts/ tools/ asset_frames.gd
+        run: gdformat --check scripts/ tools/
 
       - name: Lint
-        run: gdlint scripts/ tools/ asset_frames.gd
+        run: gdlint scripts/ tools/

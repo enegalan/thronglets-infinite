@@ -238,14 +238,18 @@ func tab_icon(label: String) -> String:
 			return "res://resources/ui/tab_dev.png"
 
 
+## Toolbar texture for a catalog icon: its HQ PNG, else the structures tileset slice.
+func icon_tex(icon: int) -> Texture2D:
+	var hq := Catalog.menu_icon_path(icon)
+	if hq != "":
+		return host.ui_assets.tex(hq)
+	return on_atlas_icon.call(icon)
+
+
 ## Centered icon TextureRect padded inside a cell.
 func tray_face(icon: int, pad: float = FACE_PAD) -> TextureRect:
 	var glyph := TextureRect.new()
-	var hq := Catalog.menu_icon_path(icon)
-	if hq != "":
-		glyph.texture = host.ui_assets.tex(hq)
-	else:
-		glyph.texture = on_atlas_icon.call(icon)
+	glyph.texture = icon_tex(icon)
 	glyph.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	glyph.set_anchors_preset(Control.PRESET_FULL_RECT)
 	glyph.offset_left = pad

@@ -264,13 +264,6 @@ func near_spawn(x: float, y: float) -> bool:
 	return sim.spatial._dist_point(mid, mid, x, y) < sim.SPAWN_CLEAR
 
 
-## Like near_spawn but in chunk-local coordinates for scatter.
-func near_island_mid(px: float, py: float) -> bool:
-	# Local-space helper for home-chunk scatter; prefer near_spawn for world checks.
-	var mid := local_mid()
-	return sim.spatial._dist_point(mid, mid, px, py) < sim.SPAWN_CLEAR
-
-
 ## Center of the current chunk in local tile space.
 func local_mid() -> float:
 	return chunk_size_world() * 0.5

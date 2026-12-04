@@ -3,8 +3,6 @@ class_name VideoLibrary
 
 ## Dark purple ink for faux-DOS filenames and shell button text in the video browser.
 const VIDEO_SHELL_INK := Color(29.0 / 255.0, 22.0 / 255.0, 73.0 / 255.0)
-## Cyan used for shell borders, title bar accents, and inner panel fills.
-const VIDEO_SHELL_CYAN := Color(88.0 / 255.0, 200.0 / 255.0, 218.0 / 255.0)
 ## Story clips listed as retro movie files with ids, labels, and thumbnail keys.
 const VIDEO_LIBRARY := [
 	{"id": "SEQ_1.5", "label": "MOV_01_AB4F12.MOV", "thumb": "1.5"},

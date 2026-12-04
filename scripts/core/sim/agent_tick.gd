@@ -1832,12 +1832,6 @@ func _deliver(i: int, speed: float, dt: float) -> bool:
 	return true
 
 
-## Effective work reach of a building kind for mine assignment and guest checks.
-func _work_radius(b: Dictionary) -> float:
-	var reach = Catalog.building_reach(int(b.kind))
-	return maxf(reach.x, reach.y)
-
-
 ## Assigns or clears a thronglet's mine building job and updates per-mine worker counts.
 func _set_mine_job(i: int, bid: int) -> void:
 	if i < 0 or i >= sim.mine_job.size():

@@ -44,8 +44,6 @@ const TREE_REPLANT := 60.0
 const APPLE_SPOTS := [Vector2(-5.0, 5.0), Vector2(5.0, -5.0), Vector2(0.0, 0.0)]
 ## Screen Y lift per canopy socket so fruit reads inside the leaves.
 const APPLE_LIFTS := [32.0, 30.0, 40.0]
-## Seconds for a ripe apple to detach and fall from the tree canopy.
-const APPLE_FALL_T := 1.7
 ## Minimum ground scatter distance when a fallen apple lands.
 const APPLE_LAND_MIN := 10.0
 ## Maximum ground scatter distance when a fallen apple lands.
@@ -66,10 +64,6 @@ const TUB_SOAK_LIFT := 4.0
 const TUB_ENTER_LIFT := 11.0
 ## Normalized seconds to fully charge a hold-to-use player tool.
 const TOOL_CHARGE := 0.55
-## Debug tint drawn for valid tool hover reach while aiming.
-const TOOL_REACH_COLOR := Color(0.28, 0.92, 0.32, 0.95)
-## Debug tint drawn for tool charge fill during hold actions.
-const TOOL_CHARGE_COLOR := Color(1.0, 1.0, 1.0, 0.95)
 
 ## Terrain tile id for default walkable grass.
 const TILE_GRASS := 0
@@ -218,16 +212,7 @@ const TOOL_TNT := 12
 ## Player tool id for the thermal sector cleanse.
 const TOOL_NUKE := 13
 
-## Thronglet animation frame id for idle staring poses.
-const FRAME_STARE := 20
-## Thronglet animation frame id for corpse piles.
-const FRAME_CORPSE := 21
-## Thronglet animation frame id for illness visuals.
-const FRAME_SICK := 22
-## Thronglet animation frame id for eating apple bites.
-const FRAME_EAT := 23
-
-## Atlas is 32 columns by 2 rows. Keep indices aligned with tools/make_art.py.
+## Icon ids: cells of the 16px toolbar atlas (ATLAS_COLUMNS wide, 2 rows).
 ## 16px atlas index for the apple tool, dropped food pickups, and hunger bark glyphs.
 const ICON_APPLE := 0
 ## 16px atlas index for the ball tool and kickable amusement items.
@@ -311,12 +296,8 @@ const ICON_EGG := 40
 const ICON_FX_CHOP := 41
 ## 16px atlas index for hammer strike effect badges.
 const ICON_FX_HAMMER := 42
-## 16px atlas index for mining spark effect badges.
-const ICON_FX_SPARK := 43
 ## 16px atlas index for explosion effect badges.
 const ICON_FX_BOOM := 44
-## 16px atlas index for violent death effect badges.
-const ICON_FX_BLOOD := 46
 ## 16px atlas index for oversized blocking boulders.
 const ICON_BIGROCK := 47
 ## 16px atlas index for positive cosmetic clutter.
@@ -341,10 +322,6 @@ const ICON_CURER := 56
 const ICON_JACK := 57
 ## 16px atlas index for the superbug swarm upgrade.
 const ICON_SUPERBUG := 58
-## 16px atlas index for theatre upgrade or alternate art.
-const ICON_THEATRE2 := 59
-## 16px atlas index for the act-three gaping maw spectacle.
-const ICON_MAW := 60
 ## 16px atlas index for monolith-tier mutant stumps.
 const ICON_MSTUMP := 61
 ## 16px atlas index for monolith-tier mutant ore nodes.
@@ -354,7 +331,7 @@ const ICON_MNODE := 62
 const ATLAS_COLUMNS := 32
 
 ## Speech-bubble thought glyphs from text_sprites_new.png (Unity rects, Godot Y).
-## ICON_MOP / ICON_EGG have no match in that atlas; presentation falls back to world_marks atlas_icon.
+## Every icon _thought_icon can return needs a rect here; others show no glyph.
 const BARK_ICON_RECT := {
 	ICON_APPLE: Rect2(3, 1, 26, 31),
 	ICON_SPONGE: Rect2(0, 64, 32, 32),

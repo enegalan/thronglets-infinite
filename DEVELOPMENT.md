@@ -7,7 +7,6 @@ Architecture and folder layout live in [ARCHITECTURE.md](ARCHITECTURE.md). Desig
 ## Requirements
 
 - **Godot 4.7** (project features: `4.7`, Forward Plus). Open `project.godot` in the editor, or set `GODOT_BIN` to the binary.
-- **Python 3** with **Pillow** for art/asset scripts under `tools/`.
 - Optional: **gdtoolkit** (`gdformat` + `gdlint`) for GDScript style — `pip3 install "gdtoolkit==4.*"`.
 - Optional: VS Code with the Godot extension (see `.vscode/launch.json`).
 
@@ -94,28 +93,22 @@ Situation probe (script main loop, not the main scene):
 
 ## Headless probes
 
-`tools/probes/*.gd` are `SceneTree` scripts. Many load the local `user://` save (`thronglets_slot_0.save`); paths may be machine-specific inside older probes.
+`tools/probes/*.gd` are `SceneTree` scripts that build a fresh seeded world (no `user://` save needed) and exit non-zero on failure.
 
 ```bash
-"$GODOT_BIN" --headless --path . -s res://tools/probes/probe_eat_sticky.gd
 "$GODOT_BIN" --headless --path . -s res://tools/probes/probe_building_goo.gd
+"$GODOT_BIN" --headless --path . -s res://tools/probes/probe_path_forest.gd
 ```
 
 Print `PROBE PASS` / `PROBE FAIL` (or similar) and exit non-zero on failure.
 
 ## Art and asset pipeline
 
-Source art for tools: `tools/art_source/` (ignored by Godot via `.gdignore`). Runtime textures/audio: `resources/`. Plain JSON/TXT read via `FileAccess`: `data/`.
+`resources/` is the source of truth for every runtime asset: edit or add PNG/audio files there directly. Plain JSON/TXT read via `FileAccess`: `data/`.
 
-| Command                                    | Role                                                                                  |
-| ------------------------------------------ | ---------–--------------------------------------------------------------------------- |
-| `python3 tools/make_art.py`                | Build atlas, terrain, frames, font, world cells, HUD                                  |
-| `python3 tools/export_throng_anims.py`     | Per-clip strips → `resources/sprites/throng_anims/` (+ `references/thronglet-anims/`) |
-| `python3 tools/pack_extra_throng_clips.py` | Pack extra Unity clips into the world atlas                                           |
-| `python3 tools/home_throng_atlas.py`       | Align body cells to a shared foot baseline                                            |
-| `python3 tools/fill_throng_dirt.py`        | Fill missing dirt masks from clean cells                                              |
-| `python3 tools/wire_assets.py`             | Copy/wire reference media into `resources/`                                           |
-| `python3 tools/draft_dialogue_trees.py`    | Dialogue tree drafting helpers                                                        |
+`references/Assets/` (Unity export: `Sprite/*.json` rects + `Texture2D/` atlases) is only a quarry: copy what you need into `resources/` by hand. Nothing at runtime reads it.
+
+Thronglet animations and effects are 128×128 PNGs in `resources/sprites/world/world_cells/NNNN.png` (dirt mask with the same number in `world_cells_dirt/`), drawn bottom-centered. To add one, put its frames after the highest number in use and register them: a `"Name": Vector2i(start, count)` row in `ThrongClips.CLIPS` (`scripts/data/throng_clips.gd`), or `NAME`/`NAME_N` constants plus a `SLOTS` row in `scripts/data/asset_frames.gd`. Thronglet body frames keep their feet on y = 126 and share one horizontal offset across the clip; the dirt mask must sit exactly over the body.
 
 After art changes that touch throng cells, verify with the matching `--shot-*` flag (e.g. dirt → `--shot-dirt`, wash → `--shot-wash`).
 

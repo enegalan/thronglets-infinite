@@ -197,8 +197,6 @@ var sandbox_mode := false
 const SANDBOX_TIER_MIN := 0
 ## Highest land tier allowed in sandbox sliders.
 const SANDBOX_TIER_MAX := 16
-## Default land tier when opening a fresh sandbox.
-const SANDBOX_START_TIER := 2
 ## Gem balance granted in sandbox for free building.
 const SANDBOX_GEMS := 99999
 ## Re-entrancy guard while island geometry is being rebuilt.
@@ -217,8 +215,6 @@ var wear_from := {}
 var ambient_n := 0
 ## Clean level below which ground wear decals accumulate.
 const WEAR_NEED := 120
-## Discrete wear intensity levels painted on tiles.
-const WEAR_STEPS := 4
 ## Current count of non-dead thronglet agents.
 var living := 0
 ## Flags which monolith tiers already exist in the world.
@@ -403,8 +399,6 @@ const PEER_R := 40.0
 const REACT_KILL_R := 72.0
 ## Length of the death-shock reaction animation.
 const REACT_DUR := 0.85
-## Length of the cheer loop after local good news.
-const CHEER_DUR := 0.9
 ## Swarm celebration window after unlocks or milestones.
 const CELEBRATE_DUR := 1.4
 ## One ThrongA_Happy loop @ 6fps (5 frames) — matches CLEAN sparkle life.
@@ -593,6 +587,9 @@ func _ready() -> void:
 	if OS.is_debug_build():
 		dev = DevMode.from_cmdline(self)
 		dev.configure(self)
+	# `godot -s` runs (tools/probes) boot this autoload too: keep it out of the player's saves.
+	if get_tree().get_script() != null:
+		testing = true
 	hash_head.resize(Catalog.HASH_SIZE)
 	hash_head.fill(-1)
 	world_entities._load_biomes()

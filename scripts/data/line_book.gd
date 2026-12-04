@@ -73,19 +73,6 @@ static func lines_for(event: String) -> Array:
 	return out
 
 
-## Picks a rotating ambient bark string from pooled unlock tables.
-static func bark_line(n: int) -> String:
-	ensure()
-	var keys: Array = POOL.values()
-	if keys.is_empty():
-		return ""
-	var key := str(keys[posmod(n, keys.size())])
-	var rows = tables.get(key, [])
-	if typeof(rows) != TYPE_ARRAY or rows.is_empty():
-		return ""
-	return str(rows[0])
-
-
 ## Returns the first variant line for an event, if any.
 static func line_for(event: String) -> String:
 	var rows := lines_for(event)

@@ -99,11 +99,3 @@ static func all_ids() -> Array[String]:
 	for e in CATALOG:
 		out.append(str(e.id))
 	return out
-
-
-## Whether a building id supports scaled repeat gem purchases.
-static func is_repeatable_building(id: String) -> bool:
-	var e := by_id(id)
-	if e.is_empty():
-		return false
-	return str(e.get("category", "")) == "building" and float(e.get("costMultiplier", 1.0)) > 1.0

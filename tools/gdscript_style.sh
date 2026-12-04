@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-PATHS=(scripts/ tools/ asset_frames.gd)
+PATHS=(scripts/ tools/)
 
 usage() {
 	cat <<'EOF'
