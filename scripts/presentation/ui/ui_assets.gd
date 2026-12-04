@@ -14,8 +14,6 @@ const POP_FACES := {
 
 ## Default menu text ink (dark brown).
 const MENU_INK := Color(0.28, 0.14, 0.05)
-## Border color of the inner goal frame (#58C0D8).
-const GOAL_CYAN := Color(88.0 / 255.0, 192.0 / 255.0, 216.0 / 255.0, 1)
 
 ## Speech bubble nine-patch slice on left/right/top edges (px).
 const BUBBLE_TEX_MARGIN := 8
@@ -96,78 +94,6 @@ func panel_style() -> StyleBoxTexture:
 ## Inventory slot frame style.
 func slot_style() -> StyleBoxTexture:
 	return box_style("res://resources/ui/ui_slot.png", 4, 3)
-
-
-## Gem counter frame with stretch margins.
-func gem_style() -> StyleBoxTexture:
-	var style := StyleBoxTexture.new()
-	style.texture = tex("res://resources/ui/gem_frame.png")
-	style.texture_margin_left = 17
-	style.texture_margin_right = 19
-	style.texture_margin_top = 5
-	style.texture_margin_bottom = 5
-	style.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
-	style.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
-	style.content_margin_left = 6
-	style.content_margin_right = 8
-	style.content_margin_top = 2
-	style.content_margin_bottom = 2
-	return style
-
-
-## Flat bordered box for choice buttons.
-func choice_box(fill: Color, edge: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = edge
-	style.set_border_width_all(1)
-	style.set_content_margin_all(3)
-	return style
-
-
-## OldOS button plate with [param pad] content margin.
-func oldos_plate_style(pad: int = 3) -> StyleBoxTexture:
-	var style := StyleBoxTexture.new()
-	style.texture = tex_rgba("res://resources/ui/ui_oldos_button.png")
-	style.texture_margin_left = 20
-	style.texture_margin_right = 17
-	style.texture_margin_top = 20
-	style.texture_margin_bottom = 18
-	style.set_content_margin_all(pad)
-	return style
-
-
-## Outer goal card border with shadow.
-func goal_outer_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0, 0, 0, 0)
-	style.border_color = Color(1, 1, 1, 1)
-	style.set_border_width_all(3)
-	style.shadow_color = Color(0.22, 0.22, 0.2, 0.7)
-	style.shadow_size = 2
-	style.shadow_offset = Vector2(3, 3)
-	style.set_content_margin_all(3)
-	return style
-
-
-## Cyan-bordered inner goal frame.
-func goal_cyan_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0, 0, 0, 0)
-	style.border_color = GOAL_CYAN
-	style.set_border_width_all(2)
-	style.set_content_margin_all(2)
-	return style
-
-
-## Goal tag header strip style.
-func goal_tag_style() -> StyleBoxTexture:
-	return box_style("res://resources/ui/ui_goal_tag.png", 0, 3)
-
-
-## Goal description body panel style.
-func goal_body_style() -> StyleBoxTexture:
-	return box_style("res://resources/ui/ui_goal_body.png", 0, 3)
 
 
 ## Nine-patch box from [param path] with edge and padding.

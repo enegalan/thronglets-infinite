@@ -375,15 +375,6 @@ func egg_under_cursor() -> Dictionary:
 	return best
 
 
-## Whether the tool is feed, play, or sponge.
-func is_care_tool(tool_id: int) -> bool:
-	return (
-		tool_id == Catalog.TOOL_APPLE
-		or tool_id == Catalog.TOOL_BALL
-		or tool_id == Catalog.TOOL_SPONGE
-	)
-
-
 ## Whether drag preview snaps to the build grid.
 func want_place_grid() -> bool:
 	if host.in_title or not drop_on_island():

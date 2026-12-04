@@ -4009,16 +4009,6 @@ func _lab_section(text: String) -> Label:
 	return l
 
 
-## Reads nested lab_cfg group/key with optional default.
-func _lab_cfg_get(group: String, key: String, def = null):
-	if not lab_cfg.has(group):
-		return def
-	var g = lab_cfg[group]
-	if typeof(g) == TYPE_DICTIONARY and g.has(key):
-		return g[key]
-	return def
-
-
 ## Writes one key into nested lab_cfg group dict.
 func _lab_cfg_set(group: String, key: String, value) -> void:
 	if not lab_cfg.has(group) or typeof(lab_cfg[group]) != TYPE_DICTIONARY:
@@ -4440,12 +4430,6 @@ func _lab_approach_pos(slot: int) -> Vector2:
 	if out.length() < DIR_EPS:
 		out = Vector2(1, 0)
 	return seat + out.normalized() * LAB_APPROACH
-
-
-## Queue gate position for slot admission logic.
-func _lab_gate_pos(slot: int) -> Vector2:
-	# Kept for drawing/compat: point just outside the seat
-	return _lab_approach_pos(slot)
 
 
 ## Set of occupied seat indexes optionally excluding one agent.

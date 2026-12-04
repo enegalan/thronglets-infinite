@@ -95,11 +95,6 @@ func end_drag() -> void:
 	dragging = false
 
 
-## True while a mouse drag is offsetting the camera from [member drag_from].
-func is_dragging() -> bool:
-	return dragging
-
-
 ## Sets absolute zoom [param level] within min/max bounds.
 func set_zoom(level: float) -> void:
 	clear_zoom_anim()

@@ -145,19 +145,6 @@ static func advance(session: Dictionary, index: int) -> Dictionary:
 	return {"done": false, "session": session, "edge": edge}
 
 
-## Picks an ambient tree id not recently used in the session.
-static func ambient_for(used: Dictionary) -> String:
-	ensure()
-	for tid in ambient_ids:
-		if used.has(tid):
-			continue
-		var tree: Dictionary = trees.get(tid, {})
-		if str(tree.get("status", "")) == "skipped":
-			continue
-		return tid
-	return ""
-
-
 ## Fetches one node dictionary from a tree by node id.
 static func _node(tree: Dictionary, node_id: String) -> Dictionary:
 	var nodes = tree.get("nodes", {})

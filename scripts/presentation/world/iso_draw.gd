@@ -326,11 +326,6 @@ func effect_look_lift(tune: Dictionary, time: float, phase: float = 0.0) -> floa
 	return sin(time * bob + phase) * amp
 
 
-## Screen-space polyline for a world circle using the shared ellipse sampler.
-func iso_circle_points(world_center: Vector2, radius: float, steps: int) -> PackedVector2Array:
-	return iso_ellipse_points(world_center, radius, radius, steps)
-
-
 ## Stacks ore sprite layers beside factory [param b] at [param at].
 func push_factory_pile(draws: Array, b: Dictionary, at: Vector2) -> void:
 	var stacked := int(b.get("buffer", 0))

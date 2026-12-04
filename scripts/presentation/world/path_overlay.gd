@@ -30,8 +30,6 @@ const DIAMOND_H := 20
 const DIAMOND_HALF_W := 18
 ## Vertical center of the baked diamond.
 const DIAMOND_HALF_H := 10
-## Slack on the diamond edge test so boundary pixels are kept.
-const DIAMOND_EDGE_SLACK := 1.02
 ## Sprite scale so neighboring diamonds overlap and cover the shared corner.
 const PATH_SPRITE_OVERLAP := Vector2(1.12, 1.12)
 
@@ -121,13 +119,6 @@ func path_diag(cell: Vector2i) -> int:
 	if n and w and ThrongletSimServer.paths.path_at(cell.x - 1, cell.y - 1):
 		diag |= PathLabTune.NW
 	return diag
-
-
-## True if pixel ([param px], [param py]) lies inside the iso diamond.
-func path_in_diamond(px: int, py: int) -> bool:
-	var dx := absf(float(px) - float(DIAMOND_HALF_W)) / float(DIAMOND_HALF_W)
-	var dy := absf(float(py) - float(DIAMOND_HALF_H)) / float(DIAMOND_HALF_H)
-	return dx + dy <= DIAMOND_EDGE_SLACK
 
 
 ## Average opaque color from 16x16 path tile [param tile].

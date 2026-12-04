@@ -423,11 +423,6 @@ func _ensure_item_counts() -> void:
 	sim._item_count_ore = ore + sim.carry_ore_n
 
 
-## Returns how many corpse slots exist for rendering and neglect mechanics.
-func count_dead() -> int:
-	return sim.dead_n
-
-
 ## Places a building at a snapped point or searches outward rings until footprint fits.
 func _try_add_building_near(kind: int, x: float, y: float) -> bool:
 	if not _add_building(kind, x, y).is_empty():
@@ -537,33 +532,6 @@ func _drop_carried(i: int) -> void:
 		randf_range(-CARRY_DROP_SPREAD, CARRY_DROP_SPREAD)
 	)
 	_set_carry(i, Catalog.CARRY_NONE)
-
-
-## Demolish/move prep: evicts guests, riders, and occupants then marks the building inactive.
-func _lift_building(b: Dictionary) -> void:
-	var occ = int(b.get("occupant", -1))
-	if occ >= 0 and occ < sim.claim.size():
-		sim.claim[occ] = -1
-		if occ < sim.link_tub.size():
-			sim.link_tub[occ] = -1
-	for guest in b.get("guests", []):
-		var gid = int(guest.get("id", -1))
-		if gid >= 0 and gid < sim.link_guest.size() and sim.link_guest[gid] == int(b.id):
-			sim.link_guest[gid] = -1
-	for raw in sim.agent_tick._rider_list(b):
-		var rid = int(raw)
-		if rid >= 0 and rid < sim.link_ride.size() and sim.link_ride[rid] == int(b.id):
-			sim.link_ride[rid] = -1
-	b.occupant = -1
-	b.bath_t = -1.0
-	b.guests = []
-	b.away = []
-	b.riders = []
-	b.ride_slot = {}
-	b.ride_age = {}
-	b.lifted = true
-	b.active = false
-	sim.building_sim._unbind_building(b)
 
 
 ## Bug tool removal: vacates the slot, drops bone loot, may count toward swarm unlock progress.
@@ -1206,11 +1174,6 @@ func _try_reveal(cx: int, cy: int) -> void:
 		_reveal(cx, cy)
 
 
-## Whether chunk coordinates have been pulled out of fog for simulation and rendering.
-func _is_known_chunk(cx: int, cy: int) -> bool:
-	return sim.revealed.has(sim.spatial._ck(cx, cy))
-
-
 ## Lazy chunk creation: biome fill, island shape on home chunk, scatter props, dirty mark.
 func _ensure(cx: int, cy: int) -> void:
 	var ck = sim.spatial._ck(cx, cy)
@@ -1712,11 +1675,6 @@ func _building_at(x: float, y: float, radius: float) -> Dictionary:
 			best_d = d
 			best = b
 	return best
-
-
-## Finds the closest living thronglet near a point inside the search radius.
-func _nearest_living(x: float, y: float, radius: float) -> int:
-	return sim.spatial.find_thronglet(x, y, radius, true)
 
 
 ## Finds the closest corpse agent for neglect and corpse interaction logic.

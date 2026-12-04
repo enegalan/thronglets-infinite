@@ -297,12 +297,6 @@ func _floor_div(a: int, b: int) -> int:
 	return int(floor(float(a) / float(b)))
 
 
-## World-space center of a chunk for camera and spawn math.
-func _chunk_center(cx: int, cy: int) -> Vector2:
-	var size = float(Catalog.CHUNK * Catalog.TILE)
-	return Vector2(float(cx) * size + size * 0.5, float(cy) * size + size * 0.5)
-
-
 ## Formats chunk coordinates as the chunks dictionary key.
 func _ck(cx: int, cy: int) -> String:
 	return "%d,%d" % [cx, cy]
@@ -312,14 +306,6 @@ func _ck(cx: int, cy: int) -> String:
 func _parse_ck(key: String) -> Vector2i:
 	var parts = key.split(",")
 	return Vector2i(int(parts[0]), int(parts[1]))
-
-
-## Positive modular arithmetic for wrapping indices.
-func _pmod(a: int, m: int) -> int:
-	var r = a % m
-	if r < 0:
-		r += m
-	return r
 
 
 ## Distance from agent slot i to a world point.

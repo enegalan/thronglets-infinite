@@ -44,8 +44,6 @@ var bubbles_saved := false
 var egg_done := false
 ## Whether gaze console placeholder shot was saved.
 var console_saved := false
-## Unused name-field shot gate (legacy sequence slot).
-var name_saved := false
 ## Whether DOS boot fullscreen shot was captured.
 var dos_saved := false
 ## Whether all settings tab shots were captured.
@@ -1759,63 +1757,6 @@ func _build_dirt_screen_board() -> void:
 	print("SHOT DIRT BOARD n=%d zoom=%.2f" % [draws.size(), main.cam_rig.zoom_level])
 
 
-## Offline SubViewport dirt board for manual debug.
-func build_dirt_review_shot() -> void:
-	# Atlas board kept for offline debug; live --shot-dirt uses _tick_shot_dirt.
-	main.cam_rig.set_zoom(2.0)
-	var samples: Array = [
-		["clean Default", "ThrongA_Default", 0, 0.0],
-		["dirty Default", "ThrongA_Default", 0, 1.0],
-		["dirty Walk0", "Throng_Walk_Anim_Spritesheet", 0, 1.0],
-		["dirty Walk2", "Throng_Walk_Anim_Spritesheet", 2, 1.0],
-		["dirty Homed", "Throng_Walk_Homed_Spritesheet", 2, 1.0],
-		["held=Default", "ThrongA_Default", 0, 1.0],
-	]
-	var cols := 3
-	var rows := int((samples.size() + cols - 1) / cols)
-	var board_vp := SubViewport.new()
-	board_vp.size = Vector2i(cols * 150 + 40, rows * 150 + 70)
-	board_vp.disable_3d = true
-	board_vp.transparent_bg = false
-	board_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	main.add_child(board_vp)
-	board = board_vp
-	var bg := ColorRect.new()
-	bg.color = Color(0.18, 0.42, 0.22)
-	bg.size = Vector2(board_vp.size)
-	board_vp.add_child(bg)
-	var sheet := MultiMeshInstance2D.new()
-	sheet.texture = main.world_drawer.cell_tex(ThrongClips.frame_at("ThrongA_Default", 0))
-	sheet.material = main.world.material
-	sheet.multimesh = main.world_boot.mesh(
-		true, Vector2(WorldBootstrap.WORLD_CELL, WorldBootstrap.WORLD_CELL)
-	)
-	board_vp.add_child(sheet)
-	var scale := 0.9
-	var draws: Array = []
-	for i in samples.size():
-		var sample: Array = samples[i]
-		var clip := str(sample[1])
-		if not ThrongClips.has_clip(clip):
-			continue
-		var col := i % cols
-		var row := int(i / cols)
-		var center := Vector2(75 + col * 150, 75 + row * 150)
-		(
-			draws
-			. append(
-				{
-					"p": center + Vector2(0, WorldBootstrap.WORLD_CELL * 0.5 * scale),
-					"icon": ThrongClips.frame_at(clip, int(sample[2])),
-					"tint": Color.WHITE,
-					"scale": scale,
-					"dirty": float(sample[3]),
-				}
-			)
-		)
-	main.world_drawer.write_mesh(sheet.multimesh, draws)
-
-
 ## Clip matrix used for anim review and strip dumps.
 func _anim_review_samples() -> Array:
 	return [
@@ -1923,7 +1864,7 @@ func build_anim_review_shot() -> void:
 	main.world_drawer.write_mesh(sheet.multimesh, draws)
 
 
-## Copies raw atlas strips into shots/ for inspection.
+## Saves each clip's world cells side by side into shots/ for inspection.
 func _save_anim_strip_shots() -> bool:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://shots"))
 	var wanted := [
@@ -1947,16 +1888,22 @@ func _save_anim_strip_shots() -> bool:
 		["anim_sleep.png", "Throng_Idle_AntennaSpin_EyesClosed_Spritesheet"],
 		["anim_inawe.png", "ThrongA_InAwe"],
 	]
+	var cell := int(WorldBootstrap.WORLD_CELL)
 	for row in wanted:
 		var path := "res://shots/%s" % str(row[0])
 		var clip := str(row[1])
-		var strip_path := ThrongClips.strip_path(clip)
-		var abs_src := ProjectSettings.globalize_path(strip_path)
-		if not FileAccess.file_exists(strip_path) and not FileAccess.file_exists(abs_src):
-			print("SHOT FAIL missing strip %s" % strip_path)
+		if not ThrongClips.has_clip(clip):
+			print("SHOT FAIL missing clip %s" % clip)
 			return false
-		var abs_dst := ProjectSettings.globalize_path(path)
-		var err := DirAccess.copy_absolute(abs_src, abs_dst)
+		var span: Vector2i = ThrongClips.CLIPS[clip]
+		var strip := Image.create_empty(cell * span.y, cell, false, Image.FORMAT_RGBA8)
+		for i in span.y:
+			var tex: Texture2D = main.world_drawer.cell_tex(span.x + i)
+			if tex != null:
+				var img: Image = tex.get_image()
+				img.convert(Image.FORMAT_RGBA8)
+				strip.blit_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i(cell * i, 0))
+		var err := strip.save_png(ProjectSettings.globalize_path(path))
 		print("SHOT %s path=%s" % ["OK" if err == OK else "FAIL", path])
 		if err != OK:
 			return false

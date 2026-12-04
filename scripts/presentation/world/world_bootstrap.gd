@@ -5,7 +5,7 @@ const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const PathOverlay := preload("res://scripts/presentation/world/path_overlay.gd")
 const DashArea := preload("res://scripts/presentation/overlays/dash_area.gd")
 
-# Matches tools/make_art.py CELL. The quad is the whole cell; sprites sit on its bottom edge.
+# Size of every resources/sprites/world/world_cells PNG. The quad is the whole cell; sprites sit on its bottom edge.
 ## World grid cell size in pixels.
 const WORLD_CELL := 128.0
 ## Atlas tile id for river water.

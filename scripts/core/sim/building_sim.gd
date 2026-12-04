@@ -64,8 +64,6 @@ const WORK_NEED_HARD := 32.0
 const WORK_NEED_CARE := 65.0
 ## Default fed / fun / clean threshold before an agent may start ACT_WORK.
 const WORK_NEED := 50.0
-## Padding added to the building work radius when counting nearby workers.
-const WORK_RADIUS_PAD := 8.0
 
 # --- Guests and placement ---
 ## Distance a guest is pushed out from a building on exit (~1.4 tiles).
@@ -524,20 +522,6 @@ func _tick_apple_tree(b: Dictionary, dt: float) -> void:
 	sim.item_physics.launch_item(
 		dropped, lift, 0.0, (dest.x - start.x) / fall_t, (dest.y - start.y) / fall_t
 	)
-
-
-## Whether tub, visit, or ride building has no remaining capacity.
-func structure_full(b: Dictionary) -> bool:
-	var kind = int(b.kind)
-	if kind == Catalog.BLD_TUB:
-		var occ = int(b.get("occupant", -1))
-		return occ >= 0 and occ < sim.slot_count and sim.state[occ] == Catalog.ST_LIVING
-	if kind == Catalog.BLD_DWELL or kind == Catalog.BLD_FANCY or _is_show(kind):
-		var rule = _visit_rule(kind)
-		return _live_guests(b) >= int(rule.cap)
-	if kind == Catalog.BLD_ROUND:
-		return sim.agent_tick._taken_ride_slots(b).size() >= sim.agent_tick._ride_slot_count()
-	return false
 
 
 ## Whether goo under footprint forces a visit building to shut down.
@@ -1032,23 +1016,6 @@ func _work_ready(i: int) -> bool:
 		return false
 	var need = _work_need()
 	return sim.fed[i] >= need and sim.amused[i] >= need and sim.clean[i] >= need
-
-
-## Counts ready ACT_WORK agents in radius to enforce mine and factory job caps.
-func _workers_near(b: Dictionary, cap: int) -> int:
-	var radius = sim.agent_tick._work_radius(b) + WORK_RADIUS_PAD
-	var ids = sim.spatial.query_radius(float(b.x), float(b.y), radius)
-	var n = 0
-	for id in ids:
-		var who = int(id)
-		if int(sim.act[who]) != sim.ACT_WORK:
-			continue
-		if not _work_ready(who):
-			continue
-		n += 1
-		if n >= cap:
-			break
-	return n
 
 
 ## Maps mine building kind and ore node tier to stock payout value.

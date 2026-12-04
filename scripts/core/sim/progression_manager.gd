@@ -97,14 +97,6 @@ static func can_unlock(sim, id: String) -> bool:
 	return true
 
 
-## True when a tool is unlocked and not replaced by a newer tier.
-static func effective_tool_unlock(sim, id: String) -> bool:
-	# A tool is available if unlocked and not superseded by an unlocked replacement.
-	if not bool(sim.unlocks.get(id, false)):
-		return false
-	return not replaced_by_unlocked(sim, id)
-
-
 ## True when a catalog entry supersedes the given tool id.
 static func replaced_by_unlocked(sim, id: String) -> bool:
 	for e in ProgressionCatalog.CATALOG:
@@ -196,14 +188,6 @@ static func placement_cost(sim, id: String) -> Dictionary:
 		if wood > 0:
 			return {"resource": "wood", "amount": wood}
 	return {"resource": "", "amount": 0}
-
-
-## Gem-only portion of placement_cost for UI previews.
-static func scaled_cost(sim, id: String) -> int:
-	var cost := placement_cost(sim, id)
-	if str(cost.get("resource", "")) == "gem":
-		return int(cost.get("amount", 0))
-	return 0
 
 
 ## Stepped wood price curve for additional mines.
@@ -340,11 +324,3 @@ static func _on_granted(sim, id: String) -> void:
 	elif ProgressionCatalog.by_id(id).has("name"):
 		sim.notes.append("DESBLOQUEADO: " + str(ProgressionCatalog.by_id(id).name))
 	# Auto-upgrade: when a replacement tool unlocks, ensure active selection moves if needed handled in UI.
-
-
-## Brush radius from catalog data for area tools.
-static func tool_area_radius(id: String) -> int:
-	var e := ProgressionCatalog.by_id(id)
-	if e.is_empty():
-		return 0
-	return int(e.get("areaRadius", 0))

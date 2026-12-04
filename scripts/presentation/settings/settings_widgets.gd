@@ -1,9 +1,6 @@
 extends RefCounted
 class_name SettingsWidgets
 
-## Default deep blue tint matching TuckerSoft-style settings buttons.
-const SETTINGS_BLUE := Color(0.0, 0.0, 170.0 / 255.0)
-
 ## Font size for settings labels and blue buttons.
 const SETTINGS_FONT_SIZE := 14
 ## Minimum height of blue settings buttons (px).

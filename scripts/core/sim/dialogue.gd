@@ -692,14 +692,6 @@ func inspect(id: int) -> Dictionary:
 	}
 
 
-## Player-facing ethics readout tying moral score to the latest colony judgment line.
-func moral_line() -> String:
-	if sim.ethics.is_empty():
-		return "AUN NO TE JUZGAN."
-	var mark = "CUIDADO" if sim.moral > 0 else "FRIO" if sim.moral < 0 else "NEUTRO"
-	return "%s (%+d)  %s" % [mark, sim.moral, str(sim.ethics[sim.ethics.size() - 1].text)]
-
-
 ## Queues a floating feedback icon; can follow a living agent id until it expires or dies.
 func _pop(
 	x: float,
@@ -751,14 +743,6 @@ func _tick_pops(dt: float, age: bool = true) -> void:
 			pop.y = sim.pos_y[throng_id]
 		kept.append(pop)
 	sim.pops = kept
-
-
-## Entry from _ready: resumes last save or starts a fresh campaign bootstrap.
-func _boot_game() -> void:
-	var last = sim.save_system.last_slot()
-	if last >= 0 and sim.save_system.load_slot(last):
-		return
-	sim.world_entities._bootstrap_new()
 
 
 ## Locks the sim when the campaign loses its last living agent after having peaked.
@@ -1188,11 +1172,6 @@ func _restore_gaze() -> void:
 		sim.pos_y[i] = home.y
 	sim.gaze_home.clear()
 	_tick_barks(0.0, false)
-
-
-## Clears sponge/tool wash state together with per-agent action motion flags.
-func _clear_wash_all() -> void:
-	_clear_action_motion()
 
 
 ## Resets global tool handlers and action timers so dialogue freeze does not leave stuck anims.
