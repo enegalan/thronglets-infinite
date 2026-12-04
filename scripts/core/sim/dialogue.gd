@@ -12,8 +12,6 @@ const PENNED_CHECK_EVERY := 45
 const PENNED_PROBE := 14.0
 ## Blocked probes (of 8) that count an agent as penned.
 const PENNED_MIN_BLOCKED := 6
-## Mitosis charge fraction of MITOSIS_CHARGE that shows the egg thought.
-const MITOSIS_ICON_FRAC := 0.7
 
 # --- Barks ---
 ## Max bark bubbles on screen at once.
@@ -215,11 +213,8 @@ func _thought_icon(i: int) -> int:
 	if sim.penned_flag[i] != 0:
 		return Catalog.ICON_ROCK
 	var tile = sim.collision._tile_at(sim.pos_x[i], sim.pos_y[i])
-	if tile == Catalog.TILE_GOO:
-		if _thought_known("mop"):
-			return Catalog.ICON_MOP
-		if _thought_known("sponge"):
-			return Catalog.ICON_SPONGE
+	if tile == Catalog.TILE_GOO and _thought_known("sponge"):
+		return Catalog.ICON_SPONGE
 	# Hidden indoors: no thought bubble while a guest of a visit building.
 	if sim.building_sim.indoors(i):
 		return -1
@@ -250,8 +245,6 @@ func _thought_icon(i: int) -> int:
 			return Catalog.ICON_BALL
 	if doing == sim.ACT_WORK and (_thought_known("mine") or _thought_known("pickaxe")):
 		return Catalog.ICON_ORE
-	if sim.mito_t[i] > 0.0 or sim.mito_charge[i] > sim.MITOSIS_CHARGE * MITOSIS_ICON_FRAC:
-		return Catalog.ICON_EGG
 	if (
 		sim.fed[i] >= Catalog.NEED_OK
 		and sim.amused[i] >= Catalog.NEED_OK
@@ -308,16 +301,12 @@ func _maybe_bark(i: int) -> void:
 	var urgent = (
 		icon == Catalog.ICON_FIRE
 		or icon == Catalog.ICON_APPLE
-		or icon == Catalog.ICON_MOP
 		or icon == Catalog.ICON_ROCK
 		or icon == Catalog.ICON_TUB
 		or icon == Catalog.ICON_SPONGE
 		or icon == Catalog.ICON_BALL
 		or icon == Catalog.ICON_ROUND
 		or icon == Catalog.ICON_ORE
-		or icon == Catalog.ICON_DWELL
-		or icon == Catalog.ICON_FANCY
-		or icon == Catalog.ICON_THEATRE
 	)
 	if urgent:
 		if randf() > BARK_CHANCE_URGENT:

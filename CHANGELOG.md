@@ -6,6 +6,8 @@
 
 - Art pipeline removed: `resources/` is now the source of truth. `tools/make_art.py`, the throng strip/packing/homing/dirt scripts, `tools/art_source/` and `resources/sprites/throng_anims/` are gone. `references/` is only a quarry to copy files from by hand. `--shot-anims` builds its strips from the world cells.
 - Unused audio, video, UI art and dead GDScript removed; `TitleBackdrop.tscn` references its PNGs instead of embedding them (37 MB → 8 KB). `godot -s` scripts no longer write to the player's saves.
+- Thought bubbles take every glyph from `text_sprites_new.png`: thronglets on goo ask for the sponge (no more mop), and the egg bubble before mitosis is gone.
+- The DEV bench prop palette shows the same icons as the in-game toolbar (HQ PNG when there is one).
 
 ### 2026-12-03
 

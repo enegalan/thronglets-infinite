@@ -331,7 +331,7 @@ const ICON_MNODE := 62
 const ATLAS_COLUMNS := 32
 
 ## Speech-bubble thought glyphs from text_sprites_new.png (Unity rects, Godot Y).
-## ICON_MOP / ICON_EGG have no match in that atlas; presentation falls back to world_marks atlas_icon.
+## Every icon _thought_icon can return needs a rect here; others show no glyph.
 const BARK_ICON_RECT := {
 	ICON_APPLE: Rect2(3, 1, 26, 31),
 	ICON_SPONGE: Rect2(0, 64, 32, 32),

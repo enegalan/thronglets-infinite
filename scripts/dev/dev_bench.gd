@@ -1608,7 +1608,8 @@ func _section(text: String) -> void:
 ## Appends one prop toggle button to the palette list.
 func _add_palette(row: Dictionary) -> void:
 	var button := Button.new()
-	button.icon = main.world_marks_ui.atlas_icon(int(row.icon))
+	button.icon = main.kit_toolbar.icon_tex(int(row.icon))
+	button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	button.tooltip_text = str(row.label)
 	button.custom_minimum_size = ICON_BUTTON_SIZE
 	button.expand_icon = true

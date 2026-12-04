@@ -826,9 +826,7 @@ func bark_icon(icon: int) -> Texture2D:
 	if _bark_tex_cache.has(icon):
 		return _bark_tex_cache[icon]
 	var tex: Texture2D
-	if not Catalog.BARK_ICON_RECT.has(icon):
-		tex = atlas_icon(icon)
-	else:
+	if Catalog.BARK_ICON_RECT.has(icon):
 		# Load source pixels once so CompressedTexture2D.get_image() is not required.
 		if _bark_atlas_img == null or _bark_atlas_img.is_empty():
 			var path := ProjectSettings.globalize_path(Catalog.BARK_ICON_ATLAS)
