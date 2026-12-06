@@ -23,15 +23,15 @@ var ui_assets
 
 ## Top-right bars control that toggles the in-game pause sheet.
 var menu_button: Button
-## Centered panel hosting continue, sandbox island, and quit rows while paused.
+## Legacy centered panel kept for scene compatibility; pause uses settings instead.
 var slots_panel: PanelContainer
 ## Centered panel shown after the last thronglet dies with restart and load options.
 var over_panel: PanelContainer
 ## Vertical list rebuilt when game over triggers with checkpoint buttons.
 var over_list: VBoxContainer
-## Vertical list cleared and refilled each time the pause menu opens.
+## Vertical list kept for scene compatibility with PauseMenu.tscn.
 var slots_list: VBoxContainer
-## Semi-transparent click-catcher behind pause UI that dismisses the menu.
+## Semi-transparent click-catcher behind pause UI; unused while settings owns dim.
 var menu_dim: ColorRect
 
 ## Host hook resizing sandbox island tier from the pause menu plus/minus rows.
@@ -54,6 +54,12 @@ var on_clear_tool_charge: Callable
 var on_get_tool: Callable
 ## Host hook selecting a tool after pause forces inspection mode.
 var on_set_tool: Callable
+## Host hook opening the Tuckersoft settings shell as pause UI.
+var on_open_pause_settings: Callable
+## Host hook closing the Tuckersoft pause settings shell.
+var on_close_pause_settings: Callable
+## Host hook: whether pause settings are currently visible.
+var on_is_pause_settings_open: Callable
 
 
 ## Wires host, media, and gameplay flow callbacks.
@@ -90,34 +96,42 @@ func setup(
 ## Binds pause chrome from PauseMenu.tscn.
 func bind_pause(root: Control) -> void:
 	menu_dim = root.get_node("MenuDim")
-	menu_dim.gui_input.connect(
-		func(event: InputEvent):
-			if event is InputEventMouseButton and event.pressed:
-				close_slots()
-	)
 	menu_button = root.get_node("MenuButton")
 	menu_button.pressed.connect(toggle_slots)
 	slots_panel = root.get_node("PauseCenter/SlotsPanel")
 	slots_list = slots_panel.get_node("SlotsList")
 	over_panel = root.get_node("PauseCenter/OverPanel")
 	over_list = over_panel.get_node("OverList")
+	slots_panel.visible = false
+	menu_dim.visible = false
 
 
-## Opens or closes the pause slots menu.
+## Opens or closes the pause settings menu.
 func toggle_slots() -> void:
 	if ThrongletSimServer.game_over:
 		return
 	media.play("ui")
-	if slots_panel.visible:
+	if host.video_lib != null and host.video_lib.from_pause:
+		if host.video_lib.video_library != null and host.video_lib.video_library.visible:
+			host.video_lib.close()
+			return
+	if is_pause_open():
 		close_slots()
 	else:
 		open_menu()
 
 
-## Pauses sim and populates pause menu.
+## True when Tuckersoft pause settings are visible.
+func is_pause_open() -> bool:
+	if on_is_pause_settings_open.is_valid():
+		return bool(on_is_pause_settings_open.call())
+	return slots_panel != null and slots_panel.visible
+
+
+## Pauses sim and opens Tuckersoft settings as the pause menu.
 func open_menu() -> void:
-	slots_panel.visible = true
-	menu_dim.visible = true
+	slots_panel.visible = false
+	menu_dim.visible = false
 	ThrongletSimServer.paused = true
 	host.market_open = false
 	if on_clear_tool_charge.is_valid():
@@ -129,27 +143,28 @@ func open_menu() -> void:
 	host.kit_open = false
 	if on_set_kit_shown.is_valid():
 		on_set_kit_shown.call(false)
-	show_menu()
+	if on_open_pause_settings.is_valid():
+		on_open_pause_settings.call()
 
 
-## Hides pause menu and unpauses sim.
+## Hides pause settings and unpauses sim.
 func close_slots() -> void:
 	slots_panel.visible = false
 	menu_dim.visible = false
+	if host.video_lib != null and host.video_lib.from_pause:
+		host.video_lib.from_pause = false
+		if host.video_lib.video_library != null:
+			host.video_lib.video_library.visible = false
+	if on_close_pause_settings.is_valid():
+		on_close_pause_settings.call()
 	ThrongletSimServer.paused = false
 
 
-## Fills pause menu rows for current mode.
-func show_menu() -> void:
-	clear_menu(slots_list)
-	menu_label(slots_list, "PAUSA")
-	menu_button_row(slots_list, "CONTINUAR", close_slots)
-	if ThrongletSimServer.sandbox_mode:
-		menu_label(slots_list, "ISLA %d" % ThrongletSimServer.land_tier)
-		menu_button_row(slots_list, "ISLA +", on_sandbox_resize.bind(1))
-		menu_button_row(slots_list, "ISLA -", on_sandbox_resize.bind(-1))
-	menu_button_row(slots_list, "SALIR DE LA PARTIDA", leave_to_title)
-	menu_button_row(slots_list, "SALIR DEL JUEGO", on_quit_game)
+## Unpauses after the settings close chip dismisses pause mode.
+func finish_pause_from_settings() -> void:
+	slots_panel.visible = false
+	menu_dim.visible = false
+	ThrongletSimServer.paused = false
 
 
 ## Removes all children from a menu list.
@@ -224,6 +239,8 @@ func sync_game_over() -> void:
 	slots_panel.visible = false
 	if menu_dim != null:
 		menu_dim.visible = false
+	if on_close_pause_settings.is_valid():
+		on_close_pause_settings.call()
 	fill_game_over()
 
 

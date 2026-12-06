@@ -39,6 +39,10 @@ var video_library_grid: GridContainer
 var _get_title_root: Callable
 ## Returns the title HUD menu control hidden while the library is open.
 var _get_title_menu: Callable
+## True when opened from the in-game pause settings shell.
+var from_pause := false
+## Host hook restoring pause settings after closing the library in-game.
+var on_return_to_pause_settings: Callable
 
 
 ## Wires host, media, assets, and title accessors.
@@ -70,8 +74,9 @@ func bind(root: Control) -> void:
 
 
 ## Shows library and lays out shell geometry.
-func open() -> void:
+func open(p_from_pause: bool = false) -> void:
 	media.play("ui")
+	from_pause = p_from_pause
 	var title_menu: Control = (
 		_get_title_menu.call() as Control if _get_title_menu.is_valid() else null
 	)
@@ -87,6 +92,12 @@ func close() -> void:
 	media.play("ui")
 	if video_library != null:
 		video_library.visible = false
+	if from_pause:
+		from_pause = false
+		if on_return_to_pause_settings.is_valid():
+			on_return_to_pause_settings.call()
+			return
+	from_pause = false
 
 
 ## True when the player has already watched the clip and earns the unlocked thumbnail.
@@ -189,6 +200,8 @@ func video_library_pick(clip_id: String, unlocked: bool) -> void:
 	if video_library != null:
 		video_library.visible = false
 	media.video_from_library = true
+	media.video_library_from_pause = from_pause
 	if not media.play_video(clip_id, true):
 		media.video_from_library = false
-		open()
+		media.video_library_from_pause = false
+		open(from_pause)

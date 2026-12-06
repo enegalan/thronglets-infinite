@@ -85,6 +85,8 @@ var video_player: VideoStreamPlayer
 var video_from_title := false
 ## Next video_finished should reopen the in-game video library UI.
 var video_from_library := false
+## Library playback started from pause settings; skip returning to title.
+var video_library_from_pause := false
 
 ## Bottom-centered subtitle text during sequence videos.
 var captions_label: Label
@@ -743,14 +745,17 @@ func _on_video_finished() -> void:
 		return
 	if video_from_library:
 		video_from_library = false
-		if on_show_title.is_valid():
-			on_show_title.call()
-		elif host != null:
-			host.title.show_title()
+		var reopen_pause := video_library_from_pause
+		video_library_from_pause = false
+		if not reopen_pause:
+			if on_show_title.is_valid():
+				on_show_title.call()
+			elif host != null:
+				host.title.show_title()
 		if on_open_video_library.is_valid():
-			on_open_video_library.call()
+			on_open_video_library.call(reopen_pause)
 		elif host != null:
-			host.video_lib.open()
+			host.video_lib.open(reopen_pause)
 		return
 	if video_from_title:
 		video_from_title = false

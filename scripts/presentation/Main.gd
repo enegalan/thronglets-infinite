@@ -563,7 +563,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_F8 and dev_client != null:
 			dev_client.debug_spawn()
 		elif event.keycode == KEY_ESCAPE:
-			if game_flow.slots_panel.visible:
+			if (
+				video_lib != null
+				and video_lib.from_pause
+				and video_lib.video_library != null
+				and video_lib.video_library.visible
+			):
+				video_lib.close()
+			elif game_flow.is_pause_open():
 				media.play("ui")
 				game_flow.close_slots()
 			elif not sim.frozen:
@@ -1069,10 +1076,26 @@ func _build_ui() -> void:
 		func(v: int): tool = v,
 	)
 	game_flow.bind_pause(root.get_node("PauseMenu"))
+	game_flow.on_open_pause_settings = settings_menu.open_pause
+	game_flow.on_close_pause_settings = settings_menu.hide_pause_shell
+	game_flow.on_is_pause_settings_open = settings_menu.is_pause_open
+	settings_menu.on_close_pause = game_flow.finish_pause_from_settings
+	settings_menu.on_leave_match = game_flow.leave_to_title
+	settings_menu.on_open_videos = func(): video_lib.open(true)
+	settings_menu.on_sandbox_resize = _sandbox_resize
+	video_lib.on_return_to_pause_settings = settings_menu.open_pause
 
 	title.bind(root.get_node("TitleRoot"))
-	settings_menu.bind(title.title_root.get_node("SettingsMenu"))
-	video_lib.bind(title.title_root.get_node("VideoLibrary"))
+	var settings_node: Control = title.title_root.get_node("SettingsMenu")
+	var video_node: Control = title.title_root.get_node("VideoLibrary")
+	title.title_root.remove_child(settings_node)
+	title.title_root.remove_child(video_node)
+	root.add_child(settings_node)
+	root.add_child(video_node)
+	settings_node.z_index = 80
+	video_node.z_index = 81
+	settings_menu.bind(settings_node)
+	video_lib.bind(video_node)
 	boot_seq.bind_opening(root.get_node("BootChrome"), self)
 	if not ThrongletSimServer.testing:
 		prefs.load_prefs()
