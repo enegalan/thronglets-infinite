@@ -199,9 +199,8 @@ func video_library_pick(clip_id: String, unlocked: bool) -> void:
 		return
 	if video_library != null:
 		video_library.visible = false
-	media.video_from_library = true
 	media.video_library_from_pause = from_pause
-	if not media.play_video(clip_id, true):
+	if not media.play_video(clip_id, true, true):
 		media.video_from_library = false
 		media.video_library_from_pause = false
 		open(from_pause)

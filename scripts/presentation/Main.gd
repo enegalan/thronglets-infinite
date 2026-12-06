@@ -563,6 +563,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_F8 and dev_client != null:
 			dev_client.debug_spawn()
 		elif event.keycode == KEY_ESCAPE:
+			if game_flow.pause_origin_clip_playing():
+				return
 			if (
 				video_lib != null
 				and video_lib.from_pause

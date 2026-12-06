@@ -106,9 +106,21 @@ func bind_pause(root: Control) -> void:
 	menu_dim.visible = false
 
 
+## True while a library clip started from pause is still on screen.
+func pause_origin_clip_playing() -> bool:
+	return (
+		media != null
+		and media.video_library_from_pause
+		and media.video_player != null
+		and media.video_player.visible
+	)
+
+
 ## Opens or closes the pause settings menu.
 func toggle_slots() -> void:
 	if ThrongletSimServer.game_over:
+		return
+	if pause_origin_clip_playing():
 		return
 	media.play("ui")
 	if host.video_lib != null and host.video_lib.from_pause:
