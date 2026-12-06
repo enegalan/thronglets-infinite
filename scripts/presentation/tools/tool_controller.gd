@@ -47,7 +47,7 @@ func world_click() -> void:
 	else:
 		clear_selection()
 	var used = host.tool
-	if used == Catalog.TOOL_SPONGE:
+	if used == Catalog.TOOL_SPONGE or used == Catalog.TOOL_MOP:
 		return
 	if is_charge_tool(used):
 		return

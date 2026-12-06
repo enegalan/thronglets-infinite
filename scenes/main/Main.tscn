@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/hud/KitTray.tscn" id="3_kit"]
 [ext_resource type="PackedScene" path="res://scenes/hud/MarketPanel.tscn" id="4_market"]
 [ext_resource type="PackedScene" path="res://scenes/hud/NeedCard.tscn" id="5_need"]
+[ext_resource type="PackedScene" path="res://scenes/hud/PollutionHud.tscn" id="5_pollution"]
 [ext_resource type="PackedScene" path="res://scenes/hud/AgentTaskPanel.tscn" id="6_task"]
 [ext_resource type="PackedScene" path="res://scenes/hud/FocusOverlay.tscn" id="7_focus"]
 [ext_resource type="PackedScene" path="res://scenes/hud/Console.tscn" id="8_console"]
@@ -296,6 +297,8 @@ mouse_filter = 2
 [node name="MarketPanel" parent="UI/Root" instance=ExtResource("4_market")]
 
 [node name="NeedCard" parent="UI/Root" instance=ExtResource("5_need")]
+
+[node name="PollutionHud" parent="UI/Root" instance=ExtResource("5_pollution")]
 
 [node name="AgentTaskPanel" parent="UI/Root" instance=ExtResource("6_task")]
 

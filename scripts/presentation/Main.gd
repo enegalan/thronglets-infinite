@@ -517,7 +517,7 @@ func _input(event: InputEvent) -> void:
 		elif tool_controller.is_charge_tool(tool):
 			tool_controller.clear_tool_charge()
 			tool = Catalog.TOOL_EYE
-		elif tool == Catalog.TOOL_SPONGE:
+		elif tool == Catalog.TOOL_SPONGE or tool == Catalog.TOOL_MOP:
 			tool = Catalog.TOOL_EYE
 	if in_title or not ThrongletSimServer.modal.is_empty():
 		return
@@ -665,14 +665,14 @@ func _process(delta: float) -> void:
 	var view := cam_rig.world_view()
 	sim.view_rect = view
 	sim.spatial.explore_rect(view.grow(EXPLORE_MARGIN))
-	# Kit-drag sponge still scrubs over the world even if a Control was under the press.
-	var sponge_held := (
-		tool == Catalog.TOOL_SPONGE
+	# Kit-drag sponge/mop still scrub over the world even if a Control was under the press.
+	var scrub_held := (
+		(tool == Catalog.TOOL_SPONGE or tool == Catalog.TOOL_MOP)
 		and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 		and not sim.frozen
 	)
-	var sponge_over_ui := get_viewport().gui_get_hovered_control() != null and kit_drag.is_empty()
-	if sponge_held and not sponge_over_ui:
+	var scrub_over_ui := get_viewport().gui_get_hovered_control() != null and kit_drag.is_empty()
+	if scrub_held and not scrub_over_ui:
 		var at := cam_rig.pointer_world()
 		var stroke := 0.0
 		if sponge_tracking:
@@ -684,7 +684,11 @@ func _process(delta: float) -> void:
 		var stroke_min := float(
 			EffectTune.get_tune("act:sponge").get("stroke_min", ThrongletSimServer.SCRUB_STROKE_MIN)
 		)
-		sim.player_tools.scrub(at.x, at.y, stroke, stroke >= stroke_min)
+		var rubbing := stroke >= stroke_min
+		if tool == Catalog.TOOL_MOP:
+			sim.player_tools.mop_scrub(at.x, at.y, stroke, rubbing)
+		else:
+			sim.player_tools.scrub(at.x, at.y, stroke, rubbing)
 	else:
 		if sponge_tracking and not _shot_mode():
 			sim.player_tools.sponge_release()
@@ -955,6 +959,7 @@ func _build_ui() -> void:
 	market_list.remove_child(market_empty_proto)
 
 	world_marks_ui.bind_need_card(root.get_node("NeedCard"))
+	world_marks_ui.bind_pollution_hud(root.get_node("PollutionHud"), ui_assets)
 	world_marks_ui.bind_task_panel(root.get_node("AgentTaskPanel"))
 
 	var focus_overlay: Control = root.get_node("FocusOverlay")
@@ -1118,6 +1123,8 @@ func _sync_tutorial() -> void:
 func _set_hud_shown(shown: bool) -> void:
 	if hud_top != null:
 		hud_top.visible = shown
+	if world_marks_ui.pollution_hud != null and not shown:
+		world_marks_ui.pollution_hud.visible = false
 	if game_flow.menu_button != null:
 		game_flow.menu_button.visible = shown
 	if save_icon != null and not shown:

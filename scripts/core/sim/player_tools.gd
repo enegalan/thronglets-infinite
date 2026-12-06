@@ -149,6 +149,8 @@ func use_tool(tool: int, x: float, y: float) -> void:
 		_drop_loose(int(Catalog.TOOL_DROPS[tool]), x, y, 1)
 	elif tool == Catalog.TOOL_SPONGE:
 		sim.notes.append("MANTEN LA ESPONJA Y FROTA PARA LAVAR.")
+	elif tool == Catalog.TOOL_MOP:
+		sim.notes.append("MANTEN LA FREGONA Y FROTA PARA LIMPIAR.")
 	elif tool == Catalog.TOOL_AXE:
 		_tool_axe(x, y)
 	elif tool == Catalog.TOOL_HAMMER:
@@ -161,8 +163,6 @@ func use_tool(tool: int, x: float, y: float) -> void:
 		_tool_saw(x, y)
 	elif tool == Catalog.TOOL_GRAB:
 		scoop_gather(x, y)
-	elif tool == Catalog.TOOL_MOP:
-		_mop(x, y)
 	elif tool == Catalog.TOOL_SWARM:
 		_tool_swarm(x, y)
 	elif tool == Catalog.TOOL_TNT:
@@ -913,9 +913,9 @@ func _explode_tiles(x: float, y: float, radius: float) -> void:
 				sim.collision._set_world_cell(cx, cy, Catalog.TILE_DIRT, true)
 
 
-## Mop goo tiles and max clean for nearby living agents instantly.
-func _mop(x: float, y: float) -> void:
-	var mop_radius = Catalog.tool_radius(Catalog.TOOL_MOP)
+## Clear goo tiles in radius. Returns true when at least one cell changed.
+func _mop_clear_goo_at(x: float, y: float, mop_radius: float) -> bool:
+	var cleared := false
 	var c0 = sim.spatial._cell_vec(x - mop_radius, y - mop_radius)
 	var c1 = sim.spatial._cell_vec(x + mop_radius, y + mop_radius)
 	for cy in range(c0.y, c1.y + 1):
@@ -924,12 +924,21 @@ func _mop(x: float, y: float) -> void:
 			var wy = float(cy * Catalog.TILE + TILE_HALF)
 			if sim.spatial._dist_point(x, y, wx, wy) > mop_radius:
 				continue
-			if sim.collision._tile_at(wx, wy) == Catalog.TILE_GOO:
-				var base = sim.collision._base_at(wx, wy)
-				if base == Catalog.TILE_GOO or base == Catalog.TILE_MOUNTAIN:
-					base = Catalog.TILE_DIRT
-				sim.collision._set_world_cell(cx, cy, base, false)
-	sim.goo_count = sim.world_entities._count_goo()
+			if sim.collision._tile_at(wx, wy) != Catalog.TILE_GOO:
+				continue
+			var base = sim.collision._base_at(wx, wy)
+			if base == Catalog.TILE_GOO or base == Catalog.TILE_MOUNTAIN:
+				base = Catalog.TILE_DIRT
+			sim.collision._set_world_cell(cx, cy, base, false)
+			cleared = true
+	return cleared
+
+
+## One-shot mop for harness/shots: clear goo and max-clean nearby agents.
+func _mop(x: float, y: float) -> void:
+	var mop_radius = Catalog.tool_radius(Catalog.TOOL_MOP)
+	if _mop_clear_goo_at(x, y, mop_radius):
+		sim.goo_count = sim.world_entities._count_goo()
 	var ids = sim.spatial.query_radius(x, y, mop_radius)
 	for id in ids:
 		var tid = int(id)
@@ -937,20 +946,35 @@ func _mop(x: float, y: float) -> void:
 			var was_dirty = sim.clean[tid] < NEED_MAX
 			sim.clean[tid] = NEED_MAX
 			if was_dirty:
-				_finish_wash(tid)  # mop has no hold — sparkle immediately
+				_finish_wash(tid)
 	sim.sfx_queue.append("mop")
 
 
-## Sponge drag: lock wash target, gain clean while rubbing, queue sparkle FX.
-func scrub(x: float, y: float, stroke: float, rubbing: bool = false) -> void:
+## Hold mop: clear goo and wash thronglets while rubbing (same shake as sponge).
+func mop_scrub(x: float, y: float, stroke: float, rubbing: bool = false) -> void:
+	if sim.frozen:
+		return
+	var sponge_tune: Dictionary = EffectTune.get_tune("act:sponge")
+	var stroke_min = float(sponge_tune.get("stroke_min", sim.SCRUB_STROKE_MIN))
+	var mop_radius = Catalog.tool_radius(Catalog.TOOL_MOP)
+	var scrubbing = rubbing or stroke >= stroke_min
+	if scrubbing and _mop_clear_goo_at(x, y, mop_radius):
+		sim.goo_count = sim.world_entities._count_goo()
+		if int(sim.frame_i) % SCRUB_SFX_EVERY == 0:
+			sim.sfx_queue.append("mop")
+	scrub(x, y, stroke, rubbing, mop_radius)
+
+
+## Sponge/mop drag: lock wash target, gain clean while rubbing, queue sparkle FX.
+func scrub(x: float, y: float, stroke: float, rubbing: bool = false, radius: float = -1.0) -> void:
 	if sim.frozen:
 		return
 	var sponge_tune: Dictionary = EffectTune.get_tune("act:sponge")
 	var stroke_min = float(sponge_tune.get("stroke_min", sim.SCRUB_STROKE_MIN))
 	var stroke_cap = float(sponge_tune.get("stroke_cap", SPONGE_STROKE_CAP))
 	var gain_mul = float(sponge_tune.get("gain", SPONGE_GAIN_MUL))
-	var sponge_radius = Catalog.tool_radius(Catalog.TOOL_SPONGE)
-	var ids = sim.spatial.query_radius(x, y, sponge_radius)
+	var scrub_radius = radius if radius > 0.0 else Catalog.tool_radius(Catalog.TOOL_SPONGE)
+	var ids = sim.spatial.query_radius(x, y, scrub_radius)
 	if ids.is_empty():
 		# Left every thronglet — drop wash pose; pending sparkles wait for release.
 		if sim.sponge_id >= 0:

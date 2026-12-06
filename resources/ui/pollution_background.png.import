@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://yxgnt14hsn2o"
-path="res://.godot/imported/pollution_throng.png-db3bc8d3305f7464123acdd352f5832a.ctex"
+uid="uid://dju8a47h353dq"
+path="res://.godot/imported/pollution_background.png-6220446dbe71f12a487f1522dc490dab.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://resources/ui/pollution_throng.png"
-dest_files=["res://.godot/imported/pollution_throng.png-db3bc8d3305f7464123acdd352f5832a.ctex"]
+source_file="res://resources/ui/pollution_background.png"
+dest_files=["res://.godot/imported/pollution_background.png-6220446dbe71f12a487f1522dc490dab.ctex"]
 
 [params]
 
