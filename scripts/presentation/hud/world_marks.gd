@@ -34,16 +34,10 @@ const BUBBLE_FRAMES := 5
 const BUBBLE_MIN_W := 38.0
 const BUBBLE_MIN_H := 40.0
 
-## Pollution icon scale over the selected thronglet.
-const POLLUTION_THRONG_SCALE := Vector2(0.28, 0.28)
-## Pollution icon scale over a polluted building.
-const POLLUTION_BLD_SCALE := Vector2(0.35, 0.35)
-## Pollution icon offset from the selected thronglet's feet (px).
-const POLLUTION_THRONG_OFFSET := Vector2(-24, -28)
-## Pollution icon offset above a polluted building (px).
-const POLLUTION_BLD_OFFSET := Vector2(0, -36)
-## Cleanliness below which the selected thronglet shows the pollution icon.
-const DIRTY_CLEAN := 40.0
+## Milliseconds per pollution building smoke frame.
+const POLLUTION_BLD_FRAME_MS := 280.0
+## pollution_building_1..2 frames.
+const POLLUTION_BLD_FRAMES := 2
 ## "New item" sign scale above markets.
 const MARKET_SIGN_SCALE := Vector2(0.45, 0.45)
 ## "New item" sign offset above market buildings (px).
@@ -144,10 +138,14 @@ var factory_marks: Array = []
 var _factory_slice_texs: Array[Texture2D] = []
 ## Active factory wedge sprites for the current sync (first filled factory).
 var factory_slices: Array[Sprite2D] = []
-## Dirty-throng pollution icon following the selected agent in world space.
-var pollution_mark: Sprite2D
-## Building pollution warning sprite parked above the first polluted bld.
-var pollution_bld: Sprite2D
+## Fixed HUD cluster: animated factory icon + polluted-factory count.
+var pollution_hud: Control
+## Animated pollution factory TextureRect inside pollution_hud.
+var pollution_icon: TextureRect
+## Count label on the yellow pollution_background badge.
+var pollution_count: Label
+## pollution_building_1..2 smoke frames.
+var pollution_bld_texs: Array[Texture2D] = []
 ## Container for "new item" markers above market buildings.
 var market_signs: Node2D
 ## Need-card gauge fill NinePatchRects for fed, amused, and clean stats.
@@ -190,26 +188,24 @@ func setup(p_host: Node2D, p_cam_rig: CameraRig) -> void:
 	cam_rig = p_cam_rig
 
 
-## Spawns pollution sprites and market sign root.
-func attach_world_nodes(world_host: Node2D, p_ui_assets) -> void:
+## Spawns market sign root and factory slice cache.
+func attach_world_nodes(world_host: Node2D, _p_ui_assets) -> void:
 	host = world_host
 	market_signs = Node2D.new()
 	market_signs.z_index = Z_MARK_FRONT
 	world_host.add_child(market_signs)
-	# TODO: fixed HUD position, do not attach it.
-	pollution_mark = Sprite2D.new()
-	pollution_mark.texture = p_ui_assets.tex("res://resources/ui/pollution_throng.png")
-	pollution_mark.visible = false
-	pollution_mark.z_index = Z_MARK_BACK
-	pollution_mark.scale = POLLUTION_THRONG_SCALE
-	world_host.add_child(pollution_mark)
-	pollution_bld = Sprite2D.new()
-	pollution_bld.texture = p_ui_assets.tex("res://resources/ui/pollution_building.png")
-	pollution_bld.visible = false
-	pollution_bld.z_index = Z_MARK_BACK
-	pollution_bld.scale = POLLUTION_BLD_SCALE
-	world_host.add_child(pollution_bld)
 	ensure_factory_slice_texs()
+
+
+## Binds PollutionHud.tscn and caches smoke-frame textures.
+func bind_pollution_hud(card: Control, p_ui_assets) -> void:
+	pollution_hud = card
+	pollution_icon = card.get_node("Icon")
+	pollution_count = card.get_node("CountBg/Count")
+	pollution_bld_texs = [
+		p_ui_assets.tex("res://resources/ui/pollution_building_1.png"),
+		p_ui_assets.tex("res://resources/ui/pollution_building_2.png"),
+	]
 
 
 ## Creates speech bubbles, capacity labels, and ring dashes.
@@ -291,6 +287,8 @@ func hide_marks() -> void:
 		line.visible = false
 	if bld_card != null:
 		bld_card.visible = false
+	if pollution_hud != null:
+		pollution_hud.visible = false
 	hide_factory_marks()
 
 
@@ -607,24 +605,28 @@ func sync_factory_mark(sim: ThrongletSim) -> void:
 			(slice as Sprite2D).visible = false
 
 
-## Shows pollution icon on a polluted building.
+## Shows HUD pollution alert with animated icon and polluted-factory count.
 func sync_building_alert(sim: ThrongletSim) -> void:
-	if pollution_bld == null:
+	if pollution_hud == null:
 		return
-	var found := false
+	if host.hud_top != null and not host.hud_top.visible:
+		pollution_hud.visible = false
+		return
+	var polluted := 0
 	for b in sim.buildings:
 		if b.dead:
 			continue
-		if not sim.building_sim.building_is_polluted(b):
-			continue
-		pollution_bld.position = (
-			host.cam_rig.to_iso(Vector2(float(b.x), float(b.y))) + POLLUTION_BLD_OFFSET
-		)
-		pollution_bld.visible = true
-		found = true
-		break
-	if not found:
-		pollution_bld.visible = false
+		if sim.building_sim.building_is_polluted(b):
+			polluted += 1
+	if polluted <= 0:
+		pollution_hud.visible = false
+		return
+	var frame := int(host.anim_time * 1000.0 / POLLUTION_BLD_FRAME_MS) % POLLUTION_BLD_FRAMES
+	if pollution_icon != null and pollution_bld_texs.size() == POLLUTION_BLD_FRAMES:
+		pollution_icon.texture = pollution_bld_texs[frame]
+	if pollution_count != null:
+		pollution_count.text = str(polluted)
+	pollution_hud.visible = true
 
 
 ## Steps glitch timer and shader intensity.
@@ -766,7 +768,7 @@ func bind_need_card(card: Control) -> void:
 		host.need_fills.append(card.get_node("NeedFill%d" % i))
 
 
-## Fills need gauges and pollution throng marker.
+## Fills need gauges for the selected thronglet.
 func sync_need_bars() -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	var show: bool = (
@@ -778,8 +780,6 @@ func sync_need_bars() -> void:
 	if host.need_card != null:
 		host.need_card.visible = show
 	if not show:
-		if pollution_mark != null:
-			pollution_mark.visible = false
 		return
 	var amounts := [sim.fed[host.selected], sim.amused[host.selected], sim.clean[host.selected]]
 	for i in 3:
@@ -797,15 +797,6 @@ func sync_need_bars() -> void:
 			fill.modulate = GAUGE_RED
 		else:
 			fill.modulate = GAUGE_CYAN
-	if pollution_mark != null:
-		var origin: Vector2 = host.cam_rig.to_iso(
-			Vector2(sim.pos_x[host.selected], sim.pos_y[host.selected])
-		)
-		var dirty := (
-			sim.state[host.selected] == Catalog.ST_LIVING and sim.clean[host.selected] < DIRTY_CLEAN
-		)
-		pollution_mark.visible = dirty
-		pollution_mark.position = origin + POLLUTION_THRONG_OFFSET
 
 
 ## AtlasTexture slice from the structures tileset.

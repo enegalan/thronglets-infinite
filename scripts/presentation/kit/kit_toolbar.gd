@@ -559,7 +559,7 @@ func end_kit_drag() -> void:
 	if kind == "build":
 		ThrongletSimServer.player_tools.place_building(id, at.x, at.y)
 	elif kind == "tool":
-		if id == Catalog.TOOL_SPONGE:
+		if id == Catalog.TOOL_SPONGE or id == Catalog.TOOL_MOP:
 			# Hold already scrubbed via _process; release ends suds and pops sparkles if cleaned.
 			ThrongletSimServer.player_tools.sponge_release()
 		else:

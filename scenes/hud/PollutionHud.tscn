@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://bbcopt882u3vj"]
+
+[ext_resource type="Texture2D" uid="uid://cygb6sydbymxj" path="res://resources/ui/pollution_building_1.png" id="1_icon"]
+[ext_resource type="Texture2D" uid="uid://dju8a47h353dq" path="res://resources/ui/pollution_background.png" id="2_bg"]
+
+[node name="PollutionHud" type="Control" unique_id=1860277035]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 8.0
+offset_top = -77.5
+offset_right = 53.0
+offset_bottom = 28.0
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="." unique_id=1841351119]
+layout_mode = 0
+offset_left = 0.5
+offset_right = 46.0
+offset_bottom = 56.688522
+mouse_filter = 2
+texture = ExtResource("1_icon")
+expand_mode = 1
+
+[node name="CountBg" type="TextureRect" parent="." unique_id=743899308]
+layout_mode = 0
+offset_left = 0.7474747
+offset_top = 57.5
+offset_right = 47.0
+offset_bottom = 103.752525
+mouse_filter = 2
+texture = ExtResource("2_bg")
+expand_mode = 4
+
+[node name="Count" type="Label" parent="CountBg" unique_id=1625872822]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.2525253
+offset_top = -0.9999924
+offset_right = -5.090908
+offset_bottom = 2.0000076
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.12, 0.1, 0.08, 1)
+theme_override_font_sizes/font_size = 24
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
