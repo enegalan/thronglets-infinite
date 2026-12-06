@@ -28,11 +28,197 @@ const EGG_HIT_HALF_W := 8.0
 const EGG_HIT_BELOW := 3.0
 ## Egg screen hitbox: extent above the base, negative = up (px).
 const EGG_HIT_ABOVE := -18.0
+## Loop fps for axe/hammer/saw/mop/bug/swarm use strips.
+const TOOL_ANIM_FPS := 10.0
+## Seconds to ease the pick from idle into the raised pose.
+const PICK_RAISE_SEC := 0.28
+## Seconds for the pick swing strip after release / fire.
+const PICK_SWING_SEC := 0.32
+## Pick idle / raised / swing frame indices in the 4-frame strip.
+const PICK_FRAME_IDLE := 0
+const PICK_FRAME_RAISED := 1
+const PICK_FRAME_SWING_A := 2
+const PICK_FRAME_SWING_B := 3
+## Seconds for the chainsaw cut strip after a real clear-cut.
+const SAW_CUT_SEC := 0.4
+
+## 0..1 ease while the pick is raising over a valid dig target.
+var pick_raise := 0.0
+## Elapsed swing time; negative while no swing is playing.
+var pick_swing_t := -1.0
+## Elapsed saw cut time; negative while the cut strip is idle.
+var saw_cut_t := -1.0
 
 
 ## Attaches the presentation host that owns camera and input state.
 func setup(p_host: Node2D, _p_cam_rig: CameraRig) -> void:
 	host = p_host
+
+
+## Tool id currently held via kit drag or LMB with an active tool.
+func held_tool_id() -> int:
+	if not host.kit_drag.is_empty() and str(host.kit_drag.get("type", "")) == "tool":
+		return int(host.kit_drag.get("id", -1))
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and host.tool >= 0:
+		return int(host.tool)
+	return -1
+
+
+## True when the held tool currently overlaps something it can affect.
+func tool_has_affect_target(tool_id: int) -> bool:
+	var sim: ThrongletSim = ThrongletSimServer
+	if sim.frozen or sim.paused:
+		return false
+	if tool_id == Catalog.TOOL_GRAB and sim.player_tools.has_scoop():
+		return true
+	if held_tool_id() != tool_id:
+		return false
+	var at: Vector2 = host.cam_rig.pointer_world()
+	if tool_id == Catalog.TOOL_BUG:
+		return sim.spatial.find_thronglet(at.x, at.y, EYE_PICK_RADIUS, true) >= 0
+	if tool_id == Catalog.TOOL_GRAB:
+		var grab_target: Dictionary = sim.player_tools.charge_tool_target(tool_id, at.x, at.y)
+		return not grab_target.is_empty() and int(grab_target.get("n", 0)) > 0
+	return not sim.player_tools.area_tool_hits(tool_id, at.x, at.y).is_empty()
+
+
+## Whether the tool-use sprite strip should play for [param tool_id].
+func tool_anim_active(tool_id: int) -> bool:
+	if tool_id == Catalog.TOOL_GRAB:
+		return tool_has_affect_target(tool_id)
+	if tool_id == Catalog.TOOL_PICK:
+		# Raise only over a diggable target; swing only after a real dig.
+		return (pick_raise > 0.01 and tool_has_affect_target(tool_id)) or pick_swing_t >= 0.0
+	if tool_id == Catalog.TOOL_MOP:
+		return host.sponge_tracking and tool_has_affect_target(tool_id)
+	if tool_id == Catalog.TOOL_AXE or tool_id == Catalog.TOOL_HAMMER:
+		# Charge progress means the tool is locked onto a real chop/break target.
+		return charge_tool_id() == tool_id and host.tool_charge > 0.0
+	if tool_id == Catalog.TOOL_SAW:
+		# Smoke loop while held over trees/throngs; cut strip after a real clear-cut.
+		return saw_cut_t >= 0.0 or (charge_tool_id() == tool_id and tool_has_affect_target(tool_id))
+	if tool_id == Catalog.TOOL_BUG or tool_id == Catalog.TOOL_SWARM:
+		return tool_has_affect_target(tool_id)
+	return false
+
+
+## HQ PNG path for one tool anim frame, or empty when the tool has no strip.
+func tool_anim_icon_path(tool_id: int, frame_i: int) -> String:
+	var name := ""
+	match tool_id:
+		Catalog.TOOL_AXE:
+			name = "axe"
+		Catalog.TOOL_HAMMER:
+			name = "hammer"
+		Catalog.TOOL_PICK:
+			name = "pick"
+		Catalog.TOOL_SAW:
+			name = "saw" if saw_cut_t >= 0.0 else "saw_run"
+		Catalog.TOOL_MOP:
+			name = "mop"
+		Catalog.TOOL_BUG:
+			name = "bug"
+		Catalog.TOOL_SWARM:
+			name = "swarm"
+		Catalog.TOOL_GRAB:
+			name = "hand"
+		_:
+			return ""
+	return "res://resources/ui/icons/tool_anim/%s_%d.png" % [name, clampi(frame_i, 0, 3)]
+
+
+## World-cell frame for the tool strip, or -1 when idle/static.
+func tool_anim_world_frame(tool_id: int, anim_time: float) -> int:
+	var start := -1
+	var count := 4
+	match tool_id:
+		Catalog.TOOL_AXE:
+			start = AssetFrames.TOOL_AXE
+		Catalog.TOOL_HAMMER:
+			start = AssetFrames.TOOL_HAMMER
+		Catalog.TOOL_PICK:
+			start = AssetFrames.TOOL_PICK
+		Catalog.TOOL_SAW:
+			start = AssetFrames.TOOL_SAW if saw_cut_t >= 0.0 else AssetFrames.TOOL_SAW_RUN
+			count = AssetFrames.TOOL_SAW_N if saw_cut_t >= 0.0 else AssetFrames.TOOL_SAW_RUN_N
+		Catalog.TOOL_MOP:
+			start = AssetFrames.TOOL_MOP
+		Catalog.TOOL_BUG:
+			start = AssetFrames.TOOL_BUG
+		Catalog.TOOL_SWARM:
+			start = AssetFrames.TOOL_SWARM
+		_:
+			return -1
+	var idx := tool_anim_frame_index(tool_id, anim_time)
+	return AssetFrames.frame(start, count, idx)
+
+
+## Frame index inside the 4-frame strip for [param tool_id].
+func tool_anim_frame_index(tool_id: int, anim_time: float) -> int:
+	if tool_id == Catalog.TOOL_PICK:
+		return _pick_frame_index()
+	if tool_id == Catalog.TOOL_SAW:
+		return _saw_frame_index(anim_time)
+	if not tool_anim_active(tool_id):
+		return 0
+	var frames := AssetFrames.HAND_N if tool_id == Catalog.TOOL_GRAB else 4
+	return int(anim_time * TOOL_ANIM_FPS) % frames
+
+
+## Pick strip index from raise ease and swing progress.
+func _pick_frame_index() -> int:
+	if pick_swing_t >= 0.0:
+		var u := clampf(pick_swing_t / PICK_SWING_SEC, 0.0, 1.0)
+		return PICK_FRAME_SWING_A if u < 0.5 else PICK_FRAME_SWING_B
+	if pick_raise <= 0.0:
+		return PICK_FRAME_IDLE
+	if pick_raise >= 1.0:
+		return PICK_FRAME_RAISED
+	return PICK_FRAME_IDLE if pick_raise < 0.5 else PICK_FRAME_RAISED
+
+
+## Saw strip: cut one-shot, else looping smoke while affecting.
+func _saw_frame_index(anim_time: float) -> int:
+	if saw_cut_t >= 0.0:
+		var u := clampf(saw_cut_t / SAW_CUT_SEC, 0.0, 0.999)
+		return mini(3, int(u * AssetFrames.TOOL_SAW_N))
+	if not tool_anim_active(Catalog.TOOL_SAW):
+		return 0
+	return int(anim_time * TOOL_ANIM_FPS) % AssetFrames.TOOL_SAW_RUN_N
+
+
+## Advances pick raise/swing and saw cut / smoke state.
+func tick_tool_anims(delta: float) -> void:
+	var sim: ThrongletSim = ThrongletSimServer
+	if pick_swing_t >= 0.0:
+		pick_swing_t += delta
+		if pick_swing_t >= PICK_SWING_SEC:
+			pick_swing_t = -1.0
+	if saw_cut_t >= 0.0:
+		saw_cut_t += delta
+		if saw_cut_t >= SAW_CUT_SEC:
+			saw_cut_t = -1.0
+	var holding_pick := held_tool_id() == Catalog.TOOL_PICK
+	if not holding_pick or sim.frozen or sim.paused:
+		if pick_swing_t < 0.0:
+			pick_raise = 0.0
+		return
+	# Raise only while diggable rocks/stumps/ore are actually in range.
+	if tool_has_affect_target(Catalog.TOOL_PICK):
+		pick_raise = minf(1.0, pick_raise + delta / PICK_RAISE_SEC)
+	else:
+		pick_raise = maxf(0.0, pick_raise - delta / PICK_RAISE_SEC)
+
+
+## Starts the pick swing strip after a successful dig only.
+func start_pick_swing() -> void:
+	pick_swing_t = 0.0
+	pick_raise = 1.0
+
+
+## Starts the chainsaw cut strip after a real clear-cut fires.
+func start_saw_cut() -> void:
+	saw_cut_t = 0.0
 
 
 ## Eye tool click: select thronglet or use tool.
@@ -193,6 +379,10 @@ func tick_tool_charge(delta: float) -> void:
 		sim.player_tools.scoop_gather(float(target.x), float(target.y))
 		clear_tool_charge()
 		return
+	if used == Catalog.TOOL_PICK:
+		start_pick_swing()
+	if used == Catalog.TOOL_SAW:
+		start_saw_cut()
 	sim.player_tools.use_tool(used, float(target.x), float(target.y))
 	clear_tool_charge()
 

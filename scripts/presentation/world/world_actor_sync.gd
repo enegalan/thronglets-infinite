@@ -646,6 +646,15 @@ func sync() -> void:
 						drag_scale = AnimTune.frame_scale("hand", hand_idx)
 						drag_off = AnimTune.frame_offset("hand", hand_idx)
 						drag_rot = AnimTune.frame_rot("hand", hand_idx)
+					else:
+						var use_frame = host.tool_controller.tool_anim_world_frame(
+							tid, host.anim_time
+						)
+						if use_frame >= 0 and host.tool_controller.tool_anim_active(tid):
+							drag_frame = use_frame
+						elif use_frame >= 0 and tid == Catalog.TOOL_PICK:
+							# Raised/idle pick pose still comes from the strip.
+							drag_frame = use_frame
 				elif str(host.kit_drag.get("type", "")) == "build":
 					drag_scale = Catalog.building_sprite_scale(int(host.kit_drag.get("id", -1)))
 				if drag_frame >= 0:
@@ -667,6 +676,7 @@ func sync() -> void:
 	var visible_ids: Array = sim.spatial.query_rect(view, Catalog.DRAW_THRONG_DETAIL + 1)
 	var crowd_mode = visible_ids.size() > Catalog.DRAW_THRONG_DETAIL
 	clear_throng_crowd()
+	push_corpse_blood_in_view(draws, sim, view)
 	if crowd_mode:
 		var crowd_ids: Array = sim.spatial.query_rect(view)
 		push_throng_crowd_draws(draws, crowd_ids, time, far_view)
@@ -758,8 +768,6 @@ func sync() -> void:
 			var throng_outline = Color.TRANSPARENT
 			if host.outlined_throng_ids.has(i):
 				throng_outline = WorldDrawer.TARGET_OUTLINE_COLOR
-			if sim.state[i] == Catalog.ST_DEAD:
-				push_corpse_blood(draws, sim, i, pos, throng_sort_y)
 			iso.push_iso(
 				draws,
 				throng_at,
@@ -973,8 +981,6 @@ func push_throng_crowd_draws(draws: Array, ids: Array, time: float, far_view: bo
 			and sim.dir_x[i] < 0.0
 		):
 			flip = -1.0
-		if sim.state[i] == Catalog.ST_DEAD:
-			push_corpse_blood(draws, sim, i, pos, cam_rig.to_iso(pos).y)
 		var throng_scale = host.anim_frames.throng_sprite_scale(frame)
 		var throng_outline = (
 			WorldDrawer.TARGET_OUTLINE_COLOR
@@ -1016,23 +1022,45 @@ func throng_hidden_indoors(sim: ThrongletSim, i: int) -> bool:
 	return not sim.building_sim._visit_rule(int(visit.kind)).is_empty()
 
 
-## Draws blood pool under a dead thronglet.
+## World feet where violent blood was spilled for slot i (death site, not corpse).
+func corpse_blood_at(sim: ThrongletSim, i: int) -> Vector2:
+	if i >= 0 and i < sim.blood_x.size() and i < sim.blood_y.size():
+		return Vector2(sim.blood_x[i], sim.blood_y[i])
+	if i >= 0 and i < sim.pos_x.size() and i < sim.pos_y.size():
+		return Vector2(sim.pos_x[i], sim.pos_y[i])
+	return Vector2.ZERO
+
+
+## Draws blood pools pinned to death sites that fall inside the camera view.
+func push_corpse_blood_in_view(draws: Array, sim: ThrongletSim, view: Rect2) -> void:
+	for raw in sim.dead_ids:
+		var i = int(raw)
+		if i < 0 or i >= sim.bloody.size() or int(sim.bloody[i]) == 0:
+			continue
+		var blood_at = corpse_blood_at(sim, i)
+		if not view.has_point(blood_at):
+			continue
+		push_corpse_blood(draws, sim, i, blood_at, cam_rig.to_iso(blood_at).y)
+
+
+## Draws blood pool at the violent death site (stays put when the corpse is scooped).
 func push_corpse_blood(
-	draws: Array, sim: ThrongletSim, i: int, pos: Vector2, sort_y: float
+	draws: Array, sim: ThrongletSim, i: int, _pos: Vector2 = Vector2.ZERO, _sort_y: float = NAN
 ) -> void:
 	if i < 0 or i >= sim.bloody.size() or int(sim.bloody[i]) == 0:
 		return
+	var blood_at = corpse_blood_at(sim, i)
 	var blood_frame = ThrongClips.frame_at("Throng_Prop_Blood_A", 0)
 	var blood_look = host.anim_frames.throng_sprite_look(blood_frame)
 	# Slightly behind the corpse so the pool sits on the ground under it.
 	iso.push_iso(
 		draws,
-		pos,
+		blood_at,
 		blood_frame,
 		Color.WHITE,
 		0.0,
 		float(blood_look.scale),
-		sort_y - BLOOD_SORT_BEHIND
+		cam_rig.to_iso(blood_at).y - BLOOD_SORT_BEHIND
 	)
 
 

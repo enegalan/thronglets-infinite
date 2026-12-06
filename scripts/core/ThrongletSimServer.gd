@@ -365,6 +365,10 @@ var peer_sing := PackedByteArray()
 var drop_t := PackedFloat32Array()
 ## 1 = violent corpse (saw / tnt / nuke); draw Throng_Prop_Blood_A under it.
 var bloody := PackedByteArray()
+## World X where violent blood was spilled (fixed; corpse can move away).
+var blood_x := PackedFloat32Array()
+## World Y where violent blood was spilled (fixed; corpse can move away).
+var blood_y := PackedFloat32Array()
 ## High-level life state enum per slot (living, dead, etc.).
 var state := PackedInt32Array()
 ## Carried item kind id per slot, or none.
