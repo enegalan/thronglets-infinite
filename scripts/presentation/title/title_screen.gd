@@ -126,6 +126,11 @@ func show_title() -> void:
 			host.game_flow.slots_panel.visible = false
 		if host.game_flow.menu_dim:
 			host.game_flow.menu_dim.visible = false
+	if host.settings_menu != null:
+		host.settings_menu.hide_pause_shell()
+	if host.video_lib != null and host.video_lib.video_library != null:
+		host.video_lib.from_pause = false
+		host.video_lib.video_library.visible = false
 	title_root.visible = true
 	title_layout_size = Vector2.ZERO
 	media.logo_video_playing = false

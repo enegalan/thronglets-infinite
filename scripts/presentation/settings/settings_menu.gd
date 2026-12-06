@@ -35,8 +35,10 @@ var prefs: PrefsController
 ## Title screen reference so opening settings can suppress title HUD chrome.
 var title: TitleScreen
 
-## Index of the foot icon tab whose panel is currently shown (mail, cog, sound, edit).
+## Index of the foot icon tab whose panel is currently shown (mail, cog, sound, edit, video).
 var settings_tab := 3
+## True while the shell is open as the in-game pause menu.
+var from_pause := false
 ## Dimmed full-screen layer over the title that captures input until closed.
 var title_menu: Control
 ## Centered TuckerSoft panel, logo, close control, and tab strip container.
@@ -45,6 +47,8 @@ var settings_shell: Control
 var settings_body: VBoxContainer
 ## Foot icon buttons whose selected texture reflects `settings_tab`.
 var settings_tabs: Array = []
+## Pause-only fifth tab that opens the video library.
+var video_tab: TextureButton
 
 ## Host hook to restore title menu content after closing settings.
 var on_fill_title: Callable
@@ -68,6 +72,14 @@ var on_toggle_crt: Callable
 var on_toggle_show_fps: Callable
 ## Host hook toggling debug hitbox drawing.
 var on_toggle_show_hitboxes: Callable
+## Host hook closing pause mode and unpausing the sim.
+var on_close_pause: Callable
+## Host hook leaving the run for the title screen from pause.
+var on_leave_match: Callable
+## Host hook opening the video library from the pause video tab.
+var on_open_videos: Callable
+## Host hook resizing the sandbox island from pause cog rows.
+var on_sandbox_resize: Callable
 
 
 ## Wires host, media, prefs, title, and setting callbacks.
@@ -116,11 +128,14 @@ func bind(root: Control) -> void:
 	close.pressed.connect(
 		func() -> void:
 			media.play("ui")
-			if on_fill_title.is_valid():
-				on_fill_title.call()
+			close_menu()
 	)
+	var dim: ColorRect = root.get_node_or_null("Dim")
+	if dim != null and not dim.gui_input.is_connected(_on_dim_input):
+		dim.gui_input.connect(_on_dim_input)
 	settings_tabs.clear()
 	var foot: HBoxContainer = root.get_node("SettingsShell/Col/Foot")
+	video_tab = foot.get_node("SettingsTab4") as TextureButton
 	var tab_nodes: Array[TextureButton] = []
 	for child in foot.get_children():
 		if child is TextureButton and str(child.name).begins_with("SettingsTab"):
@@ -134,16 +149,67 @@ func bind(root: Control) -> void:
 		settings_tabs.append(tab)
 	var ver: Label = foot.get_node("Version")
 	ver.text = game_version()
+	_sync_video_tab_visible()
+
+
+## Opens the Tuckersoft shell as the in-game pause menu.
+func open_pause() -> void:
+	from_pause = true
+	settings_tab = 3
+	_sync_video_tab_visible()
+	fill()
+
+
+## True when pause settings are showing.
+func is_pause_open() -> bool:
+	return from_pause and title_menu != null and title_menu.visible
+
+
+## Hides the pause settings shell without touching sim pause state.
+func hide_pause_shell() -> void:
+	from_pause = false
+	_sync_video_tab_visible()
+	if title_menu != null:
+		title_menu.visible = false
+	if settings_shell != null:
+		settings_shell.visible = false
+
+
+## Closes title or pause settings and restores the previous screen.
+func close_menu() -> void:
+	if from_pause:
+		hide_pause_shell()
+		if on_close_pause.is_valid():
+			on_close_pause.call()
+		return
+	if on_fill_title.is_valid():
+		on_fill_title.call()
+
+
+## Dim click closes the open settings shell.
+func _on_dim_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		media.play("ui")
+		close_menu()
+
+
+## Shows the video tab only while paused in-game.
+func _sync_video_tab_visible() -> void:
+	if video_tab != null:
+		video_tab.visible = from_pause
+	if not from_pause and settings_tab >= 4:
+		settings_tab = 3
 
 
 ## Shows shell and fills the active tab body.
 func fill() -> void:
-	if title != null and title.title_hud != null:
+	if not from_pause and title != null and title.title_hud != null:
 		title.title_hud.visible = false
 	if title_menu != null:
 		title_menu.visible = true
 	if settings_shell != null:
 		settings_shell.visible = true
+	_sync_video_tab_visible()
 	settings_sync_tabs()
 	clear_body(settings_body)
 	match settings_tab:
@@ -153,6 +219,8 @@ func fill() -> void:
 			fill_cog()
 		2:
 			fill_sound()
+		4:
+			fill_video()
 		_:
 			fill_edit()
 
@@ -160,6 +228,12 @@ func fill() -> void:
 ## Switches tab index and refreshes content.
 func settings_set_tab(index: int) -> void:
 	media.play("ui")
+	if index == 4 and from_pause:
+		settings_tab = 4
+		settings_sync_tabs()
+		if on_open_videos.is_valid():
+			on_open_videos.call()
+		return
 	settings_tab = index
 	fill()
 
@@ -168,6 +242,8 @@ func settings_set_tab(index: int) -> void:
 func settings_sync_tabs() -> void:
 	for i in settings_tabs.size():
 		var tab: TextureButton = settings_tabs[i]
+		if not tab.visible:
+			continue
 		var path := (
 			"res://resources/ui/settings/tab_selected.png"
 			if i == settings_tab
@@ -227,7 +303,7 @@ func fill_mail() -> void:
 	settings_body.add_child(stack)
 
 
-## Achievements, credits, reset, dev, and quit rows.
+## Achievements, credits, reset, pause exits, sandbox, dev, and quit rows.
 func fill_cog() -> void:
 	var grid := HBoxContainer.new()
 	grid.add_theme_constant_override("separation", BUTTON_ROW_SEP)
@@ -248,6 +324,36 @@ func fill_cog() -> void:
 			LineBook.row("SYS.SETTINGS", 4), settings_ask_reset, ui_assets, media, BUTTON_W
 		)
 	)
+	if from_pause:
+		if ThrongletSimServer.sandbox_mode and on_sandbox_resize.is_valid():
+			settings_body.add_child(
+				SettingsWidgets.settings_label("ISLA %d" % ThrongletSimServer.land_tier, ui_assets)
+			)
+			var island := HBoxContainer.new()
+			island.add_theme_constant_override("separation", BUTTON_ROW_SEP)
+			island.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			island.add_child(
+				SettingsWidgets.settings_blue_button(
+					"ISLA +", on_sandbox_resize.bind(1), ui_assets, media, SHORT_BUTTON_W
+				)
+			)
+			island.add_child(
+				SettingsWidgets.settings_blue_button(
+					"ISLA -", on_sandbox_resize.bind(-1), ui_assets, media, SHORT_BUTTON_W
+				)
+			)
+			settings_body.add_child(island)
+		settings_body.add_child(
+			SettingsWidgets.settings_blue_button(
+				"SALIR DE LA PARTIDA", _leave_match, ui_assets, media, BUTTON_W
+			)
+		)
+		settings_body.add_child(
+			SettingsWidgets.settings_blue_button(
+				"SALIR DEL JUEGO", on_quit_game, ui_assets, media, BUTTON_W
+			)
+		)
+		return
 	var extras := HBoxContainer.new()
 	extras.add_theme_constant_override("separation", EXTRAS_SEP)
 	extras.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -263,6 +369,15 @@ func fill_cog() -> void:
 		)
 	)
 	settings_body.add_child(extras)
+
+
+## Pause video tab body with a library button (tab press also opens the shell).
+func fill_video() -> void:
+	settings_body.add_child(
+		SettingsWidgets.settings_blue_button(
+			LineBook.row("SYS.SETTINGS", 9), _open_videos, ui_assets, media, WIDE_BUTTON_W
+		)
+	)
 
 
 ## SFX and music volume sliders.
@@ -432,9 +547,27 @@ func settings_ask_reset() -> void:
 
 ## Clears saves and returns to title.
 func settings_reset() -> void:
+	from_pause = false
+	_sync_video_tab_visible()
 	ThrongletSimServer.save_system.clear_all_progress()
 	if on_show_title.is_valid():
 		on_show_title.call()
+
+
+## Leaves the current run for the title screen.
+func _leave_match() -> void:
+	from_pause = false
+	_sync_video_tab_visible()
+	if title_menu != null:
+		title_menu.visible = false
+	if on_leave_match.is_valid():
+		on_leave_match.call()
+
+
+## Opens the video library from pause settings.
+func _open_videos() -> void:
+	if on_open_videos.is_valid():
+		on_open_videos.call()
 
 
 ## Frees all children of the settings body list.
