@@ -670,6 +670,7 @@ func _process(delta: float) -> void:
 		(tool == Catalog.TOOL_SPONGE or tool == Catalog.TOOL_MOP)
 		and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 		and not sim.frozen
+		and not sim.paused
 	)
 	var scrub_over_ui := get_viewport().gui_get_hovered_control() != null and kit_drag.is_empty()
 	if scrub_held and not scrub_over_ui:
@@ -787,7 +788,9 @@ func _sync_hud(delta: float) -> void:
 	elif not kit_drag.is_empty():
 		var drag_id := int(kit_drag.get("id", -1))
 		var drag_is_tool := str(kit_drag.get("type", "")) == "tool"
-		if drag_is_tool and tool_controller.is_charge_tool(drag_id):
+		if drag_is_tool and drag_id == Catalog.TOOL_MOP:
+			info = "MANTEN Y FROTA PARA LIMPIAR  " + kit_toolbar.kit_drag_label()
+		elif drag_is_tool and tool_controller.is_charge_tool(drag_id):
 			if drag_id == Catalog.TOOL_GRAB:
 				info = "MANO  MANTEN SOBRE OBJETOS DEL SUELO"
 				if tool_charge > 0.0:

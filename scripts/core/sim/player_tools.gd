@@ -130,6 +130,8 @@ const SANDBOX_THRONG_NEED := 90.0
 const SANDBOX_THRONG_COOL := 8.0
 
 var sim
+## Frame index of the last mop clear SFX; -1 means next clear always plays.
+var _mop_sfx_frame := -1
 
 
 ## Stores the simulation server used for tool side effects.
@@ -960,13 +962,23 @@ func mop_scrub(x: float, y: float, stroke: float, rubbing: bool = false) -> void
 	var scrubbing = rubbing or stroke >= stroke_min
 	if scrubbing and _mop_clear_goo_at(x, y, mop_radius):
 		sim.goo_count = sim.world_entities._count_goo()
-		if int(sim.frame_i) % SCRUB_SFX_EVERY == 0:
+		var now := int(sim.frame_i)
+		# First clear of a hold always plays; later clears throttle by frames since last mop SFX.
+		if _mop_sfx_frame < 0 or now - _mop_sfx_frame >= SCRUB_SFX_EVERY:
 			sim.sfx_queue.append("mop")
-	scrub(x, y, stroke, rubbing, mop_radius)
+			_mop_sfx_frame = now
+	scrub(x, y, stroke, rubbing, mop_radius, true)
 
 
 ## Sponge/mop drag: lock wash target, gain clean while rubbing, queue sparkle FX.
-func scrub(x: float, y: float, stroke: float, rubbing: bool = false, radius: float = -1.0) -> void:
+func scrub(
+	x: float,
+	y: float,
+	stroke: float,
+	rubbing: bool = false,
+	radius: float = -1.0,
+	dirty_only: bool = false
+) -> void:
 	if sim.frozen:
 		return
 	var sponge_tune: Dictionary = EffectTune.get_tune("act:sponge")
@@ -984,7 +996,7 @@ func scrub(x: float, y: float, stroke: float, rubbing: bool = false, radius: flo
 		return
 	sim.sponge_hold = SPONGE_HOLD
 	var scrubbing = rubbing or stroke >= stroke_min
-	var target = _scrub_pick_target(ids)
+	var target = _scrub_pick_target(ids, dirty_only)
 	if target < 0:
 		if sim.sponge_id >= 0:
 			_clear_wash_pose(sim.sponge_id)
@@ -1011,16 +1023,22 @@ func scrub(x: float, y: float, stroke: float, rubbing: bool = false, radius: flo
 		sim.sfx_queue.append("scrub")
 
 
-## Keep sponge on current target if still in range, else nearest washable agent.
-func _scrub_pick_target(ids: Array) -> int:
-	# Prefer current sponge_id if still in range; else nearest living thronglet.
+## Keep current wash target if still valid; else nearest living (optionally dirty-only).
+func _scrub_pick_target(ids: Array, dirty_only: bool = false) -> int:
 	for raw in ids:
 		var id = int(raw)
-		if id == sim.sponge_id and sim.state[id] == Catalog.ST_LIVING and sim.mito_t[id] <= 0.0:
-			return id
+		if id != sim.sponge_id:
+			continue
+		if sim.state[id] != Catalog.ST_LIVING or sim.mito_t[id] > 0.0:
+			continue
+		if dirty_only and sim.clean[id] >= NEED_MAX:
+			continue
+		return id
 	for raw2 in ids:
 		var id2 = int(raw2)
 		if sim.state[id2] != Catalog.ST_LIVING or sim.mito_t[id2] > 0.0:
+			continue
+		if dirty_only and sim.clean[id2] >= NEED_MAX:
 			continue
 		return id2
 	return -1
@@ -1053,6 +1071,7 @@ func sponge_release() -> void:
 		_clear_wash_pose(sim.sponge_id)
 		sim.sponge_id = -1
 	sim.sponge_hold = 0.0
+	_mop_sfx_frame = -1
 	for raw in pending:
 		_finish_wash(int(raw))
 
