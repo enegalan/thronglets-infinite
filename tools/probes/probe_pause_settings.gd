@@ -38,7 +38,11 @@ func _run() -> void:
 		failed.append("exit_rows")
 	sm.settings_set_tab(4)
 	await process_frame
-	if main.video_lib == null or main.video_lib.video_library == null or not main.video_lib.video_library.visible:
+	if (
+		main.video_lib == null
+		or main.video_lib.video_library == null
+		or not main.video_lib.video_library.visible
+	):
 		failed.append("video_library")
 	if not main.video_lib.from_pause:
 		failed.append("video_from_pause")
