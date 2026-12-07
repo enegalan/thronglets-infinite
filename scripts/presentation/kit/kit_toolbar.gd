@@ -57,6 +57,8 @@ var on_clear_tool_charge: Callable
 var on_drop_on_island: Callable
 ## Host hook that returns an atlas Texture2D for icons without HQ PNGs.
 var on_atlas_icon: Callable
+## TextureRect faces for tool buttons, keyed by tool id (for use-anim swaps).
+var tool_faces := {}
 
 
 ## Wires host and camera references used for kit drag placement.
@@ -368,6 +370,7 @@ func rebuild_bars() -> void:
 		child.queue_free()
 	host.tool_buttons.clear()
 	host.build_buttons.clear()
+	tool_faces.clear()
 	var ready := ready_tabs()
 	if ready.is_empty():
 		set_kit_shown(false)
@@ -443,6 +446,9 @@ func rebuild_bars() -> void:
 			if str(item.kind) == "tool":
 				face.button_down.connect(begin_kit_drag.bind("tool", item_id))
 				host.tool_buttons[item_id] = face
+				var face_tex: TextureRect = cell.get_child(0) as TextureRect
+				if face_tex != null:
+					tool_faces[item_id] = face_tex
 			else:
 				face.button_down.connect(begin_kit_drag.bind("build", item_id))
 				host.build_buttons[item_id] = face
@@ -671,10 +677,28 @@ func mark_selected() -> void:
 			drag_build = int(host.kit_drag.get("id", -1))
 	for id in host.tool_buttons.keys():
 		var button: Button = host.tool_buttons[id]
-		button.modulate = Color(1, 1, 1) if int(id) == drag_tool else TOOL_IDLE_TINT
+		var active: bool = int(id) == drag_tool or host.tool_controller.tool_anim_active(int(id))
+		button.modulate = Color(1, 1, 1) if active else TOOL_IDLE_TINT
 	for id in host.build_buttons.keys():
 		var button2: Button = host.build_buttons[id]
 		button2.modulate = BUILD_ACTIVE_TINT if int(id) == drag_build else BUILD_IDLE_TINT
+
+
+## Swaps kit tool faces to the active use-anim frame when a tool is affecting something.
+func sync_tool_anims() -> void:
+	for id in tool_faces.keys():
+		var tid := int(id)
+		var face: TextureRect = tool_faces[tid]
+		if face == null:
+			continue
+		var frame_i: int = host.tool_controller.tool_anim_frame_index(tid, host.anim_time)
+		var anim_path: String = host.tool_controller.tool_anim_icon_path(tid, frame_i)
+		if anim_path == "" or not host.tool_controller.tool_anim_active(tid):
+			var entry := tool_entry(tid)
+			var icon := int(entry.get("icon", -1))
+			face.texture = icon_tex(icon)
+			continue
+		face.texture = host.ui_assets.tex(anim_path)
 
 
 ## Digit hotkeys select unlocked tools in order.

@@ -291,6 +291,8 @@ func save_game() -> bool:
 		"peer_sing": sim.peer_sing,
 		"drop_t": sim.drop_t,
 		"bloody": sim.bloody,
+		"blood_x": sim.blood_x,
+		"blood_y": sim.blood_y,
 		"state": sim.state,
 		"carry": sim.carry,
 		"carry_value": sim.carry_value,
@@ -395,6 +397,8 @@ func load_game() -> bool:
 	sim.bloody = PackedByteArray()
 	for raw_blood in data.get("bloody", []):
 		sim.bloody.append(int(raw_blood))
+	sim.blood_x = sim.spatial._as_f32(data.get("blood_x", []))
+	sim.blood_y = sim.spatial._as_f32(data.get("blood_y", []))
 	sim.state = sim.spatial._as_i32(data.state)
 	sim.carry = sim.spatial._as_i32(data.carry)
 	sim.carry_value = sim.spatial._as_i32(data.carry_value)
@@ -442,6 +446,23 @@ func load_game() -> bool:
 		sim.bloody.fill(0)
 		for b in mini(old_blood.size(), sim.slot_count):
 			sim.bloody[b] = int(old_blood[b])
+	if sim.blood_x.size() != sim.slot_count or sim.blood_y.size() != sim.slot_count:
+		# Legacy saves: pin blood to the corpse feet at load time.
+		var old_bx: PackedFloat32Array = sim.blood_x
+		var old_by: PackedFloat32Array = sim.blood_y
+		sim.blood_x = PackedFloat32Array()
+		sim.blood_y = PackedFloat32Array()
+		sim.blood_x.resize(sim.slot_count)
+		sim.blood_y.resize(sim.slot_count)
+		sim.blood_x.fill(0.0)
+		sim.blood_y.fill(0.0)
+		for b in sim.slot_count:
+			if b < old_bx.size() and b < old_by.size():
+				sim.blood_x[b] = float(old_bx[b])
+				sim.blood_y[b] = float(old_by[b])
+			elif int(sim.bloody[b]) != 0:
+				sim.blood_x[b] = float(sim.pos_x[b])
+				sim.blood_y[b] = float(sim.pos_y[b])
 	sim.penned_flag = PackedByteArray()
 	sim.penned_flag.resize(sim.slot_count)
 	sim.penned_flag.fill(0)

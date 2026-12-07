@@ -80,8 +80,12 @@ func save_prefs() -> void:
 ## Shows or hides the CRT overlay from [member crt_on].
 func apply_crt() -> void:
 	var overlay: ColorRect = _get_crt_overlay.call() as ColorRect
-	if overlay != null:
-		overlay.visible = crt_on
+	if overlay == null:
+		return
+	overlay.visible = crt_on
+	var layer: CanvasLayer = overlay.get_parent() as CanvasLayer
+	if layer != null:
+		layer.visible = crt_on
 
 
 ## Pushes SFX and music volumes to the media layer.

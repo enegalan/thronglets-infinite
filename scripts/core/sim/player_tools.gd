@@ -420,17 +420,14 @@ func _tool_pick(x: float, y: float) -> void:
 
 ## Saw every tree in radius and splash-kill agents in the cut zone.
 func _tool_saw(x: float, y: float) -> void:
-	var hit = false
 	var saw_radius = Catalog.tool_radius(Catalog.TOOL_SAW)
 	for feat in sim.features:
 		if feat.dead or int(feat.kind) != Catalog.FEAT_TREE:
 			continue
 		if sim.spatial._dist_point(x, y, float(feat.x), float(feat.y)) <= saw_radius:
 			_chop(feat)
-			hit = true
-	if hit:
-		_splash_kill(x, y, saw_radius)
-		sim.sfx_queue.append("saw")
+	_splash_kill(x, y, saw_radius)
+	sim.sfx_queue.append("saw")
 
 
 ## Hold-to-use UI anchor: target key, hit count, and radius for a tool.
@@ -502,13 +499,18 @@ func charge_tool_target(tool: int, x: float, y: float) -> Dictionary:
 	if tool == Catalog.TOOL_SAW:
 		var saw_radius = Catalog.tool_radius(Catalog.TOOL_SAW)
 		var trees = _count_features_near(Catalog.FEAT_TREE, x, y, saw_radius)
-		if trees <= 0:
+		var throngs = 0
+		for id in sim.spatial.query_radius(x, y, saw_radius):
+			if sim.state[int(id)] == Catalog.ST_LIVING:
+				throngs += 1
+		var n = trees + throngs
+		if n <= 0:
 			return {}
 		return {
 			"key": "saw:%d:%d" % [int(floor(x / KEY_CELL)), int(floor(y / KEY_CELL))],
 			"x": x,
 			"y": y,
-			"n": trees,
+			"n": n,
 			"radius": saw_radius
 		}
 	if tool == Catalog.TOOL_MOP:
@@ -594,6 +596,10 @@ func area_tool_hits(tool: int, x: float, y: float) -> Array:
 				hits.append(
 					{"what": "feat", "id": int(feat.id), "x": float(feat.x), "y": float(feat.y)}
 				)
+		for id in sim.spatial.query_radius(x, y, saw_radius):
+			var i = int(id)
+			if sim.state[i] == Catalog.ST_LIVING:
+				hits.append({"what": "throng", "id": i, "x": sim.pos_x[i], "y": sim.pos_y[i]})
 		return hits
 	if tool == Catalog.TOOL_MOP:
 		var mop_radius = Catalog.tool_radius(Catalog.TOOL_MOP)

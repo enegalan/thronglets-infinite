@@ -228,6 +228,10 @@ func _ensure_agent_timers(i: int) -> void:
 		sim.penned_flag.append(0)
 	while sim.bloody.size() <= i:
 		sim.bloody.append(0)
+	while sim.blood_x.size() <= i:
+		sim.blood_x.append(0.0)
+	while sim.blood_y.size() <= i:
+		sim.blood_y.append(0.0)
 
 
 ## Horizontal footprint span used when testing feature footing.
@@ -598,6 +602,8 @@ func _become_corpse(i: int, with_blood: bool = false) -> void:
 	sim.starve[i] = sim.CORPSE_LIFE
 	_ensure_agent_timers(i)
 	sim.bloody[i] = 1 if with_blood else 0
+	sim.blood_x[i] = x if with_blood else 0.0
+	sim.blood_y[i] = y if with_blood else 0.0
 	_living_remove(i)
 	_dead_add(i)
 	_set_carry(i, Catalog.CARRY_NONE)
@@ -1034,6 +1040,8 @@ func _reset_world() -> void:
 	sim.peer_sing = PackedByteArray()
 	sim.drop_t = PackedFloat32Array()
 	sim.bloody = PackedByteArray()
+	sim.blood_x = PackedFloat32Array()
+	sim.blood_y = PackedFloat32Array()
 	sim.state = PackedInt32Array()
 	sim.carry = PackedInt32Array()
 	sim.carry_value = PackedInt32Array()
@@ -1123,6 +1131,8 @@ func _push_slot_quiet(
 	sim.peer_sing.append(0)
 	sim.drop_t.append(0.0)
 	sim.bloody.append(0)
+	sim.blood_x.append(0.0)
+	sim.blood_y.append(0.0)
 	sim.state.append(Catalog.ST_LIVING)
 	sim.carry.append(Catalog.CARRY_NONE)
 	sim.carry_value.append(0)

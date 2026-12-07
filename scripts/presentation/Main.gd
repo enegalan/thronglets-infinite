@@ -709,6 +709,9 @@ func _process(delta: float) -> void:
 		hand_vel_init = false
 	tool_controller.tick_tool_charge(delta)
 	tool_controller.tick_hand_hold(delta)
+	tool_controller.tick_tool_anims(delta)
+	kit_toolbar.sync_tool_anims()
+	kit_toolbar.mark_selected()
 	# Shot harness mutates pose/FX before the draw sync.
 	if dev_client != null:
 		dev_client.tick_shot()

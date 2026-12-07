@@ -57,6 +57,24 @@ const FUMES_N := 8
 const FIRE_BLOB := 741
 ## Frame count in the world atlas for the fire blob clip.
 const FIRE_BLOB_N := 8
+## World-sheet start frames for tool-use loops (4 frames each).
+const TOOL_AXE := 811
+const TOOL_AXE_N := 4
+const TOOL_HAMMER := 815
+const TOOL_HAMMER_N := 4
+const TOOL_PICK := 819
+const TOOL_PICK_N := 4
+const TOOL_SAW := 823
+const TOOL_SAW_N := 4
+## Running / smoke loop while the saw is held over valid targets.
+const TOOL_SAW_RUN := 839
+const TOOL_SAW_RUN_N := 4
+const TOOL_MOP := 827
+const TOOL_MOP_N := 4
+const TOOL_BUG := 831
+const TOOL_BUG_N := 4
+const TOOL_SWARM := 835
+const TOOL_SWARM_N := 4
 
 ## Ordered triplets of clip name, start frame, and length for bench and AnimTune.
 const SLOTS := [
@@ -74,6 +92,14 @@ const SLOTS := [
 	["SUDS", SUDS, SUDS_N],
 	["FUMES", FUMES, FUMES_N],
 	["FIRE_BLOB", FIRE_BLOB, FIRE_BLOB_N],
+	["TOOL_AXE", TOOL_AXE, TOOL_AXE_N],
+	["TOOL_HAMMER", TOOL_HAMMER, TOOL_HAMMER_N],
+	["TOOL_PICK", TOOL_PICK, TOOL_PICK_N],
+	["TOOL_SAW", TOOL_SAW, TOOL_SAW_N],
+	["TOOL_SAW_RUN", TOOL_SAW_RUN, TOOL_SAW_RUN_N],
+	["TOOL_MOP", TOOL_MOP, TOOL_MOP_N],
+	["TOOL_BUG", TOOL_BUG, TOOL_BUG_N],
+	["TOOL_SWARM", TOOL_SWARM, TOOL_SWARM_N],
 ]
 
 
