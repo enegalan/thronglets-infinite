@@ -7,6 +7,12 @@ const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const TITLE_MUSIC_DB := -6.0
 ## Seconds to tween title music to [constant TITLE_MUSIC_DB].
 const TITLE_MUSIC_FADE_T := 1.0
+## Seconds to fade the cover to solid black before loading the world.
+const TITLE_COVER_FADE_IN_T := 0.45
+## Hold on solid black after load so the first world paint can land.
+const TITLE_COVER_HOLD_T := 0.08
+## Seconds to dissolve the black cover after the world is ready.
+const TITLE_COVER_FADE_OUT_T := 0.55
 ## Stage edge length below which cloud layout is skipped (px).
 const TITLE_MIN_STAGE_PX := 8.0
 ## Fallback cloud speed (track loops per second) when the node lacks "speed" meta.
@@ -66,6 +72,12 @@ var title_fade_left: TextureRect
 var title_fade_right: TextureRect
 ## Last viewport size applied to backdrop and HUD to avoid redundant layout.
 var title_layout_size := Vector2.ZERO
+## Full-screen black cover used for the start-game dissolve transition.
+var title_cover: ColorRect
+## True while a start transition is running; blocks repeat presses.
+var title_starting := false
+## Active cover tween so a return to title can kill a leftover fade.
+var title_cover_tween: Tween
 
 ## Host hook that rebuilds and shows the settings menu from the bars button.
 var on_fill_settings: Callable
@@ -131,6 +143,7 @@ func show_title() -> void:
 	if host.video_lib != null and host.video_lib.video_library != null:
 		host.video_lib.from_pause = false
 		host.video_lib.video_library.visible = false
+	_reset_start_transition()
 	title_root.visible = true
 	title_layout_size = Vector2.ZERO
 	media.logo_video_playing = false
@@ -183,26 +196,105 @@ func bind(root: Control) -> void:
 	title_sandbox = title_hud.get_node("TitleSandbox")
 	title_video = title_hud.get_node("TitleVideo")
 	title_video.set_meta("icon", title_video.get_node("Icon"))
+	_ensure_title_cover(root)
 	if on_fill_settings.is_valid():
 		title_bars.pressed.connect(
 			func() -> void:
+				if title_starting:
+					return
 				media.play("ui")
 				on_fill_settings.call()
 		)
 	title_start.pressed.connect(
 		func() -> void:
-			media.play_sfx_then("ui_game_continue", Callable(self, "_title_press_start"))
+			_begin_start_transition()
 	)
 	if on_start_sandbox.is_valid():
 		title_sandbox.pressed.connect(
-			func() -> void: media.play_sfx_then("ui_game_continue", on_start_sandbox)
+			func() -> void:
+				if title_starting:
+					return
+				media.play_sfx_then("ui_game_continue", on_start_sandbox)
 		)
 	if on_open_video_library.is_valid():
 		title_video.pressed.connect(
 			func() -> void:
+				if title_starting:
+					return
 				media.play("ui")
 				on_open_video_library.call()
 		)
+
+
+## Builds the full-screen black cover once, parented above the title layer.
+func _ensure_title_cover(root: Control) -> void:
+	if title_cover != null or root == null or root.get_parent() == null:
+		return
+	title_cover = ColorRect.new()
+	title_cover.name = "TitleCover"
+	title_cover.color = Color(0, 0, 0, 1)
+	title_cover.modulate.a = 0.0
+	title_cover.visible = false
+	title_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title_cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	title_cover.z_index = 100
+	root.get_parent().add_child(title_cover)
+
+
+## Fades to black, loads the world, then dissolves the cover.
+func _begin_start_transition() -> void:
+	if title_starting:
+		return
+	title_starting = true
+	if media != null:
+		if media.music != null:
+			var duck: Tween = host.create_tween()
+			duck.tween_property(media.music, "volume_db", media.SILENT_DB, media.DUCK_FADE_T)
+		media.play("ui_game_continue" if media.has_clip("ui_game_continue") else "ui")
+	if title_cover == null:
+		_title_press_start()
+		_finish_start_transition()
+		return
+	if title_cover_tween != null and title_cover_tween.is_valid():
+		title_cover_tween.kill()
+	title_cover.visible = true
+	title_cover.modulate.a = 0.0
+	title_cover.mouse_filter = Control.MOUSE_FILTER_STOP
+	title_cover_tween = host.create_tween()
+	title_cover_tween.tween_property(title_cover, "modulate:a", 1.0, TITLE_COVER_FADE_IN_T)
+	title_cover_tween.tween_callback(Callable(self, "_load_world_under_cover"))
+	title_cover_tween.tween_interval(TITLE_COVER_HOLD_T)
+	title_cover_tween.tween_property(title_cover, "modulate:a", 0.0, TITLE_COVER_FADE_OUT_T)
+	title_cover_tween.tween_callback(Callable(self, "_finish_start_transition"))
+
+
+## Starts or continues the campaign while the screen is fully black.
+func _load_world_under_cover() -> void:
+	_title_press_start()
+	if host.world_boot != null and host.cam_rig != null:
+		host.world_boot.sync_world(host, host.cam_rig)
+
+
+## Hides the cover and clears the start-lock after the dissolve.
+func _finish_start_transition() -> void:
+	if title_cover != null:
+		title_cover.visible = false
+		title_cover.modulate.a = 0.0
+		title_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title_cover_tween = null
+	title_starting = false
+
+
+## Aborts any in-flight cover tween and restores title controls.
+func _reset_start_transition() -> void:
+	if title_cover_tween != null and title_cover_tween.is_valid():
+		title_cover_tween.kill()
+	title_cover_tween = null
+	title_starting = false
+	if title_cover != null:
+		title_cover.visible = false
+		title_cover.modulate.a = 0.0
+		title_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 ## Continue save or start new game.
