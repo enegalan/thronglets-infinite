@@ -205,10 +205,7 @@ func bind(root: Control) -> void:
 				media.play("ui")
 				on_fill_settings.call()
 		)
-	title_start.pressed.connect(
-		func() -> void:
-			_begin_start_transition()
-	)
+	title_start.pressed.connect(func() -> void: _begin_start_transition())
 	if on_start_sandbox.is_valid():
 		title_sandbox.pressed.connect(
 			func() -> void:
