@@ -4,10 +4,18 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_l8y8v"]
 shader = ExtResource("1_wjt0n")
+shader_parameter/intensity = 1.70
+shader_parameter/color_cheat = 1.0
+shader_parameter/brightness_cheat = 0.9
+shader_parameter/brightness_lift = 0.1
+shader_parameter/resolution = 300.0
 
 [node name="CrtOverlay" type="CanvasLayer" unique_id=959877944]
 unique_name_in_owner = true
 layer = 128
+
+[node name="BackBufferCopy" type="BackBufferCopy" parent="."]
+copy_mode = 2
 
 [node name="CrtRect" type="ColorRect" parent="." unique_id=815510964]
 unique_name_in_owner = true
@@ -16,4 +24,6 @@ material = SubResource("ShaderMaterial_l8y8v")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
