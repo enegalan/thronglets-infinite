@@ -645,6 +645,7 @@ func _process(delta: float) -> void:
 		and str(sim.modal.get("event", "")) == "monolith_appear"
 		and sim.modal.has("focus_x")
 	):
+		cam_rig.clear_pan_goal()
 		var focus_at := cam_rig.to_iso(
 			Vector2(
 				float(sim.modal.get("focus_x", WORLD_HOME.x)),
@@ -656,6 +657,7 @@ func _process(delta: float) -> void:
 	elif selected >= 0:
 		if selected < sim.slot_count and sim.state[selected] != Catalog.ST_VACANT:
 			if sim.held_kind != "thronglet" and not hand_pending:
+				cam_rig.clear_pan_goal()
 				camera.position = camera.position.lerp(
 					cam_rig.to_iso(Vector2(sim.pos_x[selected], sim.pos_y[selected])), FOLLOW_LERP
 				)

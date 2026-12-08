@@ -257,7 +257,7 @@ func select_thronglet(tid: int) -> void:
 	host.selected_bld = -1
 	if tid < 0 or tid >= sim.slot_count or sim.state[tid] == Catalog.ST_VACANT:
 		return
-	host.camera.position = host.cam_rig.to_iso(Vector2(sim.pos_x[tid], sim.pos_y[tid]))
+	host.cam_rig.clear_pan_goal()
 	host.cam_rig.request_zoom_in()
 
 
@@ -277,7 +277,7 @@ func select_building(bid: int) -> void:
 	host.market_sig = ""
 	host.selected = -1
 	host.selected_bld = bid
-	host.camera.position = host.cam_rig.to_iso(Vector2(float(bld.x), float(bld.y)))
+	host.cam_rig.request_focus_world(Vector2(float(bld.x), float(bld.y)))
 	if had_throng:
 		host.cam_rig.request_zoom_restore()
 
@@ -293,7 +293,7 @@ func open_market(bid: int) -> void:
 	host.selected_bld = bid
 	host.market_open = true
 	host.market_sig = ""
-	host.camera.position = host.cam_rig.to_iso(Vector2(float(bld.x), float(bld.y)))
+	host.cam_rig.request_focus_world(Vector2(float(bld.x), float(bld.y)))
 
 
 ## Clears throng/building selection and eases zoom back out when either was selected.
@@ -303,6 +303,7 @@ func clear_selection() -> void:
 	host.selected_bld = -1
 	host.market_open = false
 	host.market_sig = ""
+	host.cam_rig.clear_pan_goal()
 	if had_focus:
 		host.cam_rig.request_zoom_restore()
 

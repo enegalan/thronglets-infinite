@@ -19,6 +19,10 @@ const HUD_ZOOM_REF := 0.475
 const ZOOM_LERP := 0.12
 ## Absolute delta under which an animated zoom is considered finished.
 const ZOOM_SNAP_EPS := 0.01
+## Per-frame blend toward [member pan_goal] during select pan animation.
+const PAN_LERP := 0.12
+## Iso-space distance under which an animated pan is considered finished.
+const PAN_SNAP_EPS := 0.5
 ## Keyboard pan speed in screen pixels per second (divided by zoom).
 const PAN_SPEED := 220.0
 
@@ -28,6 +32,12 @@ var zoom_level := 2.0
 var zoom_goal := -1.0
 ## Zoom to restore after deselect; negative means none saved.
 var zoom_restore := -1.0
+## Target iso position while animating a select pan.
+var pan_goal := Vector2.ZERO
+## True while [member pan_goal] is driving a smooth camera move.
+var pan_goal_active := false
+## Unsnapped iso position retained across frames during a select pan.
+var _pan_pos := Vector2.ZERO
 ## True while the player is click-dragging to pan the view.
 var dragging := false
 ## Viewport mouse position where the current drag began.
@@ -85,6 +95,7 @@ func zoom_factor(factor: float, modal_open: bool = false) -> void:
 
 ## Starts a drag-pan from [param mouse_pos].
 func begin_drag(mouse_pos: Vector2) -> void:
+	clear_pan_goal()
 	dragging = true
 	drag_from = mouse_pos
 	cam_from = _camera.position
@@ -111,6 +122,11 @@ func clear_zoom_goal() -> void:
 func clear_zoom_anim() -> void:
 	zoom_goal = -1.0
 	zoom_restore = -1.0
+
+
+## Cancels an in-flight select pan without changing camera position.
+func clear_pan_goal() -> void:
+	pan_goal_active = false
 
 
 ## World-space HUD scale so overlays stay readable: smaller when zoomed in, larger when zoomed out.
@@ -149,8 +165,21 @@ func request_zoom_restore() -> void:
 
 ## Centers the camera on [param world_pos] in world space.
 func focus_world(world_pos: Vector2) -> void:
+	clear_pan_goal()
 	_camera.position = to_iso(world_pos)
 	_snap()
+
+
+## Smoothly pans the camera toward [param world_pos] in world space.
+func request_focus_world(world_pos: Vector2) -> void:
+	pan_goal = to_iso(world_pos)
+	_pan_pos = _camera.position
+	if _pan_pos.distance_to(pan_goal) <= PAN_SNAP_EPS:
+		_camera.position = pan_goal
+		clear_pan_goal()
+		_snap()
+		return
+	pan_goal_active = true
 
 
 ## Applies keyboard pan, drag offset, zoom, and snap for this frame.
@@ -166,9 +195,19 @@ func move(delta: float, typing: bool, dev_on: bool) -> void:
 		if Input.is_key_pressed(KEY_S) or (not dev_on and Input.is_key_pressed(KEY_DOWN)):
 			keys.y += 1.0
 	_camera.position += keys * PAN_SPEED * delta / zoom_level
+	if keys != Vector2.ZERO:
+		clear_pan_goal()
 	if dragging:
 		var drag := Vector2(_get_mouse_viewport.call()) - drag_from
 		_camera.position = cam_from - drag / zoom_level
+	elif pan_goal_active:
+		_pan_pos = _pan_pos.lerp(pan_goal, PAN_LERP)
+		if _pan_pos.distance_to(pan_goal) <= PAN_SNAP_EPS:
+			_pan_pos = pan_goal
+			_camera.position = pan_goal
+			clear_pan_goal()
+		else:
+			_camera.position = _pan_pos
 	if zoom_goal > 0.0:
 		zoom_level = lerpf(zoom_level, zoom_goal, ZOOM_LERP)
 		if absf(zoom_level - zoom_goal) <= ZOOM_SNAP_EPS:
