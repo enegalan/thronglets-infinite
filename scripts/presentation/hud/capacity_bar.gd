@@ -30,10 +30,7 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if frame != null:
 		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_bar_h = maxi(
-			1,
-			int(round(frame.offset_bottom - frame.offset_top))
-		)
+		_bar_h = maxi(1, int(round(frame.offset_bottom - frame.offset_top)))
 	if _bar_h <= 0:
 		_bar_h = maxi(1, int(round(size.y)))
 	if fills_root != null:
