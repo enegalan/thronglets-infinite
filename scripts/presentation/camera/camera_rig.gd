@@ -36,6 +36,8 @@ var zoom_restore := -1.0
 var pan_goal := Vector2.ZERO
 ## True while [member pan_goal] is driving a smooth camera move.
 var pan_goal_active := false
+## Unsnapped iso position retained across frames during a select pan.
+var _pan_pos := Vector2.ZERO
 ## True while the player is click-dragging to pan the view.
 var dragging := false
 ## Viewport mouse position where the current drag began.
@@ -171,7 +173,8 @@ func focus_world(world_pos: Vector2) -> void:
 ## Smoothly pans the camera toward [param world_pos] in world space.
 func request_focus_world(world_pos: Vector2) -> void:
 	pan_goal = to_iso(world_pos)
-	if _camera.position.distance_to(pan_goal) <= PAN_SNAP_EPS:
+	_pan_pos = _camera.position
+	if _pan_pos.distance_to(pan_goal) <= PAN_SNAP_EPS:
 		_camera.position = pan_goal
 		clear_pan_goal()
 		_snap()
@@ -198,10 +201,13 @@ func move(delta: float, typing: bool, dev_on: bool) -> void:
 		var drag := Vector2(_get_mouse_viewport.call()) - drag_from
 		_camera.position = cam_from - drag / zoom_level
 	elif pan_goal_active:
-		_camera.position = _camera.position.lerp(pan_goal, PAN_LERP)
-		if _camera.position.distance_to(pan_goal) <= PAN_SNAP_EPS:
+		_pan_pos = _pan_pos.lerp(pan_goal, PAN_LERP)
+		if _pan_pos.distance_to(pan_goal) <= PAN_SNAP_EPS:
+			_pan_pos = pan_goal
 			_camera.position = pan_goal
 			clear_pan_goal()
+		else:
+			_camera.position = _pan_pos
 	if zoom_goal > 0.0:
 		zoom_level = lerpf(zoom_level, zoom_goal, ZOOM_LERP)
 		if absf(zoom_level - zoom_goal) <= ZOOM_SNAP_EPS:
