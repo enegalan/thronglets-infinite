@@ -393,10 +393,4 @@ func focus_draws() -> Array:
 
 ## Feature kinds hidden during gaze talk mode.
 func talk_hides_feat(kind: int) -> bool:
-	return (
-		kind == Catalog.FEAT_TREE
-		or kind == Catalog.FEAT_COSMETIC
-		or kind == Catalog.FEAT_COSMETIC_BAD
-		or kind == Catalog.FEAT_MONOLITH
-		or kind == Catalog.FEAT_TOTEM
-	)
+	return kind == Catalog.FEAT_TREE or kind == Catalog.FEAT_MONOLITH or kind == Catalog.FEAT_TOTEM

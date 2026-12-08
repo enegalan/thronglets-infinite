@@ -40,7 +40,7 @@ Autoload: `ThrongletSimServer` (`scripts/core/ThrongletSimServer.gd`). Presentat
 
 ### Dev bench
 
-Title → settings (cog) → **DEV** (debug builds only; hidden in release exports, as is the Hitboxes toggle). Opens the layout playground (`scripts/dev/dev_bench.gd`): prop footprints, anim/effect labs, path lab (`dev/path_lab.json`). Esc / quit in the bench returns to the title.
+Title → settings (cog) → **DEV** (debug builds only; hidden in release exports, as is the Hitboxes toggle). Opens the layout playground (`scripts/dev/dev_bench.gd`): prop footprints, anim/effect labs, path lab (`dev/path_lab.json`), island lab (`dev/island_lab.json`). Esc / quit in the bench returns to the title.
 
 Sandbox mode (title → sandbox island) unlocks terrain props and island resize from the pause menu (`ISLA +` / `ISLA -`).
 

@@ -2,6 +2,9 @@ class_name IslandGen
 extends RefCounted
 
 # Home-island shape, water, prop scatter, and mine-node seeding.
+# Tunables override via IslandLabTune (res://dev/island_lab.json); consts are defaults.
+
+const IslandLabTune := preload("res://scripts/data/tune/island_lab_tune.gd")
 
 ## Half a tile (px); added to cell * Catalog.TILE to reach the cell centre.
 const HALF_TILE := 8
@@ -99,7 +102,7 @@ const GROVE_SPAWN_PAD := 8.0
 const GROVE_APART := 52.0
 ## pick_points salt for grove anchors.
 const GROVE_SALT := 2
-## Rock cluster anchors sampled per chunk (each also gets a big rock).
+## Rock cluster anchors sampled per chunk (centers for rock/ore density).
 const ROCK_CLUSTER_COUNT := 5
 ## Rock anchors keep this much beyond sim.SPAWN_CLEAR from the chunk centre (px).
 const ROCK_CLUSTER_SPAWN_PAD := 12.0
@@ -157,12 +160,10 @@ const SALT_ROCK_ORE_ROLL := 2
 const SALT_ROCK_ROLL := 3
 ## RNG salt deciding whether a ROCK_RING rock carries ore.
 const SALT_ORE := 7
-## Cells farther than this from any grove may get a cosmetic prop (px).
+## Cells farther than this from any grove may get a rare prop scatter (px).
 const COSMETIC_MIN_GROVE_DIST := 140.0
 ## HP of an ore-bearing rock.
 const ORE_ROCK_HP := 2
-## HP of a big rock at a rock cluster anchor.
-const BIGROCK_HP := 4
 
 # --- Spiral free-land search ---
 ## Golden angle (radians, ~137.5 deg) between successive spiral probes.
@@ -215,7 +216,7 @@ const FRESH_TREE_P := 0.13
 const FRESH_ORE_ROCK_CUT := 0.20
 ## Cumulative cut for a plain rock.
 const FRESH_ROCK_CUT := 0.30
-## Cumulative cut for a cosmetic prop.
+## Cumulative cut for a rare-prop scatter roll.
 const FRESH_COSMETIC_CUT := 0.34
 
 var sim
@@ -233,7 +234,14 @@ func island_mid() -> float:
 
 ## Base shoreline radius before land-tier expansion.
 func island_reach() -> float:
-	return ISLAND_BASE_REACH + float(sim.land_tier) * ISLAND_TIER_GROWTH
+	var base := IslandLabTune.island_f("base_reach", ISLAND_BASE_REACH)
+	var growth := IslandLabTune.island_f("tier_growth", ISLAND_TIER_GROWTH)
+	return base + float(sim.land_tier) * growth
+
+
+## Margin beyond reach for island-chunk membership.
+func island_chunk_pad() -> float:
+	return IslandLabTune.island_f("chunk_pad", ISLAND_CHUNK_PAD)
 
 
 ## Width and height of one terrain chunk in world units.
@@ -255,7 +263,7 @@ func chunk_intersects_disk(cx: int, cy: int, mid: float, reach: float) -> bool:
 
 ## True when a chunk should receive home-island terrain rules.
 func is_island_chunk(cx: int, cy: int) -> bool:
-	return chunk_intersects_disk(cx, cy, island_mid(), island_reach() + ISLAND_CHUNK_PAD)
+	return chunk_intersects_disk(cx, cy, island_mid(), island_reach() + island_chunk_pad())
 
 
 ## True when world coordinates lie inside the egg clearing.
@@ -315,18 +323,21 @@ func seed_mine_nodes(cx: int, cy: int) -> void:
 		return
 	var tiles = sim.chunks[ck].tiles
 	var placed: int = count_mine_nodes(cx, cy)
-	var want := MINE_NODES_WANT
+	var want := IslandLabTune.nest_i("mines", "want", MINE_NODES_WANT)
+	var tries_max := IslandLabTune.nest_i("mines", "place_tries", MINE_PLACE_TRIES)
+	var mid_min := IslandLabTune.nest_f("mines", "mid_min", MINE_MID_MIN)
+	var super_ore := IslandLabTune.nest_i("mines", "super_ore", SUPER_NODE_ORE)
 	var tries := 0
-	while placed < want and tries < MINE_PLACE_TRIES:
+	while placed < want and tries < tries_max:
 		tries += 1
 		var lx := randi() % Catalog.CHUNK
 		var ly := randi() % Catalog.CHUNK
-		if not mine_spot_ok(cx, cy, lx, ly, tiles, MINE_MID_MIN):
+		if not mine_spot_ok(cx, cy, lx, ly, tiles, mid_min):
 			continue
 		var wx := float((cx * Catalog.CHUNK + lx) * Catalog.TILE + HALF_TILE)
 		var wy := float((cy * Catalog.CHUNK + ly) * Catalog.TILE + HALF_TILE)
 		var kind := Catalog.FEAT_SUPER if placed == 0 else Catalog.FEAT_NODE
-		var ore := SUPER_NODE_ORE if kind == Catalog.FEAT_SUPER else 1
+		var ore := super_ore if kind == Catalog.FEAT_SUPER else 1
 		if sim.world_entities._add_feature(kind, wx, wy, 1, ore, true).is_empty():
 			continue
 		placed += 1
@@ -341,7 +352,7 @@ func seed_mine_nodes(cx: int, cy: int) -> void:
 			if not (
 				sim
 				. world_entities
-				. _add_feature(Catalog.FEAT_SUPER, fx, fy, 1, SUPER_NODE_ORE, true)
+				. _add_feature(Catalog.FEAT_SUPER, fx, fy, 1, super_ore, true)
 				. is_empty()
 			):
 				return
@@ -349,8 +360,10 @@ func seed_mine_nodes(cx: int, cy: int) -> void:
 
 ## Validates a tile for mine placement away from cliffs and clutter.
 func mine_spot_ok(cx: int, cy: int, lx: int, ly: int, tiles, mid_min: float) -> bool:
-	for oy in range(-MINE_CLEAR_SPAN, MINE_CLEAR_SPAN + 1):
-		for ox in range(-MINE_CLEAR_SPAN, MINE_CLEAR_SPAN + 1):
+	var clear_span := IslandLabTune.nest_i("mines", "clear_span", MINE_CLEAR_SPAN)
+	var building_clear := IslandLabTune.nest_f("mines", "building_clear", MINE_BUILDING_CLEAR)
+	for oy in range(-clear_span, clear_span + 1):
+		for ox in range(-clear_span, clear_span + 1):
 			var nx := lx + ox
 			var ny := ly + oy
 			if nx < 0 or ny < 0 or nx >= Catalog.CHUNK or ny >= Catalog.CHUNK:
@@ -370,7 +383,7 @@ func mine_spot_ok(cx: int, cy: int, lx: int, ly: int, tiles, mid_min: float) -> 
 				var feat = sim.feature_by_id.get(int(sim.feature_cell[key]), {})
 				if not feat.is_empty() and not feat.dead:
 					return false
-			if not sim.world_entities._building_at(wx, wy, MINE_BUILDING_CLEAR).is_empty():
+			if not sim.world_entities._building_at(wx, wy, building_clear).is_empty():
 				return false
 	if mid_min > 0.0:
 		var mid := float(Catalog.CHUNK * Catalog.TILE) * 0.5
@@ -387,10 +400,30 @@ func mine_spot_ok(cx: int, cy: int, lx: int, ly: int, tiles, mid_min: float) -> 
 ## Returns whether a world point lies inside the wobbled island disk.
 func disk_land(x: float, y: float, mid: float, reach: float, phase: float) -> bool:
 	var ang := atan2(y - mid, x - mid)
+	var lobes := IslandLabTune.wobble()
+	var w0: Dictionary = lobes[0] if lobes.size() > 0 else {}
+	var w1: Dictionary = lobes[1] if lobes.size() > 1 else {}
+	var w2: Dictionary = lobes[2] if lobes.size() > 2 else {}
 	var wobble := (
-		sin(ang * WOBBLE_FREQ_1 + phase) * WOBBLE_AMP_1
-		+ sin(ang * WOBBLE_FREQ_2 + phase * WOBBLE_PHASE_2) * WOBBLE_AMP_2
-		+ sin(ang * WOBBLE_FREQ_3 + WOBBLE_PHASE_3) * WOBBLE_AMP_3
+		(
+			sin(
+				ang * float(w0.get("freq", WOBBLE_FREQ_1)) + phase * float(w0.get("phase_mul", 1.0))
+			)
+			* float(w0.get("amp", WOBBLE_AMP_1))
+		)
+		+ (
+			sin(
+				(
+					ang * float(w1.get("freq", WOBBLE_FREQ_2))
+					+ phase * float(w1.get("phase_mul", WOBBLE_PHASE_2))
+				)
+			)
+			* float(w1.get("amp", WOBBLE_AMP_2))
+		)
+		+ (
+			sin(ang * float(w2.get("freq", WOBBLE_FREQ_3)) + float(w2.get("phase", WOBBLE_PHASE_3)))
+			* float(w2.get("amp", WOBBLE_AMP_3))
+		)
 	)
 	return sim.spatial._dist_point(mid, mid, x, y) <= reach + wobble
 
@@ -418,6 +451,17 @@ func open_ground(cx: int, cy: int, lx: int, ly: int) -> bool:
 
 ## Carves lakes and shore water on the home chunk tile buffer.
 func paint_water(tiles: PackedByteArray, cx: int, cy: int) -> PackedByteArray:
+	var lake_side := IslandLabTune.nest_f("water", "lake_side", LAKE_SIDE_OFFSET)
+	var lake_away := IslandLabTune.nest_f("water", "lake_away", LAKE_AWAY_OFFSET)
+	var lake_camp := IslandLabTune.nest_f("water", "lake_camp", LAKE_CAMP_CLEAR)
+	var lake_rx := IslandLabTune.nest_f("water", "lake_rx", LAKE_RX)
+	var lake_ry := IslandLabTune.nest_f("water", "lake_ry", LAKE_RY)
+	var lake_min := IslandLabTune.nest_i("water", "lake_min_cells", LAKE_MIN_CELLS)
+	var pond_side := IslandLabTune.nest_f("water", "pond_side", POND_SIDE_OFFSET)
+	var pond_camp := IslandLabTune.nest_f("water", "pond_camp", POND_CAMP_CLEAR)
+	var pond_r := IslandLabTune.nest_f("water", "pond_r", POND_RADIUS)
+	var feat_clear := IslandLabTune.nest_f("water", "feature_clear", WATER_FEATURE_CLEAR)
+	var bld_clear := IslandLabTune.nest_f("water", "building_clear", WATER_BUILDING_CLEAR)
 	var outward := Vector2(1, 0)
 	if absi(int(sim.world_seed)) % 2 == 1:
 		outward = Vector2(-1, 0)
@@ -429,19 +473,19 @@ func paint_water(tiles: PackedByteArray, cx: int, cy: int) -> PackedByteArray:
 	var origin := Vector2(
 		float(cx * Catalog.CHUNK * Catalog.TILE), float(cy * Catalog.CHUNK * Catalog.TILE)
 	)
-	var lake := Vector2(mid, mid) + side * LAKE_SIDE_OFFSET + away * LAKE_AWAY_OFFSET
+	var lake := Vector2(mid, mid) + side * lake_side + away * lake_away
 	var made := 0
 	for ly in Catalog.CHUNK:
 		for lx in Catalog.CHUNK:
 			if not wet_cell(
-				tiles, lx, ly, mid, origin, lake, side, lake, LAKE_CAMP_CLEAR, LAKE_RX, LAKE_RY, 0.0
+				tiles, lx, ly, mid, origin, lake, side, lake, lake_camp, lake_rx, lake_ry, 0.0
 			):
 				continue
 			tiles[ly * Catalog.CHUNK + lx] = Catalog.TILE_WATER
 			made += 1
-	if made >= LAKE_MIN_CELLS:
+	if made >= lake_min:
 		return tiles
-	var inland := Vector2(mid, mid) + side * POND_SIDE_OFFSET
+	var inland := Vector2(mid, mid) + side * pond_side
 	for ly in Catalog.CHUNK:
 		for lx in Catalog.CHUNK:
 			var idx := ly * Catalog.CHUNK + lx
@@ -454,15 +498,15 @@ func paint_water(tiles: PackedByteArray, cx: int, cy: int) -> PackedByteArray:
 				continue
 			var px := float(lx * Catalog.TILE + HALF_TILE)
 			var py := float(ly * Catalog.TILE + HALF_TILE)
-			if sim.spatial._dist_point(mid, mid, px, py) < POND_CAMP_CLEAR:
+			if sim.spatial._dist_point(mid, mid, px, py) < pond_camp:
 				continue
-			if sim.spatial._dist_point(inland.x, inland.y, px, py) > POND_RADIUS:
+			if sim.spatial._dist_point(inland.x, inland.y, px, py) > pond_r:
 				continue
 			var wx := origin.x + px
 			var wy := origin.y + py
 			if (
-				not sim.world_entities._feature_at(wx, wy, WATER_FEATURE_CLEAR).is_empty()
-				or not sim.world_entities._building_at(wx, wy, WATER_BUILDING_CLEAR).is_empty()
+				not sim.world_entities._feature_at(wx, wy, feat_clear).is_empty()
+				or not sim.world_entities._building_at(wx, wy, bld_clear).is_empty()
 			):
 				continue
 			tiles[idx] = Catalog.TILE_WATER
@@ -484,6 +528,8 @@ func wet_cell(
 	bay_ry: float,
 	pond_r: float
 ) -> bool:
+	var feat_clear := IslandLabTune.nest_f("water", "feature_clear", WATER_FEATURE_CLEAR)
+	var bld_clear := IslandLabTune.nest_f("water", "building_clear", WATER_BUILDING_CLEAR)
 	var idx := ly * Catalog.CHUNK + lx
 	var tile := int(tiles[idx])
 	if tile != Catalog.TILE_GRASS and tile != Catalog.TILE_DIRT and tile != Catalog.TILE_BLOOM:
@@ -495,8 +541,8 @@ func wet_cell(
 	var wx := origin.x + px
 	var wy := origin.y + py
 	if (
-		not sim.world_entities._feature_at(wx, wy, WATER_FEATURE_CLEAR).is_empty()
-		or not sim.world_entities._building_at(wx, wy, WATER_BUILDING_CLEAR).is_empty()
+		not sim.world_entities._feature_at(wx, wy, feat_clear).is_empty()
+		or not sim.world_entities._building_at(wx, wy, bld_clear).is_empty()
 	):
 		return false
 	if ellipse(px, py, bay, away, bay_rx, bay_ry) <= 1.0:
@@ -548,8 +594,9 @@ func nearest_point(px: float, py: float, points: Array[Vector2]) -> float:
 
 ## Per-cell density jitter so forests clump instead of tiling evenly.
 func tree_jitter(cx: int, cy: int, lx: int, ly: int) -> float:
-	# 0.25..1.75 — same mean density, more patchy clumps and gaps.
-	return JITTER_MIN + float(sim.spatial._rand(cx, cy, lx, ly, SALT_TREE_JITTER)) * JITTER_SPAN
+	var j_min := IslandLabTune.nest_f("trees", "jitter_min", JITTER_MIN)
+	var j_span := IslandLabTune.nest_f("trees", "jitter_span", JITTER_SPAN)
+	return j_min + float(sim.spatial._rand(cx, cy, lx, ly, SALT_TREE_JITTER)) * j_span
 
 
 ## Stochastic tree roll from grove proximity and jitter.
@@ -560,25 +607,37 @@ func wants_tree(cx: int, cy: int, lx: int, ly: int) -> bool:
 		return false
 	var px := float(lx * Catalog.TILE + HALF_TILE)
 	var py := float(ly * Catalog.TILE + HALF_TILE)
+	var grove_count := IslandLabTune.nest_i("trees", "grove_count", GROVE_COUNT)
+	var grove_pad := IslandLabTune.nest_f("trees", "grove_spawn_pad", GROVE_SPAWN_PAD)
+	var grove_apart := IslandLabTune.nest_f("trees", "grove_apart", GROVE_APART)
 	var near := nearest_point(
 		px,
 		py,
-		pick_points(cx, cy, GROVE_COUNT, sim.SPAWN_CLEAR + GROVE_SPAWN_PAD, GROVE_APART, GROVE_SALT)
+		pick_points(cx, cy, grove_count, sim.SPAWN_CLEAR + grove_pad, grove_apart, GROVE_SALT)
 	)
 	var jitter := tree_jitter(cx, cy, lx, ly)
 	var inner := (
-		GROVE_INNER_BASE
-		+ float(sim.spatial._rand(cx, cy, lx, ly, SALT_GROVE_INNER)) * GROVE_INNER_JITTER
+		IslandLabTune.nest_f("trees", "inner_base", GROVE_INNER_BASE)
+		+ (
+			float(sim.spatial._rand(cx, cy, lx, ly, SALT_GROVE_INNER))
+			* IslandLabTune.nest_f("trees", "inner_jitter", GROVE_INNER_JITTER)
+		)
 	)
 	var outer := (
-		GROVE_OUTER_BASE
-		+ float(sim.spatial._rand(cx, cy, lx, ly, SALT_GROVE_OUTER)) * GROVE_OUTER_JITTER
+		IslandLabTune.nest_f("trees", "outer_base", GROVE_OUTER_BASE)
+		+ (
+			float(sim.spatial._rand(cx, cy, lx, ly, SALT_GROVE_OUTER))
+			* IslandLabTune.nest_f("trees", "outer_jitter", GROVE_OUTER_JITTER)
+		)
 	)
+	var p_inner := IslandLabTune.nest_f("trees", "want_p_inner", WANT_TREE_P_INNER)
+	var p_outer := IslandLabTune.nest_f("trees", "want_p_outer", WANT_TREE_P_OUTER)
+	var p_far := IslandLabTune.nest_f("trees", "want_p_far", WANT_TREE_P_FAR)
 	if near < inner:
-		return float(sim.spatial._rand(cx, cy, lx, ly, SALT_TREE)) < WANT_TREE_P_INNER * jitter
+		return float(sim.spatial._rand(cx, cy, lx, ly, SALT_TREE)) < p_inner * jitter
 	if near < outer:
-		return float(sim.spatial._rand(cx, cy, lx, ly, SALT_TREE)) < WANT_TREE_P_OUTER * jitter
-	return float(sim.spatial._rand(cx, cy, lx, ly, SALT_TREE)) < WANT_TREE_P_FAR * jitter
+		return float(sim.spatial._rand(cx, cy, lx, ly, SALT_TREE)) < p_outer * jitter
+	return float(sim.spatial._rand(cx, cy, lx, ly, SALT_TREE)) < p_far * jitter
 
 
 ## Counts live features of one kind on a chunk.
@@ -637,9 +696,27 @@ func prop_targets(cx: int, cy: int) -> Dictionary:
 		for lx in Catalog.CHUNK:
 			if open_ground(cx, cy, lx, ly):
 				inland += 1
-	var trees_want := mini(TREES_MAX, maxi(TREES_MIN, inland / TREES_CELLS_PER))
-	var stones_want := mini(STONES_MAX, maxi(STONES_MIN, inland / STONES_CELLS_PER))
-	var ore_want := mini(ORE_MAX, maxi(ORE_MIN, inland / ORE_CELLS_PER))
+	var trees_want := mini(
+		IslandLabTune.nest_i("trees", "max", TREES_MAX),
+		maxi(
+			IslandLabTune.nest_i("trees", "min", TREES_MIN),
+			inland / maxi(1, IslandLabTune.nest_i("trees", "cells_per", TREES_CELLS_PER))
+		)
+	)
+	var stones_want := mini(
+		IslandLabTune.nest_i("rocks", "max", STONES_MAX),
+		maxi(
+			IslandLabTune.nest_i("rocks", "min", STONES_MIN),
+			inland / maxi(1, IslandLabTune.nest_i("rocks", "cells_per", STONES_CELLS_PER))
+		)
+	)
+	var ore_want := mini(
+		IslandLabTune.nest_i("rocks", "ore_max", ORE_MAX),
+		maxi(
+			IslandLabTune.nest_i("rocks", "ore_min", ORE_MIN),
+			inland / maxi(1, IslandLabTune.nest_i("rocks", "ore_cells_per", ORE_CELLS_PER))
+		)
+	)
 	return {"trees": trees_want, "stones": stones_want, "ore": ore_want}
 
 
@@ -647,8 +724,7 @@ func prop_targets(cx: int, cy: int) -> Dictionary:
 func top_up_island(cx: int, cy: int, groves: Array[Vector2], rocks: Array[Vector2]) -> void:
 	if bool(sim.sandbox_mode):
 		return
-	# Inland-only props (no cliff hang) leave less pad than the old coastal fill.
-	# Keep the interior open for buildings, but guarantee a healthy baseline of trees and ores.
+	# Quotas from prop_targets (clamp inland/cells_per into min..max) are hard targets.
 	var want: Dictionary = prop_targets(cx, cy)
 	var trees := count_kind_on(cx, cy, Catalog.FEAT_TREE)
 	var stones := (
@@ -701,12 +777,71 @@ func top_up_island(cx: int, cy: int, groves: Array[Vector2], rocks: Array[Vector
 			continue
 		ore_rocks += 1
 		stones += 1
+	# Linear fallback when spiral misses (high MIN quotas).
+	if trees < int(want.trees) or stones < int(want.stones) or ore_rocks < int(want.ore):
+		_top_up_scan(cx, cy, want, trees, stones, ore_rocks)
+
+
+## Fills remaining quota by scanning open inland cells in order.
+func _top_up_scan(
+	cx: int, cy: int, want: Dictionary, trees: int, stones: int, ore_rocks: int
+) -> void:
+	var origin := Vector2(
+		float(cx * Catalog.CHUNK * Catalog.TILE), float(cy * Catalog.CHUNK * Catalog.TILE)
+	)
+	for ly in Catalog.CHUNK:
+		for lx in Catalog.CHUNK:
+			if (
+				trees >= int(want.trees)
+				and stones >= int(want.stones)
+				and ore_rocks >= int(want.ore)
+			):
+				return
+			if not open_ground(cx, cy, lx, ly):
+				continue
+			var wx := origin.x + float(lx * Catalog.TILE + HALF_TILE)
+			var wy := origin.y + float(ly * Catalog.TILE + HALF_TILE)
+			if near_spawn(wx, wy):
+				continue
+			if not sim.world_entities._feature_at(wx, wy, FREE_LAND_FEATURE_CLEAR).is_empty():
+				continue
+			if trees < int(want.trees):
+				if not (
+					sim
+					. world_entities
+					. _add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, true)
+					. is_empty()
+				):
+					trees += 1
+				continue
+			if ore_rocks < int(want.ore):
+				if not (
+					sim
+					. world_entities
+					. _add_feature(Catalog.FEAT_ROCK, wx, wy, ORE_ROCK_HP, 1, true)
+					. is_empty()
+				):
+					ore_rocks += 1
+					stones += 1
+				continue
+			if stones < int(want.stones):
+				if not (
+					sim
+					. world_entities
+					. _add_feature(Catalog.FEAT_ROCK, wx, wy, 1, 0, true)
+					. is_empty()
+				):
+					stones += 1
 
 
 ## Seeds trees and rocks only on newly revealed land cells.
 func decorate_fresh(spots: Array[Vector2]) -> void:
 	if bool(sim.sandbox_mode):
 		return
+	var fresh_tree := IslandLabTune.nest_f("trees", "fresh_p", FRESH_TREE_P)
+	var fresh_ore := IslandLabTune.nest_f("rocks", "fresh_ore_cut", FRESH_ORE_ROCK_CUT)
+	var fresh_rock := IslandLabTune.nest_f("rocks", "fresh_rock_cut", FRESH_ROCK_CUT)
+	var fresh_cosmetic := IslandLabTune.nest_f("rocks", "fresh_cosmetic_cut", FRESH_COSMETIC_CUT)
 	# Expansion rings are coastal-heavy; only inland fresh cells can host rooted props.
 	for spot in spots:
 		if near_spawn(spot.x, spot.y):
@@ -719,14 +854,14 @@ func decorate_fresh(spots: Array[Vector2]) -> void:
 		var lx: int = int(sim.spatial._cell_of(spot.x)) - c.x * Catalog.CHUNK
 		var ly: int = int(sim.spatial._cell_of(spot.y)) - c.y * Catalog.CHUNK
 		var roll := float(sim.spatial._rand(c.x, c.y, lx, ly, SALT_FRESH_ROLL))
-		var tree_cut := FRESH_TREE_P * tree_jitter(c.x, c.y, lx, ly)
+		var tree_cut := fresh_tree * tree_jitter(c.x, c.y, lx, ly)
 		if roll < tree_cut:
 			sim.world_entities._add_feature(Catalog.FEAT_TREE, spot.x, spot.y, 1, 0, true)
-		elif roll < tree_cut + FRESH_ORE_ROCK_CUT:
+		elif roll < tree_cut + fresh_ore:
 			sim.world_entities._add_feature(Catalog.FEAT_ROCK, spot.x, spot.y, ORE_ROCK_HP, 1, true)
-		elif roll < tree_cut + FRESH_ROCK_CUT:
+		elif roll < tree_cut + fresh_rock:
 			sim.world_entities._add_feature(Catalog.FEAT_ROCK, spot.x, spot.y, 1, 0, true)
-		elif roll < tree_cut + FRESH_COSMETIC_CUT:
+		elif roll < tree_cut + fresh_cosmetic:
 			sim.world_entities._scatter_one(c.x, c.y, spot.x, spot.y, lx, ly)
 
 
@@ -734,16 +869,32 @@ func decorate_fresh(spots: Array[Vector2]) -> void:
 func scatter_island(cx: int, cy: int) -> void:
 	if bool(sim.sandbox_mode):
 		return
+	var grove_count := IslandLabTune.nest_i("trees", "grove_count", GROVE_COUNT)
+	var grove_pad := IslandLabTune.nest_f("trees", "grove_spawn_pad", GROVE_SPAWN_PAD)
+	var grove_apart := IslandLabTune.nest_f("trees", "grove_apart", GROVE_APART)
+	var rock_count := IslandLabTune.nest_i("rocks", "cluster_count", ROCK_CLUSTER_COUNT)
+	var rock_pad := IslandLabTune.nest_f("rocks", "cluster_spawn_pad", ROCK_CLUSTER_SPAWN_PAD)
+	var rock_apart := IslandLabTune.nest_f("rocks", "cluster_apart", ROCK_CLUSTER_APART)
+	var p_inner := IslandLabTune.nest_f("trees", "scatter_p_inner", SCATTER_P_INNER)
+	var p_outer := IslandLabTune.nest_f("trees", "scatter_p_outer", SCATTER_P_OUTER)
+	var ore_ring := IslandLabTune.nest_f("rocks", "ore_ring", ROCK_ORE_RING)
+	var ore_p := IslandLabTune.nest_f("rocks", "ore_p", ROCK_ORE_P)
+	var rock_ring := IslandLabTune.nest_f("rocks", "ring", ROCK_RING)
+	var rock_p := IslandLabTune.nest_f("rocks", "p", ROCK_P)
+	var ore_odds := IslandLabTune.nest_f("rocks", "ore_odds", ROCK_ORE_ODDS)
+	var cosmetic_min := IslandLabTune.nest_f("rocks", "cosmetic_min_grove", COSMETIC_MIN_GROVE_DIST)
+	var want: Dictionary = prop_targets(cx, cy)
+	var trees_cap := int(want.trees)
+	var stones_cap := int(want.stones)
+	var ore_cap := int(want.ore)
+	var trees_n := 0
+	var stones_n := 0
+	var ore_n := 0
 	var groves := pick_points(
-		cx, cy, GROVE_COUNT, sim.SPAWN_CLEAR + GROVE_SPAWN_PAD, GROVE_APART, GROVE_SALT
+		cx, cy, grove_count, sim.SPAWN_CLEAR + grove_pad, grove_apart, GROVE_SALT
 	)
 	var rocks := pick_points(
-		cx,
-		cy,
-		ROCK_CLUSTER_COUNT,
-		sim.SPAWN_CLEAR + ROCK_CLUSTER_SPAWN_PAD,
-		ROCK_CLUSTER_APART,
-		ROCK_CLUSTER_SALT
+		cx, cy, rock_count, sim.SPAWN_CLEAR + rock_pad, rock_apart, ROCK_CLUSTER_SALT
 	)
 	var origin := Vector2(
 		float(cx * Catalog.CHUNK * Catalog.TILE), float(cy * Catalog.CHUNK * Catalog.TILE)
@@ -762,39 +913,76 @@ func scatter_island(cx: int, cy: int) -> void:
 			var rock := nearest_point(px, py, rocks)
 			var jitter := tree_jitter(cx, cy, lx, ly)
 			var inner := (
-				GROVE_INNER_BASE
-				+ float(sim.spatial._rand(cx, cy, lx, ly, SALT_GROVE_INNER)) * GROVE_INNER_JITTER
+				IslandLabTune.nest_f("trees", "inner_base", GROVE_INNER_BASE)
+				+ (
+					float(sim.spatial._rand(cx, cy, lx, ly, SALT_GROVE_INNER))
+					* IslandLabTune.nest_f("trees", "inner_jitter", GROVE_INNER_JITTER)
+				)
 			)
 			var outer := (
-				GROVE_OUTER_BASE
-				+ float(sim.spatial._rand(cx, cy, lx, ly, SALT_GROVE_OUTER)) * GROVE_OUTER_JITTER
+				IslandLabTune.nest_f("trees", "outer_base", GROVE_OUTER_BASE)
+				+ (
+					float(sim.spatial._rand(cx, cy, lx, ly, SALT_GROVE_OUTER))
+					* IslandLabTune.nest_f("trees", "outer_jitter", GROVE_OUTER_JITTER)
+				)
 			)
 			if (
-				grove < inner
-				and float(sim.spatial._rand(cx, cy, lx, ly, SALT_TREE)) < SCATTER_P_INNER * jitter
+				trees_n < trees_cap
+				and grove < inner
+				and float(sim.spatial._rand(cx, cy, lx, ly, SALT_TREE)) < p_inner * jitter
 			):
-				sim.world_entities._add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, true)
+				if not (
+					sim
+					. world_entities
+					. _add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, true)
+					. is_empty()
+				):
+					trees_n += 1
 			elif (
-				grove < outer
-				and float(sim.spatial._rand(cx, cy, lx, ly, SALT_TREE)) < SCATTER_P_OUTER * jitter
+				trees_n < trees_cap
+				and grove < outer
+				and float(sim.spatial._rand(cx, cy, lx, ly, SALT_TREE)) < p_outer * jitter
 			):
-				sim.world_entities._add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, true)
+				if not (
+					sim
+					. world_entities
+					. _add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, true)
+					. is_empty()
+				):
+					trees_n += 1
 			elif (
-				rock < ROCK_ORE_RING
-				and sim.spatial._rand(cx, cy, lx, ly, SALT_ROCK_ORE_ROLL) < ROCK_ORE_P
+				ore_n < ore_cap
+				and stones_n < stones_cap
+				and rock < ore_ring
+				and sim.spatial._rand(cx, cy, lx, ly, SALT_ROCK_ORE_ROLL) < ore_p
 			):
-				sim.world_entities._add_feature(Catalog.FEAT_ROCK, wx, wy, ORE_ROCK_HP, 1, true)
-			elif rock < ROCK_RING and sim.spatial._rand(cx, cy, lx, ly, SALT_ROCK_ROLL) < ROCK_P:
-				var ore := 1 if sim.spatial._rand(cx, cy, lx, ly, SALT_ORE) < ROCK_ORE_ODDS else 0
-				sim.world_entities._add_feature(Catalog.FEAT_ROCK, wx, wy, 1 + ore, ore, true)
-			elif grove > COSMETIC_MIN_GROVE_DIST:
+				if not (
+					sim
+					. world_entities
+					. _add_feature(Catalog.FEAT_ROCK, wx, wy, ORE_ROCK_HP, 1, true)
+					. is_empty()
+				):
+					ore_n += 1
+					stones_n += 1
+			elif (
+				stones_n < stones_cap
+				and rock < rock_ring
+				and sim.spatial._rand(cx, cy, lx, ly, SALT_ROCK_ROLL) < rock_p
+			):
+				var ore := 1 if sim.spatial._rand(cx, cy, lx, ly, SALT_ORE) < ore_odds else 0
+				if ore > 0 and ore_n >= ore_cap:
+					ore = 0
+				if not (
+					sim
+					. world_entities
+					. _add_feature(Catalog.FEAT_ROCK, wx, wy, 1 + ore, ore, true)
+					. is_empty()
+				):
+					stones_n += 1
+					if ore > 0:
+						ore_n += 1
+			elif grove > cosmetic_min:
 				sim.world_entities._scatter_one(cx, cy, wx, wy, lx, ly)
-	for rp in rocks:
-		var bx := origin.x + rp.x
-		var by := origin.y + rp.y
-		if near_spawn(bx, by):
-			continue
-		sim.world_entities._add_feature(Catalog.FEAT_BIGROCK, bx, by, BIGROCK_HP, 1, true)
 	top_up_island(cx, cy, groves, rocks)
 
 
@@ -807,7 +995,7 @@ func shape_island() -> int:
 	sim._shaping_island = true
 	var mid := island_mid()
 	var reach := island_reach()
-	var pad := ISLAND_CHUNK_PAD
+	var pad := island_chunk_pad()
 	var phase := float(absi(int(sim.world_seed) % PHASE_SEED_MOD)) * PHASE_SEED_SCALE
 	var size := chunk_size_world()
 	var x0 := int(floor((mid - reach - pad) / size))
@@ -894,6 +1082,8 @@ func shape_island() -> int:
 	if not changed:
 		sim._shaping_island = false
 		return 0
+	# Only drop props whose tile vanished. Do not cull rooted props when the
+	# coast moves — that churned older-tier obstacles on every growth.
 	for feat in sim.features:
 		if feat.dead:
 			continue
@@ -902,33 +1092,15 @@ func shape_island() -> int:
 		var under: int = int(sim.collision._tile_at(float(feat.x), float(feat.y)))
 		if under == Catalog.TILE_VOID or under == Catalog.TILE_WATER:
 			sim.world_entities._kill_feature(feat)
-		elif (
-			bool(feat.get("rooted", false))
-			and not sim.world_entities._is_mine_node(int(feat.kind))
-			and not sim.collision._land_inland(float(feat.x), float(feat.y))
-		):
-			sim.world_entities._kill_feature(feat)
-	var new_set := {}
 	for c in new_chunks:
 		if c.x == 0 and c.y == 0:
 			continue
-		new_set["%d,%d" % [c.x, c.y]] = true
+		# scatter_island already top_ups this chunk; skip re-top_up of old land.
 		scatter_island(c.x, c.y)
 		seed_mine_nodes(c.x, c.y)
+	# New grass only — never densify rings that already had obstacles.
 	decorate_fresh(fresh)
 	for c in touched:
-		var groves: Array[Vector2] = pick_points(
-			c.x, c.y, GROVE_COUNT, sim.SPAWN_CLEAR + GROVE_SPAWN_PAD, GROVE_APART, GROVE_SALT
-		)
-		var rocks: Array[Vector2] = pick_points(
-			c.x,
-			c.y,
-			ROCK_CLUSTER_COUNT,
-			sim.SPAWN_CLEAR + ROCK_CLUSTER_SPAWN_PAD,
-			ROCK_CLUSTER_APART,
-			ROCK_CLUSTER_SALT
-		)
-		top_up_island(c.x, c.y, groves, rocks)
 		if count_mine_nodes(c.x, c.y) < 1:
 			seed_mine_nodes(c.x, c.y)
 	seed_mine_nodes(0, 0)

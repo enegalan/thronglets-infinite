@@ -7,6 +7,8 @@ const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 
 ## Closest allowed camera zoom (wide view).
 const ZOOM_MIN := 0.7
+## Absolute floor when labs bypass [constant ZOOM_MIN].
+const ZOOM_ABS_MIN := 0.05
 ## Furthest allowed camera zoom (tight view).
 const ZOOM_MAX := 2.00
 ## Multiplier applied per wheel notch or zoom hotkey step.
@@ -106,10 +108,14 @@ func end_drag() -> void:
 	dragging = false
 
 
-## Sets absolute zoom [param level] within min/max bounds.
-func set_zoom(level: float) -> void:
+## Sets absolute zoom [param level]. When [param respect_limits] is false, only
+## [constant ZOOM_ABS_MIN] applies (island lab / infinite tiers).
+func set_zoom(level: float, respect_limits: bool = true) -> void:
 	clear_zoom_anim()
-	zoom_level = clampf(level, ZOOM_MIN, ZOOM_MAX)
+	if respect_limits:
+		zoom_level = clampf(level, ZOOM_MIN, ZOOM_MAX)
+	else:
+		zoom_level = maxf(level, ZOOM_ABS_MIN)
 	_apply_zoom()
 
 

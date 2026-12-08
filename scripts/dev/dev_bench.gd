@@ -22,6 +22,8 @@ const AnimTune := preload("res://scripts/data/tune/anim_tune.gd")
 const TiovivoLabTune := preload("res://scripts/data/tune/tiovivo_lab_tune.gd")
 ## Path mask → atlas piece lab (dev/path_lab.json).
 const PathLabScript := preload("res://scripts/dev/path_lab.gd")
+## Island shape + biome density lab (dev/island_lab.json).
+const IslandLabScript := preload("res://scripts/dev/island_lab.gd")
 const WorldBootstrap := preload("res://scripts/presentation/world/world_bootstrap.gd")
 
 # --- Stage and camera ---
@@ -356,6 +358,8 @@ var effect_mode := false
 var lab_mode := false
 ## Path piece lab (mask gallery + sprite picker).
 var path_lab = null
+## Island generation lab child (null until setup).
+var island_lab = null
 ## Reserved uid for the staged effect thronglet instance.
 const EFFECT_ACTIVE_UID := -2
 ## Left rail for clip list and anim tuning in throng mode.
@@ -527,6 +531,9 @@ func setup(host) -> void:
 	path_lab = PathLabScript.new()
 	path_lab.setup(main, self, _theme())
 	add_child(path_lab)
+	island_lab = IslandLabScript.new()
+	island_lab.setup(main, self, _theme())
+	add_child(island_lab)
 
 
 ## Resets modes, loads saved tunes, shows prop rail, and frames the pad.
@@ -546,6 +553,8 @@ func open() -> void:
 	lab_mode = false
 	if path_lab != null:
 		path_lab.close()
+	if island_lab != null:
+		island_lab.close()
 	rail.visible = true
 	bar.visible = true
 	if throng_rail:
@@ -624,6 +633,10 @@ func close() -> void:
 		path_lab.dispose()
 		path_lab.queue_free()
 		path_lab = null
+	if island_lab != null:
+		island_lab.dispose()
+		island_lab.queue_free()
+		island_lab = null
 
 
 ## Paints placed props or lab/effect previews and syncs playheads each frame.
@@ -633,6 +646,9 @@ func tick() -> void:
 	_advance()
 	if path_lab != null and path_lab.is_open():
 		path_lab.tick()
+		return
+	if island_lab != null and island_lab.is_open():
+		island_lab.tick()
 		return
 	if lab_mode:
 		_lab_drag_update()
@@ -1313,8 +1329,13 @@ func _cell_of(at: Vector2) -> Vector2i:
 	return Vector2i(int(floor(at.x / tile)), int(floor(at.y / tile)))
 
 
-## Whether a grid cell lies inside PAD_MIN..PAD_MAX.
+## Whether a grid cell lies inside the active pad (island preview expands it).
 func _in_pad(cell: Vector2i) -> bool:
+	if island_lab != null and island_lab.is_open():
+		var bounds: Vector2i = island_lab.preview_bounds()
+		return (
+			cell.x >= bounds.x and cell.x <= bounds.y and cell.y >= bounds.x and cell.y <= bounds.y
+		)
 	return cell.x >= PAD_MIN and cell.x <= PAD_MAX and cell.y >= PAD_MIN and cell.y <= PAD_MAX
 
 
@@ -1545,6 +1566,7 @@ func _build_ui() -> void:
 	actions.add_child(_text_button("EFFECTS", _show_effects))
 	actions.add_child(_text_button("LAB TIOVIVO", _show_lab))
 	actions.add_child(_text_button("LAB PATH", _show_path_lab))
+	actions.add_child(_text_button("LAB ISLA", _show_island_lab))
 	actions.add_child(_text_button("MENU", main.dev_client.leave_bench))
 	status = Label.new()
 	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2040,6 +2062,7 @@ func _build_throng_ui(theme: Theme, root: Control) -> void:
 	save_row.add_child(_text_button("EFFECTS", _show_effects))
 	save_row.add_child(_text_button("LAB TIOVIVO", _show_lab))
 	save_row.add_child(_text_button("LAB PATH", _show_path_lab))
+	save_row.add_child(_text_button("LAB ISLA", _show_island_lab))
 	save_row.add_child(_text_button("MENU", main.dev_client.leave_bench))
 	throng_status = Label.new()
 	throng_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2118,6 +2141,7 @@ func _build_effect_ui(theme: Theme, root: Control) -> void:
 	actions.add_child(_text_button("ANIM", _show_throng))
 	actions.add_child(_text_button("LAB TIOVIVO", _show_lab))
 	actions.add_child(_text_button("LAB PATH", _show_path_lab))
+	actions.add_child(_text_button("LAB ISLA", _show_island_lab))
 	actions.add_child(_text_button("MENU", main.dev_client.leave_bench))
 	effect_status = Label.new()
 	effect_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2825,6 +2849,8 @@ func _show_throng() -> void:
 	lab_mode = false
 	if path_lab != null:
 		path_lab.close()
+	if island_lab != null:
+		island_lab.close()
 	rail.visible = false
 	bar.visible = false
 	if effect_rail:
@@ -2861,6 +2887,8 @@ func _show_props() -> void:
 	lab_mode = false
 	if path_lab != null:
 		path_lab.close()
+	if island_lab != null:
+		island_lab.close()
 	if throng_rail:
 		throng_rail.visible = false
 	if throng_bar:
@@ -2891,6 +2919,8 @@ func _show_effects() -> void:
 	lab_mode = false
 	if path_lab != null:
 		path_lab.close()
+	if island_lab != null:
+		island_lab.close()
 	rail.visible = false
 	bar.visible = false
 	if throng_rail:
@@ -2917,6 +2947,8 @@ func _show_path_lab() -> void:
 	throng_mode = false
 	effect_mode = false
 	lab_mode = false
+	if island_lab != null:
+		island_lab.close()
 	rail.visible = false
 	bar.visible = false
 	if throng_rail:
@@ -2941,6 +2973,39 @@ func _show_path_lab() -> void:
 	main.camera.position = main.cam_rig.to_iso(Catalog.cell_world(LAB_CAM_CELL))
 	if path_lab != null:
 		path_lab.open()
+	queue_redraw()
+	_refresh_status()
+
+
+## Switches UI to island shape + biome density lab.
+func _show_island_lab() -> void:
+	throng_mode = false
+	effect_mode = false
+	lab_mode = false
+	if path_lab != null:
+		path_lab.close()
+	rail.visible = false
+	bar.visible = false
+	if throng_rail:
+		throng_rail.visible = false
+	if throng_bar:
+		throng_bar.visible = false
+	if effect_rail:
+		effect_rail.visible = false
+	if effect_bar:
+		effect_bar.visible = false
+	if lab_rail:
+		lab_rail.visible = false
+	if lab_bar:
+		lab_bar.visible = false
+	if effect_ring:
+		effect_ring.visible = false
+	_hide_effect_need_bars()
+	_clear_placed()
+	main.world_drawer.paint_props([])
+	_paint_ground()
+	if island_lab != null:
+		island_lab.open()
 	queue_redraw()
 	_refresh_status()
 
@@ -3759,6 +3824,8 @@ func _show_lab() -> void:
 	lab_mode = true
 	if path_lab != null:
 		path_lab.close()
+	if island_lab != null:
+		island_lab.close()
 	rail.visible = false
 	bar.visible = false
 	if throng_rail:
@@ -3991,6 +4058,7 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 	actions.add_child(_text_button("ANIM", _show_throng))
 	actions.add_child(_text_button("EFFECTS", _show_effects))
 	actions.add_child(_text_button("LAB PATH", _show_path_lab))
+	actions.add_child(_text_button("LAB ISLA", _show_island_lab))
 	actions.add_child(_text_button("MENU", main.dev_client.leave_bench))
 	lab_status = Label.new()
 	lab_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -920,8 +920,6 @@ func _prep_shot_world() -> void:
 		{"kind": Catalog.FEAT_ORE_SUPER, "ore": 4},
 		{"kind": Catalog.FEAT_ORE_ULTRA, "ore": 5},
 		{"kind": Catalog.FEAT_MONOLITH, "ore": 0},
-		{"kind": Catalog.FEAT_COSMETIC, "ore": 0},
-		{"kind": Catalog.FEAT_COSMETIC_BAD, "ore": 0},
 		{"kind": Catalog.FEAT_FIRE, "ore": 0},
 		{"kind": Catalog.FEAT_TOTEM, "ore": 0},
 	]
