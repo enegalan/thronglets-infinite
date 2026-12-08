@@ -410,6 +410,76 @@ func _prep_shot_market() -> void:
 	print("SHOT MARKET READY market=%s at=%s gems=%s" % [sim.dev.shot_factory, at, sim.gems])
 
 
+## Screenshot setup: capacity meter staging unlocked; capture places each case.
+func _prep_shot_capacity() -> void:
+	sim.unlocks.dwelling = true
+	sim.unlocks.fancy = true
+	sim.unlocks.theatre = true
+	sim.unlocks.mine = true
+	sim.unlocks.mine2 = true
+	_clear_shot_props()
+	sim.dev.shot_focus = Vector2(256.0, 256.0)
+	sim.dev.shot_span = 90.0
+	sim.view_rect = Rect2(
+		sim.dev.shot_focus.x - sim.dev.shot_span,
+		sim.dev.shot_focus.y - sim.dev.shot_span,
+		sim.dev.shot_span * 2.0,
+		sim.dev.shot_span * 2.0
+	)
+	sim.smoke_hold = true
+	print("SHOT CAPACITY READY")
+
+
+## Places one building for capacity shots and sets visit guests or mine buffer.
+func _shot_stage_capacity(kind: int, filled: int) -> Dictionary:
+	_clear_shot_props()
+	var at: Vector2 = _shot_force_pad(kind, 256.0, 256.0)
+	var b: Dictionary = sim.world_entities._add_building(kind, at.x, at.y)
+	if b.is_empty():
+		for n in 8:
+			var nx := at.x + float((n % 4) - 1) * float(Catalog.TILE)
+			var ny := at.y + float(int(n / 4) - 1) * float(Catalog.TILE)
+			_shot_force_pad(kind, nx, ny)
+			b = sim.world_entities._add_building(kind, nx, ny)
+			if not b.is_empty():
+				break
+	if b.is_empty():
+		return {"error": "place kind=%s" % kind}
+	if sim.building_sim._is_mine_kind(kind):
+		var cap: int = int(sim.building_sim._mine_stock_cap(b))
+		b.buffer = clampi(filled, 0, cap)
+		b.active = int(b.buffer) > 0
+	else:
+		var rule: Dictionary = sim.building_sim._visit_rule(kind)
+		var cap2: int = maxi(1, int(rule.get("cap", 1)))
+		var n: int = clampi(filled, 0, cap2)
+		var guests: Array = []
+		for _i in n:
+			var tid: int = int(
+				sim.world_entities._push_slot_quiet(
+					float(b.x) + 400.0, float(b.y) + 400.0, 90.0, 90.0, 90.0, 90.0, 0
+				)
+			)
+			if tid < 0:
+				continue
+			guests.append({"id": tid, "left": 99.0})
+			if tid < sim.link_guest.size():
+				sim.link_guest[tid] = int(b.id)
+		b.guests = guests
+		b.active = n > 0
+	sim.dev.shot_focus = Vector2(float(b.x), float(b.y))
+	sim.dev.shot_span = 70.0
+	sim.view_rect = Rect2(
+		sim.dev.shot_focus.x - sim.dev.shot_span,
+		sim.dev.shot_focus.y - sim.dev.shot_span,
+		sim.dev.shot_span * 2.0,
+		sim.dev.shot_span * 2.0
+	)
+	sim.spatial._rebuild_hash()
+	sim.smoke_hold = true
+	return {"building": b, "info": sim.building_sim.capacity_info(b)}
+
+
 ## Screenshot setup: unlocks major buildings and frames the goo comparison scene.
 func _prep_shot_bld_goo() -> void:
 	# Capture harness places each idle|active|goo row and the mop pair.

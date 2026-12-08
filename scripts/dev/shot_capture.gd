@@ -92,6 +92,8 @@ var bld_info_phase := 0
 var market_phase := 0
 ## Green tool outlines vs orange building select phase.
 var outline_phase := 0
+## Capacity meter suite phase index.
+var capacity_phase := 0
 
 
 ## Caches Main and ThrongletSimServer references for shot runs.
@@ -128,6 +130,9 @@ func tick_shot() -> void:
 		return
 	if sim.dev.shot_blood:
 		_tick_shot_blood()
+		return
+	if sim.dev.shot_capacity:
+		_tick_shot_capacity()
 		return
 	if sim.dev.shot_fx:
 		_tick_shot_fx()
@@ -1335,6 +1340,97 @@ func _bld_goo_assert_overlays(row: Dictionary, name: String) -> bool:
 			return false
 	print("SHOT BLD GOO OK %s idle/active/goo sprites+scale" % name)
 	return true
+
+
+## Captures CapacityMeter partial/full cases for dwell and mine.
+func _tick_shot_capacity() -> void:
+	var cases := [
+		{
+			"kind": Catalog.BLD_DWELL,
+			"filled": 2,
+			"path": "res://shots/capacity_dwell_partial.png",
+			"name": "dwell_partial",
+		},
+		{
+			"kind": Catalog.BLD_DWELL,
+			"filled": 4,
+			"path": "res://shots/capacity_dwell_full.png",
+			"name": "dwell_full",
+		},
+		{
+			"kind": Catalog.BLD_MINE,
+			"filled": 3,
+			"path": "res://shots/capacity_mine_partial.png",
+			"name": "mine_partial",
+		},
+		{
+			"kind": Catalog.BLD_MINE,
+			"filled": 5,
+			"path": "res://shots/capacity_mine_full.png",
+			"name": "mine_full",
+		},
+		{
+			"kind": Catalog.BLD_FANCY,
+			"filled": 5,
+			"path": "res://shots/capacity_fancy_partial.png",
+			"name": "fancy_partial",
+		},
+		{
+			"kind": Catalog.BLD_THEATRE,
+			"filled": 1,
+			"path": "res://shots/capacity_theatre_partial.png",
+			"name": "theatre_partial",
+		},
+		{
+			"kind": Catalog.BLD_THEATRE,
+			"filled": 18,
+			"path": "res://shots/capacity_theatre_full.png",
+			"name": "theatre_full",
+		},
+	]
+	_bld_goo_hide_ui()
+	if capacity_phase >= cases.size():
+		done = true
+		print("SHOT CAPACITY DONE")
+		main.get_tree().quit(0)
+		return
+	var spec: Dictionary = cases[capacity_phase]
+	if frames == 0:
+		var staged: Dictionary = sim.dev.harness._shot_stage_capacity(
+			int(spec.kind), int(spec.filled)
+		)
+		if staged.has("error"):
+			print("SHOT CAPACITY FAIL %s %s" % [spec.name, staged.error])
+			main.get_tree().quit(1)
+			return
+		var info: Dictionary = staged.info
+		print(
+			(
+				"SHOT CAPACITY PREP %s info=%s text=%s"
+				% [
+					spec.name,
+					info,
+					sim.building_sim.occupancy_text(staged.building),
+				]
+			)
+		)
+		main.set_meta("shot_capacity_info", info)
+	_bld_goo_frame_camera()
+	frames += 1
+	if frames < SETTLE_FRAMES:
+		return
+	RenderingServer.force_draw()
+	var info_now: Dictionary = main.get_meta("shot_capacity_info", {})
+	var want_n := int(spec.filled)
+	if int(info_now.get("n", -1)) != want_n:
+		print("SHOT CAPACITY FAIL %s n=%s want=%s" % [spec.name, info_now.get("n"), want_n])
+		main.get_tree().quit(1)
+		return
+	if not save_shot(main.get_viewport(), str(spec.path)):
+		main.get_tree().quit(1)
+		return
+	capacity_phase += 1
+	frames = 0
 
 
 ## Captures per-kind goo rows and mop logic sweep.
