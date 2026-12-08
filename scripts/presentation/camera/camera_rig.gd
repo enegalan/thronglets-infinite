@@ -12,7 +12,7 @@ const ZOOM_MAX := 2.00
 ## Multiplier applied per wheel notch or zoom hotkey step.
 const ZOOM_STEP := 1.12
 ## Comfortable close zoom when the player taps a thronglet.
-const SELECT_ZOOM := 3.2
+const SELECT_ZOOM := 2.00
 ## World HUD (bubbles, building info) matches this zoom; inverse-scaled otherwise.
 const HUD_ZOOM_REF := 0.475
 ## Per-frame blend toward [member zoom_goal] during select zoom animation.
