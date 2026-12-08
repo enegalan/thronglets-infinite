@@ -3,6 +3,7 @@ class_name WorldMarks
 
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
+const CapacityBarScene := preload("res://scenes/hud/CapacityBar.tscn")
 
 ## Draw layers for world marks (higher draws on top).
 const Z_RING := 5
@@ -43,31 +44,20 @@ const MARKET_SIGN_SCALE := Vector2(0.45, 0.45)
 ## "New item" sign offset above market buildings (px).
 const MARKET_SIGN_OFFSET := Vector2(8, -46)
 
-## Capacity bar size (px).
-const BAR_W := 52.0
-const BAR_H := 10.0
-## Gauge nine-patch horizontal cap width (px).
+## Need-card gauge nine-patch horizontal cap width (px).
 const GAUGE_PATCH_MARGIN := 4
-## Capacity bar backplate tint.
-const GAUGE_TRACK_TINT := Color(0.15, 0.15, 0.18, 0.92)
-## Minimum non-empty gauge fill width so the 9-patch caps read as a stub (px).
+## Minimum non-empty need-gauge fill width so the 9-patch caps read as a stub (px).
 const GAUGE_MIN_FILL_W := 10.0
-## Fill fraction below which a gauge fill is hidden.
+## Fill fraction below which a need gauge fill is hidden.
 const GAUGE_MIN_SHOWN := 0.02
 ## Gauge fill color for full buildings and low needs.
 const GAUGE_RED := Color(0.95, 0.28, 0.28)
-## Default gauge fill color (#5BC6E6).
-const GAUGE_CYAN := Color(91.0 / 255.0, 198.0 / 255.0, 230.0 / 255.0)
-## Screen lift for capacity marks on visit buildings (over the chimney) (px).
-const CAP_LIFT_VISIT := 56.0
-## Screen lift for capacity marks on mines (px).
-const CAP_LIFT_MINE := 30.0
-## Capacity bar vertical offset from the mark anchor (px).
-const CAP_BAR_Y := -6.0
-## Occupancy label offset: x, and y with or without a bar below it (px).
-const CAP_LABEL_X := -18
-const CAP_LABEL_Y_OVER_BAR := -22.0
-const CAP_LABEL_Y := -8.0
+## Default need-gauge fill color.
+const GAUGE_CYAN := Color(4.0 / 255.0, 185.0 / 255.0, 235.0 / 255.0)
+## Screen lift for capacity marks above the building sprite (px).
+const CAP_LIFT := 64.0
+## Capacity bar tip offset from the mark anchor (px).
+const CAP_BAR_Y := -2.0
 ## Full scale of a need meter.
 const NEED_MAX := 100.0
 ## Need level below which its gauge turns red (video 68:00).
@@ -120,12 +110,8 @@ var bubble_tails: Array = []
 var bubble_icons: Array = []
 ## Optional text labels kept off panels for icon-only bark sizing.
 var bubble_labels: Array = []
-## LLENO / occupancy text labels above full visit buildings.
-var full_labels: Array = []
-## NinePatch gauge backplates for mine and home capacity bars.
-var cap_tracks: Array = []
-## NinePatch fill strips showing occupancy fraction on cap tracks.
-var cap_fills: Array = []
+## Pooled CapacityBar.tscn instances (frame + segments + LLENO).
+var cap_bars: Array = []
 ## Dashed Line2D segments outlining selected building reach ellipses.
 var ring_lines: Array = []
 ## Fullscreen HUD ColorRect toggled during sim glitch events.
@@ -243,16 +229,6 @@ func build_marks() -> void:
 		var tail := TextureRect.new()
 		tail.visible = false
 		bubble_tails.append(tail)
-	for _i in CAP_MARK_POOL:
-		var label := Label.new()
-		label.theme = host.ui_theme
-		label.text = "0/4"
-		label.visible = false
-		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		label.z_index = Z_MARK_FRONT
-		label.add_theme_color_override("font_color", Color.WHITE)
-		host.add_child(label)
-		full_labels.append(label)
 	build_capacity_bars(CAP_MARK_POOL)
 	for _i in RING_DASHES:
 		var dash := Line2D.new()
@@ -277,12 +253,8 @@ func hide_marks() -> void:
 		panel.visible = false
 	for tail in bubble_tails:
 		tail.visible = false
-	for label in full_labels:
-		label.visible = false
-	for track in cap_tracks:
-		track.visible = false
-	for fill in cap_fills:
-		fill.visible = false
+	for bar in cap_bars:
+		(bar as CapacityBar).clear()
 	for line in ring_lines:
 		line.visible = false
 	if bld_card != null:
@@ -393,38 +365,21 @@ func sync_marks() -> void:
 	sync_building_card(sim, view)
 
 
-## Preallocates nine-patch capacity gauge widgets.
+## Preallocates CapacityBar.tscn instances in world space (scale with camera zoom).
 func build_capacity_bars(n: int) -> void:
-	var gauge_tex: Texture2D = host.ui_assets.tex_rgba("res://resources/ui/tooltip_gauge.png")
-	cap_tracks.clear()
-	cap_fills.clear()
+	cap_bars.clear()
 	for _i in n:
-		var track := NinePatchRect.new()
-		track.texture = gauge_tex
-		track.patch_margin_left = GAUGE_PATCH_MARGIN
-		track.patch_margin_right = GAUGE_PATCH_MARGIN
-		track.size = Vector2(BAR_W, BAR_H)
-		track.visible = false
-		track.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		track.z_index = Z_MARK_BACK
-		track.modulate = GAUGE_TRACK_TINT
-		host.add_child(track)
-		cap_tracks.append(track)
-		var fill := NinePatchRect.new()
-		fill.texture = gauge_tex
-		fill.patch_margin_left = GAUGE_PATCH_MARGIN
-		fill.patch_margin_right = GAUGE_PATCH_MARGIN
-		fill.size = Vector2(BAR_W, BAR_H)
-		fill.visible = false
-		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		fill.z_index = Z_MARK_FRONT
-		host.add_child(fill)
-		cap_fills.append(fill)
+		var bar: CapacityBar = CapacityBarScene.instantiate() as CapacityBar
+		bar.z_index = Z_MARK_FRONT
+		bar.visible = false
+		# Keep CapacityBar.tscn fonts/styles; HUD theme was enlarging LLENO over the bar.
+		bar.theme = null
+		host.add_child(bar)
+		cap_bars.append(bar)
 
 
-## Positions capacity bars and full labels on buildings.
+## Positions capacity bars on buildings; width follows capacity, size follows camera zoom.
 func sync_capacity_marks(sim: ThrongletSim, view: Rect2) -> void:
-	var full_n := 0
 	var bar_n := 0
 	for b in sim.buildings:
 		if b.dead:
@@ -440,6 +395,8 @@ func sync_capacity_marks(sim: ThrongletSim, view: Rect2) -> void:
 		var kind := int(b.kind)
 		var visit := bool(info.get("visit", false))
 		var mine := bool(info.get("mine", false))
+		if not (mine or visit):
+			continue
 		var cap := maxi(1, int(info.cap))
 		var n := clampi(int(info.n), 0, cap)
 		var full := bool(info.full)
@@ -449,40 +406,13 @@ func sync_capacity_marks(sim: ThrongletSim, view: Rect2) -> void:
 			mark_world = on_building_active_draw_at.call(kind, origin)
 		if not (view.has_point(origin) or view.has_point(mark_world)):
 			continue
-		# Houses/theatre need more lift so the bar sits over the chimney like the video.
-		var screen_lift := CAP_LIFT_VISIT if visit else CAP_LIFT_MINE
-		var screen: Vector2 = host.cam_rig.to_iso(mark_world) + Vector2(0, -screen_lift)
-		# Same gauge for mines and visit homes/theatre (fill level); LLENO only when full.
-		var show_bar := mine or visit
-		if show_bar and bar_n < cap_tracks.size():
-			var track: NinePatchRect = cap_tracks[bar_n]
-			var fill: NinePatchRect = cap_fills[bar_n]
-			track.position = screen + Vector2(-BAR_W * 0.5, CAP_BAR_Y)
-			track.size = Vector2(BAR_W, BAR_H)
-			track.visible = true
-			var amount := float(n) / float(cap)
-			var width := BAR_W * amount
-			if amount > 0.0:
-				width = maxf(width, GAUGE_MIN_FILL_W)
-			fill.position = track.position
-			fill.size = Vector2(width, BAR_H)
-			fill.visible = amount >= GAUGE_MIN_SHOWN
-			fill.modulate = (GAUGE_RED if full else GAUGE_CYAN)
+		var tip: Vector2 = host.cam_rig.to_iso(mark_world) + Vector2(0, -CAP_LIFT + CAP_BAR_Y)
+		if bar_n < cap_bars.size():
+			var bar: CapacityBar = cap_bars[bar_n]
+			bar.show_at(tip, n, cap, full, host.cam_rig.zoom_level)
 			bar_n += 1
-		var cap_text: String = sim.building_sim.occupancy_text(b)
-		if cap_text != "" and full_n < full_labels.size():
-			var label: Label = full_labels[full_n]
-			label.visible = true
-			label.text = cap_text
-			label.position = (
-				screen + Vector2(CAP_LABEL_X, CAP_LABEL_Y_OVER_BAR if show_bar else CAP_LABEL_Y)
-			)
-			full_n += 1
-	for i in range(bar_n, cap_tracks.size()):
-		cap_tracks[i].visible = false
-		cap_fills[i].visible = false
-	for i in range(full_n, full_labels.size()):
-		full_labels[i].visible = false
+	for i in range(bar_n, cap_bars.size()):
+		(cap_bars[i] as CapacityBar).clear()
 
 
 ## Slices factory pie texture into wedge textures.

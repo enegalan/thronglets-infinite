@@ -1,0 +1,148 @@
+[gd_scene format=3 uid="uid://c0rystsa5qjyt"]
+
+[ext_resource type="Script" uid="uid://bb10khocldevm" path="res://scripts/presentation/hud/capacity_bar.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bv72hkmekibgp" path="res://resources/ui/capacity_frame.png" id="2_frame"]
+[ext_resource type="Texture2D" uid="uid://bl6tebngy8dgv" path="res://resources/ui/capacity_gauge.png" id="3_gauge"]
+[ext_resource type="FontFile" uid="uid://cus5ee42v10g7" path="res://resources/ui/aline_font.ttf" id="4_font"]
+[ext_resource type="Texture2D" uid="uid://c1vwx7dmaoxhm" path="res://resources/ui/gem_frame.png" id="5_wood"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frame"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55, 0.57, 0.6, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lleno"]
+content_margin_left = 2.0
+content_margin_top = 0.0
+content_margin_right = 2.0
+content_margin_bottom = 0.0
+texture = ExtResource("5_wood")
+
+[node name="CapacityBar" type="Control" unique_id=2037225325]
+texture_filter = 1
+custom_minimum_size = Vector2(56, 8)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 56.0
+offset_bottom = 8.0
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Frame" type="Panel" parent="." unique_id=1551215824]
+texture_filter = 1
+layout_mode = 0
+offset_right = 56.0
+offset_bottom = 8.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_frame")
+
+[node name="FrameArt" type="NinePatchRect" parent="." unique_id=1098816424]
+visible = false
+texture_filter = 1
+layout_mode = 0
+offset_right = 56.0
+offset_bottom = 8.0
+texture = ExtResource("2_frame")
+patch_margin_left = 6
+patch_margin_top = 6
+patch_margin_right = 6
+patch_margin_bottom = 7
+
+[node name="Fills" type="Control" parent="." unique_id=218545249]
+anchors_preset = 0
+offset_right = 56.0
+offset_bottom = 8.0
+mouse_filter = 2
+
+[node name="FillTemplate" type="TextureRect" parent="Fills" unique_id=1562552624]
+visible = false
+modulate = Color(0.95, 0.28, 0.28, 1)
+texture_filter = 1
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 12.0
+offset_bottom = 7.0
+mouse_filter = 2
+texture = ExtResource("3_gauge")
+expand_mode = 1
+
+[node name="Preview0" type="TextureRect" parent="Fills" unique_id=185837042]
+modulate = Color(0.95, 0.28, 0.28, 1)
+texture_filter = 1
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 12.0
+offset_bottom = 7.0
+mouse_filter = 2
+texture = ExtResource("3_gauge")
+expand_mode = 1
+
+[node name="Preview1" type="TextureRect" parent="Fills" unique_id=1291586967]
+modulate = Color(0.95, 0.28, 0.28, 1)
+texture_filter = 1
+layout_mode = 0
+offset_left = 13.0
+offset_top = 1.0
+offset_right = 24.0
+offset_bottom = 7.0
+mouse_filter = 2
+texture = ExtResource("3_gauge")
+expand_mode = 1
+
+[node name="Preview2" type="TextureRect" parent="Fills" unique_id=2020347723]
+modulate = Color(0.95, 0.28, 0.28, 1)
+texture_filter = 1
+layout_mode = 0
+offset_left = 25.0
+offset_top = 1.0
+offset_right = 36.0
+offset_bottom = 7.0
+mouse_filter = 2
+texture = ExtResource("3_gauge")
+expand_mode = 1
+
+[node name="Preview3" type="TextureRect" parent="Fills" unique_id=1888614652]
+modulate = Color(0.95, 0.28, 0.28, 1)
+texture_filter = 1
+layout_mode = 0
+offset_left = 37.0
+offset_top = 1.0
+offset_right = 48.0
+offset_bottom = 7.0
+mouse_filter = 2
+texture = ExtResource("3_gauge")
+expand_mode = 1
+
+[node name="Preview4" type="TextureRect" parent="Fills" unique_id=1098269056]
+modulate = Color(0.95, 0.28, 0.28, 1)
+texture_filter = 1
+layout_mode = 0
+offset_left = 49.0
+offset_top = 1.0
+offset_right = 60.0
+offset_bottom = 7.0
+mouse_filter = 2
+texture = ExtResource("3_gauge")
+expand_mode = 1
+
+[node name="FullLabel" type="Label" parent="." unique_id=928192189]
+z_index = 1
+layout_mode = 0
+offset_left = 12.0
+offset_top = -10.0
+offset_right = 44.0
+offset_bottom = -1.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 5
+theme_override_styles/normal = SubResource("StyleBoxTexture_lleno")
+text = "LLENO"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true

@@ -6,15 +6,15 @@ class_name CameraRig
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 
 ## Closest allowed camera zoom (wide view).
-const ZOOM_MIN := 0.55
+const ZOOM_MIN := 0.7
 ## Furthest allowed camera zoom (tight view).
-const ZOOM_MAX := 4.5
+const ZOOM_MAX := 2.00
 ## Multiplier applied per wheel notch or zoom hotkey step.
 const ZOOM_STEP := 1.12
 ## Comfortable close zoom when the player taps a thronglet.
-const SELECT_ZOOM := 3.2
+const SELECT_ZOOM := 2.00
 ## World HUD (bubbles, building info) matches this zoom; inverse-scaled otherwise.
-const HUD_ZOOM_REF := 0.5
+const HUD_ZOOM_REF := 0.475
 ## Per-frame blend toward [member zoom_goal] during select zoom animation.
 const ZOOM_LERP := 0.12
 ## Absolute delta under which an animated zoom is considered finished.
