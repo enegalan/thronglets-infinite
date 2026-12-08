@@ -261,9 +261,24 @@ func chunk_intersects_disk(cx: int, cy: int, mid: float, reach: float) -> bool:
 	return sim.spatial._dist_point(mid, mid, qx, qy) <= reach
 
 
+## Max shoreline wobble amplitude sum (px); chunk gates must cover disk_land.
+func island_wobble_budget() -> float:
+	var sum := 0.0
+	for lobe in IslandLabTune.wobble():
+		if typeof(lobe) != TYPE_DICTIONARY:
+			continue
+		sum += absf(float(lobe.get("amp", 0.0)))
+	return sum
+
+
+## Reach used when deciding which chunks can host island land.
+func island_scan_reach() -> float:
+	return island_reach() + island_chunk_pad() + island_wobble_budget()
+
+
 ## True when a chunk should receive home-island terrain rules.
 func is_island_chunk(cx: int, cy: int) -> bool:
-	return chunk_intersects_disk(cx, cy, island_mid(), island_reach() + island_chunk_pad())
+	return chunk_intersects_disk(cx, cy, island_mid(), island_scan_reach())
 
 
 ## True when world coordinates lie inside the egg clearing.
@@ -324,6 +339,8 @@ func seed_mine_nodes(cx: int, cy: int) -> void:
 	var tiles = sim.chunks[ck].tiles
 	var placed: int = count_mine_nodes(cx, cy)
 	var want := IslandLabTune.nest_i("mines", "want", MINE_NODES_WANT)
+	if want <= 0:
+		return
 	var tries_max := IslandLabTune.nest_i("mines", "place_tries", MINE_PLACE_TRIES)
 	var mid_min := IslandLabTune.nest_f("mines", "mid_min", MINE_MID_MIN)
 	var super_ore := IslandLabTune.nest_i("mines", "super_ore", SUPER_NODE_ORE)
@@ -478,7 +495,20 @@ func paint_water(tiles: PackedByteArray, cx: int, cy: int) -> PackedByteArray:
 	for ly in Catalog.CHUNK:
 		for lx in Catalog.CHUNK:
 			if not wet_cell(
-				tiles, lx, ly, mid, origin, lake, side, lake, lake_camp, lake_rx, lake_ry, 0.0
+				tiles,
+				lx,
+				ly,
+				mid,
+				origin,
+				lake,
+				side,
+				lake,
+				lake_camp,
+				lake_rx,
+				lake_ry,
+				0.0,
+				feat_clear,
+				bld_clear
 			):
 				continue
 			tiles[ly * Catalog.CHUNK + lx] = Catalog.TILE_WATER
@@ -521,15 +551,15 @@ func wet_cell(
 	mid: float,
 	origin: Vector2,
 	bay: Vector2,
-	away: Vector2,
+	axis: Vector2,
 	pond: Vector2,
 	camp: float,
 	bay_rx: float,
 	bay_ry: float,
-	pond_r: float
+	pond_r: float,
+	feat_clear: float,
+	bld_clear: float
 ) -> bool:
-	var feat_clear := IslandLabTune.nest_f("water", "feature_clear", WATER_FEATURE_CLEAR)
-	var bld_clear := IslandLabTune.nest_f("water", "building_clear", WATER_BUILDING_CLEAR)
 	var idx := ly * Catalog.CHUNK + lx
 	var tile := int(tiles[idx])
 	if tile != Catalog.TILE_GRASS and tile != Catalog.TILE_DIRT and tile != Catalog.TILE_BLOOM:
@@ -545,7 +575,7 @@ func wet_cell(
 		or not sim.world_entities._building_at(wx, wy, bld_clear).is_empty()
 	):
 		return false
-	if ellipse(px, py, bay, away, bay_rx, bay_ry) <= 1.0:
+	if ellipse(px, py, bay, axis, bay_rx, bay_ry) <= 1.0:
 		return true
 	return sim.spatial._dist_point(pond.x, pond.y, px, py) <= pond_r
 
@@ -752,6 +782,8 @@ func top_up_island(cx: int, cy: int, groves: Array[Vector2], rocks: Array[Vector
 		if rock.x < 0.0:
 			continue
 		var ore := 1 if guard % TOP_UP_PLAIN_STONE_EVERY != 0 else 0
+		if ore > 0 and ore_rocks >= int(want.ore):
+			ore = 0
 		if (
 			sim
 			. world_entities
@@ -763,7 +795,8 @@ func top_up_island(cx: int, cy: int, groves: Array[Vector2], rocks: Array[Vector
 		if ore > 0:
 			ore_rocks += 1
 	guard = 0
-	while ore_rocks < int(want.ore) and guard < TOP_UP_ROCK_TRIES:
+	var ore_room := mini(int(want.ore) - ore_rocks, int(want.stones) - stones)
+	while ore_room > 0 and guard < TOP_UP_ROCK_TRIES:
 		guard += 1
 		var rock := free_land_near(cx, cy, rocks, guard + TOP_UP_ORE_SPIRAL_OFFSET)
 		if rock.x < 0.0:
@@ -777,6 +810,7 @@ func top_up_island(cx: int, cy: int, groves: Array[Vector2], rocks: Array[Vector
 			continue
 		ore_rocks += 1
 		stones += 1
+		ore_room = mini(int(want.ore) - ore_rocks, int(want.stones) - stones)
 	# Linear fallback when spiral misses (high MIN quotas).
 	if trees < int(want.trees) or stones < int(want.stones) or ore_rocks < int(want.ore):
 		_top_up_scan(cx, cy, want, trees, stones, ore_rocks)
@@ -789,13 +823,11 @@ func _top_up_scan(
 	var origin := Vector2(
 		float(cx * Catalog.CHUNK * Catalog.TILE), float(cy * Catalog.CHUNK * Catalog.TILE)
 	)
+	var stones_cap := int(want.stones)
+	var ore_cap := mini(int(want.ore), stones_cap)
 	for ly in Catalog.CHUNK:
 		for lx in Catalog.CHUNK:
-			if (
-				trees >= int(want.trees)
-				and stones >= int(want.stones)
-				and ore_rocks >= int(want.ore)
-			):
+			if trees >= int(want.trees) and stones >= stones_cap and ore_rocks >= ore_cap:
 				return
 			if not open_ground(cx, cy, lx, ly):
 				continue
@@ -814,7 +846,10 @@ func _top_up_scan(
 				):
 					trees += 1
 				continue
-			if ore_rocks < int(want.ore):
+			if stones >= stones_cap:
+				continue
+			# Ore reserves a stone slot; never place ore past the stone budget.
+			if ore_rocks < ore_cap:
 				if not (
 					sim
 					. world_entities
@@ -824,14 +859,10 @@ func _top_up_scan(
 					ore_rocks += 1
 					stones += 1
 				continue
-			if stones < int(want.stones):
-				if not (
-					sim
-					. world_entities
-					. _add_feature(Catalog.FEAT_ROCK, wx, wy, 1, 0, true)
-					. is_empty()
-				):
-					stones += 1
+			if not (
+				sim.world_entities._add_feature(Catalog.FEAT_ROCK, wx, wy, 1, 0, true).is_empty()
+			):
+				stones += 1
 
 
 ## Seeds trees and rocks only on newly revealed land cells.
@@ -842,6 +873,7 @@ func decorate_fresh(spots: Array[Vector2]) -> void:
 	var fresh_ore := IslandLabTune.nest_f("rocks", "fresh_ore_cut", FRESH_ORE_ROCK_CUT)
 	var fresh_rock := IslandLabTune.nest_f("rocks", "fresh_rock_cut", FRESH_ROCK_CUT)
 	var fresh_cosmetic := IslandLabTune.nest_f("rocks", "fresh_cosmetic_cut", FRESH_COSMETIC_CUT)
+	var tallies := {}
 	# Expansion rings are coastal-heavy; only inland fresh cells can host rooted props.
 	for spot in spots:
 		if near_spawn(spot.x, spot.y):
@@ -851,22 +883,68 @@ func decorate_fresh(spots: Array[Vector2]) -> void:
 		if not sim.collision._land_inland(spot.x, spot.y):
 			continue
 		var c: Vector2i = sim.spatial._chunk_at(spot.x, spot.y)
+		var ck := "%d,%d" % [c.x, c.y]
+		if not tallies.has(ck):
+			var want: Dictionary = prop_targets(c.x, c.y)
+			tallies[ck] = {
+				"trees": count_kind_on(c.x, c.y, Catalog.FEAT_TREE),
+				"stones":
+				(
+					count_kind_on(c.x, c.y, Catalog.FEAT_ROCK)
+					+ count_kind_on(c.x, c.y, Catalog.FEAT_BIGROCK)
+				),
+				"ore": count_ore_rocks_on(c.x, c.y),
+				"want": want,
+			}
+		var tally: Dictionary = tallies[ck]
+		var want_trees := int(tally.want.trees)
+		var want_stones := int(tally.want.stones)
+		var want_ore := mini(int(tally.want.ore), want_stones)
 		var lx: int = int(sim.spatial._cell_of(spot.x)) - c.x * Catalog.CHUNK
 		var ly: int = int(sim.spatial._cell_of(spot.y)) - c.y * Catalog.CHUNK
 		var roll := float(sim.spatial._rand(c.x, c.y, lx, ly, SALT_FRESH_ROLL))
 		var tree_cut := fresh_tree * tree_jitter(c.x, c.y, lx, ly)
 		if roll < tree_cut:
-			sim.world_entities._add_feature(Catalog.FEAT_TREE, spot.x, spot.y, 1, 0, true)
+			if int(tally.trees) >= want_trees:
+				continue
+			if (
+				sim
+				. world_entities
+				. _add_feature(Catalog.FEAT_TREE, spot.x, spot.y, 1, 0, true)
+				. is_empty()
+			):
+				continue
+			tally.trees = int(tally.trees) + 1
 		elif roll < tree_cut + fresh_ore:
-			sim.world_entities._add_feature(Catalog.FEAT_ROCK, spot.x, spot.y, ORE_ROCK_HP, 1, true)
+			if int(tally.stones) >= want_stones or int(tally.ore) >= want_ore:
+				continue
+			if (
+				sim
+				. world_entities
+				. _add_feature(Catalog.FEAT_ROCK, spot.x, spot.y, ORE_ROCK_HP, 1, true)
+				. is_empty()
+			):
+				continue
+			tally.stones = int(tally.stones) + 1
+			tally.ore = int(tally.ore) + 1
 		elif roll < tree_cut + fresh_rock:
-			sim.world_entities._add_feature(Catalog.FEAT_ROCK, spot.x, spot.y, 1, 0, true)
+			if int(tally.stones) >= want_stones:
+				continue
+			if (
+				sim
+				. world_entities
+				. _add_feature(Catalog.FEAT_ROCK, spot.x, spot.y, 1, 0, true)
+				. is_empty()
+			):
+				continue
+			tally.stones = int(tally.stones) + 1
 		elif roll < tree_cut + fresh_cosmetic:
 			sim.world_entities._scatter_one(c.x, c.y, spot.x, spot.y, lx, ly)
 
 
 ## Initial prop pass when a home chunk is first populated.
-func scatter_island(cx: int, cy: int) -> void:
+## When [param do_top_up] is false, skips quota fill (probes / rate isolation).
+func scatter_island(cx: int, cy: int, do_top_up: bool = true) -> void:
 	if bool(sim.sandbox_mode):
 		return
 	var grove_count := IslandLabTune.nest_i("trees", "grove_count", GROVE_COUNT)
@@ -983,7 +1061,8 @@ func scatter_island(cx: int, cy: int) -> void:
 						ore_n += 1
 			elif grove > cosmetic_min:
 				sim.world_entities._scatter_one(cx, cy, wx, wy, lx, ly)
-	top_up_island(cx, cy, groves, rocks)
+	if do_top_up:
+		top_up_island(cx, cy, groves, rocks)
 
 
 ## Rebuilds void/grass/water to match tier; returns new land cell count.
@@ -995,13 +1074,13 @@ func shape_island() -> int:
 	sim._shaping_island = true
 	var mid := island_mid()
 	var reach := island_reach()
-	var pad := island_chunk_pad()
+	var scan_r := island_scan_reach()
 	var phase := float(absi(int(sim.world_seed) % PHASE_SEED_MOD)) * PHASE_SEED_SCALE
 	var size := chunk_size_world()
-	var x0 := int(floor((mid - reach - pad) / size))
-	var y0 := int(floor((mid - reach - pad) / size))
-	var x1 := int(floor((mid + reach + pad) / size))
-	var y1 := int(floor((mid + reach + pad) / size))
+	var x0 := int(floor((mid - scan_r) / size))
+	var y0 := int(floor((mid - scan_r) / size))
+	var x1 := int(floor((mid + scan_r) / size))
+	var y1 := int(floor((mid + scan_r) / size))
 	var keep := {}
 	for i in sim.slot_count:
 		if sim.state[i] != Catalog.ST_LIVING:
@@ -1022,7 +1101,7 @@ func shape_island() -> int:
 	var seen_ck := {}
 	for cy in range(y0, y1 + 1):
 		for cx in range(x0, x1 + 1):
-			if not chunk_intersects_disk(cx, cy, mid, reach + pad):
+			if not chunk_intersects_disk(cx, cy, mid, scan_r):
 				continue
 			var key := "%d,%d" % [cx, cy]
 			seen_ck[key] = true
@@ -1038,7 +1117,7 @@ func shape_island() -> int:
 	for coord in scan:
 		var cx: int = coord.x
 		var cy: int = coord.y
-		var in_disk := chunk_intersects_disk(cx, cy, mid, reach + pad)
+		var in_disk := chunk_intersects_disk(cx, cy, mid, scan_r)
 		var ck: String = sim.spatial._ck(cx, cy)
 		var was_new: bool = not sim.chunks.has(ck)
 		if was_new and not in_disk:

@@ -24,6 +24,10 @@ const SPIN_FINE_STEP := 0.01
 const SPIN_SIZE := Vector2(64, 22)
 ## Debounce ms before preview rebuild after a spin edit.
 const PREVIEW_DEBOUNCE_MS := 80
+## Cell span above which rebuild yields to keep the UI thread responsive.
+const PREVIEW_YIELD_SPAN := 64
+## Rows between process_frame yields on large previews.
+const PREVIEW_YIELD_ROWS := 8
 ## Half-tile offset to cell centre (matches IslandGen).
 const HALF_TILE := 8
 ## Camera pad cell for the island preview (island mid at cell 16,16).
@@ -97,6 +101,8 @@ var tier_spin: SpinBox = null
 var spins: Dictionary = {}
 ## Last preview counters shown in status.
 var _last_counts := {"land": 0, "water": 0, "trees": 0, "rocks": 0, "ore": 0, "mines": 0}
+## Cancels in-flight large preview rebuilds when a newer rebuild starts.
+var _rebuild_token := 0
 
 
 ## Attaches to Main/DevBench and builds UI (hidden until open).
@@ -119,6 +125,8 @@ func open() -> void:
 		rail.visible = true
 	if bar:
 		bar.visible = true
+	if main != null and main.cam_rig != null:
+		main.cam_rig.set_lab_zoom_mode(true)
 	_fill_ui()
 	_rebuild_preview()
 
@@ -133,6 +141,10 @@ func close() -> void:
 	_preview_draws.clear()
 	if main != null and main.world_drawer != null:
 		main.world_drawer.paint_props([])
+	# Drop unsaved live overrides so gameplay cannot see preview-only edits.
+	IslandLabTune.clear_live()
+	if main != null and main.cam_rig != null:
+		main.cam_rig.set_lab_zoom_mode(false)
 
 
 ## Frees UI panels owned on Main's HUD root.
@@ -166,6 +178,12 @@ func tick() -> void:
 		return
 	if not _preview_draws.is_empty() and main != null and main.world_drawer != null:
 		main.world_drawer.paint_props(_preview_draws)
+
+
+## Starts a cancellable preview rebuild (async for large tiers).
+func _rebuild_preview() -> void:
+	_rebuild_token += 1
+	_rebuild_preview_async(_rebuild_token)
 
 
 ## Builds left param rail and bottom bar.
@@ -1037,7 +1055,13 @@ func _load() -> void:
 	IslandLabTune.apply_live(cfg)
 	_fill_ui()
 	_rebuild_preview()
-	_set_status("CARGADO dev/island_lab.json")
+	match IslandLabTune.last_load_status:
+		"missing":
+			_set_status("SIN JSON — DEFAULTS")
+		"invalid":
+			_set_status("JSON INVALIDO — DEFAULTS")
+		_:
+			_set_status("CARGADO dev/island_lab.json")
 
 
 ## Updates status label text.
@@ -1105,7 +1129,7 @@ func _ellipse(px: float, py: float, center: Vector2, axis: Vector2, rx: float, r
 
 
 ## Paints grass/water silhouette for the current reach onto the pad tilemap.
-func _rebuild_preview() -> void:
+func _rebuild_preview_async(token: int) -> void:
 	if main == null or main.tilemap == null:
 		return
 	main.tilemap.clear()
@@ -1142,10 +1166,16 @@ func _rebuild_preview() -> void:
 	var pond := Vector2(local_mid, local_mid) + side * pond_side
 
 	var bounds := _preview_range(reach)
+	var span := bounds.y - bounds.x + 1
+	var yield_rows := span > PREVIEW_YIELD_SPAN
 	var land_n := 0
 	var water_n := 0
 	var water_cells: Array[Vector2i] = []
 	for gy in range(bounds.x, bounds.y + 1):
+		if token != _rebuild_token:
+			return
+		if yield_rows and (gy - bounds.x) % PREVIEW_YIELD_ROWS == 0:
+			await get_tree().process_frame
 		for gx in range(bounds.x, bounds.y + 1):
 			var wx := float(gx * Catalog.TILE + HALF_TILE)
 			var wy := float(gy * Catalog.TILE + HALF_TILE)
@@ -1159,14 +1189,17 @@ func _rebuild_preview() -> void:
 				sqrt((px - local_mid) * (px - local_mid) + (py - local_mid) * (py - local_mid))
 				>= lake_camp
 			):
-				if _ellipse(px, py, lake, away, lake_rx, lake_ry) <= 1.0:
+				# Match IslandGen.paint_water: ellipse axis is side, not away.
+				if _ellipse(px, py, lake, side, lake_rx, lake_ry) <= 1.0:
 					wet = true
 			if wet:
 				water_cells.append(Vector2i(gx, gy))
 
+	# Keep first-pass lake cells; only add pond cells (matches paint_water fallback).
 	if water_cells.size() < lake_min:
-		water_cells.clear()
 		for gy in range(bounds.x, bounds.y + 1):
+			if token != _rebuild_token:
+				return
 			for gx in range(bounds.x, bounds.y + 1):
 				var wx := float(gx * Catalog.TILE + HALF_TILE)
 				var wy := float(gy * Catalog.TILE + HALF_TILE)
@@ -1188,6 +1221,10 @@ func _rebuild_preview() -> void:
 		wet_set["%d,%d" % [cell.x, cell.y]] = true
 
 	for gy in range(bounds.x, bounds.y + 1):
+		if token != _rebuild_token:
+			return
+		if yield_rows and (gy - bounds.x) % PREVIEW_YIELD_ROWS == 0:
+			await get_tree().process_frame
 		for gx in range(bounds.x, bounds.y + 1):
 			var cell := Vector2i(gx, gy)
 			var wx := float(gx * Catalog.TILE + HALF_TILE)
@@ -1211,6 +1248,8 @@ func _rebuild_preview() -> void:
 
 	var open_keys := {}
 	for gy in range(bounds.x, bounds.y + 1):
+		if token != _rebuild_token:
+			return
 		for gx in range(bounds.x, bounds.y + 1):
 			if wet_set.has("%d,%d" % [gx, gy]):
 				continue
@@ -1222,6 +1261,8 @@ func _rebuild_preview() -> void:
 				continue
 			open_keys["%d,%d" % [gx, gy]] = true
 
+	if token != _rebuild_token:
+		return
 	var counts := _scatter_preview(open_keys, island)
 	var biome_pct := _biome_avg_pct()
 	_preview_draws.sort_custom(func(a, b): return float(a.sy) < float(b.sy))
@@ -1257,9 +1298,16 @@ func _rebuild_preview() -> void:
 		bench.queue_redraw()
 
 
-## Deterministic 0..1 roll matching sim.spatial._rand for chunk 0,0.
-func _rand(lx: int, ly: int, salt: int) -> float:
-	_rng.seed = (int(cfg.get("seed", 1)) ^ (lx * 97) ^ (ly * 57) ^ (salt * 131))
+## Deterministic 0..1 roll matching sim.spatial._rand (world_seed ^ cx ^ cy ^ lx ^ ly ^ salt).
+func _rand(cx: int, cy: int, lx: int, ly: int, salt: int) -> float:
+	_rng.seed = (
+		int(cfg.get("seed", 1))
+		^ (cx * 83492791)
+		^ (cy * 19349663)
+		^ (lx * 97)
+		^ (ly * 57)
+		^ (salt * 131)
+	)
 	return _rng.randf()
 
 
@@ -1306,12 +1354,10 @@ func _pick_points(
 	var n := 0
 	while found.size() < want and n < PICK_POINT_TRIES:
 		n += 1
-		var lx := (
-			PICK_EDGE_MARGIN + int(_rand(n + cx * 17, salt + cy * 31, PICK_SALT_X) * PICK_SPAN)
-		)
+		var lx := PICK_EDGE_MARGIN + int(_rand(cx, cy, n, salt, PICK_SALT_X) * PICK_SPAN)
 		var ly := (
 			PICK_EDGE_MARGIN
-			+ int(_rand(n + cx * 17, salt + cy * 31 + PICK_SALT_Y_OFFSET, PICK_SALT_Y) * PICK_SPAN)
+			+ int(_rand(cx, cy, n, salt + PICK_SALT_Y_OFFSET, PICK_SALT_Y) * PICK_SPAN)
 		)
 		if not local_open.has("%d,%d" % [lx, ly]):
 			continue
@@ -1340,10 +1386,10 @@ func _nearest(px: float, py: float, points: Array[Vector2]) -> float:
 
 
 ## Per-cell tree density jitter.
-func _tree_jitter(lx: int, ly: int, trees: Dictionary) -> float:
+func _tree_jitter(cx: int, cy: int, lx: int, ly: int, trees: Dictionary) -> float:
 	var j_min := float(trees.get("jitter_min", 0.25))
 	var j_span := float(trees.get("jitter_span", 1.5))
-	return j_min + _rand(lx, ly, SALT_TREE_JITTER) * j_span
+	return j_min + _rand(cx, cy, lx, ly, SALT_TREE_JITTER) * j_span
 
 
 ## Push one feature sprite into the preview draw list (same anchor as DevBench props).
@@ -1378,7 +1424,13 @@ func _preview_range(reach: float) -> Vector2i:
 		cfg.get("island", {}) if typeof(cfg.get("island", {})) == TYPE_DICTIONARY else {}
 	)
 	var pad := float(island.get("chunk_pad", 40.0))
-	var r := reach + pad + 8.0
+	var wobble_budget := 0.0
+	var lobes = island.get("wobble", [])
+	if typeof(lobes) == TYPE_ARRAY:
+		for lobe in lobes:
+			if typeof(lobe) == TYPE_DICTIONARY:
+				wobble_budget += absf(float(lobe.get("amp", 0.0)))
+	var r := reach + pad + wobble_budget + 8.0
 	var lo := int(floor((256.0 - r) / float(Catalog.TILE)))
 	var hi := int(ceil((256.0 + r) / float(Catalog.TILE)))
 	return Vector2i(lo, hi)
@@ -1388,6 +1440,7 @@ func _preview_range(reach: float) -> Vector2i:
 func _frame_camera(reach: float) -> void:
 	if main == null or main.cam_rig == null:
 		return
+	main.cam_rig.set_lab_zoom_mode(true)
 	var zoom := clampf(
 		CAM_ZOOM_BASE * (REACH_ZOOM_REF / maxf(reach, REACH_ZOOM_REF)), CAM_ZOOM_MIN, CAM_ZOOM_BASE
 	)
@@ -1542,17 +1595,13 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 				continue
 			var grove := _nearest(px, py, groves)
 			var rock := _nearest(px, py, rock_pts)
-			var jitter := _tree_jitter(lx + cx * Catalog.CHUNK, ly + cy * Catalog.CHUNK, trees)
-			var inner := (
-				inner_base + _rand(lx + cx * 13, ly + cy * 17, SALT_GROVE_INNER) * inner_jitter
-			)
-			var outer := (
-				outer_base + _rand(lx + cx * 13, ly + cy * 17, SALT_GROVE_OUTER) * outer_jitter
-			)
+			var jitter := _tree_jitter(cx, cy, lx, ly, trees)
+			var inner := inner_base + _rand(cx, cy, lx, ly, SALT_GROVE_INNER) * inner_jitter
+			var outer := outer_base + _rand(cx, cy, lx, ly, SALT_GROVE_OUTER) * outer_jitter
 			if (
 				chunk_trees < trees_want
 				and grove < inner
-				and _rand(lx + cx * 13, ly + cy * 17, SALT_TREE) < p_inner * jitter
+				and _rand(cx, cy, lx, ly, SALT_TREE) < p_inner * jitter
 			):
 				_push_feat(Catalog.FEAT_TREE, wx, wy)
 				_mark_cell(occupied, wx, wy)
@@ -1560,7 +1609,7 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 			elif (
 				chunk_trees < trees_want
 				and grove < outer
-				and _rand(lx + cx * 13, ly + cy * 17, SALT_TREE) < p_outer * jitter
+				and _rand(cx, cy, lx, ly, SALT_TREE) < p_outer * jitter
 			):
 				_push_feat(Catalog.FEAT_TREE, wx, wy)
 				_mark_cell(occupied, wx, wy)
@@ -1569,7 +1618,7 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 				chunk_ore < ore_want
 				and chunk_stones < stones_want
 				and rock < ore_ring
-				and _rand(lx + cx * 13, ly + cy * 17, SALT_ROCK_ORE_ROLL) < ore_p
+				and _rand(cx, cy, lx, ly, SALT_ROCK_ORE_ROLL) < ore_p
 			):
 				_push_feat(Catalog.FEAT_ROCK, wx, wy, 1)
 				_mark_cell(occupied, wx, wy)
@@ -1578,9 +1627,9 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 			elif (
 				chunk_stones < stones_want
 				and rock < rock_ring
-				and _rand(lx + cx * 13, ly + cy * 17, SALT_ROCK_ROLL) < rock_p
+				and _rand(cx, cy, lx, ly, SALT_ROCK_ROLL) < rock_p
 			):
-				var ore := 1 if _rand(lx + cx * 13, ly + cy * 17, SALT_ORE) < ore_odds else 0
+				var ore := 1 if _rand(cx, cy, lx, ly, SALT_ORE) < ore_odds else 0
 				if ore > 0 and chunk_ore >= ore_want:
 					ore = 0
 				_push_feat(Catalog.FEAT_ROCK, wx, wy, ore)
@@ -1658,8 +1707,8 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 	var tries := 0
 	while mine_n < mine_want and tries < 400:
 		tries += 1
-		var lx := int(_rand(tries, 71, 3) * float(Catalog.CHUNK))
-		var ly := int(_rand(tries, 73, 5) * float(Catalog.CHUNK))
+		var lx := int(_rand(0, 0, tries, 71, 3) * float(Catalog.CHUNK))
+		var ly := int(_rand(0, 0, tries, 73, 5) * float(Catalog.CHUNK))
 		lx = clampi(lx, 0, Catalog.CHUNK - 1)
 		ly = clampi(ly, 0, Catalog.CHUNK - 1)
 		if not home_open.has("%d,%d" % [lx, ly]):

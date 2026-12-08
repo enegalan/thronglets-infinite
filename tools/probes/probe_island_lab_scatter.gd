@@ -1,82 +1,28 @@
 extends SceneTree
 
-## Headless sensitivity check: ore_p / tree p / reach must change counts.
+## Sensitivity check via production IslandGen on fresh sims (same seed).
 
-const HALF_TILE := 8
-const SPAWN_CLEAR := 110.0
-const CHUNK := 32
-const TILE := 16
-const MID := 256.0
+const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
+const IslandLabTune := preload("res://scripts/data/tune/island_lab_tune.gd")
 
-
-func _rand(seed_v: int, lx: int, ly: int, salt: int) -> float:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_v ^ (lx * 97) ^ (ly * 57) ^ (salt * 131)
-	return rng.randf()
-
-
-func _disk(x: float, y: float, reach: float, phase: float, wobble: Array) -> bool:
-	var ang := atan2(y - MID, x - MID)
-	var w0: Dictionary = wobble[0]
-	var w1: Dictionary = wobble[1]
-	var w2: Dictionary = wobble[2]
-	var wob := (
-		sin(ang * float(w0.freq) + phase * float(w0.get("phase_mul", 1.0))) * float(w0.amp)
-		+ sin(ang * float(w1.freq) + phase * float(w1.get("phase_mul", 1.4))) * float(w1.amp)
-		+ sin(ang * float(w2.freq) + float(w2.get("phase", 0.8))) * float(w2.amp)
-	)
-	var dx := x - MID
-	var dy := y - MID
-	return sqrt(dx * dx + dy * dy) <= reach + wob
-
-
-func _count_ore(
-	seed_v: int, ore_p: float, ore_odds: float, tree_p: float, reach: float
-) -> Dictionary:
-	var wobble := [
-		{"freq": 2.0, "amp": 20.0, "phase_mul": 1.0},
-		{"freq": 5.0, "amp": 10.0, "phase_mul": 1.4},
-		{"freq": 7.0, "amp": 5.0, "phase": 0.8},
-	]
-	var phase := float(absi(seed_v % 628)) * 0.01
-	var rock_pts: Array[Vector2] = [Vector2(180, 180), Vector2(320, 200), Vector2(200, 320)]
-	var ore_n := 0
-	var tree_n := 0
-	var land_n := 0
-	for ly in CHUNK:
-		for lx in CHUNK:
-			var wx := float(lx * TILE + HALF_TILE)
-			var wy := float(ly * TILE + HALF_TILE)
-			if not _disk(wx, wy, reach, phase, wobble):
-				continue
-			land_n += 1
-			if sqrt((wx - MID) * (wx - MID) + (wy - MID) * (wy - MID)) < SPAWN_CLEAR:
-				continue
-			var nearest := 10000.0
-			for p in rock_pts:
-				nearest = minf(nearest, p.distance_to(Vector2(wx, wy)))
-			var jitter := 0.25 + _rand(seed_v, lx, ly, 19) * 1.5
-			if _rand(seed_v, lx, ly, 1) < tree_p * jitter:
-				tree_n += 1
-			elif nearest < 64.0 and _rand(seed_v, lx, ly, 2) < ore_p:
-				ore_n += 1
-			elif nearest < 88.0 and _rand(seed_v, lx, ly, 3) < 0.55:
-				if _rand(seed_v, lx, ly, 7) < ore_odds:
-					ore_n += 1
-	return {"land": land_n, "trees": tree_n, "ore": ore_n}
+const SEED := 7
 
 
 func _init() -> void:
-	var low_ore: Dictionary = _count_ore(7, 0.05, 0.05, 0.05, 170.0)
-	var high_ore: Dictionary = _count_ore(7, 0.95, 0.95, 0.05, 170.0)
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var low_ore := await _measure_scatter(_cfg_ore(0.05, 0.05))
+	var high_ore := await _measure_scatter(_cfg_ore(0.95, 0.95))
 	assert(int(high_ore.ore) > int(low_ore.ore), "ore_p/ore_odds must raise ore count")
 
-	var low_tree: Dictionary = _count_ore(7, 0.1, 0.1, 0.02, 170.0)
-	var high_tree: Dictionary = _count_ore(7, 0.1, 0.1, 0.8, 170.0)
+	var low_tree := await _measure_scatter(_cfg_tree(0.02))
+	var high_tree := await _measure_scatter(_cfg_tree(0.9))
 	assert(int(high_tree.trees) > int(low_tree.trees), "tree p must raise tree count")
 
-	var small: Dictionary = _count_ore(7, 0.2, 0.2, 0.1, 120.0)
-	var big: Dictionary = _count_ore(7, 0.2, 0.2, 0.1, 240.0)
+	var small := await _measure_land(_cfg_reach(120.0))
+	var big := await _measure_land(_cfg_reach(240.0))
 	assert(int(big.land) > int(small.land), "reach must raise land count")
 
 	print(
@@ -85,4 +31,134 @@ func _init() -> void:
 			% [low_ore.ore, high_ore.ore, low_tree.trees, high_tree.trees, small.land, big.land]
 		)
 	)
+	IslandLabTune.clear_live()
+	IslandLabTune.invalidate()
 	quit(0)
+
+
+func _base(reach: float) -> Dictionary:
+	var cfg: Dictionary = IslandLabTune.defaults()
+	cfg.seed = SEED
+	cfg.land_tier = 0
+	cfg.island.base_reach = reach
+	cfg.island.tier_growth = 0.0
+	cfg.island.trees.min = 0
+	cfg.island.trees.max = 9999
+	cfg.island.trees.cells_per = 1
+	cfg.island.trees.fresh_p = 0.0
+	cfg.island.rocks.min = 0
+	cfg.island.rocks.max = 9999
+	cfg.island.rocks.cells_per = 1
+	cfg.island.rocks.ore_min = 0
+	cfg.island.rocks.ore_max = 9999
+	cfg.island.rocks.ore_cells_per = 1
+	cfg.island.rocks.fresh_ore_cut = 0.0
+	cfg.island.rocks.fresh_rock_cut = 0.0
+	cfg.island.rocks.fresh_cosmetic_cut = 0.0
+	cfg.island.mines.want = 0
+	return cfg
+
+
+func _cfg_ore(ore_p: float, ore_odds: float) -> Dictionary:
+	var cfg := _base(170.0)
+	cfg.island.trees.scatter_p_inner = 0.0
+	cfg.island.trees.scatter_p_outer = 0.0
+	cfg.island.trees.max = 0
+	cfg.island.rocks.ore_p = ore_p
+	cfg.island.rocks.ore_odds = ore_odds
+	cfg.island.rocks.p = 0.9
+	return cfg
+
+
+func _cfg_tree(tree_p: float) -> Dictionary:
+	var cfg := _base(170.0)
+	cfg.island.trees.scatter_p_inner = tree_p
+	cfg.island.trees.scatter_p_outer = tree_p * 0.5
+	cfg.island.rocks.max = 0
+	cfg.island.rocks.ore_max = 0
+	cfg.island.rocks.ore_p = 0.0
+	cfg.island.rocks.p = 0.0
+	return cfg
+
+
+func _cfg_reach(reach: float) -> Dictionary:
+	var cfg := _base(reach)
+	cfg.island.trees.max = 0
+	cfg.island.rocks.max = 0
+	cfg.island.rocks.ore_max = 0
+	return cfg
+
+
+## Shape land, wipe props, then scatter without top-up so rates are visible.
+func _measure_scatter(cfg: Dictionary) -> Dictionary:
+	IslandLabTune.apply_live(cfg)
+	var sim = await _boot_sim()
+	_wipe_features(sim)
+	sim.island_gen.scatter_island(0, 0, false)
+	var out := _count(sim)
+	sim.queue_free()
+	await process_frame
+	return out
+
+
+func _measure_land(cfg: Dictionary) -> Dictionary:
+	IslandLabTune.apply_live(cfg)
+	var sim = await _boot_sim()
+	var out := _count(sim)
+	sim.queue_free()
+	await process_frame
+	return out
+
+
+func _boot_sim():
+	var sim = SimScript.new()
+	sim.smoke_hold = true
+	sim.world_seed = SEED
+	seed(SEED)
+	root.add_child(sim)
+	await process_frame
+	await process_frame
+	sim.testing = true
+	sim.smoke_hold = true
+	sim.frozen = false
+	sim.world_seed = SEED
+	seed(SEED)
+	if not sim.chunks.has("0,0"):
+		sim.world_entities._bootstrap_new()
+	else:
+		sim.land_tier = 0
+		sim.island_gen.shape_island()
+	return sim
+
+
+func _wipe_features(sim) -> void:
+	for feat in sim.features:
+		feat.dead = true
+	sim.features.clear()
+	sim.world_entities._reindex()
+
+
+func _count(sim) -> Dictionary:
+	var trees := 0
+	var rocks := 0
+	var ore := 0
+	var land := 0
+	for feat in sim.features:
+		if feat.dead:
+			continue
+		var kind := int(feat.kind)
+		if kind == Catalog.FEAT_TREE:
+			trees += 1
+		elif kind == Catalog.FEAT_ROCK or kind == Catalog.FEAT_BIGROCK:
+			rocks += 1
+			if int(feat.ore) > 0:
+				ore += 1
+		elif sim.building_sim._ore_tier(kind) > 0:
+			ore += 1
+	for ck in sim.chunks.keys():
+		var tiles = sim.chunks[ck].tiles
+		for i in tiles.size():
+			var t := int(tiles[i])
+			if t != Catalog.TILE_VOID and t != Catalog.TILE_FOG:
+				land += 1
+	return {"trees": trees, "rocks": rocks, "ore": ore, "land": land}

@@ -1637,8 +1637,9 @@ func _feature_at(x: float, y: float, radius: float) -> Dictionary:
 			return hit
 	var best = {}
 	var best_d = radius
-	for oy in range(-1, 2):
-		for ox in range(-1, 2):
+	var span := maxi(1, int(ceil(radius / float(Catalog.TILE))))
+	for oy in range(-span, span + 1):
+		for ox in range(-span, span + 1):
 			var key = Vector2i(cell.x + ox, cell.y + oy)
 			if not sim.feature_cell.has(key):
 				continue

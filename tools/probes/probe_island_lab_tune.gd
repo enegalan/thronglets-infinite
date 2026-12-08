@@ -46,15 +46,20 @@ func _init() -> void:
 	var again := IslandLabTune.nest_f("rocks", "ore_p", 0.0)
 	assert(is_equal_approx(again, 0.95), "live persists across reads")
 
-	var path := IslandLabTune.save_file(base)
-	assert(path != "", "save ok")
-	IslandLabTune.invalidate()
-	var loaded: Dictionary = IslandLabTune.load_saved()
+	# Round-trip through a temp path so the developer's island_lab.json is untouched.
+	var tmp_path := "user://probe_island_lab_tune_tmp.json"
+	var file := FileAccess.open(tmp_path, FileAccess.WRITE)
+	assert(file != null, "temp write open")
+	file.store_string(JSON.stringify(IslandLabTune._normalize(base), "  "))
+	file.close()
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(tmp_path))
+	assert(typeof(parsed) == TYPE_DICTIONARY, "temp parse")
+	var loaded: Dictionary = IslandLabTune._normalize(parsed)
 	assert(is_equal_approx(float(loaded.island.base_reach), 220.0), "saved reach")
 	assert(is_equal_approx(float(loaded.island.rocks.ore_p), 0.95), "saved ore_p")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp_path))
 
-	# Restore defaults file for other probes / clean lab.
-	IslandLabTune.save_file(IslandLabTune.defaults())
+	IslandLabTune.clear_live()
 	IslandLabTune.invalidate()
 	print("ISLAND_LAB_TUNE_OK")
 	quit(0)

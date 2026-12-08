@@ -34,6 +34,8 @@ var zoom_level := 2.0
 var zoom_goal := -1.0
 ## Zoom to restore after deselect; negative means none saved.
 var zoom_restore := -1.0
+## When true, wheel zoom uses [constant ZOOM_ABS_MIN] (island lab wide preview).
+var lab_zoom_mode := false
 ## Target iso position while animating a select pan.
 var pan_goal := Vector2.ZERO
 ## True while [member pan_goal] is driving a smooth camera move.
@@ -91,7 +93,17 @@ func zoom_factor(factor: float, modal_open: bool = false) -> void:
 	if factor <= 0.0 or modal_open:
 		return
 	clear_zoom_anim()
-	zoom_level = clampf(zoom_level * factor, ZOOM_MIN, ZOOM_MAX)
+	var lo := ZOOM_ABS_MIN if lab_zoom_mode else ZOOM_MIN
+	zoom_level = clampf(zoom_level * factor, lo, ZOOM_MAX)
+	_apply_zoom()
+
+
+## Enables/disables island-lab wide zoom limits; clamps back on release.
+func set_lab_zoom_mode(enabled: bool) -> void:
+	lab_zoom_mode = enabled
+	if enabled:
+		return
+	zoom_level = clampf(zoom_level, ZOOM_MIN, ZOOM_MAX)
 	_apply_zoom()
 
 

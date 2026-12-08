@@ -360,6 +360,10 @@ var lab_mode := false
 var path_lab = null
 ## Island generation lab child (null until setup).
 var island_lab = null
+## Saved camera zoom before entering island lab (-1 = none).
+var _island_cam_zoom := -1.0
+## Saved camera position before entering island lab.
+var _island_cam_pos := Vector2.ZERO
 ## Reserved uid for the staged effect thronglet instance.
 const EFFECT_ACTIVE_UID := -2
 ## Left rail for clip list and anim tuning in throng mode.
@@ -555,6 +559,7 @@ func open() -> void:
 		path_lab.close()
 	if island_lab != null:
 		island_lab.close()
+	_restore_island_camera()
 	rail.visible = true
 	bar.visible = true
 	if throng_rail:
@@ -2851,6 +2856,7 @@ func _show_throng() -> void:
 		path_lab.close()
 	if island_lab != null:
 		island_lab.close()
+	_restore_island_camera()
 	rail.visible = false
 	bar.visible = false
 	if effect_rail:
@@ -2880,6 +2886,16 @@ func _show_throng() -> void:
 	_refresh_status()
 
 
+## Restores camera saved when entering the island lab (if any).
+func _restore_island_camera() -> void:
+	if _island_cam_zoom < 0.0 or main == null or main.cam_rig == null:
+		return
+	main.cam_rig.set_lab_zoom_mode(false)
+	main.cam_rig.set_zoom(_island_cam_zoom)
+	main.camera.position = _island_cam_pos
+	_island_cam_zoom = -1.0
+
+
 ## Switches UI back to prop layout mode.
 func _show_props() -> void:
 	throng_mode = false
@@ -2889,6 +2905,7 @@ func _show_props() -> void:
 		path_lab.close()
 	if island_lab != null:
 		island_lab.close()
+	_restore_island_camera()
 	if throng_rail:
 		throng_rail.visible = false
 	if throng_bar:
@@ -2921,6 +2938,7 @@ func _show_effects() -> void:
 		path_lab.close()
 	if island_lab != null:
 		island_lab.close()
+	_restore_island_camera()
 	rail.visible = false
 	bar.visible = false
 	if throng_rail:
@@ -2949,6 +2967,7 @@ func _show_path_lab() -> void:
 	lab_mode = false
 	if island_lab != null:
 		island_lab.close()
+	_restore_island_camera()
 	rail.visible = false
 	bar.visible = false
 	if throng_rail:
@@ -2969,6 +2988,7 @@ func _show_path_lab() -> void:
 	_clear_placed()
 	main.world_drawer.paint_props([])
 	_paint_ground()
+	# Explicit path-lab framing (overrides any restored bench camera).
 	main.cam_rig.set_zoom(LAB_ZOOM)
 	main.camera.position = main.cam_rig.to_iso(Catalog.cell_world(LAB_CAM_CELL))
 	if path_lab != null:
@@ -2984,6 +3004,9 @@ func _show_island_lab() -> void:
 	lab_mode = false
 	if path_lab != null:
 		path_lab.close()
+	if main != null and main.cam_rig != null:
+		_island_cam_zoom = main.cam_rig.zoom_level
+		_island_cam_pos = main.camera.position
 	rail.visible = false
 	bar.visible = false
 	if throng_rail:
@@ -3826,6 +3849,7 @@ func _show_lab() -> void:
 		path_lab.close()
 	if island_lab != null:
 		island_lab.close()
+	_restore_island_camera()
 	rail.visible = false
 	bar.visible = false
 	if throng_rail:
