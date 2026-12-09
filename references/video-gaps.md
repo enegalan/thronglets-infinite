@@ -418,8 +418,8 @@ Situation → animation for issue #37 is **shipped** in [`thronglet-animations.m
 - [X] **CANCELLED** ~~In-game news banner, `UK Network News`, over the world. (capturas: [114:30](video-frames/t114-30.jpg))~~
   - [X] This is not part of our game history, we are not implementing it.
 - [x] Save icon (floppy disk) in the top bar, next to the menu. (capturas: [55:30](video-frames/t055-30.jpg))
-- [ ] Yellow level box at the left of the screen, with a number. (capturas: [64:30](video-frames/t064-30.jpg), [78:30](video-frames/t078-30.jpg), [79:30](video-frames/t079-30.jpg))
-  - [ ] When a factory produces goo should appear this frame.
+- [x] Yellow level box at the left of the screen, with a number. (capturas: [64:30](video-frames/t064-30.jpg), [78:30](video-frames/t078-30.jpg), [79:30](video-frames/t079-30.jpg))
+  - [x] When a factory produces goo should appear this frame.
 - [x] Speech bubble over a thronglet with an icon of what it wants (bee, coal, gem). (capturas: [65:30](video-frames/t065-30.jpg), [72:30](video-frames/t072-30.jpg), [81:30](video-frames/t081-30.jpg))
 - [x] `FULL` bar over house/theater buildings (+ mine stock). Factories stay on `factory_frame` slices only. (capturas: [58:30](video-frames/t058-30.jpg))
   - [x] Mine stock bar (`capacity_info` mine + `_sync_capacity_marks`).
