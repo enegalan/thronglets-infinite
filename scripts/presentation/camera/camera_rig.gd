@@ -7,6 +7,8 @@ const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 
 ## Closest allowed camera zoom (wide view).
 const ZOOM_MIN := 0.7
+## Absolute floor when labs bypass [constant ZOOM_MIN].
+const ZOOM_ABS_MIN := 0.05
 ## Furthest allowed camera zoom (tight view).
 const ZOOM_MAX := 2.00
 ## Multiplier applied per wheel notch or zoom hotkey step.
@@ -32,6 +34,8 @@ var zoom_level := 2.0
 var zoom_goal := -1.0
 ## Zoom to restore after deselect; negative means none saved.
 var zoom_restore := -1.0
+## When true, wheel zoom uses [constant ZOOM_ABS_MIN] (island lab wide preview).
+var lab_zoom_mode := false
 ## Target iso position while animating a select pan.
 var pan_goal := Vector2.ZERO
 ## True while [member pan_goal] is driving a smooth camera move.
@@ -89,7 +93,17 @@ func zoom_factor(factor: float, modal_open: bool = false) -> void:
 	if factor <= 0.0 or modal_open:
 		return
 	clear_zoom_anim()
-	zoom_level = clampf(zoom_level * factor, ZOOM_MIN, ZOOM_MAX)
+	var lo := ZOOM_ABS_MIN if lab_zoom_mode else ZOOM_MIN
+	zoom_level = clampf(zoom_level * factor, lo, ZOOM_MAX)
+	_apply_zoom()
+
+
+## Enables/disables island-lab wide zoom limits; clamps back on release.
+func set_lab_zoom_mode(enabled: bool) -> void:
+	lab_zoom_mode = enabled
+	if enabled:
+		return
+	zoom_level = clampf(zoom_level, ZOOM_MIN, ZOOM_MAX)
 	_apply_zoom()
 
 
@@ -106,10 +120,14 @@ func end_drag() -> void:
 	dragging = false
 
 
-## Sets absolute zoom [param level] within min/max bounds.
-func set_zoom(level: float) -> void:
+## Sets absolute zoom [param level]. When [param respect_limits] is false, only
+## [constant ZOOM_ABS_MIN] applies (island lab / infinite tiers).
+func set_zoom(level: float, respect_limits: bool = true) -> void:
 	clear_zoom_anim()
-	zoom_level = clampf(level, ZOOM_MIN, ZOOM_MAX)
+	if respect_limits:
+		zoom_level = clampf(level, ZOOM_MIN, ZOOM_MAX)
+	else:
+		zoom_level = maxf(level, ZOOM_ABS_MIN)
 	_apply_zoom()
 
 

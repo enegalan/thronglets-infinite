@@ -118,10 +118,6 @@ const FEAT_FLOWER := 6
 const FEAT_MONOLITH := 7
 ## World feature kind id for oversized blocking boulders.
 const FEAT_BIGROCK := 8
-## World feature kind id for positive cosmetic props.
-const FEAT_COSMETIC := 9
-## World feature kind id for negative visual clutter props.
-const FEAT_COSMETIC_BAD := 10
 ## World feature kind id for mega ore clusters.
 const FEAT_ORE_MEGA := 11
 ## World feature kind id for super ore clusters.
@@ -300,10 +296,6 @@ const ICON_FX_HAMMER := 42
 const ICON_FX_BOOM := 44
 ## 16px atlas index for oversized blocking boulders.
 const ICON_BIGROCK := 47
-## 16px atlas index for positive cosmetic clutter.
-const ICON_COSMETIC := 48
-## 16px atlas index for negative cosmetic clutter.
-const ICON_COSMETIC_BAD := 49
 ## 16px atlas index for mega ore cluster features.
 const ICON_ORE_MEGA := 50
 ## 16px atlas index for super ore cluster features.
@@ -717,8 +709,6 @@ const FEATURE_INFO := {
 	FEAT_FLOWER: {"icon": ICON_FLOWER},
 	FEAT_MONOLITH: {"icon": ICON_MONOLITH, "blocks": true},
 	FEAT_BIGROCK: {"icon": ICON_BIGROCK, "blocks": true},
-	FEAT_COSMETIC: {"icon": ICON_COSMETIC, "blocks": true},
-	FEAT_COSMETIC_BAD: {"icon": ICON_COSMETIC_BAD, "blocks": true},
 	FEAT_ORE_MEGA: {"icon": ICON_ORE_MEGA, "blocks": true},
 	FEAT_ORE_SUPER: {"icon": ICON_ORE_SUPER, "blocks": true},
 	FEAT_ORE_ULTRA: {"icon": ICON_ORE_ULTRA, "blocks": true},

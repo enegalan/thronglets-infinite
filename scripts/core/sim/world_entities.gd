@@ -3,6 +3,8 @@ extends RefCounted
 
 ## Entity add/remove/kill, reset, indexes, and session bootstrap pieces.
 
+const IslandLabTune := preload("res://scripts/data/tune/island_lab_tune.gd")
+
 ## Half a tile (px); added to cell * Catalog.TILE to reach the cell centre.
 const HALF_TILE := 8
 
@@ -105,24 +107,18 @@ const PROP_CROWD_REACH := 2
 const MINE_NODE_CLEAR_SPAN := 3
 ## RNG salt for the rare-prop roll in _scatter_one.
 const SALT_RARE_PROP := 31
-## Cumulative roll cut for a cosmetic in _scatter_one (cuts below are checked in order).
-const RARE_COSMETIC_CUT := 0.008
-## Cumulative cut for a bad cosmetic.
-const RARE_COSMETIC_BAD_CUT := 0.012
-## Cumulative cut for a big rock.
-const RARE_BIGROCK_CUT := 0.016
 ## Cumulative cut for a mega ore node.
-const RARE_ORE_MEGA_CUT := 0.019
+const RARE_ORE_MEGA_CUT := 0.007
 ## Cumulative cut for a super ore node.
-const RARE_ORE_SUPER_CUT := 0.021
+const RARE_ORE_SUPER_CUT := 0.009
 ## Cumulative cut for an ultra ore node.
-const RARE_ORE_ULTRA_CUT := 0.023
+const RARE_ORE_ULTRA_CUT := 0.011
 ## Cumulative cut for a campfire.
-const RARE_FIRE_CUT := 0.026
+const RARE_FIRE_CUT := 0.014
 ## Cumulative cut for a totem.
-const RARE_TOTEM_CUT := 0.029
+const RARE_TOTEM_CUT := 0.017
 ## Cumulative cut for a curer.
-const RARE_CURER_CUT := 0.032
+const RARE_CURER_CUT := 0.020
 ## Ore value of a mega ore node.
 const ORE_MEGA_VALUE := 3
 ## Ore value of a super ore node.
@@ -1280,16 +1276,10 @@ func _count_kind_on(cx: int, cy: int, kind: int) -> int:
 	return sim.island_gen.count_kind_on(cx, cy, kind)
 
 
-## Low-rate roll for rare cosmetics, mega ores, fire, totem, and curer on one tile.
+## Low-rate roll for mega ores, fire, totem, and curer on one tile.
 func _scatter_one(cx: int, cy: int, wx: float, wy: float, lx: int, ly: int) -> void:
 	var roll = sim.spatial._rand(cx, cy, lx, ly, SALT_RARE_PROP)
-	if roll < RARE_COSMETIC_CUT:
-		_add_feature(Catalog.FEAT_COSMETIC, wx, wy, 1, 0, true)
-	elif roll < RARE_COSMETIC_BAD_CUT:
-		_add_feature(Catalog.FEAT_COSMETIC_BAD, wx, wy, 1, 0, true)
-	elif roll < RARE_BIGROCK_CUT:
-		_add_feature(Catalog.FEAT_BIGROCK, wx, wy, IslandGen.BIGROCK_HP, 1, true)
-	elif roll < RARE_ORE_MEGA_CUT:
+	if roll < RARE_ORE_MEGA_CUT:
 		_add_feature(Catalog.FEAT_ORE_MEGA, wx, wy, 1, ORE_MEGA_VALUE, true)
 	elif roll < RARE_ORE_SUPER_CUT:
 		_add_feature(Catalog.FEAT_ORE_SUPER, wx, wy, 1, ORE_SUPER_VALUE, true)
@@ -1325,15 +1315,14 @@ func _scatter(cx: int, cy: int, biome: String) -> void:
 			var wy = float((cy * Catalog.CHUNK + ly) * Catalog.TILE + HALF_TILE)
 			if not sim.collision._land_inland(wx, wy):
 				continue
-			# Jitter 0.25..1.75 keeps mean density but breaks uniform grid fills.
+			# Jitter keeps mean density but breaks uniform grid fills.
+			var jitter_min := IslandLabTune.nest_f("trees", "jitter_min", IslandGen.JITTER_MIN)
+			var jitter_span := IslandLabTune.nest_f("trees", "jitter_span", IslandGen.JITTER_SPAN)
 			var tree_chance = (
 				float(spec.get("tree", 0.0))
 				* (
-					IslandGen.JITTER_MIN
-					+ (
-						sim.spatial._rand(cx, cy, lx, ly, IslandGen.SALT_TREE_JITTER)
-						* IslandGen.JITTER_SPAN
-					)
+					jitter_min
+					+ (sim.spatial._rand(cx, cy, lx, ly, IslandGen.SALT_TREE_JITTER) * jitter_span)
 				)
 			)
 			if sim.spatial._rand(cx, cy, lx, ly, IslandGen.SALT_TREE) < tree_chance:
@@ -1648,8 +1637,9 @@ func _feature_at(x: float, y: float, radius: float) -> Dictionary:
 			return hit
 	var best = {}
 	var best_d = radius
-	for oy in range(-1, 2):
-		for ox in range(-1, 2):
+	var span := maxi(1, int(ceil(radius / float(Catalog.TILE))))
+	for oy in range(-span, span + 1):
+		for ox in range(-span, span + 1):
 			var key = Vector2i(cell.x + ox, cell.y + oy)
 			if not sim.feature_cell.has(key):
 				continue
@@ -1774,16 +1764,10 @@ func _feature_movable(feat: Dictionary) -> bool:
 	return int(feat.kind) == Catalog.FEAT_ROCK
 
 
-## Marks trees, stumps, and cosmetics rooted so they cannot be dragged.
+## Marks trees and stumps rooted so they cannot be dragged.
 func _anchor_terrain_feature(feat: Dictionary) -> void:
 	var kind = int(feat.kind)
-	if (
-		kind == Catalog.FEAT_TREE
-		or kind == Catalog.FEAT_STUMP
-		or kind == Catalog.FEAT_MSTUMP
-		or kind == Catalog.FEAT_COSMETIC
-		or kind == Catalog.FEAT_COSMETIC_BAD
-	):
+	if kind == Catalog.FEAT_TREE or kind == Catalog.FEAT_STUMP or kind == Catalog.FEAT_MSTUMP:
 		feat.rooted = true
 
 
@@ -2016,10 +2000,17 @@ func _compact(list: Array) -> void:
 	list.resize(w)
 
 
-## Loads biomes.json into runtime tables for procedural chunk generation.
+## Loads biome density tables (island_lab.json override, else data/biomes.json).
 func _load_biomes() -> void:
 	sim.biomes = []
 	sim.biome_by_id = {}
+	var from_lab = IslandLabTune.biomes()
+	if typeof(from_lab) == TYPE_ARRAY and not from_lab.is_empty():
+		sim.biomes = from_lab
+		for biome in sim.biomes:
+			if typeof(biome) == TYPE_DICTIONARY and biome.has("id"):
+				sim.biome_by_id[str(biome.id)] = biome
+		return
 	var file = FileAccess.open("res://data/biomes.json", FileAccess.READ)
 	if file == null:
 		return

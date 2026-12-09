@@ -214,7 +214,7 @@ func _drop_loose(kind: int, x: float, y: float, value: int) -> void:
 	sim.sfx_queue.append("ball" if kind == Catalog.ITEM_BALL else "place")
 
 
-## Axe trees, reject cosmetic trees, or leave mountain stumps.
+## Axe trees or leave mountain stumps.
 func _tool_axe(x: float, y: float) -> void:
 	var feat = _axe_feature_at(x, y)
 	if not feat.is_empty() and int(feat.kind) == Catalog.FEAT_TREE:
@@ -222,14 +222,6 @@ func _tool_axe(x: float, y: float) -> void:
 		var ty = float(feat.y)
 		_chop(feat)
 		_splash_kill(tx, ty, AXE_SPLASH_R)
-		sim.sfx_queue.append("chop")
-		return
-	if (
-		not feat.is_empty()
-		and (int(feat.kind) == Catalog.FEAT_COSMETIC or int(feat.kind) == Catalog.FEAT_COSMETIC_BAD)
-	):
-		sim.dialogue._pop(float(feat.x), float(feat.y), Catalog.ICON_FX_CHOP)
-		sim.notes.append("ESTE ARBOL NO DA MADERA.")
 		sim.sfx_queue.append("chop")
 		return
 	if feat.is_empty() and sim.collision._tile_at(x, y) == Catalog.TILE_MOUNTAIN:
@@ -326,8 +318,6 @@ func _hammer_feature(feat: Dictionary) -> void:
 		or kind == Catalog.FEAT_FIRE
 		or kind == Catalog.FEAT_TOTEM
 		or kind == Catalog.FEAT_CURER
-		or kind == Catalog.FEAT_COSMETIC
-		or kind == Catalog.FEAT_COSMETIC_BAD
 	):
 		if kind == Catalog.FEAT_STUMP or kind == Catalog.FEAT_MSTUMP:
 			if kind == Catalog.FEAT_STUMP:
@@ -1707,15 +1697,10 @@ func _splash_kill(x: float, y: float, radius: float) -> void:
 		sim.dialogue._reflect("tool")
 
 
-## Resolves chop target: trunk under feet, cosmetic canopy, or tallest blocking tree crown.
+## Resolves chop target: trunk under feet or tallest blocking tree crown.
 func _axe_feature_at(x: float, y: float) -> Dictionary:
 	var feat = sim.world_entities._feature_at(x, y, FEATURE_PICK_R)
-	var kind = int(feat.get("kind", -1))
-	if (
-		kind == Catalog.FEAT_TREE
-		or kind == Catalog.FEAT_COSMETIC
-		or kind == Catalog.FEAT_COSMETIC_BAD
-	):
+	if int(feat.get("kind", -1)) == Catalog.FEAT_TREE:
 		return feat
 	var canopy = sim.dialogue._canopy_feature_at(x, y)
 	if not canopy.is_empty():

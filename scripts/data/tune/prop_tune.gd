@@ -145,16 +145,6 @@ const FEATURE := {
 	{
 		"offset": Vector2(4.0, 4.0),
 	},
-	Catalog.FEAT_COSMETIC:
-	{
-		"scale": 0.6,
-		"offset": Vector2(1.0, -1.0),
-	},
-	Catalog.FEAT_COSMETIC_BAD:
-	{
-		"scale": 0.7,
-		"offset": Vector2(-2.0, 0.0),
-	},
 	Catalog.FEAT_ORE_MEGA:
 	{
 		"scale": 0.4,
@@ -389,8 +379,6 @@ static func _build() -> void:
 	_feature(Catalog.FEAT_FLOWER, "FLOR", Catalog.ICON_FLOWER)
 	_feature(Catalog.FEAT_MONOLITH, "MONOLITO", Catalog.ICON_MONOLITH, 0, true)
 	_feature(Catalog.FEAT_BIGROCK, "ROCA GRANDE", Catalog.ICON_BIGROCK)
-	_feature(Catalog.FEAT_COSMETIC, "ARBOL RARO", Catalog.ICON_COSMETIC)
-	_feature(Catalog.FEAT_COSMETIC_BAD, "ARBOL SECO", Catalog.ICON_COSMETIC_BAD)
 	_feature(Catalog.FEAT_ORE_MEGA, "MINERAL MEGA", Catalog.ICON_ORE_MEGA)
 	_feature(Catalog.FEAT_ORE_SUPER, "MINERAL SUPER", Catalog.ICON_ORE_SUPER)
 	_feature(Catalog.FEAT_ORE_ULTRA, "MINERAL ULTRA", Catalog.ICON_ORE_ULTRA)

@@ -1116,7 +1116,7 @@ func _canopy_hits(
 	return canopy.intersects(body)
 
 
-## Picks the highest tree or cosmetic feature whose canopy covers the iso point under the cursor.
+## Picks the highest tree whose canopy covers the iso point under the cursor.
 func _canopy_feature_at(x: float, y: float) -> Dictionary:
 	var tip = _iso_of(x, y)
 	var body = Rect2(
@@ -1134,12 +1134,7 @@ func _canopy_feature_at(x: float, y: float) -> Dictionary:
 			var feat = sim.feature_by_id.get(int(sim.feature_cell.get(Vector2i(cx, cy), -1)), {})
 			if feat.is_empty() or feat.dead or bool(feat.get("lifted", false)):
 				continue
-			var kind = int(feat.kind)
-			if (
-				kind != Catalog.FEAT_TREE
-				and kind != Catalog.FEAT_COSMETIC
-				and kind != Catalog.FEAT_COSMETIC_BAD
-			):
+			if int(feat.kind) != Catalog.FEAT_TREE:
 				continue
 			if not _canopy_hits(tip, body, float(feat.x), float(feat.y), CANOPY_HALF_W, CANOPY_H):
 				continue
