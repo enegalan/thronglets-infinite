@@ -96,7 +96,6 @@ const CLIPS := {
 	"Throng_Outline": Vector2i(598, 1),
 	"Throng_Prop_Blood_A": Vector2i(599, 1),
 	"Throng_Prop_Shadow_A": Vector2i(600, 1),
-	"Throng_Prop_Shadow_A 1": Vector2i(601, 1),
 	"Throng_SarcasticSquint2": Vector2i(602, 3),
 	"Throng_SarcasticSquint3": Vector2i(605, 2),
 	"Throng_SingB_Spritesheet": Vector2i(607, 8),

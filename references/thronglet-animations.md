@@ -186,7 +186,6 @@ Each clip is **one PNG**: several sprites in a row (left → right).
 | Clip                     | Frames | Situation | Strip                                                                                              |
 | ------------------------ | -----: | --------- | -------------------------------------------------------------------------------------------------- |
 | `Throng_Prop_Shadow_A`   | 1      |           | [![strip](thronglet-anims/Throng_Prop_Shadow_A.png)](thronglet-anims/Throng_Prop_Shadow_A.png)     |
-| `Throng_Prop_Shadow_A 1` | 1      |           | [![strip](thronglet-anims/Throng_Prop_Shadow_A_1.png)](thronglet-anims/Throng_Prop_Shadow_A_1.png) |
 | `Thronglet_Outline`      | 1      |           | [![strip](thronglet-anims/Thronglet_Outline.png)](thronglet-anims/Thronglet_Outline.png)           |
 | `Throng_Outline`         | 1      |           | [![strip](thronglet-anims/Throng_Outline.png)](thronglet-anims/Throng_Outline.png)                 |
 
@@ -601,10 +600,6 @@ No playthrough frame shows this after eating ([4:30](video-frames/t004-30.jpg)�
 #### `Throng_Prop_Shadow_A` (1f) — [Throng_Prop_Shadow_A.png](thronglet-anims/Throng_Prop_Shadow_A.png)
 
 ![Throng_Prop_Shadow_A](thronglet-anims/Throng_Prop_Shadow_A.png)
-
-#### `Throng_Prop_Shadow_A 1` (1f) — [Throng_Prop_Shadow_A_1.png](thronglet-anims/Throng_Prop_Shadow_A_1.png)
-
-![Throng_Prop_Shadow_A 1](thronglet-anims/Throng_Prop_Shadow_A_1.png)
 
 #### `Thronglet_Outline` (1f) — [Thronglet_Outline.png](thronglet-anims/Thronglet_Outline.png)
 
