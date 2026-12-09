@@ -87,6 +87,8 @@ func paint_path_cell(paths: TileMapLayer, cell: Vector2i, tile: int) -> void:
 	sprite.position = _cam_rig.to_iso(Catalog.cell_world(cell))
 	# Slight overlap so neighboring diamonds cover the shared corner.
 	sprite.scale = PATH_SPRITE_OVERLAP
+	var alpha := ThrongletSimServer.paths.path_alpha(cell.x, cell.y)
+	sprite.modulate = Color(1.0, 1.0, 1.0, alpha)
 
 
 ## Four-neighbor bitmask for path connectivity at [param cell].

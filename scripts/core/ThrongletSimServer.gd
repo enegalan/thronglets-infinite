@@ -213,8 +213,12 @@ var wear := {}
 var wear_from := {}
 ## Counter driving low-rate ambient sound variety.
 var ambient_n := 0
-## Clean level below which ground wear decals accumulate.
+## Footsteps on a grass cell needed for a fully opaque path.
 const WEAR_NEED := 120
+## Fraction of WEAR_NEED at which the path sprite starts fading in.
+const WEAR_SHOW_FRAC := 0.4
+## Path sprite opacity when wear first crosses WEAR_SHOW_FRAC of WEAR_NEED.
+const WEAR_ALPHA_MIN := 0.2
 ## Current count of non-dead thronglet agents.
 var living := 0
 ## Flags which monolith tiers already exist in the world.
