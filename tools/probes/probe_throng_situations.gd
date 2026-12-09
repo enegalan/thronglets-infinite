@@ -180,7 +180,9 @@ func _run_all() -> void:
 	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
 	var far_calm := {}
 	for t in [0.0, 2.3, 4.6, 6.9, 9.2, 11.5, 13.8, 16.1, 18.4, 20.7]:
-		var fc: String = ThrongClips.clip_name_at(int(main.anim_frames.frame_lod(a, float(t), true)))
+		var fc: String = ThrongClips.clip_name_at(
+			int(main.anim_frames.frame_lod(a, float(t), true))
+		)
 		far_calm[fc] = int(far_calm.get(fc, 0)) + 1
 	print("  far calm samples: %s" % str(far_calm))
 	var far_calm_ok := true
@@ -191,7 +193,9 @@ func _run_all() -> void:
 	if far_calm_ok and far_calm.size() >= 3:
 		_pass("far idle calm rotates IDLE_CALM: %d clips" % far_calm.size())
 	elif far_calm_ok:
-		_fail("far idle calm only %d clips (Default freeze?): %s" % [far_calm.size(), str(far_calm)])
+		_fail(
+			"far idle calm only %d clips (Default freeze?): %s" % [far_calm.size(), str(far_calm)]
+		)
 	_reset()
 	a = _spawn(200.0, 200.0, NEED_CONTENT, 10.0, NEED_CONTENT)
 	var far_bored: String = ThrongClips.clip_name_at(int(main.anim_frames.frame_lod(a, 3.0, true)))

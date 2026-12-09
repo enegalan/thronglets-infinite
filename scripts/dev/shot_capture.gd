@@ -881,7 +881,9 @@ func _tick_shot_carry() -> void:
 	frames = 0
 	if carry_frame < nframes:
 		return
-	var strip_path := "res://shots/carry_%02d_%s_strip.png" % [carry_phase + 1, _carry_shot_slug(carry_phase)]
+	var strip_path := (
+		"res://shots/carry_%02d_%s_strip.png" % [carry_phase + 1, _carry_shot_slug(carry_phase)]
+	)
 	if not _carry_shot_save_strip(carry_strip_cells, strip_path):
 		main.get_tree().quit(1)
 		return
@@ -996,10 +998,7 @@ func _carry_shot_pose(i: int, phase: int, frame_i: int, nframes: int) -> void:
 			# Finish the prior DropProp so the ore lands underfoot before mitosis.
 			if int(sim.carry[i]) != Catalog.CARRY_NONE:
 				sim.world_entities._drop_carried(i)
-			if (
-				int(sim.drop_spawn[i]) != 0
-				or int(sim.drop_kind[i]) != Catalog.CARRY_NONE
-			):
+			if int(sim.drop_spawn[i]) != 0 or int(sim.drop_kind[i]) != Catalog.CARRY_NONE:
 				sim.world_entities._finish_drop_prop(i)
 			_carry_shot_ensure_ground_ore(i)
 			sim.lift_t[i] = 0.0
@@ -1094,7 +1093,12 @@ func _carry_shot_save_strip(cells: Array, path: String) -> bool:
 		strip.blit_rect(cell, Rect2i(0, 0, side, side), Vector2i(idx * side, 0))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://shots"))
 	var err := strip.save_png(path)
-	print("SHOT %s path=%s size=%dx%d" % ["OK" if err == OK else "FAIL", path, strip.get_width(), strip.get_height()])
+	print(
+		(
+			"SHOT %s path=%s size=%dx%d"
+			% ["OK" if err == OK else "FAIL", path, strip.get_width(), strip.get_height()]
+		)
+	)
 	return err == OK
 
 

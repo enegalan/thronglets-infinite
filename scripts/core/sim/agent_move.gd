@@ -82,7 +82,6 @@ const IDLE_SEP_SKIP_PAUSE := 0.9
 const IDLE_SEP_WALK_MIN := 0.55
 const IDLE_SEP_WALK_MAX := 1.2
 
-
 # --- Curiosity ---
 ## Chance to follow the shore push when one exists.
 const CURIOUS_SHORE_CHANCE := 0.75

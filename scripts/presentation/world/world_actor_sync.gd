@@ -806,9 +806,7 @@ func sync() -> void:
 				var carry_scale = Catalog.item_sprite_scale(host.anim_frames.carry_item(haul_kind))
 				# High lift: prop in front of the body. Low lift / DropProp: body stays readable.
 				var haul_sort: float = (
-					throng_sort_y + 0.5
-					if haul_lift >= CARRY_LIFT * 0.55
-					else throng_sort_y - 1.0
+					throng_sort_y + 0.5 if haul_lift >= CARRY_LIFT * 0.55 else throng_sort_y - 1.0
 				)
 				iso.push_iso(
 					draws,
