@@ -655,7 +655,11 @@ func _process(delta: float) -> void:
 		camera.position = camera.position.lerp(focus_at, CINEMATIC_FOCUS_LERP)
 	# Follow selected thronglet continuously until clicked elsewhere
 	elif selected >= 0:
-		if selected < sim.slot_count and sim.state[selected] != Catalog.ST_VACANT:
+		if (
+			selected < sim.slot_count
+			and sim.state[selected] != Catalog.ST_VACANT
+			and not sim.building_sim.indoors(selected)
+		):
 			if sim.held_kind != "thronglet" and not hand_pending:
 				cam_rig.clear_pan_goal()
 				camera.position = camera.position.lerp(

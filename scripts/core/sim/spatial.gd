@@ -116,15 +116,19 @@ func find_thronglet(x: float, y: float, radius: float, living_only: bool) -> int
 	var live_d = radius * radius
 	var dead_d = radius * radius
 	for id in ids:
-		var dx = sim.pos_x[int(id)] - x
-		var dy = sim.pos_y[int(id)] - y
+		var tid = int(id)
+		var dx = sim.pos_x[tid] - x
+		var dy = sim.pos_y[tid] - y
 		var d = dx * dx + dy * dy
-		if sim.state[int(id)] == Catalog.ST_LIVING and d <= live_d:
+		if sim.state[tid] == Catalog.ST_LIVING and d <= live_d:
+			# Guests of visit buildings are off-world; do not pick through the building.
+			if sim.building_sim.indoors(tid):
+				continue
 			live_d = d
-			best_live = int(id)
-		elif sim.state[int(id)] == Catalog.ST_DEAD and d <= dead_d:
+			best_live = tid
+		elif sim.state[tid] == Catalog.ST_DEAD and d <= dead_d:
 			dead_d = d
-			best_dead = int(id)
+			best_dead = tid
 	if living_only:
 		return best_live
 	if best_live >= 0:
