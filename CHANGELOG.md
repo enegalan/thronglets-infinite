@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v3.6.0...HEAD)
+## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v3.6.5...HEAD)
 
 ### 2026-12-04
 
@@ -208,13 +208,23 @@
 - Land outside the home island stays hidden until the world opens.
 - First playable version: care for the thronglets, use tools and buildings, and grow the island.
 
+## [v3.6.5](https://github.com/enegalan/thronglets-infinite/compare/v3.6.0...v3.6.5) - 2026-12-09
+
+### What's Changed
+
+* Update CHANGELOG for v3.6.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/107
+* refactor: remove cosmetic features and enhance island generation tuning by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/108
+* chore: set application version to 3.6.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/110
+
+**Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v3.6.0...v3.6.5
+
 ## [v3.6.0](https://github.com/enegalan/thronglets-infinite/compare/v3.5.5...v3.6.0) - 2026-12-08
 
 ### What's Changed
 
-* Update CHANGELOG for v3.5.5 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/104
+* Update CHANGELOG for v3.5.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/104
 * feat: enhance camera rig functionality with pan goal management by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/105
-* chore: set application version to 3.6.0 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/106
+* chore: set application version to 3.6.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/106
 
 **Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v3.5.5...v3.6.0
 
@@ -222,9 +232,9 @@
 
 ### What's Changed
 
-* Update CHANGELOG for v3.5.0 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/99
+* Update CHANGELOG for v3.5.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/99
 * fix: progress bars by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/100
-* chore: set application version to 3.5.5 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/103
+* chore: set application version to 3.5.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/103
 
 **Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v3.5.0...v3.5.5
 
@@ -232,9 +242,9 @@
 
 ### What's Changed
 
-* Update CHANGELOG for v3.4.5 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/95
+* Update CHANGELOG for v3.4.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/95
 * feat: implement title screen transition effects by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/97
-* chore: set application version to 3.5.0 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/98
+* chore: set application version to 3.5.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/98
 
 **Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v3.4.5...v3.5.0
 
@@ -242,9 +252,9 @@
 
 ### What's Changed
 
-* Update CHANGELOG for v3.4.0 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/88
+* Update CHANGELOG for v3.4.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/88
 * feat: add new tool animation assets and implement blood tracking mechanics by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/93
-* chore: set application version to 3.4.5 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/94
+* chore: set application version to 3.4.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/94
 
 **Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v3.4.0...v3.4.5
 
@@ -252,9 +262,9 @@
 
 ### What's Changed
 
-* Update CHANGELOG for v3.3.5 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/85
+* Update CHANGELOG for v3.3.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/85
 * Add pollution-related assets and HUD integration by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/86
-* chore: set application version to 3.4.0 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/87
+* chore: set application version to 3.4.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/87
 
 **Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v3.3.5...v3.4.0
 
@@ -262,9 +272,9 @@
 
 ### What's Changed
 
-* Update CHANGELOG for v3.3.0 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/82
+* Update CHANGELOG for v3.3.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/82
 * refactor(settings): enhance pause settings integration and video library access by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/83
-* chore: set application version to 3.3.5 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/84
+* chore: set application version to 3.3.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/84
 
 **Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v3.3.0...v3.3.5
 
@@ -272,9 +282,9 @@
 
 ### What's Changed
 
-* Update CHANGELOG for v3.2.5 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/79
+* Update CHANGELOG for v3.2.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/79
 * core(remove): root asset frames by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/80
-* chore: set application version to 3.3.0 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/81
+* chore: set application version to 3.3.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/81
 
 **Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v3.2.5...v3.3.0
 
@@ -282,9 +292,9 @@
 
 ### What's Changed
 
-* Update CHANGELOG for v3.2.0 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/76
+* Update CHANGELOG for v3.2.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/76
 * refactor(core): separate development features from core by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/77
-* chore: set application version to 3.2.5 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/78
+* chore: set application version to 3.2.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/78
 
 **Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v3.2.0...v3.2.5
 
@@ -292,9 +302,9 @@
 
 ### What's Changed
 
-* Update CHANGELOG for v3.1.5 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/72
+* Update CHANGELOG for v3.1.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/72
 * Refactor building and collision logic for improved item handling by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/73
-* chore: set application version to 3.2.0 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/75
+* chore: set application version to 3.2.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/75
 
 **Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v3.1.5...v3.2.0
 
@@ -302,9 +312,9 @@
 
 ### What's Changed
 
-* Update CHANGELOG for v3.1.0 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/62
+* Update CHANGELOG for v3.1.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/62
 * feat: market window by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/63
-* chore: set application version to 3.1.5 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/71
+* chore: set application version to 3.1.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/71
 
 **Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v3.1.0...v3.1.5
 
@@ -312,9 +322,9 @@
 
 ### What's Changed
 
-* Update CHANGELOG for v3.0.5 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/59
+* Update CHANGELOG for v3.0.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/59
 * Enhance GDScript formatting and linting setup by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/60
-* chore: set application version to 3.1.0 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/61
+* chore: set application version to 3.1.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/61
 
 **Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v3.0.5...v3.1.0
 
@@ -322,9 +332,9 @@
 
 ### What's Changed
 
-* Update CHANGELOG for v3.0.0 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/56
+* Update CHANGELOG for v3.0.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/56
 * Update CHANGELOG and add new sprite assets by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/57
-* chore: set application version to 3.0.5 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/58
+* chore: set application version to 3.0.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/58
 
 **Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v3.0.0...v3.0.5
 
@@ -332,9 +342,9 @@
 
 ### What's Changed
 
-* Update CHANGELOG for v2.9.5 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/53
+* Update CHANGELOG for v2.9.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/53
 * clean: remove unused sprite assets and constants related to various spectacle art and biomes by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/54
-* chore: set application version to 3.0.0 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/55
+* chore: set application version to 3.0.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/55
 
 **Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v2.9.5...v3.0.0
 
@@ -342,9 +352,9 @@
 
 ### What's Changed
 
-* Update CHANGELOG for v2.9.0 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/50
+* Update CHANGELOG for v2.9.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/50
 * Enhance pathing system and update related components by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/51
-* chore: set application version to 2.9.5 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/52
+* chore: set application version to 2.9.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/52
 
 **Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v2.9.0...v2.9.5
 
@@ -352,9 +362,9 @@
 
 ### What's Changed
 
-* Update CHANGELOG for v2.8.5 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/46
+* Update CHANGELOG for v2.8.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/46
 * core: avoid monolithic files by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/48
-* chore: set application version to 2.9.0 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/49
+* chore: set application version to 2.9.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/49
 
 **Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v2.8.5...v2.9.0
 
@@ -362,9 +372,9 @@
 
 ### What's Changed
 
-* Update CHANGELOG for v2.8.0 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/44
+* Update CHANGELOG for v2.8.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/44
 * feat: thronglet situation animations by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/41
-* chore: set application version to 2.8.5 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/45
+* chore: set application version to 2.8.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/45
 
 **Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v2.8.0...v2.8.5
 
@@ -372,8 +382,8 @@
 
 ### What's Changed
 
-* Update CHANGELOG for v2.7.5 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/40
-* chore: set application version to 2.8.0 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/43
+* Update CHANGELOG for v2.7.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/40
+* chore: set application version to 2.8.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/43
 
 **Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v2.7.5...v2.8.0
 
@@ -381,9 +391,9 @@
 
 ### What's Changed
 
-* Update CHANGELOG for v2.7.0 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/35
+* Update CHANGELOG for v2.7.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/35
 * fix: performance drops when zooming out by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/38
-* chore: set application version to 2.7.5 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/39
+* chore: set application version to 2.7.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/39
 
 **Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v2.7.0...v2.7.5
 
@@ -391,8 +401,8 @@
 
 ### What's Changed
 
-* Update CHANGELOG for v2.6.5 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/33
-* chore: set application version to 2.7.0 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/34
+* Update CHANGELOG for v2.6.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/33
+* chore: set application version to 2.7.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/34
 
 **Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v2.6.5...v2.7.0
 
@@ -402,10 +412,10 @@
 
 * feat(ui): implement new HUD needs card for thronglets, replacing needbars with a card by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/29
 * fix(ci): sync app version via pull request by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/31
-* chore: set application version to 2.6.5 by [@github-actions](https://github.com/github-actions)[bot] in https://github.com/enegalan/thronglets-infinite/pull/32
+* chore: set application version to 2.6.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/32
 
 ### New Contributors
 
-* [@github-actions](https://github.com/github-actions)[bot] made their first contribution in https://github.com/enegalan/thronglets-infinite/pull/32
+* [@github-actions](https://github.com/github-actions)\[bot\] made their first contribution in https://github.com/enegalan/thronglets-infinite/pull/32
 
 **Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v2.6.0...v2.6.5
