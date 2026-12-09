@@ -85,12 +85,6 @@ tools/perf_bench.sh 500 3 --busy --busy-scale=3
 "$GODOT_BIN" --path . -- --pick-zoom-repro --pick-count=5000
 ```
 
-Situation probe (script main loop, not the main scene):
-
-```bash
-"$GODOT_BIN" --headless --path . -s res://scripts/dev/probe_throng_situations.gd
-```
-
 ## Headless probes
 
 `tools/probes/*.gd` are `SceneTree` scripts that build a fresh seeded world (no `user://` save needed) and exit non-zero on failure.
@@ -98,6 +92,7 @@ Situation probe (script main loop, not the main scene):
 ```bash
 "$GODOT_BIN" --headless --path . -s res://tools/probes/probe_building_goo.gd
 "$GODOT_BIN" --headless --path . -s res://tools/probes/probe_path_forest.gd
+"$GODOT_BIN" --headless --path . -s res://tools/probes/probe_throng_situations.gd
 ```
 
 Print `PROBE PASS` / `PROBE FAIL` (or similar) and exit non-zero on failure.

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Headless production-path probe: ThrongletSimServer + Main.anim_frames.frame → clip names.
-## Run: godot --headless --path . -s res://scripts/dev/probe_throng_situations.gd
+## Run: godot --headless --path . -s res://tools/probes/probe_throng_situations.gd
 
 ## Need level for a content thronglet fixture (all needs comfortably met).
 const NEED_CONTENT := 95.0
@@ -33,7 +33,11 @@ func _boot() -> void:
 	sim = root.get_node("ThrongletSimServer")
 	main = Node2D.new()
 	main.set_script(load("res://scripts/presentation/Main.gd"))
-	# Do not enter the tree — avoids Main._ready world boot; anim_frames.frame only needs sim + ThrongClips.
+	# Do not enter the tree — avoids Main._ready world boot; wire anim_frames only.
+	# load() after autoloads exist — class_name ThrongAnimFrames at parse time
+	# fails under -s before ThrongletSimServer is a global.
+	var anim_script: GDScript = load("res://scripts/presentation/anim/throng_anim_frames.gd")
+	main.anim_frames = anim_script.new()
 	_run_all()
 	print("")
 	print("==== SUMMARY passes=%d fails=%d ====" % [passes, fails])
@@ -164,6 +168,43 @@ func _run_all() -> void:
 				calm_ok = false
 	if calm_ok:
 		_pass("idle calm alone only IDLE_CALM over %d distinct clips" % calm_counts.size())
+	if calm_counts.size() < 3:
+		_fail("idle calm alone too few clips (%d) — pool should rotate" % calm_counts.size())
+	elif not calm_counts.has("ThrongA_Default") or calm_counts.size() == 1:
+		_fail("idle calm alone stuck on Default only: %s" % str(calm_counts))
+	else:
+		_pass("idle calm alone rotates past Default: %d clips" % calm_counts.size())
+
+	print("==== 1b Far LOD idle situations (must not freeze on Default) ====")
+	_reset()
+	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	var far_calm := {}
+	for t in [0.0, 2.3, 4.6, 6.9, 9.2, 11.5, 13.8, 16.1, 18.4, 20.7]:
+		var fc: String = ThrongClips.clip_name_at(int(main.anim_frames.frame_lod(a, float(t), true)))
+		far_calm[fc] = int(far_calm.get(fc, 0)) + 1
+	print("  far calm samples: %s" % str(far_calm))
+	var far_calm_ok := true
+	for clip in far_calm.keys():
+		if not ThrongClips.IDLE_CALM.has(clip):
+			_fail("far idle calm unexpected '%s'" % clip)
+			far_calm_ok = false
+	if far_calm_ok and far_calm.size() >= 3:
+		_pass("far idle calm rotates IDLE_CALM: %d clips" % far_calm.size())
+	elif far_calm_ok:
+		_fail("far idle calm only %d clips (Default freeze?): %s" % [far_calm.size(), str(far_calm)])
+	_reset()
+	a = _spawn(200.0, 200.0, NEED_CONTENT, 10.0, NEED_CONTENT)
+	var far_bored: String = ThrongClips.clip_name_at(int(main.anim_frames.frame_lod(a, 3.0, true)))
+	_expect_pool("far idle bored", far_bored, ThrongClips.MOOD_BORED)
+	_reset()
+	a = _spawn(200.0, 200.0, 10.0, NEED_CONTENT, NEED_CONTENT)
+	var far_sad: String = ThrongClips.clip_name_at(int(main.anim_frames.frame_lod(a, 3.0, true)))
+	_expect_pool("far idle sad", far_sad, ThrongClips.MOOD_SAD)
+	_reset()
+	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	sim.sleep_t[a] = 2.0
+	var far_sleep: String = ThrongClips.clip_name_at(int(main.anim_frames.frame_lod(a, 1.0, true)))
+	_expect_pool("far idle sleep", far_sleep, ThrongClips.IDLE_SLEEP)
 
 	print("==== 2 Bored (amused low) ====")
 	_reset()
