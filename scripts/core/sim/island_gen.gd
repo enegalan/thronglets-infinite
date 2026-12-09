@@ -761,6 +761,8 @@ func top_up_island(cx: int, cy: int, groves: Array[Vector2], rocks: Array[Vector
 		count_kind_on(cx, cy, Catalog.FEAT_ROCK) + count_kind_on(cx, cy, Catalog.FEAT_BIGROCK)
 	)
 	var ore_rocks := count_ore_rocks_on(cx, cy)
+	var stones_cap := int(want.stones)
+	var ore_cap := mini(int(want.ore), stones_cap)
 	var guard := 0
 	while trees < int(want.trees) and guard < TOP_UP_TREE_TRIES:
 		guard += 1
@@ -776,14 +778,17 @@ func top_up_island(cx: int, cy: int, groves: Array[Vector2], rocks: Array[Vector
 			continue
 		trees += 1
 	guard = 0
-	while stones < int(want.stones) and guard < TOP_UP_ROCK_TRIES:
+	while stones < stones_cap and guard < TOP_UP_ROCK_TRIES:
 		guard += 1
 		var rock := free_land_near(cx, cy, rocks, guard + TOP_UP_STONE_SPIRAL_OFFSET)
 		if rock.x < 0.0:
 			continue
 		var ore := 1 if guard % TOP_UP_PLAIN_STONE_EVERY != 0 else 0
-		if ore > 0 and ore_rocks >= int(want.ore):
+		if ore > 0 and ore_rocks >= ore_cap:
 			ore = 0
+		# Stop plain fills once only ore-reserved stone slots remain.
+		if ore == 0 and stones + maxi(0, ore_cap - ore_rocks) >= stones_cap:
+			break
 		if (
 			sim
 			. world_entities
@@ -795,7 +800,7 @@ func top_up_island(cx: int, cy: int, groves: Array[Vector2], rocks: Array[Vector
 		if ore > 0:
 			ore_rocks += 1
 	guard = 0
-	var ore_room := mini(int(want.ore) - ore_rocks, int(want.stones) - stones)
+	var ore_room := mini(ore_cap - ore_rocks, stones_cap - stones)
 	while ore_room > 0 and guard < TOP_UP_ROCK_TRIES:
 		guard += 1
 		var rock := free_land_near(cx, cy, rocks, guard + TOP_UP_ORE_SPIRAL_OFFSET)
@@ -810,9 +815,9 @@ func top_up_island(cx: int, cy: int, groves: Array[Vector2], rocks: Array[Vector
 			continue
 		ore_rocks += 1
 		stones += 1
-		ore_room = mini(int(want.ore) - ore_rocks, int(want.stones) - stones)
+		ore_room = mini(ore_cap - ore_rocks, stones_cap - stones)
 	# Linear fallback when spiral misses (high MIN quotas).
-	if trees < int(want.trees) or stones < int(want.stones) or ore_rocks < int(want.ore):
+	if trees < int(want.trees) or stones < stones_cap or ore_rocks < ore_cap:
 		_top_up_scan(cx, cy, want, trees, stones, ore_rocks)
 
 
@@ -964,7 +969,8 @@ func scatter_island(cx: int, cy: int, do_top_up: bool = true) -> void:
 	var want: Dictionary = prop_targets(cx, cy)
 	var trees_cap := int(want.trees)
 	var stones_cap := int(want.stones)
-	var ore_cap := int(want.ore)
+	# Ore rocks consume stone slots; never target more ore than the stone budget.
+	var ore_cap := mini(int(want.ore), stones_cap)
 	var trees_n := 0
 	var stones_n := 0
 	var ore_n := 0
@@ -1050,6 +1056,9 @@ func scatter_island(cx: int, cy: int, do_top_up: bool = true) -> void:
 				var ore := 1 if sim.spatial._rand(cx, cy, lx, ly, SALT_ORE) < ore_odds else 0
 				if ore > 0 and ore_n >= ore_cap:
 					ore = 0
+				# Plain rocks must leave stone slots for the remaining ore target.
+				if ore == 0 and stones_n + maxi(0, ore_cap - ore_n) >= stones_cap:
+					continue
 				if not (
 					sim
 					. world_entities

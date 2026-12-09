@@ -217,7 +217,8 @@ static func _ensure_cache() -> Dictionary:
 			_cache_mtime = -1
 		return _cache
 	var mtime := FileAccess.get_modified_time(PATH)
-	if not _cache.is_empty() and mtime == _cache_mtime and last_load_status == "ok":
+	# Reuse ok or invalid fallback while the file is unchanged; keep status for UI.
+	if not _cache.is_empty() and mtime == _cache_mtime:
 		return _cache
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(PATH))
 	if typeof(parsed) != TYPE_DICTIONARY:

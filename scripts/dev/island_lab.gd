@@ -133,6 +133,8 @@ func open() -> void:
 
 ## Hides UI; ground is restored by DevBench on mode switch.
 func close() -> void:
+	# Cancel any in-flight preview rebuild before clearing shared draw state.
+	_rebuild_token += 1
 	visible = false
 	if rail:
 		rail.visible = false
@@ -1176,6 +1178,8 @@ func _rebuild_preview_async(token: int) -> void:
 			return
 		if yield_rows and (gy - bounds.x) % PREVIEW_YIELD_ROWS == 0:
 			await get_tree().process_frame
+			if token != _rebuild_token:
+				return
 		for gx in range(bounds.x, bounds.y + 1):
 			var wx := float(gx * Catalog.TILE + HALF_TILE)
 			var wy := float(gy * Catalog.TILE + HALF_TILE)
@@ -1225,6 +1229,8 @@ func _rebuild_preview_async(token: int) -> void:
 			return
 		if yield_rows and (gy - bounds.x) % PREVIEW_YIELD_ROWS == 0:
 			await get_tree().process_frame
+			if token != _rebuild_token:
+				return
 		for gx in range(bounds.x, bounds.y + 1):
 			var cell := Vector2i(gx, gy)
 			var wx := float(gx * Catalog.TILE + HALF_TILE)
@@ -1569,9 +1575,13 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 			maxi(int(rocks.get("min", 8)), inland / maxi(1, int(rocks.get("cells_per", 8))))
 		)
 		var ore_want := mini(
-			int(rocks.get("ore_max", 28)),
-			maxi(
-				int(rocks.get("ore_min", 4)), inland / maxi(1, int(rocks.get("ore_cells_per", 12)))
+			stones_want,
+			mini(
+				int(rocks.get("ore_max", 28)),
+				maxi(
+					int(rocks.get("ore_min", 4)),
+					inland / maxi(1, int(rocks.get("ore_cells_per", 12)))
+				)
 			)
 		)
 		var chunk_trees := 0
@@ -1632,6 +1642,9 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 				var ore := 1 if _rand(cx, cy, lx, ly, SALT_ORE) < ore_odds else 0
 				if ore > 0 and chunk_ore >= ore_want:
 					ore = 0
+				# Plain rocks must leave stone slots for the remaining ore target.
+				if ore == 0 and chunk_stones + maxi(0, ore_want - chunk_ore) >= stones_want:
+					continue
 				_push_feat(Catalog.FEAT_ROCK, wx, wy, ore)
 				_mark_cell(occupied, wx, wy)
 				chunk_stones += 1
@@ -1658,13 +1671,16 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 			var ore := 1 if guard % TOP_UP_PLAIN_STONE_EVERY != 0 else 0
 			if ore > 0 and chunk_ore >= ore_want:
 				ore = 0
+			# Stop plain fills once only ore-reserved stone slots remain.
+			if ore == 0 and chunk_stones + maxi(0, ore_want - chunk_ore) >= stones_want:
+				break
 			_push_feat(Catalog.FEAT_ROCK, spot.x, spot.y, ore)
 			_mark_cell(occupied, spot.x, spot.y)
 			chunk_stones += 1
 			if ore > 0:
 				chunk_ore += 1
 		guard = 0
-		while chunk_ore < ore_want and guard < TOP_UP_ROCK_TRIES:
+		while chunk_ore < ore_want and chunk_stones < stones_want and guard < TOP_UP_ROCK_TRIES:
 			guard += 1
 			var spot := _free_land_near(
 				cx, cy, rock_pts, guard + TOP_UP_ORE_SPIRAL_OFFSET, local_open, occupied
@@ -1689,7 +1705,7 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 				_push_feat(Catalog.FEAT_TREE, wx, wy)
 				_mark_cell(occupied, wx, wy)
 				chunk_trees += 1
-			elif chunk_ore < ore_want:
+			elif chunk_ore < ore_want and chunk_stones < stones_want:
 				_push_feat(Catalog.FEAT_ROCK, wx, wy, 1)
 				_mark_cell(occupied, wx, wy)
 				chunk_stones += 1
