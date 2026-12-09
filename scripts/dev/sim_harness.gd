@@ -788,30 +788,27 @@ func _prep_shot_apple() -> void:
 	print("SHOT APPLE READY a=%s b=%s apple_bites=%s" % [a, b, apple.get("bites_left", -1)])
 
 
-## Stages wood, bone, and ore carry poses beside ground haul items.
+## Stages one thronglet + ground ore for the haul / drop / mitosis carry sequence.
 func _prep_shot_carry() -> void:
 	_clear_shot_props()
-	var rows = [
-		{"item": Catalog.ITEM_WOOD, "carry": Catalog.CARRY_WOOD, "x": 220.0},
-		{"item": Catalog.ITEM_BONE, "carry": Catalog.CARRY_BONE, "x": 256.0},
-		{"item": Catalog.ITEM_ORE, "carry": Catalog.CARRY_ORE, "x": 292.0},
-	]
 	var focus = Vector2(256.0, 256.0)
-	for row in rows:
-		var gx = float(row.x)
-		sim.world_entities._add_item(int(row.item), gx, 248.0, 1)
-		var id = sim.world_entities._push_slot(gx, 268.0, 90.0, 90.0, 90.0, 0.0, 0)
-		if id < 0:
-			continue
-		sim.world_entities._set_carry(id, int(row.carry), 1)
+	# Ore on the ground in front; thronglet starts empty-handed (idle).
+	sim.world_entities._add_item(Catalog.ITEM_ORE, focus.x + 14.0, focus.y - 6.0, 1)
+	var id = sim.world_entities._push_slot(focus.x, focus.y, 95.0, 95.0, 95.0, 0.0, 0)
+	if id >= 0:
 		sim.dir_x[id] = 0.0
 		sim.dir_y[id] = 0.0
 		sim.act[id] = 0
 		sim.act_t[id] = 0.0
-		if sim.dev.shot_throng < 0:
-			sim.dev.shot_throng = id
+		sim.mito_charge[id] = 0.0
+		sim.mito_t[id] = 0.0
+		sim.cool[id] = 0.0
+		sim.world_entities._ensure_agent_timers(id)
+		sim.drop_t[id] = 0.0
+		sim.dev.shot_throng = id
+		sim.peak = maxi(sim.peak, 1)
 	sim.dev.shot_focus = focus
-	sim.dev.shot_span = 72.0
+	sim.dev.shot_span = 56.0
 	sim.view_rect = Rect2(
 		sim.dev.shot_focus.x - sim.dev.shot_span,
 		sim.dev.shot_focus.y - sim.dev.shot_span,

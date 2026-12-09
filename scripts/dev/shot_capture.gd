@@ -94,6 +94,12 @@ var market_phase := 0
 var outline_phase := 0
 ## Capacity meter suite phase index.
 var capacity_phase := 0
+## Haul sequence phase: idle → lift strip → walk strip → drop strip → mito strips.
+var carry_phase := 0
+## Sub-frame index inside the current carry strip capture.
+var carry_frame := 0
+## Cropped frames waiting to be blitted into a carry strip PNG.
+var carry_strip_cells: Array = []
 
 
 ## Caches Main and ThrongletSimServer references for shot runs.
@@ -789,53 +795,307 @@ func _tick_shot_needs() -> void:
 	main.get_tree().quit(0)
 
 
-## Validates prop carry frames and saves carry_check.png.
+## Crop size (px) for each cell in a carry animation strip.
+const CARRY_STRIP_CELL := 288
+## Walk frames captured for LiftPropWalk / mito-walk strips.
+const CARRY_WALK_FRAMES := 6
+## Mitosis charge frames captured along the sheet.
+const CARRY_MITO_FRAMES := 8
+
+
+## Haul storyboard strips: idle, full LiftProp, walk, full DropProp, then mito path.
 func _tick_shot_carry() -> void:
-	if main.ui != null:
-		main.ui.visible = false
-	main.kit_open = false
-	main.kit_toolbar.set_kit_shown(false)
-	if main.task_panel != null:
-		main.task_panel.visible = false
-	main.prefs.crt_on = false
-	main.prefs.apply_crt()
+	if frames == 0 and carry_phase == 0 and carry_frame == 0:
+		if main.ui != null:
+			main.ui.visible = false
+		main.kit_open = false
+		main.kit_toolbar.set_kit_shown(false)
+		if main.task_panel != null:
+			main.task_panel.visible = false
+		if main.gaze_panel != null:
+			main.gaze_panel.visible = false
+		main.prefs.crt_on = false
+		main.prefs.apply_crt()
+		carry_strip_cells.clear()
+	var i: int = int(sim.dev.shot_throng)
+	if i < 0 or i >= sim.slot_count or sim.state[i] != Catalog.ST_LIVING:
+		print("SHOT CARRY FAIL no thronglet")
+		main.get_tree().quit(1)
+		return
+	sim.frozen = false
+	sim.paused = false
+	sim.smoke_hold = true
 	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 	var view := main.get_viewport_rect().size
 	var reach: float = float(sim.dev.shot_span)
 	var half_w := reach * sqrt(2.0)
 	var half_h := reach * INV_SQRT2
 	var zoom := minf(view.x / (half_w * 2.0 + 48.0), view.y / (half_h * 2.0 + 64.0))
-	main.cam_rig.set_zoom(clampf(zoom, 3.0, 6.0))
+	main.cam_rig.set_zoom(clampf(zoom, 4.0, 7.0))
+	var nframes := _carry_shot_nframes(carry_phase)
+	_carry_shot_pose(i, carry_phase, carry_frame, nframes)
 	frames += 1
 	if frames < SETTLE_FRAMES:
 		return
-	var wood_f: int = int(main.anim_frames.prop_frame(Catalog.ICON_WOOD))
-	var bone_f: int = int(main.anim_frames.prop_frame(Catalog.ICON_BONE))
-	var ore_f: int = int(main.anim_frames.prop_frame(Catalog.ICON_ORE))
-	var carry_fs: Array = []
-	var carriers := 0
-	for i in sim.slot_count:
-		if sim.state[i] != Catalog.ST_LIVING:
-			continue
-		carriers += 1
-		carry_fs.append(main.anim_frames.frame(i, main.anim_time))
+	var clip := ThrongClips.clip_name_at(int(main.anim_frames.frame(i, main.anim_time)))
+	var expect := _carry_shot_expect(carry_phase)
+	var prop_lift := float(main.anim_frames.carry_prop_lift(i, 12.0))
 	print(
 		(
-			"SHOT CARRY frames=%s ore=%d wood=%d bone=%d carriers=%d carry=%s"
-			% [carry_fs.size(), ore_f, wood_f, bone_f, carriers, str(carry_fs)]
+			"SHOT CARRY phase=%d f=%d/%d clip=%s expect=%s carry=%d lift_t=%.2f drop_t=%.2f prop_lift=%.2f"
+			% [
+				carry_phase,
+				carry_frame,
+				nframes,
+				clip,
+				expect,
+				int(sim.carry[i]),
+				float(sim.lift_t[i]) if i < sim.lift_t.size() else -1.0,
+				float(sim.drop_t[i]) if i < sim.drop_t.size() else -1.0,
+				prop_lift,
+			]
 		)
 	)
-	if ore_f < 0 or wood_f < 0 or bone_f < 0 or carriers < 3:
-		print(
-			"SHOT CARRY FAIL ore=%d wood=%d bone=%d carriers=%d" % [ore_f, wood_f, bone_f, carriers]
+	if not _carry_shot_clip_ok(carry_phase, clip):
+		print("SHOT CARRY FAIL phase=%d got '%s' expected '%s'" % [carry_phase, clip, expect])
+		save_shot(main.get_viewport(), "res://shots/carry_fail_phase_%d.png" % carry_phase)
+		main.get_tree().quit(1)
+		return
+	RenderingServer.force_draw()
+	var full: Image = main.get_viewport().get_texture().get_image()
+	if full == null:
+		print("SHOT CARRY FAIL no image phase=%d" % carry_phase)
+		main.get_tree().quit(1)
+		return
+	carry_strip_cells.append(_carry_shot_crop(full))
+	# Also keep a full-frame contact sheet for the first / mid / last sample.
+	if carry_frame == 0 or carry_frame == nframes - 1 or carry_frame == int(nframes / 2):
+		var sample_path := (
+			"res://shots/carry_%02d_%s_f%02d.png"
+			% [carry_phase + 1, _carry_shot_slug(carry_phase), carry_frame]
 		)
+		if not save_shot(main.get_viewport(), sample_path):
+			main.get_tree().quit(1)
+			return
+	carry_frame += 1
+	frames = 0
+	if carry_frame < nframes:
+		return
+	var strip_path := "res://shots/carry_%02d_%s_strip.png" % [carry_phase + 1, _carry_shot_slug(carry_phase)]
+	if not _carry_shot_save_strip(carry_strip_cells, strip_path):
 		main.get_tree().quit(1)
 		return
-	if not save_shot(main.get_viewport(), "res://shots/carry_check.png"):
-		main.get_tree().quit(1)
-		return
-	done = true
-	main.get_tree().quit(0)
+	print("SHOT CARRY STRIP %s cells=%d" % [strip_path, carry_strip_cells.size()])
+	carry_strip_cells.clear()
+	carry_phase += 1
+	carry_frame = 0
+	frames = 0
+	if carry_phase > 6:
+		done = true
+		print("SHOT CARRY DONE")
+		main.get_tree().quit(0)
+
+
+## Frame count for carry storyboard [param phase].
+func _carry_shot_nframes(phase: int) -> int:
+	match phase:
+		0:
+			return 1
+		1:
+			# Extra samples so the ore rise reads clearly between LiftProp cells.
+			return maxi(ThrongClips.frame_count("ThrongA_LiftProp") * 2 - 1, 1)
+		2, 4:
+			return CARRY_WALK_FRAMES
+		3, 5:
+			# Extra samples along DropProp so the ore fall is not a 4-step jump.
+			return maxi(ThrongClips.frame_count("ThrongA_DropProp") * 2, 1)
+		_:
+			return CARRY_MITO_FRAMES
+
+
+## Filename slug for carry storyboard [param phase].
+func _carry_shot_slug(phase: int) -> String:
+	match phase:
+		0:
+			return "idle"
+		1:
+			return "lift"
+		2:
+			return "walk"
+		3:
+			return "drop"
+		4:
+			return "mito_walk"
+		5:
+			return "mito_drop"
+		_:
+			return "mito"
+
+
+## Pose throng [param i] for carry phase / strip frame.
+func _carry_shot_pose(i: int, phase: int, frame_i: int, nframes: int) -> void:
+	sim.world_entities._ensure_agent_timers(i)
+	sim.act[i] = 0
+	sim.act_t[i] = 0.0
+	sim.cheer_t[i] = 0.0
+	sim.react_t[i] = 0.0
+	sim.peer_t[i] = 0.0
+	sim.sleep_t[i] = 0.0
+	sim.cool[i] = 0.0
+	sim.fed[i] = 95.0
+	sim.amused[i] = 95.0
+	sim.clean[i] = 95.0
+	sim.mito_t[i] = 0.0
+	sim.mito_charge[i] = 0.0
+	# Open interval for lift/drop timers so the last cell still has t > 0.
+	var along_open := float(frame_i) / float(maxi(nframes, 1))
+	var along_end := 0.0 if nframes <= 1 else float(frame_i) / float(nframes - 1)
+	match phase:
+		0:
+			_carry_shot_clear_haul(i)
+			sim.dir_x[i] = 0.0
+			sim.dir_y[i] = 0.0
+		1:
+			# Full LiftProp + ore rising 0 → head.
+			_carry_shot_kill_ground_ore()
+			if int(sim.carry[i]) != Catalog.CARRY_ORE:
+				sim.world_entities._set_carry(i, Catalog.CARRY_ORE, 1)
+			sim.lift_t[i] = sim.LIFT_DUR * (1.0 - along_open)
+			sim.drop_t[i] = 0.0
+			sim.drop_kind[i] = Catalog.CARRY_NONE
+			sim.drop_spawn[i] = 0
+			sim.dir_x[i] = 0.0
+			sim.dir_y[i] = 0.0
+		2, 4:
+			_carry_shot_kill_ground_ore()
+			if int(sim.carry[i]) != Catalog.CARRY_ORE:
+				sim.world_entities._set_carry(i, Catalog.CARRY_ORE, 1)
+			sim.lift_t[i] = 0.0
+			sim.drop_t[i] = 0.0
+			sim.drop_kind[i] = Catalog.CARRY_NONE
+			sim.drop_spawn[i] = 0
+			sim.dir_x[i] = 1.0
+			sim.dir_y[i] = 0.0
+			# Advance walk cycle via anim_time scrubbing.
+			main.anim_time = float(frame_i) * 0.12
+		3, 5:
+			# Full DropProp + ore falling head → ground.
+			_carry_shot_kill_ground_ore()
+			if int(sim.carry[i]) != Catalog.CARRY_NONE:
+				sim.world_entities._drop_carried(i)
+			elif int(sim.drop_kind[i]) == Catalog.CARRY_NONE:
+				sim.drop_kind[i] = Catalog.CARRY_ORE
+				sim.drop_value[i] = 1
+				sim.drop_spawn[i] = 0
+				sim.drop_t[i] = sim.DROP_DUR
+			sim.lift_t[i] = 0.0
+			sim.drop_t[i] = sim.DROP_DUR * (1.0 - along_open)
+			sim.dir_x[i] = 0.0
+			sim.dir_y[i] = 0.0
+		_:
+			# Finish the prior DropProp so the ore lands underfoot before mitosis.
+			if int(sim.carry[i]) != Catalog.CARRY_NONE:
+				sim.world_entities._drop_carried(i)
+			if (
+				int(sim.drop_spawn[i]) != 0
+				or int(sim.drop_kind[i]) != Catalog.CARRY_NONE
+			):
+				sim.world_entities._finish_drop_prop(i)
+			_carry_shot_ensure_ground_ore(i)
+			sim.lift_t[i] = 0.0
+			sim.drop_t[i] = 0.0
+			sim.dir_x[i] = 0.0
+			sim.dir_y[i] = 0.0
+			# Charge must be > 0 for the mitosis sheet (along 0 still needs a tick).
+			sim.mito_charge[i] = sim.MITOSIS_CHARGE * maxf(along_end, 0.02)
+
+
+## Clears haul + lift/drop timers without spawning deferred ground ore.
+func _carry_shot_clear_haul(i: int) -> void:
+	if int(sim.carry[i]) != Catalog.CARRY_NONE:
+		sim.world_entities._set_carry(i, Catalog.CARRY_NONE)
+	sim.world_entities._ensure_agent_timers(i)
+	sim.drop_t[i] = 0.0
+	sim.lift_t[i] = 0.0
+	sim.drop_kind[i] = Catalog.CARRY_NONE
+	sim.drop_value[i] = 0
+	sim.drop_spawn[i] = 0
+
+
+## Marks staged ground ore dead so only the head haul remains visible.
+func _carry_shot_kill_ground_ore() -> void:
+	for it in sim.items:
+		if it.dead:
+			continue
+		if int(it.kind) == Catalog.ITEM_ORE:
+			it.dead = true
+	sim.world_entities._invalidate_item_counts()
+
+
+## Puts a visible ore at the thronglet's feet when the deferred drop was already cleared.
+func _carry_shot_ensure_ground_ore(i: int) -> void:
+	# North of the feet so the dropped ore sits behind the body in iso.
+	var ox: float = float(sim.pos_x[i]) - 8.0
+	var oy: float = float(sim.pos_y[i]) - 8.0
+	for it in sim.items:
+		if it.dead:
+			continue
+		if int(it.kind) == Catalog.ITEM_ORE:
+			it.x = ox
+			it.y = oy
+			it.air = 0.0
+			return
+	sim.world_entities._add_item(Catalog.ITEM_ORE, ox, oy, 1)
+
+
+## Expected body clip name for carry storyboard [param phase].
+func _carry_shot_expect(phase: int) -> String:
+	match phase:
+		0:
+			return "IDLE_CALM"
+		1:
+			return "ThrongA_LiftProp"
+		2, 4:
+			return "ThrongA_LiftPropWalk"
+		3, 5:
+			return "ThrongA_DropProp"
+		_:
+			return "ThrongA_Mitosis_Spritesheet"
+
+
+## Whether [param clip] matches the expected body for carry storyboard [param phase].
+func _carry_shot_clip_ok(phase: int, clip: String) -> bool:
+	if phase == 0:
+		for name in ThrongClips.IDLE_CALM:
+			if clip == str(name):
+				return true
+		return clip == "ThrongA_Default" or clip == "ThrongA_Happy"
+	return clip == _carry_shot_expect(phase)
+
+
+## Center-crop of a viewport image for strip cells.
+func _carry_shot_crop(img: Image) -> Image:
+	var side := mini(CARRY_STRIP_CELL, mini(img.get_width(), img.get_height()))
+	var x := int((img.get_width() - side) / 2)
+	var y := int((img.get_height() - side) / 2)
+	return img.get_region(Rect2i(x, y, side, side))
+
+
+## Writes a horizontal strip PNG from cropped [param cells].
+func _carry_shot_save_strip(cells: Array, path: String) -> bool:
+	if cells.is_empty():
+		print("SHOT CARRY FAIL empty strip %s" % path)
+		return false
+	var cell0: Image = cells[0]
+	var side := cell0.get_width()
+	var strip := Image.create(side * cells.size(), side, false, cell0.get_format())
+	for idx in cells.size():
+		var cell: Image = cells[idx]
+		strip.blit_rect(cell, Rect2i(0, 0, side, side), Vector2i(idx * side, 0))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://shots"))
+	var err := strip.save_png(path)
+	print("SHOT %s path=%s size=%dx%d" % ["OK" if err == OK else "FAIL", path, strip.get_width(), strip.get_height()])
+	return err == OK
 
 
 ## Seats riders and captures synchronized spin angles.
