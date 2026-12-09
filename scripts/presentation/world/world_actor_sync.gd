@@ -29,6 +29,10 @@ const SORT_Y_HELD := 1000000.0
 const SORT_Y_HELD_HAND := 1000001.0
 ## Sort-Y step that puts a blood pool just behind its corpse.
 const BLOOD_SORT_BEHIND := 0.5
+## Tiny sort-Y bias so ground wood/bone/ore lose depth ties to thronglets at the same feet.
+const HAUL_ITEM_SORT_BEHIND := 0.5
+## Tiny sort-Y bias so thronglet bodies win depth ties over ground haul props.
+const THRONG_OVER_HAUL := 0.5
 # Lifts
 ## Apple lift above which it draws in the airborne front pass.
 const APPLE_FRONT_LIFT := 14.0
@@ -68,10 +72,6 @@ const FLOWER_ANIM_FPS := 6.0
 const CROWD_WALK_FPS := 8.0
 ## Direction magnitude (|x|+|y|) at or above which a crowd thronglet counts as walking.
 const CROWD_MOVE_EPS := 0.01
-## Clean level below which a crowd thronglet shows the sad body.
-const CROWD_SAD_CLEAN := 12.0
-## Fed level below which a crowd thronglet shows the sad body.
-const CROWD_SAD_FED := 25.0
 ## Pop lifetime used when a pop has no explicit life.
 const POP_LIFE_DEFAULT := 0.55
 ## Floor on pop lifetime to avoid dividing by zero.
@@ -326,6 +326,15 @@ func sync() -> void:
 						item_rot
 					)
 				continue
+			var item_sy := NAN
+			var item_kind := int(it.kind)
+			if (
+				item_kind == Catalog.ITEM_WOOD
+				or item_kind == Catalog.ITEM_BONE
+				or item_kind == Catalog.ITEM_ORE
+			):
+				# Match draw feet (p2), then lose ties to thronglets — do not invent a fake depth.
+				item_sy = cam_rig.to_iso(p2).y - HAUL_ITEM_SORT_BEHIND
 			iso.push_iso(
 				draws,
 				p2,
@@ -333,7 +342,7 @@ func sync() -> void:
 				Color.WHITE,
 				lift,
 				item_scale,
-				NAN,
+				item_sy,
 				item_outline,
 				item_off,
 				item_rot
@@ -765,6 +774,7 @@ func sync() -> void:
 			var throng_off: Vector2 = throng_look.off
 			var throng_at = pos if riding else pos + throng_off
 			var throng_sort_y = sort_y if not is_nan(sort_y) else cam_rig.to_iso(pos).y
+			throng_sort_y += THRONG_OVER_HAUL
 			var throng_outline = Color.TRANSPARENT
 			if host.outlined_throng_ids.has(i):
 				throng_outline = WorldDrawer.TARGET_OUTLINE_COLOR
@@ -789,18 +799,25 @@ func sync() -> void:
 				and sim.sponge_hold > 0.0
 			):
 				iso.paint_sponge_suds(draws, throng_at, throng_sort_y + 1.0, time)
-			if sim.carry[i] != Catalog.CARRY_NONE:
-				var carry_kind = int(sim.carry[i])
-				var carry_icon = host.anim_frames.carry_icon(carry_kind)
-				var carry_scale = Catalog.item_sprite_scale(host.anim_frames.carry_item(carry_kind))
+			var haul_kind: int = int(host.anim_frames.carry_draw_kind(i))
+			var haul_lift: float = float(host.anim_frames.carry_prop_lift(i, CARRY_LIFT))
+			if haul_kind != Catalog.CARRY_NONE and haul_lift >= 0.0:
+				var carry_icon = host.anim_frames.carry_icon(haul_kind)
+				var carry_scale = Catalog.item_sprite_scale(host.anim_frames.carry_item(haul_kind))
+				# High lift: prop in front of the body. Low lift / DropProp: body stays readable.
+				var haul_sort: float = (
+					throng_sort_y + 0.5
+					if haul_lift >= CARRY_LIFT * 0.55
+					else throng_sort_y - 1.0
+				)
 				iso.push_iso(
 					draws,
 					pos,
 					host.anim_frames.prop_frame(carry_icon),
 					Color.WHITE,
-					CARRY_LIFT,
+					haul_lift,
 					carry_scale,
-					sort_y
+					haul_sort
 				)
 	if sim.held_kind == "thronglet" and sim.held_ref >= 0 and sim.held_ref < sim.slot_count:
 		var hi: int = sim.held_ref
@@ -966,8 +983,9 @@ func push_throng_crowd_draws(draws: Array, ids: Array, time: float, far_view: bo
 				if not far_view
 				else host._crowd_walk_frame
 			)
-		elif sim.clean[i] < CROWD_SAD_CLEAN or sim.fed[i] < CROWD_SAD_FED:
-			frame = host._crowd_sad_frame
+		else:
+			# Standing crowd: same idle/mood pools as detail (frame_lod), not frozen Default.
+			frame = host.anim_frames.frame_lod(i, time, far_view)
 		var tint: Color = (
 			Color.WHITE
 			if sim.state[i] == Catalog.ST_DEAD
@@ -987,22 +1005,32 @@ func push_throng_crowd_draws(draws: Array, ids: Array, time: float, far_view: bo
 			if host.outlined_throng_ids.has(i)
 			else Color.TRANSPARENT
 		)
+		if is_nan(sort_y):
+			sort_y = host.cam_rig.to_iso(pos).y + THRONG_OVER_HAUL
+		else:
+			sort_y += THRONG_OVER_HAUL
 		iso.push_iso(draws, pos, frame, tint, lift, throng_scale, sort_y, throng_outline)
 		draws[draws.size() - 1]["flip"] = flip
 		draws[draws.size() - 1]["dirty"] = host.anim_frames.throng_dirty(sim.clean[i])
 		# Carry must stay readable at any zoom — haul feedback is core gameplay.
-		if sim.state[i] == Catalog.ST_LIVING and sim.carry[i] != Catalog.CARRY_NONE:
-			var carry_kind = int(sim.carry[i])
-			var carry_icon = host.anim_frames.carry_icon(carry_kind)
-			var carry_scale = Catalog.item_sprite_scale(host.anim_frames.carry_item(carry_kind))
-			iso.push_iso(
-				draws,
-				pos,
-				host.anim_frames.prop_frame(carry_icon),
-				Color.WHITE,
-				CARRY_LIFT,
-				carry_scale
-			)
+		if sim.state[i] == Catalog.ST_LIVING:
+			var haul_kind: int = int(host.anim_frames.carry_draw_kind(i))
+			var haul_lift: float = float(host.anim_frames.carry_prop_lift(i, CARRY_LIFT))
+			if haul_kind != Catalog.CARRY_NONE and haul_lift >= 0.0:
+				var carry_icon = host.anim_frames.carry_icon(haul_kind)
+				var carry_scale = Catalog.item_sprite_scale(host.anim_frames.carry_item(haul_kind))
+				var haul_sort: float = (
+					sort_y + 0.5 if haul_lift >= CARRY_LIFT * 0.55 else sort_y - 1.0
+				)
+				iso.push_iso(
+					draws,
+					pos,
+					host.anim_frames.prop_frame(carry_icon),
+					Color.WHITE,
+					haul_lift,
+					carry_scale,
+					haul_sort
+				)
 
 
 ## True when a living thronglet is inside a visit building.

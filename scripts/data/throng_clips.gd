@@ -131,16 +131,13 @@ const IDLE_SLEEP := [
 	"Throng_Idle_AntennaSpin_EyesClosed_Spritesheet",
 ]
 
-## Clip names played when amusement is low or grumpy.
+## Clip names played when amusement is low.
 const MOOD_BORED := [
 	"ThrongA_Bored_KickRock",
-	"Throng_Grumpy_Sheet",
-	"Throng_Grumpy3",
-	"ThrongA_Grumpy",
-	"ThrongA_PuppyDogEyes",
+	"ThrongA_Sad",
 ]
 
-## Clip names played for sad emotional presentation.
+## Clip names played for sad emotional presentation (low fed/clean).
 const MOOD_SAD := [
 	"ThrongA_Sad",
 ]

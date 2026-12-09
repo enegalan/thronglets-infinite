@@ -336,7 +336,15 @@ func focus_draws() -> Array:
 				continue
 			on_push_iso.call(draws, p2, item_frame, Color.WHITE, lift, item_scale)
 			continue
-		on_push_iso.call(draws, p2, item_frame, Color.WHITE, lift, item_scale)
+		var item_sy := NAN
+		var item_kind := int(it.kind)
+		if (
+			item_kind == Catalog.ITEM_WOOD
+			or item_kind == Catalog.ITEM_BONE
+			or item_kind == Catalog.ITEM_ORE
+		):
+			item_sy = host.cam_rig.to_iso(p2).y - WorldActorSync.HAUL_ITEM_SORT_BEHIND
+		on_push_iso.call(draws, p2, item_frame, Color.WHITE, lift, item_scale, item_sy)
 	for b in sim.buildings:
 		if talk or b.dead or bool(b.get("lifted", false)):
 			continue
@@ -372,7 +380,7 @@ func focus_draws() -> Array:
 			tint = Color.WHITE
 		var throng_frame = on_throng_frame.call(i, time)
 		var throng_look = on_throng_sprite_look.call(throng_frame)
-		var throng_sort_y = host.cam_rig.to_iso(pos).y
+		var throng_sort_y = host.cam_rig.to_iso(pos).y + WorldActorSync.THRONG_OVER_HAUL
 		if sim.state[i] == Catalog.ST_DEAD:
 			on_push_corpse_blood.call(draws, sim, i, pos, throng_sort_y)
 		on_push_iso.call(
