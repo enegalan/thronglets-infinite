@@ -367,6 +367,14 @@ var peer_of := PackedInt32Array()
 var peer_sing := PackedByteArray()
 ## One-shot DropProp after putting down a haul.
 var drop_t := PackedFloat32Array()
+## One-shot LiftProp while the haul rises from the ground to the head.
+var lift_t := PackedFloat32Array()
+## Haul kind drawn falling during drop_t (CARRY_*), or CARRY_NONE.
+var drop_kind := PackedInt32Array()
+## Stack count for a deferred ground spawn when drop_t finishes.
+var drop_value := PackedInt32Array()
+## 1 = spawn a world item at the feet when DropProp ends.
+var drop_spawn := PackedByteArray()
 ## 1 = violent corpse (saw / tnt / nuke); draw Throng_Prop_Blood_A under it.
 var bloody := PackedByteArray()
 ## World X where violent blood was spilled (fixed; corpse can move away).
@@ -418,8 +426,10 @@ const SCRUB_STROKE_MIN := 0.35
 const SLEEP_DUR := 3.2
 ## Length of a paired social interaction.
 const PEER_DUR := 2.4
-## One-shot timer after placing a carried haul.
+## One-shot timer after placing a carried haul (DropProp 4f).
 const DROP_DUR := 0.5
+## One-shot timer while raising a haul to the head (LiftProp 7f).
+const LIFT_DUR := 0.7
 ## Mine dig body: pickaxe swing then Twiddle wait (seconds each).
 const MINE_SWING_T := 0.7
 ## Idle twiddle time between pickaxe swings in a mine.

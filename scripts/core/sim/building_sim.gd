@@ -405,10 +405,11 @@ func _mine_finish_dig(b: Dictionary, id: int) -> void:
 		return
 	if sim.carry[id] != Catalog.CARRY_NONE:
 		return
-	if int(b.get("buffer", 0)) <= 0 or not _has_factory():
+	if int(b.get("buffer", 0)) <= 0 or not _has_open_factory():
 		return
 	b.buffer = maxi(0, int(b.get("buffer", 0)) - 1)
-	sim.world_entities._set_carry(id, Catalog.CARRY_ORE, _mine_value(b))
+	# Already dug underground — exit with ore on the head, no LiftProp.
+	sim.world_entities._set_carry(id, Catalog.CARRY_ORE, _mine_value(b), false)
 	sim.agent_tick._release_mine_job(id)
 
 
@@ -1063,6 +1064,14 @@ func _has_factory() -> bool:
 			break
 	sim._has_factory_known = true
 	return sim._has_factory_cache
+
+
+## True when at least one factory can accept hauls (alive, not lifted, not polluted).
+func _has_open_factory() -> bool:
+	for b in sim.buildings:
+		if _factory_open(b):
+			return true
+	return false
 
 
 ## Returns or creates the FIFO ore token pile array on a factory building.

@@ -6,8 +6,6 @@ extends RefCounted
 # --- Needs ---
 ## Need meter ceiling (fed / amused / clean).
 const NEED_MAX := 100.0
-## Starting fed, fun and clean for a thronglet born from mitosis.
-const MITOSIS_CHILD_NEED := 70.0
 ## Mitosis charge drain multiplier (x dt) while needs are not all met.
 const MITOSIS_CHARGE_DRAIN := 1.5
 ## Need-decay multiplier for the care mutation or positive moral.
@@ -82,8 +80,8 @@ const FOOD_TIE_FED := 0.5
 # --- Arrival radii ---
 ## Distance (px) to an approach rim that counts as arrived for homes, tubs and rides.
 const RIM_ARRIVE := 10.0
-## Distance (px) to a ground item at which a hauler picks it up.
-const PICKUP_R := 8.0
+## Distance (px) to a ground item at which a hauler picks it up (reach area, not exact feet).
+const PICKUP_R := 20.0
 ## Distance (px) to a mine approach spot at which the digger enters.
 const MINE_ENTER_R := 8.0
 ## Items higher than this in the air (px) are not offered for pickup.
@@ -412,17 +410,53 @@ func _tick_one(i: int, dt: float, decay: float = -1.0, allow_seek: bool = true) 
 ## Decays needs, starvation, mitosis, social freezes; returns false when movement should stop.
 func _tick_life(i: int, dt: float, decay: float) -> bool:
 	# Returns false when the agent should not move/decide further this tick.
+	sim.world_entities._ensure_agent_timers(i)
+	# LiftProp: stand still while the haul rises to the head.
+	if i < sim.lift_t.size() and sim.lift_t[i] > 0.0:
+		sim.lift_t[i] = maxf(0.0, sim.lift_t[i] - dt)
+		sim.dir_x[i] = 0.0
+		sim.dir_y[i] = 0.0
+	# DropProp: stand still. Decay here so mitosis charge cannot outrun the toss.
+	if sim.drop_t[i] > 0.0:
+		sim.drop_t[i] = maxf(0.0, sim.drop_t[i] - dt)
+		sim.dir_x[i] = 0.0
+		sim.dir_y[i] = 0.0
+		if sim.drop_t[i] <= 0.0:
+			sim.world_entities._finish_drop_prop(i)
+	# Haul cannot stay in hand through mitosis.
+	if (
+		i < sim.carry.size()
+		and sim.carry[i] != Catalog.CARRY_NONE
+		and (sim.mito_t[i] > 0.0 or sim.mito_charge[i] > 0.0)
+	):
+		sim.world_entities._drop_carried(i)
+		sim.dir_x[i] = 0.0
+		sim.dir_y[i] = 0.0
+	var haul_pose: bool = (
+		(i < sim.lift_t.size() and sim.lift_t[i] > 0.0)
+		or (i < sim.drop_t.size() and sim.drop_t[i] > 0.0)
+	)
 	if sim.mito_t[i] > 0.0:
+		# Finish Lift/DropProp before advancing the split sheet.
+		if haul_pose:
+			return false
 		sim.mito_t[i] = maxf(0.0, sim.mito_t[i] - dt)
 		if sim.mito_t[i] <= 0.0:
 			_finish_mitosis(i)
 		return false
 	if sim.mito_charge[i] > 0.0:
+		# Wait out Lift/DropProp before charging / starting the split.
+		if haul_pose:
+			sim.dir_x[i] = 0.0
+			sim.dir_y[i] = 0.0
+			sim.act[i] = 0
+			sim.act_t[i] = 0.0
+			sim.shake_t[i] = 0.0
+			return false
 		# The mitosis sheet already plays while charging, so stay put for the
 		# whole buildup + split instead of walking through the animation.
 		sim.mito_charge[i] = minf(sim.MITOSIS_CHARGE, sim.mito_charge[i] + dt)
 		if sim.mito_charge[i] >= sim.MITOSIS_CHARGE:
-			sim.mito_charge[i] = 0.0
 			_start_mitosis(i)
 		sim.dir_x[i] = 0.0
 		sim.dir_y[i] = 0.0
@@ -442,7 +476,7 @@ func _tick_life(i: int, dt: float, decay: float) -> bool:
 			)
 			sim.clean[i] = maxf(0.0, sim.clean[i] - goo_hit * dt * GOO_CHECK_STRIDE)
 			sim.fed[i] = maxf(0.0, sim.fed[i] - GOO_FED_HIT * dt * GOO_CHECK_STRIDE)
-	if sim.fed[i] <= 0.0 or sim.amused[i] <= 0.0 or sim.clean[i] <= 0.0:
+	if sim.fed[i] <= 0.0:
 		sim.starve[i] += dt
 		if sim.starve[i] >= sim.STARVE_GRACE:
 			sim.world_entities._die_neglect(i)
@@ -457,7 +491,6 @@ func _tick_life(i: int, dt: float, decay: float) -> bool:
 		sim.bark_cool[i] = maxf(0.0, sim.bark_cool[i] - dt)
 	elif ((sim.frame_i + i) & BARK_CHECK_MASK) == 0:
 		sim.dialogue._maybe_bark(i)
-	sim.world_entities._ensure_agent_timers(i)
 	if sim.react_t[i] > 0.0:
 		sim.react_t[i] = maxf(0.0, sim.react_t[i] - dt)
 	if sim.cheer_t[i] > 0.0:
@@ -470,10 +503,6 @@ func _tick_life(i: int, dt: float, decay: float) -> bool:
 		sim.dir_y[i] = 0.0
 		if i < sim.seek_t.size():
 			sim.seek_t[i] = 0.0
-	if sim.drop_t[i] > 0.0:
-		sim.drop_t[i] = maxf(0.0, sim.drop_t[i] - dt)
-		sim.dir_x[i] = 0.0
-		sim.dir_y[i] = 0.0
 	if sim.peer_t[i] > 0.0:
 		sim.peer_t[i] = maxf(0.0, sim.peer_t[i] - dt)
 		if sim.peer_t[i] <= 0.0:
@@ -487,6 +516,7 @@ func _tick_life(i: int, dt: float, decay: float) -> bool:
 		sim.act[i] == 0
 		and sim.peer_t[i] <= 0.0
 		and sim.drop_t[i] <= 0.0
+		and (i >= sim.lift_t.size() or sim.lift_t[i] <= 0.0)
 		and sim.fed[i] >= Catalog.NEED_OK
 		and sim.amused[i] >= Catalog.NEED_OK
 		and sim.clean[i] >= Catalog.NEED_OK
@@ -558,6 +588,10 @@ func _act_is_sticky(i: int) -> bool:
 ## Low-budget motion: finish eats and building visits, else coast along seek or wander heading.
 func _tick_busy_or_coast(i: int, dt: float) -> void:
 	# Cheap ticks still advance sticky interactions so body clips do not flicker to idle/walk.
+	if i < sim.lift_t.size() and sim.lift_t[i] > 0.0:
+		sim.dir_x[i] = 0.0
+		sim.dir_y[i] = 0.0
+		return
 	if i < sim.drop_t.size() and sim.drop_t[i] > 0.0:
 		sim.dir_x[i] = 0.0
 		sim.dir_y[i] = 0.0
@@ -597,7 +631,12 @@ func _tick_busy_or_coast(i: int, dt: float) -> void:
 		sim.seek_t[i] = maxf(0.0, sim.seek_t[i] - dt)
 		sim.agent_move._coast(i, sim.seek_x[i], sim.seek_y[i], speed, dt)
 	else:
-		if absf(sim.dir_x[i]) + absf(sim.dir_y[i]) < 0.01:
+		# Same wander_t cadence as full _wander: cheap ticks used to
+		# re-pick every frame while dir=0 (pauses lasted one frame) and
+		# never expire a coasting heading into a stand-still.
+		if i < sim.wander_t.size():
+			sim.wander_t[i] = maxf(0.0, sim.wander_t[i] - dt)
+		if i >= sim.wander_t.size() or sim.wander_t[i] <= 0.0:
 			sim.agent_move._pick_wander(i)
 		sim.agent_move._coast_dir(i, speed, dt)
 
@@ -622,14 +661,12 @@ func _tick_busy(i: int, dt: float, hard_unstick: bool) -> bool:
 		var visit_rule = sim.building_sim._visit_rule(visit_kind)
 		var served_fed = float(visit_rule.get("fed", 0.0)) > 0.0
 		var served_clean = float(visit_rule.get("clean", 0.0)) > 0.0
-		var served_fun = float(visit_rule.get("fun", 0.0)) > 0.0
 		var leave = false
-		if sim.fed[i] < Catalog.NEED_HUNGRY and not served_fed:
-			leave = true
-		elif sim.clean[i] < Catalog.NEED_SEEK and not served_clean:
-			leave = true
-		elif sim.amused[i] < Catalog.NEED_FUN and not served_fun:
-			leave = true
+		if not sim.building_sim._is_mine_kind(visit_kind):
+			if sim.fed[i] < Catalog.NEED_HUNGRY and not served_fed:
+				leave = true
+			elif sim.clean[i] < Catalog.NEED_SEEK and not served_clean:
+				leave = true
 		if leave:
 			sim.building_sim._drop_guest(visit, i)
 		else:
@@ -670,9 +707,16 @@ func _tick_busy(i: int, dt: float, hard_unstick: bool) -> bool:
 		and sim.cool[i] <= 0.0
 	)
 	if ready:
+		# Drop haul before mitosis charge so DropProp plays, then the split.
+		if i < sim.carry.size() and sim.carry[i] != Catalog.CARRY_NONE:
+			sim.world_entities._drop_carried(i)
+			return false
+		if i < sim.lift_t.size() and sim.lift_t[i] > 0.0:
+			return false
+		if i < sim.drop_t.size() and sim.drop_t[i] > 0.0:
+			return false
 		sim.mito_charge[i] = minf(sim.MITOSIS_CHARGE, sim.mito_charge[i] + dt)
 		if sim.mito_charge[i] >= sim.MITOSIS_CHARGE:
-			sim.mito_charge[i] = 0.0
 			_start_mitosis(i)
 			return false
 	else:
@@ -682,6 +726,10 @@ func _tick_busy(i: int, dt: float, hard_unstick: bool) -> bool:
 
 ## Priority planner: hunger, hygiene, haul, fun, mining, top-up needs, peers, then wander.
 func _tick_decide(i: int, dt: float) -> void:
+	if i < sim.lift_t.size() and sim.lift_t[i] > 0.0:
+		sim.dir_x[i] = 0.0
+		sim.dir_y[i] = 0.0
+		return
 	if i < sim.drop_t.size() and sim.drop_t[i] > 0.0:
 		sim.dir_x[i] = 0.0
 		sim.dir_y[i] = 0.0
@@ -781,6 +829,18 @@ func _tick_decide(i: int, dt: float) -> void:
 func _start_mitosis(i: int) -> void:
 	if sim.world_entities._space_blocks_mitosis(i):
 		sim.cool[i] = Catalog.MITOSIS_WAIT
+		sim.mito_charge[i] = 0.0
+		return
+	# Haul must hit the ground before the mitosis sheet starts.
+	if i < sim.carry.size() and sim.carry[i] != Catalog.CARRY_NONE:
+		sim.world_entities._drop_carried(i)
+	sim.world_entities._ensure_agent_timers(i)
+	if (
+		(i < sim.lift_t.size() and sim.lift_t[i] > 0.0)
+		or (i < sim.drop_t.size() and sim.drop_t[i] > 0.0)
+	):
+		# Keep charge full so the split retries once DropProp finishes.
+		sim.mito_charge[i] = sim.MITOSIS_CHARGE
 		return
 	_release_item_claims(i)
 	_release_mine_job(i)
@@ -801,9 +861,9 @@ func _finish_mitosis(i: int) -> void:
 	sim.world_entities._push_slot(
 		x,
 		y,
-		MITOSIS_CHILD_NEED,
-		MITOSIS_CHILD_NEED,
-		MITOSIS_CHILD_NEED,
+		Catalog.NEED_OK,
+		Catalog.NEED_OK,
+		Catalog.NEED_OK,
 		Catalog.MITOSIS_WAIT,
 		int(sim.tint[i])
 	)
@@ -1753,7 +1813,8 @@ func _try_haul(i: int, speed: float, dt: float) -> bool:
 	if sim.carry[i] != Catalog.CARRY_NONE:
 		_release_item_claims(i)
 		return _deliver(i, speed, dt)
-	if sim.building_sim._has_factory():
+	# Only grab ore when a factory can accept it — otherwise pick→drop loops forever.
+	if sim.building_sim._has_open_factory():
 		var ore = _nearest_free_item(i, Catalog.ITEM_ORE, Catalog.NEAR_BUILDING)
 		if not ore.is_empty():
 			return _walk_pickup(i, ore, Catalog.CARRY_ORE, speed, dt)
@@ -1790,14 +1851,14 @@ func _walk_pickup(i: int, item: Dictionary, carry_kind: int, speed: float, dt: f
 ## Pathfinds ore haulers to the least-loaded factory and feeds its queue on arrival.
 func _deliver(i: int, speed: float, dt: float) -> bool:
 	if sim.carry[i] != Catalog.CARRY_ORE:
-		sim.world_entities._set_carry(i, Catalog.CARRY_NONE)
+		sim.world_entities._drop_carried(i)
 		return false
 	var factory = sim.building_sim._factory_destination(i)
 	if factory.is_empty():
-		if not sim.building_sim._has_factory():
-			sim.world_entities._set_carry(i, Catalog.CARRY_NONE)
-			return false
-		# Every factory queue is full. Keep the ore, but let need recovery run.
+		# No usable factory (missing / polluted / lifted): toss the haul.
+		# Open factories that are only full keep the ore for a later delivery.
+		if not sim.building_sim._has_open_factory():
+			sim.world_entities._drop_carried(i)
 		return false
 	# Walk to a free rim spot — the factory pad center is blocked and mid-path
 	# shore gaps need local inland waypoints or haulers oscillate forever.
@@ -1862,7 +1923,7 @@ func _seek_mine(i: int, speed: float, dt: float) -> bool:
 	# the whole colony cannot rush the rim before ACT_WORK sticks.
 	if (
 		not sim.building_sim._work_ready(i)
-		or not sim.building_sim._has_factory()
+		or not sim.building_sim._has_open_factory()
 		or sim.carry[i] != Catalog.CARRY_NONE
 	):
 		_release_mine_job(i)
@@ -2004,7 +2065,7 @@ func _debug_can_fun(i: int) -> bool:
 func _debug_can_haul(i: int) -> bool:
 	if i < sim.carry.size() and sim.carry[i] != Catalog.CARRY_NONE:
 		return true
-	if not sim.building_sim._has_factory():
+	if not sim.building_sim._has_open_factory():
 		return false
 	return not _nearest_free_item(i, Catalog.ITEM_ORE, Catalog.NEAR_BUILDING).is_empty()
 
@@ -2013,7 +2074,7 @@ func _debug_can_haul(i: int) -> bool:
 func _debug_can_mine(i: int) -> bool:
 	if (
 		not sim.building_sim._work_ready(i)
-		or not sim.building_sim._has_factory()
+		or not sim.building_sim._has_open_factory()
 		or sim.carry[i] != Catalog.CARRY_NONE
 	):
 		return false

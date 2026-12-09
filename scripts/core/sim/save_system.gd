@@ -290,6 +290,10 @@ func save_game() -> bool:
 		"peer_of": sim.peer_of,
 		"peer_sing": sim.peer_sing,
 		"drop_t": sim.drop_t,
+		"lift_t": sim.lift_t,
+		"drop_kind": sim.drop_kind,
+		"drop_value": sim.drop_value,
+		"drop_spawn": sim.drop_spawn,
 		"bloody": sim.bloody,
 		"blood_x": sim.blood_x,
 		"blood_y": sim.blood_y,
@@ -394,6 +398,12 @@ func load_game() -> bool:
 	for raw_sing in data.get("peer_sing", []):
 		sim.peer_sing.append(int(raw_sing))
 	sim.drop_t = sim.spatial._as_f32(data.get("drop_t", []))
+	sim.lift_t = sim.spatial._as_f32(data.get("lift_t", []))
+	sim.drop_kind = sim.spatial._as_i32(data.get("drop_kind", []))
+	sim.drop_value = sim.spatial._as_i32(data.get("drop_value", []))
+	sim.drop_spawn = PackedByteArray()
+	for raw_spawn in data.get("drop_spawn", []):
+		sim.drop_spawn.append(int(raw_spawn))
 	sim.bloody = PackedByteArray()
 	for raw_blood in data.get("bloody", []):
 		sim.bloody.append(int(raw_blood))
@@ -439,6 +449,19 @@ func load_game() -> bool:
 			sim.peer_sing[s] = int(old_sing[s])
 	while sim.drop_t.size() < sim.slot_count:
 		sim.drop_t.append(0.0)
+	while sim.lift_t.size() < sim.slot_count:
+		sim.lift_t.append(0.0)
+	while sim.drop_kind.size() < sim.slot_count:
+		sim.drop_kind.append(Catalog.CARRY_NONE)
+	while sim.drop_value.size() < sim.slot_count:
+		sim.drop_value.append(0)
+	if sim.drop_spawn.size() != sim.slot_count:
+		var old_spawn: PackedByteArray = sim.drop_spawn
+		sim.drop_spawn = PackedByteArray()
+		sim.drop_spawn.resize(sim.slot_count)
+		sim.drop_spawn.fill(0)
+		for s in mini(old_spawn.size(), sim.slot_count):
+			sim.drop_spawn[s] = int(old_spawn[s])
 	if sim.bloody.size() != sim.slot_count:
 		var old_blood: PackedByteArray = sim.bloody
 		sim.bloody = PackedByteArray()
