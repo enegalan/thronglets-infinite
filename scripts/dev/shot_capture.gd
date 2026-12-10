@@ -100,6 +100,18 @@ var carry_phase := 0
 var carry_frame := 0
 ## Cropped frames waiting to be blitted into a carry strip PNG.
 var carry_strip_cells: Array = []
+## Cinematic sequence still suite phase index.
+var cinematic_phase := 0
+## Sub-frame index inside a cinematic strip capture.
+var cinematic_frame := 0
+## Cropped frames for the current cinematic strip.
+var cinematic_strip_cells: Array = []
+## Second thronglet id for who=speaker stills (-1 until resolved).
+var cinematic_other := -1
+## True after dialogue._grant fired the unlock_celebrate sequence this run.
+var cinematic_granted := false
+## True after ProgressionManager._on_granted fired unlock_celebrate this run.
+var cinematic_prog_granted := false
 
 
 ## Caches Main and ThrongletSimServer references for shot runs.
@@ -148,6 +160,9 @@ func tick_shot() -> void:
 		return
 	if sim.dev.shot_carry:
 		_tick_shot_carry()
+		return
+	if sim.dev.shot_cinematic:
+		_tick_shot_cinematic()
 		return
 	if sim.dev.shot_apple:
 		_tick_shot_apple()
@@ -896,6 +911,272 @@ func _tick_shot_carry() -> void:
 		done = true
 		print("SHOT CARRY DONE")
 		main.get_tree().quit(0)
+
+
+## Live viewport stills for cinematic seq director (grant unlock, hold, who, progression).
+func _tick_shot_cinematic() -> void:
+	if frames == 0 and cinematic_phase == 0 and cinematic_frame == 0:
+		if main.ui != null:
+			main.ui.visible = false
+		main.kit_open = false
+		main.kit_toolbar.set_kit_shown(false)
+		if main.task_panel != null:
+			main.task_panel.visible = false
+		if main.gaze_panel != null:
+			main.gaze_panel.visible = false
+		main.prefs.crt_on = false
+		main.prefs.apply_crt()
+		cinematic_strip_cells.clear()
+		cinematic_other = _cinematic_other_id()
+		cinematic_granted = false
+		cinematic_prog_granted = false
+	var i: int = int(sim.dev.shot_throng)
+	if i < 0 or i >= sim.slot_count or sim.state[i] != Catalog.ST_LIVING:
+		print("SHOT CINEMATIC FAIL no thronglet")
+		main.get_tree().quit(1)
+		return
+	sim.frozen = false
+	sim.paused = false
+	sim.smoke_hold = true
+	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
+	var view := main.get_viewport_rect().size
+	var reach: float = float(sim.dev.shot_span)
+	var half_w := reach * sqrt(2.0)
+	var half_h := reach * INV_SQRT2
+	var zoom := minf(view.x / (half_w * 2.0 + 48.0), view.y / (half_h * 2.0 + 64.0))
+	main.cam_rig.set_zoom(clampf(zoom, 3.5, 6.5))
+	if not _cinematic_pose(i, cinematic_phase):
+		return
+	frames += 1
+	if frames < SETTLE_FRAMES:
+		return
+	var clip := ThrongClips.clip_name_at(int(main.anim_frames.frame(i, main.anim_time)))
+	var expect := _cinematic_expect(cinematic_phase)
+	print(
+		(
+			"SHOT CINEMATIC phase=%d f=%d clip=%s expect=%s seq=%s beat=%d t=%.2f"
+			% [
+				cinematic_phase,
+				cinematic_frame,
+				clip,
+				expect,
+				sim.cinematic_seq.seq_id,
+				sim.cinematic_seq.beat_i,
+				sim.cinematic_seq.beat_t,
+			]
+		)
+	)
+	if expect != "" and clip != expect:
+		print(
+			"SHOT CINEMATIC FAIL phase=%d got '%s' expected '%s'" % [cinematic_phase, clip, expect]
+		)
+		save_shot(main.get_viewport(), "res://shots/cinematic_fail_phase_%d.png" % cinematic_phase)
+		main.get_tree().quit(1)
+		return
+	# who:speaker must not force Sad on the other living thronglet.
+	if cinematic_phase == 6 and cinematic_other >= 0:
+		var other_clip := ThrongClips.clip_name_at(
+			int(main.anim_frames.frame(cinematic_other, main.anim_time))
+		)
+		if other_clip == "ThrongA_Sad":
+			print("SHOT CINEMATIC FAIL who: other also Sad ('%s')" % other_clip)
+			save_shot(main.get_viewport(), "res://shots/cinematic_fail_who.png")
+			main.get_tree().quit(1)
+			return
+		print("SHOT CINEMATIC who other clip=%s" % other_clip)
+	RenderingServer.force_draw()
+	var full: Image = main.get_viewport().get_texture().get_image()
+	if full == null:
+		print("SHOT CINEMATIC FAIL no image phase=%d" % cinematic_phase)
+		main.get_tree().quit(1)
+		return
+	var nframes := _cinematic_nframes(cinematic_phase)
+	if nframes > 1:
+		cinematic_strip_cells.append(_carry_shot_crop(full))
+		cinematic_frame += 1
+		frames = 0
+		# Advance real seq time between strip samples (grant path, not scrubbed beat_i).
+		if cinematic_phase == 1 or cinematic_phase == 2:
+			sim.cinematic_seq.tick(0.2 if cinematic_phase == 1 else 0.25)
+		if cinematic_frame < nframes:
+			return
+		var strip_path := (
+			"res://shots/cinematic_%02d_%s_strip.png"
+			% [cinematic_phase, _cinematic_slug(cinematic_phase)]
+		)
+		if not _carry_shot_save_strip(cinematic_strip_cells, strip_path):
+			main.get_tree().quit(1)
+			return
+		cinematic_strip_cells.clear()
+	else:
+		var path := (
+			"res://shots/cinematic_%02d_%s.png"
+			% [cinematic_phase, _cinematic_slug(cinematic_phase)]
+		)
+		if not save_shot(main.get_viewport(), path):
+			main.get_tree().quit(1)
+			return
+	cinematic_phase += 1
+	cinematic_frame = 0
+	frames = 0
+	if cinematic_phase > 7:
+		done = true
+		print("SHOT CINEMATIC DONE")
+		main.get_tree().quit(0)
+
+
+## Pose / seq state for cinematic still [param phase]. Returns false if waiting.
+func _cinematic_pose(i: int, phase: int) -> bool:
+	sim.dir_x[i] = 0.0
+	sim.dir_y[i] = 0.0
+	sim.act[i] = 0
+	sim.act_t[i] = 0.0
+	match phase:
+		0:
+			sim.cinematic_seq.clear()
+		1:
+			# Production unlock path: dialogue._grant → cinematic_seq.start.
+			if not cinematic_granted:
+				sim.unlocks.erase("shot_cinematic_unlock")
+				sim.cinematic_seq.clear()
+				var ok: bool = bool(sim.dialogue._grant("shot_cinematic_unlock", "", false))
+				cinematic_granted = true
+				if not ok or sim.cinematic_seq.seq_id != "unlock_celebrate":
+					print(
+						(
+							"SHOT CINEMATIC FAIL _grant seq=%s granted=%s"
+							% [sim.cinematic_seq.seq_id, ok]
+						)
+					)
+					main.get_tree().quit(1)
+					return false
+				print("SHOT CINEMATIC _grant unlock_celebrate beat0")
+			# Stay on nod for strip; do not scrub beat_i.
+			if sim.cinematic_seq.beat_i != 0:
+				print(
+					"SHOT CINEMATIC FAIL grant left beat0 early beat=%d" % sim.cinematic_seq.beat_i
+				)
+				main.get_tree().quit(1)
+				return false
+		2:
+			# Drain remaining nod time via _step-equivalent tick until celebrate beat.
+			if sim.cinematic_seq.seq_id != "unlock_celebrate":
+				print("SHOT CINEMATIC FAIL lost grant seq before celebrate")
+				main.get_tree().quit(1)
+				return false
+			var guard := 0
+			while sim.cinematic_seq.beat_i < 1 and sim.cinematic_seq.active() and guard < 40:
+				sim.cinematic_seq.tick(0.05)
+				guard += 1
+			if sim.cinematic_seq.beat_i != 1:
+				print(
+					"SHOT CINEMATIC FAIL never reached celebrate beat=%d" % sim.cinematic_seq.beat_i
+				)
+				main.get_tree().quit(1)
+				return false
+		3:
+			# Natural end of grant sequence (no cinematic_seq.clear).
+			var guard2 := 0
+			while sim.cinematic_seq.active() and guard2 < 80:
+				sim.cinematic_seq.tick(0.05)
+				guard2 += 1
+			if sim.cinematic_seq.active():
+				print("SHOT CINEMATIC FAIL grant seq did not end")
+				main.get_tree().quit(1)
+				return false
+		4:
+			if not sim.cinematic_seq.active() or sim.cinematic_seq.seq_id != "_probe_hold":
+				sim.cinematic_seq.start("_probe_hold")
+			sim.cinematic_seq.beat_i = 0
+			sim.cinematic_seq.beat_t = 0.0
+			# Prove hold: ticking must not advance the beat.
+			sim.cinematic_seq.tick(2.0)
+		5:
+			if not sim.cinematic_seq.active() or sim.cinematic_seq.seq_id != "_probe_hold":
+				sim.cinematic_seq.start("_probe_hold")
+			if sim.cinematic_seq.beat_i == 0:
+				sim.cinematic_seq.advance()
+			sim.cinematic_seq.beat_t = 0.2
+		6:
+			sim.cinematic_seq.start("_probe_who", i)
+			sim.cinematic_seq.beat_t = 0.1
+		7:
+			# Second production entry: ProgressionManager._on_granted.
+			if not cinematic_prog_granted:
+				sim.cinematic_seq.clear()
+				ProgressionManager._on_granted(sim, "shot_cinematic_prog")
+				cinematic_prog_granted = true
+				if sim.cinematic_seq.seq_id != "unlock_celebrate" or sim.cinematic_seq.beat_i != 0:
+					print(
+						(
+							"SHOT CINEMATIC FAIL progression seq=%s beat=%d"
+							% [sim.cinematic_seq.seq_id, sim.cinematic_seq.beat_i]
+						)
+					)
+					main.get_tree().quit(1)
+					return false
+				print("SHOT CINEMATIC ProgressionManager._on_granted unlock_celebrate")
+	return true
+
+
+## Expected body clip for cinematic still [param phase], or empty to skip assert.
+func _cinematic_expect(phase: int) -> String:
+	match phase:
+		0, 3:
+			return ""
+		1, 7:
+			return "ThrongA_LooktAtPlayerHappyNod_Spritesheet"
+		2, 5:
+			return "ThrongA_Celebrate_Spritesheet"
+		4:
+			return "ThrongA_PuppyDogEyes"
+		6:
+			return "ThrongA_Sad"
+		_:
+			return ""
+
+
+## Strip length for cinematic still [param phase].
+func _cinematic_nframes(phase: int) -> int:
+	match phase:
+		1, 2:
+			return 4
+		_:
+			return 1
+
+
+## Filename slug for cinematic still [param phase].
+func _cinematic_slug(phase: int) -> String:
+	match phase:
+		0:
+			return "idle"
+		1:
+			return "grant_nod"
+		2:
+			return "grant_celebrate"
+		3:
+			return "grant_ended"
+		4:
+			return "hold_puppy"
+		5:
+			return "hold_advanced"
+		6:
+			return "who_speaker"
+		7:
+			return "progression_grant"
+		_:
+			return "phase_%d" % phase
+
+
+## Living thronglet that is not shot_throng, for who stills.
+func _cinematic_other_id() -> int:
+	var hero: int = int(sim.dev.shot_throng)
+	for j in sim.slot_count:
+		if j == hero:
+			continue
+		if j < sim.state.size() and sim.state[j] == Catalog.ST_LIVING:
+			return j
+	return -1
 
 
 ## Frame count for carry storyboard [param phase].

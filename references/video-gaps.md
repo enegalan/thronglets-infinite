@@ -389,13 +389,13 @@ The share button, the Netflix account, the recorder's label, this playthrough's 
 
 ### Thronglet animations & cutscene system
 
-Situation → animation for issue #37 is **shipped** in [`thronglet-animations.md`](thronglet-animations.md) (pools, tiered `Main._frame`, strips, mismatch N/As). Full SEQ timeline player remains out of scope.
+Situation → animation for issue #37 is **shipped** in [`thronglet-animations.md`](thronglet-animations.md) (pools, tiered `ThrongAnimFrames.frame`, strips, mismatch N/As). Cinematic beat director is [#42](https://github.com/enegalan/thronglets-infinite/issues/42) (`sim.cinematic_seq`); full Unity `SEQ_*` JSON timeline player remains out of scope.
 
 - [x] **Atlas extraction & coordinate normalization**: Unity sheets → strip PNGs + `world_iso` pack (incl. panic, freak, carry, happy/sad walk, puppy, in-awe, deflesh sheet). Deflesh kill path N/A (Dead sheets).
-- [x] **Priority-based animation selection**: 4-tier interrupt in `Main._frame` with situation pools (`IDLE_CALM`, `MOOD_*`, `SING_PEER`, `TALK_*`, `POSSESSED`, `CELEBRATE`, `PANIC`). No separate `ThrongletAnimator` node; MultiMesh + `ThrongClips.frame_at`.
+- [x] **Priority-based animation selection**: 4-tier interrupt in `ThrongAnimFrames.frame` with situation pools (`IDLE_CALM`, `MOOD_*`, `SING_PEER`, `TALK_*`, `POSSESSED`, `PANIC`) plus cinematic seq beats. No separate `ThrongletAnimator` node; MultiMesh + `ThrongClips.frame_at`.
 - [x] **Cutscene overrides** (sim flags, not a full SEQ `CutsceneDirector`):
   - [x] Dialogue stare: `frozen` → `TALK_CONSOLE` (+ mood accents); `_begin_gaze` does not force `glitch_t` ([111:30](video-frames/t111-30.jpg) Default). `POSSESSED` only when `glitch_t` is set (monolith).
-  - [x] Celebration: unlock/`celebrate_t` → `Celebrate` ([0:30](video-frames/t000-30.jpg)). Eat bite → idle/`Happy` ([68:03](video-frames/t068-03.jpg)); `Rotund` not wired.
+  - [x] Celebration: unlock → `sim.cinematic_seq.start("unlock_celebrate")` HappyNod→Celebrate ([0:30](video-frames/t000-30.jpg)). Eat bite → idle/`Happy` ([68:03](video-frames/t068-03.jpg)); `Rotund` not wired.
   - [x] **Spatial & local event reactions**:
   - [x] Panic/FreakOut/ReactToKill via penned, near fire, neighbor death (`react_t`).
   - [x] Mitosis frames along charge/split (`frame_along`).
