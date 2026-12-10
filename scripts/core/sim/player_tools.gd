@@ -595,7 +595,11 @@ func area_tool_hits(tool: int, x: float, y: float) -> Array:
 		var mop_radius = Catalog.tool_radius(Catalog.TOOL_MOP)
 		for id in sim.spatial.query_radius(x, y, mop_radius):
 			var i = int(id)
-			if sim.state[i] == Catalog.ST_LIVING and sim.clean[i] < NEED_MAX:
+			if (
+				sim.state[i] == Catalog.ST_LIVING
+				and not sim.building_sim.indoors(i)
+				and sim.clean[i] < NEED_MAX
+			):
 				hits.append({"what": "throng", "id": i, "x": sim.pos_x[i], "y": sim.pos_y[i]})
 		if _count_goo_near(x, y, mop_radius) > 0:
 			hits.append({"what": "goo"})
@@ -607,6 +611,7 @@ func area_tool_hits(tool: int, x: float, y: float) -> Array:
 			if (
 				sim.state[i] == Catalog.ST_LIVING
 				and sim.mito_t[i] <= 0.0
+				and not sim.building_sim.indoors(i)
 				and sim.clean[i] < NEED_MAX
 			):
 				hits.append({"what": "throng", "id": i, "x": sim.pos_x[i], "y": sim.pos_y[i]})
@@ -940,7 +945,11 @@ func _mop(x: float, y: float) -> void:
 	var ids = sim.spatial.query_radius(x, y, mop_radius)
 	for id in ids:
 		var tid = int(id)
-		if sim.state[tid] == Catalog.ST_LIVING and sim.mito_t[tid] <= 0.0:
+		if (
+			sim.state[tid] == Catalog.ST_LIVING
+			and sim.mito_t[tid] <= 0.0
+			and not sim.building_sim.indoors(tid)
+		):
 			var was_dirty = sim.clean[tid] < NEED_MAX
 			sim.clean[tid] = NEED_MAX
 			if was_dirty:
@@ -1025,14 +1034,22 @@ func _scrub_pick_target(ids: Array, dirty_only: bool = false) -> int:
 		var id = int(raw)
 		if id != sim.sponge_id:
 			continue
-		if sim.state[id] != Catalog.ST_LIVING or sim.mito_t[id] > 0.0:
+		if (
+			sim.state[id] != Catalog.ST_LIVING
+			or sim.mito_t[id] > 0.0
+			or sim.building_sim.indoors(id)
+		):
 			continue
 		if dirty_only and sim.clean[id] >= NEED_MAX:
 			continue
 		return id
 	for raw2 in ids:
 		var id2 = int(raw2)
-		if sim.state[id2] != Catalog.ST_LIVING or sim.mito_t[id2] > 0.0:
+		if (
+			sim.state[id2] != Catalog.ST_LIVING
+			or sim.mito_t[id2] > 0.0
+			or sim.building_sim.indoors(id2)
+		):
 			continue
 		if dirty_only and sim.clean[id2] >= NEED_MAX:
 			continue
@@ -1244,6 +1261,10 @@ func grab_thronglet(id: int) -> bool:
 		return false
 	if sim.mito_t[id] > 0.0 or sim.mito_charge[id] > 0.0:
 		return false
+	if sim.building_sim.indoors(id):
+		return false
+	# Haul leaves the hands before the lift — toss immediately (no DropProp while held).
+	sim.world_entities._drop_carried(id, false)
 	sim.held_kind = "thronglet"
 	sim.held_ref = id
 	sim.held_x = sim.pos_x[id]
@@ -1256,6 +1277,8 @@ func grab_thronglet(id: int) -> bool:
 	sim.cheer_t[id] = 0.0
 	sim.react_t[id] = 0.0
 	sim.drop_t[id] = 0.0
+	if id < sim.lift_t.size():
+		sim.lift_t[id] = 0.0
 	sim.world_entities._clear_peer_social(id)
 	sim.dialogue.clear_bark(id)
 	return true

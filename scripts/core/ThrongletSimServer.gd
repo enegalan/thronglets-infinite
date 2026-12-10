@@ -211,10 +211,16 @@ var barks: Array = []
 var wear := {}
 ## Maps worn cells back to the agent or tool that caused them.
 var wear_from := {}
+## Path cells whose wear changed opacity only (no chunk repaint needed).
+var wear_fade_cells := {}
 ## Counter driving low-rate ambient sound variety.
 var ambient_n := 0
-## Clean level below which ground wear decals accumulate.
+## Footsteps on a grass cell needed for a fully opaque path.
 const WEAR_NEED := 120
+## Fraction of WEAR_NEED at which the path sprite starts fading in.
+const WEAR_SHOW_FRAC := 0.4
+## Path sprite opacity when wear first crosses WEAR_SHOW_FRAC of WEAR_NEED.
+const WEAR_ALPHA_MIN := 0.2
 ## Current count of non-dead thronglet agents.
 var living := 0
 ## Flags which monolith tiers already exist in the world.
@@ -363,6 +369,14 @@ var peer_of := PackedInt32Array()
 var peer_sing := PackedByteArray()
 ## One-shot DropProp after putting down a haul.
 var drop_t := PackedFloat32Array()
+## One-shot LiftProp while the haul rises from the ground to the head.
+var lift_t := PackedFloat32Array()
+## Haul kind drawn falling during drop_t (CARRY_*), or CARRY_NONE.
+var drop_kind := PackedInt32Array()
+## Stack count for a deferred ground spawn when drop_t finishes.
+var drop_value := PackedInt32Array()
+## 1 = spawn a world item at the feet when DropProp ends.
+var drop_spawn := PackedByteArray()
 ## 1 = violent corpse (saw / tnt / nuke); draw Throng_Prop_Blood_A under it.
 var bloody := PackedByteArray()
 ## World X where violent blood was spilled (fixed; corpse can move away).
@@ -414,8 +428,10 @@ const SCRUB_STROKE_MIN := 0.35
 const SLEEP_DUR := 3.2
 ## Length of a paired social interaction.
 const PEER_DUR := 2.4
-## One-shot timer after placing a carried haul.
+## One-shot timer after placing a carried haul (DropProp 4f).
 const DROP_DUR := 0.5
+## One-shot timer while raising a haul to the head (LiftProp 7f).
+const LIFT_DUR := 0.7
 ## Mine dig body: pickaxe swing then Twiddle wait (seconds each).
 const MINE_SWING_T := 0.7
 ## Idle twiddle time between pickaxe swings in a mine.

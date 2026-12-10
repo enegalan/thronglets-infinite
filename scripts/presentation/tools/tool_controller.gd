@@ -226,7 +226,10 @@ func world_click() -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	var aim = aim_thronglet(false)
 	var tid = sim.spatial.find_thronglet(aim.x, aim.y, EYE_PICK_RADIUS, false)
-	if tid >= 0 and (sim.mito_t[tid] > 0.0 or sim.mito_charge[tid] > 0.0):
+	if (
+		tid >= 0
+		and (sim.mito_t[tid] > 0.0 or sim.mito_charge[tid] > 0.0 or sim.building_sim.indoors(tid))
+	):
 		tid = -1
 	if tid >= 0:
 		select_thronglet(tid)
@@ -439,7 +442,9 @@ func hand_press() -> void:
 			tid >= 0
 			and tid < sim.slot_count
 			and sim.state[tid] == Catalog.ST_LIVING
-			and (sim.mito_t[tid] > 0.0 or sim.mito_charge[tid] > 0.0)
+			and (
+				sim.mito_t[tid] > 0.0 or sim.mito_charge[tid] > 0.0 or sim.building_sim.indoors(tid)
+			)
 		):
 			clear_selection()
 		else:
@@ -526,7 +531,10 @@ func throng_under_cursor(living_only: bool) -> int:
 		var live = st == Catalog.ST_LIVING
 		if living_only and not live:
 			continue
-		if live and (sim.mito_t[i] > 0.0 or sim.mito_charge[i] > 0.0):
+		if (
+			live
+			and (sim.mito_t[i] > 0.0 or sim.mito_charge[i] > 0.0 or sim.building_sim.indoors(i))
+		):
 			continue
 		var feet = host.cam_rig.to_iso(Vector2(sim.pos_x[i], sim.pos_y[i]))
 		var delta = mouse - feet

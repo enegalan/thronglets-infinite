@@ -80,7 +80,11 @@ func query_rect(rect: Rect2, limit: int = 0) -> Array:
 
 
 ## Returns agent slot ids within a circle using hash buckets, deduping bucket visits.
-func query_radius(x: float, y: float, radius: float) -> Array:
+## [param limit] > 0 stops once that many matches are collected; [param living_only] keeps
+## only ST_LIVING slots and [param skip] excludes one slot (both filter before the limit counts).
+func query_radius(
+	x: float, y: float, radius: float, limit: int = 0, living_only: bool = false, skip: int = -1
+) -> Array:
 	var out: Array = []
 	if sim.hash_head.is_empty():
 		return out
@@ -99,11 +103,19 @@ func query_radius(x: float, y: float, radius: float) -> Array:
 			var guard = 0
 			while i != -1 and guard < sim.slot_count + 2:
 				guard += 1
-				if i >= 0 and i < sim.slot_count and sim.state[i] != Catalog.ST_VACANT:
+				if (
+					i >= 0
+					and i < sim.slot_count
+					and i != skip
+					and sim.state[i] != Catalog.ST_VACANT
+					and (not living_only or sim.state[i] == Catalog.ST_LIVING)
+				):
 					var dx = sim.pos_x[i] - x
 					var dy = sim.pos_y[i] - y
 					if dx * dx + dy * dy <= r2:
 						out.append(i)
+						if limit > 0 and out.size() >= limit:
+							return out
 				i = sim.hash_next[i] if i >= 0 and i < sim.hash_next.size() else -1
 	return out
 
@@ -116,15 +128,19 @@ func find_thronglet(x: float, y: float, radius: float, living_only: bool) -> int
 	var live_d = radius * radius
 	var dead_d = radius * radius
 	for id in ids:
-		var dx = sim.pos_x[int(id)] - x
-		var dy = sim.pos_y[int(id)] - y
+		var tid = int(id)
+		var dx = sim.pos_x[tid] - x
+		var dy = sim.pos_y[tid] - y
 		var d = dx * dx + dy * dy
-		if sim.state[int(id)] == Catalog.ST_LIVING and d <= live_d:
+		if sim.state[tid] == Catalog.ST_LIVING and d <= live_d:
+			# Guests of visit buildings are off-world; do not pick through the building.
+			if sim.building_sim.indoors(tid):
+				continue
 			live_d = d
-			best_live = int(id)
-		elif sim.state[int(id)] == Catalog.ST_DEAD and d <= dead_d:
+			best_live = tid
+		elif sim.state[tid] == Catalog.ST_DEAD and d <= dead_d:
 			dead_d = d
-			best_dead = int(id)
+			best_dead = tid
 	if living_only:
 		return best_live
 	if best_live >= 0:

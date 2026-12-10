@@ -388,6 +388,8 @@ func _enter_visit(i: int, b: Dictionary) -> bool:
 	# Diggers reserve one stock unit for the whole stay.
 	if _is_mine_kind(kind) and int(b.get("buffer", 0)) <= _live_guests(b):
 		return false
+	# Haul (and any pending DropProp) lands at the entrance before the guest goes indoors.
+	sim.world_entities._drop_carried(i, false)
 	var guests: Array = b.get("guests", [])
 	guests.append({"id": i, "left": _stay_for(kind, float(rule.stay))})
 	b.guests = guests
@@ -405,10 +407,11 @@ func _mine_finish_dig(b: Dictionary, id: int) -> void:
 		return
 	if sim.carry[id] != Catalog.CARRY_NONE:
 		return
-	if int(b.get("buffer", 0)) <= 0 or not _has_factory():
+	if int(b.get("buffer", 0)) <= 0 or not _has_open_factory():
 		return
 	b.buffer = maxi(0, int(b.get("buffer", 0)) - 1)
-	sim.world_entities._set_carry(id, Catalog.CARRY_ORE, _mine_value(b))
+	# Already dug underground — exit with ore on the head, no LiftProp.
+	sim.world_entities._set_carry(id, Catalog.CARRY_ORE, _mine_value(b), false)
 	sim.agent_tick._release_mine_job(id)
 
 
@@ -1063,6 +1066,14 @@ func _has_factory() -> bool:
 			break
 	sim._has_factory_known = true
 	return sim._has_factory_cache
+
+
+## True when at least one factory can accept hauls (alive, not lifted, not polluted).
+func _has_open_factory() -> bool:
+	for b in sim.buildings:
+		if _factory_open(b):
+			return true
+	return false
 
 
 ## Returns or creates the FIFO ore token pile array on a factory building.

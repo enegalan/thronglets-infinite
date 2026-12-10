@@ -44,16 +44,43 @@ const HAUL_INLAND_HOP := 48.0
 ## Px ahead probed for a blocker before continuing a wander heading.
 const WANDER_PROBE := 12.0
 ## Chance per wander pick to stand still instead of walking.
-const WANDER_PAUSE_CHANCE := 0.14
+const WANDER_PAUSE_CHANCE := 0.35
 ## Idle pause duration range (s) for a voluntary stop.
-const WANDER_PAUSE_MIN := 0.35
-const WANDER_PAUSE_MAX := 1.1
+## Long enough for IDLE_CALM clips (HOLD_CONTENT / HOLD_IDLE ≈ 2.2–2.8s) to read.
+const WANDER_PAUSE_MIN := 2.0
+const WANDER_PAUSE_MAX := 5.0
 ## Pause duration range (s) when no open direction exists (boxed in).
-const WANDER_BOXED_MIN := 0.25
-const WANDER_BOXED_MAX := 0.7
+const WANDER_BOXED_MIN := 0.8
+const WANDER_BOXED_MAX := 2.0
 ## Walk duration range (s) for a fresh wander heading.
 const WANDER_WALK_MIN := 0.9
 const WANDER_WALK_MAX := 2.8
+## Amused / fed below this (and clean below WANDER_SAD_CLEAN) linger more when wandering.
+## Matches ThrongAnimFrames mood thresholds so sad/bored bodies align with stay-put.
+const WANDER_MOOD_LOW := 25.0
+const WANDER_SAD_CLEAN := 12.0
+## Pause chance / duration when needs are low — bored thronglets prefer standing.
+const WANDER_LOW_PAUSE_CHANCE := 0.62
+const WANDER_LOW_PAUSE_MIN := 4.0
+const WANDER_LOW_PAUSE_MAX := 9.0
+## Shorter walk legs while low-mood so they do not pace for nothing.
+const WANDER_LOW_WALK_MIN := 0.45
+const WANDER_LOW_WALK_MAX := 1.3
+
+# --- Idle soft separation (steering only; agents may still overlap) ---
+## Comfort radius (px, ~1 tile). Neighbors inside this nudge idle wander apart.
+const IDLE_SEP_R := 16.0
+## Stronger repulsion inside this radius (px).
+const IDLE_SEP_HARD_R := 10.0
+## Cap neighbors scored per agent so dense crowds stay cheap.
+const IDLE_SEP_MAX_N := 6
+## How much repulsion blends into a fresh wander heading (0–1).
+const IDLE_SEP_BLEND := 0.8
+## Chance to refuse a voluntary pause when someone is inside IDLE_SEP_R.
+const IDLE_SEP_SKIP_PAUSE := 0.9
+## Short walk duration when breaking a crowded idle pause (s).
+const IDLE_SEP_WALK_MIN := 0.55
+const IDLE_SEP_WALK_MAX := 1.2
 
 # --- Curiosity ---
 ## Chance to follow the shore push when one exists.
@@ -131,7 +158,11 @@ func _coast(i: int, tx: float, ty: float, speed: float, dt: float) -> void:
 ## Drifts along the current facing, peeling around trees when the forward cell is blocked.
 func _coast_dir(i: int, speed: float, dt: float) -> void:
 	var step = speed * dt
-	if absf(sim.dir_x[i]) + absf(sim.dir_y[i]) < 0.01 or step < 0.01:
+	if absf(sim.dir_x[i]) + absf(sim.dir_y[i]) < 0.01:
+		# Cheap LOD pauses still soft-separate so far agents do not stay stacked.
+		if not _idle_sep_break_pause(i) or step < 0.01:
+			return
+	elif step < 0.01:
 		return
 	_snap_dir_cardinal(i)
 	if _move_cardinal_toward(
@@ -245,7 +276,9 @@ func _wander(i: int, speed: float, dt: float) -> void:
 	if sim.wander_t[i] <= 0.0:
 		_pick_wander(i)
 	if absf(sim.dir_x[i]) + absf(sim.dir_y[i]) < 0.01:
-		return
+		# Standing still while overlapping another thronglet — ease apart, then walk.
+		if not _idle_sep_break_pause(i):
+			return
 	_snap_dir_cardinal(i)
 	if sim.collision._move_blocked(
 		sim.pos_x[i] + sim.dir_x[i] * WANDER_PROBE, sim.pos_y[i] + sim.dir_y[i] * WANDER_PROBE
@@ -262,16 +295,42 @@ func _wander(i: int, speed: float, dt: float) -> void:
 	)
 
 
+## True when throng [param i] is sad/bored enough to prefer standing over aimless walks.
+func _wander_low_mood(i: int) -> bool:
+	return (
+		sim.amused[i] < WANDER_MOOD_LOW
+		or sim.fed[i] < WANDER_MOOD_LOW
+		or sim.clean[i] < WANDER_SAD_CLEAN
+	)
+
+
 ## Chooses a new wander heading from curiosity, shore bias, and local clearance.
 func _pick_wander(i: int) -> void:
-	if randf() < WANDER_PAUSE_CHANCE:
+	var low_mood = _wander_low_mood(i)
+	var pause_chance = WANDER_LOW_PAUSE_CHANCE if low_mood else WANDER_PAUSE_CHANCE
+	var sep = _idle_sep_push(i)
+	# Prefer a short step away over parking on top of a neighbor.
+	if sep != Vector2.ZERO and randf() < IDLE_SEP_SKIP_PAUSE:
+		pause_chance = 0.0
+	if randf() < pause_chance:
 		sim.dir_x[i] = 0.0
 		sim.dir_y[i] = 0.0
-		sim.wander_t[i] = randf_range(WANDER_PAUSE_MIN, WANDER_PAUSE_MAX)
+		sim.wander_t[i] = (
+			randf_range(WANDER_LOW_PAUSE_MIN, WANDER_LOW_PAUSE_MAX)
+			if low_mood
+			else randf_range(WANDER_PAUSE_MIN, WANDER_PAUSE_MAX)
+		)
 		return
-	var open = _open_dir(i, _curious_dir(i))
+	var prefer = _curious_dir(i)
+	if sep != Vector2.ZERO:
+		if prefer == Vector2.ZERO:
+			prefer = sep
+		else:
+			var mixed = prefer * (1.0 - IDLE_SEP_BLEND) + sep * IDLE_SEP_BLEND
+			prefer = sep if mixed.length_squared() < 0.01 else mixed.normalized()
+	var open = _open_dir(i, prefer)
 	if open == Vector2.ZERO:
-		open = _open_dir(i, _shore_push(i))
+		open = _open_dir(i, sep if sep != Vector2.ZERO else _shore_push(i))
 	if open == Vector2.ZERO:
 		sim.dir_x[i] = 0.0
 		sim.dir_y[i] = 0.0
@@ -279,7 +338,65 @@ func _pick_wander(i: int) -> void:
 		return
 	sim.dir_x[i] = open.x
 	sim.dir_y[i] = open.y
-	sim.wander_t[i] = randf_range(WANDER_WALK_MIN, WANDER_WALK_MAX)
+	sim.wander_t[i] = (
+		randf_range(IDLE_SEP_WALK_MIN, IDLE_SEP_WALK_MAX)
+		if sep != Vector2.ZERO
+		else (
+			randf_range(WANDER_LOW_WALK_MIN, WANDER_LOW_WALK_MAX)
+			if low_mood
+			else randf_range(WANDER_WALK_MIN, WANDER_WALK_MAX)
+		)
+	)
+
+
+## Soft repulsion from living neighbors inside IDLE_SEP_R (unit vector or ZERO).
+func _idle_sep_push(i: int) -> Vector2:
+	var px = sim.pos_x[i]
+	var py = sim.pos_y[i]
+	var push = Vector2.ZERO
+	var counted = 0
+	# Bounded: hash walk stops after IDLE_SEP_MAX_N living neighbors (self excluded).
+	for id in sim.spatial.query_radius(px, py, IDLE_SEP_R, IDLE_SEP_MAX_N, true, i):
+		var j = int(id)
+		if j == i or j < 0 or j >= sim.slot_count:
+			continue
+		if sim.state[j] != Catalog.ST_LIVING:
+			continue
+		var dx = px - sim.pos_x[j]
+		var dy = py - sim.pos_y[j]
+		var d2 = dx * dx + dy * dy
+		if d2 < 0.0001:
+			# Identical pose: deterministic peel so both do not pick the same escape.
+			var ang = float((i * 17 + j * 31) % 360) * TAU / 360.0
+			push += Vector2(cos(ang), sin(ang)) * 2.0
+		else:
+			var d = sqrt(d2)
+			if d >= IDLE_SEP_R:
+				continue
+			var weight = 1.0 - d / IDLE_SEP_R
+			if d < IDLE_SEP_HARD_R:
+				weight *= 1.5
+			push += Vector2(dx / d, dy / d) * weight
+		counted += 1
+		if counted >= IDLE_SEP_MAX_N:
+			break
+	if push.length_squared() < 0.01:
+		return Vector2.ZERO
+	return push.normalized()
+
+
+## If idle-paused on top of a neighbor, starts a short walk away. Returns true when heading set.
+func _idle_sep_break_pause(i: int) -> bool:
+	var sep = _idle_sep_push(i)
+	if sep == Vector2.ZERO:
+		return false
+	var open = _open_dir(i, sep)
+	if open == Vector2.ZERO:
+		return false
+	sim.dir_x[i] = open.x
+	sim.dir_y[i] = open.y
+	sim.wander_t[i] = randf_range(IDLE_SEP_WALK_MIN, IDLE_SEP_WALK_MAX)
+	return true
 
 
 ## Blends shore push, nearby building pull, and random exploration for wander steering.
@@ -437,6 +554,9 @@ func _walk(i: int, tx: float, ty: float, speed: float, dt: float) -> void:
 	var dy = ty - sim.pos_y[i]
 	var dist = sqrt(dx * dx + dy * dy)
 	if dist < 1.0:
+		# Clear facing so body clip switches to idle instead of a frozen walk cycle.
+		sim.dir_x[i] = 0.0
+		sim.dir_y[i] = 0.0
 		if i < sim.seek_t.size():
 			sim.seek_t[i] = 0.0
 		if i < sim.avoid_t.size():
@@ -458,6 +578,8 @@ func _walk(i: int, tx: float, ty: float, speed: float, dt: float) -> void:
 	if hop == Vector2.ZERO:
 		# No improving BFS step (blocked goal / sealed best). Stopping beats
 		# unstick-teleport bouncing inside a tree enclosure forever.
+		sim.dir_x[i] = 0.0
+		sim.dir_y[i] = 0.0
 		if i < sim.seek_t.size():
 			sim.seek_t[i] = 0.0
 		if sim.save_perf_mode:
@@ -468,6 +590,8 @@ func _walk(i: int, tx: float, ty: float, speed: float, dt: float) -> void:
 		return
 	# Already on the best open cell (blocked goal / dead-end approach) — stop, do not unstick-spin.
 	if absf(hop.x - sim.pos_x[i]) <= 0.5 and absf(hop.y - sim.pos_y[i]) <= 0.5:
+		sim.dir_x[i] = 0.0
+		sim.dir_y[i] = 0.0
 		if sim.collision._move_blocked(tx, ty) or dist <= float(Catalog.TILE) * WALK_GIVE_UP_TILES:
 			if i < sim.seek_t.size():
 				sim.seek_t[i] = 0.0
@@ -495,6 +619,9 @@ func _walk(i: int, tx: float, ty: float, speed: float, dt: float) -> void:
 				step
 			)
 		if not moved:
+			# Stationary: drop facing so idle pools play instead of walk-in-place.
+			sim.dir_x[i] = 0.0
+			sim.dir_y[i] = 0.0
 			if (
 				sim.collision._move_blocked(sim.pos_x[i], sim.pos_y[i])
 				or sim.collision._corner_trap(i)

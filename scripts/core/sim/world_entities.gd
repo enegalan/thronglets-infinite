@@ -220,6 +220,14 @@ func _ensure_agent_timers(i: int) -> void:
 		sim.peer_sing.append(0)
 	while sim.drop_t.size() <= i:
 		sim.drop_t.append(0.0)
+	while sim.lift_t.size() <= i:
+		sim.lift_t.append(0.0)
+	while sim.drop_kind.size() <= i:
+		sim.drop_kind.append(Catalog.CARRY_NONE)
+	while sim.drop_value.size() <= i:
+		sim.drop_value.append(0)
+	while sim.drop_spawn.size() <= i:
+		sim.drop_spawn.append(0)
 	while sim.penned_flag.size() <= i:
 		sim.penned_flag.append(0)
 	while sim.bloody.size() <= i:
@@ -368,8 +376,9 @@ func _carry_inc(i: int) -> void:
 			sim.carry_ore_n += 1
 
 
-## Assigns haul state on a slot, keeps aggregate counts in sync, and arms drop animation on release.
-func _set_carry(i: int, kind: int, value: int = 0) -> void:
+## Assigns haul state on a slot, keeps aggregate counts in sync, and arms lift/drop poses.
+## [param animate]: LiftProp when gaining a haul / DropProp when clearing one. Mine exits skip lift.
+func _set_carry(i: int, kind: int, value: int = 0, animate: bool = true) -> void:
 	if i < 0 or i >= sim.carry.size():
 		return
 	if (
@@ -379,16 +388,43 @@ func _set_carry(i: int, kind: int, value: int = 0) -> void:
 		return
 	sim.building_sim._factory_haul_release(i)
 	var was_carrying = int(sim.carry[i]) != Catalog.CARRY_NONE
+	var prev_kind = int(sim.carry[i])
+	var prev_value = int(sim.carry_value[i])
 	_carry_dec(i)
 	sim.carry[i] = kind
 	sim.carry_value[i] = value if kind != Catalog.CARRY_NONE else 0
 	_carry_inc(i)
-	# DropProp one-shot when a haul leaves the hands.
+	_ensure_agent_timers(i)
+	# LiftProp one-shot: haul rises from the ground to the head.
+	if not was_carrying and kind != Catalog.CARRY_NONE:
+		sim.drop_t[i] = 0.0
+		sim.drop_kind[i] = Catalog.CARRY_NONE
+		sim.drop_value[i] = 0
+		sim.drop_spawn[i] = 0
+		if animate:
+			sim.lift_t[i] = sim.LIFT_DUR
+			sim.dir_x[i] = 0.0
+			sim.dir_y[i] = 0.0
+		else:
+			sim.lift_t[i] = 0.0
+		return
+	# DropProp one-shot when a haul leaves the hands (prop falls with the body).
 	if was_carrying and kind == Catalog.CARRY_NONE:
-		_ensure_agent_timers(i)
-		sim.drop_t[i] = sim.DROP_DUR
-		sim.dir_x[i] = 0.0
-		sim.dir_y[i] = 0.0
+		sim.lift_t[i] = 0.0
+		if animate:
+			if int(sim.drop_kind[i]) == Catalog.CARRY_NONE:
+				sim.drop_kind[i] = prev_kind
+				sim.drop_value[i] = maxi(1, prev_value)
+			sim.drop_t[i] = sim.DROP_DUR
+			sim.dir_x[i] = 0.0
+			sim.dir_y[i] = 0.0
+		else:
+			sim.drop_kind[i] = Catalog.CARRY_NONE
+			sim.drop_value[i] = 0
+			sim.drop_spawn[i] = 0
+			sim.drop_t[i] = 0.0
+		return
+	sim.lift_t[i] = 0.0
 
 
 ## Recounts every living agent's carry slot into the wood/bone/ore haul aggregates.
@@ -514,16 +550,48 @@ func _apply_action(action: Dictionary) -> void:
 		sim.player_tools._nuke(int(action.get("cx", 0)), int(action.get("cy", 0)))
 
 
-## Spawns the agent's haul as a world item with toss physics and clears carry state.
-func _drop_carried(i: int) -> void:
-	if i < 0 or i >= sim.slot_count or sim.carry[i] == Catalog.CARRY_NONE:
+## Clears the haul. With [param animate], DropProp plays and the item lands when it ends.
+## Without it, any already-scheduled DropProp also lands now.
+func _drop_carried(i: int, animate: bool = true) -> void:
+	if i < 0 or i >= sim.slot_count:
 		return
-	var kind = Catalog.ITEM_WOOD
-	if sim.carry[i] == Catalog.CARRY_BONE:
-		kind = Catalog.ITEM_BONE
-	elif sim.carry[i] == Catalog.CARRY_ORE:
-		kind = Catalog.ITEM_ORE
-	var dropped_carry = _add_item(kind, sim.pos_x[i], sim.pos_y[i], maxi(1, sim.carry_value[i]))
+	if sim.carry[i] == Catalog.CARRY_NONE:
+		if not animate:
+			_settle_pending_drop(i)
+		return
+	var haul = int(sim.carry[i])
+	var value = maxi(1, int(sim.carry_value[i]))
+	if animate:
+		_ensure_agent_timers(i)
+		sim.drop_kind[i] = haul
+		sim.drop_value[i] = value
+		sim.drop_spawn[i] = 1
+		_set_carry(i, Catalog.CARRY_NONE)
+		return
+	_spawn_dropped_haul(i, haul, value)
+	_ensure_agent_timers(i)
+	sim.drop_kind[i] = Catalog.CARRY_NONE
+	sim.drop_value[i] = 0
+	sim.drop_spawn[i] = 0
+	_set_carry(i, Catalog.CARRY_NONE)
+	sim.drop_t[i] = 0.0
+	sim.lift_t[i] = 0.0
+
+
+## World-item kind for a carry haul kind.
+func _item_kind_for_carry(haul: int) -> int:
+	if haul == Catalog.CARRY_BONE:
+		return Catalog.ITEM_BONE
+	if haul == Catalog.CARRY_ORE:
+		return Catalog.ITEM_ORE
+	return Catalog.ITEM_WOOD
+
+
+## Spawns a tossed ground item for a haul that just left the hands.
+func _spawn_dropped_haul(i: int, haul: int, value: int) -> void:
+	var dropped_carry = _add_item(
+		_item_kind_for_carry(haul), sim.pos_x[i], sim.pos_y[i], maxi(1, value)
+	)
 	sim.item_physics.launch_item(
 		dropped_carry,
 		DROP_TOSS_AIR,
@@ -531,7 +599,24 @@ func _drop_carried(i: int) -> void:
 		randf_range(-CARRY_DROP_SPREAD, CARRY_DROP_SPREAD),
 		randf_range(-CARRY_DROP_SPREAD, CARRY_DROP_SPREAD)
 	)
-	_set_carry(i, Catalog.CARRY_NONE)
+
+
+## Finishes a deferred DropProp: optional ground spawn, then clears drop draw state.
+func _finish_drop_prop(i: int) -> void:
+	_ensure_agent_timers(i)
+	if int(sim.drop_spawn[i]) != 0 and int(sim.drop_kind[i]) != Catalog.CARRY_NONE:
+		_spawn_dropped_haul(i, int(sim.drop_kind[i]), int(sim.drop_value[i]))
+	sim.drop_kind[i] = Catalog.CARRY_NONE
+	sim.drop_value[i] = 0
+	sim.drop_spawn[i] = 0
+
+
+## Lands a DropProp that is still counting down (its haul already left the hands).
+func _settle_pending_drop(i: int) -> void:
+	if i < 0 or i >= sim.drop_t.size() or sim.drop_t[i] <= 0.0:
+		return
+	sim.drop_t[i] = 0.0
+	_finish_drop_prop(i)
 
 
 ## Bug tool removal: vacates the slot, drops bone loot, may count toward swarm unlock progress.
@@ -545,7 +630,8 @@ func _deflesh(id: int, count_use: bool) -> void:
 	sim.agent_tick._release_mine_job(id)
 	sim.building_sim._release_claim(id)
 	sim.agent_tick._release_item_claims(id)
-	_drop_carried(id)
+	# Slot is vacated below and never ticks again — land the haul (and any pending drop) now.
+	_drop_carried(id, false)
 	sim.agent_tick._clear_ride(id)
 	if was_living:
 		sim.living -= 1
@@ -578,7 +664,7 @@ func _deflesh(id: int, count_use: bool) -> void:
 		sim.dialogue._enter_game_over()
 
 
-## Starvation or hygiene failure death path that queues neglect dialogue reflection.
+## Starvation death path that queues neglect dialogue reflection.
 func _die_neglect(i: int) -> void:
 	_become_corpse(i, false)
 	sim.sfx_queue.append("bones")
@@ -600,6 +686,8 @@ func _become_corpse(i: int, with_blood: bool = false) -> void:
 	sim.bloody[i] = 1 if with_blood else 0
 	sim.blood_x[i] = x if with_blood else 0.0
 	sim.blood_y[i] = y if with_blood else 0.0
+	# Corpses do not tick DropProp — land an already-scheduled drop before leaving the roster.
+	_settle_pending_drop(i)
 	_living_remove(i)
 	_dead_add(i)
 	_set_carry(i, Catalog.CARRY_NONE)
@@ -990,6 +1078,7 @@ func _reset_world() -> void:
 	sim.wash_fx_pending.clear()
 	sim.wear.clear()
 	sim.wear_from.clear()
+	sim.wear_fade_cells.clear()
 	sim.trees_chopped = 0
 	sim.stumps_cleared = 0
 	sim.bug_uses = 0
@@ -1035,6 +1124,10 @@ func _reset_world() -> void:
 	sim.peer_of = PackedInt32Array()
 	sim.peer_sing = PackedByteArray()
 	sim.drop_t = PackedFloat32Array()
+	sim.lift_t = PackedFloat32Array()
+	sim.drop_kind = PackedInt32Array()
+	sim.drop_value = PackedInt32Array()
+	sim.drop_spawn = PackedByteArray()
 	sim.bloody = PackedByteArray()
 	sim.blood_x = PackedFloat32Array()
 	sim.blood_y = PackedFloat32Array()
@@ -1126,6 +1219,10 @@ func _push_slot_quiet(
 	sim.peer_of.append(-1)
 	sim.peer_sing.append(0)
 	sim.drop_t.append(0.0)
+	sim.lift_t.append(0.0)
+	sim.drop_kind.append(Catalog.CARRY_NONE)
+	sim.drop_value.append(0)
+	sim.drop_spawn.append(0)
 	sim.bloody.append(0)
 	sim.blood_x.append(0.0)
 	sim.blood_y.append(0.0)

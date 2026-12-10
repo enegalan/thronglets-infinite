@@ -81,11 +81,6 @@ const APPLE_BITES := 3
 const EGG_FPS := 4.0
 ## Number of frames in the egg shake loop.
 const EGG_SHAKE_FRAMES := 2
-## First two Throng_Think_Spritesheet atlas frames, drawn at a fixed reduced scale.
-const THINK_SMALL_FRAME_A := 652
-const THINK_SMALL_FRAME_B := 653
-## Sprite scale for the two THINK_SMALL_FRAME_* frames (tuned visually).
-const THINK_SMALL_SCALE := 0.7
 
 ## Catalog icon ids mapped to rows in the large building/prop atlas band.
 const _BIG := {
@@ -144,6 +139,8 @@ func throng_special_body(sim: ThrongletSim, i: int) -> bool:
 		return true
 	if i < sim.drop_t.size() and sim.drop_t[i] > 0.0:
 		return true
+	if i < sim.lift_t.size() and sim.lift_t[i] > 0.0:
+		return true
 	if sim.mito_t[i] > 0.0 or sim.mito_charge[i] > 0.0:
 		return true
 	if sim.world_entities.near_fire(i):
@@ -166,19 +163,19 @@ func frame_lod(i: int, time: float, far_view: bool) -> int:
 		return ThrongClips.frame_at(
 			"ThrongA_Dead_001" if sim.dir_x[i] >= 0.0 else "ThrongA_Dead_002", 0
 		)
-	# Far view may simplify ambient idle/walk only — never drop act/timer/critical bodies.
+	# Far view may simplify ambient walk only — never drop act/timer/critical bodies.
+	# Standing idle must still run situation pools (IDLE_CALM / MOOD_* / sleep): default
+	# camera zoom is already far_view, so collapsing to Default hid all idle flavor.
 	if throng_special_body(sim, i):
 		return frame(i, time)
 	var moving := absf(sim.dir_x[i]) + absf(sim.dir_y[i]) >= MOVING_EPS
-	if moving:
-		if absf(sim.dir_y[i]) > absf(sim.dir_x[i]) and sim.dir_y[i] < 0.0:
-			return ThrongClips.frame_at(
-				"Throng_WalkBack_Anim_Spritesheet", int(time * CLIP_FPS + float(i))
-			)
-		return ThrongClips.frame_at("Throng_Walk_Anim_Spritesheet", int(time * CLIP_FPS + float(i)))
-	if sim.clean[i] < SAD_CLEAN or sim.fed[i] < SAD_FED:
-		return ThrongClips.frame_at("ThrongA_Sad", 0)
-	return ThrongClips.frame_at("ThrongA_Default", 0)
+	if not moving:
+		return frame(i, time)
+	if absf(sim.dir_y[i]) > absf(sim.dir_x[i]) and sim.dir_y[i] < 0.0:
+		return ThrongClips.frame_at(
+			"Throng_WalkBack_Anim_Spritesheet", int(time * CLIP_FPS + float(i))
+		)
+	return ThrongClips.frame_at("Throng_Walk_Anim_Spritesheet", int(time * CLIP_FPS + float(i)))
 
 
 ## Full-detail body frame for throng [param i] at [param time].
@@ -243,6 +240,9 @@ func frame(i: int, time: float) -> int:
 	if i < sim.drop_t.size() and sim.drop_t[i] > 0.0:
 		var drop_along := 1.0 - clampf(sim.drop_t[i] / ThrongletSimServer.DROP_DUR, 0.0, 1.0)
 		return ThrongClips.frame_along("ThrongA_DropProp", drop_along)
+	if i < sim.lift_t.size() and sim.lift_t[i] > 0.0:
+		var lift_along := 1.0 - clampf(sim.lift_t[i] / ThrongletSimServer.LIFT_DUR, 0.0, 1.0)
+		return ThrongClips.frame_along("ThrongA_LiftProp", lift_along)
 	if sim.mito_t[i] > 0.0 or sim.mito_charge[i] > 0.0:
 		var along := 0.0
 		if sim.mito_t[i] > 0.0:
@@ -323,6 +323,18 @@ func frame(i: int, time: float) -> int:
 		return ThrongClips.frame_at(
 			effect_look_clip("act:play", "ThrongA_Jump_VariantA_Spritesheet"), int(time * CLIP_FPS)
 		)
+	# Carry poses beat ACT_WORK — haulers briefly hold WORK while walking ore in.
+	if carrying:
+		if moving:
+			if ThrongClips.has_clip("ThrongA_LiftPropWalk"):
+				return ThrongClips.frame_at("ThrongA_LiftPropWalk", int(time * CLIP_FPS + float(i)))
+			return walk_clip(i, time, sim)
+		# Hold the raised LiftProp pose (last frame) — do not replay the crouch lift.
+		if ThrongClips.has_clip("ThrongA_LiftProp"):
+			return ThrongClips.frame_at(
+				"ThrongA_LiftProp", maxi(ThrongClips.frame_count("ThrongA_LiftProp") - 1, 0)
+			)
+		return ThrongClips.frame_at("Throng_Think_Spritesheet", int(time * SLOW_CLIP_FPS))
 	if doing == ThrongletSimServer.ACT_WORK and not moving:
 		if sim.world_entities.is_mining(i):
 			var cycle: float = ThrongletSimServer.MINE_SWING_T + ThrongletSimServer.MINE_WAIT_T
@@ -332,14 +344,6 @@ func frame(i: int, time: float) -> int:
 					"Throng_Think_TwiddleThumbs_Spritesheet", int(time * SLOW_CLIP_FPS)
 				)
 		return ThrongClips.frame_at("ThrongA_Pickaxe_Spritesheet", int(time * CLIP_FPS))
-	if carrying:
-		if moving:
-			if ThrongClips.has_clip("ThrongA_LiftPropWalk"):
-				return ThrongClips.frame_at("ThrongA_LiftPropWalk", int(time * CLIP_FPS + float(i)))
-			return walk_clip(i, time, sim)
-		if ThrongClips.has_clip("ThrongA_LiftProp"):
-			return ThrongClips.frame_at("ThrongA_LiftProp", int(time * SLOW_CLIP_FPS))
-		return ThrongClips.frame_at("Throng_Think_Spritesheet", int(time * SLOW_CLIP_FPS))
 	# Thought bubble up: one-shot Sing B–E from bark start; stand until it ends.
 	var bark: Dictionary = sim.dialogue.bark_of(i)
 	var bark_sing := str(bark.get("sing", ""))
@@ -520,6 +524,36 @@ func carry_item(kind: int) -> int:
 	return Catalog.ITEM_WOOD
 
 
+## Carry kind currently drawn above throng [param i] (live haul or falling drop).
+func carry_draw_kind(i: int) -> int:
+	var sim: ThrongletSim = ThrongletSimServer
+	if i < 0 or i >= sim.slot_count:
+		return Catalog.CARRY_NONE
+	if int(sim.carry[i]) != Catalog.CARRY_NONE:
+		return int(sim.carry[i])
+	if i < sim.drop_t.size() and sim.drop_t[i] > 0.0 and i < sim.drop_kind.size():
+		return int(sim.drop_kind[i])
+	return Catalog.CARRY_NONE
+
+
+## Iso lift for the haul prop on throng [param i] (−1 = hidden).
+func carry_prop_lift(i: int, head_lift: float) -> float:
+	var sim: ThrongletSim = ThrongletSimServer
+	if i < 0 or i >= sim.slot_count:
+		return -1.0
+	if i < sim.lift_t.size() and sim.lift_t[i] > 0.0:
+		var lift_along := 1.0 - clampf(sim.lift_t[i] / ThrongletSimServer.LIFT_DUR, 0.0, 1.0)
+		return lerpf(0.0, head_lift, lift_along)
+	if i < sim.drop_t.size() and sim.drop_t[i] > 0.0 and i < sim.drop_kind.size():
+		if int(sim.drop_kind[i]) == Catalog.CARRY_NONE:
+			return -1.0
+		var drop_along := 1.0 - clampf(sim.drop_t[i] / ThrongletSimServer.DROP_DUR, 0.0, 1.0)
+		return lerpf(head_lift, 0.0, drop_along)
+	if int(sim.carry[i]) != Catalog.CARRY_NONE:
+		return head_lift
+	return -1.0
+
+
 ## Dirtiness factor from cleanliness [param clean] (0–1).
 func throng_dirty(clean: float) -> float:
 	return 1.0 - clampf(clean / NEED_MAX, 0.0, 1.0)
@@ -527,8 +561,6 @@ func throng_dirty(clean: float) -> float:
 
 ## Scale and offset for throng body atlas [param frame].
 func throng_sprite_look(frame: int) -> Dictionary:
-	if frame == THINK_SMALL_FRAME_A or frame == THINK_SMALL_FRAME_B:
-		return {"scale": THINK_SMALL_SCALE, "off": Vector2.ZERO}
 	var clip := ThrongClips.clip_name_at(frame)
 	if clip != "":
 		var idx := ThrongClips.clip_index_at(frame)

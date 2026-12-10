@@ -400,6 +400,8 @@ func sync_hitboxes() -> void:
 		var at := Vector2(sim.pos_x[i], sim.pos_y[i])
 		if not view.has_point(at):
 			continue
+		if sim.state[i] == Catalog.ST_LIVING and sim.building_sim.indoors(i):
+			continue
 		hitbox_push(
 			marks,
 			host.cam_rig.to_iso(at),

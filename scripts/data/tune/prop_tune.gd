@@ -51,6 +51,7 @@ const BUILDING := {
 	{
 		"footprint": Vector2i(2, 2),
 		"reach_pad": 8.0,
+		"reach": Vector2(28.0, 28.0),
 		"scale": 0.45,
 		"offset": Vector2(4.0, 4.0),
 	},
