@@ -49,7 +49,7 @@ func _reset() -> void:
 	sim.world_entities._reset_world()
 	sim.frozen = false
 	sim.glitch_t = 0.0
-	sim.celebrate_t = 0.0
+	sim.cinematic_seq.clear()
 	sim.mood_face = "base"
 
 
@@ -369,22 +369,50 @@ func _run_all() -> void:
 			)
 		)
 
-	print("==== 6 Unlock celebrate + post-eat calm ====")
+	print("==== 6 Unlock celebrate seq + post-eat calm ====")
 	_reset()
 	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
 	var granted: bool = bool(sim.dialogue._grant("probe_unlock_key", "", false))
-	if not granted and float(sim.celebrate_t) <= 0.0:
-		sim.celebrate_t = float(sim.CELEBRATE_DUR)
-	if float(sim.celebrate_t) <= 0.0:
-		_fail("celebrate_t not set after grant")
+	if not granted and not sim.cinematic_seq.active():
+		sim.cinematic_seq.start("unlock_celebrate")
+	if not sim.cinematic_seq.active():
+		_fail("cinematic seq not started after grant")
 	else:
-		_pass("celebrate_t=%.2f after unlock path" % float(sim.celebrate_t))
+		_pass("seq_id=%s after unlock path" % sim.cinematic_seq.seq_id)
+	var nod := _clip(a, 0.2)
+	if nod == "ThrongA_LooktAtPlayerHappyNod_Spritesheet":
+		_pass("unlock celebrate beat0 → HappyNod")
+	else:
+		_fail("unlock celebrate beat0 → '%s'" % nod)
+	sim.cinematic_seq.tick(0.85)
 	var cel := _clip(a, 0.2)
 	if cel == "ThrongA_Celebrate_Spritesheet":
-		_pass("unlock celebrate → Celebrate_Spritesheet")
+		_pass("unlock celebrate beat1 → Celebrate_Spritesheet")
 	else:
-		_fail("unlock celebrate → '%s'" % cel)
-	sim.celebrate_t = 0.0
+		_fail("unlock celebrate beat1 → '%s'" % cel)
+	sim.cinematic_seq.tick(1.5)
+	if sim.cinematic_seq.active():
+		_fail("seq still active after celebrate durs")
+	else:
+		_pass("seq cleared after unlock_celebrate")
+	# Second production entry: ProgressionManager._on_granted.
+	sim.cinematic_seq.clear()
+	ProgressionManager._on_granted(sim, "probe_prog_unlock")
+	if sim.cinematic_seq.seq_id == "unlock_celebrate" and sim.cinematic_seq.beat_i == 0:
+		_pass("ProgressionManager._on_granted → unlock_celebrate")
+	else:
+		_fail(
+			(
+				"ProgressionManager._on_granted → seq=%s beat=%d"
+				% [sim.cinematic_seq.seq_id, sim.cinematic_seq.beat_i]
+			)
+		)
+	var prog_clip := _clip(a, 0.0)
+	if prog_clip == "ThrongA_LooktAtPlayerHappyNod_Spritesheet":
+		_pass("progression grant beat0 → HappyNod")
+	else:
+		_fail("progression grant beat0 → '%s'" % prog_clip)
+	sim.cinematic_seq.clear()
 	sim.act[a] = sim.ACT_EAT
 	sim.act_t[a] = 0.55
 	var eat := _clip(a, 0.2)
@@ -555,15 +583,16 @@ func _run_all() -> void:
 		_fail("far carry → '%s' expected LiftPropWalk" % far_haul)
 	sim.carry[a] = Catalog.CARRY_NONE
 	sim.dir_x[a] = 0.0
-	sim.celebrate_t = float(sim.CELEBRATE_DUR)
+	sim.cinematic_seq.start("unlock_celebrate")
+	sim.cinematic_seq.advance()
 	var far_cel: String = ThrongClips.clip_name_at(
 		int(main.anim_frames.frame_lod(a, FAR_LOD_T, true))
 	)
 	if far_cel == "ThrongA_Celebrate_Spritesheet":
-		_pass("far celebrate → Celebrate")
+		_pass("far celebrate seq → Celebrate")
 	else:
-		_fail("far celebrate → '%s'" % far_cel)
-	sim.celebrate_t = 0.0
+		_fail("far celebrate seq → '%s'" % far_cel)
+	sim.cinematic_seq.clear()
 	sim.penned_flag[a] = 1
 	var far_pen: String = ThrongClips.clip_name_at(
 		int(main.anim_frames.frame_lod(a, FAR_LOD_T, true))
@@ -579,7 +608,7 @@ func _run_all() -> void:
 	sim.act_t[a] = ACT_T_EXPIRING
 	if a < sim.mine_job.size():
 		sim.mine_job[a] = 1
-	sim._tick_life(a, LIFE_DT, 1.0)
+	sim.agent_tick._tick_life(a, LIFE_DT, 1.0)
 	if int(sim.act[a]) == int(sim.ACT_WORK):
 		_pass("sticky ACT_WORK survives act_t expiry with mine_job")
 	else:
@@ -588,7 +617,7 @@ func _run_all() -> void:
 	sim.act_t[a] = ACT_T_EXPIRING
 	if a < sim.link_ball.size():
 		sim.link_ball[a] = 99
-	sim._tick_life(a, LIFE_DT, 1.0)
+	sim.agent_tick._tick_life(a, LIFE_DT, 1.0)
 	if int(sim.act[a]) == int(sim.ACT_PLAY):
 		_pass("sticky ACT_PLAY survives act_t expiry with link_ball")
 	else:
@@ -645,3 +674,61 @@ func _run_all() -> void:
 		_pass("mine wait → TwiddleThumbs")
 	else:
 		_fail("mine wait → '%s' expected TwiddleThumbs" % wait_c)
+
+	print("==== 13 Cinematic seq hold + who ====")
+	_reset()
+	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	if not sim.cinematic_seq.start("_probe_hold"):
+		_fail("start _probe_hold failed")
+	else:
+		_pass("start _probe_hold")
+	var hold0 := _clip(a, 0.1)
+	if hold0 == "ThrongA_PuppyDogEyes":
+		_pass("hold beat → PuppyDogEyes")
+	else:
+		_fail("hold beat → '%s'" % hold0)
+	sim.cinematic_seq.tick(2.0)
+	if sim.cinematic_seq.beat_i != 0 or not sim.cinematic_seq.active():
+		_fail("hold beat advanced without cinematic_seq.advance")
+	else:
+		_pass("hold beat ignores timed tick")
+	sim.cinematic_seq.advance()
+	var hold1 := _clip(a, 0.1)
+	if hold1 == "ThrongA_Celebrate_Spritesheet":
+		_pass("manual advance → Celebrate")
+	else:
+		_fail("manual advance → '%s'" % hold1)
+	sim.cinematic_seq.clear()
+	_reset()
+	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	var other := _spawn(220.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	sim.cinematic_seq.start("_probe_who", a)
+	var who_a := _clip(a, 0.1)
+	var who_other := _clip(other, 0.1)
+	if who_a == "ThrongA_Sad":
+		_pass("who:speaker → speaker Sad")
+	else:
+		_fail("who:speaker speaker → '%s'" % who_a)
+	if (
+		who_other != "ThrongA_Sad"
+		and (who_other == "ThrongA_Happy" or who_other in ThrongClips.IDLE_CALM)
+	):
+		_pass("who:speaker → other idle ('%s')" % who_other)
+	else:
+		_fail("who:speaker other → '%s' expected idle not Sad" % who_other)
+	sim.cinematic_seq.clear()
+	if a == 0:
+		sim.cinematic_seq.start("_probe_who_index")
+		var idx0 := _clip(a, 0.1)
+		var idx1 := _clip(other, 0.1)
+		if idx0 == "ThrongA_Sad":
+			_pass("who:0 → index 0 Sad")
+		else:
+			_fail("who:0 index 0 → '%s'" % idx0)
+		if idx1 != "ThrongA_Sad":
+			_pass("who:0 → index 1 not Sad ('%s')" % idx1)
+		else:
+			_fail("who:0 index 1 unexpectedly Sad")
+		sim.cinematic_seq.clear()
+	else:
+		_fail("who:int probe skipped (first spawn id=%d, need 0)" % a)

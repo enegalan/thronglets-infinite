@@ -53,6 +53,8 @@ var shot_outline := false
 var shot_blood := false
 ## Capture pass highlights building CapacityMeter bars (partial/full/LLENO).
 var shot_capacity := false
+## Capture pass exercises cinematic sequence director (unlock + hold + who).
+var shot_cinematic := false
 
 ## World point the marketing camera orbits.
 var shot_focus := Vector2(256, 256)
@@ -97,6 +99,7 @@ static func from_cmdline(sim) -> DevMode:
 	dev.shot_outline = args.has("--shot-outline")
 	dev.shot_blood = args.has("--shot-blood")
 	dev.shot_capacity = args.has("--shot-capacity")
+	dev.shot_cinematic = args.has("--shot-cinematic")
 	dev.shot_mode = (
 		args.has("--shot")
 		or dev.shot_fx
@@ -114,6 +117,7 @@ static func from_cmdline(sim) -> DevMode:
 		or dev.shot_outline
 		or dev.shot_blood
 		or dev.shot_capacity
+		or dev.shot_cinematic
 	)
 	return dev
 
@@ -178,5 +182,7 @@ func start(sim) -> void:
 		harness._prep_shot_blood()
 	elif shot_capacity:
 		harness._prep_shot_capacity()
+	elif shot_cinematic:
+		harness._prep_shot_cinematic()
 	else:
 		harness._prep_shot_world()

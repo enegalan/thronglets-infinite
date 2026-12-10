@@ -129,7 +129,7 @@ func effect_look_clip(id: String, fallback: String) -> String:
 ## True when throng [param i] must not use far-view walk simplification.
 func throng_special_body(sim: ThrongletSim, i: int) -> bool:
 	# Situations that must not collapse to Default/Walk under far/crowd LOD.
-	if sim.frozen or sim.celebrate_t > 0.0:
+	if sim.frozen or sim.cinematic_seq.active():
 		return true
 	if i < sim.react_t.size() and sim.react_t[i] > 0.0:
 		return true
@@ -187,6 +187,10 @@ func frame(i: int, time: float) -> int:
 	# Held: one stable body at the cursor — do not keep cycling situation pools.
 	if sim.held_kind == "thronglet" and i == sim.held_ref:
 		return ThrongClips.frame_at("ThrongA_Default", 0)
+	# Declared cinematic beats outrank ambient pools (frozen stare, etc.).
+	var seq_clip: String = sim.cinematic_seq.clip_for(i)
+	if seq_clip != "":
+		return ThrongClips.frame_at(seq_clip, int(sim.cinematic_seq.beat_t * CLIP_FPS + float(i)))
 	if sim.frozen:
 		# 0–300 ms stagger by index (cinematic §2).
 		var stare_t := time + float(i) * STARE_STAGGER
@@ -211,11 +215,6 @@ func frame(i: int, time: float) -> int:
 				"ThrongA_LooktAtPlayerHappyNod_Spritesheet"
 			)
 		return clip_pool(ThrongClips.TALK_CONSOLE, i, stare_t, HOLD_TALK_CONSOLE, "ThrongA_Talk")
-	if sim.celebrate_t > 0.0:
-		# Unlock swarm only — Jump accents are asset/shots, not live-mixed.
-		return ThrongClips.frame_at(
-			"ThrongA_Celebrate_Spritesheet", int(time * CLIP_FPS + float(i))
-		)
 	if i < sim.react_t.size() and sim.react_t[i] > 0.0:
 		return ThrongClips.frame_at(
 			"ThrongA_ReactToKill", int((ThrongletSimServer.REACT_DUR - sim.react_t[i]) * CLIP_FPS)

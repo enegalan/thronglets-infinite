@@ -68,6 +68,7 @@ Pass user args after `--`. CLI test modes are parsed by `DevMode` and only work 
 "$GODOT_BIN" --path . -- --shot-market
 "$GODOT_BIN" --path . -- --shot-outline
 "$GODOT_BIN" --path . -- --shot-blood
+"$GODOT_BIN" --path . -- --shot-cinematic
 
 # FPS bench (wrapper writes shots/perf_report.json)
 tools/perf_bench.sh                  # 50 thronglets, 4s

@@ -789,6 +789,40 @@ func _prep_shot_apple() -> void:
 
 
 ## Stages one thronglet + ground ore for the haul / drop / mitosis carry sequence.
+## Two content thronglets framed for cinematic sequence stills (unlock / hold / who).
+func _prep_shot_cinematic() -> void:
+	_clear_shot_props()
+	var focus = Vector2(256.0, 256.0)
+	var a = sim.world_entities._push_slot(focus.x - 18.0, focus.y, 95.0, 95.0, 95.0, 0.0, 0)
+	var b = sim.world_entities._push_slot(focus.x + 18.0, focus.y, 95.0, 95.0, 95.0, 0.0, 0)
+	for id in [a, b]:
+		if id < 0:
+			continue
+		sim.dir_x[id] = 0.0
+		sim.dir_y[id] = 0.0
+		sim.act[id] = 0
+		sim.act_t[id] = 0.0
+		sim.mito_charge[id] = 0.0
+		sim.mito_t[id] = 0.0
+		sim.cool[id] = 0.0
+		sim.world_entities._ensure_agent_timers(id)
+		sim.drop_t[id] = 0.0
+	sim.dev.shot_throng = a
+	sim.peak = maxi(sim.peak, 2)
+	sim.dev.shot_focus = focus
+	sim.dev.shot_span = 72.0
+	sim.view_rect = Rect2(
+		sim.dev.shot_focus.x - sim.dev.shot_span,
+		sim.dev.shot_focus.y - sim.dev.shot_span,
+		sim.dev.shot_span * 2.0,
+		sim.dev.shot_span * 2.0
+	)
+	sim.spatial._rebuild_hash()
+	sim.cinematic_seq.clear()
+	sim.smoke_hold = true
+	print("SHOT CINEMATIC READY throng=%s other=%s living=%s" % [a, b, sim.living])
+
+
 func _prep_shot_carry() -> void:
 	_clear_shot_props()
 	var focus = Vector2(256.0, 256.0)

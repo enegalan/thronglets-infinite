@@ -18,6 +18,7 @@ const SimSpatialScript := preload("res://scripts/core/sim/spatial.gd")
 const SimPathsScript := preload("res://scripts/core/sim/paths.gd")
 const SimAgentMoveScript := preload("res://scripts/core/sim/agent_move.gd")
 const SimAgentTickScript := preload("res://scripts/core/sim/agent_tick.gd")
+const SimCinematicSeqScript := preload("res://scripts/core/sim/cinematic_seq.gd")
 
 ## Per-second drain on the fed need while a thronglet is alive.
 const DECAY_FED := 0.24
@@ -409,16 +410,12 @@ var current_slot := -1
 var paused := false
 ## Colony wipe state blocking normal play.
 var game_over := false
-## Swarm celebration window after unlock / milestone (seconds).
-var celebrate_t := 0.0
 ## Radius to pair thronglets for talk or sing peer beats.
 const PEER_R := 40.0
 ## Radius within which agents react to a violent death.
 const REACT_KILL_R := 72.0
 ## Length of the death-shock reaction animation.
 const REACT_DUR := 0.85
-## Swarm celebration window after unlocks or milestones.
-const CELEBRATE_DUR := 1.4
 ## One ThrongA_Happy loop @ 6fps (5 frames) — matches CLEAN sparkle life.
 const WASH_FX_LIFE := 5.0 / 6.0
 ## World units of sponge motion per frame to count as scrub (clean gain + start wash).
@@ -585,6 +582,8 @@ var paths: SimPaths
 var agent_move: SimAgentMove
 ## Delegated agent AI ticks.
 var agent_tick: SimAgentTick
+## Delegated cinematic body-clip sequences.
+var cinematic_seq: SimCinematicSeq
 
 
 ## Initializes physics, island gen, save slot, and (debug builds) the dev test-mode seam.
@@ -602,6 +601,7 @@ func _ready() -> void:
 	paths = SimPathsScript.new(self)
 	agent_move = SimAgentMoveScript.new(self)
 	agent_tick = SimAgentTickScript.new(self)
+	cinematic_seq = SimCinematicSeqScript.new(self)
 	save_path = save_system.slot_path(SaveSystem.LIVE_SLOT)
 	world_seed = randi()
 	if OS.is_debug_build():
@@ -644,8 +644,7 @@ func _step(delta: float) -> void:
 	frame_i += 1
 	if frame_i > FRAME_I_WRAP:
 		frame_i = 1
-	if celebrate_t > 0.0:
-		celebrate_t = maxf(0.0, celebrate_t - delta)
+	cinematic_seq.tick(delta)
 	if sponge_hold > 0.0:
 		sponge_hold = maxf(0.0, sponge_hold - delta)
 		if sponge_hold <= 0.0:
