@@ -36,8 +36,8 @@ func _wear_ground(i: int) -> void:
 	if n == show_need:
 		_mark_path(cell)
 	else:
-		# Later steps only change this cell's opacity.
-		_mark_cell(cell)
+		# Later steps only change this cell's opacity — no terrain chunk repaint.
+		sim.wear_fade_cells[cell] = true
 
 
 ## Whether a map cell has enough wear to show a walked trail.
@@ -58,6 +58,13 @@ func path_alpha(cx: int, cy: int) -> float:
 		return 1.0
 	var t := float(n - show_need) / span
 	return lerpf(sim.WEAR_ALPHA_MIN, 1.0, t)
+
+
+## Hands off path cells whose sprite opacity changed, then clears the set.
+func take_fade_cells() -> Array:
+	var cells = sim.wear_fade_cells.keys()
+	sim.wear_fade_cells.clear()
+	return cells
 
 
 ## Dirty one path cell's chunk so trail art updates.

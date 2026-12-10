@@ -801,7 +801,11 @@ func sync() -> void:
 				iso.paint_sponge_suds(draws, throng_at, throng_sort_y + 1.0, time)
 			var haul_kind: int = int(host.anim_frames.carry_draw_kind(i))
 			var haul_lift: float = float(host.anim_frames.carry_prop_lift(i, CARRY_LIFT))
-			if haul_kind != Catalog.CARRY_NONE and haul_lift >= 0.0:
+			if (
+				sim.state[i] == Catalog.ST_LIVING
+				and haul_kind != Catalog.CARRY_NONE
+				and haul_lift >= 0.0
+			):
 				var carry_icon = host.anim_frames.carry_icon(haul_kind)
 				var carry_scale = Catalog.item_sprite_scale(host.anim_frames.carry_item(haul_kind))
 				# High lift: prop in front of the body. Low lift / DropProp: body stays readable.

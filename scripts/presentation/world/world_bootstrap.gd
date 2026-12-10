@@ -189,6 +189,8 @@ func sync_world(host: Node2D, cam_rig: CameraRig) -> void:
 				_path_overlay.drop_path_at(cell, true)
 	for ck in sim.spatial.take_dirty():
 		paint_chunk(host, str(ck), not sim.spatial.chunk_shown(str(ck)), null)
+	for cell in sim.paths.take_fade_cells():
+		_path_overlay.refresh_path_alpha(cell)
 	var rect := cam_rig.world_view().grow(VIEW_PAINT_MARGIN)
 	var size := float(Catalog.TILE * Catalog.CHUNK)
 	var x0 := int(floor(rect.position.x / size))

@@ -355,7 +355,8 @@ func _idle_sep_push(i: int) -> Vector2:
 	var py = sim.pos_y[i]
 	var push = Vector2.ZERO
 	var counted = 0
-	for id in sim.spatial.query_radius(px, py, IDLE_SEP_R):
+	# Bounded: hash walk stops after IDLE_SEP_MAX_N living neighbors (self excluded).
+	for id in sim.spatial.query_radius(px, py, IDLE_SEP_R, IDLE_SEP_MAX_N, true, i):
 		var j = int(id)
 		if j == i or j < 0 or j >= sim.slot_count:
 			continue

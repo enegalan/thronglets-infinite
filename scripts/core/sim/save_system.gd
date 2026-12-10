@@ -498,6 +498,7 @@ func load_game() -> bool:
 	if typeof(sim.wear) != TYPE_DICTIONARY:
 		sim.wear = {}
 	sim.wear_from.clear()
+	sim.wear_fade_cells.clear()
 	sim.revealed = data.get("revealed", {})
 	sim.player_name = str(data.get("player_name", ""))
 	sim.tutorial_i = int(data.get("tutorial_i", -1))

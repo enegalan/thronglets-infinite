@@ -388,6 +388,8 @@ func _enter_visit(i: int, b: Dictionary) -> bool:
 	# Diggers reserve one stock unit for the whole stay.
 	if _is_mine_kind(kind) and int(b.get("buffer", 0)) <= _live_guests(b):
 		return false
+	# Haul (and any pending DropProp) lands at the entrance before the guest goes indoors.
+	sim.world_entities._drop_carried(i, false)
 	var guests: Array = b.get("guests", [])
 	guests.append({"id": i, "left": _stay_for(kind, float(rule.stay))})
 	b.guests = guests

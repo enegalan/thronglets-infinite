@@ -551,8 +551,13 @@ func _apply_action(action: Dictionary) -> void:
 
 
 ## Clears the haul. With [param animate], DropProp plays and the item lands when it ends.
+## Without it, any already-scheduled DropProp also lands now.
 func _drop_carried(i: int, animate: bool = true) -> void:
-	if i < 0 or i >= sim.slot_count or sim.carry[i] == Catalog.CARRY_NONE:
+	if i < 0 or i >= sim.slot_count:
+		return
+	if sim.carry[i] == Catalog.CARRY_NONE:
+		if not animate:
+			_settle_pending_drop(i)
 		return
 	var haul = int(sim.carry[i])
 	var value = maxi(1, int(sim.carry_value[i]))
@@ -606,6 +611,14 @@ func _finish_drop_prop(i: int) -> void:
 	sim.drop_spawn[i] = 0
 
 
+## Lands a DropProp that is still counting down (its haul already left the hands).
+func _settle_pending_drop(i: int) -> void:
+	if i < 0 or i >= sim.drop_t.size() or sim.drop_t[i] <= 0.0:
+		return
+	sim.drop_t[i] = 0.0
+	_finish_drop_prop(i)
+
+
 ## Bug tool removal: vacates the slot, drops bone loot, may count toward swarm unlock progress.
 func _deflesh(id: int, count_use: bool) -> void:
 	if id < 0 or id >= sim.slot_count or sim.state[id] == Catalog.ST_VACANT:
@@ -617,7 +630,8 @@ func _deflesh(id: int, count_use: bool) -> void:
 	sim.agent_tick._release_mine_job(id)
 	sim.building_sim._release_claim(id)
 	sim.agent_tick._release_item_claims(id)
-	_drop_carried(id)
+	# Slot is vacated below and never ticks again — land the haul (and any pending drop) now.
+	_drop_carried(id, false)
 	sim.agent_tick._clear_ride(id)
 	if was_living:
 		sim.living -= 1
@@ -672,6 +686,8 @@ func _become_corpse(i: int, with_blood: bool = false) -> void:
 	sim.bloody[i] = 1 if with_blood else 0
 	sim.blood_x[i] = x if with_blood else 0.0
 	sim.blood_y[i] = y if with_blood else 0.0
+	# Corpses do not tick DropProp — land an already-scheduled drop before leaving the roster.
+	_settle_pending_drop(i)
 	_living_remove(i)
 	_dead_add(i)
 	_set_carry(i, Catalog.CARRY_NONE)
@@ -1062,6 +1078,7 @@ func _reset_world() -> void:
 	sim.wash_fx_pending.clear()
 	sim.wear.clear()
 	sim.wear_from.clear()
+	sim.wear_fade_cells.clear()
 	sim.trees_chopped = 0
 	sim.stumps_cleared = 0
 	sim.bug_uses = 0

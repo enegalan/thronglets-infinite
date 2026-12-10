@@ -211,6 +211,8 @@ var barks: Array = []
 var wear := {}
 ## Maps worn cells back to the agent or tool that caused them.
 var wear_from := {}
+## Path cells whose wear changed opacity only (no chunk repaint needed).
+var wear_fade_cells := {}
 ## Counter driving low-rate ambient sound variety.
 var ambient_n := 0
 ## Footsteps on a grass cell needed for a fully opaque path.

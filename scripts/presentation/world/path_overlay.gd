@@ -91,6 +91,15 @@ func paint_path_cell(paths: TileMapLayer, cell: Vector2i, tile: int) -> void:
 	sprite.modulate = Color(1.0, 1.0, 1.0, alpha)
 
 
+## Updates only the opacity of existing path sprites at [param cell] (main and focus).
+func refresh_path_alpha(cell: Vector2i) -> void:
+	var alpha := ThrongletSimServer.paths.path_alpha(cell.x, cell.y)
+	for nodes in [path_nodes, focus_path_nodes]:
+		var sprite = nodes.get(cell)
+		if is_instance_valid(sprite):
+			(sprite as Sprite2D).modulate = Color(1.0, 1.0, 1.0, alpha)
+
+
 ## Four-neighbor bitmask for path connectivity at [param cell].
 func path_mask(cell: Vector2i) -> int:
 	var mask := 0
