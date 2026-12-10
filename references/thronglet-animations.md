@@ -835,7 +835,7 @@ Minimal ordered beat player for thronglet body clips. Not a full Unity `SEQ_*` t
 
 **Data:** [`scripts/data/throng_cinematics.gd`](../scripts/data/throng_cinematics.gd) `SEQUENCES` — each beat `{clip, dur, who}`:
 - `clip` — name in `ThrongClips.CLIPS`
-- `dur` — seconds; `dur <= 0` holds until `advance_cinematic_seq()` (tutorial tap gates in #4)
+- `dur` — seconds; `dur <= 0` holds until `sim.cinematic_seq.advance()` (tutorial tap gates in #4)
 - `who` — `"all"` | `"speaker"` | `"swarm"` | int index
 
 **Sim module** [`scripts/core/sim/cinematic_seq.gd`](../scripts/core/sim/cinematic_seq.gd) (`sim.cinematic_seq`): `start(id, speaker:=-1)`, `advance()`, `clear()`, `clip_for(i)`, `active()`. Timed beats advance from `_step` via `tick(delta)`; hold beats do not.

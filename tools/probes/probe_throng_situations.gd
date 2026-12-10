@@ -689,7 +689,7 @@ func _run_all() -> void:
 		_fail("hold beat → '%s'" % hold0)
 	sim.cinematic_seq.tick(2.0)
 	if sim.cinematic_seq.beat_i != 0 or not sim.cinematic_seq.active():
-		_fail("hold beat advanced without advance_cinematic_seq")
+		_fail("hold beat advanced without cinematic_seq.advance")
 	else:
 		_pass("hold beat ignores timed tick")
 	sim.cinematic_seq.advance()
