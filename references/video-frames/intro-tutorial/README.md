@@ -6,6 +6,14 @@ Reference frames for [issue #4](https://github.com/enegalan/thronglets-infinite/
 - `strips/`: animation frames tiled left to right, each tile labelled with its video time. Some are cropped to the area that moves.
 - `clips/`: the same animations as short mp4 (no audio), with 0.3 s of margin at each side, for timing.
 
+## Glitch before the first wood frame (flash of a world with population 9999 and goal FEED THE THRONGLET) [1:15]
+
+![1m15_85_world_flash_pop_9999_feed_the_thronglet](stills/1m15_85_world_flash_pop_9999_feed_the_thronglet.jpg)
+![1m16_02_glitch_bars_before_first_frame](stills/1m16_02_glitch_bars_before_first_frame.jpg)
+![1m16_12_glitch_stripes_frame_birth](stills/1m16_12_glitch_stripes_frame_birth.jpg)
+
+- `1m15_70_glitch_before_first_frame`: [strip](strips/1m15_70_glitch_before_first_frame.jpg) · [clip](clips/1m15_70_glitch_before_first_frame.mp4)
+
 ## Egg falls into the wood frame, shines and shakes [1:16]
 
 ![1m16_50_frame_empty_over_egg_spot](stills/1m16_50_frame_empty_over_egg_spot.jpg)
@@ -143,22 +151,27 @@ Reference frames for [issue #4](https://github.com/enegalan/thronglets-infinite/
 
 ![5m17_20_red_x_and_glitch_lead_in](stills/5m17_20_red_x_and_glitch_lead_in.jpg)
 ![5m17_50_glitch_burst](stills/5m17_50_glitch_burst.jpg)
+![5m23_58_glitch_rgb_split_needs_panel_duplicate](stills/5m23_58_glitch_rgb_split_needs_panel_duplicate.jpg)
+![5m23_65_glitch_bars_free_play](stills/5m23_65_glitch_bars_free_play.jpg)
 ![5m27_00_kit_hidden_before_trapped](stills/5m27_00_kit_hidden_before_trapped.jpg)
 ![5m28_50_sign_trapped](stills/5m28_50_sign_trapped.jpg)
 ![5m31_50_sign_first_encounter_with_fear](stills/5m31_50_sign_first_encounter_with_fear.jpg)
 ![5m35_50_sign_help_them_out](stills/5m35_50_sign_help_them_out.jpg)
 
 - `5m16_80_glitch_burst`: [strip](strips/5m16_80_glitch_burst.jpg) · [clip](clips/5m16_80_glitch_burst.mp4)
+- `5m23_40_glitch_needs_panel`: [strip](strips/5m23_40_glitch_needs_panel.jpg) · [clip](clips/5m23_40_glitch_needs_panel.mp4)
 
 ## Goal HELP THEM ESCAPE, camera reveal, rock grab and escape [5:38]
 
 ![5m38_75_goal_help_them_escape](stills/5m38_75_goal_help_them_escape.jpg)
+![5m39_77_glitch_burst_camera_reveal](stills/5m39_77_glitch_burst_camera_reveal.jpg)
 ![5m40_50_hand_pinch_rocks](stills/5m40_50_hand_pinch_rocks.jpg)
 ![5m45_00_rock_lifted_with_shadow](stills/5m45_00_rock_lifted_with_shadow.jpg)
 ![5m46_25_rock_dropped_dust_cloud](stills/5m46_25_rock_dropped_dust_cloud.jpg)
 ![5m48_00_thronglets_escaping](stills/5m48_00_thronglets_escaping.jpg)
 
 - `5m38_60_glitch_camera_reveal`: [strip](strips/5m38_60_glitch_camera_reveal.jpg) · [clip](clips/5m38_60_glitch_camera_reveal.mp4)
+- `5m39_40_glitch_bursts_camera_move`: [strip](strips/5m39_40_glitch_bursts_camera_move.jpg) · [clip](clips/5m39_40_glitch_bursts_camera_move.mp4)
 - `5m40_00_rock_pinch_demo_loop`: [strip](strips/5m40_00_rock_pinch_demo_loop.jpg) · [clip](clips/5m40_00_rock_pinch_demo_loop.mp4)
 - `5m44_40_rock_grab_drop_dust`: [strip](strips/5m44_40_rock_grab_drop_dust.jpg) · [clip](clips/5m44_40_rock_grab_drop_dust.mp4)
 - `5m47_00_thronglets_escape`: [strip](strips/5m47_00_thronglets_escape.jpg) · [clip](clips/5m47_00_thronglets_escape.mp4)
