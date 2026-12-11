@@ -101,7 +101,8 @@ func sync_focus(delta: float) -> void:
 	elif host.focus_hold > 0.0:
 		host.focus_hold = maxf(0.0, host.focus_hold - delta)
 	var show_egg: bool = not talk and not egg.is_empty() and (falling or host.focus_hold > 0.0)
-	var show: bool = talk or show_egg or sim.tutorial_i >= 0
+	var tutor_frame: bool = sim.tutorial.active() and sim.tutorial.shows_frame()
+	var show: bool = talk or show_egg or tutor_frame
 	var show_focus_overlay = show and not monolith_reveal
 	if show and not host.focus_on:
 		host.focus_on = true
@@ -111,7 +112,7 @@ func sync_focus(delta: float) -> void:
 	host.focus_dim.visible = show_focus_overlay
 	host.focus_frame.visible = show_focus_overlay
 	host.focus_box.visible = show_focus_overlay
-	host.task_panel.visible = not talk and sim.tutorial_i < 0
+	host.task_panel.visible = not talk and not sim.tutorial.active()
 	if show_focus_overlay:
 		host.focus_port.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	else:
@@ -126,10 +127,10 @@ func sync_focus(delta: float) -> void:
 	var frame: Rect2 = _layout_rect(frame_layout)
 	_apply_layout_rect(host.focus_frame, frame_layout)
 	if host.boot_seq.sign_button != null:
-		var signing = sim.tutorial_i >= 0 and not talk
+		var signing = sim.tutorial.line() != "" and not talk
 		host.boot_seq.sign_button.visible = signing
 		if signing:
-			host.boot_seq.sign_button.text = sim.dialogue.tutorial_line()
+			host.boot_seq.sign_button.text = sim.tutorial.line()
 			host.boot_seq.sign_button.position = (
 				frame.position + Vector2(SIGN_INSET_X, frame.size.y - SIGN_BOTTOM_OFFSET)
 			)
@@ -155,10 +156,17 @@ func sync_focus(delta: float) -> void:
 	if host.focus_port.size != pix:
 		host.focus_port.size = pix
 	var zoom = FOCUS_ZOOM_TALK if talk else FOCUS_ZOOM_EGG
-	var subject = talk_iso() if talk else egg_iso(egg)
+	var subject = talk_iso()
+	var anchor = talk_world()
+	if not talk and not egg.is_empty():
+		subject = egg_iso(egg)
+		anchor = Vector2(float(egg.x), float(egg.y))
+	elif not talk:
+		anchor = sim.tutorial.focus_world()
+		subject = host.cam_rig.to_iso(anchor)
+		subject.y -= EGG_FOCUS_LIFT
 	host.focus_cam_node.zoom = Vector2(zoom, zoom)
 	host.focus_cam_node.position = subject.snapped(Vector2(1.0 / zoom, 1.0 / zoom))
-	var anchor = talk_world() if talk else Vector2(float(egg.x), float(egg.y))
 	paint_focus(anchor)
 	on_write_focus_draws.call(focus_draws())
 

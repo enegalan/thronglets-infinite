@@ -307,7 +307,7 @@ func tick_shot() -> void:
 			frames = 0
 			return
 		if not sign_saved:
-			sim.tutorial_i = 2
+			sim.tutorial.start_at("intro_needs")
 			main._set_hud_shown(false)
 			main.focus_viewport.sync_focus(0.0)
 			if frames < 4:
@@ -315,7 +315,7 @@ func tick_shot() -> void:
 			if not save_shot(main.get_viewport(), "res://shots/sign.png"):
 				main.get_tree().quit(1)
 				return
-			sim.tutorial_i = -1
+			sim.tutorial.finish()
 			if main.boot_seq.sign_button != null:
 				main.boot_seq.sign_button.visible = false
 			main._set_hud_shown(true)
@@ -330,7 +330,7 @@ func tick_shot() -> void:
 			sim.modal = {}
 			sim.talk_pending = {}
 			sim.frozen = false
-			sim.tutorial_i = -1
+			sim.tutorial.finish()
 			if main.boot_seq.sign_button != null:
 				main.boot_seq.sign_button.visible = false
 			if not egg_done:

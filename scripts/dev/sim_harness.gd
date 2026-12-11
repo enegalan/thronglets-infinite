@@ -1451,12 +1451,12 @@ func _check_opening(errors: Array) -> void:
 		errors.append("tutorial sign")
 	if crt != "Filtro de TRC":
 		errors.append("crt label")
-	sim.tutorial_i = 0
+	sim.tutorial.start_at("intro_creature")
 	sim.count_unknown = true
-	sim.dialogue.advance_tutorial()
-	sim.dialogue.advance_tutorial()
-	sim.dialogue.advance_tutorial()
-	if sim.tutorial_i != -1:
+	sim.tutorial.tap()
+	sim.tutorial.tap()
+	sim.tutorial.tap()
+	if sim.tutorial.active():
 		errors.append("tutorial end")
 	sim.dialogue._know_count()
 	if sim.count_unknown:

@@ -19,6 +19,7 @@ const SimPathsScript := preload("res://scripts/core/sim/paths.gd")
 const SimAgentMoveScript := preload("res://scripts/core/sim/agent_move.gd")
 const SimAgentTickScript := preload("res://scripts/core/sim/agent_tick.gd")
 const SimCinematicSeqScript := preload("res://scripts/core/sim/cinematic_seq.gd")
+const SimTutorialScript := preload("res://scripts/core/sim/tutorial.gd")
 
 ## Per-second drain on the fed need while a thronglet is alive.
 const DECAY_FED := 0.24
@@ -275,8 +276,6 @@ var scoop_dead_ids: Array = []
 var session_live := false
 ## Display name entered for the colony founder.
 var player_name := ""
-## Index into the guided tutorial step sequence, or -1 when done.
-var tutorial_i := -1
 ## Population readout is hidden until the naming beat completes.
 var count_unknown := false
 ## Custom alphabet rules loaded for thronglet naming.
@@ -584,6 +583,8 @@ var agent_move: SimAgentMove
 var agent_tick: SimAgentTick
 ## Delegated cinematic body-clip sequences.
 var cinematic_seq: SimCinematicSeq
+## Guided introduction state machine.
+var tutorial: SimTutorial
 
 
 ## Initializes physics, island gen, save slot, and (debug builds) the dev test-mode seam.
@@ -602,6 +603,7 @@ func _ready() -> void:
 	agent_move = SimAgentMoveScript.new(self)
 	agent_tick = SimAgentTickScript.new(self)
 	cinematic_seq = SimCinematicSeqScript.new(self)
+	tutorial = SimTutorialScript.new(self)
 	save_path = save_system.slot_path(SaveSystem.LIVE_SLOT)
 	world_seed = randi()
 	if OS.is_debug_build():

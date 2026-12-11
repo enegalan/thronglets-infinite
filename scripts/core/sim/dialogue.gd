@@ -452,28 +452,6 @@ func clear_bark(id: int) -> void:
 	sim.barks = kept
 
 
-## Current tutorial sign text row for the HUD.
-func tutorial_line() -> String:
-	var signs: Array[int] = [0, 1, 15]
-	if sim.tutorial_i < 0 or sim.tutorial_i >= signs.size():
-		return ""
-	return LineBook.row("SYS.MESSAGES", signs[sim.tutorial_i])
-
-
-## Advance tutorial signs; may unlock count thoughts and queue ethics talk.
-func advance_tutorial() -> void:
-	var signs: Array[int] = [0, 1, 15]
-	if sim.tutorial_i < 0:
-		return
-	sim.tutorial_i += 1
-	if sim.tutorial_i < signs.size():
-		return
-	sim.tutorial_i = -1
-	_know_count()
-	if sim.living > 0 and _ethics_choice("first_born") == -1:
-		_queue_talk("first_born", {})
-
-
 ## Mark population count as known so UI thoughts can reference it.
 func _know_count() -> void:
 	sim.count_unknown = false
@@ -1551,7 +1529,9 @@ func _hatch_egg(it: Dictionary) -> void:
 	_know_count()
 	sim.sfx_queue.append("egg_hatch")
 	sim.sfx_queue.append("hatch")
-	if sim.tutorial_i < 0:
+	if sim.tutorial.active():
+		sim.tutorial.hatched(id)
+	else:
 		_queue_talk("first_born", {})
 
 

@@ -94,6 +94,7 @@ tools/perf_bench.sh 500 3 --busy --busy-scale=3
 "$GODOT_BIN" --headless --path . -s res://tools/probes/probe_building_goo.gd
 "$GODOT_BIN" --headless --path . -s res://tools/probes/probe_path_forest.gd
 "$GODOT_BIN" --headless --path . -s res://tools/probes/probe_throng_situations.gd
+"$GODOT_BIN" --headless --path . -s res://tools/probes/probe_intro_tutorial.gd
 ```
 
 Print `PROBE PASS` / `PROBE FAIL` (or similar) and exit non-zero on failure.

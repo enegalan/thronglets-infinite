@@ -493,7 +493,7 @@ func new_game() -> void:
 	if sim.world_seed == 0:
 		sim.world_seed = 1
 	_bootstrap_new()
-	sim.tutorial_i = 0
+	sim.tutorial.start()
 	sim.count_unknown = true
 	sim.notes.append("PARTIDA NUEVA.")
 
@@ -990,7 +990,7 @@ func _bootstrap_sandbox(tier: int) -> void:
 	sim.gems_peak = sim.SANDBOX_GEMS
 	sim.total_gems_earned = sim.SANDBOX_GEMS
 	sim.part_two = true
-	sim.tutorial_i = -1
+	sim.tutorial.finish()
 	sim.count_unknown = false
 	_reveal(0, 0)
 	sim.island_gen.clear_spawn()
@@ -1094,7 +1094,7 @@ func _reset_world() -> void:
 	sim.talk_pending = {}
 	sim.gaze_queue.clear()
 	sim.player_name = ""
-	sim.tutorial_i = -1
+	sim.tutorial.finish()
 	sim.count_unknown = false
 	sim.talked_trees = {}
 	sim.learn_talked = false

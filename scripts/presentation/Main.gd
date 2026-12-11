@@ -1127,7 +1127,7 @@ func _build_ui() -> void:
 func _sync_tutorial() -> void:
 	if in_title or ThrongletSimServer.testing:
 		return
-	if ThrongletSimServer.tutorial_i >= 0:
+	if ThrongletSimServer.tutorial.active():
 		_set_hud_shown(false)
 
 
@@ -1149,8 +1149,8 @@ func _set_hud_shown(shown: bool) -> void:
 
 ## Advance sim tutorial sign and restore HUD when the chain completes.
 func _advance_sign() -> void:
-	ThrongletSimServer.dialogue.advance_tutorial()
-	if ThrongletSimServer.tutorial_i < 0:
+	ThrongletSimServer.tutorial.tap()
+	if not ThrongletSimServer.tutorial.active():
 		_set_hud_shown(true)
 		if boot_seq.sign_button != null:
 			boot_seq.sign_button.visible = false
