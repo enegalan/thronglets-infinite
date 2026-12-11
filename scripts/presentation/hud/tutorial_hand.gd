@@ -1,0 +1,164 @@
+extends RefCounted
+class_name TutorialHand
+
+## Animated tutorial hand (issue #4). With the kit closed it bobs over the kit button
+## (video 2:00); with it open it loops a demo from the step's kit item to the subject:
+## drag and release (apple, ball, 2:03 and 2:30) or drag and scrub (sponge, 3:04).
+## It hides while the player drags something.
+
+const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
+
+const HAND_POINT_A := "res://resources/ui/atlas/Sprites-UITutorial/UI_Tutorial_HandPointA.png"
+const HAND_POINT_B := "res://resources/ui/atlas/Sprites-UITutorial/UI_Tutorial_HandPointB.png"
+const HAND_TOUCH := "res://resources/ui/atlas/Sprites-UITutorial/UI_Tutorial_HandTouch.png"
+## Fingertip in the mirrored PointA sprite (px): the hand points right.
+const TIP_POINT_A := Vector2(30, 3)
+## Fingertip in the mirrored PointB sprite (px): the hand points down-right.
+const TIP_POINT_B := Vector2(30, 22)
+## Fingertip in the HandTouch sprite (px): the finger points up-left.
+const TIP_TOUCH := Vector2(3, 2)
+## Seconds per pose of the kit button bob (PointA, then PointB).
+const BOB_T := 0.85
+## Fingertip offset from the kit button center (px): the hand sits up-left of it.
+const BOB_AT := Vector2(-10, -10)
+## Drag demo: seconds pressing the kit item.
+const PRESS_T := 1.2
+## Drag demo: seconds moving to the target.
+const DRAG_T := 1.4
+## Drag demo: seconds resting where it released, before looping.
+const REST_T := 1.0
+## Scrub demo: seconds scrubbing back and forth over the subject.
+const SCRUB_T := 1.6
+## Scrub demo: half width of a stroke (px).
+const SCRUB_W := 10.0
+## Scrub demo: seconds per stroke (one way).
+const SCRUB_STROKE := 0.2
+## Drop target offset from the subject on screen (px): beside it, not on it.
+const DROP_OFF := Vector2(36, -8)
+## Item icon size carried by the hand (px).
+const ICON_SIZE := Vector2(16, 16)
+## Item icon offset from the fingertip (px): just above-left of it.
+const ICON_AT := Vector2(-12, -12)
+
+## Main host: kit button, tool buttons, kit state and drag.
+var host: Node2D
+## Kit toolbar, for item icons and tool entries.
+var kit: KitToolbar
+## Hand sprite.
+var hand: TextureRect
+## Item icon carried during a demo.
+var icon: TextureRect
+## Seconds into the current animation loop.
+var t := 0.0
+## Mode the loop belongs to ("bob", "drag" or "scrub"), to restart it on a change.
+var mode := ""
+
+
+## Builds the hand under [param parent] (HUD layer).
+func build(p_host: Node2D, p_kit: KitToolbar, parent: Control) -> void:
+	host = p_host
+	kit = p_kit
+	icon = TextureRect.new()
+	hand = TextureRect.new()
+	for node: TextureRect in [icon, hand]:
+		node.visible = false
+		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		node.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		node.z_index = 40
+		parent.add_child(node)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.size = ICON_SIZE
+
+
+## Shows the hand for the current tutorial step, or hides it.
+func sync(delta: float, hud_on: bool) -> void:
+	var sim: ThrongletSim = ThrongletSimServer
+	var want := str(sim.tutorial.step().get("hand", ""))
+	var i := sim.tutorial.subject_slot()
+	if want == "" or not hud_on or i < 0 or not host.kit_drag.is_empty():
+		_hide()
+		return
+	var cell := _item_button(str(sim.tutorial.step().get("unlock", "")))
+	var now := want if host.kit_open and cell != null else "bob"
+	if now != mode:
+		mode = now
+		t = 0.0
+	t += delta
+	if mode == "bob":
+		_bob()
+		return
+	var from: Vector2 = cell.get_global_rect().get_center()
+	var at: Vector2 = (
+		host.get_viewport().get_canvas_transform()
+		* host.cam_rig.to_iso(Vector2(sim.pos_x[i], sim.pos_y[i]))
+	)
+	if mode == "drag":
+		at += DROP_OFF
+	icon.texture = kit.icon_tex(int(kit.tool_entry(int(cell.get_meta("tool", -1))).get("icon", -1)))
+	_demo(from, at, mode == "scrub")
+
+
+## Kit button bob: mirrored PointA and PointB in turn, fingertip on the button.
+func _bob() -> void:
+	var button: Control = host.kit_button
+	var b := int(t / BOB_T) % 2 == 1
+	_pose(HAND_POINT_B if b else HAND_POINT_A, TIP_POINT_B if b else TIP_POINT_A, true)
+	_place(button.get_global_rect().get_center() + BOB_AT)
+	icon.visible = false
+
+
+## Demo loop from kit item [param from] to [param to]: press, drag (ease out), then rest
+## or scrub.
+func _demo(from: Vector2, to: Vector2, scrub: bool) -> void:
+	var tail := SCRUB_T if scrub else REST_T
+	var u := fmod(t, PRESS_T + DRAG_T + tail)
+	_pose(HAND_TOUCH, TIP_TOUCH, false)
+	var tip := from
+	var carry := true
+	if u >= PRESS_T + DRAG_T:
+		var v := u - PRESS_T - DRAG_T
+		tip = to
+		if scrub:
+			tip.x += SCRUB_W * sin(PI * v / SCRUB_STROKE)
+		else:
+			carry = false
+	elif u >= PRESS_T:
+		var k := (u - PRESS_T) / DRAG_T
+		tip = from.lerp(to, 1.0 - pow(1.0 - k, 2.0))
+	_place(tip)
+	icon.visible = carry and icon.texture != null
+	icon.position = tip + ICON_AT
+
+
+## Kit tool button for unlock key [param key], or null when it is not in the open kit.
+func _item_button(key: String) -> Control:
+	for entry in Catalog.TOOL_INFO:
+		if str(entry.get("unlock", "")) != key:
+			continue
+		var button: Control = host.tool_buttons.get(int(entry.tool))
+		if button != null and is_instance_valid(button) and button.is_visible_in_tree():
+			button.set_meta("tool", int(entry.tool))
+			return button
+	return null
+
+
+## Sets the hand sprite, mirrored when [param flip], and its fingertip.
+func _pose(path: String, tip: Vector2, flip: bool) -> void:
+	hand.texture = host.ui_assets.tex(path)
+	hand.flip_h = flip
+	hand.set_meta("tip", tip)
+	hand.visible = true
+
+
+## Puts the hand's fingertip on screen point [param tip].
+func _place(tip: Vector2) -> void:
+	hand.position = tip - (hand.get_meta("tip") as Vector2)
+
+
+## Hides the hand and its icon and resets the loop.
+func _hide() -> void:
+	mode = ""
+	t = 0.0
+	if hand != null:
+		hand.visible = false
+		icon.visible = false

@@ -16,6 +16,9 @@ extends Object
 ## - wait "time" ends the step after "time" seconds.
 ## - unlock: kit unlock key granted when the step starts; it gets a "!" badge until used.
 ## - kit: true opens the kit when the HUD comes back for the step.
+## - hand: tutorial hand demo for the step's unlock item: "drag" (drag and release beside
+##   the subject) or "scrub" (drag onto the subject and scrub). It points at the kit
+##   button while the kit is closed.
 ## - low: subject need ("fed", "amused" or "clean") dropped below the seek threshold when
 ##   the step starts, so the thronglet wants the item.
 ## - hud: true shows the HUD (population, goal, kit) while the step runs. Without it the
@@ -80,7 +83,14 @@ const STEPS := [
 		"subject": "first",
 	},
 	## 2:00 to 2:12: only the apple in the kit; the thronglet eats the dropped apple.
-	{"id": "feed", "wait": "ate", "unlock": "apple", "low": "fed", "subject": "first"},
+	{
+		"id": "feed",
+		"wait": "ate",
+		"unlock": "apple",
+		"hand": "drag",
+		"low": "fed",
+		"subject": "first",
+	},
 	## The thronglet idles a few seconds before the ball scene (2:12 to 2:17).
 	{"id": "fed", "wait": "time", "time": 4.0, "subject": "first"},
 	{
@@ -106,6 +116,7 @@ const STEPS := [
 		"id": "play",
 		"wait": "kicked",
 		"unlock": "ball",
+		"hand": "drag",
 		"kit": true,
 		"low": "amused",
 		"subject": "first",
@@ -135,6 +146,7 @@ const STEPS := [
 		"id": "clean",
 		"wait": "scrubbed",
 		"unlock": "sponge",
+		"hand": "scrub",
 		"kit": true,
 		"low": "clean",
 		"subject": "first",

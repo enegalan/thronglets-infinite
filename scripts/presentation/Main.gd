@@ -357,6 +357,10 @@ var focus_hold := 0.0
 var tutorial_hid_hud := false
 ## Tutorial step that last opened the kit by itself.
 var kit_opened_for := ""
+## Round button that opens and closes the kit.
+var kit_button: TextureButton
+## Animated tutorial hand over the HUD and the world.
+var tutorial_hand := TutorialHand.new()
 ## Catalog tool TextureButtons keyed by tool id for quick binding.
 var tool_buttons := {}
 ## Structure placement TextureButtons keyed by build kind id.
@@ -610,6 +614,8 @@ func _process(delta: float) -> void:
 	_sync_tutorial()
 	kit_toolbar.sync_active_tool()
 	kit_toolbar.tick_cross(delta)
+	if not in_title:
+		tutorial_hand.sync(delta, not tutorial_hid_hud)
 	if dev_client != null and dev_client.process(delta):
 		return
 	media.sync_music(in_title, cam_rig.camera_biome(is_inside_tree()))
@@ -964,8 +970,9 @@ func _build_ui() -> void:
 	kit_tabs = kit_tray.get_node("KitTabRow/KitTabs")
 	kit_panel = kit_tray.get_node("KitPanel")
 	kit_icons = kit_tray.get_node("KitPanel/KitIcons")
-	var kit_button: TextureButton = kit_tray.get_node("KitButton")
+	kit_button = kit_tray.get_node("KitButton")
 	kit_button.pressed.connect(kit_toolbar.toggle_kit)
+	tutorial_hand.build(self, kit_toolbar, kit_tray)
 
 	market_panel = root.get_node("MarketPanel")
 	market_list = market_panel.get_node("MarketStack/MarketBody/MarketList")
@@ -1156,6 +1163,8 @@ func _set_hud_shown(shown: bool) -> void:
 		world_marks_ui.pollution_hud.visible = false
 	if game_flow.menu_button != null:
 		game_flow.menu_button.visible = shown
+	if kit_button != null:
+		kit_button.visible = shown
 	if save_icon != null and not shown:
 		save_icon.visible = false
 	if fps_label != null:
