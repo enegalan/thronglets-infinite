@@ -732,3 +732,40 @@ func _run_all() -> void:
 		sim.cinematic_seq.clear()
 	else:
 		_fail("who:int probe skipped (first spawn id=%d, need 0)" % a)
+	_reset()
+	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	sim.cinematic_seq.start("_probe_hold")
+	var hold_f0: int = int(main.anim_frames.frame(a, 0.0))
+	sim.cinematic_seq.tick(0.3)
+	var hold_f1: int = int(main.anim_frames.frame(a, 0.0))
+	if sim.cinematic_seq.beat_i == 0 and hold_f1 != hold_f0:
+		_pass("hold beat keeps animating (frame %d → %d)" % [hold_f0, hold_f1])
+	else:
+		_fail("hold beat frozen on frame %d (beat_i=%d)" % [hold_f1, sim.cinematic_seq.beat_i])
+	if sim.cinematic_seq.start("unlock_celebrate", -1, false):
+		_fail("start(replace=false) interrupted _probe_hold")
+	else:
+		_pass("start(replace=false) keeps the active sequence")
+	sim.dialogue._grant("probe_unlock_during_seq", "", false)
+	if str(sim.cinematic_seq.seq_id) == "_probe_hold":
+		_pass("unlock grant does not interrupt an active sequence")
+	else:
+		_fail("unlock grant replaced _probe_hold with '%s'" % str(sim.cinematic_seq.seq_id))
+	sim.cinematic_seq.clear()
+	sim.cinematic_seq.start("_probe_once")
+	sim.cinematic_seq.tick(5.0)
+	var once_frame: int = int(main.anim_frames.frame(a, 0.0))
+	var once_clip := "ThrongA_Jump_VariantA_Spritesheet"
+	if (
+		ThrongClips.clip_name_at(once_frame) == once_clip
+		and ThrongClips.clip_index_at(once_frame) == ThrongClips.frame_count(once_clip) - 1
+	):
+		_pass("once beat holds the last frame")
+	else:
+		_fail(
+			(
+				"once beat → %s[%d]"
+				% [ThrongClips.clip_name_at(once_frame), ThrongClips.clip_index_at(once_frame)]
+			)
+		)
+	sim.cinematic_seq.clear()

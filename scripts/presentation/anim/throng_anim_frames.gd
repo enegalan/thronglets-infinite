@@ -190,7 +190,12 @@ func frame(i: int, time: float) -> int:
 	# Declared cinematic beats outrank ambient pools (frozen stare, etc.).
 	var seq_clip: String = sim.cinematic_seq.clip_for(i)
 	if seq_clip != "":
-		return ThrongClips.frame_at(seq_clip, int(sim.cinematic_seq.beat_t * CLIP_FPS + float(i)))
+		var seq_tick := int(sim.cinematic_seq.beat_t * CLIP_FPS)
+		if sim.cinematic_seq.beat_once():
+			return ThrongClips.frame_at(
+				seq_clip, mini(seq_tick, ThrongClips.frame_count(seq_clip) - 1)
+			)
+		return ThrongClips.frame_at(seq_clip, seq_tick + i)
 	if sim.frozen:
 		# 0–300 ms stagger by index (cinematic §2).
 		var stare_t := time + float(i) * STARE_STAGGER

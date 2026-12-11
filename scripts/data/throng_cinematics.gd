@@ -2,7 +2,8 @@ class_name ThrongCinematics
 extends Object
 
 ## Ordered thronglet body clips for one cinematic id.
-## Beat: clip (ThrongClips name), dur (s; <=0 = hold until advance), who (all|speaker|swarm|int).
+## Beat: clip (ThrongClips name), dur (s; <=0 = hold until advance), who (all|speaker|swarm|int),
+## once (optional, default false: play the clip once and hold its last frame instead of looping).
 const SEQUENCES := {
 	"unlock_celebrate":
 	[
@@ -14,6 +15,11 @@ const SEQUENCES := {
 	[
 		{"clip": "ThrongA_PuppyDogEyes", "dur": 0.0, "who": "all"},
 		{"clip": "ThrongA_Celebrate_Spritesheet", "dur": 0.5, "who": "all"},
+	],
+	## Probe-only: play once and hold the last frame.
+	"_probe_once":
+	[
+		{"clip": "ThrongA_Jump_VariantA_Spritesheet", "dur": 0.0, "who": "all", "once": true},
 	],
 	## Probe-only: speaker who vs swarm idle.
 	"_probe_who":

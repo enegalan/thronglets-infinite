@@ -29,9 +29,12 @@ func active() -> bool:
 
 
 ## Starts sequence [param id]; optional [param speaker_id] for who=speaker/swarm.
-func start(id: String, speaker_id: int = -1) -> bool:
+## With [param replace] false it does nothing while another sequence is playing.
+func start(id: String, speaker_id: int = -1, replace: bool = true) -> bool:
 	var beats: Array = ThrongCinematics.beats_for(id)
 	if beats.is_empty():
+		return false
+	if not replace and active():
 		return false
 	seq_id = id
 	beat_i = 0
@@ -61,17 +64,27 @@ func clear() -> void:
 	speaker = -1
 
 
-## Active beat clip for throng [param i], or empty if this agent is not in who.
-func clip_for(i: int) -> String:
+## Current beat, or empty when no sequence is playing.
+func beat() -> Dictionary:
 	if seq_id == "":
-		return ""
+		return {}
 	var beats: Array = ThrongCinematics.beats_for(seq_id)
 	if beat_i < 0 or beat_i >= beats.size():
+		return {}
+	return beats[beat_i]
+
+
+## Active beat clip for throng [param i], or empty if this agent is not in who.
+func clip_for(i: int) -> String:
+	var current := beat()
+	if current.is_empty() or not _who_matches(i, current.get("who", "all")):
 		return ""
-	var beat: Dictionary = beats[beat_i]
-	if not _who_matches(i, beat.get("who", "all")):
-		return ""
-	return str(beat.get("clip", ""))
+	return str(current.get("clip", ""))
+
+
+## True when the current beat plays its clip once and holds the last frame.
+func beat_once() -> bool:
+	return bool(beat().get("once", false))
 
 
 ## Whether throng [param i] is covered by beat who (all|speaker|swarm|int).
@@ -90,7 +103,7 @@ func _who_matches(i: int, who: Variant) -> bool:
 			return false
 
 
-## Advances timed cinematic beats; hold beats (dur <= 0) wait for advance().
+## Advances timed cinematic beats; hold beats (dur <= 0) keep animating until advance().
 func tick(delta: float) -> void:
 	if seq_id == "":
 		return
@@ -99,9 +112,9 @@ func tick(delta: float) -> void:
 		clear()
 		return
 	var dur := float(beats[beat_i].get("dur", 0.0))
+	beat_t += delta
 	if dur <= 0.0:
 		return
-	beat_t += delta
 	# Drain leftover time across short beats in one step (headless probes skip frames).
 	while seq_id != "" and beat_t >= dur:
 		var overflow := beat_t - dur

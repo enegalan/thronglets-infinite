@@ -788,7 +788,6 @@ func _prep_shot_apple() -> void:
 	print("SHOT APPLE READY a=%s b=%s apple_bites=%s" % [a, b, apple.get("bites_left", -1)])
 
 
-## Stages one thronglet + ground ore for the haul / drop / mitosis carry sequence.
 ## Two content thronglets framed for cinematic sequence stills (unlock / hold / who).
 func _prep_shot_cinematic() -> void:
 	_clear_shot_props()
@@ -823,6 +822,7 @@ func _prep_shot_cinematic() -> void:
 	print("SHOT CINEMATIC READY throng=%s other=%s living=%s" % [a, b, sim.living])
 
 
+## Stages one thronglet + ground ore for the haul / drop / mitosis carry sequence.
 func _prep_shot_carry() -> void:
 	_clear_shot_props()
 	var focus = Vector2(256.0, 256.0)
