@@ -4,7 +4,8 @@ class_name TutorialHand
 ## Animated tutorial hand (issue #4). With the kit closed it bobs over the kit button
 ## (video 2:00); with it open it loops a demo from the step's kit item to the subject:
 ## drag and release (apple, ball, 2:03 and 2:30) or drag and scrub (sponge, 3:04).
-## It hides while the player drags something.
+## In "tap" steps it points at the subject and taps it (3:30). It hides while the
+## player drags something.
 
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 
@@ -17,6 +18,18 @@ const TIP_POINT_A := Vector2(30, 3)
 const TIP_POINT_B := Vector2(30, 22)
 ## Fingertip in the HandTouch sprite (px): the finger points up-left.
 const TIP_TOUCH := Vector2(3, 2)
+## Fingertip in the PointA sprite (px): the hand points left.
+const TIP_TAP_A := Vector2(1, 3)
+## Fingertip in the PointB sprite (px): the hand points down-left.
+const TIP_TAP_B := Vector2(1, 22)
+## Seconds per pose of the thronglet tap (PointA, then PointB).
+const TAP_T := 1.0
+## Height of the thronglet's head above its feet (iso px).
+const TAP_HEAD := 14.0
+## PointA fingertip from the head (iso px): up and to the right, not touching.
+const TAP_NEAR := Vector2(8, -10)
+## PointB fingertip from the head (iso px): on top of it.
+const TAP_ON := Vector2(3, -1)
 ## Seconds per pose of the kit button bob (PointA, then PointB).
 const BOB_T := 0.85
 ## Fingertip offset from the kit button center (px): the hand sits up-left of it.
@@ -79,13 +92,16 @@ func sync(delta: float, hud_on: bool) -> void:
 		_hide()
 		return
 	var cell := _item_button(str(sim.tutorial.step().get("unlock", "")))
-	var now := want if host.kit_open and cell != null else "bob"
+	var now := want if want == "tap" or (host.kit_open and cell != null) else "bob"
 	if now != mode:
 		mode = now
 		t = 0.0
 	t += delta
 	if mode == "bob":
 		_bob()
+		return
+	if mode == "tap":
+		_tap(Vector2(sim.pos_x[i], sim.pos_y[i]))
 		return
 	var from: Vector2 = cell.get_global_rect().get_center()
 	var at: Vector2 = (
@@ -104,6 +120,16 @@ func _bob() -> void:
 	var b := int(t / BOB_T) % 2 == 1
 	_pose(HAND_POINT_B if b else HAND_POINT_A, TIP_POINT_B if b else TIP_POINT_A, true)
 	_place(button.get_global_rect().get_center() + BOB_AT)
+	icon.visible = false
+
+
+## Thronglet tap (3:30): PointA up-right of the head, then PointB with the finger on it.
+func _tap(feet: Vector2) -> void:
+	var b := int(t / TAP_T) % 2 == 1
+	_pose(HAND_POINT_B if b else HAND_POINT_A, TIP_TAP_B if b else TIP_TAP_A, false)
+	var head: Vector2 = host.cam_rig.to_iso(feet) - Vector2(0, TAP_HEAD)
+	var tip: Vector2 = head + (TAP_ON if b else TAP_NEAR)
+	_place(host.get_viewport().get_canvas_transform() * tip)
 	icon.visible = false
 
 

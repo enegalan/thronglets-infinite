@@ -244,6 +244,8 @@ var hint: Label
 var toast: Label
 ## Whether the selected throng need card should stay visible.
 var need_show := false
+## Seconds since the player last tapped a thronglet (need card slide and fade).
+var need_t := 0.0
 ## Floating need summary card built by world marks.
 var need_card: Control
 ## Progress bar controls inside the need card.
@@ -614,6 +616,8 @@ func _process(delta: float) -> void:
 	_sync_tutorial()
 	kit_toolbar.sync_active_tool()
 	kit_toolbar.tick_cross(delta)
+	kit_toolbar.tick_idle(delta)
+	need_t += delta
 	if not in_title:
 		tutorial_hand.sync(delta, not tutorial_hid_hud)
 	if dev_client != null and dev_client.process(delta):

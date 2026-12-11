@@ -184,7 +184,10 @@ func _run() -> void:
 	_bubble_steps(subject)
 	sim.tutorial.tap()
 	_care_steps(subject)
-	_check(not sim.tutorial.active(), "happy step timer closes the tutorial")
+	_needs_steps(subject)
+	_check(not sim.tutorial.active(), "needs card timer closes the tutorial")
+	var goal: String = sim.dialogue.goal_line()
+	_check(goal == "CUIDA A LOS TROPELES", "goal is CARE FOR THEM ('%s')" % goal)
 	for key in SimTutorial.CARE_KEYS:
 		_check(bool(sim.unlocks.get(key, false)), "%s unlocked once the tutorial is over" % key)
 	_check(not sim.cinematic_seq.active(), "closing stops the tutorial scene")
@@ -319,3 +322,29 @@ func _care_steps(subject: int) -> void:
 	sim.tutorial.tap_bubble()
 	_check(sim.tutorial.step_id() == "happy", "the happy bubble waits for its timer")
 	sim.tutorial.tick(5.0)
+
+
+## Bottom signs, the tap on the thronglet and the needs card (3:22 to 3:36).
+func _needs_steps(subject: int) -> void:
+	print("==== 9 Needs signs and tap ====")
+	_check(sim.tutorial.step_id() == "needs_info", "happy timer → needs_info")
+	_check(not sim.tutorial.shows_frame(), "needs_info has no frame (bottom sign)")
+	_check(not sim.tutorial.hud_shown(), "needs_info hides the HUD")
+	_check(
+		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 63),
+		"needs_info shows SYS.MESSAGES 63 ('%s')" % sim.tutorial.line()
+	)
+	sim.tutorial.tap()
+	_check(
+		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 64),
+		"try_tap shows SYS.MESSAGES 64 ('%s')" % sim.tutorial.line()
+	)
+	sim.tutorial.tap()
+	_check(sim.tutorial.step_id() == "tap_subject", "tap → tap_subject")
+	_check(sim.tutorial.hud_shown(), "tap_subject shows the HUD")
+	_check(str(sim.tutorial.step().get("hand", "")) == "tap", "tap_subject shows the tap hand")
+	sim.tutorial.tap()
+	_check(sim.tutorial.step_id() == "tap_subject", "a sign tap does not tap the thronglet")
+	sim.tutorial.notify_by(subject, "tapped")
+	_check(sim.tutorial.step_id() == "needs_seen", "tapping the subject → needs_seen")
+	sim.tutorial.tick(3.3)

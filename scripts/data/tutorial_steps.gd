@@ -16,9 +16,9 @@ extends Object
 ## - wait "time" ends the step after "time" seconds.
 ## - unlock: kit unlock key granted when the step starts; it gets a "!" badge until used.
 ## - kit: true opens the kit when the HUD comes back for the step.
-## - hand: tutorial hand demo for the step's unlock item: "drag" (drag and release beside
-##   the subject) or "scrub" (drag onto the subject and scrub). It points at the kit
-##   button while the kit is closed.
+## - hand: tutorial hand. "drag" (drag the step's unlock item and release it beside the
+##   subject) and "scrub" (drag it onto the subject and scrub) point at the kit button
+##   while the kit is closed; "tap" points at the subject and taps it.
 ## - low: subject need ("fed", "amused" or "clean") dropped below the seek threshold when
 ##   the step starts, so the thronglet wants the item.
 ## - hud: true shows the HUD (population, goal, kit) while the step runs. Without it the
@@ -163,6 +163,13 @@ const STEPS := [
 		"frame": true,
 		"subject": "first",
 	},
+	## 3:22: signs at the bottom of the screen, without frame and with the HUD hidden.
+	{"id": "needs_info", "wait": "tap", "line": ["SYS.MESSAGES", 63], "subject": "first"},
+	{"id": "try_tap", "wait": "tap", "line": ["SYS.MESSAGES", 64], "subject": "first"},
+	## 3:30: the hand taps the thronglet until the player does.
+	{"id": "tap_subject", "wait": "tapped", "hand": "tap", "subject": "first"},
+	## 3:33: the needs card shows for about 3 s; then the goal comes in (3:36).
+	{"id": "needs_seen", "wait": "time", "time": 3.2, "subject": "first"},
 ]
 
 

@@ -1283,7 +1283,7 @@ func goal_line() -> String:
 	if sim.living <= 0 and sim.world_entities._has_egg():
 		return "AYUDA AL HUEVO A ECLOSIONAR"
 	if sim.peak < GOAL_FIRST_MITOSIS_PEAK:
-		return "CUIDA: COMIDA, LIMPIEZA Y JUEGO HASTA LA MITOSIS"
+		return LineBook.row("GOALS.ACT1", 3).trim_suffix(".").to_upper()
 	if not bool(sim.unlocks.get("axe", false)):
 		return "CRECE LA COLONIA  %d/%d" % [mini(sim.peak, GOAL_POP_AXE), GOAL_POP_AXE]
 	if sim.trees_chopped <= 0:

@@ -61,8 +61,13 @@ const DROP_CROSS_SIZE := Vector2(20, 20)
 const DROP_CROSS_T := 0.15
 ## Red cross scale when it appears; it settles to 1.
 const DROP_CROSS_POP := 1.4
+## Seconds the open kit waits unused on screen before it closes by itself (video 3:30
+## to 3:41).
+const KIT_IDLE_CLOSE := 8.0
 ## Resized tray border textures keyed by asset path and source frame size.
 var _tray_tex_cache := {}
+## Seconds the open kit has been on screen without use.
+var kit_idle := 0.0
 ## Red cross shown when a drop is cancelled over the HUD (built on first use).
 var drop_cross: TextureRect
 ## Seconds left on [member drop_cross].
@@ -535,8 +540,22 @@ func tick_cross(delta: float) -> void:
 	drop_cross.visible = drop_cross_t > 0.0
 
 
+## Closes the open kit after KIT_IDLE_CLOSE seconds on screen without use. Tutorial steps
+## that work with the kit keep it open.
+func tick_idle(delta: float) -> void:
+	var step: Dictionary = ThrongletSimServer.tutorial.step()
+	var needed := bool(step.get("kit", false)) or str(step.get("hand", "")) != ""
+	if not host.kit_open or not host.kit_panel.visible or not host.kit_drag.is_empty() or needed:
+		kit_idle = 0.0
+		return
+	kit_idle += delta
+	if kit_idle >= KIT_IDLE_CLOSE:
+		set_open(false)
+
+
 ## Opens or closes the kit panel without the click sound.
 func set_open(open: bool) -> void:
+	kit_idle = 0.0
 	host.kit_open = open
 	if open:
 		rebuild_bars()
@@ -715,6 +734,7 @@ func replacement_tool_for(tool_id: int) -> int:
 
 ## Opens or closes the kit toolbar panel.
 func toggle_kit() -> void:
+	kit_idle = 0.0
 	host.media.play("ui")
 	host.kit_open = not host.kit_open
 	if host.kit_open:
