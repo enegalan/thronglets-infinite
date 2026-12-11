@@ -118,12 +118,26 @@ Reference capture notes: `references/video-gaps.md`, `references/thronglet-anima
 | Simulation rules, AI, buildings, tools, saves | `scripts/core/` / `scripts/core/sim/`    |
 | Rendering, camera, HUD, kit, menus            | `scripts/presentation/`                  |
 | Catalogs, clips, dialogue books, tune knobs   | `scripts/data/` (+ `scripts/data/tune/`) |
+| Intro tutorial steps                          | `scripts/data/tutorial_steps.gd`         |
 | Runtime JSON/TXT                              | `data/`                                  |
 | Importable assets                             | `resources/`                             |
 | Dev UI / benches / shot capture               | `scripts/dev/`                           |
 | Build scripts / probes                        | `tools/`                                 |
 
 Keep new logic out of the large orchestrators when a domain module already exists. See [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Intro tutorial
+
+A new game runs the intro tutorial: a list of steps in `TutorialSteps.STEPS` (`scripts/data/tutorial_steps.gd`), played by `SimTutorial` (`scripts/core/sim/tutorial.gd`). The keys a step can use are listed at the top of that file. Each step ends on a sign tap, a bubble tap, a timer or a sim event (`tutorial.notify` / `notify_by`). The current step is saved with the game. Saves from before the step ids skip the tutorial once the colony has thronglets.
+
+- Starter egg: `scripts/core/sim/egg_hatch.gd`.
+- Closed clearing and rock gate: `scripts/core/sim/tutorial_pen.gd`.
+- Wood frame, signs and bubbles: `scripts/presentation/hud/focus_viewport.gd` and `frame_morph.gd`.
+- Hand: `scripts/presentation/hud/tutorial_hand.gd`.
+- Yes/No panel: `scripts/presentation/hud/accept_panel.gd`.
+- Held poses: `tutorial_*` sequences in `ThrongCinematics` (`scripts/data/throng_cinematics.gd`).
+
+Texts come from `data/dialogue/lines.json` through `LineBook`. To try a step without playing up to it, call `ThrongletSimServer.tutorial.start_at("<step id>")`. After changing steps, run `probe_intro_tutorial.gd`; the smoke run (`--smoke`) also walks every step.
 
 ## GDScript format and lint
 
