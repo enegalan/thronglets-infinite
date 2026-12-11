@@ -1214,7 +1214,7 @@ func _grant(key: String, message: String = "", talk: bool = true) -> bool:
 		return false
 	sim.unlocks[key] = true
 	sim.unlock_serial += 1
-	sim.celebrate_t = sim.CELEBRATE_DUR
+	sim.cinematic_seq.start("unlock_celebrate")
 	sim.sfx_queue.append("unlock_" + key)
 	if talk and Catalog.UNLOCK_TALK.has(key):
 		_queue_talk(str(Catalog.UNLOCK_TALK[key]), {})

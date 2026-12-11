@@ -1,6 +1,6 @@
 # Thronglet animations — situation map (issue #37)
 
-R&D source of truth for [issue #37](https://github.com/enegalan/thronglets-infinite/issues/37). Playthrough evidence comes from [Black Mirror: Thronglets, full game and ending](https://www.youtube.com/watch?v=UtreOZO9A3s) (frames in [`video-frames/`](video-frames/); denser marks under `t004-*` / `t068-*` for eat/wash). Situation wiring must cite a frame (or stay unwired). Asset names from `references/Assets/Sprite/` and the runtime atlas in [`scripts/data/throng_clips.gd`](../scripts/data/throng_clips.gd). Selection today lives in [`Main._frame`](../scripts/presentation/Main.gd).
+R&D source of truth for [issue #37](https://github.com/enegalan/thronglets-infinite/issues/37). Playthrough evidence comes from [Black Mirror: Thronglets, full game and ending](https://www.youtube.com/watch?v=UtreOZO9A3s) (frames in [`video-frames/`](video-frames/); denser marks under `t004-*` / `t068-*` for eat/wash). Situation wiring must cite a frame (or stay unwired). Asset names from `references/Assets/Sprite/` and the runtime atlas in [`scripts/data/throng_clips.gd`](../scripts/data/throng_clips.gd). Selection today lives in [`ThrongAnimFrames.frame`](../scripts/presentation/anim/throng_anim_frames.gd).
 
 **Per-animation sheets:** one PNG per clip (frames left → right). Runtime source: [`../resources/sprites/throng_anims/`](../resources/sprites/throng_anims/). Doc mirror: [`thronglet-anims/`](thronglet-anims/). Export with `python3 tools/export_throng_anims.py`.
 
@@ -189,7 +189,7 @@ Each clip is **one PNG**: several sprites in a row (left → right).
 | `Thronglet_Outline`      | 1      |           | [![strip](thronglet-anims/Thronglet_Outline.png)](thronglet-anims/Thronglet_Outline.png)           |
 | `Throng_Outline`         | 1      |           | [![strip](thronglet-anims/Throng_Outline.png)](thronglet-anims/Throng_Outline.png)                 |
 
-Situation pools live in `ThrongClips` (`IDLE_CALM`, `MOOD_*`, `SING_PEER`, `TALK_*`, `POSSESSED`, `CELEBRATE`, `PANIC`). There is no kitchen-sink `IDLE` dump.
+Situation pools live in `ThrongClips` (`IDLE_CALM`, `MOOD_*`, `SING_PEER`, `TALK_*`, `POSSESSED`, `PANIC`). Unlock celebrate is a cinematic seq, not a pool. There is no kitchen-sink `IDLE` dump.
 
 ## Strip gallery
 
@@ -610,7 +610,7 @@ No playthrough frame shows this after eating ([4:30](video-frames/t004-30.jpg)�
 ![Throng_Outline](thronglet-anims/Throng_Outline.png)
 outline |
 
-Situation pools live in `ThrongClips` (`IDLE_CALM`, `MOOD_*`, `SING_PEER`, `TALK_*`, `POSSESSED`, `CELEBRATE`, `PANIC`). There is no kitchen-sink `IDLE` dump.
+Situation pools live in `ThrongClips` (`IDLE_CALM`, `MOOD_*`, `SING_PEER`, `TALK_*`, `POSSESSED`, `PANIC`). Unlock celebrate is a cinematic seq, not a pool. There is no kitchen-sink `IDLE` dump.
 
 ## Unity-only sheets (not in runtime atlas)
 
@@ -726,7 +726,7 @@ Source of truth: [`Main._frame`](../scripts/presentation/Main.gd) + situation po
 | `Walk_Homed` on dwelling approach | Done | `approaching_home` |
 | Antenna / eyes / back / sleep in calm / sleep pools | Done | `IDLE_SLEEP` via `sleep_t` |
 | `ReactToKill` on nearby death | Done | `react_t` |
-| Swarm Celebrate on unlock (`celebrate_t`) | Done | No eat `cheer_t`; Rotund unwired |
+| Swarm Celebrate on unlock (`unlock_celebrate` seq) | Done | No eat `cheer_t`; Rotund unwired |
 | Carry / Happy\|Sad walk / Puppy / InAwe in atlas + wired | Done | Packed cells 654–722 |
 | Situation pools replace kitchen-sink idle | Done | No `ThrongClips.IDLE` |
 | Sing D/E + SingToThronglet B–E in `SING_PEER` | Done | |
@@ -775,9 +775,9 @@ Do **not** mix peer `TalkToOtherThronglet` or Possessed into this pool.
 
 ### 3. Unlock / milestone celebrate (`triggerCelebration`)
 
-1. Unlock card / milestone fires.
-2. Living thronglets in view: one-shot `Celebrate` (optional Jump / Jump-EarWiggle accents), staggered.
-3. Return to calm / sing / prior act.
+1. Unlock card / milestone fires → `sim.cinematic_seq.start("unlock_celebrate")`.
+2. Beats (declared in `ThrongCinematics.SEQUENCES`): HappyNod (0.8s) → Celebrate (1.4s), `who: all`.
+3. Sequence ends → ambient pools resume.
 
 ### 4. Mitosis
 
@@ -823,28 +823,47 @@ Keyed pools in `ThrongClips` (members = clip names in `CLIPS`):
 | `TALK_CONSOLE` | Talk, Talk_Blink, HandsBack, ScratchArm, EyeRoll, Tall, Low, OffCenter, EarOffset | `frozen` dialogue stare |
 | `TALK_REACT` | HappyNod, Skeptical, Angry, DeepThought, ImpactfulExplanation, Shrug, InAwe | Dialogue mood accents (`mood_face`) |
 | `POSSESSED` | Possessed_AntennaSpin, AntennaSpinTalk, AntennaSpinEar, EarRaise | Glitch talks (`glitch_t`) |
-| `CELEBRATE` | Celebrate | Unlock `celebrate_t` only (Jump accents are shots/asset) |
+| *(seq)* | HappyNod → Celebrate | Unlock / progression via `unlock_celebrate` |
 | `PANIC` | FreakOut, PanicRunFire, ReactToKill | Live paths hard-wire one clip each; `PanicRun` sheet packed unused |
 | `PANIC` | ReactToKill, FreakOut, PanicRun, PanicRunFire | Penned, near fire; ReactToKill via `react_t` |
 
 `make_art` refreshes `CLIPS` / `SHEET_ROWS` only; pools are hand-maintained.
+
+## Cinematic sequence director (issue #42)
+
+Minimal ordered beat player for thronglet body clips. Not a full Unity `SEQ_*` timeline importer.
+
+**Data:** [`scripts/data/throng_cinematics.gd`](../scripts/data/throng_cinematics.gd) `SEQUENCES` — each beat `{clip, dur, who}`:
+- `clip` — name in `ThrongClips.CLIPS`
+- `dur` — seconds; `dur <= 0` holds until `sim.cinematic_seq.advance()` (tutorial tap gates in #4)
+- `who` — `"all"` | `"speaker"` | `"swarm"` | int index
+
+**Sim module** [`scripts/core/sim/cinematic_seq.gd`](../scripts/core/sim/cinematic_seq.gd) (`sim.cinematic_seq`): `start(id, speaker:=-1)`, `advance()`, `clear()`, `clip_for(i)`, `active()`. Timed beats advance from `_step` via `tick(delta)`; hold beats do not.
+
+**Frame:** `ThrongAnimFrames.frame` — after dead/held, before `frozen`, returns the active beat clip for matching `who`. Sequences outrank ambient pools; do not replace mito/act/dead paths for agents outside `who`.
+
+**Shipped path:** unlock grant / progression → `unlock_celebrate`.
+
+**#4 later:** intro custom scenes declare hold beats (`PuppyDogEyes`, `Sad`, …) and advance on speech-bubble / wood-frame taps. Movement lock stays the tutorial SM.
+
+Unity `SEQ_1`–`SEQ_8` / `ThrongletTalkTimeline` JSON under `references/Assets/ScriptableObjectGroup/` remain **reference-only** unless explicitly imported later.
 
 ## Architecture (shipped)
 
 ```mermaid
 flowchart TD
   sim[Sim act needs frozen penned mito social]
-  anim[ThrongletAnimator priority 4 to 1]
+  anim[ThrongAnimFrames priority 4 to 1]
   pools[Situation pools]
-  clips[ThrongClips frame_at / strips]
-  director[CutsceneDirector stare celebrate possessed]
+  clips[ThrongClips frame_at]
+  director[CinematicSeq ThrongCinematics]
   sim --> anim
   director --> anim
   anim --> pools
   pools --> clips
 ```
 
-Keep sim authoritative for `act` / needs / `frozen` / penned / social; presentation only maps those flags to clips.
+Keep sim authoritative for `act` / needs / `frozen` / penned / social / seq state; presentation only maps those flags to clips.
 
 ## Implementation backlog (issue #37) — all tasks tied
 
@@ -863,7 +882,7 @@ Each task cites **depends on**, **touches**, **situation/clips**, and **done whe
 | **A1–A8** | Pools + tiered `_frame` + bored/talk/sing/penned | `throng_clips.gd`, `Main.gd`, `throng_tune.gd` |
 | **B1–B5** | Extract/pack Unity sheets; panic/carry/mood walks wired | `pack_extra_throng_clips.py`, atlas cells 654+, `_walk_clip` / carry |
 | **B6** | Deflesh | **N/A** — sheet packed; kill path stays Dead (no deflesh tool state) |
-| **C1–C7** | Stare stagger + react, unlock celebrate, possessed, ReactToKill, mito along, sleep; post-eat → Happy (no Rotund / eat-cheer) | `frozen`/`glitch_t`/`celebrate_t`/`react_t`/`sleep_t` |
+| **C1–C7** | Stare stagger + react, unlock celebrate seq, possessed, ReactToKill, mito along, sleep; post-eat → Happy (no Rotund / eat-cheer) | `frozen`/`glitch_t`/`seq_*`/`react_t`/`sleep_t` |
 | **D1w** | Walk_Homed | `approaching_home` |
 | **D2w** | Theatre masks | **N/A** — no body cosmetics layer yet |
 | **D3w** | Pollution sheet | **N/A (optional)** — DirtTex shader primary |
@@ -945,9 +964,9 @@ flowchart LR
 
 ### Out of scope for #37 (tracked elsewhere)
 
-- Full `SEQ_1`–`SEQ_8` timeline player (names-only JSON today)
+- Full `SEQ_1`–`SEQ_8` Unity timeline JSON player (names-only today). Minimal ordered beat director is [#42](https://github.com/enegalan/thronglets-infinite/issues/42) (`ThrongCinematics` + `SimCinematicSeq`)
 - Market / zoom / building focus issues (#36, #30, #18)
-- Tutorial hand UI (video-gaps World and tools) — related care order only via C5
+- Tutorial hand UI / intro SM (#4) — will drive hold beats via the #42 director
 - Replacing MultiMesh with per-thronglet `AnimatedSprite2D` nodes (strips already feed `sprite_frames()` for non-swarm use)
 
 ## References

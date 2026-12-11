@@ -1142,7 +1142,7 @@ func _reset_world() -> void:
 	sim.tick_stamp = PackedInt32Array()
 	sim.pops.clear()
 	sim.wash_fx_pending.clear()
-	sim.celebrate_t = 0.0
+	sim.cinematic_seq.clear()
 	sim.hash_next = PackedInt32Array()
 	sim.hash_cell = PackedInt32Array()
 	sim.link_tub = PackedInt32Array()

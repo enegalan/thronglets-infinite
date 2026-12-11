@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v3.7.5...HEAD)
+## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v3.8.0...HEAD)
 
 ### 2026-12-04
 
@@ -55,7 +55,7 @@
 - Grabbing a thronglet no longer draws a giant walk sprite on top: FX (hand, bubbles, fire, …) were restored after the throng extras that had overwritten those atlas cells.
 - Thronglet body clips share one foot baseline in the atlas (no more floating FreakOut / clipped walks); hop clips keep their air. Re-home with `python3 tools/home_throng_atlas.py`.
 - Thronglet animations follow situation pools (idle / mood / peer talk-sing / console stare / possessed / celebrate / panic) with a tiered `_frame` selector; Unity panic, carry, mood-walk, puppy, and awe sheets are packed into the atlas and wired.
-- Post-feed `Rotund` and eat→`Celebrate` cheer removed: playthrough frames show Happy stand after a bite ([68:03](references/video-frames/t068-03.jpg)), not a fat walk or cheer hop. `Celebrate` stays on unlock (`celebrate_t`). Dense eat/wash frames added under `references/video-frames/`.
+- Post-feed `Rotund` and eat→`Celebrate` cheer removed: playthrough frames show Happy stand after a bite ([68:03](references/video-frames/t068-03.jpg)), not a fat walk or cheer hop. Unlock celebrate is `sim.cinematic_seq.start("unlock_celebrate")`. Dense eat/wash frames added under `references/video-frames/`.
 - `ACT_WASH` is no longer sticky after scrub ends (was looping `Happy` forever).
 - Full situation wiring audit vs playthrough: `_begin_gaze` no longer forces `glitch_t` (POSSESSED was firing on every talk; inject frames stay Default). Dead `cheer_t` body path removed; Celebrate/Panic pools trimmed to live clips.
 - Ball play no longer pops a giant thronglet: pack-extra clips (`Happy_Walk`, `FreakOut`, carry, …) were missing from `ThrongTune.SCALE` and drew at 1.0 instead of 0.4. Check with `--shot-ball` → `shots/ball_kick_scale.png`.
@@ -207,6 +207,16 @@
 - Eating has its own little animation.
 - Land outside the home island stays hidden until the world opens.
 - First playable version: care for the thronglets, use tools and buildings, and grow the island.
+
+## [v3.8.0](https://github.com/enegalan/thronglets-infinite/compare/v3.7.5...v3.8.0) - 2026-12-10
+
+### What's Changed
+
+* Update CHANGELOG for v3.7.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/117
+* feat: cinematic sequence director for unlock celebrations by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/119
+* chore: set application version to 3.8.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/120
+
+**Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v3.7.5...v3.8.0
 
 ## [v3.7.5](https://github.com/enegalan/thronglets-infinite/compare/v3.7.0...v3.7.5) - 2026-12-10
 
