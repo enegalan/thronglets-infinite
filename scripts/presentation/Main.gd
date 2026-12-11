@@ -244,6 +244,8 @@ var hint: Label
 var toast: Label
 ## Whether the selected throng need card should stay visible.
 var need_show := false
+## Seconds since the player last tapped a thronglet (need card slide and fade).
+var need_t := 0.0
 ## Floating need summary card built by world marks.
 var need_card: Control
 ## Progress bar controls inside the need card.
@@ -353,6 +355,20 @@ var talk_console_rect: Control
 var focus_on := false
 ## Seconds focus overlay has been held open for framing ease-in.
 var focus_hold := 0.0
+## True while the tutorial or the wood frame keeps the play HUD hidden.
+var tutorial_hid_hud := false
+## True while a tutorial step hides the kit button and tray under a shown HUD.
+var tutorial_hid_kit := false
+## Tutorial step whose camera pan already started.
+var camera_moved_for := ""
+## Tutorial step that last opened the kit by itself.
+var kit_opened_for := ""
+## Round button that opens and closes the kit.
+var kit_button: TextureButton
+## Animated tutorial hand over the HUD and the world.
+var tutorial_hand := TutorialHand.new()
+## Tutorial Yes/No accountability panel.
+var accept_panel := AcceptPanel.new()
 ## Catalog tool TextureButtons keyed by tool id for quick binding.
 var tool_buttons := {}
 ## Structure placement TextureButtons keyed by build kind id.
@@ -605,6 +621,12 @@ func _process(delta: float) -> void:
 	media.tick_captions()
 	_sync_tutorial()
 	kit_toolbar.sync_active_tool()
+	kit_toolbar.tick_cross(delta)
+	kit_toolbar.tick_idle(delta)
+	need_t += delta
+	if not in_title:
+		tutorial_hand.sync(delta, not tutorial_hid_hud)
+		accept_panel.sync(delta)
 	if dev_client != null and dev_client.process(delta):
 		return
 	media.sync_music(in_title, cam_rig.camera_biome(is_inside_tree()))
@@ -637,6 +659,11 @@ func _process(delta: float) -> void:
 		world_boot.sync_water_animation(self, anim_time)
 	var _focus := get_viewport().gui_get_focus_owner()
 	var _typing := _focus is LineEdit or _focus is TextEdit
+	cam_rig.locked = (
+		not in_title
+		and not ThrongletSimServer.sandbox_mode
+		and ThrongletSimServer.tutorial.active()
+	)
 	cam_rig.move(delta, _typing, false)
 	# TODO: Condition looks hacky: str(sim.modal.get("event", "")) == "monolith_appear"
 	# Cinematic focus (e.g. monolith appearance)
@@ -654,7 +681,7 @@ func _process(delta: float) -> void:
 		)
 		camera.position = camera.position.lerp(focus_at, CINEMATIC_FOCUS_LERP)
 	# Follow selected thronglet continuously until clicked elsewhere
-	elif selected >= 0:
+	elif selected >= 0 and not cam_rig.locked:
 		if (
 			selected < sim.slot_count
 			and sim.state[selected] != Catalog.ST_VACANT
@@ -829,6 +856,9 @@ func _sync_hud(delta: float) -> void:
 			save_flash_t > 0.0 and game_flow.menu_button != null and game_flow.menu_button.visible
 		)
 	for note in sim.spatial.take_notes():
+		# Notes raised while the tutorial hides the HUD are dropped, not shown later.
+		if tutorial_hid_hud:
+			continue
 		toast_queue.append(str(note))
 		media.play("console")
 	if toast_t <= 0.0 and not toast_queue.is_empty():
@@ -959,8 +989,9 @@ func _build_ui() -> void:
 	kit_tabs = kit_tray.get_node("KitTabRow/KitTabs")
 	kit_panel = kit_tray.get_node("KitPanel")
 	kit_icons = kit_tray.get_node("KitPanel/KitIcons")
-	var kit_button: TextureButton = kit_tray.get_node("KitButton")
+	kit_button = kit_tray.get_node("KitButton")
 	kit_button.pressed.connect(kit_toolbar.toggle_kit)
+	tutorial_hand.build(self, kit_toolbar, kit_tray)
 
 	market_panel = root.get_node("MarketPanel")
 	market_list = market_panel.get_node("MarketStack/MarketBody/MarketList")
@@ -991,6 +1022,9 @@ func _build_ui() -> void:
 	talk_frame_rect = focus_overlay.get_node("TalkFrameRect")
 	egg_frame_rect = focus_overlay.get_node("EggFrameRect")
 	talk_console_rect = focus_overlay.get_node("TalkConsoleRect")
+	focus_viewport.build_bubble(
+		focus_overlay, func() -> void: ThrongletSimServer.tutorial.tap_bubble()
+	)
 	focus_cam_node.make_current()
 
 	var glyph_atlas := "res://resources/ui/atlas/Sprites-ConsoleUI/"
@@ -1116,6 +1150,7 @@ func _build_ui() -> void:
 	settings_menu.bind(settings_node)
 	video_lib.bind(video_node)
 	boot_seq.bind_opening(root.get_node("BootChrome"), self)
+	accept_panel.build(self)
 	if not ThrongletSimServer.testing:
 		prefs.load_prefs()
 		prefs.apply_all()
@@ -1123,12 +1158,34 @@ func _build_ui() -> void:
 	kit_toolbar.rebuild_bars()
 
 
-## Hide play HUD while an active tutorial step is driving the player.
+## Hides the play HUD while the wood frame is up or the tutorial step asks for it,
+## and brings it back once the frame has shrunk away.
 func _sync_tutorial() -> void:
-	if in_title or ThrongletSimServer.testing:
+	var live := dev_client != null and dev_client.live_shot()
+	if in_title or (ThrongletSimServer.testing and not live):
 		return
-	if ThrongletSimServer.tutorial_i >= 0:
+	var tutorial: SimTutorial = ThrongletSimServer.tutorial
+	var hide: bool = focus_viewport.frame_up() or not tutorial.hud_shown()
+	if hide:
 		_set_hud_shown(false)
+	elif tutorial_hid_hud:
+		_set_hud_shown(true)
+	tutorial_hid_hud = hide
+	var no_kit: bool = not hide and not tutorial.kit_shown()
+	if no_kit:
+		kit_button.visible = false
+		kit_toolbar.set_kit_shown(false)
+	elif tutorial_hid_kit and not hide:
+		kit_button.visible = true
+		kit_toolbar.set_kit_shown(kit_open)
+	tutorial_hid_kit = no_kit
+	var look: Vector2 = tutorial.camera_world()
+	if look != Vector2.INF and camera_moved_for != tutorial.step_id():
+		camera_moved_for = tutorial.step_id()
+		cam_rig.request_focus_world(look)
+	if not hide and tutorial.opens_kit() and kit_opened_for != tutorial.step_id():
+		kit_opened_for = tutorial.step_id()
+		kit_toolbar.set_open(true)
 
 
 ## Toggle top HUD, menu button, FPS, kit tray, and save icon visibility.
@@ -1139,21 +1196,18 @@ func _set_hud_shown(shown: bool) -> void:
 		world_marks_ui.pollution_hud.visible = false
 	if game_flow.menu_button != null:
 		game_flow.menu_button.visible = shown
+	if kit_button != null:
+		kit_button.visible = shown
 	if save_icon != null and not shown:
 		save_icon.visible = false
 	if fps_label != null:
 		fps_label.visible = prefs.show_fps and not in_title
-	if not shown:
-		kit_toolbar.set_kit_shown(false)
+	kit_toolbar.set_kit_shown(shown and kit_open)
 
 
-## Advance sim tutorial sign and restore HUD when the chain completes.
+## Player tapped the tutorial sign.
 func _advance_sign() -> void:
-	ThrongletSimServer.dialogue.advance_tutorial()
-	if ThrongletSimServer.tutorial_i < 0:
-		_set_hud_shown(true)
-		if boot_seq.sign_button != null:
-			boot_seq.sign_button.visible = false
+	ThrongletSimServer.tutorial.tap()
 
 
 ## Leave title mode, show world UI, and unpause simulation.
@@ -1224,7 +1278,7 @@ func is_dev_on() -> bool:
 
 ## Whether a screenshot test run is staging stills.
 func _shot_mode() -> bool:
-	return dev_client != null and dev_client.shot_mode()
+	return dev_client != null and dev_client.shot_mode() and not dev_client.live_shot()
 
 
 ## Blank HUD and hide play overlays while the dev bench owns the screen.

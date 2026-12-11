@@ -50,12 +50,19 @@ func shot_mode() -> bool:
 	return _dev().shot_mode
 
 
+## True when a shot mode plays the game as a player sees it (live HUD and tutorial).
+func live_shot() -> bool:
+	return _dev().shot_tutorial
+
+
 ## Runs after Main is built. Returns true when a test mode or dev-bench boot took over startup.
 func start() -> bool:
 	var dev := _dev()
 	if ThrongletSimServer.testing:
 		host.in_title = false
-		if dev.shot_mode:
+		if dev.shot_tutorial:
+			host.cam_rig.focus_world(host.WORLD_HOME)
+		elif dev.shot_mode:
 			host.cam_rig.set_zoom(SHOT_ZOOM)
 			host.cam_rig.focus_world(host.WORLD_HOME)
 			if host.ui != null:

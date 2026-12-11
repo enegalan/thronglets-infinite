@@ -6,9 +6,10 @@
 [sub_resource type="Shader" id="Shader_m0wa3"]
 code = "shader_type canvas_item;
 uniform vec4 hole = vec4(0.2, 0.2, 0.8, 0.8);
+uniform float dim = 0.72;
 void fragment() {
 	float inside = step(hole.x, UV.x) * step(UV.x, hole.z) * step(hole.y, UV.y) * step(UV.y, hole.w);
-	COLOR = vec4(0.0, 0.0, 0.0, 0.72 * (1.0 - inside));
+	COLOR = vec4(0.0, 0.0, 0.0, dim * (1.0 - inside));
 }
 "
 

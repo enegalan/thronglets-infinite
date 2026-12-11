@@ -11,6 +11,8 @@ const SMOKE_DT := 0.2
 const WALK_DT := 0.08
 ## Max dialogue choices taken while draining a talk modal before giving up.
 const MODAL_GUARD := 80
+## Max egg steps while waiting for a hatch to finish (well over its ~1 s of stages).
+const HATCH_GUARD := 60
 ## Max dialogue choices taken while draining modals after the super-island expansion.
 const MODAL_DRAIN_GUARD := 128
 ## Max SMOKE_DT steps to wait for the first mitosis.
@@ -788,7 +790,13 @@ func _prep_shot_apple() -> void:
 	print("SHOT APPLE READY a=%s b=%s apple_bites=%s" % [a, b, apple.get("bites_left", -1)])
 
 
-## Stages one thronglet + ground ore for the haul / drop / mitosis carry sequence.
+## Starts the intro tutorial on the fresh world and lets the sim run in real time.
+func _prep_shot_tutorial() -> void:
+	sim.tutorial.start()
+	sim.smoke_hold = false
+	print("SHOT TUTORIAL READY step=%s" % sim.tutorial.step_id())
+
+
 ## Two content thronglets framed for cinematic sequence stills (unlock / hold / who).
 func _prep_shot_cinematic() -> void:
 	_clear_shot_props()
@@ -823,6 +831,7 @@ func _prep_shot_cinematic() -> void:
 	print("SHOT CINEMATIC READY throng=%s other=%s living=%s" % [a, b, sim.living])
 
 
+## Stages one thronglet + ground ore for the haul / drop / mitosis carry sequence.
 func _prep_shot_carry() -> void:
 	_clear_shot_props()
 	var focus = Vector2(256.0, 256.0)
@@ -1451,16 +1460,32 @@ func _check_opening(errors: Array) -> void:
 		errors.append("tutorial sign")
 	if crt != "Filtro de TRC":
 		errors.append("crt label")
-	sim.tutorial_i = 0
+	sim.tutorial.start_at("intro_creature")
 	sim.count_unknown = true
-	sim.dialogue.advance_tutorial()
-	sim.dialogue.advance_tutorial()
-	sim.dialogue.advance_tutorial()
-	if sim.tutorial_i != -1:
+	for _n in TutorialSteps.STEPS.size():
+		var step: Dictionary = sim.tutorial.step()
+		match str(step.get("wait", "")):
+			"bubble":
+				sim.tutorial.tap_bubble()
+			"tap":
+				sim.tutorial.tap()
+			"time":
+				sim.tutorial.tick(float(step.get("time", 0.0)))
+			var event:
+				sim.tutorial.notify(str(event))
+	if sim.tutorial.active():
 		errors.append("tutorial end")
 	sim.dialogue._know_count()
 	if sim.count_unknown:
 		errors.append("count mark")
+
+
+## Steps hatching egg [param egg] until its shell is gone.
+func _finish_hatch(egg: Dictionary) -> void:
+	var guard := 0
+	while not egg.dead and guard < HATCH_GUARD:
+		sim.egg_hatch.tick_egg(egg, WALK_DT)
+		guard += 1
 
 
 ## Smoke assertion for name modal validation, confirm flow, and persistence.
@@ -1505,8 +1530,6 @@ func _check_player_name(errors: Array) -> void:
 func _run_checks() -> void:
 	var errors: Array = []
 	DialogueBook.ensure()
-	if not DialogueBook.has_tree("first_born"):
-		errors.append("dialogue tree first_born missing")
 	if not DialogueBook.trees.has("CH02_S03_010INT1"):
 		errors.append("dialogue tree CH02_S03_010INT1 missing")
 	if not DialogueBook.trees.has("ACT3_S020_GAPINGMAW"):
@@ -1531,30 +1554,22 @@ func _run_checks() -> void:
 		egg.air = 0.0
 		egg.fall = 0.0
 		for _n in sim.EGG_NEED:
-			sim.dialogue._help_egg(egg)
+			sim.egg_hatch.tap(egg)
+		_finish_hatch(egg)
 		if sim.living != 1:
 			errors.append("hatch living %s" % sim.living)
 		if not egg.dead:
 			errors.append("egg remains")
-		if sim.modal.is_empty() or str(sim.modal.get("event", "")) != "first_born":
-			errors.append("first_born talk missing")
-		else:
-			var guard = 0
-			while not sim.modal.is_empty() and guard < MODAL_GUARD:
-				if str(sim.modal.get("event", "")) == "player_name":
-					break
-				sim.dialogue.choose(0)
-				guard += 1
-			_check_player_name(errors)
-		if LineBook.lines_for("first_born").is_empty():
-			errors.append("first_born lines missing")
-		if sim.dialogue._ethics_choice("first_born") == -1:
-			errors.append("first_born ethics missing")
+		if not sim.modal.is_empty() or not sim.talk_pending.is_empty():
+			errors.append("hatch opened a talk")
+		sim.dialogue._open_name_ask()
+		_check_player_name(errors)
 		var again = sim.world_entities._add_item(Catalog.ITEM_EGG, 260.0, 260.0, 0)
 		again.air = 0.0
 		again.hatch = 0
 		again.need = 1
-		sim.dialogue._help_egg(again)
+		sim.egg_hatch.tap(again)
+		_finish_hatch(again)
 		if sim.living != 1:
 			errors.append("second egg spawned multi")
 		if not again.dead:

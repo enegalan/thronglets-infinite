@@ -69,6 +69,7 @@ Pass user args after `--`. CLI test modes are parsed by `DevMode` and only work 
 "$GODOT_BIN" --path . -- --shot-outline
 "$GODOT_BIN" --path . -- --shot-blood
 "$GODOT_BIN" --path . -- --shot-cinematic
+"$GODOT_BIN" --path . -- --shot-tutorial
 
 # FPS bench (wrapper writes shots/perf_report.json)
 tools/perf_bench.sh                  # 50 thronglets, 4s
@@ -94,6 +95,7 @@ tools/perf_bench.sh 500 3 --busy --busy-scale=3
 "$GODOT_BIN" --headless --path . -s res://tools/probes/probe_building_goo.gd
 "$GODOT_BIN" --headless --path . -s res://tools/probes/probe_path_forest.gd
 "$GODOT_BIN" --headless --path . -s res://tools/probes/probe_throng_situations.gd
+"$GODOT_BIN" --headless --path . -s res://tools/probes/probe_intro_tutorial.gd
 ```
 
 Print `PROBE PASS` / `PROBE FAIL` (or similar) and exit non-zero on failure.
@@ -117,12 +119,26 @@ Reference capture notes: `references/video-gaps.md`, `references/thronglet-anima
 | Simulation rules, AI, buildings, tools, saves | `scripts/core/` / `scripts/core/sim/`    |
 | Rendering, camera, HUD, kit, menus            | `scripts/presentation/`                  |
 | Catalogs, clips, dialogue books, tune knobs   | `scripts/data/` (+ `scripts/data/tune/`) |
+| Intro tutorial steps                          | `scripts/data/tutorial_steps.gd`         |
 | Runtime JSON/TXT                              | `data/`                                  |
 | Importable assets                             | `resources/`                             |
 | Dev UI / benches / shot capture               | `scripts/dev/`                           |
 | Build scripts / probes                        | `tools/`                                 |
 
 Keep new logic out of the large orchestrators when a domain module already exists. See [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Intro tutorial
+
+A new game runs the intro tutorial: a list of steps in `TutorialSteps.STEPS` (`scripts/data/tutorial_steps.gd`), played by `SimTutorial` (`scripts/core/sim/tutorial.gd`). The keys a step can use are listed at the top of that file. Each step ends on a sign tap, a bubble tap, a timer or a sim event (`tutorial.notify` / `notify_by`). The current step is saved with the game; a save without one has finished the tutorial. While it runs, talks and progression unlocks wait, and thronglets only split between the first mitosis scene and the colony of four. Opening the gate is the first island milestone, and the player-name prompt follows the last sign.
+
+- Starter egg: `scripts/core/sim/egg_hatch.gd`.
+- Closed clearing and rock gate: `scripts/core/sim/tutorial_pen.gd`.
+- Wood frame, signs and bubbles: `scripts/presentation/hud/focus_viewport.gd` and `frame_morph.gd`.
+- Hand: `scripts/presentation/hud/tutorial_hand.gd`.
+- Yes/No panel: `scripts/presentation/hud/accept_panel.gd`.
+- Held poses: `tutorial_*` sequences in `ThrongCinematics` (`scripts/data/throng_cinematics.gd`).
+
+Texts come from `data/dialogue/lines.json` through `LineBook`. To try a step without playing up to it, call `ThrongletSimServer.tutorial.start_at("<step id>")`. After changing steps, run `probe_intro_tutorial.gd`; the smoke run (`--smoke`) also walks every step. To see it, `--shot-tutorial` plays the whole tutorial in real time with the HUD, acting like a player, and saves a screenshot per step plus frame series of the animations under `shots/tutorial/`.
 
 ## GDScript format and lint
 

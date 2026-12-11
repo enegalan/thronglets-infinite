@@ -173,16 +173,6 @@ const MONOLITH_SPAWN_DUR := 1.4
 ## Minimum glitch effect time after touching a monolith.
 const MONOLITH_GLITCH_T := 0.75
 
-# --- Egg ---
-## Egg shake time per player click.
-const EGG_SHAKE_T := 0.35
-## Fed, fun, and clean of the first hatched thronglet.
-const FIRST_BORN_NEED := 50.0
-## Initial cooldown of the first hatched thronglet.
-const FIRST_BORN_COOL := 4.0
-## Shake time of the first hatched thronglet.
-const HATCH_SHAKE_T := 0.45
-
 var sim
 
 
@@ -452,28 +442,6 @@ func clear_bark(id: int) -> void:
 	sim.barks = kept
 
 
-## Current tutorial sign text row for the HUD.
-func tutorial_line() -> String:
-	var signs: Array[int] = [0, 1, 15]
-	if sim.tutorial_i < 0 or sim.tutorial_i >= signs.size():
-		return ""
-	return LineBook.row("SYS.MESSAGES", signs[sim.tutorial_i])
-
-
-## Advance tutorial signs; may unlock count thoughts and queue ethics talk.
-func advance_tutorial() -> void:
-	var signs: Array[int] = [0, 1, 15]
-	if sim.tutorial_i < 0:
-		return
-	sim.tutorial_i += 1
-	if sim.tutorial_i < signs.size():
-		return
-	sim.tutorial_i = -1
-	_know_count()
-	if sim.living > 0 and _ethics_choice("first_born") == -1:
-		_queue_talk("first_born", {})
-
-
 ## Mark population count as known so UI thoughts can reference it.
 func _know_count() -> void:
 	sim.count_unknown = false
@@ -658,9 +626,6 @@ func choose(index: int) -> void:
 	var allow: Array = gaze.get("allow", [])
 	if allow.has(index) and not action.is_empty():
 		sim.world_entities._apply_action(action)
-	if event == "first_born" and sim.player_name == "":
-		_open_name_ask()
-		return
 	_open_next_talk()
 
 
@@ -786,7 +751,8 @@ func _queue_talk(event: String, action: Dictionary) -> void:
 		return
 	if not sim.talk_pending.is_empty() and str(sim.talk_pending.event) == event:
 		return
-	if sim.modal.is_empty() and sim.talk_pending.is_empty():
+	# The intro tutorial holds talks until it is over.
+	if sim.modal.is_empty() and sim.talk_pending.is_empty() and not sim.tutorial.active():
 		_schedule_talk(event, action)
 	else:
 		sim.gaze_queue.append({"event": event, "action": action})
@@ -1214,7 +1180,7 @@ func _grant(key: String, message: String = "", talk: bool = true) -> bool:
 		return false
 	sim.unlocks[key] = true
 	sim.unlock_serial += 1
-	sim.cinematic_seq.start("unlock_celebrate")
+	sim.cinematic_seq.start("unlock_celebrate", -1, false)
 	sim.sfx_queue.append("unlock_" + key)
 	if talk and Catalog.UNLOCK_TALK.has(key):
 		_queue_talk(str(Catalog.UNLOCK_TALK[key]), {})
@@ -1231,9 +1197,11 @@ func _refresh_pop_gates(announce: bool = true) -> void:
 	ProgressionManager.apply_progression_hooks(sim, announce)
 
 
-## Static campaign ladder of population, gem, and part-two expansion thresholds.
+## Static campaign ladder of population, gem, and part-two expansion thresholds. The
+## first step is the escape from the tutorial clearing, which opens the wider world.
 func _milestone_defs() -> Array:
 	return [
+		{"kind": "escape", "n": 0},
 		{"kind": "pop", "n": 6},
 		{"kind": "pop", "n": 12},
 		{"kind": "expand", "n": 0},
@@ -1250,8 +1218,8 @@ func _milestone_at(tier: int) -> Dictionary:
 	var defs = _milestone_defs()
 	if tier < defs.size():
 		return defs[tier]
-	var n_base = tier - 7
-	if (tier - 8) % 2 == 0:
+	var n_base = tier - defs.size() + 1
+	if (tier - defs.size()) % 2 == 0:
 		return {"kind": "pop", "n": MILESTONE_EXTRA_POP_BASE + n_base * MILESTONE_EXTRA_POP_STEP}
 	return {"kind": "gem", "n": MILESTONE_EXTRA_GEM_BASE + n_base * MILESTONE_EXTRA_GEM_STEP}
 
@@ -1265,6 +1233,8 @@ func _milestone_met(step: Dictionary) -> bool:
 		return sim.gems_peak >= int(step.n)
 	if kind == "expand":
 		return sim.part_two
+	if kind == "escape":
+		return sim.tutorial.pen.open or (not sim.tutorial.active() and sim.peak > 0)
 	return false
 
 
@@ -1310,12 +1280,15 @@ func _check_milestones(announce: bool = true) -> void:
 
 ## Single HUD goal string for tutorial beats, milestones, or sandbox build checklist.
 func goal_line() -> String:
+	var forced: String = sim.tutorial.goal_text()
+	if forced != "":
+		return forced
 	if sim.sandbox_mode:
 		return "SANDBOX  ISLA %d" % sim.land_tier
 	if sim.living <= 0 and sim.world_entities._has_egg():
 		return "AYUDA AL HUEVO A ECLOSIONAR"
 	if sim.peak < GOAL_FIRST_MITOSIS_PEAK:
-		return "CUIDA: COMIDA, LIMPIEZA Y JUEGO HASTA LA MITOSIS"
+		return LineBook.row("GOALS.ACT1", 3).trim_suffix(".").to_upper()
 	if not bool(sim.unlocks.get("axe", false)):
 		return "CRECE LA COLONIA  %d/%d" % [mini(sim.peak, GOAL_POP_AXE), GOAL_POP_AXE]
 	if sim.trees_chopped <= 0:
@@ -1346,6 +1319,8 @@ func goal_line() -> String:
 		return "JUNTA ENERGIA  %d/%d  (MARTILLO: ROCA → MINERAL)" % [mini(sim.gems_peak, n), n]
 	if kind == "expand":
 		return "HAZ CRECER LA COLONIA PARA EXPANDIR LA ISLA"
+	if kind == "escape":
+		return LineBook.row("GOALS.ACT1", 4)
 	return "EXPANSION LIBRE  %d MULTIS · %d ENERGIA" % [sim.living, sim.gems]
 
 
@@ -1515,44 +1490,6 @@ func _unlock_all() -> void:
 	sim.unlocks["flower"] = true
 	sim.unlocks["sculpture"] = true
 	sim.unlock_serial += 1
-
-
-## Player click on egg advances hatch counter, shake feedback, and crack audio.
-func _help_egg(it: Dictionary) -> void:
-	if it.is_empty() or it.dead or int(it.kind) != Catalog.ITEM_EGG:
-		return
-	if float(it.get("air", 0.0)) > 0.0:
-		return
-	it.hatch = int(it.get("hatch", 0)) + 1
-	it.shake = EGG_SHAKE_T
-	sim.sfx_queue.append("egg_crack")
-	if int(it.hatch) >= int(it.get("need", sim.EGG_NEED)):
-		_hatch_egg(it)
-	elif int(it.hatch) == 1:
-		sim.notes.append("SIGUE TOCANDALO. QUIERE NACER.")
-
-
-## Finishes egg: removes item, spawns first thronglet if colony empty, opens first_born talk.
-func _hatch_egg(it: Dictionary) -> void:
-	if it.is_empty() or it.dead:
-		return
-	var x = float(it.x)
-	var y = float(it.y)
-	it.dead = true
-	if sim.hand_id == int(it.id):
-		sim.hand_id = -1
-	if sim.peak > 0 or sim.living > 0:
-		return
-	var id = sim.world_entities._push_slot(
-		x, y, FIRST_BORN_NEED, FIRST_BORN_NEED, FIRST_BORN_NEED, FIRST_BORN_COOL, 0
-	)
-	if id >= 0:
-		sim.shake_t[id] = HATCH_SHAKE_T
-	_know_count()
-	sim.sfx_queue.append("egg_hatch")
-	sim.sfx_queue.append("hatch")
-	if sim.tutorial_i < 0:
-		_queue_talk("first_born", {})
 
 
 ## Sets the default tool and building unlock table for a new colony.

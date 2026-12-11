@@ -19,6 +19,8 @@ const SimPathsScript := preload("res://scripts/core/sim/paths.gd")
 const SimAgentMoveScript := preload("res://scripts/core/sim/agent_move.gd")
 const SimAgentTickScript := preload("res://scripts/core/sim/agent_tick.gd")
 const SimCinematicSeqScript := preload("res://scripts/core/sim/cinematic_seq.gd")
+const SimTutorialScript := preload("res://scripts/core/sim/tutorial.gd")
+const SimEggHatchScript := preload("res://scripts/core/sim/egg_hatch.gd")
 
 ## Per-second drain on the fed need while a thronglet is alive.
 const DECAY_FED := 0.24
@@ -40,8 +42,8 @@ const MITOSIS_SPLIT_ALONG := 0.72
 const MITOSIS_OFFSET := 12.0
 ## Delay after hunger reaches zero before starvation death.
 const STARVE_GRACE := 30.0
-## Population milestone before the opening egg may hatch.
-const EGG_NEED := 4
+## Taps the starter egg needs to hatch (first cracks it, second opens it).
+const EGG_NEED := 2
 ## Drop height for the tutorial egg prop.
 const EGG_FALL := 140.0
 ## Lifetime of an unattended ball item before despawn.
@@ -275,8 +277,6 @@ var scoop_dead_ids: Array = []
 var session_live := false
 ## Display name entered for the colony founder.
 var player_name := ""
-## Index into the guided tutorial step sequence, or -1 when done.
-var tutorial_i := -1
 ## Population readout is hidden until the naming beat completes.
 var count_unknown := false
 ## Custom alphabet rules loaded for thronglet naming.
@@ -584,6 +584,10 @@ var agent_move: SimAgentMove
 var agent_tick: SimAgentTick
 ## Delegated cinematic body-clip sequences.
 var cinematic_seq: SimCinematicSeq
+## Guided introduction state machine.
+var tutorial: SimTutorial
+## Starter egg fall, taps and hatch stages.
+var egg_hatch: SimEggHatch
 
 
 ## Initializes physics, island gen, save slot, and (debug builds) the dev test-mode seam.
@@ -602,6 +606,8 @@ func _ready() -> void:
 	agent_move = SimAgentMoveScript.new(self)
 	agent_tick = SimAgentTickScript.new(self)
 	cinematic_seq = SimCinematicSeqScript.new(self)
+	tutorial = SimTutorialScript.new(self)
+	egg_hatch = SimEggHatchScript.new(self)
 	save_path = save_system.slot_path(SaveSystem.LIVE_SLOT)
 	world_seed = randi()
 	if OS.is_debug_build():
@@ -645,6 +651,7 @@ func _step(delta: float) -> void:
 	if frame_i > FRAME_I_WRAP:
 		frame_i = 1
 	cinematic_seq.tick(delta)
+	tutorial.tick(delta)
 	if sponge_hold > 0.0:
 		sponge_hold = maxf(0.0, sponge_hold - delta)
 		if sponge_hold <= 0.0:

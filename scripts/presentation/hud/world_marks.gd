@@ -60,6 +60,10 @@ const CAP_LIFT := 64.0
 const CAP_BAR_Y := -2.0
 ## Full scale of a need meter.
 const NEED_MAX := 100.0
+## Seconds the need card stays up after a thronglet is tapped (video 3:32.9 to 3:35.8).
+const NEED_CARD_T := 3.0
+## Seconds the need card takes to slide in from, or out to, the screen's left edge.
+const NEED_SLIDE_T := 0.13
 ## Need level below which its gauge turns red (video 68:00).
 const NEED_LOW_RED := 35.0
 
@@ -693,6 +697,7 @@ func sync_building_card(sim: ThrongletSim, view: Rect2) -> void:
 func bind_need_card(card: Control) -> void:
 	host.need_fills.clear()
 	host.need_card = card
+	card.set_meta("rest_x", card.offset_left)
 	host.need_icon = card.get_node("NeedIcon")
 	for i in 3:
 		host.need_fills.append(card.get_node("NeedFill%d" % i))
@@ -707,10 +712,13 @@ func sync_need_bars() -> void:
 		and sim.state[host.selected] != Catalog.ST_VACANT
 	)
 	host.need_show = show
+	var t: float = host.need_t
+	show = show and t < NEED_CARD_T + NEED_SLIDE_T
 	if host.need_card != null:
 		host.need_card.visible = show
 	if not show:
 		return
+	_slide_need_card(t)
 	var amounts := [sim.fed[host.selected], sim.amused[host.selected], sim.clean[host.selected]]
 	for i in 3:
 		var fill: NinePatchRect = host.need_fills[i]
@@ -727,6 +735,20 @@ func sync_need_bars() -> void:
 			fill.modulate = GAUGE_RED
 		else:
 			fill.modulate = GAUGE_CYAN
+
+
+## Slides the need card in from the left edge, then out after NEED_CARD_T, [param t]
+## seconds after the tap.
+func _slide_need_card(t: float) -> void:
+	var card: Control = host.need_card
+	var rest := float(card.get_meta("rest_x"))
+	var away := -card.size.x * card.scale.x
+	var k := minf(t / NEED_SLIDE_T, 1.0)
+	if t > NEED_CARD_T:
+		k = 1.0 - minf((t - NEED_CARD_T) / NEED_SLIDE_T, 1.0)
+	var width := card.offset_right - card.offset_left
+	card.offset_left = lerpf(away, rest, k)
+	card.offset_right = card.offset_left + width
 
 
 ## AtlasTexture slice from the structures tileset.

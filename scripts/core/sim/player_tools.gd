@@ -1023,6 +1023,7 @@ func scrub(
 		sim.clean[target] = minf(NEED_MAX, sim.clean[target] + gain)
 		if sim.clean[target] >= NEED_MAX:
 			_queue_wash_fx(target)
+			sim.tutorial.notify_by(target, "scrubbed")
 	sim.act_t[target] = SPONGE_ACT_T
 	if int(sim.frame_i) % SCRUB_SFX_EVERY == 0:
 		sim.sfx_queue.append("scrub")
@@ -1306,7 +1307,7 @@ func grab_at(x: float, y: float) -> bool:
 	var it = sim.world_entities._item_at(x, y, ITEM_PICK_R)
 	if not it.is_empty() and (bool(it.get("fixed", false)) or int(it.kind) == Catalog.ITEM_EGG):
 		if int(it.kind) == Catalog.ITEM_EGG:
-			sim.dialogue._help_egg(it)
+			sim.egg_hatch.tap(it)
 		return false
 	return take_hand(x, y)
 

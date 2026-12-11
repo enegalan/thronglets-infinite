@@ -312,9 +312,9 @@ func save_game() -> bool:
 		"wear": sim.wear.duplicate(),
 		"revealed": sim.revealed.duplicate(true),
 		"player_name": sim.player_name,
-		"tutorial_i": sim.tutorial_i,
 		"count_unknown": sim.count_unknown,
 	}
+	data.merge(sim.tutorial.save_data())
 	var file := FileAccess.open(sim.save_path, FileAccess.WRITE)
 	if file == null:
 		sim.notes.append("NO SE PUDO GUARDAR.")
@@ -501,7 +501,7 @@ func load_game() -> bool:
 	sim.wear_fade_cells.clear()
 	sim.revealed = data.get("revealed", {})
 	sim.player_name = str(data.get("player_name", ""))
-	sim.tutorial_i = int(data.get("tutorial_i", -1))
+	sim.tutorial.load_data(data)
 	sim.count_unknown = bool(data.get("count_unknown", false))
 	sim.world_entities._recount()
 	sim.world_entities._reindex()

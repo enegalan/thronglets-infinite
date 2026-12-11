@@ -47,8 +47,31 @@ const TOOL_IDLE_TINT := Color(0.7, 0.7, 0.75)
 const BUILD_ACTIVE_TINT := Color(1, 0.95, 0.6)
 ## Build button tint when not being dragged.
 const BUILD_IDLE_TINT := Color(0.75, 0.75, 0.8)
+## "!" badge on kit items the tutorial just unlocked (video 2:03).
+const NEW_BADGE := "res://resources/ui/new_item_badge.png"
+## "!" badge size (px).
+const NEW_BADGE_SIZE := Vector2(14, 14)
+## "!" badge offset from the cell's top-right corner (px).
+const NEW_BADGE_OFF := Vector2(-11, -3)
+## Red cross shown where a kit item is released over the HUD (video 2:08.1).
+const DROP_CROSS := "res://resources/ui/atlas/Sprites-Icons/IconHide.png"
+## Red cross size (px).
+const DROP_CROSS_SIZE := Vector2(20, 20)
+## Seconds the red cross stays up.
+const DROP_CROSS_T := 0.15
+## Red cross scale when it appears; it settles to 1.
+const DROP_CROSS_POP := 1.4
+## Seconds the open kit waits unused on screen before it closes by itself (video 3:30
+## to 3:41).
+const KIT_IDLE_CLOSE := 8.0
 ## Resized tray border textures keyed by asset path and source frame size.
 var _tray_tex_cache := {}
+## Seconds the open kit has been on screen without use.
+var kit_idle := 0.0
+## Red cross shown when a drop is cancelled over the HUD (built on first use).
+var drop_cross: TextureRect
+## Seconds left on [member drop_cross].
+var drop_cross_t := 0.0
 ## Host hook: true when a kit tool id uses hold-to-charge instead of click.
 var on_is_charge_tool: Callable
 ## Host hook that resets charge progress when a drag ends or cancels.
@@ -395,7 +418,9 @@ func rebuild_bars() -> void:
 			)
 		):
 			continue
-		pending.append({"kind": "tool", "id": int(entry.tool), "icon": int(entry.icon)})
+		pending.append(
+			{"kind": "tool", "id": int(entry.tool), "icon": int(entry.icon), "unlock": ukey}
+		)
 		count += 1
 	for id in page.builds:
 		var info: Dictionary = Catalog.BUILD_INFO.get(int(id), {})
@@ -449,6 +474,8 @@ func rebuild_bars() -> void:
 				var face_tex: TextureRect = cell.get_child(0) as TextureRect
 				if face_tex != null:
 					tool_faces[item_id] = face_tex
+				if sim.tutorial.is_fresh(str(item.get("unlock", ""))):
+					new_badge(cell)
 			else:
 				face.button_down.connect(begin_kit_drag.bind("build", item_id))
 				host.build_buttons[item_id] = face
@@ -472,6 +499,68 @@ func rebuild_bars() -> void:
 	host.kit_tab_row.offset_left = edge - tab_w
 	host.kit_tab_row.offset_top = host.kit_tab_row.offset_bottom - tab_h
 	set_kit_shown(host.kit_open)
+
+
+## Adds the "!" new-item badge to the top-right corner of [param cell].
+func new_badge(cell: Panel) -> void:
+	var badge := TextureRect.new()
+	badge.texture = host.ui_assets.tex(NEW_BADGE)
+	badge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.size = NEW_BADGE_SIZE
+	badge.position = Vector2(ITEM_CELL_W - NEW_BADGE_SIZE.x, 0) + NEW_BADGE_OFF
+	cell.add_child(badge)
+
+
+## Shows the red cross at the pointer: the drop over the HUD was cancelled.
+func cross_drop() -> void:
+	if drop_cross == null:
+		drop_cross = TextureRect.new()
+		drop_cross.texture = host.ui_assets.tex(DROP_CROSS)
+		drop_cross.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		drop_cross.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		drop_cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		drop_cross.size = DROP_CROSS_SIZE
+		drop_cross.pivot_offset = DROP_CROSS_SIZE * 0.5
+		host.kit_panel.get_parent().add_child(drop_cross)
+	drop_cross.position = host.get_viewport().get_mouse_position() - DROP_CROSS_SIZE * 0.5
+	drop_cross_t = DROP_CROSS_T
+	drop_cross.visible = true
+	host.media.play("locked")
+
+
+## Fades the red cross out over [param delta] seconds.
+func tick_cross(delta: float) -> void:
+	if drop_cross == null or drop_cross_t <= 0.0:
+		return
+	drop_cross_t = maxf(0.0, drop_cross_t - delta)
+	var k := lerpf(1.0, DROP_CROSS_POP, drop_cross_t / DROP_CROSS_T)
+	drop_cross.scale = Vector2(k, k)
+	drop_cross.visible = drop_cross_t > 0.0
+
+
+## Closes the open kit after KIT_IDLE_CLOSE seconds on screen without use. Tutorial steps
+## that work with the kit keep it open.
+func tick_idle(delta: float) -> void:
+	var step: Dictionary = ThrongletSimServer.tutorial.step()
+	var needed := bool(step.get("kit", false)) or str(step.get("hand", "")) != ""
+	if not host.kit_open or not host.kit_panel.visible or not host.kit_drag.is_empty() or needed:
+		kit_idle = 0.0
+		return
+	kit_idle += delta
+	if kit_idle >= KIT_IDLE_CLOSE:
+		set_open(false)
+
+
+## Opens or closes the kit panel without the click sound.
+func set_open(open: bool) -> void:
+	kit_idle = 0.0
+	host.kit_open = open
+	if open:
+		rebuild_bars()
+	else:
+		set_kit_shown(false)
 
 
 ## Switches kit page and refreshes the tray.
@@ -536,6 +625,8 @@ func end_kit_drag() -> void:
 	var prop := str(host.kit_drag.get("prop", ""))
 	host.kit_drag = {}
 	host.placing = -1
+	if kind == "tool":
+		ThrongletSimServer.tutorial.used(str(tool_entry(id).get("unlock", "")))
 	# Building ids collide with host.tool ids (factory==saw=8). Only tools charge.
 	var was_charge: bool = kind == "tool" and bool(on_is_charge_tool.call(id))
 	if kind == "tool" and id == Catalog.TOOL_GRAB and ThrongletSimServer.player_tools.has_scoop():
@@ -558,6 +649,7 @@ func end_kit_drag() -> void:
 		host.tool = Catalog.TOOL_EYE
 		return
 	if not on_drop_on_island.call():
+		cross_drop()
 		host.tool = Catalog.TOOL_EYE
 		return
 	var place := (kind == "tool" and id == Catalog.TOOL_TNT) or kind == "build"
@@ -642,6 +734,7 @@ func replacement_tool_for(tool_id: int) -> int:
 
 ## Opens or closes the kit toolbar panel.
 func toggle_kit() -> void:
+	kit_idle = 0.0
 	host.media.play("ui")
 	host.kit_open = not host.kit_open
 	if host.kit_open:

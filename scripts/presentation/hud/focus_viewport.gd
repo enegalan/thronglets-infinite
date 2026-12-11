@@ -4,6 +4,7 @@ class_name FocusViewport
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
 const AnimTune := preload("res://scripts/data/tune/anim_tune.gd")
+const FrameMorph := preload("res://scripts/presentation/hud/frame_morph.gd")
 
 ## Seconds the egg focus stays up after the starter egg lands.
 const EGG_FOCUS_HOLD := 0.45
@@ -33,11 +34,39 @@ const TALK_FALLBACK_WORLD := Vector2(256, 256)
 const FOCUS_CULL_MARGIN := Vector2(40.0, 48.0)
 ## Apple air height above which it draws in front of the focus scene (px).
 const APPLE_FRONT_LIFT := 14.0
+## Darkness of the screen around the focus frame (alpha).
+const FOCUS_DIM := 0.72
+## Tutorial bubble: seconds before it pops (the subject blinks first, video 1:44.3).
+const BUBBLE_DELAY := 0.1
+## Tutorial bubble: seconds it stays a flat line before opening (1:44.40 to 1:44.53).
+const BUBBLE_FLAT_T := 0.13
+## Tutorial bubble height while flat (fraction of full).
+const BUBBLE_FLAT := 0.15
+## Tutorial bubble tip height above the subject's feet (iso px, scaled by the focus zoom).
+const BUBBLE_TIP_LIFT := 16.0
+## Tutorial bubble glyph size (screen px).
+const BUBBLE_GLYPH := Vector2(20, 20)
+## Tutorial bubble minimum size (screen px).
+const BUBBLE_MIN := Vector2(46, 38)
+## Tutorial bubble frame animation step (ms), as world bubbles.
+const BUBBLE_FRAME_MS := 160.0
+## Tutorial bubble frame count.
+const BUBBLE_FRAMES := 5
 
 ## Main host owning focus layers, gaze console, tutorial sign, and anim time.
 var host: Node2D
 ## World camera rig used to center the focus cam on talk or egg subjects.
 var cam_rig: CameraRig
+## Wood frame grow progress: 0 hidden, 1 full size (FrameMorph).
+var frame_k := 0.0
+## Tappable tutorial speech bubble over the subject, inside the wood frame.
+var bubble: PanelContainer
+## Icon glyph inside [member bubble].
+var bubble_glyph: TextureRect
+## Seconds the current tutorial bubble has been up; -1 when none.
+var bubble_t := -1.0
+## Icon [member bubble_glyph] shows, or -1.
+var bubble_icon := -1
 ## Repaints one terrain chunk into the focus tilemap around the anchor.
 var on_paint_chunk: Callable
 ## Uploads the focus hole draw list to focus multimesh bands.
@@ -86,22 +115,29 @@ func sync_focus(delta: float) -> void:
 	if sim.game_over:
 		host.focus_on = false
 		host.focus_hold = 0.0
+		frame_k = 0.0
 		host.focus_dim.visible = false
 		host.focus_frame.visible = false
 		host.focus_box.visible = false
 		host.task_panel.visible = false
+		_show_sign(false)
+		_hide_bubble()
 		return
 	var event = str(sim.modal.get("event", "")) if not sim.modal.is_empty() else ""
 	var monolith_reveal = event == "monolith_appear"
-	var talk: bool = not sim.modal.is_empty() and Catalog.GAZE.has(event)
+	var talk: bool = is_talk()
 	var egg = starter_egg()
 	var falling = not egg.is_empty() and float(egg.get("air", 0.0)) > 0.0
 	if falling:
 		host.focus_hold = EGG_FOCUS_HOLD
 	elif host.focus_hold > 0.0:
 		host.focus_hold = maxf(0.0, host.focus_hold - delta)
-	var show_egg: bool = not talk and not egg.is_empty() and (falling or host.focus_hold > 0.0)
-	var show: bool = talk or show_egg or sim.tutorial_i >= 0
+	var show_egg: bool = not egg.is_empty() and (falling or host.focus_hold > 0.0)
+	var framed: bool = show_egg or (sim.tutorial.active() and sim.tutorial.shows_frame())
+	if framed and frame_k <= 0.0 and sim.glitch_t > 0.0:
+		framed = false
+	frame_k = FrameMorph.step(frame_k, framed, delta)
+	var show: bool = talk or frame_k > 0.0
 	var show_focus_overlay = show and not monolith_reveal
 	if show and not host.focus_on:
 		host.focus_on = true
@@ -111,11 +147,14 @@ func sync_focus(delta: float) -> void:
 	host.focus_dim.visible = show_focus_overlay
 	host.focus_frame.visible = show_focus_overlay
 	host.focus_box.visible = show_focus_overlay
-	host.task_panel.visible = not talk and sim.tutorial_i < 0
+	host.task_panel.visible = not talk and sim.tutorial.shows_goal()
 	if show_focus_overlay:
 		host.focus_port.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	else:
 		host.focus_port.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_sync_sign(talk)
+	if talk or frame_k < 1.0 or sim.tutorial.bubble_icon() < 0:
+		_hide_bubble()
 	if not show:
 		return
 	if monolith_reveal:
@@ -124,16 +163,6 @@ func sync_focus(delta: float) -> void:
 		return
 	var frame_layout: Control = host.talk_frame_rect if talk else host.egg_frame_rect
 	var frame: Rect2 = _layout_rect(frame_layout)
-	_apply_layout_rect(host.focus_frame, frame_layout)
-	if host.boot_seq.sign_button != null:
-		var signing = sim.tutorial_i >= 0 and not talk
-		host.boot_seq.sign_button.visible = signing
-		if signing:
-			host.boot_seq.sign_button.text = sim.dialogue.tutorial_line()
-			host.boot_seq.sign_button.position = (
-				frame.position + Vector2(SIGN_INSET_X, frame.size.y - SIGN_BOTTOM_OFFSET)
-			)
-			host.boot_seq.sign_button.size = Vector2(frame.size.x - SIGN_INSET_X * 2, SIGN_H)
 	var inner = frame.grow(-FOCUS_FRAME_INSET)
 	var hole = inner
 	if talk:
@@ -144,23 +173,164 @@ func sync_focus(delta: float) -> void:
 			inner.position,
 			Vector2(inner.size.x, maxf(FOCUS_HOLE_MIN_H, text.position.y - inner.position.y))
 		)
+	var zoom = FOCUS_ZOOM_TALK if talk else FOCUS_ZOOM_EGG
+	var subject = talk_iso()
+	var anchor = talk_world()
+	if not talk and not egg.is_empty():
+		subject = egg_iso(egg)
+		anchor = Vector2(float(egg.x), float(egg.y))
+	elif not talk:
+		anchor = sim.tutorial.focus_world()
+		subject = host.cam_rig.to_iso(anchor)
+		subject.y -= EGG_FOCUS_LIFT
+	var s := 1.0
+	var mid := frame.get_center()
+	var at := mid
+	if not talk and frame_k < 1.0:
+		var world_zoom: float = host.cam_rig.zoom_level
+		s = FrameMorph.scale(frame_k)
+		at = FrameMorph.center(
+			s, world_zoom / zoom, mid, host.get_viewport().get_canvas_transform() * subject
+		)
+		zoom = FrameMorph.zoom(zoom, world_zoom, s)
+	on_set_box.call(host.focus_frame, frame)
+	_place(host.focus_frame, frame, mid, at, s)
+	var shown_hole := FrameMorph.place(hole, mid, at, s)
 	var view_size = host.get_viewport_rect().size
-	var uv_pos = hole.position / view_size
-	var uv_end = hole.end / view_size
+	var uv_pos = shown_hole.position / view_size
+	var uv_end = shown_hole.end / view_size
 	host.focus_shade.set_shader_parameter("hole", Vector4(uv_pos.x, uv_pos.y, uv_end.x, uv_end.y))
+	host.focus_shade.set_shader_parameter("dim", FOCUS_DIM * (1.0 if talk else frame_k))
 	on_set_box.call(host.focus_box, hole)
+	_place(host.focus_box, hole, mid, at, s)
 	var pix = Vector2i(
 		maxi(int(hole.size.x), FOCUS_PORT_MIN), maxi(int(hole.size.y), FOCUS_PORT_MIN)
 	)
 	if host.focus_port.size != pix:
 		host.focus_port.size = pix
-	var zoom = FOCUS_ZOOM_TALK if talk else FOCUS_ZOOM_EGG
-	var subject = talk_iso() if talk else egg_iso(egg)
 	host.focus_cam_node.zoom = Vector2(zoom, zoom)
 	host.focus_cam_node.position = subject.snapped(Vector2(1.0 / zoom, 1.0 / zoom))
-	var anchor = talk_world() if talk else Vector2(float(egg.x), float(egg.y))
 	paint_focus(anchor)
 	on_write_focus_draws.call(focus_draws())
+	if not talk and frame_k >= 1.0 and sim.tutorial.bubble_icon() >= 0:
+		_sync_bubble(delta, shown_hole, zoom)
+	else:
+		_hide_bubble()
+
+
+## Builds the tappable tutorial bubble under [param parent]; taps go to [param on_tap].
+func build_bubble(parent: Control, on_tap: Callable) -> void:
+	bubble = PanelContainer.new()
+	bubble.visible = false
+	# Over the framed world (FocusBox 31, added before it) but under the frame (32).
+	bubble.z_index = 31
+	bubble.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	bubble.add_theme_stylebox_override("panel", host.ui_assets.speech_bubble_style())
+	bubble.gui_input.connect(
+		func(event: InputEvent) -> void:
+			var mouse := event as InputEventMouseButton
+			var touch := event as InputEventScreenTouch
+			if (
+				(mouse != null and mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT)
+				or (touch != null and touch.pressed)
+			):
+				bubble.accept_event()
+				on_tap.call()
+	)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	bubble.add_child(row)
+	bubble_glyph = TextureRect.new()
+	bubble_glyph.custom_minimum_size = BUBBLE_GLYPH
+	bubble_glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bubble_glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	bubble_glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(bubble_glyph)
+	var arrow := TextureRect.new()
+	arrow.texture = host.ui_assets.tex("res://resources/ui/sign_arrow.png")
+	arrow.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(arrow)
+	parent.add_child(bubble)
+
+
+## Pops the tutorial bubble in over the subject and keeps it on the subject's head.
+func _sync_bubble(delta: float, hole: Rect2, zoom: float) -> void:
+	var sim: ThrongletSim = ThrongletSimServer
+	var i := sim.tutorial.subject_slot()
+	if bubble == null or i < 0:
+		_hide_bubble()
+		return
+	var icon := sim.tutorial.bubble_icon()
+	if icon != bubble_icon:
+		bubble_icon = icon
+		bubble_glyph.texture = host.world_marks_ui.bark_icon(icon)
+		bubble_t = 0.0
+	bubble_t += delta
+	if bubble_t < BUBBLE_DELAY:
+		bubble.visible = false
+		return
+	var frame := int(host.anim_time * 1000.0 / BUBBLE_FRAME_MS) % BUBBLE_FRAMES
+	host.ui_assets.apply_bubble_frame(bubble, frame)
+	var size := bubble.get_combined_minimum_size().max(BUBBLE_MIN)
+	bubble.size = size
+	var opened := bubble_t >= BUBBLE_DELAY + BUBBLE_FLAT_T
+	bubble.pivot_offset = Vector2(size.x * 0.5, size.y)
+	bubble.scale = Vector2(1.0, 1.0 if opened else BUBBLE_FLAT)
+	var head: Vector2 = host.cam_rig.to_iso(Vector2(sim.pos_x[i], sim.pos_y[i]))
+	head.y -= BUBBLE_TIP_LIFT
+	var tip: Vector2 = hole.get_center() + (head - host.focus_cam_node.position) * zoom
+	bubble.position = Vector2(tip.x - size.x * 0.5, tip.y - size.y)
+	# Only inside the frame: a subject out of view has no bubble over the dim.
+	if not hole.has_point(tip):
+		bubble.visible = false
+		return
+	bubble.mouse_filter = Control.MOUSE_FILTER_STOP if opened else Control.MOUSE_FILTER_IGNORE
+	bubble.visible = true
+
+
+## Hides the tutorial bubble and resets its pop-in.
+func _hide_bubble() -> void:
+	bubble_t = -1.0
+	bubble_icon = -1
+	if bubble != null:
+		bubble.visible = false
+
+
+## True while the egg or tutorial wood frame is on screen, growing or shrinking.
+func frame_up() -> bool:
+	return frame_k > 0.0
+
+
+## Scales [param node], laid out on full-size [param r], by [param s] around [param at].
+func _place(node: Control, r: Rect2, mid: Vector2, at: Vector2, s: float) -> void:
+	node.scale = Vector2(s, s)
+	node.position = FrameMorph.place(r, mid, at, s).position
+
+
+## Places the tutorial sign: inside the full wood frame, or at the bottom of the screen
+## for steps without frame once the frame has shrunk away.
+func _sync_sign(talk: bool) -> void:
+	var sim: ThrongletSim = ThrongletSimServer
+	var text := sim.tutorial.line()
+	var framed := sim.tutorial.shows_frame()
+	var on := text != "" and not talk and (frame_k >= 1.0 if framed else frame_k <= 0.0)
+	_show_sign(on)
+	if not on:
+		return
+	var button: Button = host.boot_seq.sign_button
+	var frame: Rect2 = _layout_rect(host.egg_frame_rect)
+	var top := frame.size.y - SIGN_BOTTOM_OFFSET if framed else frame.size.y - SIGN_H
+	button.text = text
+	button.position = frame.position + Vector2(SIGN_INSET_X, top)
+	button.size = Vector2(frame.size.x - SIGN_INSET_X * 2, SIGN_H)
+
+
+## Shows or hides the tutorial sign button.
+func _show_sign(on: bool) -> void:
+	if host.boot_seq.sign_button != null:
+		host.boot_seq.sign_button.visible = on
 
 
 ## Global-ish rect of an editor layout guide Control under FocusOverlay.
@@ -238,10 +408,20 @@ func focus_sees(world_pos: Vector2, lift: float) -> bool:
 	return absf(delta.x) <= half.x and absf(delta.y) <= half.y
 
 
+## True while a console talk is open: a gaze talk or the player-name prompt, which lines
+## the thronglets up the same way.
+func is_talk() -> bool:
+	var sim: ThrongletSim = ThrongletSimServer
+	if sim.modal.is_empty():
+		return false
+	var event := str(sim.modal.get("event", ""))
+	return Catalog.GAZE.has(event) or event == "player_name"
+
+
 ## Builds y-sorted draw list for the focus hole.
 func focus_draws() -> Array:
 	var sim: ThrongletSim = ThrongletSimServer
-	var talk: bool = not sim.modal.is_empty() and Catalog.GAZE.has(str(sim.modal.event))
+	var talk: bool = is_talk()
 	var draws: Array = []
 	var egg_front: Array = []
 	var time = host.anim_time

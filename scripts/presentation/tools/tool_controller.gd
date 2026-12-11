@@ -258,7 +258,12 @@ func select_thronglet(tid: int) -> void:
 	host.market_sig = ""
 	host.selected = tid
 	host.selected_bld = -1
+	host.need_t = 0.0
 	if tid < 0 or tid >= sim.slot_count or sim.state[tid] == Catalog.ST_VACANT:
+		return
+	sim.tutorial.notify_by(tid, "tapped")
+	# The tutorial camera stays put: no follow zoom on a tap.
+	if host.cam_rig.locked:
 		return
 	host.cam_rig.clear_pan_goal()
 	host.cam_rig.request_zoom_in()

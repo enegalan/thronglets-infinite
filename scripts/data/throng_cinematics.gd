@@ -2,18 +2,51 @@ class_name ThrongCinematics
 extends Object
 
 ## Ordered thronglet body clips for one cinematic id.
-## Beat: clip (ThrongClips name), dur (s; <=0 = hold until advance), who (all|speaker|swarm|int).
+## Beat: clip (ThrongClips name), dur (s; <=0 = hold until advance), who (all|speaker|swarm|int),
+## once (optional, default false: play the clip once and hold its last frame instead of looping).
 const SEQUENCES := {
 	"unlock_celebrate":
 	[
 		{"clip": "ThrongA_LooktAtPlayerHappyNod_Spritesheet", "dur": 0.8, "who": "all"},
 		{"clip": "ThrongA_Celebrate_Spritesheet", "dur": 1.4, "who": "all"},
 	],
+	## The first thronglet hops out of the egg.
+	"hatch_hop":
+	[
+		{"clip": "ThrongA_Jump_High", "dur": 0.5, "who": "speaker"},
+	],
+	## Tutorial: blink, then puppy eyes held while the thronglet asks for something.
+	"tutorial_ask":
+	[
+		{"clip": "ThrongA_Default Blink", "dur": 0.1, "who": "speaker"},
+		{"clip": "ThrongA_PuppyDogEyes", "dur": 0.0, "who": "speaker"},
+	],
+	## Tutorial: back to default for a moment, then sad held.
+	"tutorial_sad":
+	[
+		{"clip": "ThrongA_Default", "dur": 0.3, "who": "speaker"},
+		{"clip": "ThrongA_Sad", "dur": 0.0, "who": "speaker"},
+	],
+	## Tutorial: happy with eyes closed after the first cares.
+	"tutorial_happy":
+	[
+		{"clip": "ThrongA_Happy", "dur": 0.0, "who": "speaker"},
+	],
+	## Tutorial: every thronglet stares wide-eyed once they see they are trapped.
+	"tutorial_fear":
+	[
+		{"clip": "ThrongA_InAwe", "dur": 0.0, "who": "all"},
+	],
 	## Probe-only: hold then timed celebrate.
 	"_probe_hold":
 	[
 		{"clip": "ThrongA_PuppyDogEyes", "dur": 0.0, "who": "all"},
 		{"clip": "ThrongA_Celebrate_Spritesheet", "dur": 0.5, "who": "all"},
+	],
+	## Probe-only: play once and hold the last frame.
+	"_probe_once":
+	[
+		{"clip": "ThrongA_Jump_VariantA_Spritesheet", "dur": 0.0, "who": "all", "once": true},
 	],
 	## Probe-only: speaker who vs swarm idle.
 	"_probe_who":

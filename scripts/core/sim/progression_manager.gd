@@ -84,6 +84,9 @@ static func pollution_percent(sim) -> float:
 static func can_unlock(sim, id: String) -> bool:
 	if bool(sim.unlocks.get(id, false)):
 		return false
+	# The intro tutorial hands out the care tools itself.
+	if sim.tutorial.withholds(id):
+		return false
 	# Market catalog entries are bought with gems; never auto-granted by conditions.
 	if Catalog.MARKET.has(id):
 		return false
@@ -318,7 +321,7 @@ static func apply_progression_hooks(sim, announce: bool = true) -> void:
 ## Celebration, sfx, and talk queued when an unlock fires.
 static func _on_granted(sim, id: String) -> void:
 	sim.sfx_queue.append("unlock_" + id)
-	sim.cinematic_seq.start("unlock_celebrate")
+	sim.cinematic_seq.start("unlock_celebrate", -1, false)
 	if Catalog.UNLOCK_TALK.has(id):
 		sim.dialogue._queue_talk(str(Catalog.UNLOCK_TALK[id]), {})
 	elif ProgressionCatalog.by_id(id).has("name"):

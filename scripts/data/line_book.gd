@@ -4,7 +4,6 @@ extends RefCounted
 ## Each key is one situation. The value is that situation's variant pool,
 ## not the whole localization dump.
 const POOL := {
-	"first_born": "3S02_THRONGLET",
 	"unlock_axe": "3S02_AXETOOL",
 	"unlock_hammer": "3S02_HAMMER",
 	"unlock_bathtub": "3S02_BATHTUB",
