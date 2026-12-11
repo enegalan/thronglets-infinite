@@ -8,6 +8,8 @@ extends Object
 ## - line: optional [LineBook table, row] shown on the wood sign.
 ## - frame: true while the wood frame is shown.
 ## - subject: what the wood frame looks at: "egg" or "first" (the first thronglet).
+## - hud: true shows the HUD (population, goal, kit) while the step runs. Without it the
+##   HUD is hidden when the step has a frame or a line, and shown otherwise.
 const STEPS := [
 	{"id": "egg", "wait": "egg_hatched", "frame": true, "subject": "egg"},
 	{

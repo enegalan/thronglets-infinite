@@ -174,12 +174,37 @@ func _run() -> void:
 	print("==== 5 Signs and close ====")
 	sim.tutorial.notify("egg_hatched")
 	_check(sim.tutorial.step_id() == "intro_creature", "events do not end a tap step")
+	_check(not sim.tutorial.hud_shown(), "HUD hidden while a framed step runs")
 	sim.tutorial.tap()
 	_check(sim.tutorial.step_id() == "intro_help", "tap → intro_help")
 	sim.tutorial.tap()
 	_check(sim.tutorial.step_id() == "intro_needs", "tap → intro_needs")
 	sim.tutorial.tap()
 	_check(not sim.tutorial.active(), "last tap closes the tutorial")
+	_check(sim.tutorial.hud_shown(), "HUD shown once the tutorial is over")
 	var talk_event := str(sim.talk_pending.get("event", sim.modal.get("event", "")))
 	_check(talk_event == "first_born", "closing queues the first_born talk ('%s')" % talk_event)
 	_check(not sim.count_unknown, "closing marks the population count as known")
+
+	print("==== 6 Wood frame grow and shrink ====")
+	var k := 0.0
+	var steps := 0
+	while k < 1.0 and steps < STEPS_MAX:
+		k = FrameMorph.step(k, true, DT)
+		steps += 1
+	_check(absf(steps * DT - FrameMorph.TIME) <= DT + 0.001, "frame grows in %.2f s" % (steps * DT))
+	_check(is_equal_approx(FrameMorph.scale(1.0), 1.0), "full progress is full size")
+	_check(
+		is_equal_approx(FrameMorph.scale(0.0), FrameMorph.SCALE_MIN), "start is the small rectangle"
+	)
+	var mid := Vector2(320, 180)
+	var target := Vector2(400, 220)
+	_check(FrameMorph.center(1.0, 0.5, mid, target) == mid, "full frame sits on its layout")
+	_check(FrameMorph.center(0.3, 0.5, mid, target) == target, "small frame sits on the subject")
+	var hole := Rect2(mid - Vector2(50, 40), Vector2(100, 80))
+	var small := FrameMorph.place(hole, mid, target, 0.25)
+	_check(small.get_center().is_equal_approx(target), "scaled hole stays centered on its point")
+	_check(is_equal_approx(FrameMorph.zoom(3.4, 1.0, 0.1), 10.0), "tiny frame keeps world scale")
+	_check(is_equal_approx(FrameMorph.zoom(3.4, 1.0, 0.8), 3.4), "big frame keeps focus zoom")
+	sim.tutorial.start()
+	_check(not sim.tutorial.hud_shown(), "egg step hides the HUD")

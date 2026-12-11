@@ -76,6 +76,16 @@ func shows_frame() -> bool:
 	return bool(step().get("frame", false))
 
 
+## True when the HUD shows during the current step (always once the tutorial is over).
+func hud_shown() -> bool:
+	if not active():
+		return true
+	var st := step()
+	if st.has("hud"):
+		return bool(st.hud)
+	return not shows_frame() and line() == ""
+
+
 ## True when the current step ends on a player tap.
 func waits_tap() -> bool:
 	return str(step().get("wait", "")) == "tap"

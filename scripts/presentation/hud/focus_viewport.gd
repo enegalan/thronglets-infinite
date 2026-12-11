@@ -4,6 +4,7 @@ class_name FocusViewport
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
 const AnimTune := preload("res://scripts/data/tune/anim_tune.gd")
+const FrameMorph := preload("res://scripts/presentation/hud/frame_morph.gd")
 
 ## Seconds the egg focus stays up after the starter egg lands.
 const EGG_FOCUS_HOLD := 0.45
@@ -33,11 +34,15 @@ const TALK_FALLBACK_WORLD := Vector2(256, 256)
 const FOCUS_CULL_MARGIN := Vector2(40.0, 48.0)
 ## Apple air height above which it draws in front of the focus scene (px).
 const APPLE_FRONT_LIFT := 14.0
+## Darkness of the screen around the focus frame (alpha).
+const FOCUS_DIM := 0.72
 
 ## Main host owning focus layers, gaze console, tutorial sign, and anim time.
 var host: Node2D
 ## World camera rig used to center the focus cam on talk or egg subjects.
 var cam_rig: CameraRig
+## Wood frame grow progress: 0 hidden, 1 full size (FrameMorph).
+var frame_k := 0.0
 ## Repaints one terrain chunk into the focus tilemap around the anchor.
 var on_paint_chunk: Callable
 ## Uploads the focus hole draw list to focus multimesh bands.
@@ -86,10 +91,12 @@ func sync_focus(delta: float) -> void:
 	if sim.game_over:
 		host.focus_on = false
 		host.focus_hold = 0.0
+		frame_k = 0.0
 		host.focus_dim.visible = false
 		host.focus_frame.visible = false
 		host.focus_box.visible = false
 		host.task_panel.visible = false
+		_show_sign(false)
 		return
 	var event = str(sim.modal.get("event", "")) if not sim.modal.is_empty() else ""
 	var monolith_reveal = event == "monolith_appear"
@@ -100,9 +107,12 @@ func sync_focus(delta: float) -> void:
 		host.focus_hold = EGG_FOCUS_HOLD
 	elif host.focus_hold > 0.0:
 		host.focus_hold = maxf(0.0, host.focus_hold - delta)
-	var show_egg: bool = not talk and not egg.is_empty() and (falling or host.focus_hold > 0.0)
-	var tutor_frame: bool = sim.tutorial.active() and sim.tutorial.shows_frame()
-	var show: bool = talk or show_egg or tutor_frame
+	var show_egg: bool = not egg.is_empty() and (falling or host.focus_hold > 0.0)
+	var framed: bool = show_egg or (sim.tutorial.active() and sim.tutorial.shows_frame())
+	if framed and frame_k <= 0.0 and sim.glitch_t > 0.0:
+		framed = false
+	frame_k = FrameMorph.step(frame_k, framed, delta)
+	var show: bool = talk or frame_k > 0.0
 	var show_focus_overlay = show and not monolith_reveal
 	if show and not host.focus_on:
 		host.focus_on = true
@@ -117,6 +127,7 @@ func sync_focus(delta: float) -> void:
 		host.focus_port.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	else:
 		host.focus_port.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_sync_sign(talk)
 	if not show:
 		return
 	if monolith_reveal:
@@ -125,16 +136,6 @@ func sync_focus(delta: float) -> void:
 		return
 	var frame_layout: Control = host.talk_frame_rect if talk else host.egg_frame_rect
 	var frame: Rect2 = _layout_rect(frame_layout)
-	_apply_layout_rect(host.focus_frame, frame_layout)
-	if host.boot_seq.sign_button != null:
-		var signing = sim.tutorial.line() != "" and not talk
-		host.boot_seq.sign_button.visible = signing
-		if signing:
-			host.boot_seq.sign_button.text = sim.tutorial.line()
-			host.boot_seq.sign_button.position = (
-				frame.position + Vector2(SIGN_INSET_X, frame.size.y - SIGN_BOTTOM_OFFSET)
-			)
-			host.boot_seq.sign_button.size = Vector2(frame.size.x - SIGN_INSET_X * 2, SIGN_H)
 	var inner = frame.grow(-FOCUS_FRAME_INSET)
 	var hole = inner
 	if talk:
@@ -145,16 +146,6 @@ func sync_focus(delta: float) -> void:
 			inner.position,
 			Vector2(inner.size.x, maxf(FOCUS_HOLE_MIN_H, text.position.y - inner.position.y))
 		)
-	var view_size = host.get_viewport_rect().size
-	var uv_pos = hole.position / view_size
-	var uv_end = hole.end / view_size
-	host.focus_shade.set_shader_parameter("hole", Vector4(uv_pos.x, uv_pos.y, uv_end.x, uv_end.y))
-	on_set_box.call(host.focus_box, hole)
-	var pix = Vector2i(
-		maxi(int(hole.size.x), FOCUS_PORT_MIN), maxi(int(hole.size.y), FOCUS_PORT_MIN)
-	)
-	if host.focus_port.size != pix:
-		host.focus_port.size = pix
 	var zoom = FOCUS_ZOOM_TALK if talk else FOCUS_ZOOM_EGG
 	var subject = talk_iso()
 	var anchor = talk_world()
@@ -165,10 +156,70 @@ func sync_focus(delta: float) -> void:
 		anchor = sim.tutorial.focus_world()
 		subject = host.cam_rig.to_iso(anchor)
 		subject.y -= EGG_FOCUS_LIFT
+	var s := 1.0
+	var mid := frame.get_center()
+	var at := mid
+	if not talk and frame_k < 1.0:
+		var world_zoom: float = host.cam_rig.zoom_level
+		s = FrameMorph.scale(frame_k)
+		at = FrameMorph.center(
+			s, world_zoom / zoom, mid, host.get_viewport().get_canvas_transform() * subject
+		)
+		zoom = FrameMorph.zoom(zoom, world_zoom, s)
+	on_set_box.call(host.focus_frame, frame)
+	_place(host.focus_frame, frame, mid, at, s)
+	var shown_hole := FrameMorph.place(hole, mid, at, s)
+	var view_size = host.get_viewport_rect().size
+	var uv_pos = shown_hole.position / view_size
+	var uv_end = shown_hole.end / view_size
+	host.focus_shade.set_shader_parameter("hole", Vector4(uv_pos.x, uv_pos.y, uv_end.x, uv_end.y))
+	host.focus_shade.set_shader_parameter("dim", FOCUS_DIM * (1.0 if talk else frame_k))
+	on_set_box.call(host.focus_box, hole)
+	_place(host.focus_box, hole, mid, at, s)
+	var pix = Vector2i(
+		maxi(int(hole.size.x), FOCUS_PORT_MIN), maxi(int(hole.size.y), FOCUS_PORT_MIN)
+	)
+	if host.focus_port.size != pix:
+		host.focus_port.size = pix
 	host.focus_cam_node.zoom = Vector2(zoom, zoom)
 	host.focus_cam_node.position = subject.snapped(Vector2(1.0 / zoom, 1.0 / zoom))
 	paint_focus(anchor)
 	on_write_focus_draws.call(focus_draws())
+
+
+## True while the egg or tutorial wood frame is on screen, growing or shrinking.
+func frame_up() -> bool:
+	return frame_k > 0.0
+
+
+## Scales [param node], laid out on full-size [param r], by [param s] around [param at].
+func _place(node: Control, r: Rect2, mid: Vector2, at: Vector2, s: float) -> void:
+	node.scale = Vector2(s, s)
+	node.position = FrameMorph.place(r, mid, at, s).position
+
+
+## Places the tutorial sign: inside the full wood frame, or at the bottom of the screen
+## for steps without frame once the frame has shrunk away.
+func _sync_sign(talk: bool) -> void:
+	var sim: ThrongletSim = ThrongletSimServer
+	var text := sim.tutorial.line()
+	var framed := sim.tutorial.shows_frame()
+	var on := text != "" and not talk and (frame_k >= 1.0 if framed else frame_k <= 0.0)
+	_show_sign(on)
+	if not on:
+		return
+	var button: Button = host.boot_seq.sign_button
+	var frame: Rect2 = _layout_rect(host.egg_frame_rect)
+	var top := frame.size.y - SIGN_BOTTOM_OFFSET if framed else frame.size.y - SIGN_H
+	button.text = text
+	button.position = frame.position + Vector2(SIGN_INSET_X, top)
+	button.size = Vector2(frame.size.x - SIGN_INSET_X * 2, SIGN_H)
+
+
+## Shows or hides the tutorial sign button.
+func _show_sign(on: bool) -> void:
+	if host.boot_seq.sign_button != null:
+		host.boot_seq.sign_button.visible = on
 
 
 ## Global-ish rect of an editor layout guide Control under FocusOverlay.

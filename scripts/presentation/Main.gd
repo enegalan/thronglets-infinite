@@ -353,6 +353,8 @@ var talk_console_rect: Control
 var focus_on := false
 ## Seconds focus overlay has been held open for framing ease-in.
 var focus_hold := 0.0
+## True while the tutorial or the wood frame keeps the play HUD hidden.
+var tutorial_hid_hud := false
 ## Catalog tool TextureButtons keyed by tool id for quick binding.
 var tool_buttons := {}
 ## Structure placement TextureButtons keyed by build kind id.
@@ -1123,12 +1125,17 @@ func _build_ui() -> void:
 	kit_toolbar.rebuild_bars()
 
 
-## Hide play HUD while an active tutorial step is driving the player.
+## Hides the play HUD while the wood frame is up or the tutorial step asks for it,
+## and brings it back once the frame has shrunk away.
 func _sync_tutorial() -> void:
 	if in_title or ThrongletSimServer.testing:
 		return
-	if ThrongletSimServer.tutorial.active():
+	var hide: bool = focus_viewport.frame_up() or not ThrongletSimServer.tutorial.hud_shown()
+	if hide:
 		_set_hud_shown(false)
+	elif tutorial_hid_hud:
+		_set_hud_shown(true)
+	tutorial_hid_hud = hide
 
 
 ## Toggle top HUD, menu button, FPS, kit tray, and save icon visibility.
@@ -1147,13 +1154,9 @@ func _set_hud_shown(shown: bool) -> void:
 		kit_toolbar.set_kit_shown(false)
 
 
-## Advance sim tutorial sign and restore HUD when the chain completes.
+## Player tapped the tutorial sign.
 func _advance_sign() -> void:
 	ThrongletSimServer.tutorial.tap()
-	if not ThrongletSimServer.tutorial.active():
-		_set_hud_shown(true)
-		if boot_seq.sign_button != null:
-			boot_seq.sign_button.visible = false
 
 
 ## Leave title mode, show world UI, and unpause simulation.

@@ -8,8 +8,9 @@ extends RefCounted
 
 ## Gravity on the falling egg (world px/s^2).
 const GRAVITY := 220.0
-## Seconds the egg holds in the sky before falling, while the intro glitch and frame play.
-const FALL_DELAY := 0.5
+## Seconds the egg holds in the sky before falling: the intro glitch, the wood frame
+## growing (0.5 s) and a short empty frame, as in the video (1:15.7 to 1:16.9).
+const FALL_DELAY := 1.0
 ## Length of the intro glitch before the first wood frame (s).
 const INTRO_GLITCH_T := 0.2
 ## Length of the landing shine and sparkle (s).
