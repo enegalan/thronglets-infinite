@@ -411,6 +411,11 @@ func _tick_one(i: int, dt: float, decay: float = -1.0, allow_seek: bool = true) 
 func _tick_life(i: int, dt: float, decay: float) -> bool:
 	# Returns false when the agent should not move/decide further this tick.
 	sim.world_entities._ensure_agent_timers(i)
+	# Hatch hop: the egg module moves the thronglet out of the shell.
+	if i == sim.egg_hatch.hop_i:
+		sim.dir_x[i] = 0.0
+		sim.dir_y[i] = 0.0
+		return false
 	# LiftProp: stand still while the haul rises to the head.
 	if i < sim.lift_t.size() and sim.lift_t[i] > 0.0:
 		sim.lift_t[i] = maxf(0.0, sim.lift_t[i] - dt)

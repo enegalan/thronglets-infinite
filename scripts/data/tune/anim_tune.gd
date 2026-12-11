@@ -27,7 +27,7 @@ const SNAP_STEP := 0.01
 const FPS := {}
 ## Global draw scale defaults for world animation keys.
 const SCALE := {
-	"egg": 0.4,
+	"egg": 0.37,
 }
 ## Per-frame scale overrides for world animation keys.
 const FRAME_SCALE := {
@@ -58,6 +58,15 @@ const FRAME_OFF := {
 		"2": Vector2(2, 2),
 		"3": Vector2(2, 2),
 		"4": Vector2(2, 2),
+		"5": Vector2(2, 2),
+		"6": Vector2(2, 2),
+		"7": Vector2(2, 2),
+		"8": Vector2(2, 2),
+		"9": Vector2(2, 2),
+		"10": Vector2(2, 2),
+		"11": Vector2(2, 2),
+		"12": Vector2(2, 2),
+		"13": Vector2(2, 2),
 	},
 }
 ## Per-frame rotation overrides for world animation keys.
@@ -69,11 +78,11 @@ const SPECIALS := [
 		"id": "egg",
 		"label": "HUEVO",
 		"group": "OBJETOS",
-		"start": 87,
-		"count": 5,
+		"start": 843,
+		"count": 14,
 		"fps": 4.0,
 		"where":
-		"World-sheet frames 87-91 (egg_0..4). ThrongAnimFrames.egg_anim picks by hatch/shake; bench loops at 4 fps.",
+		"World-sheet frames 843-856, cut from the Props atlas: whole, cracked, peek, empty shell, glows, landing shine. ThrongAnimFrames.egg_anim picks by SimEggHatch timers; bench loops at 4 fps.",
 	},
 	{
 		"id": "apple_bite",

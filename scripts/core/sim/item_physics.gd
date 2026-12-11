@@ -188,7 +188,7 @@ func tick_items(dt: float) -> void:
 		if it.dead or it.held:
 			continue
 		if int(it.kind) == Catalog.ITEM_EGG:
-			sim.world_tick._tick_egg(it, step_dt)
+			sim.egg_hatch.tick_egg(it, step_dt)
 			continue
 		if not has_physics(it):
 			continue

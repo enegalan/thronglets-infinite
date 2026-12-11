@@ -140,7 +140,7 @@ const BLINK_PHASE := 4
 ## Egg item preview frame rate.
 const EGG_FPS := 4.0
 ## Frames in the egg item sheet loop.
-const EGG_FRAMES := 5
+const EGG_FRAMES := 14
 ## Roundabout structure preview frame rate.
 const ROUND_FPS := 8.0
 ## Flower structure preview frame rate.

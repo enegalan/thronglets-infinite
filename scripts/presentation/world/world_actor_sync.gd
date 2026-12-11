@@ -46,10 +46,8 @@ const CARRY_LIFT := 12.0
 const FRUIT_MIN_GROWN := 0.15
 
 # Jitter / bob
-## Horizontal shake amplitude of a hatching egg.
-const EGG_SHAKE_X := 1.5
-## Vertical shake amplitude of a hatching egg.
-const EGG_SHAKE_Y := 1.0
+## Peak height of the first thronglet's hop out of the egg (screen px).
+const HATCH_HOP_LIFT := 16.0
 ## Shake amplitude for a shaking thronglet.
 const THRONG_SHAKE := 1.5
 ## Bob rate of an active building without a dedicated active sprite.
@@ -222,11 +220,6 @@ func sync() -> void:
 				item_scale = AnimTune.frame_scale("egg", egg_idx)
 				item_off = AnimTune.frame_offset("egg", egg_idx)
 				item_rot = AnimTune.frame_rot("egg", egg_idx)
-				if float(it.get("shake", 0.0)) > 0.0:
-					p2 += Vector2(
-						randf_range(-EGG_SHAKE_X, EGG_SHAKE_X),
-						randf_range(-EGG_SHAKE_Y, EGG_SHAKE_Y)
-					)
 				if lift > 0.0:
 					iso.push_iso(
 						egg_front,
@@ -700,7 +693,7 @@ func sync() -> void:
 			var tint: Color = Catalog.TINTS[int(sim.tint[i]) % Catalog.TINTS.size()]
 			if sim.state[i] == Catalog.ST_DEAD:
 				tint = Color.WHITE
-			var lift = 0.0
+			var lift = maxf(0.0, sim.egg_hatch.hop_arc(i)) * HATCH_HOP_LIFT
 			var doing = int(sim.act[i])
 			var riding = false
 			var prop_anchor = Vector2.INF
@@ -956,7 +949,7 @@ func push_throng_crowd_draws(draws: Array, ids: Array, time: float, far_view: bo
 		if throng_hidden_indoors(sim, i):
 			continue
 		var pos = Vector2(sim.pos_x[i], sim.pos_y[i])
-		var lift := 0.0
+		var lift := maxf(0.0, sim.egg_hatch.hop_arc(i)) * HATCH_HOP_LIFT
 		var sort_y := NAN
 		var riding := false
 		var frame = host._crowd_default_frame

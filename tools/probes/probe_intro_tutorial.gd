@@ -2,8 +2,10 @@ extends SceneTree
 ## Headless probe for the guided introduction (issue #4): SimTutorial steps, events and save.
 ## Run: godot --headless --path . -s res://tools/probes/probe_intro_tutorial.gd
 
-## Most egg taps the probe tries before giving up on hatching.
-const EGG_TAPS_MAX := 10
+## Egg step length the probe ticks with (s).
+const DT := 0.05
+## Most egg steps the probe runs while waiting for a stage.
+const STEPS_MAX := 200
 
 var sim: Node
 ## Count of failed assertions this run.
@@ -54,18 +56,34 @@ func _egg() -> Dictionary:
 	return {}
 
 
-## Fresh world with a landed starter egg and the tutorial on its first step.
+## Fresh world with a falling starter egg and the tutorial on its first step.
 func _fresh() -> void:
-	sim.world_entities._reset_world()
+	sim.world_entities._bootstrap_new()
+	sim.session_live = false
 	sim.ethics = []
 	sim.modal = {}
 	sim.talk_pending = {}
 	sim.gaze_queue.clear()
 	sim.tutorial.start()
-	sim.world_entities._spawn_starter_egg()
-	var egg := _egg()
-	if not egg.is_empty():
-		egg.air = 0.0
+
+
+## Ticks egg [param egg] for [param secs] seconds.
+func _tick_egg(egg: Dictionary, secs: float) -> void:
+	var t := 0.0
+	while t < secs - 0.001 and not egg.dead:
+		sim.egg_hatch.tick_egg(egg, DT)
+		t += DT
+
+
+## Ticks egg [param egg] until [param key] reaches zero; returns the seconds it took.
+func _tick_until_zero(egg: Dictionary, key: String) -> float:
+	var t := 0.0
+	var n := 0
+	while float(egg.get(key, 0.0)) > 0.0 and n < STEPS_MAX and not egg.dead:
+		sim.egg_hatch.tick_egg(egg, DT)
+		t += DT
+		n += 1
+	return t
 
 
 func _run() -> void:
@@ -79,22 +97,63 @@ func _run() -> void:
 	sim.tutorial.notify("ate")
 	_check(sim.tutorial.step_id() == "egg", "an unrelated event does not end the egg step")
 
-	print("==== 2 Hatch ====")
-	var taps := 0
-	while not _egg().is_empty() and taps < EGG_TAPS_MAX:
-		sim.dialogue._help_egg(_egg())
-		taps += 1
-	_check(_egg().is_empty(), "egg hatched after %d taps" % taps)
+	print("==== 2 Fall and shine ====")
+	var egg := _egg()
+	_check(sim.glitch_t >= SimEggHatch.INTRO_GLITCH_T, "new egg starts the intro glitch")
+	var air0 := float(egg.air)
+	_tick_egg(egg, SimEggHatch.FALL_DELAY * 0.5)
+	_check(is_equal_approx(float(egg.air), air0), "egg holds in the sky during the fall delay")
+	sim.egg_hatch.tap(egg)
+	_check(int(egg.hatch) == 0, "a tap on the airborne egg does nothing")
+	_tick_until_zero(egg, "air")
+	_check(float(egg.air) <= 0.0, "egg lands")
+	_check(float(egg.get("shine", 0.0)) > 0.0, "landing starts the shine")
+	var shine_t := _tick_until_zero(egg, "shine")
+	_check(
+		absf(shine_t - SimEggHatch.SHINE_T) <= DT + 0.001,
+		"shine lasts %.2f s (%.2f)" % [SimEggHatch.SHINE_T, shine_t]
+	)
+
+	print("==== 3 Taps and hatch ====")
+	_check(sim.EGG_NEED == 2, "the egg needs two taps")
+	sim.egg_hatch.tap(egg)
+	_check(int(egg.hatch) == 1 and float(egg.glow) > 0.0, "first tap cracks it and glows")
+	_tick_until_zero(egg, "glow")
+	_check(float(egg.get("inside", 0.0)) <= 0.0, "one tap does not hatch")
+	sim.egg_hatch.tap(egg)
+	_check(float(egg.get("inside", 0.0)) > 0.0, "second tap: thronglet peeks out")
+	_check(sim.living == 0, "no thronglet before it leaves the shell")
+	sim.egg_hatch.tap(egg)
+	_check(int(egg.hatch) == 2, "taps while hatching are ignored")
+	_check(sim.tutorial.step_id() == "egg", "egg step waits for the thronglet")
+	_tick_until_zero(egg, "inside")
+	_check(sim.living == 1, "thronglet born after the peek")
+	_check(float(egg.get("shell", 0.0)) > 0.0 and not egg.dead, "empty shell stays")
+	var born: int = sim.tutorial.subject
+	_check(sim.egg_hatch.hop_i == born and born >= 0, "first-born hops")
+	var start := Vector2(sim.pos_x[born], sim.pos_y[born])
+	_tick_egg(egg, SimEggHatch.HOP_T * 0.5)
+	_check(sim.egg_hatch.hop_arc(born) > 0.9, "hop is near its top at half time")
+	_check(sim.cinematic_seq.active(), "hop plays the jump clip")
+	_tick_until_zero(egg, "shell")
+	var landed := Vector2(sim.pos_x[born], sim.pos_y[born])
+	_check(egg.dead and _egg().is_empty(), "shell goes away")
+	_check(sim.egg_hatch.hop_i == -1, "hop ends with the shell")
+	_check(
+		landed.distance_to(start + SimEggHatch.HOP_OFFSET) < 0.5,
+		"thronglet lands at the hop point (%s)" % str(landed - start)
+	)
 	_check(sim.tutorial.step_id() == "intro_creature", "hatching moves to intro_creature")
 	_check(sim.tutorial.subject >= 0, "subject is the first-born slot")
 	_check(sim.tutorial.has_spot, "the hatch point is kept for the wood frame")
+	_check(sim.tutorial.spot.distance_to(start) < 0.5, "the wood frame stays on the egg spot")
 	_check(
 		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 0),
 		"intro_creature shows SYS.MESSAGES 0 ('%s')" % sim.tutorial.line()
 	)
 	_check(sim.talk_pending.is_empty() and sim.modal.is_empty(), "no first_born talk mid-tutorial")
 
-	print("==== 3 Save and load ====")
+	print("==== 4 Save and load ====")
 	var saved: Dictionary = sim.tutorial.save_data()
 	var subject: int = sim.tutorial.subject
 	sim.tutorial.finish()
@@ -112,7 +171,7 @@ func _run() -> void:
 	sim.peak = peak
 	sim.tutorial.load_data(saved)
 
-	print("==== 4 Signs and close ====")
+	print("==== 5 Signs and close ====")
 	sim.tutorial.notify("egg_hatched")
 	_check(sim.tutorial.step_id() == "intro_creature", "events do not end a tap step")
 	sim.tutorial.tap()

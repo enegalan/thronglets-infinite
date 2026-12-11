@@ -20,6 +20,7 @@ const SimAgentMoveScript := preload("res://scripts/core/sim/agent_move.gd")
 const SimAgentTickScript := preload("res://scripts/core/sim/agent_tick.gd")
 const SimCinematicSeqScript := preload("res://scripts/core/sim/cinematic_seq.gd")
 const SimTutorialScript := preload("res://scripts/core/sim/tutorial.gd")
+const SimEggHatchScript := preload("res://scripts/core/sim/egg_hatch.gd")
 
 ## Per-second drain on the fed need while a thronglet is alive.
 const DECAY_FED := 0.24
@@ -41,8 +42,8 @@ const MITOSIS_SPLIT_ALONG := 0.72
 const MITOSIS_OFFSET := 12.0
 ## Delay after hunger reaches zero before starvation death.
 const STARVE_GRACE := 30.0
-## Population milestone before the opening egg may hatch.
-const EGG_NEED := 4
+## Taps the starter egg needs to hatch (first cracks it, second opens it).
+const EGG_NEED := 2
 ## Drop height for the tutorial egg prop.
 const EGG_FALL := 140.0
 ## Lifetime of an unattended ball item before despawn.
@@ -585,6 +586,8 @@ var agent_tick: SimAgentTick
 var cinematic_seq: SimCinematicSeq
 ## Guided introduction state machine.
 var tutorial: SimTutorial
+## Starter egg fall, taps and hatch stages.
+var egg_hatch: SimEggHatch
 
 
 ## Initializes physics, island gen, save slot, and (debug builds) the dev test-mode seam.
@@ -604,6 +607,7 @@ func _ready() -> void:
 	agent_tick = SimAgentTickScript.new(self)
 	cinematic_seq = SimCinematicSeqScript.new(self)
 	tutorial = SimTutorialScript.new(self)
+	egg_hatch = SimEggHatchScript.new(self)
 	save_path = save_system.slot_path(SaveSystem.LIVE_SLOT)
 	world_seed = randi()
 	if OS.is_debug_build():

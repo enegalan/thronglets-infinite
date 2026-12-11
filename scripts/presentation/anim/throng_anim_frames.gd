@@ -77,10 +77,32 @@ const BIG_PROP_FRAME_BASE := 96
 const SMALL_PROP_FRAME_BASE := 24
 ## Bites on a fresh apple (shows the whole-apple prop frame).
 const APPLE_BITES := 3
-## Egg shake playback rate when the egg tune has no fps (fps).
-const EGG_FPS := 4.0
-## Number of frames in the egg shake loop.
-const EGG_SHAKE_FRAMES := 2
+## Egg sheet indices (AnimTune "egg"): whole egg, then its left and right wiggle.
+const EGG_WHOLE := 0
+## Cracked egg, then its left and right wiggle.
+const EGG_CRACKED := 3
+## Thronglet peeking out of the shell.
+const EGG_PEEK := 6
+## Empty shell after the hop.
+const EGG_EMPTY := 7
+## Glow outline on a tap of the whole egg.
+const EGG_GLOW := 8
+## Glow outline on a tap of the cracked egg.
+const EGG_CRACKED_GLOW := 9
+## First frame of the landing shine and sparkle.
+const EGG_SHINE := 10
+## Frames in the landing shine.
+const EGG_SHINE_N := 4
+## Idle wiggle period (s): one lean left, then one lean right (video 1:17-1:22).
+const EGG_WIGGLE_CYCLE := 1.0
+## Cycle time of the left lean (s).
+const EGG_WIGGLE_LEFT_AT := 0.1
+## Cycle time of the right lean (s).
+const EGG_WIGGLE_RIGHT_AT := 0.3
+## Length of each lean (s).
+const EGG_WIGGLE_T := 0.1
+## Per-egg phase offset of the wiggle so two eggs do not move together (s per id).
+const EGG_WIGGLE_SEED := 0.37
 
 ## Catalog icon ids mapped to rows in the large building/prop atlas band.
 const _BIG := {
@@ -496,17 +518,30 @@ func apple_frame(it: Dictionary) -> int:
 	return AnimTune.sheet_frame("apple_bite", clampi(2 - bites, 0, 2))
 
 
-## Egg hatch/shake animation metadata for item [param it].
+## Egg animation metadata for item [param it]: landing shine, tap glow, idle wiggle,
+## the thronglet peeking out and the empty shell (frames from SimEggHatch timers).
 func egg_anim(it: Dictionary, time: float) -> Dictionary:
-	var stage := int(it.get("hatch", 0))
-	var idx := 0
-	if float(it.get("shake", 0.0)) > 0.0:
-		var egg_fps := float(AnimTune.get_tune("egg").get("fps", EGG_FPS))
-		idx = 1 + posmod(int(time * egg_fps), EGG_SHAKE_FRAMES)
-	elif stage >= 3:
-		idx = 4
-	elif stage >= 1:
-		idx = 3
+	var cracked := int(it.get("hatch", 0)) >= 1
+	var idx := EGG_WHOLE
+	if float(it.get("shell", 0.0)) > 0.0:
+		idx = EGG_EMPTY
+	elif float(it.get("inside", 0.0)) > 0.0:
+		idx = EGG_PEEK
+	elif float(it.get("glow", 0.0)) > 0.0:
+		idx = EGG_CRACKED_GLOW if cracked else EGG_GLOW
+	elif float(it.get("shine", 0.0)) > 0.0:
+		var shown := SimEggHatch.SHINE_T - float(it.shine)
+		var step := clampi(int(shown / SimEggHatch.SHINE_T * EGG_SHINE_N), 0, EGG_SHINE_N - 1)
+		idx = EGG_SHINE + step
+	else:
+		var base := EGG_CRACKED if cracked else EGG_WHOLE
+		idx = base
+		if float(it.get("air", 0.0)) <= 0.0:
+			var beat := fposmod(time + float(it.get("id", 0)) * EGG_WIGGLE_SEED, EGG_WIGGLE_CYCLE)
+			if beat >= EGG_WIGGLE_LEFT_AT and beat < EGG_WIGGLE_LEFT_AT + EGG_WIGGLE_T:
+				idx = base + 1
+			elif beat >= EGG_WIGGLE_RIGHT_AT and beat < EGG_WIGGLE_RIGHT_AT + EGG_WIGGLE_T:
+				idx = base + 2
 	return {"frame": AnimTune.sheet_frame("egg", idx), "id": "egg", "idx": idx}
 
 

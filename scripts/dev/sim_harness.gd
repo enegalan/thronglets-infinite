@@ -11,6 +11,8 @@ const SMOKE_DT := 0.2
 const WALK_DT := 0.08
 ## Max dialogue choices taken while draining a talk modal before giving up.
 const MODAL_GUARD := 80
+## Max egg steps while waiting for a hatch to finish (well over its ~1 s of stages).
+const HATCH_GUARD := 60
 ## Max dialogue choices taken while draining modals after the super-island expansion.
 const MODAL_DRAIN_GUARD := 128
 ## Max SMOKE_DT steps to wait for the first mitosis.
@@ -1463,6 +1465,14 @@ func _check_opening(errors: Array) -> void:
 		errors.append("count mark")
 
 
+## Steps hatching egg [param egg] until its shell is gone.
+func _finish_hatch(egg: Dictionary) -> void:
+	var guard := 0
+	while not egg.dead and guard < HATCH_GUARD:
+		sim.egg_hatch.tick_egg(egg, WALK_DT)
+		guard += 1
+
+
 ## Smoke assertion for name modal validation, confirm flow, and persistence.
 func _check_player_name(errors: Array) -> void:
 	if str(sim.modal.get("event", "")) != "player_name":
@@ -1531,7 +1541,8 @@ func _run_checks() -> void:
 		egg.air = 0.0
 		egg.fall = 0.0
 		for _n in sim.EGG_NEED:
-			sim.dialogue._help_egg(egg)
+			sim.egg_hatch.tap(egg)
+		_finish_hatch(egg)
 		if sim.living != 1:
 			errors.append("hatch living %s" % sim.living)
 		if not egg.dead:
@@ -1554,7 +1565,8 @@ func _run_checks() -> void:
 		again.air = 0.0
 		again.hatch = 0
 		again.need = 1
-		sim.dialogue._help_egg(again)
+		sim.egg_hatch.tap(again)
+		_finish_hatch(again)
 		if sim.living != 1:
 			errors.append("second egg spawned multi")
 		if not again.dead:

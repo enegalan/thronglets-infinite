@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cojkhhmw6r08t"
-path="res://.godot/imported/Throng_Egg_Sparkle_4.png-ffbefed1cf3ea0ec69cf5436d0947aad.ctex"
+uid="uid://cnb6xt444ntn8"
+path="res://.godot/imported/0851.png-6d40f46a14460c4307c21f0a8c2a40c0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://resources/sprites/egg_fx/Throng_Egg_Sparkle_4.png"
-dest_files=["res://.godot/imported/Throng_Egg_Sparkle_4.png-ffbefed1cf3ea0ec69cf5436d0947aad.ctex"]
+source_file="res://resources/sprites/world/world_cells/0851.png"
+dest_files=["res://.godot/imported/0851.png-6d40f46a14460c4307c21f0a8c2a40c0.ctex"]
 
 [params]
 

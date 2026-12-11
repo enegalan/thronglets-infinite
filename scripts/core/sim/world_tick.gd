@@ -9,10 +9,6 @@ const PLANT_FEATURE_CLEAR := 6.0
 ## A queued tree seed is dropped if any building lies within this radius (px).
 const PLANT_BUILDING_CLEAR := 10.0
 
-# --- Egg ---
-## Downward acceleration of an airborne egg (px/s^2); tuned empirically.
-const EGG_GRAVITY := 220.0
-
 # --- Building loot ---
 ## Padding past a building's south edge when its loot spot is blocked (px, half a tile).
 const LOOT_APPROACH_PAD := 8.0
@@ -96,23 +92,6 @@ func _try_plant_tree(x: float, y: float) -> void:
 	if not sim.world_entities._building_at(x, y, PLANT_BUILDING_CLEAR).is_empty():
 		return
 	sim.world_entities._add_feature(Catalog.FEAT_TREE, x, y, 1, 0, true)
-
-
-## Airborne egg item fall and landing prompt when it touches ground.
-func _tick_egg(it: Dictionary, dt: float) -> void:
-	it.shake = maxf(0.0, float(it.get("shake", 0.0)) - dt)
-	var air = float(it.get("air", 0.0))
-	if air <= 0.0:
-		return
-	var fall = float(it.get("fall", 0.0)) + EGG_GRAVITY * dt
-	it.fall = fall
-	air = maxf(0.0, air - fall * dt)
-	it.air = air
-	if air <= 0.0:
-		it.air = 0.0
-		it.fall = 0.0
-		sim.notes.append("TOCA EL HUEVO CON LA MANO PARA AYUDAR.")
-		sim.sfx_queue.append("egg_land")
 
 
 ## South footprint edge used as haul loot approach point for a building.

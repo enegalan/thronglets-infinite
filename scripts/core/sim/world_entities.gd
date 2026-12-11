@@ -1013,12 +1013,7 @@ func _sandbox_strip_props() -> void:
 ## Drops the fixed falling egg item that begins the campaign before first hatch.
 func _spawn_starter_egg() -> void:
 	var it = _add_item(Catalog.ITEM_EGG, IslandGen.ISLAND_MID, IslandGen.ISLAND_MID, 0)
-	it.fixed = true
-	it.air = sim.EGG_FALL
-	it.fall = 0.0
-	it.hatch = 0
-	it.need = sim.EGG_NEED
-	it.shake = 0.0
+	sim.egg_hatch.prime(it)
 	sim.notes.append("UN HUEVO CAE DEL CIELO.")
 	sim.sfx_queue.append("egg_fall")
 
@@ -1073,6 +1068,8 @@ func _reset_world() -> void:
 	sim._shaping_island = false
 	sim.special_biomes = {}
 	sim.glitch_t = 0.0
+	sim.egg_hatch.hop_i = -1
+	sim.egg_hatch.hop_u = 0.0
 	sim.gaze_home.clear()
 	sim.barks.clear()
 	sim.wash_fx_pending.clear()

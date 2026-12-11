@@ -10,6 +10,11 @@ const SEQUENCES := {
 		{"clip": "ThrongA_LooktAtPlayerHappyNod_Spritesheet", "dur": 0.8, "who": "all"},
 		{"clip": "ThrongA_Celebrate_Spritesheet", "dur": 1.4, "who": "all"},
 	],
+	## The first thronglet hops out of the egg (issue #4, 1:24).
+	"hatch_hop":
+	[
+		{"clip": "ThrongA_Jump_High", "dur": 0.5, "who": "speaker"},
+	],
 	## Probe-only: hold then timed celebrate.
 	"_probe_hold":
 	[

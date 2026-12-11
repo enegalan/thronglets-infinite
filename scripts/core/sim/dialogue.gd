@@ -173,16 +173,6 @@ const MONOLITH_SPAWN_DUR := 1.4
 ## Minimum glitch effect time after touching a monolith.
 const MONOLITH_GLITCH_T := 0.75
 
-# --- Egg ---
-## Egg shake time per player click.
-const EGG_SHAKE_T := 0.35
-## Fed, fun, and clean of the first hatched thronglet.
-const FIRST_BORN_NEED := 50.0
-## Initial cooldown of the first hatched thronglet.
-const FIRST_BORN_COOL := 4.0
-## Shake time of the first hatched thronglet.
-const HATCH_SHAKE_T := 0.45
-
 var sim
 
 
@@ -1493,46 +1483,6 @@ func _unlock_all() -> void:
 	sim.unlocks["flower"] = true
 	sim.unlocks["sculpture"] = true
 	sim.unlock_serial += 1
-
-
-## Player click on egg advances hatch counter, shake feedback, and crack audio.
-func _help_egg(it: Dictionary) -> void:
-	if it.is_empty() or it.dead or int(it.kind) != Catalog.ITEM_EGG:
-		return
-	if float(it.get("air", 0.0)) > 0.0:
-		return
-	it.hatch = int(it.get("hatch", 0)) + 1
-	it.shake = EGG_SHAKE_T
-	sim.sfx_queue.append("egg_crack")
-	if int(it.hatch) >= int(it.get("need", sim.EGG_NEED)):
-		_hatch_egg(it)
-	elif int(it.hatch) == 1:
-		sim.notes.append("SIGUE TOCANDALO. QUIERE NACER.")
-
-
-## Finishes egg: removes item, spawns first thronglet if colony empty, opens first_born talk.
-func _hatch_egg(it: Dictionary) -> void:
-	if it.is_empty() or it.dead:
-		return
-	var x = float(it.x)
-	var y = float(it.y)
-	it.dead = true
-	if sim.hand_id == int(it.id):
-		sim.hand_id = -1
-	if sim.peak > 0 or sim.living > 0:
-		return
-	var id = sim.world_entities._push_slot(
-		x, y, FIRST_BORN_NEED, FIRST_BORN_NEED, FIRST_BORN_NEED, FIRST_BORN_COOL, 0
-	)
-	if id >= 0:
-		sim.shake_t[id] = HATCH_SHAKE_T
-	_know_count()
-	sim.sfx_queue.append("egg_hatch")
-	sim.sfx_queue.append("hatch")
-	if sim.tutorial.active():
-		sim.tutorial.hatched(id)
-	else:
-		_queue_talk("first_born", {})
 
 
 ## Sets the default tool and building unlock table for a new colony.
