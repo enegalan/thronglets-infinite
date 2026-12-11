@@ -96,6 +96,7 @@ func finish() -> void:
 	step_i = -1
 	subject = -1
 	has_spot = false
+	pen.clear()
 	_enter_step()
 	_open_care()
 
@@ -415,3 +416,4 @@ func load_data(data: Dictionary) -> void:
 		_enter_step(false)
 		return
 	step_i = -1
+	pen.clear()

@@ -157,12 +157,14 @@ func _run() -> void:
 	var saved: Dictionary = sim.tutorial.save_data()
 	var subject: int = sim.tutorial.subject
 	sim.tutorial.finish()
+	_check(not sim.tutorial.pen.walled, "finish() drops the clearing's wall")
 	sim.tutorial.load_data(saved)
 	_check(sim.tutorial.step_id() == "intro_creature", "step survives save/load")
 	_check(sim.tutorial.subject == subject, "subject survives save/load")
 	_check(sim.tutorial.has_spot, "hatch point survives save/load")
 	sim.tutorial.load_data({})
 	_check(not sim.tutorial.active(), "a save without a tutorial step has finished it")
+	_check(not sim.tutorial.pen.walled, "a finished save drops the clearing's wall")
 	sim.tutorial.load_data(saved)
 	# finish() above opened the care tools; a real save keeps them locked mid-tutorial.
 	for key in SimTutorial.CARE_KEYS:
