@@ -1435,7 +1435,7 @@ func _scatter(cx: int, cy: int, biome: String) -> void:
 
 ## Places a rooted feature when campaign spacing and footprint rules pass, then indexes cells.
 func _add_feature(
-	kind: int, x: float, y: float, hp: int, ore: int, rooted: bool = false
+	kind: int, x: float, y: float, hp: int, ore: int, rooted: bool = false, spaced: bool = true
 ) -> Dictionary:
 	var at = Catalog.snap_world(x, y)
 	x = at.x
@@ -1448,7 +1448,7 @@ func _add_feature(
 	if not _is_mine_node(kind) and _near_mine_node(x, y):
 		return {}
 	# Campaign scatter keeps props spaced; sandbox places adjacent rocks/trees freely.
-	if not sim.sandbox_mode and _feature_crowded(x, y, kind):
+	if spaced and not sim.sandbox_mode and _feature_crowded(x, y, kind):
 		return {}
 	var cells = sim.building_sim._footprint_cells(x, y, Catalog.footprint_for_feature(kind))
 	if rooted and not sim.sandbox_mode and not sim.building_sim._footprint_holds(cells):

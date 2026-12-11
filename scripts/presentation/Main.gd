@@ -359,6 +359,8 @@ var focus_hold := 0.0
 var tutorial_hid_hud := false
 ## True while a tutorial step hides the kit button and tray under a shown HUD.
 var tutorial_hid_kit := false
+## Tutorial step whose camera pan already started.
+var camera_moved_for := ""
 ## Tutorial step that last opened the kit by itself.
 var kit_opened_for := ""
 ## Round button that opens and closes the kit.
@@ -657,6 +659,11 @@ func _process(delta: float) -> void:
 		world_boot.sync_water_animation(self, anim_time)
 	var _focus := get_viewport().gui_get_focus_owner()
 	var _typing := _focus is LineEdit or _focus is TextEdit
+	cam_rig.locked = (
+		not in_title
+		and not ThrongletSimServer.sandbox_mode
+		and ThrongletSimServer.tutorial.active()
+	)
 	cam_rig.move(delta, _typing, false)
 	# TODO: Condition looks hacky: str(sim.modal.get("event", "")) == "monolith_appear"
 	# Cinematic focus (e.g. monolith appearance)
@@ -1168,6 +1175,10 @@ func _sync_tutorial() -> void:
 		kit_button.visible = true
 		kit_toolbar.set_kit_shown(kit_open)
 	tutorial_hid_kit = no_kit
+	var look: Vector2 = tutorial.camera_world()
+	if look != Vector2.INF and camera_moved_for != tutorial.step_id():
+		camera_moved_for = tutorial.step_id()
+		cam_rig.request_focus_world(look)
 	if not hide and tutorial.opens_kit() and kit_opened_for != tutorial.step_id():
 		kit_opened_for = tutorial.step_id()
 		kit_toolbar.set_open(true)

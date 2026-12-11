@@ -3,8 +3,7 @@ extends RefCounted
 
 ## Starter egg: waits in the sky while the intro glitch plays, falls, shines once on landing,
 ## glows on each tap and hatches in stages: the thronglet peeks out of the shell, hops out
-## and the empty shell stays a moment before it vanishes. Timings follow the 1:16-1:25
-## references of issue #4.
+## and the empty shell stays a moment before it vanishes.
 
 ## Gravity on the falling egg (world px/s^2).
 const GRAVITY := 220.0

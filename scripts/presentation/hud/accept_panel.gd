@@ -1,7 +1,7 @@
 extends RefCounted
 class_name AcceptPanel
 
-## Wooden Yes/No panel of the tutorial (issue #4, video 4:00). It slides down from the
+## Wooden Yes/No panel of the tutorial. It slides down from the
 ## top edge with the step's question. No dodges to another place up to three times, then
 ## only Yes is left; Yes ends the step (SimTutorial.accept saves the game).
 
@@ -11,7 +11,7 @@ const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const SIZE := Vector2(272, 112)
 ## Panel top when it is down (px from the screen top).
 const REST_Y := 82.0
-## Seconds the slide down takes (4:00.26 to 4:00.86).
+## Seconds the slide down takes.
 const SLIDE_T := 0.6
 ## Button size (px).
 const BUTTON := Vector2(80, 44)

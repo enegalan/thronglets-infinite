@@ -1,17 +1,30 @@
 extends RefCounted
 class_name TutorialHand
 
-## Animated tutorial hand (issue #4). With the kit closed it bobs over the kit button
-## (video 2:00); with it open it loops a demo from the step's kit item to the subject:
-## drag and release (apple, ball, 2:03 and 2:30) or drag and scrub (sponge, 3:04).
-## In "tap" steps it points at the subject and taps it (3:30). It hides while the
-## player drags something.
+## Animated tutorial hand. With the kit closed it bobs over the kit button;
+## with it open it loops a demo from the step's kit item to the subject:
+## drag and release or drag and scrub.
+## In "tap" steps it points at the subject and taps it. It hides while the
+## player drags something. In "pinch" steps it pinches a rock of the clearing's gate and
+## lifts it.
 
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 
 const HAND_POINT_A := "res://resources/ui/atlas/Sprites-UITutorial/UI_Tutorial_HandPointA.png"
 const HAND_POINT_B := "res://resources/ui/atlas/Sprites-UITutorial/UI_Tutorial_HandPointB.png"
 const HAND_TOUCH := "res://resources/ui/atlas/Sprites-UITutorial/UI_Tutorial_HandTouch.png"
+const HAND_PINCH_OPEN := "res://resources/ui/atlas/Sprites-UITutorial/UI_Tutorial_HandPinch_0.png"
+const HAND_PINCH_SHUT := "res://resources/ui/atlas/Sprites-UITutorial/UI_Tutorial_HandPinch_1.png"
+## Pinch point between thumb and index in the HandPinch sprites (px).
+const TIP_PINCH := Vector2(6, 14)
+## Pinch loop: seconds pointing, then open over the rock, then pinched.
+const PINCH_POINT_T := 0.5
+const PINCH_OPEN_T := 0.5
+const PINCH_HOLD_T := 3.0
+## Height the pinched hand lifts while it holds (px).
+const PINCH_LIFT := 14.0
+## Height of a rock's middle above its ground point (iso px).
+const ROCK_MID := 8.0
 ## Fingertip in the mirrored PointA sprite (px): the hand points right.
 const TIP_POINT_A := Vector2(30, 3)
 ## Fingertip in the mirrored PointB sprite (px): the hand points down-right.
@@ -88,11 +101,13 @@ func sync(delta: float, hud_on: bool) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	var want := str(sim.tutorial.step().get("hand", ""))
 	var i := sim.tutorial.subject_slot()
-	if want == "" or not hud_on or i < 0 or not host.kit_drag.is_empty():
+	if want == "" or not hud_on or i < 0 or not host.kit_drag.is_empty() or sim.held_kind != "":
 		_hide()
 		return
 	var cell := _item_button(str(sim.tutorial.step().get("unlock", "")))
-	var now := want if want == "tap" or (host.kit_open and cell != null) else "bob"
+	var now := (
+		want if want == "tap" or want == "pinch" or (host.kit_open and cell != null) else "bob"
+	)
 	if now != mode:
 		mode = now
 		t = 0.0
@@ -102,6 +117,13 @@ func sync(delta: float, hud_on: bool) -> void:
 		return
 	if mode == "tap":
 		_tap(Vector2(sim.pos_x[i], sim.pos_y[i]))
+		return
+	if mode == "pinch":
+		var rock: Dictionary = sim.tutorial.pen.gate_rock()
+		if rock.is_empty():
+			_hide()
+			return
+		_pinch(Vector2(float(rock.x), float(rock.y)))
 		return
 	var from: Vector2 = cell.get_global_rect().get_center()
 	var at: Vector2 = (
@@ -129,6 +151,24 @@ func _tap(feet: Vector2) -> void:
 	_pose(HAND_POINT_B if b else HAND_POINT_A, TIP_TAP_B if b else TIP_TAP_A, false)
 	var head: Vector2 = host.cam_rig.to_iso(feet) - Vector2(0, TAP_HEAD)
 	var tip: Vector2 = head + (TAP_ON if b else TAP_NEAR)
+	_place(host.get_viewport().get_canvas_transform() * tip)
+	icon.visible = false
+
+
+## Rock pinch: PointA beside the rock, open pinch on it, then pinched and lifting.
+func _pinch(ground: Vector2) -> void:
+	var u := fmod(t, PINCH_POINT_T + PINCH_OPEN_T + PINCH_HOLD_T)
+	var rock: Vector2 = host.cam_rig.to_iso(ground) - Vector2(0, ROCK_MID)
+	var tip: Vector2 = rock
+	if u < PINCH_POINT_T:
+		_pose(HAND_POINT_A, TIP_TAP_A, false)
+		tip += TAP_NEAR
+	elif u < PINCH_POINT_T + PINCH_OPEN_T:
+		_pose(HAND_PINCH_OPEN, TIP_PINCH, false)
+	else:
+		_pose(HAND_PINCH_SHUT, TIP_PINCH, false)
+		var k := (u - PINCH_POINT_T - PINCH_OPEN_T) / PINCH_HOLD_T
+		tip.y -= PINCH_LIFT * sin(PI * k)
 	_place(host.get_viewport().get_canvas_transform() * tip)
 	icon.visible = false
 

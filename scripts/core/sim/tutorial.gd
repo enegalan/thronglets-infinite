@@ -13,6 +13,10 @@ const LOW_NEED := 30.0
 ## Seconds of mitosis charge left when the "charging" event goes out, so the wood frame
 ## grows while the thronglet charges (video 3:44.8 to the split at 3:46.6).
 const MITOSIS_LEAD := 1.8
+## Seconds of each short glitch burst listed in a step's "bursts".
+const BURST_T := 0.15
+## How far from the clearing center to the gate the camera looks in the reveal (0..1).
+const CAMERA_GATE := 0.75
 
 var sim
 
@@ -30,11 +34,14 @@ var scene := ""
 var step_t := 0.0
 ## Unlock keys the player has not used yet since the tutorial unlocked them ("!" badge).
 var fresh := {}
+## Closed clearing the thronglets escape from.
+var pen: TutorialPen
 
 
 ## Binds to the simulation server.
 func _init(sim_ref) -> void:
 	sim = sim_ref
+	pen = TutorialPen.new(sim_ref)
 
 
 ## True while a tutorial step is running.
@@ -63,6 +70,7 @@ func start() -> void:
 	for key in CARE_KEYS:
 		sim.unlocks[key] = false
 	sim.unlock_serial += 1
+	pen.build()
 	_enter_step()
 
 
@@ -145,6 +153,22 @@ func kit_shown() -> bool:
 	return bool(step().get("kit_shown", true))
 
 
+## Goal banner text forced by the current step ("goal_row"), or empty.
+func goal_text() -> String:
+	var ref: Array = step().get("goal_row", [])
+	if ref.size() != 2:
+		return ""
+	var text := LineBook.row(str(ref[0]), int(ref[1])).strip_edges()
+	return text.trim_prefix("'").trim_suffix("'").strip_edges().trim_suffix(".").to_upper()
+
+
+## World point the camera pans to in the current step, or [constant Vector2.INF].
+func camera_world() -> Vector2:
+	if str(step().get("camera", "")) == "gate":
+		return pen.mid.lerp(pen.gate_world(), CAMERA_GATE)
+	return Vector2.INF
+
+
 ## True when the goal banner shows: once the tutorial is over, or in steps with "goal".
 func shows_goal() -> bool:
 	return not active() or bool(step().get("goal", false))
@@ -187,13 +211,23 @@ func used(key: String) -> void:
 func tick(delta: float) -> void:
 	if not active():
 		return
+	var was := step_t
 	step_t += delta
+	for at in step().get("bursts", []):
+		if was < float(at) and step_t >= float(at):
+			sim.glitch_t = maxf(sim.glitch_t, BURST_T)
 	match str(step().get("wait", "")):
 		"time":
 			if step_t >= float(step().get("time", 0.0)):
 				_advance()
 		"living":
 			if sim.living >= int(step().get("count", 0)):
+				_advance()
+		"pen_open":
+			if pen.check_open() or pen.open:
+				_advance()
+		"escaped":
+			if pen.escaped():
 				_advance()
 
 
@@ -246,6 +280,7 @@ func _advance() -> void:
 		return
 	step_i = -1
 	_enter_step()
+	pen.clear()
 	_open_care()
 	sim.dialogue._know_count()
 	if sim.living > 0 and sim.dialogue._ethics_choice("first_born") == -1:
@@ -308,6 +343,7 @@ func save_data() -> Dictionary:
 	}
 	if has_spot:
 		data["tutorial_spot"] = [spot.x, spot.y]
+	data["tutorial_pen"] = pen.save_data()
 	return data
 
 
@@ -324,6 +360,7 @@ func load_data(data: Dictionary) -> void:
 		fresh[str(key)] = true
 	if data.has("tutorial_step"):
 		step_i = TutorialSteps.index_of(str(data.tutorial_step))
+		pen.load_data(data.get("tutorial_pen", {}), step_i >= 0)
 		_enter_step(false)
 		return
 	step_i = -1

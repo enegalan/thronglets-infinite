@@ -1,7 +1,7 @@
 class_name FrameMorph
 extends RefCounted
 
-## Wood frame grow and shrink (issue #4, video 1:58.9 and 2:16.8). The framed picture
+## Wood frame grow and shrink. The framed picture
 ## scales between full size and a small rectangle on the subject; once it is no bigger
 ## than the world it sits on the subject and keeps world scale inside the hole.
 

@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless probe for the guided introduction (issue #4): SimTutorial steps, events and save.
+## Headless probe for the guided introduction: SimTutorial steps, events and save.
 ## Run: godot --headless --path . -s res://tools/probes/probe_intro_tutorial.gd
 
 ## Egg step length the probe ticks with (s).
@@ -170,6 +170,8 @@ func _run() -> void:
 	_check(sim.tutorial.step_id() == "egg", "old save without thronglets restarts the tutorial")
 	sim.peak = peak
 	sim.tutorial.load_data(saved)
+	# The legacy restart above rebuilt the gate, so the saved gate rocks are gone.
+	sim.tutorial.pen.build()
 
 	print("==== 5 Signs and close ====")
 	sim.tutorial.notify("egg_hatched")
@@ -189,7 +191,9 @@ func _run() -> void:
 	_check(goal == "CUIDA A LOS TROPELES", "goal is CARE FOR THEM ('%s')" % goal)
 	_mitosis_steps(subject)
 	_four_steps(subject)
-	_check(not sim.tutorial.active(), "help sign closes the tutorial")
+	_escape_steps(subject)
+	_check(not sim.tutorial.active(), "zoom and pan sign closes the tutorial")
+	_check(not sim.tutorial.pen.walled, "the clearing's wall drops with the tutorial")
 	for key in SimTutorial.CARE_KEYS:
 		_check(bool(sim.unlocks.get(key, false)), "%s unlocked once the tutorial is over" % key)
 	_check(not sim.cinematic_seq.active(), "closing stops the tutorial scene")
@@ -448,3 +452,59 @@ func _four_steps(subject: int) -> void:
 		)
 		sim.tutorial.tap()
 	_check(sim.cinematic_seq.clip_for(other) == "", "fear scene ends with the tutorial")
+
+
+## Closed clearing, camera reveal, rock pinch and escape, then the wider world signs.
+func _escape_steps(subject: int) -> void:
+	print("==== 12 Escape from the clearing ====")
+	var pen: TutorialPen = sim.tutorial.pen
+	_check(sim.tutorial.step_id() == "escape_goal", "help sign → escape_goal")
+	_check(pen.walled and pen.gate.size() >= 3, "gate has %d loose rocks" % pen.gate.size())
+	var rock: Dictionary = pen.gate_rock()
+	_check(sim.world_entities._feature_movable(rock), "gate rocks can be grabbed")
+	var side := pen.mid + Vector2(1, -1).normalized() * (TutorialPen.PEN_R + 4.0)
+	_check(sim.collision._move_blocked(side.x, side.y), "wall band blocks the thronglets")
+	var inside := pen.mid + Vector2(TutorialPen.PEN_R * 0.5, 0)
+	_check(not pen.blocks(inside.x, inside.y), "inside the clearing is free")
+	var goal: String = sim.dialogue.goal_line()
+	_check(goal == "AYÚDALOS A ESCAPAR", "goal is HELP THEM ESCAPE ('%s')" % goal)
+	_check(sim.tutorial.camera_world() != Vector2.INF, "escape_goal pans the camera to the gate")
+	sim.glitch_t = 0.0
+	sim.tutorial.tick(0.2)
+	_check(sim.glitch_t > 0.0, "glitch burst during the camera pan")
+	_check(sim.tutorial.step().get("hand", "") == "pinch", "hand pinches a gate rock")
+	_check(pen.lure(subject) == Vector2.ZERO, "no lure while the gate is shut")
+	rock.lifted = true
+	rock.x = float(rock.x) + 30.0
+	sim.tutorial.tick(0.0)
+	_check(sim.tutorial.step_id() == "escape_goal", "a lifted rock does not open the gap yet")
+	rock.lifted = false
+	sim.tutorial.tick(0.0)
+	_check(sim.tutorial.step_id() == "escape" and pen.open, "rock set down → gap open, escape")
+	var slot: Vector2 = pen.slots[pen.gate.find(int(rock.id))]
+	var hole := pen.mid + (slot - pen.mid).normalized() * (TutorialPen.PEN_R + 4.0)
+	_check(not pen.blocks(hole.x, hole.y), "the gap lets the thronglets through")
+	_check(pen.blocks(side.x, side.y), "the rest of the wall still blocks")
+	var lure := pen.lure(subject)
+	_check(lure != Vector2.ZERO, "thronglets head for the gap")
+	sim.tutorial.tick(1.0)
+	_check(sim.tutorial.step_id() == "escape", "nobody out yet")
+	var out := pen.mid + (slot - pen.mid).normalized() * (TutorialPen.ESCAPE_R + 8.0)
+	sim.spatial._set_agent_pos(subject, out.x, out.y)
+	sim.tutorial.tick(0.0)
+	_check(sim.tutorial.step_id() == "wider", "a thronglet out → wider")
+	_check(pen.lure(subject) == Vector2.ZERO, "escaped thronglets stop heading for the gap")
+	for row in [21, 71]:
+		_check(
+			sim.tutorial.line() == LineBook.row("SYS.MESSAGES", row),
+			"%s shows SYS.MESSAGES %d" % [sim.tutorial.step_id(), row]
+		)
+		_check(not sim.tutorial.hud_shown(), "%s hides the HUD" % sim.tutorial.step_id())
+		sim.tutorial.tap()
+	var saved := pen.save_data()
+	var copy := TutorialPen.new(sim)
+	copy.load_data(saved, true)
+	_check(
+		copy.walled and copy.open and copy.gate == pen.gate and copy.slots == pen.slots,
+		"pen survives save and load"
+	)

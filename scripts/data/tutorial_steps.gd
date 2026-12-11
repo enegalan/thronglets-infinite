@@ -1,7 +1,7 @@
 class_name TutorialSteps
 extends Object
 
-## Guided introduction steps in play order (issue #4).
+## Guided introduction steps in play order.
 ## Keys per step:
 ## - id: unique step id, saved in the game file.
 ## - wait: "tap" (the player taps the wood sign or frame), "bubble" (the player taps the
@@ -15,6 +15,12 @@ extends Object
 ## - still: true keeps the subject in place; "all" keeps every thronglet in place.
 ## - wait "living" ends the step when the colony has "count" living thronglets.
 ## - glitch: seconds of screen glitch started when the step begins.
+## - wait "pen_open" ends when a gate rock leaves its slot; "escaped" when a thronglet is
+##   out of the clearing (TutorialPen).
+## - goal_row: [LineBook table, row] goal banner text during the step.
+## - camera: "gate" pans the camera to the clearing's rock gate when the step starts.
+## - bursts: seconds into the step at which a short screen glitch plays.
+## - hand "pinch": the hand pinches a gate rock.
 ## - kit_shown: false hides the kit button and tray while the HUD shows.
 ## - wait "time" ends the step after "time" seconds.
 ## - unlock: kit unlock key granted when the step starts; it gets a "!" badge until used.
@@ -89,7 +95,7 @@ const STEPS := [
 		"frame": true,
 		"subject": "first",
 	},
-	## 2:00 to 2:12: only the apple in the kit; the thronglet eats the dropped apple.
+	## only the apple in the kit; the thronglet eats the dropped apple.
 	{
 		"id": "feed",
 		"wait": "ate",
@@ -98,7 +104,7 @@ const STEPS := [
 		"low": "fed",
 		"subject": "first",
 	},
-	## The thronglet idles a few seconds before the ball scene (2:12 to 2:17).
+	## The thronglet idles a few seconds before the ball scene.
 	{"id": "fed", "wait": "time", "time": 4.0, "subject": "first"},
 	{
 		"id": "ask_play",
@@ -118,7 +124,7 @@ const STEPS := [
 		"frame": true,
 		"subject": "first",
 	},
-	## 2:30: the kit opens with the apple and the new ball; the thronglet kicks the ball.
+	## The kit opens with the apple and the new ball; the thronglet kicks the ball.
 	{
 		"id": "play",
 		"wait": "kicked",
@@ -128,7 +134,7 @@ const STEPS := [
 		"low": "amused",
 		"subject": "first",
 	},
-	## It keeps playing for a while before the sponge scene (2:35 to 2:53).
+	## It keeps playing for a while before the sponge scene.
 	{"id": "played", "wait": "time", "time": 12.0, "subject": "first"},
 	{
 		"id": "ask_clean",
@@ -148,7 +154,7 @@ const STEPS := [
 		"frame": true,
 		"subject": "first",
 	},
-	## 3:04: the kit opens with the new sponge; the player scrubs the thronglet clean.
+	## The kit opens with the new sponge; the player scrubs the thronglet clean.
 	{
 		"id": "clean",
 		"wait": "scrubbed",
@@ -159,7 +165,7 @@ const STEPS := [
 		"subject": "first",
 	},
 	{"id": "cleaned", "wait": "time", "time": 1.0, "subject": "first"},
-	## 3:11: happy, eyes closed, with a heart bubble and no text.
+	## Happy, eyes closed, with a heart bubble and no text.
 	{
 		"id": "happy",
 		"wait": "time",
@@ -170,16 +176,16 @@ const STEPS := [
 		"frame": true,
 		"subject": "first",
 	},
-	## 3:22: signs at the bottom of the screen, without frame and with the HUD hidden.
+	## Signs at the bottom of the screen, without frame and with the HUD hidden.
 	{"id": "needs_info", "wait": "tap", "line": ["SYS.MESSAGES", 63], "subject": "first"},
 	{"id": "try_tap", "wait": "tap", "line": ["SYS.MESSAGES", 64], "subject": "first"},
-	## 3:30: the hand taps the thronglet until the player does.
+	## The hand taps the thronglet until the player does.
 	{"id": "tap_subject", "wait": "tapped", "hand": "tap", "subject": "first"},
-	## 3:33: the needs card shows for about 3 s; then the goal comes in (3:36).
+	## The needs card shows for about 3 s; then the goal comes in.
 	{"id": "needs_seen", "wait": "time", "time": 3.2, "subject": "first"},
-	## 3:36: free play with the goal until the first mitosis starts charging.
+	## Free play with the goal until the first mitosis starts charging.
 	{"id": "care", "wait": "charging", "hud": true, "goal": true, "subject": "first"},
-	## 3:45: the frame grows on the thronglet while it charges, then the cyan burst.
+	## The frame grows on the thronglet while it charges, then the cyan burst.
 	{"id": "mitosis", "wait": "split", "frame": true, "refocus": true, "subject": "first"},
 	{
 		"id": "oh_look",
@@ -202,7 +208,7 @@ const STEPS := [
 		"frame": true,
 		"subject": "first",
 	},
-	## 4:00: the accountability panel slides down; it ends on Yes and saves the game.
+	## The accountability panel slides down; it ends on Yes and saves the game.
 	{
 		"id": "accept",
 		"wait": "accepted",
@@ -210,9 +216,9 @@ const STEPS := [
 		"hud": false,
 		"subject": "first",
 	},
-	## 4:08: free play; later mitoses are normal until there are four thronglets.
+	## Free play; later mitoses are normal until there are four thronglets.
 	{"id": "grow", "wait": "living", "count": 4, "hud": true, "goal": true, "subject": "first"},
-	## 4:59: signs without the frame, the HUD hidden.
+	## Signs without the frame, the HUD hidden.
 	{
 		"id": "now_four",
 		"wait": "tap",
@@ -234,7 +240,7 @@ const STEPS := [
 		"hud": false,
 		"subject": "first",
 	},
-	## 5:08: free play, then two short glitches (5:17, 5:23).
+	## Free play, then two short glitches.
 	{"id": "calm", "wait": "time", "time": 9.0, "hud": true, "goal": true, "subject": "first"},
 	{
 		"id": "glitch_one",
@@ -254,7 +260,7 @@ const STEPS := [
 		"goal": true,
 		"subject": "first",
 	},
-	## 5:27: the kit goes first, then the whole HUD; every thronglet stands scared.
+	## The kit goes first, then the whole HUD; every thronglet stands scared.
 	{
 		"id": "kit_gone",
 		"wait": "time",
@@ -290,6 +296,43 @@ const STEPS := [
 		"subject": "first",
 		"scene": "tutorial_fear",
 		"still": "all",
+	},
+	## Goal HELP THEM ESCAPE, the camera pans to the rock gate through glitch bursts and
+	## the hand pinches a gate rock until the player moves one.
+	{
+		"id": "escape_goal",
+		"wait": "pen_open",
+		"hud": true,
+		"goal": true,
+		"goal_row": ["GOALS.ACT1", 4],
+		"camera": "gate",
+		"bursts": [0.1, 0.35, 0.9, 1.3],
+		"hand": "pinch",
+		"subject": "first",
+	},
+	## The thronglets walk out through the gap.
+	{
+		"id": "escape",
+		"wait": "escaped",
+		"hud": true,
+		"goal": true,
+		"goal_row": ["GOALS.ACT1", 4],
+		"subject": "first",
+	},
+	## The wider world signs; then the camera is free and the tutorial ends.
+	{
+		"id": "wider",
+		"wait": "tap",
+		"line": ["SYS.MESSAGES", 21],
+		"hud": false,
+		"subject": "first",
+	},
+	{
+		"id": "zoom_pan",
+		"wait": "tap",
+		"line": ["SYS.MESSAGES", 71],
+		"hud": false,
+		"subject": "first",
 	},
 ]
 

@@ -1278,6 +1278,9 @@ func _check_milestones(announce: bool = true) -> void:
 
 ## Single HUD goal string for tutorial beats, milestones, or sandbox build checklist.
 func goal_line() -> String:
+	var forced: String = sim.tutorial.goal_text()
+	if forced != "":
+		return forced
 	if sim.sandbox_mode:
 		return "SANDBOX  ISLA %d" % sim.land_tier
 	if sim.living <= 0 and sim.world_entities._has_egg():
