@@ -10,29 +10,29 @@ const SEQUENCES := {
 		{"clip": "ThrongA_LooktAtPlayerHappyNod_Spritesheet", "dur": 0.8, "who": "all"},
 		{"clip": "ThrongA_Celebrate_Spritesheet", "dur": 1.4, "who": "all"},
 	],
-	## The first thronglet hops out of the egg (issue #4, 1:24).
+	## The first thronglet hops out of the egg.
 	"hatch_hop":
 	[
 		{"clip": "ThrongA_Jump_High", "dur": 0.5, "who": "speaker"},
 	],
-	## Tutorial: blink, then puppy eyes held while the thronglet asks for something (1:44).
+	## Tutorial: blink, then puppy eyes held while the thronglet asks for something.
 	"tutorial_ask":
 	[
 		{"clip": "ThrongA_Default Blink", "dur": 0.1, "who": "speaker"},
 		{"clip": "ThrongA_PuppyDogEyes", "dur": 0.0, "who": "speaker"},
 	],
-	## Tutorial: back to default for a moment, then sad held (1:51).
+	## Tutorial: back to default for a moment, then sad held.
 	"tutorial_sad":
 	[
 		{"clip": "ThrongA_Default", "dur": 0.3, "who": "speaker"},
 		{"clip": "ThrongA_Sad", "dur": 0.0, "who": "speaker"},
 	],
-	## Tutorial: happy with eyes closed after the first cares (3:11).
+	## Tutorial: happy with eyes closed after the first cares.
 	"tutorial_happy":
 	[
 		{"clip": "ThrongA_Happy", "dur": 0.0, "who": "speaker"},
 	],
-	## Tutorial: every thronglet stares wide-eyed once they see they are trapped (5:28).
+	## Tutorial: every thronglet stares wide-eyed once they see they are trapped.
 	"tutorial_fear":
 	[
 		{"clip": "ThrongA_InAwe", "dur": 0.0, "who": "all"},
