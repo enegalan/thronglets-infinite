@@ -651,6 +651,7 @@ func _step(delta: float) -> void:
 	if frame_i > FRAME_I_WRAP:
 		frame_i = 1
 	cinematic_seq.tick(delta)
+	tutorial.tick(delta)
 	if sponge_hold > 0.0:
 		sponge_hold = maxf(0.0, sponge_hold - delta)
 		if sponge_hold <= 0.0:

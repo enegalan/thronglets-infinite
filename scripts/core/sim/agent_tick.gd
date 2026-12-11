@@ -942,6 +942,7 @@ func _chew_apple(i: int, apple: Dictionary, dt: float) -> void:
 	sim.act[i] = 0
 	sim.act_t[i] = 0.0
 	sim.sfx_queue.append("apple")
+	sim.tutorial.notify_by(i, "ate")
 	sim.hungry_t[i] = 0.0
 	_release_item_claims(i)
 	if left <= 0:
@@ -1787,6 +1788,7 @@ func _seek_fun(i: int, speed: float, dt: float) -> bool:
 				ball.rest = BALL_KICK_REST
 				ball.life = sim.BALL_LIFE
 				sim.amused[i] = minf(NEED_MAX, sim.amused[i] + sim.BALL_KICK_FUN)
+				sim.tutorial.notify_by(i, "kicked")
 				sim.dir_x[i] = 0.0
 				sim.dir_y[i] = 0.0
 				sim.dialogue._pop(

@@ -27,6 +27,11 @@ const SEQUENCES := {
 		{"clip": "ThrongA_Default", "dur": 0.3, "who": "speaker"},
 		{"clip": "ThrongA_Sad", "dur": 0.0, "who": "speaker"},
 	],
+	## Tutorial: happy with eyes closed after the first cares (3:11).
+	"tutorial_happy":
+	[
+		{"clip": "ThrongA_Happy", "dur": 0.0, "who": "speaker"},
+	],
 	## Probe-only: hold then timed celebrate.
 	"_probe_hold":
 	[

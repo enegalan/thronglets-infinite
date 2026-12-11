@@ -2,9 +2,14 @@ class_name SimTutorial
 extends RefCounted
 
 ## Guided introduction state machine. Steps live in TutorialSteps.STEPS;
-## each one ends on a player tap or on a sim event sent through notify().
+## each one ends on a player tap, a bubble tap, a timer or a sim event sent through notify().
 
 const TutorialSteps := preload("res://scripts/data/tutorial_steps.gd")
+
+## Care tools the tutorial unlocks one by one; locked when it starts, all open when it ends.
+const CARE_KEYS := ["apple", "ball", "sponge"]
+## Value a step's "low" need drops to on the subject, below the seek threshold.
+const LOW_NEED := 30.0
 
 var sim
 
@@ -18,6 +23,10 @@ var spot := Vector2.ZERO
 var has_spot := false
 ## Cinematic sequence the tutorial started on the subject, or empty.
 var scene := ""
+## Seconds the current step has been running.
+var step_t := 0.0
+## Unlock keys the player has not used yet since the tutorial unlocked them ("!" badge).
+var fresh := {}
 
 
 ## Binds to the simulation server.
@@ -47,6 +56,10 @@ func start() -> void:
 	step_i = 0
 	subject = -1
 	has_spot = false
+	fresh = {}
+	for key in CARE_KEYS:
+		sim.unlocks[key] = false
+	sim.unlock_serial += 1
 	_enter_step()
 
 
@@ -66,6 +79,7 @@ func finish() -> void:
 	subject = -1
 	has_spot = false
 	_enter_step()
+	_open_care()
 
 
 ## Wood sign text of the current step, or empty when it has none.
@@ -118,6 +132,37 @@ func holds(i: int) -> bool:
 	return bool(step().get("still", false)) and i >= 0 and i == subject_slot()
 
 
+## True when the HUD should open the kit for the current step.
+func opens_kit() -> bool:
+	return bool(step().get("kit", false))
+
+
+## True when [param key] was unlocked by the tutorial and not used yet.
+func is_fresh(key: String) -> bool:
+	return fresh.has(key)
+
+
+## Player used the kit item unlocked by [param key]; its "!" badge goes away.
+func used(key: String) -> void:
+	if fresh.erase(key):
+		sim.unlock_serial += 1
+
+
+## Advances timed steps by [param delta] seconds.
+func tick(delta: float) -> void:
+	if not active():
+		return
+	step_t += delta
+	if str(step().get("wait", "")) == "time" and step_t >= float(step().get("time", 0.0)):
+		_advance()
+
+
+## Sim event [param event] done by slot [param i]; only the subject's events count.
+func notify_by(i: int, event: String) -> void:
+	if active() and i == subject_slot():
+		notify(event)
+
+
 ## Sim event [param event] happened; ends the current step when it waits for it.
 func notify(event: String) -> void:
 	if active() and str(step().get("wait", "")) == event:
@@ -161,14 +206,45 @@ func _advance() -> void:
 		return
 	step_i = -1
 	_enter_step()
+	_open_care()
 	sim.dialogue._know_count()
 	if sim.living > 0 and sim.dialogue._ethics_choice("first_born") == -1:
 		sim.dialogue._queue_talk("first_born", {})
 
 
+## Unlocks every care tool (tutorial over); their badges go away.
+func _open_care() -> void:
+	fresh = {}
+	for key in CARE_KEYS:
+		sim.unlocks[key] = true
+	sim.unlock_serial += 1
+
+
+## Applies the current step on entry: unlocks its kit item (with a "!" badge when new),
+## drops its "low" need on the subject when [param begin] (not on load), and starts its scene.
+func _enter_step(begin: bool = true) -> void:
+	step_t = 0.0
+	var key := str(step().get("unlock", ""))
+	if key != "" and not bool(sim.unlocks.get(key, false)):
+		sim.unlocks[key] = true
+		fresh[key] = true
+		sim.unlock_serial += 1
+	var need := str(step().get("low", ""))
+	var i := subject_slot()
+	if begin and i >= 0:
+		match need:
+			"fed":
+				sim.fed[i] = minf(sim.fed[i], LOW_NEED)
+			"amused":
+				sim.amused[i] = minf(sim.amused[i], LOW_NEED)
+			"clean":
+				sim.clean[i] = minf(sim.clean[i], LOW_NEED)
+	_sync_scene()
+
+
 ## Starts the current step's subject scene, keeping it when the step before had the same
 ## one, and stops a scene the tutorial started when the step has none.
-func _enter_step() -> void:
+func _sync_scene() -> void:
 	var want := str(step().get("scene", ""))
 	if want == scene and (want == "" or sim.cinematic_seq.seq_id == want):
 		return
@@ -182,7 +258,9 @@ func _enter_step() -> void:
 
 ## Fields written to the save file.
 func save_data() -> Dictionary:
-	var data := {"tutorial_step": step_id(), "tutorial_subject": subject}
+	var data := {
+		"tutorial_step": step_id(), "tutorial_subject": subject, "tutorial_fresh": fresh.keys()
+	}
 	if has_spot:
 		data["tutorial_spot"] = [spot.x, spot.y]
 	return data
@@ -196,9 +274,12 @@ func load_data(data: Dictionary) -> void:
 	has_spot = at.size() == 2
 	spot = Vector2(float(at[0]), float(at[1])) if has_spot else Vector2.ZERO
 	scene = ""
+	fresh = {}
+	for key in data.get("tutorial_fresh", []):
+		fresh[str(key)] = true
 	if data.has("tutorial_step"):
 		step_i = TutorialSteps.index_of(str(data.tutorial_step))
-		_enter_step()
+		_enter_step(false)
 		return
 	step_i = -1
 	var legacy := int(data.get("tutorial_i", -1))

@@ -1456,10 +1456,16 @@ func _check_opening(errors: Array) -> void:
 	sim.tutorial.start_at("intro_creature")
 	sim.count_unknown = true
 	for _n in TutorialSteps.STEPS.size():
-		if sim.tutorial.bubble_icon() >= 0:
-			sim.tutorial.tap_bubble()
-		else:
-			sim.tutorial.tap()
+		var step: Dictionary = sim.tutorial.step()
+		match str(step.get("wait", "")):
+			"bubble":
+				sim.tutorial.tap_bubble()
+			"tap":
+				sim.tutorial.tap()
+			"time":
+				sim.tutorial.tick(float(step.get("time", 0.0)))
+			var event:
+				sim.tutorial.notify(str(event))
 	if sim.tutorial.active():
 		errors.append("tutorial end")
 	sim.dialogue._know_count()

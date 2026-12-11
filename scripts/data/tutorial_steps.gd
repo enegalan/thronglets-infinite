@@ -13,6 +13,11 @@ extends Object
 ## - scene: ThrongCinematics sequence the subject plays while the step runs. A step with
 ##   the same scene as the one before keeps it playing.
 ## - still: true keeps the subject in place.
+## - wait "time" ends the step after "time" seconds.
+## - unlock: kit unlock key granted when the step starts; it gets a "!" badge until used.
+## - kit: true opens the kit when the HUD comes back for the step.
+## - low: subject need ("fed", "amused" or "clean") dropped below the seek threshold when
+##   the step starts, so the thronglet wants the item.
 ## - hud: true shows the HUD (population, goal, kit) while the step runs. Without it the
 ##   HUD is hidden when the step has a frame or a line, and shown otherwise.
 const STEPS := [
@@ -70,6 +75,78 @@ const STEPS := [
 		"wait": "tap",
 		"line": ["SYS.MESSAGES", 2],
 		"scene": "tutorial_sad",
+		"still": true,
+		"frame": true,
+		"subject": "first",
+	},
+	## 2:00 to 2:12: only the apple in the kit; the thronglet eats the dropped apple.
+	{"id": "feed", "wait": "ate", "unlock": "apple", "low": "fed", "subject": "first"},
+	## The thronglet idles a few seconds before the ball scene (2:12 to 2:17).
+	{"id": "fed", "wait": "time", "time": 4.0, "subject": "first"},
+	{
+		"id": "ask_play",
+		"wait": "bubble",
+		"bubble": Catalog.ICON_BALL,
+		"scene": "tutorial_ask",
+		"still": true,
+		"frame": true,
+		"subject": "first",
+	},
+	{
+		"id": "wants_play",
+		"wait": "tap",
+		"line": ["SYS.MESSAGES", 22],
+		"scene": "tutorial_ask",
+		"still": true,
+		"frame": true,
+		"subject": "first",
+	},
+	## 2:30: the kit opens with the apple and the new ball; the thronglet kicks the ball.
+	{
+		"id": "play",
+		"wait": "kicked",
+		"unlock": "ball",
+		"kit": true,
+		"low": "amused",
+		"subject": "first",
+	},
+	## It keeps playing for a while before the sponge scene (2:35 to 2:53).
+	{"id": "played", "wait": "time", "time": 12.0, "subject": "first"},
+	{
+		"id": "ask_clean",
+		"wait": "bubble",
+		"bubble": Catalog.ICON_SPONGE,
+		"scene": "tutorial_ask",
+		"still": true,
+		"frame": true,
+		"subject": "first",
+	},
+	{
+		"id": "needs_clean",
+		"wait": "tap",
+		"line": ["SYS.MESSAGES", 15],
+		"scene": "tutorial_ask",
+		"still": true,
+		"frame": true,
+		"subject": "first",
+	},
+	## 3:04: the kit opens with the new sponge; the player scrubs the thronglet clean.
+	{
+		"id": "clean",
+		"wait": "scrubbed",
+		"unlock": "sponge",
+		"kit": true,
+		"low": "clean",
+		"subject": "first",
+	},
+	{"id": "cleaned", "wait": "time", "time": 1.0, "subject": "first"},
+	## 3:11: happy, eyes closed, with a heart bubble and no text.
+	{
+		"id": "happy",
+		"wait": "time",
+		"time": 5.0,
+		"bubble": Catalog.ICON_HEART,
+		"scene": "tutorial_happy",
 		"still": true,
 		"frame": true,
 		"subject": "first",

@@ -1023,6 +1023,7 @@ func scrub(
 		sim.clean[target] = minf(NEED_MAX, sim.clean[target] + gain)
 		if sim.clean[target] >= NEED_MAX:
 			_queue_wash_fx(target)
+			sim.tutorial.notify_by(target, "scrubbed")
 	sim.act_t[target] = SPONGE_ACT_T
 	if int(sim.frame_i) % SCRUB_SFX_EVERY == 0:
 		sim.sfx_queue.append("scrub")

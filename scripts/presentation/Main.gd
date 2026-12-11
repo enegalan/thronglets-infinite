@@ -355,6 +355,8 @@ var focus_on := false
 var focus_hold := 0.0
 ## True while the tutorial or the wood frame keeps the play HUD hidden.
 var tutorial_hid_hud := false
+## Tutorial step that last opened the kit by itself.
+var kit_opened_for := ""
 ## Catalog tool TextureButtons keyed by tool id for quick binding.
 var tool_buttons := {}
 ## Structure placement TextureButtons keyed by build kind id.
@@ -607,6 +609,7 @@ func _process(delta: float) -> void:
 	media.tick_captions()
 	_sync_tutorial()
 	kit_toolbar.sync_active_tool()
+	kit_toolbar.tick_cross(delta)
 	if dev_client != null and dev_client.process(delta):
 		return
 	media.sync_music(in_title, cam_rig.camera_biome(is_inside_tree()))
@@ -1133,12 +1136,16 @@ func _build_ui() -> void:
 func _sync_tutorial() -> void:
 	if in_title or ThrongletSimServer.testing:
 		return
-	var hide: bool = focus_viewport.frame_up() or not ThrongletSimServer.tutorial.hud_shown()
+	var tutorial: SimTutorial = ThrongletSimServer.tutorial
+	var hide: bool = focus_viewport.frame_up() or not tutorial.hud_shown()
 	if hide:
 		_set_hud_shown(false)
 	elif tutorial_hid_hud:
 		_set_hud_shown(true)
 	tutorial_hid_hud = hide
+	if not hide and tutorial.opens_kit() and kit_opened_for != tutorial.step_id():
+		kit_opened_for = tutorial.step_id()
+		kit_toolbar.set_open(true)
 
 
 ## Toggle top HUD, menu button, FPS, kit tray, and save icon visibility.
@@ -1153,8 +1160,7 @@ func _set_hud_shown(shown: bool) -> void:
 		save_icon.visible = false
 	if fps_label != null:
 		fps_label.visible = prefs.show_fps and not in_title
-	if not shown:
-		kit_toolbar.set_kit_shown(false)
+	kit_toolbar.set_kit_shown(shown and kit_open)
 
 
 ## Player tapped the tutorial sign.

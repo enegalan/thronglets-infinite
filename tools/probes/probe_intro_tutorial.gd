@@ -183,7 +183,10 @@ func _run() -> void:
 	_check(sim.tutorial.step_id() == "ask_love", "tap → ask_love")
 	_bubble_steps(subject)
 	sim.tutorial.tap()
-	_check(not sim.tutorial.active(), "last tap closes the tutorial")
+	_care_steps(subject)
+	_check(not sim.tutorial.active(), "happy step timer closes the tutorial")
+	for key in SimTutorial.CARE_KEYS:
+		_check(bool(sim.unlocks.get(key, false)), "%s unlocked once the tutorial is over" % key)
 	_check(not sim.cinematic_seq.active(), "closing stops the tutorial scene")
 	_check(not sim.tutorial.holds(subject), "subject is free once the tutorial is over")
 	_check(sim.tutorial.hud_shown(), "HUD shown once the tutorial is over")
@@ -213,6 +216,8 @@ func _run() -> void:
 	_check(is_equal_approx(FrameMorph.zoom(3.4, 1.0, 0.8), 3.4), "big frame keeps focus zoom")
 	sim.tutorial.start()
 	_check(not sim.tutorial.hud_shown(), "egg step hides the HUD")
+	for key in SimTutorial.CARE_KEYS:
+		_check(not bool(sim.unlocks.get(key, true)), "%s locked when the tutorial starts" % key)
 
 
 ## Heart and apple bubble steps, from ask_love to looks_hungry (issue #4, 1:44 to 1:55).
@@ -253,3 +258,61 @@ func _bubble_steps(subject: int) -> void:
 		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 2),
 		"looks_hungry shows SYS.MESSAGES 2 ('%s')" % sim.tutorial.line()
 	)
+
+
+## Feed, play and clean steps with their unlocks, badges and events (2:00 to 3:20).
+func _care_steps(subject: int) -> void:
+	print("==== 8 Care steps and kit ====")
+	_check(sim.tutorial.step_id() == "feed", "tap → feed")
+	_check(sim.tutorial.hud_shown(), "feed shows the HUD")
+	_check(not sim.tutorial.opens_kit(), "feed waits for the player to open the kit")
+	_check(bool(sim.unlocks.get("apple", false)), "feed unlocks the apple")
+	_check(not bool(sim.unlocks.get("ball", true)), "ball still locked while feeding")
+	_check(sim.tutorial.is_fresh("apple"), "apple has the new badge")
+	_check(sim.fed[subject] <= SimTutorial.LOW_NEED, "feed makes the subject hungry")
+	var saved: Dictionary = sim.tutorial.save_data()
+	sim.tutorial.fresh = {}
+	sim.tutorial.load_data(saved)
+	_check(sim.tutorial.is_fresh("apple"), "new badge survives save/load")
+	sim.tutorial.used("apple")
+	_check(not sim.tutorial.is_fresh("apple"), "using the apple clears its badge")
+	sim.tutorial.notify_by(subject + 1, "ate")
+	_check(sim.tutorial.step_id() == "feed", "another thronglet eating does not count")
+	sim.tutorial.notify_by(subject, "ate")
+	_check(sim.tutorial.step_id() == "fed", "subject eats → fed")
+	sim.tutorial.tick(1.0)
+	_check(sim.tutorial.step_id() == "fed", "fed waits its timer")
+	sim.tutorial.tick(5.0)
+	_check(sim.tutorial.step_id() == "ask_play", "timer → ask_play")
+	_check(sim.tutorial.bubble_icon() == Catalog.ICON_BALL, "ask_play shows the ball bubble")
+	sim.tutorial.tap_bubble()
+	_check(
+		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 22),
+		"wants_play shows SYS.MESSAGES 22 ('%s')" % sim.tutorial.line()
+	)
+	sim.tutorial.tap()
+	_check(sim.tutorial.step_id() == "play", "tap → play")
+	_check(sim.tutorial.opens_kit(), "play opens the kit")
+	_check(sim.tutorial.is_fresh("ball") and bool(sim.unlocks.ball), "play unlocks the ball")
+	_check(sim.amused[subject] <= SimTutorial.LOW_NEED, "play makes the subject bored")
+	sim.tutorial.notify_by(subject, "kicked")
+	sim.tutorial.tick(12.0)
+	_check(sim.tutorial.step_id() == "ask_clean", "kick and timer → ask_clean")
+	_check(sim.tutorial.bubble_icon() == Catalog.ICON_SPONGE, "ask_clean shows the sponge bubble")
+	sim.tutorial.tap_bubble()
+	_check(
+		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 15),
+		"needs_clean shows SYS.MESSAGES 15 ('%s')" % sim.tutorial.line()
+	)
+	sim.tutorial.tap()
+	_check(sim.tutorial.step_id() == "clean", "tap → clean")
+	_check(sim.tutorial.is_fresh("sponge"), "clean unlocks the sponge with a badge")
+	_check(sim.clean[subject] <= SimTutorial.LOW_NEED, "clean makes the subject dirty")
+	sim.tutorial.notify_by(subject, "scrubbed")
+	sim.tutorial.tick(1.0)
+	_check(sim.tutorial.step_id() == "happy", "scrubbed and timer → happy")
+	_check(sim.cinematic_seq.seq_id == "tutorial_happy", "happy plays tutorial_happy")
+	_check(sim.tutorial.bubble_icon() == Catalog.ICON_HEART, "happy shows the heart bubble")
+	sim.tutorial.tap_bubble()
+	_check(sim.tutorial.step_id() == "happy", "the happy bubble waits for its timer")
+	sim.tutorial.tick(5.0)
