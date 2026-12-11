@@ -167,8 +167,6 @@ func _born(it: Dictionary) -> void:
 		sim.cinematic_seq.start("hatch_hop", id)
 	if sim.tutorial.active():
 		sim.tutorial.hatched(id)
-	else:
-		sim.dialogue._queue_talk("first_born", {})
 
 
 ## Moves the hopping thronglet along its line while the shell counts down.

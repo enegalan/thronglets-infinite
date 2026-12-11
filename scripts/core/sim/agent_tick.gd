@@ -527,7 +527,11 @@ func _tick_life(i: int, dt: float, decay: float) -> bool:
 		and sim.amused[i] >= Catalog.NEED_OK
 		and sim.clean[i] >= Catalog.NEED_OK
 	):
-		if ((sim.frame_i + i) % SLEEP_CHECK_PERIOD) == 0 and randf() < SLEEP_CHANCE:
+		if (
+			((sim.frame_i + i) % SLEEP_CHECK_PERIOD) == 0
+			and randf() < SLEEP_CHANCE
+			and not sim.tutorial.escaping()
+		):
 			sim.sleep_t[i] = sim.SLEEP_DUR
 	if sim.act_t[i] > 0.0:
 		sim.act_t[i] = maxf(0.0, sim.act_t[i] - dt)
@@ -754,6 +758,12 @@ func _tick_decide(i: int, dt: float) -> void:
 	if sim.buff_t[i] > 0.0:
 		speed = BUFF_SPEED
 		sim.buff_t[i] = maxf(0.0, sim.buff_t[i] - dt)
+	# Tutorial escape: everyone walks out through the gap; jobs and needs wait.
+	if sim.tutorial.escaping():
+		_release_item_claims(i)
+		_release_mine_job(i)
+		sim.agent_move._wander(i, speed, dt)
+		return
 	# Distress first. Then haul / mine while needs are good enough (_work_ready).
 	# Mitosis polish (NEED_OK) waits — otherwise a tub/ride keeps them from ever mining.
 	# Wood/bone claims must drop when leaving haul, or one stuck rider locks every plank.

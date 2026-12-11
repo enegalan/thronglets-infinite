@@ -306,8 +306,8 @@ func _wander_low_mood(i: int) -> bool:
 
 ## Chooses a new wander heading from curiosity, shore bias, and local clearance.
 func _pick_wander(i: int) -> void:
-	# Tutorial escape: head for the gap in the clearing's wall.
-	var lure: Vector2 = sim.tutorial.pen.lure(i)
+	# Tutorial: out through the gap, or the subject back toward the clearing's middle.
+	var lure: Vector2 = sim.tutorial.heading(i)
 	if lure != Vector2.ZERO:
 		sim.dir_x[i] = lure.x
 		sim.dir_y[i] = lure.y

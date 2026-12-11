@@ -11,9 +11,10 @@
   - **Needs:** a tap shows the needs card, which slides out after a few seconds. The kit closes by itself after 8 s unused.
   - **First mitosis:** it plays as a scene inside the frame, followed by a Yes/No panel whose "No" dodges three times; "Yes" saves the game.
   - **Four thronglets:** signs, short glitches, and every thronglet looks scared once they see they are trapped.
-  - **Escape:** the clearing is closed by trees and a gate of rocks. The camera pans to the gate, the hand pinches a rock, and moving one lets the thronglets walk out.
+  - **Escape:** the clearing is closed by trees and a gate of rocks. The camera pans to the gate, the hand pinches a rock, and moving one grows the island and lets the thronglets walk out in a few seconds.
   - **Camera:** it is locked during the tutorial and freed at the end.
-- Saves that already have thronglets skip the tutorial.
+  - **Name:** once the tutorial is over the console asks the player's name; it replaces the old first-thronglet talk.
+- Talks and progression unlocks wait for the end of the tutorial.
 
 ### 2026-12-04
 

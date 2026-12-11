@@ -5,7 +5,7 @@ class_name TutorialShots
 ## screenshot when each step starts plus frame series of its animations under
 ## shots/tutorial/. It acts like a player: taps the egg, signs and bubbles, drops the apple
 ## and ball by the thronglet, scrubs it, taps it, answers No three times then Yes, and moves
-## a gate rock.
+## a gate rock, then gives its name.
 
 const OUT := "res://shots/tutorial"
 ## Seconds into a step for its screenshot (the wood frame takes 0.5 s to grow).
@@ -149,14 +149,15 @@ func _answer() -> void:
 		panel._on_yes()
 
 
-## Grabs the first gate rock and sets it down inside the clearing, like a player.
+## Grabs the first gate rock and sets it aside along the ring, like a player.
 func _move_gate_rock() -> void:
 	var rock: Dictionary = sim.tutorial.pen.gate_rock()
 	if rock.is_empty():
 		print("TUTORIAL SHOT FAIL no gate rock")
 		return
 	var from := Vector2(float(rock.x), float(rock.y))
-	var to: Vector2 = from + (sim.tutorial.pen.mid - from).normalized() * 40.0
+	var out: Vector2 = (from - sim.tutorial.pen.mid).normalized()
+	var to: Vector2 = from - out * 24.0 + out.orthogonal() * 20.0
 	var grabbed: bool = sim.player_tools.grab_at(from.x, from.y)
 	sim.player_tools.release_at(to.x, to.y, false)
 	print(
@@ -189,12 +190,19 @@ func _series() -> void:
 		series_n += 1
 
 
-## Shoots a few seconds of free play after the tutorial, then quits.
+## Shoots the name prompt, answers it, then a few seconds of free play, then quits.
 func _finish_after_end(_delta: float) -> void:
-	if t >= 1.0 and _once("end_shot"):
+	if t >= 1.5 and _once("name_shot"):
+		_save("zz_name_ask")
+		sim.dialogue.submit_name("Ana")
+		var guard := 0
+		while str(sim.modal.get("event", "")) == "player_name" and guard < 4:
+			sim.dialogue.choose(0)
+			guard += 1
+	if t >= 3.0 and _once("end_shot"):
 		_save("zz_after_tutorial")
 		main.cam_rig.zoom_by(-1.0)
-	if t >= 2.0 and _once("zoom_shot"):
+	if t >= 4.0 and _once("zoom_shot"):
 		_save("zz_camera_free")
 		print("TUTORIAL SHOT OK in %.1f s" % clock)
 		_quit(0)

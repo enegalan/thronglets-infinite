@@ -30,7 +30,15 @@ const GAP_HALF := 0.14
 ## Distance from the center past which a thronglet has escaped (world px).
 const ESCAPE_R := PEN_R + WALL + 8.0
 ## Seconds an escaping thronglet keeps one heading before aiming at the gap again.
-const LURE_T := 1.0
+const LURE_T := 0.25
+## Look-ahead for a blocked escape heading (world px).
+const DODGE_LOOK := 10.0
+## Distance from the middle of the gap's inner mouth, where escapers line up (world px).
+const MOUTH_R := PEN_R - 18.0
+## Within this much of the mouth's radius an escaper off the gap's line goes to the mouth.
+const MOUTH_NEAR := 12.0
+## Headings a thronglet walks.
+const AXES := [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]
 
 var sim
 ## Clearing center (world px).
@@ -113,6 +121,10 @@ func check_open() -> bool:
 		if moved:
 			open = true
 			gap = (slots[k] - mid).angle()
+			# Everyone picks a new heading now, toward the gap.
+			for i in sim.slot_count:
+				if sim.state[i] == Catalog.ST_LIVING and i < sim.wander_t.size():
+					sim.wander_t[i] = 0.0
 			return true
 	return false
 
@@ -128,15 +140,30 @@ func escaped() -> bool:
 
 
 ## Heading toward the open gap for slot [param i], or zero when the gap is shut or the
-## thronglet is already out.
+## thronglet is already out. Thronglets walk on the axes, so it aims at the gap's mouth
+## first, then straight out, and always picks the free axis that gets closest.
 func lure(i: int) -> Vector2:
 	if not walled or not open:
 		return Vector2.ZERO
 	var at := Vector2(sim.pos_x[i], sim.pos_y[i])
 	if at.distance_to(mid) > ESCAPE_R:
 		return Vector2.ZERO
-	var exit := mid + Vector2.from_angle(gap) * (ESCAPE_R + RING_OUT)
-	return (exit - at).normalized()
+	var off := absf(angle_difference((at - mid).angle(), gap))
+	var target := mid + Vector2.from_angle(gap) * (ESCAPE_R + RING_OUT)
+	if off > GAP_HALF and at.distance_to(mid) > MOUTH_R - MOUTH_NEAR:
+		target = mid + Vector2.from_angle(gap) * MOUTH_R
+	var want := (target - at).normalized()
+	var best := Vector2.ZERO
+	var best_dot := -2.0
+	for dir in AXES:
+		var ahead: Vector2 = at + dir * DODGE_LOOK
+		if sim.collision._move_blocked(ahead.x, ahead.y):
+			continue
+		var dot: float = dir.dot(want)
+		if dot > best_dot:
+			best_dot = dot
+			best = dir
+	return best if best != Vector2.ZERO else want
 
 
 ## First gate rock still in its slot (the tutorial hand pinches it), or empty.

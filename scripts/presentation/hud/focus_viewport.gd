@@ -125,7 +125,7 @@ func sync_focus(delta: float) -> void:
 		return
 	var event = str(sim.modal.get("event", "")) if not sim.modal.is_empty() else ""
 	var monolith_reveal = event == "monolith_appear"
-	var talk: bool = not sim.modal.is_empty() and Catalog.GAZE.has(event)
+	var talk: bool = is_talk()
 	var egg = starter_egg()
 	var falling = not egg.is_empty() and float(egg.get("air", 0.0)) > 0.0
 	if falling:
@@ -408,10 +408,20 @@ func focus_sees(world_pos: Vector2, lift: float) -> bool:
 	return absf(delta.x) <= half.x and absf(delta.y) <= half.y
 
 
+## True while a console talk is open: a gaze talk or the player-name prompt, which lines
+## the thronglets up the same way.
+func is_talk() -> bool:
+	var sim: ThrongletSim = ThrongletSimServer
+	if sim.modal.is_empty():
+		return false
+	var event := str(sim.modal.get("event", ""))
+	return Catalog.GAZE.has(event) or event == "player_name"
+
+
 ## Builds y-sorted draw list for the focus hole.
 func focus_draws() -> Array:
 	var sim: ThrongletSim = ThrongletSimServer
-	var talk: bool = not sim.modal.is_empty() and Catalog.GAZE.has(str(sim.modal.event))
+	var talk: bool = is_talk()
 	var draws: Array = []
 	var egg_front: Array = []
 	var time = host.anim_time

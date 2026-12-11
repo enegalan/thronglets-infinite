@@ -129,7 +129,7 @@ Keep new logic out of the large orchestrators when a domain module already exist
 
 ## Intro tutorial
 
-A new game runs the intro tutorial: a list of steps in `TutorialSteps.STEPS` (`scripts/data/tutorial_steps.gd`), played by `SimTutorial` (`scripts/core/sim/tutorial.gd`). The keys a step can use are listed at the top of that file. Each step ends on a sign tap, a bubble tap, a timer or a sim event (`tutorial.notify` / `notify_by`). The current step is saved with the game. Saves from before the step ids skip the tutorial once the colony has thronglets.
+A new game runs the intro tutorial: a list of steps in `TutorialSteps.STEPS` (`scripts/data/tutorial_steps.gd`), played by `SimTutorial` (`scripts/core/sim/tutorial.gd`). The keys a step can use are listed at the top of that file. Each step ends on a sign tap, a bubble tap, a timer or a sim event (`tutorial.notify` / `notify_by`). The current step is saved with the game; a save without one has finished the tutorial. While it runs, talks and progression unlocks wait, and thronglets only split between the first mitosis scene and the colony of four. Opening the gate is the first island milestone, and the player-name prompt follows the last sign.
 
 - Starter egg: `scripts/core/sim/egg_hatch.gd`.
 - Closed clearing and rock gate: `scripts/core/sim/tutorial_pen.gd`.

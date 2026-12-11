@@ -971,7 +971,6 @@ static func market_empty_label() -> String:
 
 ## Talk events point at DialogueBook trees. allow gates confirm actions by final choice index.
 const GAZE := {
-	"first_born": {"kind": "reflect", "tree": "CH01_S03_010HELLO", "allow": [0, 1, 2]},
 	"unlock_axe": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
 	"unlock_hammer": {"kind": "reflect", "tree": "CH02_SEE_101BREAK", "allow": [0, 1, 2]},
 	"ambient": {"kind": "reflect", "tree": "CH01.RECAP", "allow": [0, 1, 2]},

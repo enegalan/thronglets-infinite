@@ -797,7 +797,7 @@ func _nearest_peer_partner(i: int) -> int:
 func _try_peer_social(i: int) -> bool:
 	# Content thronglets stop, face a free peer, and hold a talk/sing beat.
 	_ensure_agent_timers(i)
-	if not _peer_free(i) or not _peer_content(i):
+	if not _peer_free(i) or not _peer_content(i) or sim.tutorial.escaping():
 		return false
 	# Sparse attempts so the colony does not freeze in chat clusters.
 	if ((sim.frame_i + i) % PEER_TRY_EVERY) != 0 or randf() > PEER_TRY_P:

@@ -148,10 +148,10 @@ func _run() -> void:
 	_check(sim.tutorial.has_spot, "the hatch point is kept for the wood frame")
 	_check(sim.tutorial.spot.distance_to(start) < 0.5, "the wood frame stays on the egg spot")
 	_check(
-		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 0),
+		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 0).strip_edges(),
 		"intro_creature shows SYS.MESSAGES 0 ('%s')" % sim.tutorial.line()
 	)
-	_check(sim.talk_pending.is_empty() and sim.modal.is_empty(), "no first_born talk mid-tutorial")
+	_check(sim.talk_pending.is_empty() and sim.modal.is_empty(), "no talk mid-tutorial")
 
 	print("==== 4 Save and load ====")
 	var saved: Dictionary = sim.tutorial.save_data()
@@ -161,17 +161,12 @@ func _run() -> void:
 	_check(sim.tutorial.step_id() == "intro_creature", "step survives save/load")
 	_check(sim.tutorial.subject == subject, "subject survives save/load")
 	_check(sim.tutorial.has_spot, "hatch point survives save/load")
-	var peak: int = sim.peak
-	sim.peak = 1
-	sim.tutorial.load_data({"tutorial_i": 1})
-	_check(not sim.tutorial.active(), "old save with thronglets skips the tutorial")
-	sim.peak = 0
-	sim.tutorial.load_data({"tutorial_i": 0})
-	_check(sim.tutorial.step_id() == "egg", "old save without thronglets restarts the tutorial")
-	sim.peak = peak
+	sim.tutorial.load_data({})
+	_check(not sim.tutorial.active(), "a save without a tutorial step has finished it")
 	sim.tutorial.load_data(saved)
-	# The legacy restart above rebuilt the gate, so the saved gate rocks are gone.
-	sim.tutorial.pen.build()
+	# finish() above opened the care tools; a real save keeps them locked mid-tutorial.
+	for key in SimTutorial.CARE_KEYS:
+		sim.unlocks[key] = false
 
 	print("==== 5 Signs and close ====")
 	sim.tutorial.notify("egg_hatched")
@@ -200,7 +195,7 @@ func _run() -> void:
 	_check(not sim.tutorial.holds(subject), "subject is free once the tutorial is over")
 	_check(sim.tutorial.hud_shown(), "HUD shown once the tutorial is over")
 	var talk_event := str(sim.talk_pending.get("event", sim.modal.get("event", "")))
-	_check(talk_event == "first_born", "closing queues the first_born talk ('%s')" % talk_event)
+	_check(talk_event == "player_name", "closing asks the player's name ('%s')" % talk_event)
 	_check(not sim.count_unknown, "closing marks the population count as known")
 
 	print("==== 6 Wood frame grow and shrink ====")
@@ -356,7 +351,7 @@ func _needs_steps(subject: int) -> void:
 	)
 	sim.tutorial.tap()
 	_check(
-		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 64),
+		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 64).replace("\\n", "\n").strip_edges(),
 		"try_tap shows SYS.MESSAGES 64 ('%s')" % sim.tutorial.line()
 	)
 	sim.tutorial.tap()
@@ -393,9 +388,16 @@ func _mitosis_steps(subject: int) -> void:
 	sim.world_entities._recount()
 	_check(sim.living == before + 1, "the split adds a thronglet (%d → %d)" % [before, sim.living])
 	_check(sim.tutorial.step_id() == "oh_look", "split → oh_look")
+	_check(
+		not sim.tutorial.line().ends_with("\n") and not "\\n" in sim.tutorial.line(),
+		"signs show no escaped or trailing line break"
+	)
 	for row in [7, 8, 42]:
 		_check(
-			sim.tutorial.line() == LineBook.row("SYS.MESSAGES", row),
+			(
+				sim.tutorial.line()
+				== LineBook.row("SYS.MESSAGES", row).replace("\\n", "\n").strip_edges()
+			),
 			"%s shows SYS.MESSAGES %d" % [sim.tutorial.step_id(), row]
 		)
 		sim.tutorial.tap()
@@ -425,7 +427,10 @@ func _four_steps(subject: int) -> void:
 	_check(sim.tutorial.step_id() == "now_four", "four thronglets → now_four")
 	for row in [50, 46, 37]:
 		_check(
-			sim.tutorial.line() == LineBook.row("SYS.MESSAGES", row),
+			(
+				sim.tutorial.line()
+				== LineBook.row("SYS.MESSAGES", row).replace("\\n", "\n").strip_edges()
+			),
 			"%s shows SYS.MESSAGES %d" % [sim.tutorial.step_id(), row]
 		)
 		_check(
@@ -452,7 +457,10 @@ func _four_steps(subject: int) -> void:
 			break
 	for row in [47, 72, 48]:
 		_check(
-			sim.tutorial.line() == LineBook.row("SYS.MESSAGES", row),
+			(
+				sim.tutorial.line()
+				== LineBook.row("SYS.MESSAGES", row).replace("\\n", "\n").strip_edges()
+			),
 			"%s shows SYS.MESSAGES %d" % [sim.tutorial.step_id(), row]
 		)
 		_check(not sim.tutorial.hud_shown(), "%s hides the HUD" % sim.tutorial.step_id())
@@ -488,6 +496,18 @@ func _escape_steps(subject: int) -> void:
 	_check(sim.glitch_t > 0.0, "glitch burst during the camera pan")
 	_check(sim.tutorial.step().get("hand", "") == "pinch", "hand pinches a gate rock")
 	_check(pen.lure(subject) == Vector2.ZERO, "no lure while the gate is shut")
+	_check(not sim.tutorial.allows_mitosis(), "no split during the escape")
+	var was := Vector2(sim.pos_x[subject], sim.pos_y[subject])
+	sim.spatial._set_agent_pos(subject, pen.mid.x + 80.0, pen.mid.y)
+	_check(
+		sim.tutorial.heading(subject).is_equal_approx(Vector2.LEFT),
+		"the subject wanders back toward the clearing's middle"
+	)
+	sim.spatial._set_agent_pos(subject, pen.mid.x + 20.0, pen.mid.y)
+	_check(sim.tutorial.heading(subject) == Vector2.ZERO, "near the middle it wanders freely")
+	sim.spatial._set_agent_pos(subject, was.x, was.y)
+	var tier: int = sim.land_tier
+	var reach: float = sim.island_gen.island_reach()
 	rock.lifted = true
 	rock.x = float(rock.x) + 30.0
 	sim.tutorial.tick(0.0)
@@ -495,6 +515,10 @@ func _escape_steps(subject: int) -> void:
 	rock.lifted = false
 	sim.tutorial.tick(0.0)
 	_check(sim.tutorial.step_id() == "escape" and pen.open, "rock set down → gap open, escape")
+	_check(
+		sim.land_tier == tier + 1 and sim.island_gen.island_reach() > reach,
+		"opening the gate grows the island (tier %d → %d)" % [tier, sim.land_tier]
+	)
 	var slot: Vector2 = pen.slots[pen.gate.find(int(rock.id))]
 	var hole := pen.mid + (slot - pen.mid).normalized() * (TutorialPen.PEN_R + 4.0)
 	_check(not pen.blocks(hole.x, hole.y), "the gap lets the thronglets through")
@@ -510,7 +534,10 @@ func _escape_steps(subject: int) -> void:
 	_check(pen.lure(subject) == Vector2.ZERO, "escaped thronglets stop heading for the gap")
 	for row in [21, 71]:
 		_check(
-			sim.tutorial.line() == LineBook.row("SYS.MESSAGES", row),
+			(
+				sim.tutorial.line()
+				== LineBook.row("SYS.MESSAGES", row).replace("\\n", "\n").strip_edges()
+			),
 			"%s shows SYS.MESSAGES %d" % [sim.tutorial.step_id(), row]
 		)
 		_check(not sim.tutorial.hud_shown(), "%s hides the HUD" % sim.tutorial.step_id())

@@ -626,9 +626,6 @@ func choose(index: int) -> void:
 	var allow: Array = gaze.get("allow", [])
 	if allow.has(index) and not action.is_empty():
 		sim.world_entities._apply_action(action)
-	if event == "first_born" and sim.player_name == "":
-		_open_name_ask()
-		return
 	_open_next_talk()
 
 
@@ -1200,9 +1197,11 @@ func _refresh_pop_gates(announce: bool = true) -> void:
 	ProgressionManager.apply_progression_hooks(sim, announce)
 
 
-## Static campaign ladder of population, gem, and part-two expansion thresholds.
+## Static campaign ladder of population, gem, and part-two expansion thresholds. The
+## first step is the escape from the tutorial clearing, which opens the wider world.
 func _milestone_defs() -> Array:
 	return [
+		{"kind": "escape", "n": 0},
 		{"kind": "pop", "n": 6},
 		{"kind": "pop", "n": 12},
 		{"kind": "expand", "n": 0},
@@ -1219,8 +1218,8 @@ func _milestone_at(tier: int) -> Dictionary:
 	var defs = _milestone_defs()
 	if tier < defs.size():
 		return defs[tier]
-	var n_base = tier - 7
-	if (tier - 8) % 2 == 0:
+	var n_base = tier - defs.size() + 1
+	if (tier - defs.size()) % 2 == 0:
 		return {"kind": "pop", "n": MILESTONE_EXTRA_POP_BASE + n_base * MILESTONE_EXTRA_POP_STEP}
 	return {"kind": "gem", "n": MILESTONE_EXTRA_GEM_BASE + n_base * MILESTONE_EXTRA_GEM_STEP}
 
@@ -1234,6 +1233,8 @@ func _milestone_met(step: Dictionary) -> bool:
 		return sim.gems_peak >= int(step.n)
 	if kind == "expand":
 		return sim.part_two
+	if kind == "escape":
+		return sim.tutorial.pen.open or (not sim.tutorial.active() and sim.peak > 0)
 	return false
 
 
@@ -1318,6 +1319,8 @@ func goal_line() -> String:
 		return "JUNTA ENERGIA  %d/%d  (MARTILLO: ROCA → MINERAL)" % [mini(sim.gems_peak, n), n]
 	if kind == "expand":
 		return "HAZ CRECER LA COLONIA PARA EXPANDIR LA ISLA"
+	if kind == "escape":
+		return LineBook.row("GOALS.ACT1", 4)
 	return "EXPANSION LIBRE  %d MULTIS · %d ENERGIA" % [sim.living, sim.gems]
 
 

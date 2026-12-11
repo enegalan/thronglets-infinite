@@ -17,6 +17,11 @@ const MITOSIS_LEAD := 1.8
 const BURST_T := 0.15
 ## Step from which thronglets may split (the first mitosis scene waits in it).
 const FIRST_SPLIT_STEP := "care"
+## Last step in which thronglets may split: the colony grows to four, then waits for the
+## end of the tutorial (a charging thronglet stands still and would stall the escape).
+const LAST_SPLIT_STEP := "grow"
+## How far from the clearing's middle the subject wanders while the gate is shut (world px).
+const LEASH_R := 56.0
 ## How far from the clearing center to the gate the camera looks in the reveal (0..1).
 const CAMERA_GATE := 0.75
 
@@ -100,7 +105,8 @@ func line() -> String:
 	var ref: Array = step().get("line", [])
 	if ref.size() != 2:
 		return ""
-	return LineBook.row(str(ref[0]), int(ref[1]))
+	# Book rows keep line breaks escaped; a trailing one only pads the sign.
+	return LineBook.row(str(ref[0]), int(ref[1])).replace("\\n", "\n").strip_edges()
 
 
 ## True when the current step shows the wood frame.
@@ -171,10 +177,36 @@ func camera_world() -> Vector2:
 	return Vector2.INF
 
 
-## False until the tutorial reaches its first mitosis scene, so no thronglet splits
-## during the care and needs steps.
+## True outside the tutorial, and inside it only from the first mitosis scene to the
+## colony of four.
 func allows_mitosis() -> bool:
-	return not active() or step_i >= TutorialSteps.index_of(FIRST_SPLIT_STEP)
+	if not active():
+		return true
+	return (
+		step_i >= TutorialSteps.index_of(FIRST_SPLIT_STEP)
+		and step_i <= TutorialSteps.index_of(LAST_SPLIT_STEP)
+	)
+
+
+## True while the gate stands open and the thronglets head out: nobody stops to chat or
+## nap on the way.
+func escaping() -> bool:
+	return active() and pen.walled and pen.open
+
+
+## Heading the tutorial gives slot [param i] when it picks where to wander: out through
+## the open gap, or back toward the clearing's middle for the subject while the gate is
+## shut (so the wood frame never finds it behind the ring trees). Zero when free.
+func heading(i: int) -> Vector2:
+	var out := pen.lure(i)
+	if out != Vector2.ZERO:
+		return out
+	if not pen.walled or pen.open or i != subject_slot():
+		return Vector2.ZERO
+	var home: Vector2 = pen.mid - Vector2(sim.pos_x[i], sim.pos_y[i])
+	if home.length() <= LEASH_R:
+		return Vector2.ZERO
+	return home.normalized()
 
 
 ## True while the tutorial owns unlock [param id] (the care tools it hands out).
@@ -238,6 +270,8 @@ func tick(delta: float) -> void:
 				_advance()
 		"pen_open":
 			if pen.check_open() or pen.open:
+				# The wider world: the island grows as the gate opens.
+				sim.dialogue._check_milestones()
 				_advance()
 		"escaped":
 			if pen.escaped():
@@ -294,12 +328,14 @@ func _advance() -> void:
 	step_i = -1
 	_enter_step()
 	pen.clear()
+	# The player names themselves first; the unlock talks below and the ones that came up
+	# during the tutorial wait in the queue and follow it.
+	var ask: bool = sim.player_name == "" and sim.modal.is_empty()
+	if ask:
+		sim.dialogue._open_name_ask()
 	_open_care()
 	sim.dialogue._know_count()
-	if sim.living > 0 and sim.dialogue._ethics_choice("first_born") == -1:
-		sim.dialogue._queue_talk("first_born", {})
-	# Talks that came up during the tutorial waited in the queue.
-	if sim.modal.is_empty() and sim.talk_pending.is_empty():
+	if not ask and sim.modal.is_empty() and sim.talk_pending.is_empty():
 		sim.dialogue._open_next_talk()
 
 
@@ -363,8 +399,7 @@ func save_data() -> Dictionary:
 	return data
 
 
-## Restores state from a save. Saves from before the step ids (only "tutorial_i")
-## skip the tutorial once the colony has thronglets.
+## Restores state from a save; a save without a tutorial step has finished it.
 func load_data(data: Dictionary) -> void:
 	subject = int(data.get("tutorial_subject", -1))
 	var at: Array = data.get("tutorial_spot", [])
@@ -380,6 +415,3 @@ func load_data(data: Dictionary) -> void:
 		_enter_step(false)
 		return
 	step_i = -1
-	var legacy := int(data.get("tutorial_i", -1))
-	if legacy >= 0 and sim.peak <= 0:
-		start()

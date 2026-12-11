@@ -1530,8 +1530,6 @@ func _check_player_name(errors: Array) -> void:
 func _run_checks() -> void:
 	var errors: Array = []
 	DialogueBook.ensure()
-	if not DialogueBook.has_tree("first_born"):
-		errors.append("dialogue tree first_born missing")
 	if not DialogueBook.trees.has("CH02_S03_010INT1"):
 		errors.append("dialogue tree CH02_S03_010INT1 missing")
 	if not DialogueBook.trees.has("ACT3_S020_GAPINGMAW"):
@@ -1562,20 +1560,10 @@ func _run_checks() -> void:
 			errors.append("hatch living %s" % sim.living)
 		if not egg.dead:
 			errors.append("egg remains")
-		if sim.modal.is_empty() or str(sim.modal.get("event", "")) != "first_born":
-			errors.append("first_born talk missing")
-		else:
-			var guard = 0
-			while not sim.modal.is_empty() and guard < MODAL_GUARD:
-				if str(sim.modal.get("event", "")) == "player_name":
-					break
-				sim.dialogue.choose(0)
-				guard += 1
-			_check_player_name(errors)
-		if LineBook.lines_for("first_born").is_empty():
-			errors.append("first_born lines missing")
-		if sim.dialogue._ethics_choice("first_born") == -1:
-			errors.append("first_born ethics missing")
+		if not sim.modal.is_empty() or not sim.talk_pending.is_empty():
+			errors.append("hatch opened a talk")
+		sim.dialogue._open_name_ask()
+		_check_player_name(errors)
 		var again = sim.world_entities._add_item(Catalog.ITEM_EGG, 260.0, 260.0, 0)
 		again.air = 0.0
 		again.hatch = 0
