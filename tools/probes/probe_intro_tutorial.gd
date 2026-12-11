@@ -227,6 +227,20 @@ func _run() -> void:
 	_check(not sim.tutorial.hud_shown(), "egg step hides the HUD")
 	for key in SimTutorial.CARE_KEYS:
 		_check(not bool(sim.unlocks.get(key, true)), "%s locked when the tutorial starts" % key)
+	_check(not sim.tutorial.allows_mitosis(), "no split before the first mitosis scene")
+	_check(
+		not ProgressionManager.can_unlock(sim, "apple"),
+		"progression leaves the apple to the tutorial"
+	)
+	sim.gaze_queue.clear()
+	sim.modal = {}
+	sim.talk_pending = {}
+	sim.dialogue._queue_talk("unlock_bathtub", {})
+	_check(
+		sim.talk_pending.is_empty() and sim.modal.is_empty() and sim.gaze_queue.size() == 1,
+		"talks wait in the queue during the tutorial"
+	)
+	sim.gaze_queue.clear()
 
 
 ## Heart and apple bubble steps, from ask_love to looks_hungry.

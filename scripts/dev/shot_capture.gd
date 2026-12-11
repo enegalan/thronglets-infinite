@@ -113,8 +113,11 @@ var cinematic_granted := false
 ## True after ProgressionManager._on_granted fired unlock_celebrate this run.
 var cinematic_prog_granted := false
 
-
 ## Caches Main and ThrongletSimServer references for shot runs.
+## --shot-tutorial director, made on its first frame.
+var tutorial_shots: TutorialShots
+
+
 func setup(p_main: Node2D) -> void:
 	main = p_main
 	sim = ThrongletSimServer
@@ -122,6 +125,12 @@ func setup(p_main: Node2D) -> void:
 
 ## Main shot driver: routes to specialized captures or UI sequence.
 func tick_shot() -> void:
+	if sim.dev.shot_tutorial:
+		if tutorial_shots == null:
+			tutorial_shots = TutorialShots.new()
+			tutorial_shots.setup(main)
+		tutorial_shots.tick(main.get_process_delta_time())
+		return
 	if sim.dev.shot_anims:
 		_tick_shot_anims()
 		return

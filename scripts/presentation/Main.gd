@@ -681,7 +681,7 @@ func _process(delta: float) -> void:
 		)
 		camera.position = camera.position.lerp(focus_at, CINEMATIC_FOCUS_LERP)
 	# Follow selected thronglet continuously until clicked elsewhere
-	elif selected >= 0:
+	elif selected >= 0 and not cam_rig.locked:
 		if (
 			selected < sim.slot_count
 			and sim.state[selected] != Catalog.ST_VACANT
@@ -856,6 +856,9 @@ func _sync_hud(delta: float) -> void:
 			save_flash_t > 0.0 and game_flow.menu_button != null and game_flow.menu_button.visible
 		)
 	for note in sim.spatial.take_notes():
+		# Notes raised while the tutorial hides the HUD are dropped, not shown later.
+		if tutorial_hid_hud:
+			continue
 		toast_queue.append(str(note))
 		media.play("console")
 	if toast_t <= 0.0 and not toast_queue.is_empty():
@@ -1158,7 +1161,8 @@ func _build_ui() -> void:
 ## Hides the play HUD while the wood frame is up or the tutorial step asks for it,
 ## and brings it back once the frame has shrunk away.
 func _sync_tutorial() -> void:
-	if in_title or ThrongletSimServer.testing:
+	var live := dev_client != null and dev_client.live_shot()
+	if in_title or (ThrongletSimServer.testing and not live):
 		return
 	var tutorial: SimTutorial = ThrongletSimServer.tutorial
 	var hide: bool = focus_viewport.frame_up() or not tutorial.hud_shown()
@@ -1274,7 +1278,7 @@ func is_dev_on() -> bool:
 
 ## Whether a screenshot test run is staging stills.
 func _shot_mode() -> bool:
-	return dev_client != null and dev_client.shot_mode()
+	return dev_client != null and dev_client.shot_mode() and not dev_client.live_shot()
 
 
 ## Blank HUD and hide play overlays while the dev bench owns the screen.

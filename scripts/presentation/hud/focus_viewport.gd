@@ -212,15 +212,18 @@ func sync_focus(delta: float) -> void:
 	host.focus_cam_node.position = subject.snapped(Vector2(1.0 / zoom, 1.0 / zoom))
 	paint_focus(anchor)
 	on_write_focus_draws.call(focus_draws())
-	if bubble_t >= 0.0 or (not talk and frame_k >= 1.0 and sim.tutorial.bubble_icon() >= 0):
+	if not talk and frame_k >= 1.0 and sim.tutorial.bubble_icon() >= 0:
 		_sync_bubble(delta, shown_hole, zoom)
+	else:
+		_hide_bubble()
 
 
 ## Builds the tappable tutorial bubble under [param parent]; taps go to [param on_tap].
 func build_bubble(parent: Control, on_tap: Callable) -> void:
 	bubble = PanelContainer.new()
 	bubble.visible = false
-	bubble.z_index = 33
+	# Over the framed world (FocusBox 31, added before it) but under the frame (32).
+	bubble.z_index = 31
 	bubble.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	bubble.add_theme_stylebox_override("panel", host.ui_assets.speech_bubble_style())
 	bubble.gui_input.connect(
@@ -279,6 +282,10 @@ func _sync_bubble(delta: float, hole: Rect2, zoom: float) -> void:
 	head.y -= BUBBLE_TIP_LIFT
 	var tip: Vector2 = hole.get_center() + (head - host.focus_cam_node.position) * zoom
 	bubble.position = Vector2(tip.x - size.x * 0.5, tip.y - size.y)
+	# Only inside the frame: a subject out of view has no bubble over the dim.
+	if not hole.has_point(tip):
+		bubble.visible = false
+		return
 	bubble.mouse_filter = Control.MOUSE_FILTER_STOP if opened else Control.MOUSE_FILTER_IGNORE
 	bubble.visible = true
 

@@ -18,7 +18,7 @@ const BUTTON := Vector2(80, 44)
 ## Yes button place in the panel (px).
 const YES_AT := Vector2(28, 92)
 ## No button places in the panel (px): the first one, then where it dodges to.
-const NO_AT := [Vector2(164, 92), Vector2(176, -24), Vector2(-28, 40), Vector2(220, 40)]
+const NO_AT := [Vector2(164, 92), Vector2(184, -24), Vector2(8, -24), Vector2(118, 92)]
 ## Question label inset in the panel (px).
 const TEXT_PAD := Vector2(16, 12)
 ## Question label height (px), above the buttons.
@@ -78,7 +78,8 @@ func sync(delta: float) -> void:
 		return
 	var sim: ThrongletSim = ThrongletSimServer
 	var question := sim.tutorial.panel_line()
-	if question == "":
+	# The panel comes down once the wood frame has shrunk away.
+	if question == "" or (shown_t < 0.0 and host.focus_viewport.frame_up()):
 		panel.visible = false
 		shown_t = -1.0
 		return

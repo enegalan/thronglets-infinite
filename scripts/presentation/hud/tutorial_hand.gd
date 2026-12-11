@@ -145,7 +145,7 @@ func _bob() -> void:
 	icon.visible = false
 
 
-## Thronglet tap (3:30): PointA up-right of the head, then PointB with the finger on it.
+## Thronglet tap: PointA up-right of the head, then PointB with the finger on it.
 func _tap(feet: Vector2) -> void:
 	var b := int(t / TAP_T) % 2 == 1
 	_pose(HAND_POINT_B if b else HAND_POINT_A, TIP_TAP_B if b else TIP_TAP_A, false)

@@ -93,7 +93,7 @@ const EGG_CRACKED_GLOW := 9
 const EGG_SHINE := 10
 ## Frames in the landing shine.
 const EGG_SHINE_N := 4
-## Idle wiggle period (s): one lean left, then one lean right (video 1:17-1:22).
+## Idle wiggle period (s): one lean left, then one lean right.
 const EGG_WIGGLE_CYCLE := 1.0
 ## Cycle time of the left lean (s).
 const EGG_WIGGLE_LEFT_AT := 0.1

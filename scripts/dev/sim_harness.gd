@@ -790,6 +790,13 @@ func _prep_shot_apple() -> void:
 	print("SHOT APPLE READY a=%s b=%s apple_bites=%s" % [a, b, apple.get("bites_left", -1)])
 
 
+## Starts the intro tutorial on the fresh world and lets the sim run in real time.
+func _prep_shot_tutorial() -> void:
+	sim.tutorial.start()
+	sim.smoke_hold = false
+	print("SHOT TUTORIAL READY step=%s" % sim.tutorial.step_id())
+
+
 ## Two content thronglets framed for cinematic sequence stills (unlock / hold / who).
 func _prep_shot_cinematic() -> void:
 	_clear_shot_props()

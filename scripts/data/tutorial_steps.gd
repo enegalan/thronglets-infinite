@@ -61,6 +61,7 @@ const STEPS := [
 	},
 	{
 		"id": "ask_love",
+		"refocus": true,
 		"wait": "bubble",
 		"bubble": Catalog.ICON_HEART,
 		"scene": "tutorial_ask",
@@ -79,6 +80,7 @@ const STEPS := [
 	},
 	{
 		"id": "ask_food",
+		"refocus": true,
 		"wait": "bubble",
 		"bubble": Catalog.ICON_APPLE,
 		"scene": "tutorial_sad",
@@ -108,6 +110,7 @@ const STEPS := [
 	{"id": "fed", "wait": "time", "time": 4.0, "subject": "first"},
 	{
 		"id": "ask_play",
+		"refocus": true,
 		"wait": "bubble",
 		"bubble": Catalog.ICON_BALL,
 		"scene": "tutorial_ask",
@@ -138,6 +141,7 @@ const STEPS := [
 	{"id": "played", "wait": "time", "time": 12.0, "subject": "first"},
 	{
 		"id": "ask_clean",
+		"refocus": true,
 		"wait": "bubble",
 		"bubble": Catalog.ICON_SPONGE,
 		"scene": "tutorial_ask",
@@ -168,6 +172,7 @@ const STEPS := [
 	## Happy, eyes closed, with a heart bubble and no text.
 	{
 		"id": "happy",
+		"refocus": true,
 		"wait": "time",
 		"time": 5.0,
 		"bubble": Catalog.ICON_HEART,
@@ -189,6 +194,7 @@ const STEPS := [
 	{"id": "mitosis", "wait": "split", "frame": true, "refocus": true, "subject": "first"},
 	{
 		"id": "oh_look",
+		"still": "all",
 		"wait": "tap",
 		"line": ["SYS.MESSAGES", 7],
 		"frame": true,
@@ -196,6 +202,7 @@ const STEPS := [
 	},
 	{
 		"id": "became_two",
+		"still": "all",
 		"wait": "tap",
 		"line": ["SYS.MESSAGES", 8],
 		"frame": true,
@@ -203,6 +210,7 @@ const STEPS := [
 	},
 	{
 		"id": "reproduce",
+		"still": "all",
 		"wait": "tap",
 		"line": ["SYS.MESSAGES", 42],
 		"frame": true,
@@ -217,7 +225,15 @@ const STEPS := [
 		"subject": "first",
 	},
 	## Free play; later mitoses are normal until there are four thronglets.
-	{"id": "grow", "wait": "living", "count": 4, "hud": true, "goal": true, "subject": "first"},
+	{
+		"id": "grow",
+		"goal_row": ["GOALS.ACT1", 3],
+		"wait": "living",
+		"count": 4,
+		"hud": true,
+		"goal": true,
+		"subject": "first",
+	},
 	## Signs without the frame, the HUD hidden.
 	{
 		"id": "now_four",
@@ -241,9 +257,18 @@ const STEPS := [
 		"subject": "first",
 	},
 	## Free play, then two short glitches.
-	{"id": "calm", "wait": "time", "time": 9.0, "hud": true, "goal": true, "subject": "first"},
+	{
+		"id": "calm",
+		"goal_row": ["GOALS.ACT1", 3],
+		"wait": "time",
+		"time": 9.0,
+		"hud": true,
+		"goal": true,
+		"subject": "first",
+	},
 	{
 		"id": "glitch_one",
+		"goal_row": ["GOALS.ACT1", 3],
 		"wait": "time",
 		"time": 6.0,
 		"glitch": 0.5,
@@ -253,6 +278,7 @@ const STEPS := [
 	},
 	{
 		"id": "glitch_two",
+		"goal_row": ["GOALS.ACT1", 3],
 		"wait": "time",
 		"time": 3.5,
 		"glitch": 0.45,
@@ -263,6 +289,7 @@ const STEPS := [
 	## The kit goes first, then the whole HUD; every thronglet stands scared.
 	{
 		"id": "kit_gone",
+		"goal_row": ["GOALS.ACT1", 3],
 		"wait": "time",
 		"time": 1.2,
 		"hud": true,

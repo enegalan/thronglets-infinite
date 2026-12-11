@@ -711,6 +711,7 @@ func _tick_busy(i: int, dt: float, hard_unstick: bool) -> bool:
 		and sim.amused[i] >= Catalog.NEED_OK
 		and sim.clean[i] >= Catalog.NEED_OK
 		and sim.cool[i] <= 0.0
+		and sim.tutorial.allows_mitosis()
 	)
 	if ready:
 		# Drop haul before mitosis charge so DropProp plays, then the split.

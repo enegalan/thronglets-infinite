@@ -15,6 +15,8 @@ const LOW_NEED := 30.0
 const MITOSIS_LEAD := 1.8
 ## Seconds of each short glitch burst listed in a step's "bursts".
 const BURST_T := 0.15
+## Step from which thronglets may split (the first mitosis scene waits in it).
+const FIRST_SPLIT_STEP := "care"
 ## How far from the clearing center to the gate the camera looks in the reveal (0..1).
 const CAMERA_GATE := 0.75
 
@@ -169,6 +171,17 @@ func camera_world() -> Vector2:
 	return Vector2.INF
 
 
+## False until the tutorial reaches its first mitosis scene, so no thronglet splits
+## during the care and needs steps.
+func allows_mitosis() -> bool:
+	return not active() or step_i >= TutorialSteps.index_of(FIRST_SPLIT_STEP)
+
+
+## True while the tutorial owns unlock [param id] (the care tools it hands out).
+func withholds(id: String) -> bool:
+	return active() and CARE_KEYS.has(id)
+
+
 ## True when the goal banner shows: once the tutorial is over, or in steps with "goal".
 func shows_goal() -> bool:
 	return not active() or bool(step().get("goal", false))
@@ -285,6 +298,9 @@ func _advance() -> void:
 	sim.dialogue._know_count()
 	if sim.living > 0 and sim.dialogue._ethics_choice("first_born") == -1:
 		sim.dialogue._queue_talk("first_born", {})
+	# Talks that came up during the tutorial waited in the queue.
+	if sim.modal.is_empty() and sim.talk_pending.is_empty():
+		sim.dialogue._open_next_talk()
 
 
 ## Unlocks every care tool (tutorial over); their badges go away.

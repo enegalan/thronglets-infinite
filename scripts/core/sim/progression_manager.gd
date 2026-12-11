@@ -84,6 +84,9 @@ static func pollution_percent(sim) -> float:
 static func can_unlock(sim, id: String) -> bool:
 	if bool(sim.unlocks.get(id, false)):
 		return false
+	# The intro tutorial hands out the care tools itself.
+	if sim.tutorial.withholds(id):
+		return false
 	# Market catalog entries are bought with gems; never auto-granted by conditions.
 	if Catalog.MARKET.has(id):
 		return false

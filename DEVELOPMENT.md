@@ -69,6 +69,7 @@ Pass user args after `--`. CLI test modes are parsed by `DevMode` and only work 
 "$GODOT_BIN" --path . -- --shot-outline
 "$GODOT_BIN" --path . -- --shot-blood
 "$GODOT_BIN" --path . -- --shot-cinematic
+"$GODOT_BIN" --path . -- --shot-tutorial
 
 # FPS bench (wrapper writes shots/perf_report.json)
 tools/perf_bench.sh                  # 50 thronglets, 4s
@@ -137,7 +138,7 @@ A new game runs the intro tutorial: a list of steps in `TutorialSteps.STEPS` (`s
 - Yes/No panel: `scripts/presentation/hud/accept_panel.gd`.
 - Held poses: `tutorial_*` sequences in `ThrongCinematics` (`scripts/data/throng_cinematics.gd`).
 
-Texts come from `data/dialogue/lines.json` through `LineBook`. To try a step without playing up to it, call `ThrongletSimServer.tutorial.start_at("<step id>")`. After changing steps, run `probe_intro_tutorial.gd`; the smoke run (`--smoke`) also walks every step.
+Texts come from `data/dialogue/lines.json` through `LineBook`. To try a step without playing up to it, call `ThrongletSimServer.tutorial.start_at("<step id>")`. After changing steps, run `probe_intro_tutorial.gd`; the smoke run (`--smoke`) also walks every step. To see it, `--shot-tutorial` plays the whole tutorial in real time with the HUD, acting like a player, and saves a screenshot per step plus frame series of the animations under `shots/tutorial/`.
 
 ## GDScript format and lint
 

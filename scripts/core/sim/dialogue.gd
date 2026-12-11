@@ -754,7 +754,8 @@ func _queue_talk(event: String, action: Dictionary) -> void:
 		return
 	if not sim.talk_pending.is_empty() and str(sim.talk_pending.event) == event:
 		return
-	if sim.modal.is_empty() and sim.talk_pending.is_empty():
+	# The intro tutorial holds talks until it is over.
+	if sim.modal.is_empty() and sim.talk_pending.is_empty() and not sim.tutorial.active():
 		_schedule_talk(event, action)
 	else:
 		sim.gaze_queue.append({"event": event, "action": action})
