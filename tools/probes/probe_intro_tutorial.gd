@@ -185,9 +185,10 @@ func _run() -> void:
 	sim.tutorial.tap()
 	_care_steps(subject)
 	_needs_steps(subject)
-	_check(not sim.tutorial.active(), "needs card timer closes the tutorial")
 	var goal: String = sim.dialogue.goal_line()
 	_check(goal == "CUIDA A LOS TROPELES", "goal is CARE FOR THEM ('%s')" % goal)
+	_mitosis_steps(subject)
+	_check(not sim.tutorial.active(), "Yes closes the tutorial")
 	for key in SimTutorial.CARE_KEYS:
 		_check(bool(sim.unlocks.get(key, false)), "%s unlocked once the tutorial is over" % key)
 	_check(not sim.cinematic_seq.active(), "closing stops the tutorial scene")
@@ -348,3 +349,43 @@ func _needs_steps(subject: int) -> void:
 	sim.tutorial.notify_by(subject, "tapped")
 	_check(sim.tutorial.step_id() == "needs_seen", "tapping the subject → needs_seen")
 	sim.tutorial.tick(3.3)
+
+
+## First mitosis scene, its signs and the Yes/No panel (3:36 to 4:08).
+func _mitosis_steps(subject: int) -> void:
+	print("==== 10 First mitosis and accountability ====")
+	_check(sim.tutorial.step_id() == "care", "needs card timer → care")
+	_check(sim.tutorial.hud_shown() and sim.tutorial.shows_goal(), "care shows HUD and goal")
+	sim.mito_charge[subject] = 0.5
+	sim.agent_tick._charge_note(subject)
+	_check(sim.tutorial.step_id() == "care", "early charge does not start the scene")
+	sim.mito_charge[subject] = sim.MITOSIS_CHARGE - SimTutorial.MITOSIS_LEAD + 0.01
+	sim.pos_x[subject] += 20.0
+	sim.agent_tick._charge_note(subject)
+	sim.mito_charge[subject] = 0.0
+	_check(sim.tutorial.step_id() == "mitosis", "late charge → mitosis scene")
+	_check(sim.tutorial.shows_frame() and not sim.tutorial.hud_shown(), "frame up, HUD hidden")
+	_check(
+		sim.tutorial.focus_world().is_equal_approx(Vector2(sim.pos_x[subject], sim.pos_y[subject])),
+		"frame moves onto the charging thronglet"
+	)
+	var before: int = sim.living
+	sim.agent_tick._finish_mitosis(subject)
+	sim.world_entities._recount()
+	_check(sim.living == before + 1, "the split adds a thronglet (%d → %d)" % [before, sim.living])
+	_check(sim.tutorial.step_id() == "oh_look", "split → oh_look")
+	for row in [7, 8, 42]:
+		_check(
+			sim.tutorial.line() == LineBook.row("SYS.MESSAGES", row),
+			"%s shows SYS.MESSAGES %d" % [sim.tutorial.step_id(), row]
+		)
+		sim.tutorial.tap()
+	_check(sim.tutorial.step_id() == "accept", "signs → accept")
+	_check(
+		sim.tutorial.panel_line() == LineBook.row("SYS.MESSAGES", 45),
+		"accept asks SYS.MESSAGES 45 ('%s')" % sim.tutorial.panel_line()
+	)
+	_check(not sim.tutorial.hud_shown(), "HUD hidden while the panel is up")
+	sim.tutorial.tap()
+	_check(sim.tutorial.step_id() == "accept", "a sign tap does not answer the panel")
+	sim.tutorial.accept()

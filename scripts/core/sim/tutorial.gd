@@ -10,6 +10,9 @@ const TutorialSteps := preload("res://scripts/data/tutorial_steps.gd")
 const CARE_KEYS := ["apple", "ball", "sponge"]
 ## Value a step's "low" need drops to on the subject, below the seek threshold.
 const LOW_NEED := 30.0
+## Seconds of mitosis charge left when the "charging" event goes out, so the wood frame
+## grows while the thronglet charges (video 3:44.8 to the split at 3:46.6).
+const MITOSIS_LEAD := 1.8
 
 var sim
 
@@ -132,6 +135,28 @@ func holds(i: int) -> bool:
 	return bool(step().get("still", false)) and i >= 0 and i == subject_slot()
 
 
+## True when the goal banner shows: once the tutorial is over, or in steps with "goal".
+func shows_goal() -> bool:
+	return not active() or bool(step().get("goal", false))
+
+
+## Question of the current step's Yes/No panel, or empty when it has none.
+func panel_line() -> String:
+	var ref: Array = step().get("panel", [])
+	if ref.size() != 2:
+		return ""
+	return LineBook.row(str(ref[0]), int(ref[1]))
+
+
+## Player answered Yes on the panel: the step ends and the game is saved.
+func accept() -> void:
+	if str(step().get("wait", "")) != "accepted":
+		return
+	_advance()
+	if not sim.testing and sim.session_live:
+		sim.save_system.save_progress()
+
+
 ## True when the HUD should open the kit for the current step.
 func opens_kit() -> bool:
 	return bool(step().get("kit", false))
@@ -231,6 +256,9 @@ func _enter_step(begin: bool = true) -> void:
 		sim.unlock_serial += 1
 	var need := str(step().get("low", ""))
 	var i := subject_slot()
+	if begin and bool(step().get("refocus", false)) and i >= 0:
+		spot = Vector2(sim.pos_x[i], sim.pos_y[i])
+		has_spot = true
 	if begin and i >= 0:
 		match need:
 			"fed":

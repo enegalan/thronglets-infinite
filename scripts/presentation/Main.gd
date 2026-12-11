@@ -363,6 +363,8 @@ var kit_opened_for := ""
 var kit_button: TextureButton
 ## Animated tutorial hand over the HUD and the world.
 var tutorial_hand := TutorialHand.new()
+## Tutorial Yes/No accountability panel.
+var accept_panel := AcceptPanel.new()
 ## Catalog tool TextureButtons keyed by tool id for quick binding.
 var tool_buttons := {}
 ## Structure placement TextureButtons keyed by build kind id.
@@ -620,6 +622,7 @@ func _process(delta: float) -> void:
 	need_t += delta
 	if not in_title:
 		tutorial_hand.sync(delta, not tutorial_hid_hud)
+		accept_panel.sync(delta)
 	if dev_client != null and dev_client.process(delta):
 		return
 	media.sync_music(in_title, cam_rig.camera_biome(is_inside_tree()))
@@ -1135,6 +1138,7 @@ func _build_ui() -> void:
 	settings_menu.bind(settings_node)
 	video_lib.bind(video_node)
 	boot_seq.bind_opening(root.get_node("BootChrome"), self)
+	accept_panel.build(self)
 	if not ThrongletSimServer.testing:
 		prefs.load_prefs()
 		prefs.apply_all()

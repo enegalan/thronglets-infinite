@@ -147,7 +147,7 @@ func sync_focus(delta: float) -> void:
 	host.focus_dim.visible = show_focus_overlay
 	host.focus_frame.visible = show_focus_overlay
 	host.focus_box.visible = show_focus_overlay
-	host.task_panel.visible = not talk and not sim.tutorial.active()
+	host.task_panel.visible = not talk and sim.tutorial.shows_goal()
 	if show_focus_overlay:
 		host.focus_port.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	else:

@@ -461,6 +461,7 @@ func _tick_life(i: int, dt: float, decay: float) -> bool:
 		# The mitosis sheet already plays while charging, so stay put for the
 		# whole buildup + split instead of walking through the animation.
 		sim.mito_charge[i] = minf(sim.MITOSIS_CHARGE, sim.mito_charge[i] + dt)
+		_charge_note(i)
 		if sim.mito_charge[i] >= sim.MITOSIS_CHARGE:
 			_start_mitosis(i)
 		sim.dir_x[i] = 0.0
@@ -721,6 +722,7 @@ func _tick_busy(i: int, dt: float, hard_unstick: bool) -> bool:
 		if i < sim.drop_t.size() and sim.drop_t[i] > 0.0:
 			return false
 		sim.mito_charge[i] = minf(sim.MITOSIS_CHARGE, sim.mito_charge[i] + dt)
+		_charge_note(i)
 		if sim.mito_charge[i] >= sim.MITOSIS_CHARGE:
 			_start_mitosis(i)
 			return false
@@ -830,6 +832,12 @@ func _tick_decide(i: int, dt: float) -> void:
 	sim.agent_move._wander(i, speed, dt)
 
 
+## Tells the tutorial when slot [param i] is close to splitting (first mitosis scene).
+func _charge_note(i: int) -> void:
+	if sim.mito_charge[i] >= sim.MITOSIS_CHARGE - SimTutorial.MITOSIS_LEAD:
+		sim.tutorial.notify_by(i, "charging")
+
+
 ## Begins the split animation when colony space allows and clears competing jobs.
 func _start_mitosis(i: int) -> void:
 	if sim.world_entities._space_blocks_mitosis(i):
@@ -874,6 +882,7 @@ func _finish_mitosis(i: int) -> void:
 	)
 	sim.sfx_queue.append("mitosis")
 	sim.sfx_queue.append("uplink")
+	sim.tutorial.notify_by(i, "split")
 
 
 ## Routes a hungry agent to the nearer of a claimable apple or a resting home visit.

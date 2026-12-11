@@ -21,6 +21,10 @@ extends Object
 ##   while the kit is closed; "tap" points at the subject and taps it.
 ## - low: subject need ("fed", "amused" or "clean") dropped below the seek threshold when
 ##   the step starts, so the thronglet wants the item.
+## - goal: true shows the goal banner during the step (it always shows once the tutorial
+##   is over).
+## - refocus: true moves the wood frame onto the subject when the step starts.
+## - panel: [LineBook table, row] question of the Yes/No panel; the step waits "accepted".
 ## - hud: true shows the HUD (population, goal, kit) while the step runs. Without it the
 ##   HUD is hidden when the step has a frame or a line, and shown otherwise.
 const STEPS := [
@@ -170,6 +174,39 @@ const STEPS := [
 	{"id": "tap_subject", "wait": "tapped", "hand": "tap", "subject": "first"},
 	## 3:33: the needs card shows for about 3 s; then the goal comes in (3:36).
 	{"id": "needs_seen", "wait": "time", "time": 3.2, "subject": "first"},
+	## 3:36: free play with the goal until the first mitosis starts charging.
+	{"id": "care", "wait": "charging", "hud": true, "goal": true, "subject": "first"},
+	## 3:45: the frame grows on the thronglet while it charges, then the cyan burst.
+	{"id": "mitosis", "wait": "split", "frame": true, "refocus": true, "subject": "first"},
+	{
+		"id": "oh_look",
+		"wait": "tap",
+		"line": ["SYS.MESSAGES", 7],
+		"frame": true,
+		"subject": "first",
+	},
+	{
+		"id": "became_two",
+		"wait": "tap",
+		"line": ["SYS.MESSAGES", 8],
+		"frame": true,
+		"subject": "first",
+	},
+	{
+		"id": "reproduce",
+		"wait": "tap",
+		"line": ["SYS.MESSAGES", 42],
+		"frame": true,
+		"subject": "first",
+	},
+	## 4:00: the accountability panel slides down; it ends on Yes and saves the game.
+	{
+		"id": "accept",
+		"wait": "accepted",
+		"panel": ["SYS.MESSAGES", 45],
+		"hud": false,
+		"subject": "first",
+	},
 ]
 
 
