@@ -15,6 +15,18 @@ const SEQUENCES := {
 	[
 		{"clip": "ThrongA_Jump_High", "dur": 0.5, "who": "speaker"},
 	],
+	## Tutorial: blink, then puppy eyes held while the thronglet asks for something (1:44).
+	"tutorial_ask":
+	[
+		{"clip": "ThrongA_Default Blink", "dur": 0.1, "who": "speaker"},
+		{"clip": "ThrongA_PuppyDogEyes", "dur": 0.0, "who": "speaker"},
+	],
+	## Tutorial: back to default for a moment, then sad held (1:51).
+	"tutorial_sad":
+	[
+		{"clip": "ThrongA_Default", "dur": 0.3, "who": "speaker"},
+		{"clip": "ThrongA_Sad", "dur": 0.0, "who": "speaker"},
+	],
 	## Probe-only: hold then timed celebrate.
 	"_probe_hold":
 	[

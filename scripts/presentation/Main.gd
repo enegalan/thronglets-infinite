@@ -993,6 +993,9 @@ func _build_ui() -> void:
 	talk_frame_rect = focus_overlay.get_node("TalkFrameRect")
 	egg_frame_rect = focus_overlay.get_node("EggFrameRect")
 	talk_console_rect = focus_overlay.get_node("TalkConsoleRect")
+	focus_viewport.build_bubble(
+		focus_overlay, func() -> void: ThrongletSimServer.tutorial.tap_bubble()
+	)
 	focus_cam_node.make_current()
 
 	var glyph_atlas := "res://resources/ui/atlas/Sprites-ConsoleUI/"

@@ -180,7 +180,12 @@ func _run() -> void:
 	sim.tutorial.tap()
 	_check(sim.tutorial.step_id() == "intro_needs", "tap → intro_needs")
 	sim.tutorial.tap()
+	_check(sim.tutorial.step_id() == "ask_love", "tap → ask_love")
+	_bubble_steps(subject)
+	sim.tutorial.tap()
 	_check(not sim.tutorial.active(), "last tap closes the tutorial")
+	_check(not sim.cinematic_seq.active(), "closing stops the tutorial scene")
+	_check(not sim.tutorial.holds(subject), "subject is free once the tutorial is over")
 	_check(sim.tutorial.hud_shown(), "HUD shown once the tutorial is over")
 	var talk_event := str(sim.talk_pending.get("event", sim.modal.get("event", "")))
 	_check(talk_event == "first_born", "closing queues the first_born talk ('%s')" % talk_event)
@@ -208,3 +213,43 @@ func _run() -> void:
 	_check(is_equal_approx(FrameMorph.zoom(3.4, 1.0, 0.8), 3.4), "big frame keeps focus zoom")
 	sim.tutorial.start()
 	_check(not sim.tutorial.hud_shown(), "egg step hides the HUD")
+
+
+## Heart and apple bubble steps, from ask_love to looks_hungry (issue #4, 1:44 to 1:55).
+func _bubble_steps(subject: int) -> void:
+	print("==== 7 Bubbles and poses ====")
+	_check(Catalog.BARK_ICON_RECT.has(Catalog.ICON_HEART), "heart has a bubble glyph")
+	_check(sim.tutorial.bubble_icon() == Catalog.ICON_HEART, "ask_love shows the heart bubble")
+	_check(sim.cinematic_seq.seq_id == "tutorial_ask", "ask_love plays tutorial_ask")
+	_check(sim.cinematic_seq.speaker == subject, "the scene plays on the subject")
+	_check(sim.tutorial.holds(subject), "ask_love keeps the subject in place")
+	sim.dir_x[subject] = 1.0
+	_check(not sim.agent_tick._tick_life(subject, DT, 1.0), "held subject skips its move")
+	_check(sim.dir_x[subject] == 0.0, "held subject stops walking")
+	sim.tutorial.tap()
+	_check(sim.tutorial.step_id() == "ask_love", "a sign tap does not end a bubble step")
+	var saved: Dictionary = sim.tutorial.save_data()
+	sim.cinematic_seq.clear()
+	sim.tutorial.load_data(saved)
+	_check(sim.cinematic_seq.seq_id == "tutorial_ask", "loading a bubble step restarts its scene")
+	sim.cinematic_seq.advance()
+	sim.tutorial.tap_bubble()
+	_check(sim.tutorial.step_id() == "whats_that", "bubble tap → whats_that")
+	_check(sim.tutorial.bubble_icon() < 0, "whats_that has no bubble")
+	_check(
+		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 4),
+		"whats_that shows SYS.MESSAGES 4 ('%s')" % sim.tutorial.line()
+	)
+	_check(sim.cinematic_seq.beat_i == 1, "same scene keeps playing (puppy eyes held)")
+	sim.tutorial.tap_bubble()
+	_check(sim.tutorial.step_id() == "whats_that", "a bubble tap does not end a sign step")
+	sim.tutorial.tap()
+	_check(sim.tutorial.step_id() == "ask_food", "tap → ask_food")
+	_check(sim.tutorial.bubble_icon() == Catalog.ICON_APPLE, "ask_food shows the apple bubble")
+	_check(sim.cinematic_seq.seq_id == "tutorial_sad", "ask_food switches to tutorial_sad")
+	sim.tutorial.tap_bubble()
+	_check(sim.tutorial.step_id() == "looks_hungry", "bubble tap → looks_hungry")
+	_check(
+		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 2),
+		"looks_hungry shows SYS.MESSAGES 2 ('%s')" % sim.tutorial.line()
+	)

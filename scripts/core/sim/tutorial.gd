@@ -16,6 +16,8 @@ var subject := -1
 var spot := Vector2.ZERO
 ## True once [member spot] holds the hatch point.
 var has_spot := false
+## Cinematic sequence the tutorial started on the subject, or empty.
+var scene := ""
 
 
 ## Binds to the simulation server.
@@ -45,6 +47,7 @@ func start() -> void:
 	step_i = 0
 	subject = -1
 	has_spot = false
+	_enter_step()
 
 
 ## Jumps to step [param id] (dev shots and probes). Returns false when unknown.
@@ -53,6 +56,7 @@ func start_at(id: String) -> bool:
 	if at < 0:
 		return false
 	step_i = at
+	_enter_step()
 	return true
 
 
@@ -61,6 +65,7 @@ func finish() -> void:
 	step_i = -1
 	subject = -1
 	has_spot = false
+	_enter_step()
 
 
 ## Wood sign text of the current step, or empty when it has none.
@@ -95,6 +100,22 @@ func waits_tap() -> bool:
 func tap() -> void:
 	if waits_tap():
 		_advance()
+
+
+## Catalog icon of the current step's speech bubble, or -1 when it has none.
+func bubble_icon() -> int:
+	return int(step().get("bubble", -1))
+
+
+## Player tapped the subject's speech bubble.
+func tap_bubble() -> void:
+	if str(step().get("wait", "")) == "bubble":
+		_advance()
+
+
+## True when slot [param i] must stay in place for the current step.
+func holds(i: int) -> bool:
+	return bool(step().get("still", false)) and i >= 0 and i == subject_slot()
 
 
 ## Sim event [param event] happened; ends the current step when it waits for it.
@@ -136,11 +157,27 @@ func subject_slot() -> int:
 func _advance() -> void:
 	step_i += 1
 	if step_i < TutorialSteps.STEPS.size():
+		_enter_step()
 		return
 	step_i = -1
+	_enter_step()
 	sim.dialogue._know_count()
 	if sim.living > 0 and sim.dialogue._ethics_choice("first_born") == -1:
 		sim.dialogue._queue_talk("first_born", {})
+
+
+## Starts the current step's subject scene, keeping it when the step before had the same
+## one, and stops a scene the tutorial started when the step has none.
+func _enter_step() -> void:
+	var want := str(step().get("scene", ""))
+	if want == scene and (want == "" or sim.cinematic_seq.seq_id == want):
+		return
+	if scene != "" and sim.cinematic_seq.seq_id == scene:
+		sim.cinematic_seq.clear()
+	scene = ""
+	var i := subject_slot()
+	if want != "" and i >= 0 and sim.cinematic_seq.start(want, i):
+		scene = want
 
 
 ## Fields written to the save file.
@@ -158,8 +195,10 @@ func load_data(data: Dictionary) -> void:
 	var at: Array = data.get("tutorial_spot", [])
 	has_spot = at.size() == 2
 	spot = Vector2(float(at[0]), float(at[1])) if has_spot else Vector2.ZERO
+	scene = ""
 	if data.has("tutorial_step"):
 		step_i = TutorialSteps.index_of(str(data.tutorial_step))
+		_enter_step()
 		return
 	step_i = -1
 	var legacy := int(data.get("tutorial_i", -1))

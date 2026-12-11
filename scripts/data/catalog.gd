@@ -318,6 +318,8 @@ const ICON_SUPERBUG := 58
 const ICON_MSTUMP := 61
 ## 16px atlas index for monolith-tier mutant ore nodes.
 const ICON_MNODE := 62
+## Speech-bubble heart (tutorial love bubbles). Only in BARK_ICON_RECT; no toolbar cell.
+const ICON_HEART := 63
 
 ## Column count of the 16px Sprites-Icons toolbar atlas.
 const ATLAS_COLUMNS := 32
@@ -326,6 +328,7 @@ const ATLAS_COLUMNS := 32
 ## Every icon _thought_icon can return needs a rect here; others show no glyph.
 const BARK_ICON_RECT := {
 	ICON_APPLE: Rect2(3, 1, 26, 31),
+	ICON_HEART: Rect2(0, 32, 34, 32),
 	ICON_SPONGE: Rect2(0, 64, 32, 32),
 	ICON_BALL: Rect2(2, 100, 26, 26),
 	ICON_TUB: Rect2(0, 192, 28, 30),

@@ -36,6 +36,22 @@ const FOCUS_CULL_MARGIN := Vector2(40.0, 48.0)
 const APPLE_FRONT_LIFT := 14.0
 ## Darkness of the screen around the focus frame (alpha).
 const FOCUS_DIM := 0.72
+## Tutorial bubble: seconds before it pops (the subject blinks first, video 1:44.3).
+const BUBBLE_DELAY := 0.1
+## Tutorial bubble: seconds it stays a flat line before opening (1:44.40 to 1:44.53).
+const BUBBLE_FLAT_T := 0.13
+## Tutorial bubble height while flat (fraction of full).
+const BUBBLE_FLAT := 0.15
+## Tutorial bubble tip height above the subject's feet (iso px, scaled by the focus zoom).
+const BUBBLE_TIP_LIFT := 16.0
+## Tutorial bubble glyph size (screen px).
+const BUBBLE_GLYPH := Vector2(20, 20)
+## Tutorial bubble minimum size (screen px).
+const BUBBLE_MIN := Vector2(46, 38)
+## Tutorial bubble frame animation step (ms), as world bubbles.
+const BUBBLE_FRAME_MS := 160.0
+## Tutorial bubble frame count.
+const BUBBLE_FRAMES := 5
 
 ## Main host owning focus layers, gaze console, tutorial sign, and anim time.
 var host: Node2D
@@ -43,6 +59,14 @@ var host: Node2D
 var cam_rig: CameraRig
 ## Wood frame grow progress: 0 hidden, 1 full size (FrameMorph).
 var frame_k := 0.0
+## Tappable tutorial speech bubble over the subject, inside the wood frame.
+var bubble: PanelContainer
+## Icon glyph inside [member bubble].
+var bubble_glyph: TextureRect
+## Seconds the current tutorial bubble has been up; -1 when none.
+var bubble_t := -1.0
+## Icon [member bubble_glyph] shows, or -1.
+var bubble_icon := -1
 ## Repaints one terrain chunk into the focus tilemap around the anchor.
 var on_paint_chunk: Callable
 ## Uploads the focus hole draw list to focus multimesh bands.
@@ -97,6 +121,7 @@ func sync_focus(delta: float) -> void:
 		host.focus_box.visible = false
 		host.task_panel.visible = false
 		_show_sign(false)
+		_hide_bubble()
 		return
 	var event = str(sim.modal.get("event", "")) if not sim.modal.is_empty() else ""
 	var monolith_reveal = event == "monolith_appear"
@@ -128,6 +153,8 @@ func sync_focus(delta: float) -> void:
 	else:
 		host.focus_port.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_sync_sign(talk)
+	if talk or frame_k < 1.0 or sim.tutorial.bubble_icon() < 0:
+		_hide_bubble()
 	if not show:
 		return
 	if monolith_reveal:
@@ -185,6 +212,83 @@ func sync_focus(delta: float) -> void:
 	host.focus_cam_node.position = subject.snapped(Vector2(1.0 / zoom, 1.0 / zoom))
 	paint_focus(anchor)
 	on_write_focus_draws.call(focus_draws())
+	if bubble_t >= 0.0 or (not talk and frame_k >= 1.0 and sim.tutorial.bubble_icon() >= 0):
+		_sync_bubble(delta, shown_hole, zoom)
+
+
+## Builds the tappable tutorial bubble under [param parent]; taps go to [param on_tap].
+func build_bubble(parent: Control, on_tap: Callable) -> void:
+	bubble = PanelContainer.new()
+	bubble.visible = false
+	bubble.z_index = 33
+	bubble.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	bubble.add_theme_stylebox_override("panel", host.ui_assets.speech_bubble_style())
+	bubble.gui_input.connect(
+		func(event: InputEvent) -> void:
+			var mouse := event as InputEventMouseButton
+			var touch := event as InputEventScreenTouch
+			if (
+				(mouse != null and mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT)
+				or (touch != null and touch.pressed)
+			):
+				bubble.accept_event()
+				on_tap.call()
+	)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	bubble.add_child(row)
+	bubble_glyph = TextureRect.new()
+	bubble_glyph.custom_minimum_size = BUBBLE_GLYPH
+	bubble_glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bubble_glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	bubble_glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(bubble_glyph)
+	var arrow := TextureRect.new()
+	arrow.texture = host.ui_assets.tex("res://resources/ui/sign_arrow.png")
+	arrow.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(arrow)
+	parent.add_child(bubble)
+
+
+## Pops the tutorial bubble in over the subject and keeps it on the subject's head.
+func _sync_bubble(delta: float, hole: Rect2, zoom: float) -> void:
+	var sim: ThrongletSim = ThrongletSimServer
+	var i := sim.tutorial.subject_slot()
+	if bubble == null or i < 0:
+		_hide_bubble()
+		return
+	var icon := sim.tutorial.bubble_icon()
+	if icon != bubble_icon:
+		bubble_icon = icon
+		bubble_glyph.texture = host.world_marks_ui.bark_icon(icon)
+		bubble_t = 0.0
+	bubble_t += delta
+	if bubble_t < BUBBLE_DELAY:
+		bubble.visible = false
+		return
+	var frame := int(host.anim_time * 1000.0 / BUBBLE_FRAME_MS) % BUBBLE_FRAMES
+	host.ui_assets.apply_bubble_frame(bubble, frame)
+	var size := bubble.get_combined_minimum_size().max(BUBBLE_MIN)
+	bubble.size = size
+	var opened := bubble_t >= BUBBLE_DELAY + BUBBLE_FLAT_T
+	bubble.pivot_offset = Vector2(size.x * 0.5, size.y)
+	bubble.scale = Vector2(1.0, 1.0 if opened else BUBBLE_FLAT)
+	var head: Vector2 = host.cam_rig.to_iso(Vector2(sim.pos_x[i], sim.pos_y[i]))
+	head.y -= BUBBLE_TIP_LIFT
+	var tip: Vector2 = hole.get_center() + (head - host.focus_cam_node.position) * zoom
+	bubble.position = Vector2(tip.x - size.x * 0.5, tip.y - size.y)
+	bubble.mouse_filter = Control.MOUSE_FILTER_STOP if opened else Control.MOUSE_FILTER_IGNORE
+	bubble.visible = true
+
+
+## Hides the tutorial bubble and resets its pop-in.
+func _hide_bubble() -> void:
+	bubble_t = -1.0
+	bubble_icon = -1
+	if bubble != null:
+		bubble.visible = false
 
 
 ## True while the egg or tutorial wood frame is on screen, growing or shrinking.

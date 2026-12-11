@@ -1455,9 +1455,11 @@ func _check_opening(errors: Array) -> void:
 		errors.append("crt label")
 	sim.tutorial.start_at("intro_creature")
 	sim.count_unknown = true
-	sim.tutorial.tap()
-	sim.tutorial.tap()
-	sim.tutorial.tap()
+	for _n in TutorialSteps.STEPS.size():
+		if sim.tutorial.bubble_icon() >= 0:
+			sim.tutorial.tap_bubble()
+		else:
+			sim.tutorial.tap()
 	if sim.tutorial.active():
 		errors.append("tutorial end")
 	sim.dialogue._know_count()
