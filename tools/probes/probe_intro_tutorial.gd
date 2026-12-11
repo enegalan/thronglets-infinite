@@ -229,7 +229,7 @@ func _run() -> void:
 		_check(not bool(sim.unlocks.get(key, true)), "%s locked when the tutorial starts" % key)
 
 
-## Heart and apple bubble steps, from ask_love to looks_hungry (issue #4, 1:44 to 1:55).
+## Heart and apple bubble steps, from ask_love to looks_hungry.
 func _bubble_steps(subject: int) -> void:
 	print("==== 7 Bubbles and poses ====")
 	_check(Catalog.BARK_ICON_RECT.has(Catalog.ICON_HEART), "heart has a bubble glyph")
@@ -269,7 +269,7 @@ func _bubble_steps(subject: int) -> void:
 	)
 
 
-## Feed, play and clean steps with their unlocks, badges and events (2:00 to 3:20).
+## Feed, play and clean steps with their unlocks, badges and events.
 func _care_steps(subject: int) -> void:
 	print("==== 8 Care steps and kit ====")
 	_check(sim.tutorial.step_id() == "feed", "tap → feed")
@@ -330,7 +330,7 @@ func _care_steps(subject: int) -> void:
 	sim.tutorial.tick(5.0)
 
 
-## Bottom signs, the tap on the thronglet and the needs card (3:22 to 3:36).
+## Bottom signs, the tap on the thronglet and the needs card.
 func _needs_steps(subject: int) -> void:
 	print("==== 9 Needs signs and tap ====")
 	_check(sim.tutorial.step_id() == "needs_info", "happy timer → needs_info")
@@ -356,7 +356,7 @@ func _needs_steps(subject: int) -> void:
 	sim.tutorial.tick(3.3)
 
 
-## First mitosis scene, its signs and the Yes/No panel (3:36 to 4:08).
+## First mitosis scene, its signs and the Yes/No panel.
 func _mitosis_steps(subject: int) -> void:
 	print("==== 10 First mitosis and accountability ====")
 	_check(sim.tutorial.step_id() == "care", "needs card timer → care")
@@ -396,7 +396,7 @@ func _mitosis_steps(subject: int) -> void:
 	sim.tutorial.accept()
 
 
-## Four thronglets signs, glitches, kit hiding and the scared signs (4:08 to 5:38).
+## Four thronglets signs, glitches, kit hiding and the scared signs.
 func _four_steps(subject: int) -> void:
 	print("==== 11 Four thronglets, glitches and fear ====")
 	_check(sim.tutorial.step_id() == "grow", "Yes → grow")
