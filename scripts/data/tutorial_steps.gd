@@ -12,7 +12,10 @@ extends Object
 ## - bubble: Catalog icon shown in a tappable speech bubble over the subject.
 ## - scene: ThrongCinematics sequence the subject plays while the step runs. A step with
 ##   the same scene as the one before keeps it playing.
-## - still: true keeps the subject in place.
+## - still: true keeps the subject in place; "all" keeps every thronglet in place.
+## - wait "living" ends the step when the colony has "count" living thronglets.
+## - glitch: seconds of screen glitch started when the step begins.
+## - kit_shown: false hides the kit button and tray while the HUD shows.
 ## - wait "time" ends the step after "time" seconds.
 ## - unlock: kit unlock key granted when the step starts; it gets a "!" badge until used.
 ## - kit: true opens the kit when the HUD comes back for the step.
@@ -206,6 +209,87 @@ const STEPS := [
 		"panel": ["SYS.MESSAGES", 45],
 		"hud": false,
 		"subject": "first",
+	},
+	## 4:08: free play; later mitoses are normal until there are four thronglets.
+	{"id": "grow", "wait": "living", "count": 4, "hud": true, "goal": true, "subject": "first"},
+	## 4:59: signs without the frame, the HUD hidden.
+	{
+		"id": "now_four",
+		"wait": "tap",
+		"line": ["SYS.MESSAGES", 50],
+		"hud": false,
+		"subject": "first",
+	},
+	{
+		"id": "learn",
+		"wait": "tap",
+		"line": ["SYS.MESSAGES", 46],
+		"hud": false,
+		"subject": "first",
+	},
+	{
+		"id": "and_you",
+		"wait": "tap",
+		"line": ["SYS.MESSAGES", 37],
+		"hud": false,
+		"subject": "first",
+	},
+	## 5:08: free play, then two short glitches (5:17, 5:23).
+	{"id": "calm", "wait": "time", "time": 9.0, "hud": true, "goal": true, "subject": "first"},
+	{
+		"id": "glitch_one",
+		"wait": "time",
+		"time": 6.0,
+		"glitch": 0.5,
+		"hud": true,
+		"goal": true,
+		"subject": "first",
+	},
+	{
+		"id": "glitch_two",
+		"wait": "time",
+		"time": 3.5,
+		"glitch": 0.45,
+		"hud": true,
+		"goal": true,
+		"subject": "first",
+	},
+	## 5:27: the kit goes first, then the whole HUD; every thronglet stands scared.
+	{
+		"id": "kit_gone",
+		"wait": "time",
+		"time": 1.2,
+		"hud": true,
+		"kit_shown": false,
+		"goal": true,
+		"subject": "first",
+	},
+	{
+		"id": "trapped",
+		"wait": "tap",
+		"line": ["SYS.MESSAGES", 47],
+		"hud": false,
+		"subject": "first",
+		"scene": "tutorial_fear",
+		"still": "all",
+	},
+	{
+		"id": "first_fear",
+		"wait": "tap",
+		"line": ["SYS.MESSAGES", 72],
+		"hud": false,
+		"subject": "first",
+		"scene": "tutorial_fear",
+		"still": "all",
+	},
+	{
+		"id": "help_them",
+		"wait": "tap",
+		"line": ["SYS.MESSAGES", 48],
+		"hud": false,
+		"subject": "first",
+		"scene": "tutorial_fear",
+		"still": "all",
 	},
 ]
 

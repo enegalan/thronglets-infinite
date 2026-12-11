@@ -132,7 +132,17 @@ func tap_bubble() -> void:
 
 ## True when slot [param i] must stay in place for the current step.
 func holds(i: int) -> bool:
-	return bool(step().get("still", false)) and i >= 0 and i == subject_slot()
+	var still: Variant = step().get("still", false)
+	if i < 0:
+		return false
+	if str(still) == "all":
+		return sim.state[i] == Catalog.ST_LIVING
+	return still is bool and still and i == subject_slot()
+
+
+## False while the current step hides the kit button and tray.
+func kit_shown() -> bool:
+	return bool(step().get("kit_shown", true))
 
 
 ## True when the goal banner shows: once the tutorial is over, or in steps with "goal".
@@ -178,8 +188,13 @@ func tick(delta: float) -> void:
 	if not active():
 		return
 	step_t += delta
-	if str(step().get("wait", "")) == "time" and step_t >= float(step().get("time", 0.0)):
-		_advance()
+	match str(step().get("wait", "")):
+		"time":
+			if step_t >= float(step().get("time", 0.0)):
+				_advance()
+		"living":
+			if sim.living >= int(step().get("count", 0)):
+				_advance()
 
 
 ## Sim event [param event] done by slot [param i]; only the subject's events count.
@@ -256,6 +271,8 @@ func _enter_step(begin: bool = true) -> void:
 		sim.unlock_serial += 1
 	var need := str(step().get("low", ""))
 	var i := subject_slot()
+	if begin and step().has("glitch"):
+		sim.glitch_t = maxf(sim.glitch_t, float(step().glitch))
 	if begin and bool(step().get("refocus", false)) and i >= 0:
 		spot = Vector2(sim.pos_x[i], sim.pos_y[i])
 		has_spot = true

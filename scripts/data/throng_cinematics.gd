@@ -32,6 +32,11 @@ const SEQUENCES := {
 	[
 		{"clip": "ThrongA_Happy", "dur": 0.0, "who": "speaker"},
 	],
+	## Tutorial: every thronglet stares wide-eyed once they see they are trapped (5:28).
+	"tutorial_fear":
+	[
+		{"clip": "ThrongA_InAwe", "dur": 0.0, "who": "all"},
+	],
 	## Probe-only: hold then timed celebrate.
 	"_probe_hold":
 	[

@@ -357,6 +357,8 @@ var focus_on := false
 var focus_hold := 0.0
 ## True while the tutorial or the wood frame keeps the play HUD hidden.
 var tutorial_hid_hud := false
+## True while a tutorial step hides the kit button and tray under a shown HUD.
+var tutorial_hid_kit := false
 ## Tutorial step that last opened the kit by itself.
 var kit_opened_for := ""
 ## Round button that opens and closes the kit.
@@ -1158,6 +1160,14 @@ func _sync_tutorial() -> void:
 	elif tutorial_hid_hud:
 		_set_hud_shown(true)
 	tutorial_hid_hud = hide
+	var no_kit: bool = not hide and not tutorial.kit_shown()
+	if no_kit:
+		kit_button.visible = false
+		kit_toolbar.set_kit_shown(false)
+	elif tutorial_hid_kit and not hide:
+		kit_button.visible = true
+		kit_toolbar.set_kit_shown(kit_open)
+	tutorial_hid_kit = no_kit
 	if not hide and tutorial.opens_kit() and kit_opened_for != tutorial.step_id():
 		kit_opened_for = tutorial.step_id()
 		kit_toolbar.set_open(true)

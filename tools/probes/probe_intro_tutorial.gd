@@ -188,7 +188,8 @@ func _run() -> void:
 	var goal: String = sim.dialogue.goal_line()
 	_check(goal == "CUIDA A LOS TROPELES", "goal is CARE FOR THEM ('%s')" % goal)
 	_mitosis_steps(subject)
-	_check(not sim.tutorial.active(), "Yes closes the tutorial")
+	_four_steps(subject)
+	_check(not sim.tutorial.active(), "help sign closes the tutorial")
 	for key in SimTutorial.CARE_KEYS:
 		_check(bool(sim.unlocks.get(key, false)), "%s unlocked once the tutorial is over" % key)
 	_check(not sim.cinematic_seq.active(), "closing stops the tutorial scene")
@@ -389,3 +390,61 @@ func _mitosis_steps(subject: int) -> void:
 	sim.tutorial.tap()
 	_check(sim.tutorial.step_id() == "accept", "a sign tap does not answer the panel")
 	sim.tutorial.accept()
+
+
+## Four thronglets signs, glitches, kit hiding and the scared signs (4:08 to 5:38).
+func _four_steps(subject: int) -> void:
+	print("==== 11 Four thronglets, glitches and fear ====")
+	_check(sim.tutorial.step_id() == "grow", "Yes → grow")
+	_check(sim.tutorial.hud_shown() and sim.tutorial.shows_goal(), "grow shows HUD and goal")
+	var real: int = sim.living
+	sim.living = 3
+	sim.tutorial.tick(60.0)
+	_check(sim.tutorial.step_id() == "grow", "three thronglets keep growing")
+	sim.living = 4
+	sim.tutorial.tick(0.0)
+	sim.living = real
+	_check(sim.tutorial.step_id() == "now_four", "four thronglets → now_four")
+	for row in [50, 46, 37]:
+		_check(
+			sim.tutorial.line() == LineBook.row("SYS.MESSAGES", row),
+			"%s shows SYS.MESSAGES %d" % [sim.tutorial.step_id(), row]
+		)
+		_check(
+			not sim.tutorial.hud_shown() and not sim.tutorial.shows_frame(),
+			"%s: no HUD, no frame" % sim.tutorial.step_id()
+		)
+		sim.tutorial.tap()
+	_check(sim.tutorial.step_id() == "calm", "signs → calm")
+	sim.glitch_t = 0.0
+	sim.tutorial.tick(9.0)
+	_check(sim.tutorial.step_id() == "glitch_one", "calm → glitch_one")
+	_check(sim.glitch_t > 0.0, "glitch_one starts a glitch")
+	sim.glitch_t = 0.0
+	sim.tutorial.tick(6.0)
+	_check(sim.tutorial.step_id() == "glitch_two" and sim.glitch_t > 0.0, "second glitch")
+	sim.tutorial.tick(3.5)
+	_check(sim.tutorial.step_id() == "kit_gone", "glitch_two → kit_gone")
+	_check(sim.tutorial.hud_shown() and not sim.tutorial.kit_shown(), "kit hidden, HUD up")
+	sim.tutorial.tick(1.2)
+	var other := -1
+	for i in sim.slot_count:
+		if i != subject and sim.state[i] == Catalog.ST_LIVING:
+			other = i
+			break
+	for row in [47, 72, 48]:
+		_check(
+			sim.tutorial.line() == LineBook.row("SYS.MESSAGES", row),
+			"%s shows SYS.MESSAGES %d" % [sim.tutorial.step_id(), row]
+		)
+		_check(not sim.tutorial.hud_shown(), "%s hides the HUD" % sim.tutorial.step_id())
+		_check(
+			sim.tutorial.holds(subject) and other >= 0 and sim.tutorial.holds(other),
+			"%s holds every thronglet" % sim.tutorial.step_id()
+		)
+		_check(
+			sim.cinematic_seq.clip_for(other) == "ThrongA_InAwe",
+			"%s: thronglets look scared" % sim.tutorial.step_id()
+		)
+		sim.tutorial.tap()
+	_check(sim.cinematic_seq.clip_for(other) == "", "fear scene ends with the tutorial")
