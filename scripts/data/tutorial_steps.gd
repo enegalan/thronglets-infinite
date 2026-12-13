@@ -4,14 +4,17 @@ extends Object
 ## Guided introduction steps in play order.
 ## Keys per step:
 ## - id: unique step id, saved in the game file.
-## - wait: "tap" (the player taps the wood sign or frame), "bubble" (the player taps the
-##   subject's speech bubble) or the sim event that ends the step.
+## - wait: "tap" (the player taps the wood sign or frame), "bubble" (any tap once the
+##   subject's speech bubble is open) or the sim event that ends the step. Framed signs
+##   that share a scene advance on tap; the last step before a different scene dismisses
+##   the sign/bubble on tap and only then advances once that scene reaches its last beat.
 ## - line: optional [LineBook table, row] shown on the wood sign.
 ## - frame: true while the wood frame is shown.
 ## - subject: what the wood frame looks at: "egg" or "first" (the first thronglet).
 ## - bubble: Catalog icon shown in a tappable speech bubble over the subject.
 ## - scene: ThrongCinematics sequence the subject plays while the step runs. A step with
-##   the same scene as the one before keeps it playing.
+##   the same scene as the one before keeps it playing. Scene beats own locomotion for
+##   matching who (optional beat "move"); the subject does not wander during the scene.
 ## - still: true keeps the subject in place; "all" keeps every thronglet in place.
 ## - wait "living" ends the step when the colony has "count" living thronglets.
 ## - glitch: seconds of screen glitch started when the step begins.
@@ -42,6 +45,7 @@ const STEPS := [
 		"id": "intro_creature",
 		"wait": "tap",
 		"line": ["SYS.MESSAGES", 0],
+		"scene": "tutorial_idle",
 		"frame": true,
 		"subject": "first",
 	},
@@ -49,6 +53,7 @@ const STEPS := [
 		"id": "intro_help",
 		"wait": "tap",
 		"line": ["SYS.MESSAGES", 1],
+		"scene": "tutorial_idle",
 		"frame": true,
 		"subject": "first",
 	},
@@ -56,6 +61,7 @@ const STEPS := [
 		"id": "intro_needs",
 		"wait": "tap",
 		"line": ["SYS.MESSAGES", 3],
+		"scene": "tutorial_idle",
 		"frame": true,
 		"subject": "first",
 	},
@@ -113,7 +119,7 @@ const STEPS := [
 		"refocus": true,
 		"wait": "bubble",
 		"bubble": Catalog.ICON_BALL,
-		"scene": "tutorial_ask",
+		"scene": "tutorial_ask_play",
 		"still": true,
 		"frame": true,
 		"subject": "first",
@@ -166,6 +172,7 @@ const STEPS := [
 		"hand": "scrub",
 		"kit": true,
 		"low": "clean",
+		"still": true,
 		"subject": "first",
 	},
 	{"id": "cleaned", "wait": "time", "time": 1.0, "subject": "first"},
@@ -325,7 +332,8 @@ const STEPS := [
 		"still": "all",
 	},
 	## Goal HELP THEM ESCAPE, the camera pans to the rock gate through glitch bursts and
-	## the hand pinches a gate rock until the player moves one.
+	## the hand pinches a gate rock until the player moves one. Thronglets stay frozen in
+	## panic until that rock moves (same scene as the fear signs).
 	{
 		"id": "escape_goal",
 		"wait": "pen_open",
@@ -336,6 +344,8 @@ const STEPS := [
 		"bursts": [0.1, 0.35, 0.9, 1.3],
 		"hand": "pinch",
 		"subject": "first",
+		"scene": "tutorial_fear",
+		"still": "all",
 	},
 	## The thronglets walk out through the gap.
 	{

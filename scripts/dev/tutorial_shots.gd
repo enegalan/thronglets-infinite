@@ -99,6 +99,7 @@ func _act() -> void:
 				if _every("egg_tap", 1.2):
 					sim.egg_hatch.tap(egg)
 		"tap":
+			# Scene-exit: tap dismisses; step advances once the scene is on its hold beat.
 			if t >= TAP_T and _once("tap"):
 				sim.tutorial.tap()
 		"bubble":

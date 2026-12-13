@@ -59,41 +59,47 @@ const SCRUB_T := 1.6
 const SCRUB_W := 10.0
 ## Scrub demo: seconds per stroke (one way).
 const SCRUB_STROKE := 0.2
-## Drop target offset from the subject on screen (px): beside it, not on it.
+## Drop target offset from the pen mid on screen (px): beside the clearing center.
 const DROP_OFF := Vector2(36, -8)
-## Item icon size carried by the hand (px).
-const ICON_SIZE := Vector2(16, 16)
-## Item icon offset from the fingertip (px): just above-left of it.
-const ICON_AT := Vector2(-12, -12)
+## Carry glyph offset from the fingertip, in fractions of the world-cell side.
+const CARRY_OFF := Vector2(-0.25, -0.25)
+## Same translucent tint as WorldActorSync.KIT_GHOST_TINT on player kit-drag.
+const CARRY_TINT := Color(1, 1, 1, 0.85)
 
 ## Main host: kit button, tool buttons, kit state and drag.
 var host: Node2D
 ## Kit toolbar, for item icons and tool entries.
 var kit: KitToolbar
-## Hand sprite.
+## Hand sprite (HUD).
 var hand: TextureRect
-## Item icon carried during a demo.
-var icon: TextureRect
+## Carry glyph in world space (same Multimesh scale path as player kit-drag).
+var icon: Sprite2D
 ## Seconds into the current animation loop.
 var t := 0.0
 ## Mode the loop belongs to ("bob", "drag" or "scrub"), to restart it on a change.
 var mode := ""
 
 
-## Builds the hand under [param parent] (HUD layer).
+## Builds the hand under [param parent] (HUD) and the carry glyph under the world layer.
 func build(p_host: Node2D, p_kit: KitToolbar, parent: Control) -> void:
 	host = p_host
 	kit = p_kit
-	icon = TextureRect.new()
 	hand = TextureRect.new()
-	for node: TextureRect in [icon, hand]:
-		node.visible = false
-		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		node.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		node.z_index = 40
-		parent.add_child(node)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.size = ICON_SIZE
+	hand.visible = false
+	hand.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hand.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	hand.z_index = 40
+	parent.add_child(hand)
+	icon = Sprite2D.new()
+	icon.visible = false
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.centered = true
+	icon.z_index = 200
+	icon.modulate = CARRY_TINT
+	if host.world_layer != null:
+		host.world_layer.add_child(icon)
+	else:
+		host.add_child(icon)
 
 
 ## Shows the hand for the current tutorial step, or hides it.
@@ -126,13 +132,20 @@ func sync(delta: float, hud_on: bool) -> void:
 		_pinch(Vector2(float(rock.x), float(rock.y)))
 		return
 	var from: Vector2 = cell.get_global_rect().get_center()
-	var at: Vector2 = (
-		host.get_viewport().get_canvas_transform()
-		* host.cam_rig.to_iso(Vector2(sim.pos_x[i], sim.pos_y[i]))
-	)
+	var tool_id := int(cell.get_meta("tool", -1))
+	# Apple/ball demos drop at the pen mid; scrub still aims at the subject.
+	var world_at: Vector2 = Vector2(sim.pos_x[i], sim.pos_y[i])
+	if mode == "drag":
+		var mid: Vector2 = sim.tutorial.pen.mid
+		if mid != Vector2.ZERO:
+			world_at = mid
+		else:
+			var m: float = sim.island_gen.island_mid()
+			world_at = Vector2(m, m)
+	var at: Vector2 = host.get_viewport().get_canvas_transform() * host.cam_rig.to_iso(world_at)
 	if mode == "drag":
 		at += DROP_OFF
-	icon.texture = kit.icon_tex(int(kit.tool_entry(int(cell.get_meta("tool", -1))).get("icon", -1)))
+	_sync_carry_icon(tool_id)
 	_demo(from, at, mode == "scrub")
 
 
@@ -193,7 +206,32 @@ func _demo(from: Vector2, to: Vector2, scrub: bool) -> void:
 		tip = from.lerp(to, 1.0 - pow(1.0 - k, 2.0))
 	_place(tip)
 	icon.visible = carry and icon.texture != null
-	icon.position = tip + ICON_AT
+	if icon.visible:
+		_place_carry(tip)
+
+
+## World-cell texture + tool_sprite_scale under Camera2D — same path as kit-drag Multimesh.
+func _sync_carry_icon(tool_id: int) -> void:
+	if icon == null or host == null:
+		return
+	var entry: Dictionary = kit.tool_entry(tool_id) if kit != null else {}
+	var icon_id := int(entry.get("icon", -1))
+	if icon_id >= 0 and host.anim_frames != null and host.world_drawer != null:
+		var frame: int = host.anim_frames.prop_frame(icon_id)
+		icon.texture = host.world_drawer.cell_tex(frame)
+	elif kit != null and icon_id >= 0:
+		icon.texture = kit.icon_tex(icon_id)
+	var sprite_scale := Catalog.tool_sprite_scale(tool_id) if tool_id >= 0 else 1.0
+	icon.scale = Vector2(sprite_scale, sprite_scale)
+
+
+## Parks the carry glyph above-left of screen fingertip [param tip] in world/iso space.
+func _place_carry(tip: Vector2) -> void:
+	var canvas := host.get_viewport().get_canvas_transform().affine_inverse() * tip
+	var side := 0.0
+	if icon.texture != null:
+		side = float(icon.texture.get_width()) * absf(icon.scale.x)
+	icon.position = canvas + CARRY_OFF * side
 
 
 ## Kit tool button for unlock key [param key], or null when it is not in the open kit.

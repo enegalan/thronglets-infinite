@@ -5,6 +5,7 @@ extends RefCounted
 ## each one ends on a player tap, a bubble tap, a timer or a sim event sent through notify().
 
 const TutorialSteps := preload("res://scripts/data/tutorial_steps.gd")
+const ThrongCinematics := preload("res://scripts/data/throng_cinematics.gd")
 
 ## Care tools the tutorial unlocks one by one; locked when it starts, all open when it ends.
 const CARE_KEYS := ["apple", "ball", "sponge"]
@@ -24,6 +25,8 @@ const LAST_SPLIT_STEP := "grow"
 const LEASH_R := 56.0
 ## How far from the clearing center to the gate the camera looks in the reveal (0..1).
 const CAMERA_GATE := 0.75
+## Min seconds on a scene-exit step before auto-advance (lets the last sign be read).
+const SCENE_EXIT_READ_T := 1.0
 
 var sim
 
@@ -43,6 +46,8 @@ var step_t := 0.0
 var fresh := {}
 ## Closed clearing the thronglets escape from.
 var pen: TutorialPen
+## Player dismissed the wood sign on a scene-exit step (scene still finishes on its own).
+var _sign_dismissed := false
 
 
 ## Binds to the simulation server.
@@ -101,8 +106,10 @@ func finish() -> void:
 	_open_care()
 
 
-## Wood sign text of the current step, or empty when it has none.
+## Wood sign text of the current step, or empty when it has none / was dismissed.
 func line() -> String:
+	if _sign_dismissed:
+		return ""
 	var ref: Array = step().get("line", [])
 	if ref.size() != 2:
 		return ""
@@ -130,21 +137,69 @@ func waits_tap() -> bool:
 	return str(step().get("wait", "")) == "tap"
 
 
+## Scene id of the next step, or empty when this is the last / no scene follows.
+func _next_scene() -> String:
+	var next_i := step_i + 1
+	if next_i < 0 or next_i >= TutorialSteps.STEPS.size():
+		return ""
+	return str(TutorialSteps.STEPS[next_i].get("scene", ""))
+
+
+## True when this framed step's scene differs from the next step (exit the scene run).
+func leaves_current_scene() -> bool:
+	var want := str(step().get("scene", ""))
+	if want == "" or not shows_frame():
+		return false
+	var wait := str(step().get("wait", ""))
+	if wait != "tap" and wait != "bubble":
+		return false
+	return _next_scene() != want
+
+
+## True when the step's scene has reached its last beat (or is no longer playing).
+func scene_hold_reached() -> bool:
+	var want := str(step().get("scene", ""))
+	if want == "":
+		return true
+	if sim.cinematic_seq.seq_id != want:
+		return true
+	var beats: Array = ThrongCinematics.beats_for(want)
+	if beats.is_empty():
+		return true
+	return sim.cinematic_seq.beat_i >= beats.size() - 1
+
+
+## True when tap/bubble advances to the next step (not a scene-exit wait).
+func scene_allows_advance() -> bool:
+	return not leaves_current_scene()
+
+
 ## Player tapped the wood sign or frame.
 func tap() -> void:
-	if waits_tap():
-		_advance()
+	if not waits_tap():
+		return
+	if leaves_current_scene():
+		# Dismiss the plank; the scene auto-advances when its animations finish.
+		_sign_dismissed = true
+		return
+	_advance()
 
 
-## Catalog icon of the current step's speech bubble, or -1 when it has none.
+## Catalog icon of the current step's speech bubble, or -1 when it has none / dismissed.
 func bubble_icon() -> int:
+	if _sign_dismissed:
+		return -1
 	return int(step().get("bubble", -1))
 
 
-## Player tapped the subject's speech bubble.
+## Player tapped during a bubble step (the bubble itself or anywhere on the screen).
 func tap_bubble() -> void:
-	if str(step().get("wait", "")) == "bubble":
-		_advance()
+	if str(step().get("wait", "")) != "bubble":
+		return
+	if leaves_current_scene():
+		_sign_dismissed = true
+		return
+	_advance()
 
 
 ## True when slot [param i] must stay in place for the current step.
@@ -197,12 +252,15 @@ func escaping() -> bool:
 
 ## Heading the tutorial gives slot [param i] when it picks where to wander: out through
 ## the open gap, or back toward the clearing's middle for the subject while the gate is
-## shut (so the wood frame never finds it behind the ring trees). Zero when free.
+## shut. Framed poses stay put via scene beats (ThrongCinematics move / idle), not a leash.
+## Zero when free.
 func heading(i: int) -> Vector2:
 	var out := pen.lure(i)
 	if out != Vector2.ZERO:
 		return out
-	if not pen.walled or pen.open or i != subject_slot():
+	if i != subject_slot():
+		return Vector2.ZERO
+	if not pen.walled or pen.open:
 		return Vector2.ZERO
 	var home: Vector2 = pen.mid - Vector2(sim.pos_x[i], sim.pos_y[i])
 	if home.length() <= LEASH_R:
@@ -259,9 +317,21 @@ func tick(delta: float) -> void:
 		return
 	var was := step_t
 	step_t += delta
+	# Hatch hop may still own the speaker; start the step scene once it lands.
+	if str(step().get("scene", "")) != "" and scene == "":
+		_sync_scene()
 	for at in step().get("bursts", []):
 		if was < float(at) and step_t >= float(at):
 			sim.glitch_t = maxf(sim.glitch_t, BURST_T)
+	# Last framed step before a scene change: dismiss first, then leave when the scene holds.
+	if (
+		leaves_current_scene()
+		and _sign_dismissed
+		and scene_hold_reached()
+		and step_t >= SCENE_EXIT_READ_T
+	):
+		_advance()
+		return
 	match str(step().get("wait", "")):
 		"time":
 			if step_t >= float(step().get("time", 0.0)):
@@ -352,6 +422,7 @@ func _open_care() -> void:
 ## drops its "low" need on the subject when [param begin] (not on load), and starts its scene.
 func _enter_step(begin: bool = true) -> void:
 	step_t = 0.0
+	_sign_dismissed = false
 	var key := str(step().get("unlock", ""))
 	if key != "" and not bool(sim.unlocks.get(key, false)):
 		sim.unlocks[key] = true
@@ -376,10 +447,13 @@ func _enter_step(begin: bool = true) -> void:
 
 
 ## Starts the current step's subject scene, keeping it when the step before had the same
-## one, and stops a scene the tutorial started when the step has none.
+## one, and stops a scene the tutorial started when the step has none. Waits out the hatch
+## hop so intro scenes do not replace the jump clip.
 func _sync_scene() -> void:
 	var want := str(step().get("scene", ""))
 	if want == scene and (want == "" or sim.cinematic_seq.seq_id == want):
+		return
+	if sim.egg_hatch.hop_i >= 0 and want != "" and sim.cinematic_seq.seq_id == "hatch_hop":
 		return
 	if scene != "" and sim.cinematic_seq.seq_id == scene:
 		sim.cinematic_seq.clear()

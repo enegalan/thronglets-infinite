@@ -56,6 +56,11 @@ func _egg() -> Dictionary:
 	return {}
 
 
+## Jumps the active tutorial scene to its hold beat so taps are not blocked.
+func _hold_scene() -> void:
+	sim.cinematic_seq.skip_to_hold()
+
+
 ## Fresh world with a falling starter egg and the tutorial on its first step.
 func _fresh() -> void:
 	sim.world_entities._bootstrap_new()
@@ -152,6 +157,19 @@ func _run() -> void:
 		"intro_creature shows SYS.MESSAGES 0 ('%s')" % sim.tutorial.line()
 	)
 	_check(sim.talk_pending.is_empty() and sim.modal.is_empty(), "no talk mid-tutorial")
+	# Intro signs: scene owns the subject (no wander leash into the wood frame).
+	sim.tutorial.tick(0.0)
+	_check(sim.cinematic_seq.seq_id == "tutorial_idle", "intro_creature plays tutorial_idle")
+	_check(sim.cinematic_seq.owns(born), "tutorial_idle owns the subject")
+	_check(sim.tutorial.heading(born) == Vector2.ZERO, "framed intro has no wander leash")
+	var held := Vector2(sim.pos_x[born], sim.pos_y[born])
+	sim.dir_x[born] = 1.0
+	sim.dir_y[born] = 0.0
+	_check(not sim.agent_tick._tick_life(born, DT, 0.0), "owned subject skips AI movement")
+	_check(
+		Vector2(sim.pos_x[born], sim.pos_y[born]).distance_to(held) < 0.5,
+		"intro scene keeps the thronglet where the hop landed"
+	)
 
 	print("==== 4 Save and load ====")
 	var saved: Dictionary = sim.tutorial.save_data()
@@ -174,14 +192,19 @@ func _run() -> void:
 	sim.tutorial.notify("egg_hatched")
 	_check(sim.tutorial.step_id() == "intro_creature", "events do not end a tap step")
 	_check(not sim.tutorial.hud_shown(), "HUD hidden while a framed step runs")
+	_check(sim.tutorial.scene_allows_advance(), "shared-scene signs stay tappable mid-motion")
 	sim.tutorial.tap()
 	_check(sim.tutorial.step_id() == "intro_help", "tap → intro_help")
 	sim.tutorial.tap()
 	_check(sim.tutorial.step_id() == "intro_needs", "tap → intro_needs")
+	_check(sim.tutorial.leaves_current_scene(), "intro_needs is the last tutorial_idle sign")
 	sim.tutorial.tap()
-	_check(sim.tutorial.step_id() == "ask_love", "tap → ask_love")
+	_check(sim.tutorial.step_id() == "intro_needs", "exit tap dismisses sign, stays on step")
+	_check(sim.tutorial.line() == "", "dismissed sign has no text")
+	_hold_scene()
+	sim.tutorial.tick(SimTutorial.SCENE_EXIT_READ_T)
+	_check(sim.tutorial.step_id() == "ask_love", "scene hold auto → ask_love (no click)")
 	_bubble_steps(subject)
-	sim.tutorial.tap()
 	_care_steps(subject)
 	_needs_steps(subject)
 	var goal: String = sim.dialogue.goal_line()
@@ -257,7 +280,7 @@ func _bubble_steps(subject: int) -> void:
 	sim.cinematic_seq.clear()
 	sim.tutorial.load_data(saved)
 	_check(sim.cinematic_seq.seq_id == "tutorial_ask", "loading a bubble step restarts its scene")
-	sim.cinematic_seq.advance()
+	_check(sim.tutorial.scene_allows_advance(), "ask_love shares scene with whats_that")
 	sim.tutorial.tap_bubble()
 	_check(sim.tutorial.step_id() == "whats_that", "bubble tap → whats_that")
 	_check(sim.tutorial.bubble_icon() < 0, "whats_that has no bubble")
@@ -265,25 +288,38 @@ func _bubble_steps(subject: int) -> void:
 		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 4),
 		"whats_that shows SYS.MESSAGES 4 ('%s')" % sim.tutorial.line()
 	)
-	_check(sim.cinematic_seq.beat_i == 1, "same scene keeps playing (puppy eyes held)")
+	_check(sim.cinematic_seq.beat_i == 0, "same scene keeps playing from its start")
 	sim.tutorial.tap_bubble()
 	_check(sim.tutorial.step_id() == "whats_that", "a bubble tap does not end a sign step")
+	_check(sim.tutorial.leaves_current_scene(), "whats_that leaves tutorial_ask")
 	sim.tutorial.tap()
-	_check(sim.tutorial.step_id() == "ask_food", "tap → ask_food")
+	_check(sim.tutorial.step_id() == "whats_that", "exit tap dismisses, stays until scene ends")
+	_check(sim.tutorial.line() == "", "dismissed whats_that sign")
+	_hold_scene()
+	sim.tutorial.tick(SimTutorial.SCENE_EXIT_READ_T)
+	_check(sim.tutorial.step_id() == "ask_food", "scene hold auto → ask_food")
 	_check(sim.tutorial.bubble_icon() == Catalog.ICON_APPLE, "ask_food shows the apple bubble")
 	_check(sim.cinematic_seq.seq_id == "tutorial_sad", "ask_food switches to tutorial_sad")
+	_check(sim.tutorial.scene_allows_advance(), "ask_food shares scene with looks_hungry")
 	sim.tutorial.tap_bubble()
 	_check(sim.tutorial.step_id() == "looks_hungry", "bubble tap → looks_hungry")
 	_check(
 		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 2),
 		"looks_hungry shows SYS.MESSAGES 2 ('%s')" % sim.tutorial.line()
 	)
+	_check(sim.tutorial.leaves_current_scene(), "looks_hungry leaves before feed")
 
 
 ## Feed, play and clean steps with their unlocks, badges and events.
 func _care_steps(subject: int) -> void:
 	print("==== 8 Care steps and kit ====")
-	_check(sim.tutorial.step_id() == "feed", "tap → feed")
+	_hold_scene()
+	sim.tutorial.tick(SimTutorial.SCENE_EXIT_READ_T)
+	_check(sim.tutorial.step_id() == "looks_hungry", "looks_hungry waits for sign tap")
+	sim.tutorial.tap()
+	_check(sim.tutorial.line() == "", "dismissed looks_hungry sign")
+	sim.tutorial.tick(SimTutorial.SCENE_EXIT_READ_T)
+	_check(sim.tutorial.step_id() == "feed", "dismissed looks_hungry → feed")
 	_check(sim.tutorial.hud_shown(), "feed shows the HUD")
 	_check(not sim.tutorial.opens_kit(), "feed waits for the player to open the kit")
 	_check(str(sim.tutorial.step().get("hand", "")) == "drag", "feed shows the drag hand")
@@ -306,13 +342,28 @@ func _care_steps(subject: int) -> void:
 	sim.tutorial.tick(5.0)
 	_check(sim.tutorial.step_id() == "ask_play", "timer → ask_play")
 	_check(sim.tutorial.bubble_icon() == Catalog.ICON_BALL, "ask_play shows the ball bubble")
+	_check(sim.tutorial.leaves_current_scene(), "ask_play leaves tutorial_ask_play")
+	_hold_scene()
+	sim.tutorial.tick(SimTutorial.SCENE_EXIT_READ_T)
+	_check(sim.tutorial.step_id() == "ask_play", "ask_play waits for bubble dismiss")
 	sim.tutorial.tap_bubble()
+	_check(sim.tutorial.step_id() == "ask_play", "bubble dismiss stays until scene hold")
+	_check(sim.tutorial.bubble_icon() < 0, "dismissed ask_play bubble")
+	sim.tutorial.tick(SimTutorial.SCENE_EXIT_READ_T)
+	_check(sim.tutorial.step_id() == "wants_play", "dismissed ask_play → wants_play")
 	_check(
 		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 22),
 		"wants_play shows SYS.MESSAGES 22 ('%s')" % sim.tutorial.line()
 	)
+	_check(sim.tutorial.leaves_current_scene(), "wants_play leaves before play")
+	_hold_scene()
+	sim.tutorial.tick(SimTutorial.SCENE_EXIT_READ_T)
+	_check(sim.tutorial.step_id() == "wants_play", "wants_play waits for sign tap")
 	sim.tutorial.tap()
-	_check(sim.tutorial.step_id() == "play", "tap → play")
+	_check(sim.tutorial.step_id() == "wants_play", "exit tap dismisses, stays until scene ends")
+	_check(sim.tutorial.line() == "", "dismissed wants_play sign")
+	sim.tutorial.tick(SimTutorial.SCENE_EXIT_READ_T)
+	_check(sim.tutorial.step_id() == "play", "dismissed wants_play → play")
 	_check(sim.tutorial.opens_kit(), "play opens the kit")
 	_check(str(sim.tutorial.step().get("hand", "")) == "drag", "play shows the drag hand")
 	_check(sim.tutorial.is_fresh("ball") and bool(sim.unlocks.ball), "play unlocks the ball")
@@ -326,8 +377,14 @@ func _care_steps(subject: int) -> void:
 		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 15),
 		"needs_clean shows SYS.MESSAGES 15 ('%s')" % sim.tutorial.line()
 	)
+	_check(sim.tutorial.leaves_current_scene(), "needs_clean leaves before clean")
+	_hold_scene()
+	sim.tutorial.tick(SimTutorial.SCENE_EXIT_READ_T)
+	_check(sim.tutorial.step_id() == "needs_clean", "needs_clean waits for sign tap")
 	sim.tutorial.tap()
-	_check(sim.tutorial.step_id() == "clean", "tap → clean")
+	_check(sim.tutorial.line() == "", "dismissed needs_clean sign")
+	sim.tutorial.tick(SimTutorial.SCENE_EXIT_READ_T)
+	_check(sim.tutorial.step_id() == "clean", "dismissed needs_clean → clean")
 	_check(sim.tutorial.is_fresh("sponge"), "clean unlocks the sponge with a badge")
 	_check(str(sim.tutorial.step().get("hand", "")) == "scrub", "clean shows the scrub hand")
 	_check(sim.clean[subject] <= SimTutorial.LOW_NEED, "clean makes the subject dirty")
@@ -471,18 +528,22 @@ func _four_steps(subject: int) -> void:
 			"%s holds every thronglet" % sim.tutorial.step_id()
 		)
 		_check(
-			sim.cinematic_seq.clip_for(other) == "ThrongA_InAwe",
-			"%s: thronglets look scared" % sim.tutorial.step_id()
+			sim.cinematic_seq.clip_for(other) == "ThrongA_PanicRun",
+			"%s: thronglets panic-run" % sim.tutorial.step_id()
 		)
 		sim.tutorial.tap()
-	_check(sim.cinematic_seq.clip_for(other) == "", "fear scene ends with the tutorial")
+	_check(sim.tutorial.step_id() == "escape_goal", "help sign → escape_goal")
+	_check(
+		sim.cinematic_seq.seq_id == "tutorial_fear",
+		"escape_goal keeps tutorial_fear while the hand is up"
+	)
 
 
 ## Closed clearing, camera reveal, rock pinch and escape, then the wider world signs.
 func _escape_steps(subject: int) -> void:
 	print("==== 12 Escape from the clearing ====")
 	var pen: TutorialPen = sim.tutorial.pen
-	_check(sim.tutorial.step_id() == "escape_goal", "help sign → escape_goal")
+	_check(sim.tutorial.step_id() == "escape_goal", "still on escape_goal")
 	_check(pen.walled and pen.gate.size() >= 3, "gate has %d loose rocks" % pen.gate.size())
 	var rock: Dictionary = pen.gate_rock()
 	_check(sim.world_entities._feature_movable(rock), "gate rocks can be grabbed")
@@ -499,15 +560,11 @@ func _escape_steps(subject: int) -> void:
 	_check(sim.tutorial.step().get("hand", "") == "pinch", "hand pinches a gate rock")
 	_check(pen.lure(subject) == Vector2.ZERO, "no lure while the gate is shut")
 	_check(not sim.tutorial.allows_mitosis(), "no split during the escape")
-	var was := Vector2(sim.pos_x[subject], sim.pos_y[subject])
-	sim.spatial._set_agent_pos(subject, pen.mid.x + 80.0, pen.mid.y)
 	_check(
-		sim.tutorial.heading(subject).is_equal_approx(Vector2.LEFT),
-		"the subject wanders back toward the clearing's middle"
+		sim.tutorial.holds(subject) and sim.cinematic_seq.clip_for(subject) == "ThrongA_PanicRun",
+		"escape_goal freezes thronglets in panic until the rock moves"
 	)
-	sim.spatial._set_agent_pos(subject, pen.mid.x + 20.0, pen.mid.y)
-	_check(sim.tutorial.heading(subject) == Vector2.ZERO, "near the middle it wanders freely")
-	sim.spatial._set_agent_pos(subject, was.x, was.y)
+	_check(not sim.agent_tick._tick_life(subject, DT, 1.0), "frozen subject skips seek")
 	var tier: int = sim.land_tier
 	var reach: float = sim.island_gen.island_reach()
 	rock.lifted = true

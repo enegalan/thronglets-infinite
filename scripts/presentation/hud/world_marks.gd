@@ -709,7 +709,7 @@ func sync_need_bars() -> void:
 	var show: bool = (
 		host.selected >= 0
 		and host.selected < sim.slot_count
-		and sim.state[host.selected] != Catalog.ST_VACANT
+		and sim.state[host.selected] == Catalog.ST_LIVING
 	)
 	host.need_show = show
 	var t: float = host.need_t

@@ -24,8 +24,10 @@ const HOP_T := 0.5
 const HOP_OFFSET := Vector2(2.0, -24.0)
 ## Seconds the empty shell stays after the hop starts.
 const SHELL_T := 0.7
-## Fed, fun and clean of the first hatched thronglet.
+## Fed and fun of the first hatched thronglet.
 const FIRST_BORN_NEED := 50.0
+## Clean of the first hatched thronglet (full hygiene at birth).
+const FIRST_BORN_CLEAN := 100.0
 ## Initial cooldown of the first hatched thronglet.
 const FIRST_BORN_COOL := 4.0
 
@@ -151,7 +153,7 @@ func _born(it: Dictionary) -> void:
 	var x = float(it.x)
 	var y = float(it.y)
 	var id = sim.world_entities._push_slot(
-		x, y, FIRST_BORN_NEED, FIRST_BORN_NEED, FIRST_BORN_NEED, FIRST_BORN_COOL, 0
+		x, y, FIRST_BORN_NEED, FIRST_BORN_NEED, FIRST_BORN_CLEAN, FIRST_BORN_COOL, 0
 	)
 	sim.dialogue._know_count()
 	sim.sfx_queue.append("hatch")

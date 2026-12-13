@@ -8,13 +8,7 @@ const FrameMorph := preload("res://scripts/presentation/hud/frame_morph.gd")
 
 ## Seconds the egg focus stays up after the starter egg lands.
 const EGG_FOCUS_HOLD := 0.45
-## Tutorial sign horizontal inset from each side of the focus frame (px).
-const SIGN_INSET_X := 40
-## Tutorial sign top, measured up from the frame bottom (px).
-const SIGN_BOTTOM_OFFSET := 98
-## Tutorial sign height (px).
-const SIGN_H := 64
-## Inset from the focus frame to the see-through hole (px).
+## Inset from the focus frame to the see-through hole (px). Matches the wood stylebox margins.
 const FOCUS_FRAME_INSET := 22.0
 ## Minimum hole height above the talk console (px).
 const FOCUS_HOLE_MIN_H := 64.0
@@ -22,10 +16,10 @@ const FOCUS_HOLE_MIN_H := 64.0
 const FOCUS_PORT_MIN := 8
 ## Focus camera zoom while gaze talk is up.
 const FOCUS_ZOOM_TALK := 2.7
-## Focus camera zoom while following the starter egg.
-const FOCUS_ZOOM_EGG := 3.4
-## Screen lift above a falling egg for the focus subject (px).
-const EGG_FOCUS_LIFT := 8.0
+## Focus camera zoom for tutorial wood-frame scenes (egg, signs, bubbles, mitosis, …).
+const FOCUS_ZOOM_TUTORIAL := 3.4
+## Screen lift above the tutorial focus subject (egg or thronglet) (px).
+const TUTORIAL_FOCUS_LIFT := 8.0
 ## Screen lift above the gaze crowd center for the focus subject (px).
 const TALK_FOCUS_LIFT := 14.0
 ## World point used when no gaze-home thronglets exist.
@@ -52,6 +46,8 @@ const BUBBLE_MIN := Vector2(46, 38)
 const BUBBLE_FRAME_MS := 160.0
 ## Tutorial bubble frame count.
 const BUBBLE_FRAMES := 5
+## Seconds for the wood sign plank to rise from below the screen.
+const SIGN_SLIDE_T := 0.5
 
 ## Main host owning focus layers, gaze console, tutorial sign, and anim time.
 var host: Node2D
@@ -67,6 +63,16 @@ var bubble_glyph: TextureRect
 var bubble_t := -1.0
 ## Icon [member bubble_glyph] shows, or -1.
 var bubble_icon := -1
+## Sign slide clock (s); -1 while fully hidden. Caps at SIGN_SLIDE_T while shown.
+var sign_t := -1.0
+## True while the plank is sliding down off-screen after the last sign.
+var sign_leaving := false
+## Cached SignRect offset_top at rest (layout from FocusOverlay).
+var _sign_rest_top := 0.0
+## Cached SignRect offset_bottom at rest.
+var _sign_rest_bottom := 0.0
+## True once rest offsets were read from the SignRect.
+var _sign_rest_cached := false
 ## Repaints one terrain chunk into the focus tilemap around the anchor.
 var on_paint_chunk: Callable
 ## Uploads the focus hole draw list to focus multimesh bands.
@@ -107,6 +113,44 @@ var on_set_box: Callable
 func setup(p_host: Node2D, p_cam_rig: CameraRig) -> void:
 	host = p_host
 	cam_rig = p_cam_rig
+
+
+## Routes taps on the dim/frame hole to the tutorial (FocusDim would otherwise eat them).
+func bind_frame_tap() -> void:
+	if host.focus_dim == null:
+		return
+	if not host.focus_dim.gui_input.is_connected(_on_frame_input):
+		host.focus_dim.gui_input.connect(_on_frame_input)
+
+
+## Player tapped the wood frame or its dim: advance a sign/bubble step, or crack the egg.
+func _on_frame_input(event: InputEvent) -> void:
+	var mouse := event as InputEventMouseButton
+	var touch := event as InputEventScreenTouch
+	if not (
+		(mouse != null and mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT)
+		or (touch != null and touch.pressed)
+	):
+		return
+	var sim: ThrongletSim = ThrongletSimServer
+	if not sim.tutorial.active() or not host.focus_dim.visible:
+		return
+	var wait := str(sim.tutorial.step().get("wait", ""))
+	# Bubble steps: any tap on screen once the bubble has opened (not during pop-in).
+	if wait == "bubble":
+		if bubble_t >= BUBBLE_DELAY + BUBBLE_FLAT_T:
+			host.focus_dim.accept_event()
+			sim.tutorial.tap_bubble()
+		return
+	if sim.tutorial.waits_tap():
+		host.focus_dim.accept_event()
+		sim.tutorial.tap()
+		return
+	if wait == "egg_hatched":
+		var egg := starter_egg()
+		if sim.egg_hatch.tappable(egg):
+			host.focus_dim.accept_event()
+			sim.egg_hatch.tap(egg)
 
 
 ## Drives focus overlay, camera, and sub-viewport draws.
@@ -152,7 +196,7 @@ func sync_focus(delta: float) -> void:
 		host.focus_port.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	else:
 		host.focus_port.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	_sync_sign(talk)
+	_sync_sign(talk, delta)
 	if talk or frame_k < 1.0 or sim.tutorial.bubble_icon() < 0:
 		_hide_bubble()
 	if not show:
@@ -161,8 +205,7 @@ func sync_focus(delta: float) -> void:
 		_apply_layout_rect(host.gaze_panel, host.talk_console_rect)
 		on_layout_console.call()
 		return
-	var frame_layout: Control = host.talk_frame_rect if talk else host.egg_frame_rect
-	var frame: Rect2 = _layout_rect(frame_layout)
+	var frame: Rect2 = _layout_rect(host.wood_frame_rect)
 	var inner = frame.grow(-FOCUS_FRAME_INSET)
 	var hole = inner
 	if talk:
@@ -173,7 +216,7 @@ func sync_focus(delta: float) -> void:
 			inner.position,
 			Vector2(inner.size.x, maxf(FOCUS_HOLE_MIN_H, text.position.y - inner.position.y))
 		)
-	var zoom = FOCUS_ZOOM_TALK if talk else FOCUS_ZOOM_EGG
+	var zoom = FOCUS_ZOOM_TALK if talk else FOCUS_ZOOM_TUTORIAL
 	var subject = talk_iso()
 	var anchor = talk_world()
 	if not talk and not egg.is_empty():
@@ -182,7 +225,7 @@ func sync_focus(delta: float) -> void:
 	elif not talk:
 		anchor = sim.tutorial.focus_world()
 		subject = host.cam_rig.to_iso(anchor)
-		subject.y -= EGG_FOCUS_LIFT
+		subject.y -= TUTORIAL_FOCUS_LIFT
 	var s := 1.0
 	var mid := frame.get_center()
 	var at := mid
@@ -309,28 +352,103 @@ func _place(node: Control, r: Rect2, mid: Vector2, at: Vector2, s: float) -> voi
 	node.position = FrameMorph.place(r, mid, at, s).position
 
 
-## Places the tutorial sign: inside the full wood frame, or at the bottom of the screen
-## for steps without frame once the frame has shrunk away.
-func _sync_sign(talk: bool) -> void:
+## Caches SignRect rest offsets once (editor layout in FocusOverlay).
+func _cache_sign_rest(button: Button) -> void:
+	if _sign_rest_cached:
+		return
+	_sign_rest_top = button.offset_top
+	_sign_rest_bottom = button.offset_bottom
+	_sign_rest_cached = true
+
+
+## Restores SignRect to its layout rest offsets.
+func _reset_sign_offsets(button: Button) -> void:
+	if not _sign_rest_cached:
+		return
+	button.offset_top = _sign_rest_top
+	button.offset_bottom = _sign_rest_bottom
+
+
+## How far below rest the plank sits when fully off-screen (px).
+func _sign_rise_px(button: Button) -> float:
+	var parent_h: float = button.get_parent().size.y
+	var rest_top_y := parent_h * button.anchor_top + _sign_rest_top
+	return maxf(0.0, parent_h - rest_top_y + 4.0)
+
+
+## Places the plank [param shift] px below its rest layout.
+func _place_sign(button: Button, shift: float) -> void:
+	button.offset_top = _sign_rest_top + shift
+	button.offset_bottom = _sign_rest_bottom + shift
+
+
+## Sign enter/leave progress 0..1 with the same ease-out curve.
+func _sign_ease(t: float) -> float:
+	var k := clampf(t / SIGN_SLIDE_T, 0.0, 1.0)
+	return 1.0 - pow(1.0 - k, 3.0)
+
+
+## Shows SignRect: rises once at the start of a sign run; text swaps stay put;
+## slides down when the run ends (no more line to show).
+func _sync_sign(talk: bool, delta: float) -> void:
+	var button: Button = host.boot_seq.sign_button
+	if button == null:
+		return
+	_cache_sign_rest(button)
 	var sim: ThrongletSim = ThrongletSimServer
 	var text := sim.tutorial.line()
 	var framed := sim.tutorial.shows_frame()
 	var on := text != "" and not talk and (frame_k >= 1.0 if framed else frame_k <= 0.0)
-	_show_sign(on)
-	if not on:
+	var rise := _sign_rise_px(button)
+	if on:
+		if sign_leaving:
+			# Interrupted exit — climb back from the current leave progress.
+			var leave_k := clampf(sign_t / SIGN_SLIDE_T, 0.0, 1.0)
+			sign_leaving = false
+			sign_t = (1.0 - leave_k) * SIGN_SLIDE_T
+		elif sign_t < 0.0:
+			sign_t = 0.0
+		button.text = text
+		sign_t = minf(sign_t + delta, SIGN_SLIDE_T)
+		_place_sign(button, (1.0 - _sign_ease(sign_t)) * rise)
+		button.visible = true
+		button.mouse_filter = Control.MOUSE_FILTER_STOP
 		return
-	var button: Button = host.boot_seq.sign_button
-	var frame: Rect2 = _layout_rect(host.egg_frame_rect)
-	var top := frame.size.y - SIGN_BOTTOM_OFFSET if framed else frame.size.y - SIGN_H
-	button.text = text
-	button.position = frame.position + Vector2(SIGN_INSET_X, top)
-	button.size = Vector2(frame.size.x - SIGN_INSET_X * 2, SIGN_H)
+	# No line: leave if the plank was up; stay hidden otherwise.
+	if sign_t < 0.0 and not sign_leaving:
+		button.visible = false
+		_reset_sign_offsets(button)
+		return
+	if not sign_leaving:
+		sign_leaving = true
+		var enter_k := clampf(sign_t / SIGN_SLIDE_T, 0.0, 1.0)
+		sign_t = (1.0 - enter_k) * SIGN_SLIDE_T
+	sign_t += delta
+	var leave_ease := _sign_ease(sign_t)
+	_place_sign(button, leave_ease * rise)
+	button.visible = true
+	button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if leave_ease >= 1.0:
+		sign_leaving = false
+		sign_t = -1.0
+		button.visible = false
+		_reset_sign_offsets(button)
+		button.mouse_filter = Control.MOUSE_FILTER_STOP
 
 
-## Shows or hides the tutorial sign button.
+## Force-hides the tutorial sign (no leave tween); used on game over.
 func _show_sign(on: bool) -> void:
-	if host.boot_seq.sign_button != null:
-		host.boot_seq.sign_button.visible = on
+	var button: Button = host.boot_seq.sign_button
+	if button == null:
+		return
+	if not on:
+		sign_t = -1.0
+		sign_leaving = false
+		button.visible = false
+		_reset_sign_offsets(button)
+		button.mouse_filter = Control.MOUSE_FILTER_STOP
+	else:
+		button.visible = true
 
 
 ## Global-ish rect of an editor layout guide Control under FocusOverlay.
@@ -362,7 +480,7 @@ func starter_egg() -> Dictionary:
 ## Isometric screen point for a falling egg.
 func egg_iso(it: Dictionary) -> Vector2:
 	var at = host.cam_rig.to_iso(Vector2(float(it.x), float(it.y)))
-	at.y -= float(it.get("air", 0.0)) + EGG_FOCUS_LIFT
+	at.y -= float(it.get("air", 0.0)) + TUTORIAL_FOCUS_LIFT
 	return at
 
 

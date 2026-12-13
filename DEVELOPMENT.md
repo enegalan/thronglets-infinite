@@ -40,7 +40,7 @@ Autoload: `ThrongletSimServer` (`scripts/core/ThrongletSimServer.gd`). Presentat
 
 ### Dev bench
 
-Title → settings (cog) → **DEV** (debug builds only; hidden in release exports, as is the Hitboxes toggle). Opens the layout playground (`scripts/dev/dev_bench.gd`): prop footprints, anim/effect labs, path lab (`dev/path_lab.json`), island lab (`dev/island_lab.json`). Esc / quit in the bench returns to the title.
+Title → settings (cog) → **DEV** (debug builds only; hidden in release exports, as is the Hitboxes toggle). Opens the layout playground (`scripts/dev/dev_bench.gd`): prop footprints, anim/effect labs, path lab (`dev/path_lab.json`), island lab (`dev/island_lab.json`), cinematic scene lab (`dev/cinematic_lab.json`), starter pen lab (`dev/starter_pen.json` — authored trees/rocks/gate for the intro clearing). Esc / quit in the bench returns to the title. Starter island (`land_tier` 0) has no lake/pond water and does not spawn ore rocks or mine nodes until the island expands.
 
 Sandbox mode (title → sandbox island) unlocks terrain props and island resize from the pause menu (`ISLA +` / `ISLA -`).
 
@@ -68,6 +68,7 @@ Pass user args after `--`. CLI test modes are parsed by `DevMode` and only work 
 "$GODOT_BIN" --path . -- --shot-market
 "$GODOT_BIN" --path . -- --shot-outline
 "$GODOT_BIN" --path . -- --shot-blood
+"$GODOT_BIN" --path . -- --shot-ghost
 "$GODOT_BIN" --path . -- --shot-cinematic
 "$GODOT_BIN" --path . -- --shot-tutorial
 
@@ -108,7 +109,7 @@ Print `PROBE PASS` / `PROBE FAIL` (or similar) and exit non-zero on failure.
 
 Thronglet animations and effects are 128×128 PNGs in `resources/sprites/world/world_cells/NNNN.png` (dirt mask with the same number in `world_cells_dirt/`), drawn bottom-centered. To add one, put its frames after the highest number in use and register them: a `"Name": Vector2i(start, count)` row in `ThrongClips.CLIPS` (`scripts/data/throng_clips.gd`), or `NAME`/`NAME_N` constants plus a `SLOTS` row in `scripts/data/asset_frames.gd`. Thronglet body frames keep their feet on y = 126 and share one horizontal offset across the clip; the dirt mask must sit exactly over the body.
 
-After art changes that touch throng cells, verify with the matching `--shot-*` flag (e.g. dirt → `--shot-dirt`, wash → `--shot-wash`).
+After art changes that touch throng cells, verify with the matching `--shot-*` flag (e.g. dirt → `--shot-dirt`, wash → `--shot-wash`). Dev bench **LAB DIRT** previews each clip dirty and can nudge/save `world_cells_dirt/NNNN.png` per frame.
 
 Reference capture notes: `references/video-gaps.md`, `references/thronglet-animations.md`.
 
@@ -136,7 +137,7 @@ A new game runs the intro tutorial: a list of steps in `TutorialSteps.STEPS` (`s
 - Wood frame, signs and bubbles: `scripts/presentation/hud/focus_viewport.gd` and `frame_morph.gd`.
 - Hand: `scripts/presentation/hud/tutorial_hand.gd`.
 - Yes/No panel: `scripts/presentation/hud/accept_panel.gd`.
-- Held poses: `tutorial_*` sequences in `ThrongCinematics` (`scripts/data/throng_cinematics.gd`).
+- Held poses / scene motion: `tutorial_*` sequences in `ThrongCinematics` (`scripts/data/throng_cinematics.gd`). Optional beat `move: [dx, dy]` walks at `MOVE_SPEED`, or `BUFF_SPEED` when `run` is true; `dur` is max beat time (or HOLD when 0), not travel time.
 
 Texts come from `data/dialogue/lines.json` through `LineBook`. To try a step without playing up to it, call `ThrongletSimServer.tutorial.start_at("<step id>")`. After changing steps, run `probe_intro_tutorial.gd`; the smoke run (`--smoke`) also walks every step. To see it, `--shot-tutorial` plays the whole tutorial in real time with the HUD, acting like a player, and saves a screenshot per step plus frame series of the animations under `shots/tutorial/`.
 

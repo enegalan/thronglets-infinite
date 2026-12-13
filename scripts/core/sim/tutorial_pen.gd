@@ -1,10 +1,14 @@
 extends RefCounted
 class_name TutorialPen
 
+const StarterPenTune := preload("res://scripts/data/tune/starter_pen_tune.gd")
+
 ## Closed clearing of the intro tutorial. A ring of trees with a gate
 ## of loose rocks at the top of the screen keeps the thronglets in, and a wall band under the
 ## ring stops them while the tutorial runs. Moving one gate rock opens a gap in the wall at
 ## its slot; the thronglets then walk out through it.
+## When res://dev/starter_pen.json has authored points, those mid-relative offsets replace
+## the procedural rings (edit via DevBench LAB PEN).
 
 ## Inner radius of the wall band from the clearing center (world px). The starting island
 ## reaches about 170 px, and trees only grow past ThrongletSimServer.SPAWN_CLEAR (110 px).
@@ -21,12 +25,14 @@ const GATE_STEP := 0.2
 const GATE_HALF := 0.55
 ## Distance of gate rocks and trees from the wall's inner edge (world px).
 const RING_OUT := 12.0
-## Angle between ring trees (rad).
-const TREE_STEP := 0.12
+## Angle between ring trees (rad). Tighter than scatter so the clearing reads as closed.
+const TREE_STEP := 0.09
+## Second tree ring outside the first (world px past the inner tree ring).
+const TREE_RING_OUT := 14.0
 ## Distance a gate rock must move from its slot to open the gap (world px).
 const OPEN_DIST := 10.0
-## Half angle of the gap the moved rock leaves (rad).
-const GAP_HALF := 0.14
+## Half angle of the gap the moved rock leaves (rad). Wide enough for a thronglet tile.
+const GAP_HALF := 0.28
 ## Distance from the center past which a thronglet has escaped (world px).
 const ESCAPE_R := PEN_R + WALL + 8.0
 ## Seconds an escaping thronglet keeps one heading before aiming at the gap again.
@@ -69,27 +75,56 @@ func build() -> void:
 	gap = 0.0
 	var base := GATE_DIR.angle()
 	var ring := PEN_R + RING_OUT
-	_clear_gate(base, ring)
-	for k in GATE_ROCKS:
-		var a := base + (float(k) - float(GATE_ROCKS - 1) * 0.5) * GATE_STEP
-		var at := mid + Vector2.from_angle(a) * ring
-		if not sim.collision._land_inland(at.x, at.y):
-			continue
-		var feat: Dictionary = sim.world_entities._add_feature(
-			Catalog.FEAT_ROCK, at.x, at.y, 1, 0, false, false
-		)
+	var tree_r := ring + RING_OUT
+	# Scatter props on the ring block forced rocks/trees; clear the whole band first.
+	_clear_ring(ring, tree_r + TREE_RING_OUT)
+	var layout: Dictionary = StarterPenTune.load_saved()
+	if StarterPenTune.has_layout(layout):
+		_build_from_layout(layout)
+	else:
+		for k in GATE_ROCKS:
+			var a := base + (float(k) - float(GATE_ROCKS - 1) * 0.5) * GATE_STEP
+			var at := mid + Vector2.from_angle(a) * ring
+			var feat: Dictionary = sim.world_entities._add_pen_feature(
+				Catalog.FEAT_ROCK, at.x, at.y
+			)
+			if feat.is_empty():
+				continue
+			gate.append(int(feat.id))
+			slots.append(Vector2(float(feat.x), float(feat.y)))
+		_plant_trees(base, tree_r)
+		_plant_trees(base, tree_r + TREE_RING_OUT)
+	walled = true
+
+
+## Places authored mid-relative trees / rocks / gate from starter_pen.json.
+func _build_from_layout(layout: Dictionary) -> void:
+	for p in StarterPenTune.points_of(layout, "gate"):
+		var at: Vector2 = mid + p
+		var feat: Dictionary = sim.world_entities._add_pen_feature(Catalog.FEAT_ROCK, at.x, at.y)
 		if feat.is_empty():
 			continue
 		gate.append(int(feat.id))
 		slots.append(Vector2(float(feat.x), float(feat.y)))
+	for p in StarterPenTune.points_of(layout, "rocks"):
+		var at: Vector2 = mid + p
+		sim.world_entities._add_pen_feature(Catalog.FEAT_ROCK, at.x, at.y)
+	for p in StarterPenTune.points_of(layout, "trees"):
+		var at: Vector2 = mid + p
+		sim.world_entities._add_pen_feature(Catalog.FEAT_TREE, at.x, at.y)
+
+
+## Plants one ring of trees, skipping the gate sector. Unrooted + unspaced so the
+## tutorial pen is not rejected by campaign scatter rules.
+func _plant_trees(base: float, radius: float) -> void:
 	var steps := int(TAU / TREE_STEP)
 	for k in steps:
 		var a := base + float(k) * TREE_STEP
 		if absf(angle_difference(a, base)) < GATE_HALF:
 			continue
-		var at := mid + Vector2.from_angle(a) * (ring + RING_OUT)
-		sim.world_entities._add_feature(Catalog.FEAT_TREE, at.x, at.y, 1, 0, true)
-	walled = true
+		var at := mid + Vector2.from_angle(a) * radius
+		# Bypass near_spawn / inland pad: shore lip tiles are allowed so the ring closes.
+		sim.world_entities._add_pen_feature(Catalog.FEAT_TREE, at.x, at.y)
 
 
 ## Drops the wall (tutorial over); rocks and trees stay.
@@ -163,7 +198,8 @@ func lure(i: int) -> Vector2:
 		if dot > best_dot:
 			best_dot = dot
 			best = dir
-	return best if best != Vector2.ZERO else want
+	# Never return a non-cardinal / blocked wish — that made escapers thrash in place.
+	return best
 
 
 ## First gate rock still in its slot (the tutorial hand pinches it), or empty.
@@ -203,16 +239,18 @@ func load_data(data: Dictionary, live: bool) -> void:
 	walled = live and not gate.is_empty() and slots.size() == gate.size()
 
 
-## Removes trees and rocks where the gate goes so its rocks fit.
-func _clear_gate(base: float, ring: float) -> void:
+## Removes scatter props on the pen rings so rocks and trees can fill them.
+func _clear_ring(inner_r: float, outer_r: float) -> void:
 	var doomed: Array = []
+	var lo := inner_r - WALL
+	var hi := outer_r + WALL
 	for feat in sim.features:
 		if feat.dead:
 			continue
 		var d := Vector2(float(feat.x), float(feat.y)) - mid
-		if absf(d.length() - ring) > WALL:
+		var r := d.length()
+		if r < lo or r > hi:
 			continue
-		if absf(angle_difference(d.angle(), base)) < GATE_HALF:
-			doomed.append(feat)
+		doomed.append(feat)
 	for feat in doomed:
 		sim.world_entities._kill_feature(feat)
