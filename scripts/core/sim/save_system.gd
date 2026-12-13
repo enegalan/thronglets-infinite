@@ -152,7 +152,6 @@ func tick_autosave(delta: float) -> void:
 
 ## Shifts slot files so older checkpoints roll forward.
 func rotate_autosave_history() -> void:
-	var sim = _sim
 	if not FileAccess.file_exists(slot_path(LIVE_SLOT)):
 		return
 	var dir := DirAccess.open("user://")
