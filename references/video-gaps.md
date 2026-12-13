@@ -377,6 +377,8 @@ All character sprites are packed inside `references/Assets/Texture2D/sactx-0-204
 
 ## Checklist
 
+Markable board (refs vs project): [`INVENTORY.md`](INVENTORY.md). Keep frame evidence here; tick open work there.
+
 The share button, the Netflix account, the recorder's label, this playthrough's island, and switching the book's language do not come in.
 
 ### Opening

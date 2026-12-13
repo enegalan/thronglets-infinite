@@ -696,7 +696,7 @@ Columns: **situation** | **sim / game trigger** | **clips (order)** | **loop** |
 | -------------- | ---------------------------------------- | ------------------------------------------------------------------------- | --------------- | --------------------------------------------------------------------- |
 | Mitosis charge | `mito_charge > 0`, `mito_t == 0`         | `Mitosis_Spritesheet` along `0 … MITOSIS_SPLIT_ALONG`                     | progress        | Growth counters                                                       |
 | Mitosis split  | `mito_t > 0`                             | Same sheet along `MITOSIS_SPLIT_ALONG … 0.999`; spawn child on last frame | one-shot 0.45s  | Asset 36f; captcha Mitosis                                            |
-| Death          | `ST_DEAD`                                | `Dead_001` or `_002` by facing; optional `Blood` prop; `Bones` pop        | hold            | [42:30](video-frames/t042-30.jpg), [104:00](video-frames/t104-00.jpg) |
+| Death          | `ST_DEAD` / void crush                   | `Dead_001` or `_002` by facing; starve/crush also pop `Default_Ghost`; optional `Blood` prop; `Bones` pop on deflesh | hold + ghost pop | [42:30](video-frames/t042-30.jpg), [104:00](video-frames/t104-00.jpg) |
 | Deflesh        | Extreme kill tool path                   | Unity `Deflesh_1..24` when extracted                                      | one-shot        | Report chainsaw kills                                                 |
 | React to kill  | Living thronglet in range of a new death | `ReactToKill` once → return to prior                                      | one-shot        | Living beside corpse [42:30](video-frames/t042-30.jpg)                |
 | Panic fire     | Near `FEAT_FIRE`                         | Unity `PanicRunFire` or PanicRun                                          | yes until clear | Thought `ICON_FIRE` today                                             |
@@ -730,7 +730,7 @@ Source of truth: [`Main._frame`](../scripts/presentation/Main.gd) + situation po
 | Carry / Happy\|Sad walk / Puppy / InAwe in atlas + wired | Done | Packed cells 654–722 |
 | Situation pools replace kitchen-sink idle | Done | No `ThrongClips.IDLE` |
 | Sing D/E + SingToThronglet B–E in `SING_PEER` | Done | |
-| Deflesh on extreme kill tools | **N/A** | Sheet packed; kill tools still map to `Dead_001/002` |
+| Deflesh on bug / swarm | Done | `ThrongA_Deflesh` strip pop, then `Bones` |
 | Theatre mask overlay on body | **N/A** | Bubble UI only ([73:30](video-frames/t073-30.jpg)); guests hidden indoors |
 | Pollution UI sheet | **N/A (optional)** | DirtTex shader |
 | `Rotund` / eat→Celebrate / Jump accents live | **Removed** | No video for post-feed Rotund/Celebrate; Jump accents shots-only |
@@ -742,7 +742,7 @@ Source of truth: [`Main._frame`](../scripts/presentation/Main.gd) + situation po
 | **OK** | Death, Eat, Bath soak/enter, Roundabout, Carry haul, Penned→FreakOut, Base walk, Sad stand, Default/calm idle, Wash→Happy, Unlock Celebrate |
 | **WEAK** (wired, pose not crisp in frames) | TALK_CONSOLE variants, TALK_REACT, peer sing/talk, Happy/Sad/Homed walks, free-play Jump, Pickaxe/Twiddle, DropProp, Mitosis, PanicRunFire, Bored KickRock, Sleep eyes-closed, ball play |
 | **INVENTED → fixed** | Post-feed Rotund; eat `cheer_t`→Celebrate; every gaze → POSSESSED via `_begin_gaze` glitch |
-| **Asset / not live** | Rotund, Deflesh, PanicRun (penned uses FreakOut), Jump / Jump-EarWiggle (not mixed into unlock), Ghost, Flying, Theatre body mask |
+| **Asset / not live** | Rotund, Deflesh, PanicRun (penned uses FreakOut), Jump / Jump-EarWiggle (not mixed into unlock), Flying, Theatre body mask |
 
 ### What is situation-correct
 
