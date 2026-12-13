@@ -90,6 +90,10 @@ const SAFE_SPOT_RINGS := 32
 const SAFE_SPOT_RAYS := 12
 ## Radius step between safe-spot spiral rings.
 const SAFE_SPOT_RING_STEP := 10.0
+## Height (px) a released rock starts falling from. Matches the held ghost lift.
+const ROCK_DROP_AIR := 24.0
+## Living agents within this radius of a placed rock are crushed.
+const ROCK_CRUSH_R := 16.0
 
 # --- TNT, swarm ---
 ## Drop height of a newly placed TNT charge.
@@ -1146,7 +1150,7 @@ func eye_use(x: float, y: float) -> Dictionary:
 			return {"type": "market", "id": int(b.id)}
 		_describe_building(b)
 		return {"type": "building", "id": int(b.id), "kind": kind}
-	var id = sim.spatial.find_thronglet(x, y, EYE_THRONG_PICK_R, false)
+	var id = sim.spatial.find_thronglet(x, y, EYE_THRONG_PICK_R, true)
 	if id >= 0:
 		return {"type": "thronglet", "id": id}
 	return {"type": "empty"}
@@ -1378,9 +1382,7 @@ func release_at(
 		else:
 			var drop_tile = sim.collision._tile_at(px, py)
 			if drop_tile == Catalog.TILE_VOID or drop_tile == Catalog.TILE_FOG:
-				sim.spatial._set_agent_pos(id, px, py)
-				sim.world_entities._fall_void(px, py)
-				sim.world_entities._vacate(id)
+				sim.world_entities._die_crush(id, px, py)
 			elif drop_tile == Catalog.TILE_WATER or not _thronglet_ground_ok(px, py):
 				var safe = _find_safe_thronglet_spot(px, py)
 				if is_inf(safe.x):
@@ -1388,9 +1390,7 @@ func release_at(
 				if not is_inf(safe.x):
 					sim.spatial._set_agent_pos(id, safe.x, safe.y)
 				elif drop_tile == Catalog.TILE_VOID or drop_tile == Catalog.TILE_FOG:
-					sim.spatial._set_agent_pos(id, px, py)
-					sim.world_entities._fall_void(px, py)
-					sim.world_entities._vacate(id)
+					sim.world_entities._die_crush(id, px, py)
 				else:
 					if _thronglet_ground_ok(sim.held_x, sim.held_y):
 						sim.spatial._set_agent_pos(id, sim.held_x, sim.held_y)
@@ -1418,6 +1418,12 @@ func release_at(
 				feat.y = sim.held_y
 				sim.world_entities._bind_feature_at(feat, sim.held_x, sim.held_y)
 			feat.lifted = false
+			feat.vz = 0.0
+			if feat.dead:
+				feat.air = 0.0
+			else:
+				feat.air = ROCK_DROP_AIR
+				_splash_kill(float(feat.x), float(feat.y), ROCK_CRUSH_R, true)
 			sim.feat_mesh_epoch += 1
 	_clear_held()
 	if short_click and kind == "thronglet":
@@ -1709,15 +1715,20 @@ func _nuke(cx: int, cy: int) -> void:
 
 
 ## Violent area kill that marks corpses bloody and may trigger tool ethics reflection.
-func _splash_kill(x: float, y: float, radius: float) -> void:
+## [param soul]: rock crush also pops `ThrongA_Default_Ghost` (saw/TNT/axe do not).
+func _splash_kill(x: float, y: float, radius: float, soul: bool = false) -> void:
 	var ids = sim.spatial.query_radius(x, y, radius)
 	var any = false
 	for id in ids:
-		if sim.state[int(id)] == Catalog.ST_LIVING:
-			sim.world_entities._become_corpse(int(id), true)
-			any = true
+		var i = int(id)
+		if sim.state[i] != Catalog.ST_LIVING:
+			continue
+		if soul:
+			sim.world_entities._spawn_death_ghost(sim.pos_x[i], sim.pos_y[i])
+		sim.world_entities._become_corpse(i, true)
+		any = true
 	if any:
-		sim.sfx_queue.append("bones")
+		sim.sfx_queue.append("crush" if soul else "bones")
 		sim.dialogue._reflect("tool")
 
 

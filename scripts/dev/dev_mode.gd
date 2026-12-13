@@ -51,6 +51,8 @@ var shot_market := false
 var shot_outline := false
 ## Capture pass highlights violent death residue.
 var shot_blood := false
+## Capture pass highlights starve/crush `ThrongA_Default_Ghost` pops.
+var shot_ghost := false
 ## Capture pass highlights building CapacityMeter bars (partial/full/LLENO).
 var shot_capacity := false
 ## Capture pass exercises cinematic sequence director (unlock + hold + who).
@@ -100,6 +102,7 @@ static func from_cmdline(sim) -> DevMode:
 	dev.shot_market = args.has("--shot-market")
 	dev.shot_outline = args.has("--shot-outline")
 	dev.shot_blood = args.has("--shot-blood")
+	dev.shot_ghost = args.has("--shot-ghost")
 	dev.shot_capacity = args.has("--shot-capacity")
 	dev.shot_cinematic = args.has("--shot-cinematic")
 	dev.shot_tutorial = args.has("--shot-tutorial")
@@ -119,6 +122,7 @@ static func from_cmdline(sim) -> DevMode:
 		or dev.shot_market
 		or dev.shot_outline
 		or dev.shot_blood
+		or dev.shot_ghost
 		or dev.shot_capacity
 		or dev.shot_cinematic
 		or dev.shot_tutorial
@@ -184,6 +188,8 @@ func start(sim) -> void:
 		harness._prep_shot_outline()
 	elif shot_blood:
 		harness._prep_shot_blood()
+	elif shot_ghost:
+		harness._prep_shot_ghost()
 	elif shot_capacity:
 		harness._prep_shot_capacity()
 	elif shot_cinematic:

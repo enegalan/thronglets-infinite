@@ -40,6 +40,8 @@ const CURER_FED_RATE := 1.5
 const CURER_CLEAN_RATE := 5.0
 ## Seconds between curer heal sounds while someone is in range.
 const CURER_SND_COOLDOWN := 5.0
+## Downward acceleration of a falling rock (px/s^2). Lands with no bounce.
+const ROCK_GRAVITY := 380.0
 
 # --- Monoliths ---
 ## Default monolith spawn animation length when a feature lacks spawn_dur (s); matches dialogue.gd.
@@ -146,6 +148,7 @@ func _tick_props(dt: float) -> void:
 	for feat in sim.features:
 		if feat.dead:
 			continue
+		_tick_falling_rock(feat, dt)
 		var kind = int(feat.kind)
 		if kind == Catalog.FEAT_FIRE:
 			var ids = sim.spatial.query_radius(float(feat.x), float(feat.y), FIRE_RADIUS)
@@ -187,6 +190,23 @@ func _tick_props(dt: float) -> void:
 				if float(feat.snd) <= 0.0:
 					feat.snd = CURER_SND_COOLDOWN
 					sim.sfx_queue.append("heal")
+
+
+## Integrates a released rock's air with gravity and snaps to rest on the ground.
+func _tick_falling_rock(feat: Dictionary, dt: float) -> void:
+	if int(feat.kind) != Catalog.FEAT_ROCK:
+		return
+	var air := float(feat.get("air", 0.0))
+	if air <= 0.0 or bool(feat.get("lifted", false)):
+		return
+	var vz := float(feat.get("vz", 0.0)) + ROCK_GRAVITY * dt
+	air -= vz * dt
+	if air <= 0.0:
+		feat.air = 0.0
+		feat.vz = 0.0
+		return
+	feat.vz = vz
+	feat.air = air
 
 
 ## Advances monolith spawn animation and fires _touch_monolith when a living agent enters range.

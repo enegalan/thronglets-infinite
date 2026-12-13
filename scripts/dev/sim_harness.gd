@@ -506,6 +506,66 @@ func _prep_shot_bld_goo() -> void:
 	print("SHOT BLD GOO READY")
 
 
+## Stages starve corpse+ghost, living, and crush ghost for capture.
+func _prep_shot_ghost() -> void:
+	_clear_shot_props()
+	sim.pops.clear()
+	sim.modal = {}
+	sim.talk_pending = {}
+	sim.gaze_queue.clear()
+	sim.frozen = false
+	var ax = 256.0
+	var ay = 256.0
+	var starve_id = sim.world_entities._push_slot(ax - 48.0, ay, 90.0, 90.0, 90.0, 90.0, 0)
+	var living_id = sim.world_entities._push_slot(ax, ay, 90.0, 90.0, 90.0, 90.0, 1)
+	var crush_id = sim.world_entities._push_slot(ax + 48.0, ay, 90.0, 90.0, 90.0, 90.0, 2)
+	if starve_id >= 0:
+		sim.dir_x[starve_id] = 1.0
+		sim.dir_y[starve_id] = 0.0
+		sim.world_entities._die_neglect(starve_id)
+	if living_id >= 0:
+		sim.dir_x[living_id] = 0.0
+		sim.dir_y[living_id] = 0.0
+		sim.act[living_id] = 0
+	var crush_at := Vector2(ax + 48.0, ay)
+	if crush_id >= 0:
+		crush_at = Vector2(sim.pos_x[crush_id], sim.pos_y[crush_id])
+		sim.dir_x[crush_id] = -1.0
+		sim.dir_y[crush_id] = 0.0
+		sim.world_entities._die_crush(crush_id, crush_at.x, crush_at.y)
+	sim.modal = {}
+	sim.talk_pending = {}
+	sim.gaze_queue.clear()
+	sim.frozen = false
+	sim.dialogue._tick_pops(0.0, false)
+	for pop in sim.pops:
+		if str(pop.get("kind", "")) != "ghost":
+			continue
+		pop.t = 1.3
+		pop.life = sim.world_entities.GHOST_POP_LIFE
+		pop.lift = 26.0
+	sim.peak = maxi(sim.peak, 3)
+	sim.dev.shot_focus = Vector2(ax, ay)
+	sim.dev.shot_span = 80.0
+	sim.view_rect = Rect2(
+		sim.dev.shot_focus.x - sim.dev.shot_span,
+		sim.dev.shot_focus.y - sim.dev.shot_span,
+		sim.dev.shot_span * 2.0,
+		sim.dev.shot_span * 2.0
+	)
+	sim.set_meta("shot_ghost_starve", starve_id)
+	sim.set_meta("shot_ghost_crush", crush_id)
+	sim.set_meta("shot_ghost_crush_at", crush_at)
+	sim.smoke_hold = true
+	sim.spatial._rebuild_hash()
+	print(
+		(
+			"SHOT GHOST READY starve=%s living=%s crush=%s ghosts=%s"
+			% [starve_id, living_id, crush_id, _count_kind_pop("ghost")]
+		)
+	)
+
+
 ## Stages neglect corpse, living thronglet, and splash-kill blood for capture.
 func _prep_shot_blood() -> void:
 	_clear_shot_props()
@@ -1466,9 +1526,19 @@ func _check_opening(errors: Array) -> void:
 		var step: Dictionary = sim.tutorial.step()
 		match str(step.get("wait", "")):
 			"bubble":
-				sim.tutorial.tap_bubble()
+				if sim.tutorial.leaves_current_scene():
+					sim.cinematic_seq.skip_to_hold()
+					sim.tutorial.tap_bubble()
+					sim.tutorial.tick(SimTutorial.SCENE_EXIT_READ_T)
+				else:
+					sim.tutorial.tap_bubble()
 			"tap":
-				sim.tutorial.tap()
+				if sim.tutorial.leaves_current_scene():
+					sim.cinematic_seq.skip_to_hold()
+					sim.tutorial.tap()
+					sim.tutorial.tick(SimTutorial.SCENE_EXIT_READ_T)
+				else:
+					sim.tutorial.tap()
 			"time":
 				sim.tutorial.tick(float(step.get("time", 0.0)))
 			var event:
@@ -1527,6 +1597,18 @@ func _check_player_name(errors: Array) -> void:
 
 
 ## Automated smoke suite: hatch, unlocks, buildings, movement, save, and game over.
+func _count_kind_pop(kind: String) -> int:
+	var n = 0
+	for pop in sim.pops:
+		if str(pop.get("kind", "")) == kind:
+			n += 1
+	return n
+
+
+func _has_kind_pop(kind: String) -> bool:
+	return _count_kind_pop(kind) > 0
+
+
 func _run_checks() -> void:
 	var errors: Array = []
 	DialogueBook.ensure()
@@ -2141,6 +2223,8 @@ func _run_checks() -> void:
 	sim.agent_tick._tick_one(1, 0.1)
 	if sim.state[1] != Catalog.ST_DEAD:
 		errors.append("neglect state")
+	if not _has_kind_pop("ghost"):
+		errors.append("neglect ghost")
 	if sim.modal.is_empty() or str(sim.modal.get("event", "")) != "neglect":
 		errors.append("neglect gaze")
 	else:
@@ -2148,6 +2232,20 @@ func _run_checks() -> void:
 			sim.dialogue.choose(0)
 	if sim.frozen:
 		errors.append("frozen after choice")
+	var crush_id = -1
+	for i in sim.slot_count:
+		if sim.state[i] == Catalog.ST_LIVING:
+			crush_id = i
+			break
+	if crush_id < 0 or sim.living < 2:
+		errors.append("crush victim")
+	else:
+		var ghosts_before = _count_kind_pop("ghost")
+		sim.world_entities._die_crush(crush_id, sim.pos_x[crush_id], sim.pos_y[crush_id])
+		if sim.state[crush_id] != Catalog.ST_VACANT:
+			errors.append("crush vacate")
+		if _count_kind_pop("ghost") <= ghosts_before:
+			errors.append("crush ghost")
 	var live_now = sim.living
 	var gems_now = sim.gems
 	if not sim.save_system.save_game():
@@ -2194,6 +2292,8 @@ func _run_checks() -> void:
 		sim.building_sim._claim_tub(bather, tub_now)
 		var pop_now = sim.living
 		sim.world_entities._deflesh(bather, false)
+		if not _has_kind_pop("deflesh"):
+			errors.append("deflesh pop")
 		if int(tub_now.occupant) != -1:
 			errors.append("deflesh left tub occupied")
 		if sim.living != pop_now - 1:

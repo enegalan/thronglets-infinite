@@ -74,6 +74,8 @@ const CROWD_MOVE_EPS := 0.01
 const POP_LIFE_DEFAULT := 0.55
 ## Floor on pop lifetime to avoid dividing by zero.
 const POP_LIFE_MIN := 0.01
+## Last seconds of a death-ghost pop: full opacity until then, then fade to 0.
+const GHOST_FADE_T := 0.6
 
 # Tints / offsets
 ## Tint applied to an active bath tub.
@@ -187,7 +189,7 @@ func sync() -> void:
 				feat_at,
 				feat_frame,
 				Color.WHITE,
-				0.0,
+				float(feat.get("air", 0.0)),
 				feat_scale,
 				feat_sort_y,
 				feat_outline,
@@ -536,7 +538,7 @@ func sync() -> void:
 						Catalog.icon_for_feature(int(rock.kind), int(rock.ore))
 					),
 					HELD_GHOST_TINT,
-					HELD_DROP_LIFT,
+					SimPlayerTools.ROCK_DROP_AIR,
 					Catalog.feature_sprite_scale(int(rock.kind), int(rock.ore))
 				)
 			else:
@@ -879,6 +881,18 @@ func sync() -> void:
 				pop_scale = AnimTune.frame_scale("splash", splash_idx)
 				pop_off = AnimTune.frame_offset("splash", splash_idx)
 				pop_rot = AnimTune.frame_rot("splash", splash_idx)
+		elif str(pop.get("kind", "")) == "ghost":
+			pop_scale = host.anim_frames.throng_sprite_scale(frame)
+			pop_off = host.anim_frames.throng_sprite_off(frame)
+			fade = clampf(float(pop.t) / GHOST_FADE_T, 0.0, 1.0)
+		elif str(pop.get("kind", "")) == "deflesh":
+			frame = ThrongClips.frame_along(
+				"ThrongA_Deflesh", pop_elapsed / maxf(pop_life, POP_LIFE_MIN)
+			)
+			pop_scale = host.anim_frames.throng_sprite_scale(frame)
+			pop_off = host.anim_frames.throng_sprite_off(frame)
+			fade = 1.0
+			pop_lift = 0.0
 		elif picon == AssetFrames.CLEAN:
 			# One-shot strip over pop life
 			var sparkle_tune: Dictionary = (

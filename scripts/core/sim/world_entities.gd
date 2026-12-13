@@ -57,6 +57,10 @@ const BONE_DROP_SPREAD := 30.0
 # --- Bug / swarm ---
 ## Part-two bug uses that grant the swarm tool (dialogue says "TRES VECES").
 const SWARM_BUG_USES := 3
+## Rising `ThrongA_Default_Ghost` pop after starve, rock crush, or void drop (s).
+const GHOST_POP_LIFE := 2.0
+## Playback rate of the bug/swarm `ThrongA_Deflesh` strip.
+const DEFLESH_FPS := 8.0
 
 # --- Social / proximity ---
 ## Default radius for has_living_peer (px).
@@ -652,7 +656,15 @@ func _deflesh(id: int, count_use: bool) -> void:
 		randf_range(-BONE_DROP_SPREAD, BONE_DROP_SPREAD),
 		randf_range(-BONE_DROP_SPREAD, BONE_DROP_SPREAD)
 	)
-	sim.dialogue._pop(x, y, ThrongClips.frame_at("ThrongA_Bones", 0))
+	sim.dialogue._pop(
+		x,
+		y,
+		ThrongClips.frame_at("ThrongA_Deflesh", 0),
+		1.0,
+		-1,
+		float(ThrongClips.frame_count("ThrongA_Deflesh")) / DEFLESH_FPS,
+		"deflesh"
+	)
 	if was_living:
 		_pulse_react_near(x, y, id)
 	if count_use and sim.part_two:
@@ -666,9 +678,30 @@ func _deflesh(id: int, count_use: bool) -> void:
 
 ## Starvation death path that queues neglect dialogue reflection.
 func _die_neglect(i: int) -> void:
+	var x = sim.pos_x[i]
+	var y = sim.pos_y[i]
 	_become_corpse(i, false)
+	_spawn_death_ghost(x, y)
 	sim.sfx_queue.append("bones")
 	sim.dialogue._reflect("neglect")
+
+
+## Drop into void/fog: crush SFX, ghost pop, no corpse.
+func _die_crush(i: int, x: float, y: float) -> void:
+	if i < 0 or i >= sim.slot_count or sim.state[i] != Catalog.ST_LIVING:
+		return
+	sim.spatial._set_agent_pos(i, x, y)
+	sim.deaths_total += 1
+	_spawn_death_ghost(x, y)
+	_fall_void(x, y)
+	_vacate(i)
+
+
+## Soul sprite that rises from starve/crush; not bound to the slot (dead/vacated).
+func _spawn_death_ghost(x: float, y: float) -> void:
+	sim.dialogue._pop(
+		x, y, ThrongClips.frame_at("ThrongA_Default_Ghost", 0), 1.0, -1, GHOST_POP_LIFE, "ghost"
+	)
 
 
 ## Soft death: living slot becomes timed corpse with links cleared and colony tallies updated.
@@ -821,6 +854,8 @@ func _try_peer_social(i: int) -> bool:
 		sim.seek_t[i] = 0.0
 	if j < sim.seek_t.size():
 		sim.seek_t[j] = 0.0
+	if sing != 0:
+		ThrongSfx.sing(sim)
 	return true
 
 
@@ -931,6 +966,9 @@ func _expand_super_island(announce: bool = true) -> void:
 
 ## Scatters rooted rock nodes with ore on the home chunk after market unlock for mining tutorial.
 func _seed_early_ore(want: int = EARLY_ORE_WANT) -> void:
+	# Starter island stays ore-free until expansion (part-two seeds after tier grows).
+	if int(sim.land_tier) < 1:
+		return
 	if want <= 0:
 		return
 	var placed = 0
@@ -1373,11 +1411,12 @@ func _count_kind_on(cx: int, cy: int, kind: int) -> int:
 ## Low-rate roll for mega ores, fire, totem, and curer on one tile.
 func _scatter_one(cx: int, cy: int, wx: float, wy: float, lx: int, ly: int) -> void:
 	var roll = sim.spatial._rand(cx, cy, lx, ly, SALT_RARE_PROP)
-	if roll < RARE_ORE_MEGA_CUT:
+	var allow_ore := int(sim.land_tier) >= 1
+	if allow_ore and roll < RARE_ORE_MEGA_CUT:
 		_add_feature(Catalog.FEAT_ORE_MEGA, wx, wy, 1, ORE_MEGA_VALUE, true)
-	elif roll < RARE_ORE_SUPER_CUT:
+	elif allow_ore and roll < RARE_ORE_SUPER_CUT:
 		_add_feature(Catalog.FEAT_ORE_SUPER, wx, wy, 1, ORE_SUPER_VALUE, true)
-	elif roll < RARE_ORE_ULTRA_CUT:
+	elif allow_ore and roll < RARE_ORE_ULTRA_CUT:
 		_add_feature(Catalog.FEAT_ORE_ULTRA, wx, wy, 1, ORE_ULTRA_VALUE, true)
 	elif roll < RARE_FIRE_CUT:
 		if not _add_feature(Catalog.FEAT_FIRE, wx, wy, 1, 0, true).is_empty() and sim.session_live:
@@ -1456,6 +1495,34 @@ func _add_feature(
 	for cell in cells:
 		if sim.feature_cell.has(cell) or sim.building_cell.has(cell):
 			return {}
+	return _register_feature(kind, x, y, hp, ore, rooted, cells)
+
+
+## Tutorial pen tree/rock: skips spawn-clear and scatter spacing.
+## Allows shore lip tiles (not full inland pad) so the ring can close without gaps.
+func _add_pen_feature(kind: int, x: float, y: float) -> Dictionary:
+	var at = Catalog.snap_world(x, y)
+	x = at.x
+	y = at.y
+	if not sim.collision._tile_holds(x, y):
+		return {}
+	var cells = sim.building_sim._footprint_cells(x, y, Catalog.footprint_for_feature(kind))
+	for cell in cells:
+		if not sim.collision._tile_holds_cell(cell):
+			return {}
+		if sim.building_cell.has(cell):
+			return {}
+		if sim.feature_cell.has(cell):
+			var old: Dictionary = sim.feature_by_id.get(int(sim.feature_cell[cell]), {})
+			if not old.is_empty():
+				_kill_feature(old)
+	return _register_feature(kind, x, y, 1, 0, false, cells)
+
+
+## Indexes a new feature after placement checks have already passed.
+func _register_feature(
+	kind: int, x: float, y: float, hp: int, ore: int, rooted: bool, cells: Array
+) -> Dictionary:
 	var c = sim.spatial._chunk_at(x, y)
 	var id = sim.next_feature_id
 	sim.next_feature_id += 1
@@ -1853,6 +1920,8 @@ func _living_remove(i: int) -> void:
 ## Whether a feature may be grabbed (loose rocks, not rooted terrain props).
 func _feature_movable(feat: Dictionary) -> bool:
 	if feat.is_empty() or feat.dead or bool(feat.get("rooted", false)):
+		return false
+	if float(feat.get("air", 0.0)) > 0.0:
 		return false
 	# Terrain trees stay planted. Only loose rocks can be carried.
 	return int(feat.kind) == Catalog.FEAT_ROCK
