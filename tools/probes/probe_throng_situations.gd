@@ -790,7 +790,13 @@ func _run_all() -> void:
 	sim.pos_x[a] = move_from.x
 	sim.pos_y[a] = move_from.y
 	ThrongCinematics.lab_override["_probe_run"] = [
-		{"clip": "ThrongA_PanicRun", "dur": 2.0, "who": "speaker", "move": [36.0, 0.0], "run": true},
+		{
+			"clip": "ThrongA_PanicRun",
+			"dur": 2.0,
+			"who": "speaker",
+			"move": [36.0, 0.0],
+			"run": true
+		},
 	]
 	sim.cinematic_seq.start("_probe_run", a)
 	sim.cinematic_seq.tick(0.5)

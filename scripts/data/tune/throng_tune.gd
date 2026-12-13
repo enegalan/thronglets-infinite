@@ -132,7 +132,6 @@ const SCALE := {
 
 ## Clip -> {frame index: scale}. A missing index uses SCALE, or 1.
 const FRAME_SCALE := {
-	
 	"ThrongA_Mitosis_Spritesheet":
 	{
 		"0": 0.55,
@@ -176,7 +175,6 @@ const FRAME_SCALE := {
 
 ## Clip -> {frame index: Vector2}. Missing index means (0, 0). One frame does not move the others.
 const FRAME_OFF := {
-	
 	"ThrongA_Mitosis_Spritesheet":
 	{
 		"0": Vector2(24.4, 23.5),

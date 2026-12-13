@@ -2143,12 +2143,7 @@ func _tick_shot_ghost() -> void:
 			or sim.state[starve_id] != Catalog.ST_DEAD
 			or sim.state[crush_id] != Catalog.ST_VACANT
 		):
-			print(
-				(
-					"SHOT GHOST FAIL ghosts=%d starve=%s crush=%s"
-					% [ghost_n, starve_id, crush_id]
-				)
-			)
+			print("SHOT GHOST FAIL ghosts=%d starve=%s crush=%s" % [ghost_n, starve_id, crush_id])
 			main.get_tree().quit(1)
 			return
 		RenderingServer.force_draw()
