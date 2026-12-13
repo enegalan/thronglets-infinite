@@ -6,6 +6,7 @@ extends Node2D
 
 const PathLabTune := preload("res://scripts/data/tune/path_lab_tune.gd")
 const PathOverlay := preload("res://scripts/presentation/world/path_overlay.gd")
+const LabLayout := preload("res://scripts/dev/lab_layout.gd")
 
 ## Thin-mask gallery origin (4×4 clusters of 3×3 stubs).
 const GALLERY_ORIGIN := Vector2i(2, 6)
@@ -33,16 +34,8 @@ const ROT_MAX := 3
 const LAB_Z := 7
 
 # --- Panel layout ---
-## Gap in px between rail/bar and the screen edge.
-const PANEL_MARGIN := 4
 ## Separation in px between controls in action rows.
 const ROW_SEP := 4
-## Right edge of the piece rail.
-const RAIL_RIGHT := 230
-## Left edge of the edit bar (just past the rail).
-const BAR_LEFT := 238
-## Top offset (from bottom) of the edit bar.
-const BAR_TOP := -198
 ## Typing precision of non-integer spins.
 const SPIN_FINE_STEP := 0.01
 ## Minimum size of edit spin boxes.
@@ -287,11 +280,6 @@ func _build_ui() -> void:
 	var root: Control = main.ui.get_child(0)
 
 	rail = PanelContainer.new()
-	rail.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	rail.offset_left = PANEL_MARGIN
-	rail.offset_top = PANEL_MARGIN
-	rail.offset_right = RAIL_RIGHT
-	rail.offset_bottom = -PANEL_MARGIN
 	rail.mouse_filter = Control.MOUSE_FILTER_STOP
 	rail.theme = theme
 	rail.visible = false
@@ -318,11 +306,6 @@ func _build_ui() -> void:
 		_add_type_button(id)
 
 	bar = PanelContainer.new()
-	bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	bar.offset_left = BAR_LEFT
-	bar.offset_top = BAR_TOP
-	bar.offset_right = -PANEL_MARGIN
-	bar.offset_bottom = -PANEL_MARGIN
 	bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	bar.theme = theme
 	bar.visible = false
@@ -333,8 +316,9 @@ func _build_ui() -> void:
 	name_label.clip_text = true
 	box.add_child(name_label)
 
-	var edit := HBoxContainer.new()
-	edit.add_theme_constant_override("separation", 6)
+	var edit := HFlowContainer.new()
+	edit.add_theme_constant_override("h_separation", 6)
+	edit.add_theme_constant_override("v_separation", ROW_SEP)
 	atlas_preview = TextureRect.new()
 	atlas_preview.custom_minimum_size = Vector2(48, 48)
 	atlas_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -367,41 +351,47 @@ func _build_ui() -> void:
 	edit.add_child(piece_label)
 	box.add_child(edit)
 
-	# Three short rows so all twelve actions stay inside the 640×360 bottom bar.
-	var actions := VBoxContainer.new()
-	actions.add_theme_constant_override("separation", 2)
-	actions.custom_minimum_size = Vector2(0, 72)
-	actions.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	var row_piece := HBoxContainer.new()
-	row_piece.add_theme_constant_override("separation", ROW_SEP)
-	row_piece.add_child(_btn("<<", _select_prev))
-	row_piece.add_child(_btn(">>", _select_next))
-	row_piece.add_child(_btn("DEFAULT", _reset_selected))
-	row_piece.add_child(_btn("DEFAULT ALL", _reset_all))
-	actions.add_child(row_piece)
-	var row_io := HBoxContainer.new()
-	row_io.add_theme_constant_override("separation", ROW_SEP)
-	row_io.add_child(_btn("LIMPIAR PINTURA", _clear_paint))
-	row_io.add_child(_btn("GUARDAR JSON", _save))
-	row_io.add_child(_btn("CARGAR JSON", _load))
-	actions.add_child(row_io)
-	var row_nav := HBoxContainer.new()
-	row_nav.add_theme_constant_override("separation", ROW_SEP)
-	row_nav.add_child(_btn("PROPS", func(): bench._show_props()))
-	row_nav.add_child(_btn("ANIM", func(): bench._show_throng()))
-	row_nav.add_child(_btn("EFFECTS", func(): bench._show_effects()))
-	row_nav.add_child(_btn("LAB TIOVIVO", func(): bench._show_lab()))
-	row_nav.add_child(_btn("LAB ISLA", func(): bench._show_island_lab()))
-	row_nav.add_child(_btn("MENU", main.dev_client.leave_bench))
+	var actions := HFlowContainer.new()
+	actions.add_theme_constant_override("h_separation", ROW_SEP)
+	actions.add_theme_constant_override("v_separation", ROW_SEP)
+	actions.add_child(_btn("<<", _select_prev))
+	actions.add_child(_btn(">>", _select_next))
+	actions.add_child(_btn("DEFAULT", _reset_selected))
+	actions.add_child(_btn("DEFAULT ALL", _reset_all))
+	actions.add_child(_btn("LIMPIAR PINTURA", _clear_paint))
+	actions.add_child(_btn("GUARDAR JSON", _save))
+	actions.add_child(_btn("CARGAR JSON", _load))
+	actions.add_child(_btn("PROPS", func(): bench._show_props()))
+	actions.add_child(_btn("ANIM", func(): bench._show_throng()))
+	actions.add_child(_btn("EFFECTS", func(): bench._show_effects()))
+	actions.add_child(_btn("LAB TIOVIVO", func(): bench._show_lab()))
+	actions.add_child(_btn("LAB ISLA", func(): bench._show_island_lab()))
+	actions.add_child(_btn("MENU", main.dev_client.leave_bench))
 	status_label = Label.new()
 	status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	status_label.clip_text = true
-	row_nav.add_child(status_label)
-	actions.add_child(row_nav)
+	actions.add_child(status_label)
 	box.add_child(actions)
 	bar.add_child(box)
 	root.add_child(bar)
+	(
+		LabLayout
+		. bind(
+			root,
+			rail,
+			bar,
+			{
+				"rail_frac": 0.32,
+				"rail_min": 190.0,
+				"rail_max": 380.0,
+				"bar_frac": 0.40,
+				"bar_min": 140.0,
+				"bar_max": 320.0,
+				"rail_full_height": true,
+			}
+		)
+	)
 
 	tile_spin.value_changed.connect(_on_edit)
 	flip_h.toggled.connect(func(_on): _on_edit(0.0))
@@ -998,9 +988,12 @@ func _spin(lo: float, hi: float, step: float, whole: bool = false) -> SpinBox:
 
 
 ## Labeled spin row helper.
-func _pair(row: HBoxContainer, title: String, box: SpinBox) -> void:
+func _pair(row: Control, title: String, box: SpinBox) -> void:
+	var wrap := HBoxContainer.new()
+	wrap.add_theme_constant_override("separation", 2)
 	var label := Label.new()
 	label.text = title
 	label.custom_minimum_size = Vector2(28, 0)
-	row.add_child(label)
-	row.add_child(box)
+	wrap.add_child(label)
+	wrap.add_child(box)
+	row.add_child(wrap)
