@@ -411,10 +411,18 @@ func _tick_one(i: int, dt: float, decay: float = -1.0, allow_seek: bool = true) 
 func _tick_life(i: int, dt: float, decay: float) -> bool:
 	# Returns false when the agent should not move/decide further this tick.
 	sim.world_entities._ensure_agent_timers(i)
-	# Hatch hop (the egg module moves the thronglet) and tutorial poses hold it in place.
-	if i == sim.egg_hatch.hop_i or sim.tutorial.holds(i):
+	# Hatch hop: freeze. Tutorial still / cinematic: no seek; travel keeps gait facing,
+	# standing beats use optional face (else zero dir).
+	if i == sim.egg_hatch.hop_i:
 		sim.dir_x[i] = 0.0
 		sim.dir_y[i] = 0.0
+		return false
+	if sim.cinematic_seq.owns(i) or sim.tutorial.holds(i):
+		if sim.cinematic_seq.owns(i) and not sim.cinematic_seq.moving(i):
+			sim.cinematic_seq.sync_facing(i)
+		elif not sim.cinematic_seq.moving(i):
+			sim.dir_x[i] = 0.0
+			sim.dir_y[i] = 0.0
 		return false
 	# LiftProp: stand still while the haul rises to the head.
 	if i < sim.lift_t.size() and sim.lift_t[i] > 0.0:

@@ -281,6 +281,8 @@ var hud_top: Control
 var save_icon: TextureRect
 ## Bottom-left frames-per-second label toggled via prefs.
 var fps_label: Label
+## Top-right cinematic seq/clip readout while hitbox debug is on.
+var cinematic_debug_label: Label
 ## Snapshot of root UI child visibility before dev bench blanks the HUD.
 var dev_hud_vis := {}
 ## World point where the current hand grab started.
@@ -345,12 +347,13 @@ var focus_tilemap: TileMapLayer
 var focus_cam_node: Camera2D
 ## Goal banner anchor control slotted beside the population badge.
 var task_panel: Control
-## Editor-owned talk focus frame rect (FocusOverlay child).
-var talk_frame_rect: Control
-## Editor-owned egg/tutorial focus frame rect (FocusOverlay child).
-var egg_frame_rect: Control
+## Editor-owned wood frame rect (tutorial signs and talk gaze share it).
+var wood_frame_rect: Control
+## Live tutorial sign button laid out in FocusOverlay.tscn.
+var sign_rect: Button
 ## Editor-owned talk console rect (FocusOverlay child).
 var talk_console_rect: Control
+
 ## Whether focus dialogue mode has raised the subviewport overlay.
 var focus_on := false
 ## Seconds focus overlay has been held open for framing ease-in.
@@ -684,7 +687,7 @@ func _process(delta: float) -> void:
 	elif selected >= 0 and not cam_rig.locked:
 		if (
 			selected < sim.slot_count
-			and sim.state[selected] != Catalog.ST_VACANT
+			and sim.state[selected] == Catalog.ST_LIVING
 			and not sim.building_sim.indoors(selected)
 		):
 			if sim.held_kind != "thronglet" and not hand_pending:
@@ -788,6 +791,7 @@ func _sync_hud(delta: float) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	if fps_label != null:
 		fps_label.text = "%d FPS" % int(round(Engine.get_frames_per_second()))
+	_sync_cinematic_debug(sim)
 	pop_label.text = "?" if sim.count_unknown else str(sim.living)
 	var face_key := "base"
 	if sim.living <= 0:
@@ -874,6 +878,51 @@ func _sync_hud(delta: float) -> void:
 		kit_toolbar.rebuild_bars()
 	world_marks_ui.sync_market_sign(sim)
 	kit_toolbar.mark_selected()
+
+
+## Hitbox debug: tutorial step, sequence id, and live clips while a cinematic plays.
+func _sync_cinematic_debug(sim: ThrongletSim) -> void:
+	if cinematic_debug_label == null:
+		return
+	var show := prefs.show_hitboxes and not in_title and sim.cinematic_seq.active()
+	cinematic_debug_label.visible = show
+	if not show:
+		return
+	var seq := sim.cinematic_seq
+	var beats: Array = ThrongCinematics.beats_for(seq.seq_id)
+	var beat: Dictionary = seq.beat()
+	var n := beats.size()
+	var dur := float(beat.get("dur", 0.0))
+	var who: Variant = beat.get("who", "all")
+	var who_txt := str(who)
+	var lines: PackedStringArray = PackedStringArray()
+	var step := sim.tutorial.step_id()
+	if step != "":
+		lines.append("STEP  %s" % step)
+	lines.append("CINEMATIC  %s" % seq.seq_id)
+	if dur <= 0.0:
+		lines.append("beat %d/%d  hold  t=%.2f" % [seq.beat_i + 1, maxi(n, 1), seq.beat_t])
+	else:
+		lines.append("beat %d/%d  %.2f/%.2fs" % [seq.beat_i + 1, maxi(n, 1), seq.beat_t, dur])
+	lines.append("clip  %s  who=%s" % [str(beat.get("clip", "")), who_txt])
+	if bool(beat.get("once", false)):
+		lines.append("once")
+	if beat.has("move"):
+		var move: Array = beat.get("move")
+		lines.append("move  [%.1f, %.1f]" % [float(move[0]), float(move[1])])
+	var playing := 0
+	for i in range(sim.slot_count):
+		if sim.state[i] != Catalog.ST_LIVING:
+			continue
+		var clip := seq.clip_for(i)
+		if clip == "":
+			continue
+		var tag := "speaker" if i == seq.speaker else str(i)
+		lines.append("#%s  %s" % [tag, clip])
+		playing += 1
+		if playing >= 8:
+			break
+	cinematic_debug_label.text = "\n".join(lines)
 
 
 ## Rebuild gem market offer list when panel is open and sim economy changed.
@@ -979,6 +1028,7 @@ func _build_ui() -> void:
 	goal_label = task_panel.get_node("GoalPanel/CyanPanel/GoalRow/BodyPanel/GoalLabel")
 
 	fps_label = root.get_node("FpsLabel")
+	cinematic_debug_label = root.get_node("CinematicDebugLabel")
 	toast = root.get_node("Toast")
 	hint = root.get_node("Hint")
 	res_label = root.get_node("ResLabel")
@@ -1008,6 +1058,7 @@ func _build_ui() -> void:
 	var focus_overlay: Control = root.get_node("FocusOverlay")
 	focus_dim = focus_overlay.get_node("FocusDim")
 	focus_shade = focus_dim.material as ShaderMaterial
+	focus_viewport.bind_frame_tap()
 	focus_box = focus_overlay.get_node("FocusBox")
 	focus_port = focus_box.get_node("FocusPort")
 	focus_tilemap = focus_port.get_node("FocusTilemap")
@@ -1019,9 +1070,17 @@ func _build_ui() -> void:
 	_focus_bands = []
 	focus_cam_node = focus_port.get_node("FocusCam")
 	focus_frame = focus_overlay.get_node("FocusFrame")
-	talk_frame_rect = focus_overlay.get_node("TalkFrameRect")
-	egg_frame_rect = focus_overlay.get_node("EggFrameRect")
+	wood_frame_rect = focus_overlay.get_node("WoodFrameRect")
+	sign_rect = focus_overlay.get_node("SignRect")
 	talk_console_rect = focus_overlay.get_node("TalkConsoleRect")
+	# Layout guides are visible in FocusOverlay.tscn for editing; hide in play.
+	# SignRect is the live sign (same node you edit); start hidden until sync shows it.
+	for guide in [wood_frame_rect, talk_console_rect]:
+		if guide != null:
+			guide.visible = false
+	if sign_rect != null:
+		sign_rect.visible = false
+
 	focus_viewport.build_bubble(
 		focus_overlay, func() -> void: ThrongletSimServer.tutorial.tap_bubble()
 	)
@@ -1149,7 +1208,7 @@ func _build_ui() -> void:
 	video_node.z_index = 81
 	settings_menu.bind(settings_node)
 	video_lib.bind(video_node)
-	boot_seq.bind_opening(root.get_node("BootChrome"), self)
+	boot_seq.bind_opening(root.get_node("BootChrome"), self, sign_rect)
 	accept_panel.build(self)
 	if not ThrongletSimServer.testing:
 		prefs.load_prefs()

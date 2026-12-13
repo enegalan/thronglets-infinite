@@ -75,6 +75,7 @@ const RIDE_DEFAULT_FRAMES := 8
 const BIG_PROP_FRAME_BASE := 96
 ## Atlas frame where small props start (indexed by icon id).
 const SMALL_PROP_FRAME_BASE := 24
+
 ## Bites on a fresh apple (shows the whole-apple prop frame).
 const APPLE_BITES := 3
 ## Egg sheet indices (AnimTune "egg"): whole egg, then its left and right wiggle.
@@ -210,8 +211,18 @@ func frame(i: int, time: float) -> int:
 	if sim.held_kind == "thronglet" and i == sim.held_ref:
 		return ThrongClips.frame_at("ThrongA_Default", 0)
 	# Declared cinematic beats outrank ambient pools (frozen stare, etc.).
+	# While a beat move is in progress, pose clips slide without gait — use walk/run.
 	var seq_clip: String = sim.cinematic_seq.clip_for(i)
 	if seq_clip != "":
+		if sim.cinematic_seq.moving(i):
+			if _cinematic_gait_clip(seq_clip):
+				var gait_fps := (
+					PANIC_CLIP_FPS
+					if seq_clip.find("Panic") >= 0 or seq_clip.find("FreakOut") >= 0
+					else CLIP_FPS
+				)
+				return ThrongClips.frame_at(seq_clip, int(time * gait_fps + float(i)))
+			return walk_clip(i, time, sim)
 		var seq_tick := int(sim.cinematic_seq.beat_t * CLIP_FPS)
 		if sim.cinematic_seq.beat_once():
 			return ThrongClips.frame_at(
@@ -401,6 +412,17 @@ func frame(i: int, time: float) -> int:
 	if content:
 		return clip_pool(ThrongClips.IDLE_CALM, i, time, HOLD_CONTENT, "ThrongA_Happy")
 	return clip_pool(ThrongClips.IDLE_CALM, i, time, HOLD_IDLE, "ThrongA_Default")
+
+
+## True when [param clip] is already a walk/run body (use it while cinematic-moving).
+func _cinematic_gait_clip(clip: String) -> bool:
+	return (
+		clip.find("Walk") >= 0
+		or clip.find("PanicRun") >= 0
+		or clip.find("PanicRunFire") >= 0
+		or clip.find("FreakOut") >= 0
+		or clip.find("Step") >= 0
+	)
 
 
 ## Walk cycle frame for throng [param i] from facing and needs.
