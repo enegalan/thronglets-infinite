@@ -314,6 +314,7 @@ func _maybe_bark(i: int) -> void:
 		sim.dir_y[i] = 0.0
 		if i < sim.seek_t.size():
 			sim.seek_t[i] = 0.0
+		ThrongSfx.sing(sim)
 	(
 		sim
 		. barks
@@ -400,11 +401,11 @@ func _tick_voice(delta: float) -> void:
 			fast += 1
 	sim.voice_wait = randf_range(VOICE_WAIT_MIN, VOICE_WAIT_MAX)
 	if upset >= 0:
-		sim.sfx_queue.append("voice_upset")
+		ThrongSfx.upset(sim)
 	elif sing >= 0:
-		sim.sfx_queue.append("voice_sing")
+		ThrongSfx.sing(sim)
 	elif idle >= 0 and randf() < VOICE_PRRR_CHANCE:
-		sim.sfx_queue.append("voice_prrr")
+		ThrongSfx.prrr(sim)
 	if fast > VOICE_SPEED_MIN_FAST and randf() < VOICE_SPEED_CHANCE:
 		sim.sfx_queue.append("speed")
 
@@ -678,11 +679,12 @@ func _pop(
 ## Advances pop lifetimes, lifts detached icons, and drops pops tied to dead agents.
 func _tick_pops(dt: float, age: bool = true) -> void:
 	var kept: Array = []
+	var bone_at: Array = []
 	for pop in sim.pops:
 		var throng_id = int(pop.get("throng_id", -1))
 		if age:
 			pop.t = float(pop.t) - dt
-			if throng_id < 0:
+			if throng_id < 0 and str(pop.get("kind", "")) != "deflesh":
 				pop.lift = float(pop.lift) + POP_RISE_SPEED * dt
 		if (
 			float(pop.t) <= 0.0
@@ -691,12 +693,16 @@ func _tick_pops(dt: float, age: bool = true) -> void:
 				and (throng_id >= sim.slot_count or sim.state[throng_id] != Catalog.ST_LIVING)
 			)
 		):
+			if str(pop.get("kind", "")) == "deflesh":
+				bone_at.append(Vector2(float(pop.x), float(pop.y)))
 			continue
 		if throng_id >= 0:
 			pop.x = sim.pos_x[throng_id]
 			pop.y = sim.pos_y[throng_id]
 		kept.append(pop)
 	sim.pops = kept
+	for at in bone_at:
+		_pop(float(at.x), float(at.y), ThrongClips.frame_at("ThrongA_Bones", 0))
 
 
 ## Locks the sim when the campaign loses its last living agent after having peaked.
