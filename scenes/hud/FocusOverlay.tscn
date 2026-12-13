@@ -1,7 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bn1wcq2ker4s7"]
 
-[ext_resource type="Texture2D" path="res://resources/tiles/space.png" id="1_3uqsq"]
-[ext_resource type="Texture2D" path="res://resources/ui/dialogue_frame.png" id="2_jxsg3"]
+[ext_resource type="Texture2D" uid="uid://b2ds7wnmpguyh" path="res://resources/tiles/space.png" id="1_3uqsq"]
+[ext_resource type="Texture2D" uid="uid://bmuqjppmaufmu" path="res://resources/ui/wood_frame.png" id="2_woodfrm"]
+[ext_resource type="Texture2D" uid="uid://drv1of4hv7mbh" path="res://resources/ui/sign_plank.png" id="3_sign"]
+[ext_resource type="Texture2D" uid="uid://8itu35ehewr1" path="res://resources/ui/sign_arrow.png" id="4_arrow"]
+[ext_resource type="FontFile" uid="uid://c3h8lokyktis" path="res://resources/ui/PerfectDOSVGA437.ttf" id="5_font"]
 
 [sub_resource type="Shader" id="Shader_m0wa3"]
 code = "shader_type canvas_item;
@@ -15,26 +18,40 @@ void fragment() {
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_jdi2m"]
 shader = SubResource("Shader_m0wa3")
-shader_parameter/hole = null
+shader_parameter/hole = Vector4(0.2, 0.2, 0.8, 0.8)
+shader_parameter/dim = 0.72
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_a6xwh"]
 content_margin_left = 0.0
 content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
-texture = ExtResource("2_jxsg3")
-texture_margin_left = 22.0
-texture_margin_top = 22.0
-texture_margin_right = 22.0
-texture_margin_bottom = 22.0
+texture = ExtResource("2_woodfrm")
+texture_margin_left = 89.0
+texture_margin_top = 83.0
+texture_margin_right = 92.0
+texture_margin_bottom = 86.0
 draw_center = false
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_sign"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+texture = ExtResource("3_sign")
+texture_margin_left = 20.0
+texture_margin_top = 39.0
+texture_margin_right = 20.0
+texture_margin_bottom = 39.0
 
 [node name="FocusOverlay" type="Control" unique_id=2130795026]
 unique_name_in_owner = true
 layout_mode = 3
-anchors_preset = 0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
 [node name="FocusDim" type="ColorRect" parent="." unique_id=484531670]
@@ -61,7 +78,7 @@ disable_3d = true
 handle_input_locally = false
 canvas_item_default_texture_filter = 0
 gui_disable_input = true
-size = Vector2i(320, 180)
+size = Vector2i(2, 2)
 render_target_update_mode = 0
 
 [node name="FocusSky" type="CanvasLayer" parent="FocusBox/FocusPort" unique_id=446704742]
@@ -103,36 +120,82 @@ layout_mode = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_a6xwh")
 
-[node name="TalkFrameRect" type="Control" parent="." unique_id=1046582560]
+[node name="WoodFrameRect" type="Panel" parent="." unique_id=1536446867]
 unique_name_in_owner = true
-visible = false
-anchors_preset = 0
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -250.0
-offset_top = 8.0
-offset_right = 250.0
-offset_bottom = 348.0
-mouse_filter = 2
-
-[node name="EggFrameRect" type="Control" parent="." unique_id=1536446867]
-unique_name_in_owner = true
-visible = false
-anchors_preset = 0
+z_index = 40
+layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -180.0
-offset_top = -110.0
-offset_right = 180.0
-offset_bottom = 110.0
+offset_left = -236.0
+offset_top = -145.0
+offset_right = 242.0
+offset_bottom = 141.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_a6xwh")
 
-[node name="TalkConsoleRect" type="Control" parent="." unique_id=1117552937]
+[node name="Label" type="Label" parent="WoodFrameRect" unique_id=1212433418]
+layout_mode = 0
+anchor_right = 1.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.9)
+theme_override_font_sizes/font_size = 12
+text = "WoodFrameRect"
+horizontal_alignment = 1
+
+[node name="SignRect" type="Button" parent="." unique_id=1536446868]
 unique_name_in_owner = true
-visible = false
-anchors_preset = 0
+z_index = 41
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -140.0
+offset_top = 45.0
+offset_right = 140.0
+offset_bottom = 108.99994
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.1, 0.07, 0.04, 1)
+theme_override_colors/font_focus_color = Color(0.1, 0.07, 0.04, 1)
+theme_override_colors/font_pressed_color = Color(0.1, 0.07, 0.04, 1)
+theme_override_colors/font_hover_color = Color(0.1, 0.07, 0.04, 1)
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxTexture_sign")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_sign")
+theme_override_styles/hover = SubResource("StyleBoxTexture_sign")
+theme_override_styles/focus = SubResource("StyleBoxTexture_sign")
+text = "SignRect"
+autowrap_mode = 3
+
+[node name="Arrow" type="TextureRect" parent="SignRect" unique_id=1695864870]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -16.0
+offset_top = -12.0
+offset_right = -11.0
+offset_bottom = -9.0
+mouse_filter = 2
+texture = ExtResource("4_arrow")
+expand_mode = 1
+
+[node name="TalkConsoleRect" type="ColorRect" parent="." unique_id=1117552937]
+unique_name_in_owner = true
+z_index = 40
+layout_mode = 0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -141,3 +204,13 @@ offset_top = -136.0
 offset_right = -8.0
 offset_bottom = -4.0
 mouse_filter = 2
+color = Color(0.7, 0.35, 0.9, 0.28)
+
+[node name="Label" type="Label" parent="TalkConsoleRect" unique_id=35988953]
+layout_mode = 0
+anchor_right = 1.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.9)
+theme_override_font_sizes/font_size = 12
+text = "TalkConsoleRect"
+horizontal_alignment = 1
