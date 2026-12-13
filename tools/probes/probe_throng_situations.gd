@@ -151,7 +151,7 @@ func _run_all() -> void:
 	var bad_calm := [
 		"ThrongA_Bored_KickRock",
 		"ThrongA_Celebrate_Spritesheet",
-		"ThrongA_Jump",
+		"ThrongA_Jump_High",
 		"ThrongA_Jump-EarWiggle",
 		"ThrongA_Default_Ghost",
 		"Throng_Sing_Spritesheet",
@@ -768,4 +768,48 @@ func _run_all() -> void:
 				% [ThrongClips.clip_name_at(once_frame), ThrongClips.clip_index_at(once_frame)]
 			)
 		)
+	sim.cinematic_seq.clear()
+	_reset()
+	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	var move_from := Vector2(sim.pos_x[a], sim.pos_y[a])
+	sim.cinematic_seq.start("_probe_move", a)
+	if not sim.cinematic_seq.owns(a):
+		_fail("_probe_move should own the speaker")
+	else:
+		_pass("_probe_move owns the speaker")
+	# Walk speed 26 px/s → 12 px arrives in ~0.46 s; tick past arrival.
+	for _n in 20:
+		sim.cinematic_seq.tick(0.05)
+	var moved := Vector2(sim.pos_x[a], sim.pos_y[a])
+	if moved.distance_to(move_from + Vector2(12.0, 0.0)) < 0.5:
+		_pass("beat move reaches [12, 0] at walk speed")
+	else:
+		_fail("beat move → %s expected %s" % [str(moved - move_from), str(Vector2(12, 0))])
+	# run uses BUFF_SPEED (36): farther in the same time than walk.
+	sim.cinematic_seq.clear()
+	sim.pos_x[a] = move_from.x
+	sim.pos_y[a] = move_from.y
+	ThrongCinematics.lab_override["_probe_run"] = [
+		{"clip": "ThrongA_PanicRun", "dur": 2.0, "who": "speaker", "move": [36.0, 0.0], "run": true},
+	]
+	sim.cinematic_seq.start("_probe_run", a)
+	sim.cinematic_seq.tick(0.5)
+	var run_x: float = sim.pos_x[a] - move_from.x
+	ThrongCinematics.lab_override.erase("_probe_run")
+	sim.cinematic_seq.clear()
+	if run_x > 16.0 and run_x < 20.0:
+		_pass("run move uses BUFF_SPEED (~18 px in 0.5 s)")
+	else:
+		_fail("run move dx=%.2f expected ~18" % run_x)
+	ThrongCinematics.lab_override["_probe_face"] = [
+		{"clip": "Throng_Sing_Spritesheet", "dur": 0.5, "who": "speaker", "face": "left"},
+	]
+	sim.cinematic_seq.start("_probe_face", a)
+	sim.cinematic_seq.tick(0.05)
+	sim.agent_tick._tick_life(a, LIFE_DT, 1.0)
+	if is_equal_approx(sim.dir_x[a], -1.0) and is_equal_approx(sim.dir_y[a], 0.0):
+		_pass("beat face left sets dir")
+	else:
+		_fail("face left → dir=(%.1f,%.1f)" % [sim.dir_x[a], sim.dir_y[a]])
+	ThrongCinematics.lab_override.erase("_probe_face")
 	sim.cinematic_seq.clear()
