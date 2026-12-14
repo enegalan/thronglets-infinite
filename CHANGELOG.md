@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v3.8.0...HEAD)
+## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v3.8.5...HEAD)
 
 ### 2026-12-11
 
@@ -14,6 +14,7 @@
   - **Escape:** the clearing is closed by trees and a gate of rocks. The camera pans to the gate, the hand pinches a rock, and moving one grows the island and lets the thronglets walk out in a few seconds.
   - **Camera:** it is locked during the tutorial and freed at the end.
   - **Name:** once the tutorial is over the console asks the player's name; it replaces the old first-thronglet talk.
+  
 - Talks and progression unlocks wait for the end of the tutorial.
 
 ### 2026-12-04
@@ -221,6 +222,16 @@
 - Eating has its own little animation.
 - Land outside the home island stays hidden until the world opens.
 - First playable version: care for the thronglets, use tools and buildings, and grow the island.
+
+## [v3.8.5](https://github.com/enegalan/thronglets-infinite/compare/v3.8.0...v3.8.5) - 2026-12-14
+
+### What's Changed
+
+* Update CHANGELOG for v3.8.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/121
+* chore(refs): add intro tutorial video references for issue #4 by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/118
+* chore: set application version to 3.8.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/123
+
+**Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v3.8.0...v3.8.5
 
 ## [v3.8.0](https://github.com/enegalan/thronglets-infinite/compare/v3.7.5...v3.8.0) - 2026-12-10
 
