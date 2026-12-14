@@ -22,6 +22,8 @@ const BIRD_WAIT_MAX := 14.0
 const SFX_THEN_DEFAULT_WAIT := 0.35
 ## Minimum wait before an SFX-then callback (s).
 const SFX_THEN_MIN_WAIT := 0.1
+## Linear gain floor for world SFX/amb at the widest gameplay zoom.
+const ZOOM_FAR_GAIN := 0.28
 
 ## Canvas layer used when the captions layer must be created at runtime.
 const CAPTIONS_LAYER := 1000
@@ -104,6 +106,8 @@ var captions_index := -1
 var sfx_vol := 1.0
 ## Linear 0–1 level for music, amb, and video audio beds.
 var music_vol := 1.0
+## Extra 0–1 gain from camera zoom (1 = close-up / current loudness).
+var zoom_gain := 1.0
 
 ## Host callback to enter DOS boot after logo video ends.
 var on_begin_dos: Callable
@@ -996,18 +1000,36 @@ func tick_birds(delta: float) -> void:
 	play("bird")
 
 
-## Applies sfx and music linear volumes to players.
-func apply_volumes() -> void:
-	var sdb := linear_to_db(sfx_vol) if sfx_vol > 0.0 else SILENT_DB
-	var mdb := linear_to_db(music_vol) if music_vol > 0.0 else SILENT_DB
+## Maps camera zoom to world-distance gain (close = 1, far = quieter).
+func sync_zoom_audio(zoom: float) -> void:
+	var gain := clampf(zoom / CameraRig.ZOOM_MAX, ZOOM_FAR_GAIN, 1.0)
+	if is_equal_approx(gain, zoom_gain):
+		return
+	zoom_gain = gain
+	_apply_world_volumes()
+
+
+## Applies zoom-scaled volumes to SFX pool and amb only (safe during music ducks).
+func _apply_world_volumes() -> void:
+	var s_lin := sfx_vol * zoom_gain
+	var a_lin := music_vol * zoom_gain
+	var sdb := linear_to_db(s_lin) if s_lin > 0.0 else SILENT_DB
+	var adb := linear_to_db(a_lin) if a_lin > 0.0 else SILENT_DB
 	for raw in sfx_pool:
 		var player := raw as AudioStreamPlayer
 		if player != null:
 			player.volume_db = sdb
+	if amb != null:
+		amb.volume_db = adb
+
+
+## Applies sfx and music linear volumes to players.
+func apply_volumes() -> void:
+	var sdb := linear_to_db(sfx_vol) if sfx_vol > 0.0 else SILENT_DB
+	var mdb := linear_to_db(music_vol) if music_vol > 0.0 else SILENT_DB
+	_apply_world_volumes()
 	if music != null:
 		music.volume_db = mdb
-	if amb != null:
-		amb.volume_db = mdb
 	if sting != null:
 		sting.volume_db = sdb
 	if video_player != null:
