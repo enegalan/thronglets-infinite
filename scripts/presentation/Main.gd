@@ -664,6 +664,7 @@ func _process(delta: float) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	game_flow.sync_game_over()
 	if sim.game_over:
+		media.sync_zoom_audio(cam_rig.zoom_level)
 		return
 	if not sim.paused:
 		anim_time += delta
