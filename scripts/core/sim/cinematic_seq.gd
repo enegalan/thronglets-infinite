@@ -199,10 +199,12 @@ func tick(delta: float) -> void:
 	if beats.is_empty() or beat_i < 0 or beat_i >= beats.size():
 		clear()
 		return
-	beat_t += delta
-	var arrived := _apply_move(delta)
-	_apply_standing_faces()
 	var dur := float(beats[beat_i].get("dur", 0.0))
+	# A timed beat only walks for the time it has left; hold beats walk the whole tick.
+	var move_dt := minf(delta, maxf(0.0, dur - beat_t)) if dur > 0.0 else delta
+	beat_t += delta
+	var arrived := _apply_move(move_dt)
+	_apply_standing_faces()
 	var has_move := _move_offset(beats[beat_i]) != Vector2.INF
 	if dur <= 0.0:
 		return
@@ -220,7 +222,7 @@ func tick(delta: float) -> void:
 			return
 		dur = float(beats[beat_i].get("dur", 0.0))
 		beat_t = overflow if dur > 0.0 else 0.0
-		arrived = _apply_move(beat_t)
+		arrived = _apply_move(minf(beat_t, dur) if dur > 0.0 else 0.0)
 		_apply_standing_faces()
 		has_move = _move_offset(beats[beat_i]) != Vector2.INF
 		if dur <= 0.0:

@@ -244,6 +244,16 @@ func allows_mitosis() -> bool:
 	)
 
 
+## True while the tutorial runs and the colony already holds the four of its last split
+## step: a split finishing now must not add a fifth.
+func colony_full() -> bool:
+	if not active():
+		return false
+	var at := TutorialSteps.index_of(LAST_SPLIT_STEP)
+	var cap := int(TutorialSteps.STEPS[at].get("count", 0)) if at >= 0 else 0
+	return cap > 0 and sim.living >= cap
+
+
 ## True while the gate stands open and the thronglets head out: nobody stops to chat or
 ## nap on the way.
 func escaping() -> bool:

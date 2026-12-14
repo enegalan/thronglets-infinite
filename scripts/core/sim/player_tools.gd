@@ -136,6 +136,8 @@ const SANDBOX_THRONG_COOL := 8.0
 var sim
 ## Frame index of the last mop clear SFX; -1 means next clear always plays.
 var _mop_sfx_frame := -1
+## True once the held sponge or mop really washed or cleared goo; the kit reads it on release.
+var scrub_used := false
 
 
 ## Stores the simulation server used for tool side effects.
@@ -970,6 +972,7 @@ func mop_scrub(x: float, y: float, stroke: float, rubbing: bool = false) -> void
 	var mop_radius = Catalog.tool_radius(Catalog.TOOL_MOP)
 	var scrubbing = rubbing or stroke >= stroke_min
 	if scrubbing and _mop_clear_goo_at(x, y, mop_radius):
+		scrub_used = true
 		sim.goo_count = sim.world_entities._count_goo()
 		var now := int(sim.frame_i)
 		# First clear of a hold always plays; later clears throttle by frames since last mop SFX.
@@ -1021,6 +1024,7 @@ func scrub(
 	if not scrubbing:
 		sim.act_t[target] = maxf(sim.act_t[target], SPONGE_IDLE_ACT_HOLD)
 		return
+	scrub_used = true
 	sim.dialogue._know_count()
 	var gain = minf(stroke, stroke_cap) * gain_mul
 	if sim.clean[target] < NEED_MAX:
@@ -1341,15 +1345,14 @@ func _find_safe_thronglet_spot(x: float, y: float) -> Vector2:
 
 
 ## Release hand item, held thronglet, or rock with void and water safety.
-## [param crush] false puts a rock back without crushing agents under it (cancel).
+## A short click puts a rock back where it was grabbed without crushing anyone under it.
 func release_at(
 	x: float,
 	y: float,
 	short_click: bool,
 	_allow_use: bool = true,
 	throw_vx: float = 0.0,
-	throw_vy: float = 0.0,
-	crush: bool = true
+	throw_vy: float = 0.0
 ) -> Dictionary:
 	if sim.hand_id != -1:
 		var it = sim.item_by_id.get(sim.hand_id, {})
@@ -1425,7 +1428,7 @@ func release_at(
 				feat.air = 0.0
 			else:
 				feat.air = ROCK_DROP_AIR
-				if crush:
+				if not short_click:
 					_splash_kill(float(feat.x), float(feat.y), ROCK_CRUSH_R, true)
 			sim.feat_mesh_epoch += 1
 	_clear_held()
@@ -1438,7 +1441,7 @@ func release_at(
 func cancel_hold() -> void:
 	if not is_holding():
 		return
-	release_at(sim.held_x, sim.held_y, true, false, 0.0, 0.0, false)
+	release_at(sim.held_x, sim.held_y, true, false)
 
 
 ## Reset held_kind and held_ref without moving world entities.

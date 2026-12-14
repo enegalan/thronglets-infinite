@@ -630,6 +630,14 @@ func _process(delta: float) -> void:
 	if not in_title:
 		tutorial_hand.sync(delta, not tutorial_hid_hud)
 		accept_panel.sync(delta)
+	# Tutorial play locks keyboard pan/zoom; the dev bench always keeps its camera free.
+	var on_bench: bool = dev_client != null and dev_client.dev_on
+	cam_rig.locked = (
+		not in_title
+		and not on_bench
+		and not ThrongletSimServer.sandbox_mode
+		and ThrongletSimServer.tutorial.active()
+	)
 	if dev_client != null and dev_client.process(delta):
 		return
 	media.sync_music(in_title, cam_rig.camera_biome(is_inside_tree()))
@@ -662,11 +670,6 @@ func _process(delta: float) -> void:
 		world_boot.sync_water_animation(self, anim_time)
 	var _focus := get_viewport().gui_get_focus_owner()
 	var _typing := _focus is LineEdit or _focus is TextEdit
-	cam_rig.locked = (
-		not in_title
-		and not ThrongletSimServer.sandbox_mode
-		and ThrongletSimServer.tutorial.active()
-	)
 	cam_rig.move(delta, _typing, false)
 	# TODO: Condition looks hacky: str(sim.modal.get("event", "")) == "monolith_appear"
 	# Cinematic focus (e.g. monolith appearance)

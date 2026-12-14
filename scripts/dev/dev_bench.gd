@@ -1092,12 +1092,15 @@ func _reset_kind() -> void:
 
 
 ## Saves the live session, then detaches it so a lab that rewrites the world can never be
-## resumed or autosaved over the player's save: Continue reloads it from disk.
-func park_live_session() -> void:
+## resumed or autosaved over the player's save: Continue reloads it from disk. False when
+## the save failed: the session stays attached and the lab must not touch the world.
+func park_live_session() -> bool:
 	var sim = ThrongletSimServer
 	if sim.session_live and not sim.game_over and not sim.testing:
-		sim.save_system.save_progress()
+		if not sim.save_system.save_progress():
+			return false
 	sim.session_live = false
+	return true
 
 
 ## Persists prop, throng, anim, and effect tunes then reloads.

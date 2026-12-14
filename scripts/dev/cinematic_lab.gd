@@ -98,7 +98,9 @@ func setup(host, owner_bench, ui_theme: Theme) -> void:
 
 func open() -> void:
 	# The stage wipes the world: save and detach the live colony first.
-	bench.park_live_session()
+	if not bench.park_live_session():
+		_refuse_open()
+		return
 	visible = true
 	if rail:
 		rail.visible = true
@@ -121,6 +123,14 @@ func open() -> void:
 	_sync_play_button()
 	_set_status("%s · %d pasos (desde .gd)" % [selected_id, _beats().size()])
 	_paint()
+
+
+## Shows only the bar with the reason when the live colony could not be saved.
+func _refuse_open() -> void:
+	visible = true
+	if bar:
+		bar.visible = true
+	_set_status("No se pudo guardar la partida: lab cancelado")
 
 
 ## Clears play features/buildings/items/agents and forces flat grass under the pad.

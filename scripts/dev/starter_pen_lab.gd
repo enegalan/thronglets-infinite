@@ -52,7 +52,12 @@ func setup(host, owner_bench, ui_theme: Theme) -> void:
 
 func open() -> void:
 	# The lab resets the world to the starter island: save and detach the live colony first.
-	bench.park_live_session()
+	if not bench.park_live_session():
+		visible = true
+		if bar:
+			bar.visible = true
+		_set_status("No se pudo guardar la partida: lab cancelado")
+		return
 	visible = true
 	if rail:
 		rail.visible = true
@@ -259,6 +264,10 @@ func _add_at(local: Vector2) -> void:
 	if taken != "":
 		_set_status("Ocupado por %s" % taken)
 		return
+	# Same ground rule as TutorialPen's _add_pen_feature, or the prop vanishes in game.
+	if not _ground_holds(snapped):
+		_set_status("Terreno no valido")
+		return
 	var list: Array = cfg.get(kind, [])
 	list.append([snapped.x, snapped.y])
 	cfg[kind] = list
@@ -275,6 +284,19 @@ func _taken_by(at: Vector2) -> String:
 				if want.has(cell):
 					return key
 	return ""
+
+
+## True when every footprint cell of the active kind at [param at] (mid-relative) holds a prop.
+func _ground_holds(at: Vector2) -> bool:
+	var world := _mid() + at
+	var snap := Catalog.snap_world(world.x, world.y)
+	var collision = ThrongletSimServer.collision
+	if not collision._tile_holds(snap.x, snap.y):
+		return false
+	for cell in _cells_of(_kind_feat(kind), world):
+		if not collision._tile_holds_cell(cell):
+			return false
+	return true
 
 
 ## Feature kind a layout list places.

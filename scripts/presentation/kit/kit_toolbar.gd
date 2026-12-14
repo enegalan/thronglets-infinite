@@ -587,6 +587,7 @@ func begin_kit_drag(kind: String, id: int) -> void:
 	if ThrongletSimServer.frozen or ThrongletSimServer.paused:
 		return
 	host.media.play("ui")
+	ThrongletSimServer.player_tools.scrub_used = false
 	host.kit_drag = {"type": kind, "id": id}
 	if kind == "build":
 		host.placing = id
@@ -630,9 +631,12 @@ func end_kit_drag() -> void:
 	# Building ids collide with host.tool ids (factory==saw=8). Only tools charge.
 	var was_charge: bool = kind == "tool" and bool(on_is_charge_tool.call(id))
 	# Charge, scrub and scoop tools already acted while held: they count even off the island.
+	# A sponge or mop only counts once it really washed something.
+	var scrubbed: bool = ThrongletSimServer.player_tools.scrub_used
+	ThrongletSimServer.player_tools.scrub_used = false
 	var acted_held: bool = (
 		was_charge
-		or (kind == "tool" and (id == Catalog.TOOL_SPONGE or id == Catalog.TOOL_MOP))
+		or (kind == "tool" and (id == Catalog.TOOL_SPONGE or id == Catalog.TOOL_MOP) and scrubbed)
 		or (
 			kind == "tool"
 			and id == Catalog.TOOL_GRAB

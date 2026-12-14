@@ -888,6 +888,9 @@ func _start_mitosis(i: int) -> void:
 func _finish_mitosis(i: int) -> void:
 	if sim.world_entities._space_blocks_mitosis(i):
 		return
+	# Checked at the spawn itself: two splits ending on one frame must not pass four.
+	if not sim.tutorial.allows_mitosis() or sim.tutorial.colony_full():
+		return
 	var x = sim.pos_x[i] + sim.MITOSIS_OFFSET
 	var y = sim.pos_y[i]
 	if sim.collision._move_blocked(x, y):
