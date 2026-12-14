@@ -1,10 +1,11 @@
 # Changelog
 
-## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v3.8.5...HEAD)
+## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v3.9.0...HEAD)
 
 ### 2026-12-11
 
 - New intro tutorial ([#4](https://github.com/enegalan/thronglets-infinite/issues/4)):
+  
   - **Egg:** it falls after a short glitch, shines and hatches with two taps.
   - **Wood frame:** it grows and shrinks around the thronglet, and the HUD hides while it is up.
   - **Care steps:** the thronglet asks with bubbles; the apple, ball and sponge unlock one by one with a "!" badge, and an animated hand shows how to drag them.
@@ -16,6 +17,7 @@
   - **Name:** once the tutorial is over the console asks the player's name; it replaces the old first-thronglet talk.
   
 - Talks and progression unlocks wait for the end of the tutorial.
+  
 
 ### 2026-12-04
 
@@ -222,6 +224,16 @@
 - Eating has its own little animation.
 - Land outside the home island stays hidden until the world opens.
 - First playable version: care for the thronglets, use tools and buildings, and grow the island.
+
+## [v3.9.0](https://github.com/enegalan/thronglets-infinite/compare/v3.8.5...v3.9.0) - 2026-12-14
+
+### What's Changed
+
+* Update CHANGELOG for v3.8.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/124
+* feat(audio): add camera zoom-based audio gain scaling and update assets inventory by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/125
+* chore: set application version to 3.9.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/126
+
+**Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v3.8.5...v3.9.0
 
 ## [v3.8.5](https://github.com/enegalan/thronglets-infinite/compare/v3.8.0...v3.8.5) - 2026-12-14
 
