@@ -565,6 +565,7 @@ func set_open(open: bool) -> void:
 
 ## Switches kit page and refreshes the tray.
 func set_kit_tab(index: int) -> void:
+	kit_idle = 0.0
 	host.kit_tab = index
 	rebuild_bars()
 
@@ -625,10 +626,21 @@ func end_kit_drag() -> void:
 	var prop := str(host.kit_drag.get("prop", ""))
 	host.kit_drag = {}
 	host.placing = -1
-	if kind == "tool":
-		ThrongletSimServer.tutorial.used(str(tool_entry(id).get("unlock", "")))
+	var unlock := str(tool_entry(id).get("unlock", "")) if kind == "tool" else ""
 	# Building ids collide with host.tool ids (factory==saw=8). Only tools charge.
 	var was_charge: bool = kind == "tool" and bool(on_is_charge_tool.call(id))
+	# Charge, scrub and scoop tools already acted while held: they count even off the island.
+	var acted_held: bool = (
+		was_charge
+		or (kind == "tool" and (id == Catalog.TOOL_SPONGE or id == Catalog.TOOL_MOP))
+		or (
+			kind == "tool"
+			and id == Catalog.TOOL_GRAB
+			and ThrongletSimServer.player_tools.has_scoop()
+		)
+	)
+	if acted_held:
+		ThrongletSimServer.tutorial.used(unlock)
 	if kind == "tool" and id == Catalog.TOOL_GRAB and ThrongletSimServer.player_tools.has_scoop():
 		drop_scoop()
 		return
@@ -662,6 +674,7 @@ func end_kit_drag() -> void:
 			ThrongletSimServer.player_tools.sponge_release()
 		else:
 			ThrongletSimServer.player_tools.use_tool(id, at.x, at.y)
+			ThrongletSimServer.tutorial.used(unlock)
 	host.tool = Catalog.TOOL_EYE
 
 

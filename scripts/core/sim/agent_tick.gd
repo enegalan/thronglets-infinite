@@ -457,6 +457,9 @@ func _tick_life(i: int, dt: float, decay: float) -> bool:
 		if sim.mito_t[i] <= 0.0:
 			_finish_mitosis(i)
 		return false
+	# A pending split dies once the tutorial leaves its split steps (colony capped at four).
+	if sim.mito_charge[i] > 0.0 and not sim.tutorial.allows_mitosis():
+		sim.mito_charge[i] = 0.0
 	if sim.mito_charge[i] > 0.0:
 		# Wait out Lift/DropProp before charging / starting the split.
 		if haul_pose:

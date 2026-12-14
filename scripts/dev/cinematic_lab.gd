@@ -97,6 +97,8 @@ func setup(host, owner_bench, ui_theme: Theme) -> void:
 
 
 func open() -> void:
+	# The stage wipes the world: save and detach the live colony first.
+	bench.park_live_session()
 	visible = true
 	if rail:
 		rail.visible = true
@@ -202,12 +204,15 @@ func is_open() -> bool:
 	return visible
 
 
-func tick() -> void:
+## [param delta] is real elapsed seconds, so beats last the same at any frame rate.
+func tick(delta: float = 0.0) -> void:
 	if not visible or main == null:
 		return
 	var sim = ThrongletSimServer
 	if playing and sim.cinematic_seq.active():
-		sim.cinematic_seq.tick(1.0 / 60.0)
+		# Main skips its own frame update on the bench: drive the actor clips here.
+		main.anim_time += delta
+		sim.cinematic_seq.tick(delta)
 		if not sim.cinematic_seq.active():
 			playing = false
 			_sync_play_button()
@@ -544,6 +549,7 @@ func _update_steps_title() -> void:
 
 
 func _select_seq(id: String) -> void:
+	_stop_preview()
 	if id == "" or not cfg.get("sequences", {}).has(id):
 		selected_id = ""
 		_update_steps_title()
@@ -956,6 +962,7 @@ func _who_covers(slot: int, who: Variant) -> bool:
 
 
 ## Beat-start world pos for [param home] after prior moves that cover [param slot].
+## A timed move only gets as far as its speed allows in dur (same rule as playback).
 func _planned_start(slot: int, home: Vector2, before: int) -> Vector2:
 	var at := home
 	var beats := _beats()
@@ -970,7 +977,16 @@ func _planned_start(slot: int, home: Vector2, before: int) -> Vector2:
 		var raw: Array = beat.get("move")
 		if raw.size() < 2:
 			continue
-		at += Vector2(float(raw[0]), float(raw[1]))
+		var off := Vector2(float(raw[0]), float(raw[1]))
+		var dur := float(beat.get("dur", 0.0))
+		if dur > 0.0:
+			var speed: float = (
+				SimAgentTick.BUFF_SPEED
+				if bool(beat.get("run", false))
+				else float(ThrongletSimServer.MOVE_SPEED)
+			)
+			off = off.limit_length(speed * dur)
+		at += off
 	return at
 
 

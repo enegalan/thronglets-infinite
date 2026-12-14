@@ -13,9 +13,12 @@ func _init() -> void:
 
 
 func _run() -> void:
-	var low_ore := await _measure_scatter(_cfg_ore(0.05, 0.05))
-	var high_ore := await _measure_scatter(_cfg_ore(0.95, 0.95))
+	# Ore only exists from land tier 1; tier 0 (starter island) must stay ore free.
+	var low_ore := await _measure_scatter(_cfg_ore(0.05, 0.05), 1)
+	var high_ore := await _measure_scatter(_cfg_ore(0.95, 0.95), 1)
 	assert(int(high_ore.ore) > int(low_ore.ore), "ore_p/ore_odds must raise ore count")
+	var starter_ore := await _measure_scatter(_cfg_ore(0.95, 0.95), 0, true)
+	assert(int(starter_ore.ore) == 0, "tier 0 scatter and top-up must not place ore")
 
 	var low_tree := await _measure_scatter(_cfg_tree(0.02))
 	var high_tree := await _measure_scatter(_cfg_tree(0.9))
@@ -89,12 +92,14 @@ func _cfg_reach(reach: float) -> Dictionary:
 	return cfg
 
 
-## Shape land, wipe props, then scatter without top-up so rates are visible.
-func _measure_scatter(cfg: Dictionary) -> Dictionary:
+## Shape land, wipe props, then scatter at [param tier] (top-up off unless [param top_up]
+## so rates are visible).
+func _measure_scatter(cfg: Dictionary, tier: int = 0, top_up: bool = false) -> Dictionary:
 	IslandLabTune.apply_live(cfg)
 	var sim = await _boot_sim()
 	_wipe_features(sim)
-	sim.island_gen.scatter_island(0, 0, false)
+	sim.land_tier = tier
+	sim.island_gen.scatter_island(0, 0, top_up)
 	var out := _count(sim)
 	sim.queue_free()
 	await process_frame

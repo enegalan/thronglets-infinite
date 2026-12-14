@@ -81,24 +81,37 @@ func build() -> void:
 	var layout: Dictionary = StarterPenTune.load_saved()
 	if StarterPenTune.has_layout(layout):
 		_build_from_layout(layout)
+		# A partial layout without a usable gate would trap the tutorial: use the ring gate.
+		if gate.is_empty():
+			_place_gate(base, ring)
 	else:
-		for k in GATE_ROCKS:
-			var a := base + (float(k) - float(GATE_ROCKS - 1) * 0.5) * GATE_STEP
-			var at := mid + Vector2.from_angle(a) * ring
-			var feat: Dictionary = sim.world_entities._add_pen_feature(
-				Catalog.FEAT_ROCK, at.x, at.y
-			)
-			if feat.is_empty():
-				continue
-			gate.append(int(feat.id))
-			slots.append(Vector2(float(feat.x), float(feat.y)))
+		_place_gate(base, ring)
 		_plant_trees(base, tree_r)
 		_plant_trees(base, tree_r + TREE_RING_OUT)
 	walled = true
 
 
+## Places the procedural gate rocks on the ring around [param base].
+func _place_gate(base: float, ring: float) -> void:
+	for k in GATE_ROCKS:
+		var a := base + (float(k) - float(GATE_ROCKS - 1) * 0.5) * GATE_STEP
+		var at := mid + Vector2.from_angle(a) * ring
+		var feat: Dictionary = sim.world_entities._add_pen_feature(Catalog.FEAT_ROCK, at.x, at.y)
+		if feat.is_empty():
+			continue
+		gate.append(int(feat.id))
+		slots.append(Vector2(float(feat.x), float(feat.y)))
+
+
 ## Places authored mid-relative trees / rocks / gate from starter_pen.json.
+## Gate goes last: _add_pen_feature replaces what it overlaps, so no prop can bury a gate rock.
 func _build_from_layout(layout: Dictionary) -> void:
+	for p in StarterPenTune.points_of(layout, "rocks"):
+		var at: Vector2 = mid + p
+		sim.world_entities._add_pen_feature(Catalog.FEAT_ROCK, at.x, at.y)
+	for p in StarterPenTune.points_of(layout, "trees"):
+		var at: Vector2 = mid + p
+		sim.world_entities._add_pen_feature(Catalog.FEAT_TREE, at.x, at.y)
 	for p in StarterPenTune.points_of(layout, "gate"):
 		var at: Vector2 = mid + p
 		var feat: Dictionary = sim.world_entities._add_pen_feature(Catalog.FEAT_ROCK, at.x, at.y)
@@ -106,12 +119,6 @@ func _build_from_layout(layout: Dictionary) -> void:
 			continue
 		gate.append(int(feat.id))
 		slots.append(Vector2(float(feat.x), float(feat.y)))
-	for p in StarterPenTune.points_of(layout, "rocks"):
-		var at: Vector2 = mid + p
-		sim.world_entities._add_pen_feature(Catalog.FEAT_ROCK, at.x, at.y)
-	for p in StarterPenTune.points_of(layout, "trees"):
-		var at: Vector2 = mid + p
-		sim.world_entities._add_pen_feature(Catalog.FEAT_TREE, at.x, at.y)
 
 
 ## Plants one ring of trees, skipping the gate sector. Unrooted + unspaced so the

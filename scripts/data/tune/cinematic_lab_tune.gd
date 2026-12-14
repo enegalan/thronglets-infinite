@@ -47,27 +47,29 @@ static func from_code() -> Dictionary:
 	return {"version": VERSION, "sequences": sequences}
 
 
-## Loads cinematic_lab.json, or seeds from code when missing/invalid.
-static func load_saved() -> Dictionary:
-	if not FileAccess.file_exists(PATH):
+## Loads cinematic_lab.json (or [param path]), or seeds from code when missing/invalid.
+static func load_saved(path: String = PATH) -> Dictionary:
+	if not FileAccess.file_exists(path):
 		return from_code()
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return from_code()
 	return _normalize(parsed)
 
 
-## Writes a lab config dictionary to disk. Returns the absolute path, or "".
-static func save_file(cfg: Dictionary) -> String:
-	var dir := ProjectSettings.globalize_path("res://dev")
-	DirAccess.make_dir_recursive_absolute(dir)
-	var file := FileAccess.open(PATH, FileAccess.WRITE)
+## Writes a lab config dictionary to [param path]. Returns the absolute path, or "".
+static func save_file(cfg: Dictionary, path: String = PATH) -> String:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
+	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
 		push_error("cinematic lab: " + error_string(FileAccess.get_open_error()))
 		return ""
-	file.store_string(JSON.stringify(_normalize(cfg), "  "))
+	var ok := file.store_string(JSON.stringify(_normalize(cfg), "  "))
 	file.close()
-	return ProjectSettings.globalize_path(PATH)
+	if not ok:
+		push_error("cinematic lab: write failed " + path)
+		return ""
+	return ProjectSettings.globalize_path(path)
 
 
 ## Flat beat list for a sequence id in [param cfg], or empty.

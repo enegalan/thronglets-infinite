@@ -51,6 +51,8 @@ func setup(host, owner_bench, ui_theme: Theme) -> void:
 
 
 func open() -> void:
+	# The lab resets the world to the starter island: save and detach the live colony first.
+	bench.park_live_session()
 	visible = true
 	if rail:
 		rail.visible = true
@@ -252,10 +254,40 @@ func _sync_kind_buttons() -> void:
 
 func _add_at(local: Vector2) -> void:
 	var snapped := Catalog.snap_world(local.x + _mid().x, local.y + _mid().y) - _mid()
+	# In game a later prop replaces what it overlaps: never stack two on one footprint.
+	var taken := _taken_by(snapped)
+	if taken != "":
+		_set_status("Ocupado por %s" % taken)
+		return
 	var list: Array = cfg.get(kind, [])
 	list.append([snapped.x, snapped.y])
 	cfg[kind] = list
 	_set_status("+1 %s · %d" % [kind, list.size()])
+
+
+## Layout list whose point shares a footprint cell with [param at] (mid-relative), or "".
+func _taken_by(at: Vector2) -> String:
+	var mid := _mid()
+	var want := _cells_of(_kind_feat(kind), mid + at)
+	for key in [KIND_TREE, KIND_ROCK, KIND_GATE]:
+		for p in StarterPenTune.points_of(cfg, key):
+			for cell in _cells_of(_kind_feat(key), mid + p):
+				if want.has(cell):
+					return key
+	return ""
+
+
+## Feature kind a layout list places.
+func _kind_feat(key: String) -> int:
+	return Catalog.FEAT_TREE if key == KIND_TREE else Catalog.FEAT_ROCK
+
+
+## Footprint cells of feature [param feat_kind] snapped at world [param at].
+func _cells_of(feat_kind: int, at: Vector2) -> Array:
+	var snap := Catalog.snap_world(at.x, at.y)
+	return ThrongletSimServer.building_sim._footprint_cells(
+		snap.x, snap.y, Catalog.footprint_for_feature(feat_kind)
+	)
 
 
 func _remove_near(local: Vector2) -> void:

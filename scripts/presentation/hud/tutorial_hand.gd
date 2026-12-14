@@ -249,6 +249,9 @@ func _item_button(key: String) -> Control:
 ## Sets the hand sprite, mirrored when [param flip], and its fingertip.
 func _pose(path: String, tip: Vector2, flip: bool) -> void:
 	hand.texture = host.ui_assets.tex(path)
+	# Poses differ in size; a TextureRect never shrinks on its own, which skews the tip.
+	if hand.texture != null:
+		hand.size = hand.texture.get_size()
 	hand.flip_h = flip
 	hand.set_meta("tip", tip)
 	hand.visible = true

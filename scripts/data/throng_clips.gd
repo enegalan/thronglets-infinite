@@ -59,7 +59,6 @@ const CLIPS := {
 	"ThrongA_SkepticalToPlayer_Spritesheet": Vector2i(437, 3),
 	"ThrongA_Sophisticated": Vector2i(440, 1),
 	"ThrongA_Squint": Vector2i(441, 3),
-	"ThrongA_Step02_noface": Vector2i(447, 1),
 	"ThrongA_Talk": Vector2i(448, 6),
 	"ThrongA_TalkToOtherThronglet_Spritesheet2": Vector2i(454, 3),
 	"ThrongA_Talk_Blink_Spritesheet": Vector2i(457, 8),

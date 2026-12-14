@@ -150,11 +150,11 @@ func is_open() -> bool:
 	return visible
 
 
-## Advances playback and paints the dirty preview.
-func tick() -> void:
+## Advances playback by [param delta] real seconds and paints the dirty preview.
+func tick(delta: float = 0.0) -> void:
 	if not visible or main == null:
 		return
-	_advance()
+	_advance(delta)
 	_paint()
 
 
@@ -343,7 +343,8 @@ func _clip_warn(clip: String) -> bool:
 
 ## Arms one clip and rebuilds the frame strip.
 func _select_clip(clip: String) -> void:
-	_flush_edit(true)
+	if not _flush_edit(true):
+		return
 	if not ThrongClips.has_clip(clip):
 		clip = "ThrongA_Default"
 	clip_name = clip
@@ -396,9 +397,12 @@ func _build_strip() -> void:
 
 ## Pins one local frame index and stops playback.
 func _pin_frame(i: int) -> void:
-	_flush_edit(true)
+	if not _flush_edit(true):
+		return
 	playing = false
 	frame_i = clampi(i, 0, maxi(_box().y - 1, 0))
+	# Resume playback from the pinned frame, not from where the clock left off.
+	play_t = float(frame_i) / DEFAULT_FPS
 	_fill = true
 	nudge_x.set_value_no_signal(0)
 	nudge_y.set_value_no_signal(0)
@@ -449,18 +453,19 @@ func _abs_frame() -> int:
 	return box.x + clampi(frame_i, 0, maxi(box.y - 1, 0))
 
 
-## Advances local frame while playing.
-func _advance() -> void:
+## Advances local frame by [param delta] seconds while playing.
+func _advance(delta: float) -> void:
 	if not playing or clip_name == "":
 		return
 	var n := maxi(_box().y, 1)
 	if n <= 1:
 		return
-	play_t += 1.0 / 60.0
+	play_t += delta
 	var next_i := int(play_t * DEFAULT_FPS) % n
 	if next_i == frame_i:
 		return
-	_flush_edit(true)
+	if not _flush_edit(true):
+		return
 	frame_i = next_i
 	_load_dirt(_abs_frame())
 	_sync_playhead()
@@ -634,33 +639,39 @@ func _copy_from_frame(src_frame: int) -> void:
 	_set_status("COPIED %04d (unsaved)" % src_frame)
 
 
-## Writes the working dirt Image to disk and busts caches.
-func _save_frame() -> void:
+## Writes the working dirt Image to disk and busts caches. On failure keeps the buffer,
+## stops playback and returns false so callers do not navigate away from the edit.
+func _save_frame() -> bool:
 	if _dirt_img == null or _dirt_frame < 0:
-		return
+		return false
 	var path := ProjectSettings.globalize_path(_dirt_path(_dirt_frame))
 	var err := _dirt_img.save_png(path)
 	if err != OK:
+		playing = false
+		_sync_play_button()
 		_set_status("SAVE FAIL %s" % error_string(err))
-		return
+		return false
 	_dirty_edit = false
 	main._cell_dirt_cache.erase(_dirt_frame)
 	_mark_clips()
 	_build_strip()
 	_refresh_title()
 	_set_status("SAVED %04d.png" % _dirt_frame)
+	return true
 
 
-## Saves then restarts so import caches refresh.
+## Saves then restarts so import caches refresh; a failed save cancels the restart.
 func _save_restart() -> void:
-	_save_frame()
+	if _dirty_edit and not _save_frame():
+		return
 	if bench != null:
 		bench._save_restart()
 
 
 ## Toggles strip playback.
 func _toggle_play() -> void:
-	_flush_edit(true)
+	if not _flush_edit(true):
+		return
 	playing = not playing
 	_sync_play_button()
 
@@ -672,16 +683,17 @@ func _on_dirty_strength(value: float) -> void:
 	dirty_strength = clampf(value, 0.0, 1.0)
 
 
-## Saves or discards the working buffer before changing frames.
-func _flush_edit(save_if_dirty: bool) -> void:
+## Saves or discards the working buffer before changing frames. False when the save
+## failed and the edit is still pending.
+func _flush_edit(save_if_dirty: bool) -> bool:
 	if not _dirty_edit:
-		return
+		return true
 	if save_if_dirty:
-		_save_frame()
-	else:
-		_dirty_edit = false
-		if _dirt_frame >= 0:
-			main._cell_dirt_cache.erase(_dirt_frame)
+		return _save_frame()
+	_dirty_edit = false
+	if _dirt_frame >= 0:
+		main._cell_dirt_cache.erase(_dirt_frame)
+	return true
 
 
 ## Loads a body cell Image from disk.

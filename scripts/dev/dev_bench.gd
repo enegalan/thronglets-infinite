@@ -147,6 +147,16 @@ const SPARKLE_SORT := 0.4
 const RIDER_SORT_STEP := 0.01
 ## Clamp on per-frame dt in the anim strip player (s).
 const MAX_FRAME_DT := 0.1
+## LabLayout config of the effect rail and bar (bind and refits share it).
+const EFFECT_LAYOUT := {
+	"rail_frac": 0.28,
+	"rail_min": 160.0,
+	"rail_max": 320.0,
+	"bar_frac": 0.48,
+	"bar_min": 160.0,
+	"bar_max": 360.0,
+	"rail_full_height": true,
+}
 
 # --- Effect preview needs ---
 ## Full need value (needs are 0..100).
@@ -509,6 +519,8 @@ var play_t := 0.0
 var _rot_shown := -1
 ## Wall timestamp of last playhead sync.
 var play_ms := 0
+## Seconds since the previous tick (monotonic clock, clamped), handed to the labs.
+var frame_dt := 0.0
 ## Whether throng preview is mirrored on X.
 var mirror := false
 
@@ -679,10 +691,10 @@ func tick() -> void:
 		island_lab.tick()
 		return
 	if dirt_lab != null and dirt_lab.is_open():
-		dirt_lab.tick()
+		dirt_lab.tick(frame_dt)
 		return
 	if cinematic_lab != null and cinematic_lab.is_open():
-		cinematic_lab.tick()
+		cinematic_lab.tick(frame_dt)
 		return
 	if starter_pen_lab != null and starter_pen_lab.is_open():
 		starter_pen_lab.tick()
@@ -1077,6 +1089,15 @@ func _reset_kind() -> void:
 	_fill_inspector()
 	_mark_buttons()
 	_refresh_status()
+
+
+## Saves the live session, then detaches it so a lab that rewrites the world can never be
+## resumed or autosaved over the player's save: Continue reloads it from disk.
+func park_live_session() -> void:
+	var sim = ThrongletSimServer
+	if sim.session_live and not sim.game_over and not sim.testing:
+		sim.save_system.save_progress()
+	sim.session_live = false
 
 
 ## Persists prop, throng, anim, and effect tunes then reloads.
@@ -2218,23 +2239,7 @@ func _build_effect_ui(theme: Theme, root: Control) -> void:
 	box.add_child(actions)
 	effect_bar.add_child(box)
 	root.add_child(effect_bar)
-	(
-		LabLayout
-		. bind(
-			root,
-			effect_rail,
-			effect_bar,
-			{
-				"rail_frac": 0.28,
-				"rail_min": 160.0,
-				"rail_max": 320.0,
-				"bar_frac": 0.48,
-				"bar_min": 160.0,
-				"bar_max": 360.0,
-				"rail_full_height": true,
-			}
-		)
-	)
+	LabLayout.bind(root, effect_rail, effect_bar, EFFECT_LAYOUT)
 
 
 ## Fills effect_list buttons from EffectTune catalog.
@@ -2272,10 +2277,14 @@ func _select_effect(id: String) -> void:
 ## Pushes EffectTune fields into effect inspector controls.
 func _fill_effect() -> void:
 	_fill = true
+	# Detach now so the deferred refit measures only the new rows.
 	for child in effect_metrics.get_children():
+		effect_metrics.remove_child(child)
 		child.queue_free()
 	for child in effect_look.get_children():
+		effect_look.remove_child(child)
 		child.queue_free()
+	_refit_effect_bar()
 	effect_spins.clear()
 	effect_clip_box = null
 	effect_fx_box = null
@@ -2310,6 +2319,14 @@ func _fill_effect() -> void:
 		effect_spins[field] = box2
 	_fill = false
 	_sync_effect_live()
+
+
+## Refits the effect bar after its metric rows change so the actions row stays on screen.
+func _refit_effect_bar() -> void:
+	if effect_bar == null or effect_rail == null:
+		return
+	var root: Control = main.ui.get_child(0)
+	LabLayout.fit_bar.call_deferred(root, effect_rail, effect_bar, EFFECT_LAYOUT)
 
 
 ## Populates clip and FX option rows for the armed effect.
@@ -3370,6 +3387,7 @@ func _advance() -> void:
 		play_ms = now
 	var dt := minf(float(now - play_ms) / 1000.0, MAX_FRAME_DT)
 	play_ms = now
+	frame_dt = dt
 	if throng_mode and playing and clip_name != "":
 		play_t += dt
 	if effect_mode and effect_playing and effect_id != "":

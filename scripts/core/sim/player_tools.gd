@@ -1341,13 +1341,15 @@ func _find_safe_thronglet_spot(x: float, y: float) -> Vector2:
 
 
 ## Release hand item, held thronglet, or rock with void and water safety.
+## [param crush] false puts a rock back without crushing agents under it (cancel).
 func release_at(
 	x: float,
 	y: float,
 	short_click: bool,
 	_allow_use: bool = true,
 	throw_vx: float = 0.0,
-	throw_vy: float = 0.0
+	throw_vy: float = 0.0,
+	crush: bool = true
 ) -> Dictionary:
 	if sim.hand_id != -1:
 		var it = sim.item_by_id.get(sim.hand_id, {})
@@ -1423,7 +1425,8 @@ func release_at(
 				feat.air = 0.0
 			else:
 				feat.air = ROCK_DROP_AIR
-				_splash_kill(float(feat.x), float(feat.y), ROCK_CRUSH_R, true)
+				if crush:
+					_splash_kill(float(feat.x), float(feat.y), ROCK_CRUSH_R, true)
 			sim.feat_mesh_epoch += 1
 	_clear_held()
 	if short_click and kind == "thronglet":
@@ -1435,7 +1438,7 @@ func release_at(
 func cancel_hold() -> void:
 	if not is_holding():
 		return
-	release_at(sim.held_x, sim.held_y, true, false)
+	release_at(sim.held_x, sim.held_y, true, false, 0.0, 0.0, false)
 
 
 ## Reset held_kind and held_ref without moving world entities.

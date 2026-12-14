@@ -1177,7 +1177,7 @@ func _build_ui() -> void:
 		media,
 		ui_assets,
 		_sandbox_resize,
-		_enter_game,
+		_enter_loaded_game,
 		_start_new_game,
 		title.show_title,
 		_quit_game,
@@ -1277,6 +1277,19 @@ func _enter_game() -> void:
 	prefs.apply_show_fps()
 
 
+## Enters a session loaded over the current one (checkpoint after game over).
+func _enter_loaded_game() -> void:
+	_reset_tutorial_marks()
+	_enter_game()
+
+
+## Forgets which tutorial steps already panned the camera or opened the kit, so a
+## replaced session replays them.
+func _reset_tutorial_marks() -> void:
+	camera_moved_for = ""
+	kit_opened_for = ""
+
+
 ## Snap camera rig to default zoom and world center after new game.
 func _reset_camera() -> void:
 	if camera == null or cam_rig == null:
@@ -1289,6 +1302,7 @@ func _reset_camera() -> void:
 ## Start a fresh sim session, reset camera, and enter gameplay.
 func _start_new_game() -> void:
 	ThrongletSimServer.world_entities.new_game()
+	_reset_tutorial_marks()
 	_reset_camera()
 	_enter_game()
 
@@ -1297,6 +1311,7 @@ func _start_new_game() -> void:
 func _start_sandbox_game() -> void:
 	if not ThrongletSimServer.save_system.load_sandbox():
 		ThrongletSimServer.world_entities.new_sandbox_game()
+	_reset_tutorial_marks()
 	_reset_world_paint()
 	_reset_camera()
 	_enter_game()
@@ -1408,6 +1423,9 @@ func _restore_play_ui() -> void:
 func _continue_game() -> bool:
 	if not title.has_continue():
 		return false
+	# Only a reload replaces the session; resuming the live one keeps its marks.
+	if not ThrongletSimServer.session_live:
+		_reset_tutorial_marks()
 	if ThrongletSimServer.save_system.resume_last():
 		_enter_game()
 		return true

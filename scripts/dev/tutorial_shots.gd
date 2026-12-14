@@ -52,12 +52,17 @@ var did := {}
 ## Seconds the director has run in total.
 var clock := 0.0
 var done := false
+## True once the output folder or a capture failed to write; the run then exits 1.
+var write_failed := false
 
 
 func setup(p_main: Node2D) -> void:
 	main = p_main
 	sim = ThrongletSimServer
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	var err := DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	if err != OK:
+		print("TUTORIAL SHOT FAIL output dir %s: %s" % [OUT, error_string(err)])
+		write_failed = true
 
 
 ## One frame of the director.
@@ -100,7 +105,7 @@ func _act() -> void:
 					sim.egg_hatch.tap(egg)
 		"tap":
 			# Scene-exit: tap dismisses; step advances once the scene is on its hold beat.
-			if t >= TAP_T and _once("tap"):
+			if t >= _tap_t() and _once("tap"):
 				sim.tutorial.tap()
 		"bubble":
 			if t >= TAP_T and _once("tap"):
@@ -135,6 +140,15 @@ func _act() -> void:
 		"pen_open":
 			if t >= 4.6 and _once("rock"):
 				_move_gate_rock()
+
+
+## Seconds into a tap step before the director taps: TAP_T, or after the step's frame
+## series when that runs later (the zoom_pan end frames), so the tap never cuts it short.
+func _tap_t() -> float:
+	var spec: Array = SERIES.get(step_id, [])
+	if spec.is_empty():
+		return TAP_T
+	return maxf(TAP_T, float(spec[0]) + float(spec[1]) + float(spec[2]))
 
 
 ## Answers the Yes/No panel: No three times (shooting each dodge), then Yes.
@@ -205,6 +219,10 @@ func _finish_after_end(_delta: float) -> void:
 		main.cam_rig.zoom_by(-1.0)
 	if t >= 4.0 and _once("zoom_shot"):
 		_save("zz_camera_free")
+		if write_failed:
+			print("TUTORIAL SHOT FAIL some captures were not written")
+			_quit(1)
+			return
 		print("TUTORIAL SHOT OK in %.1f s" % clock)
 		_quit(0)
 
@@ -236,11 +254,17 @@ func _every(key: String, gap: float) -> bool:
 func _save(name: String) -> void:
 	var image: Image = main.get_viewport().get_texture().get_image()
 	if image == null:
+		print("TUTORIAL SHOT FAIL no viewport image for %s" % name)
+		write_failed = true
 		return
 	var at := TutorialSteps.index_of(step_id)
 	if at < 0:
 		at = TutorialSteps.STEPS.size()
-	image.save_png(ProjectSettings.globalize_path("%s/%02d_%s.png" % [OUT, at, name]))
+	var path := ProjectSettings.globalize_path("%s/%02d_%s.png" % [OUT, at, name])
+	var err := image.save_png(path)
+	if err != OK:
+		print("TUTORIAL SHOT FAIL %s: %s" % [path, error_string(err)])
+		write_failed = true
 
 
 func _quit(code: int) -> void:

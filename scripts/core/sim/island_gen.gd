@@ -770,7 +770,7 @@ func top_up_island(cx: int, cy: int, groves: Array[Vector2], rocks: Array[Vector
 	)
 	var ore_rocks := count_ore_rocks_on(cx, cy)
 	var stones_cap := int(want.stones)
-	var ore_cap := mini(int(want.ore), stones_cap)
+	var ore_cap := mini(int(want.ore), stones_cap) if int(sim.land_tier) >= 1 else 0
 	var guard := 0
 	while trees < int(want.trees) and guard < TOP_UP_TREE_TRIES:
 		guard += 1
@@ -837,7 +837,7 @@ func _top_up_scan(
 		float(cx * Catalog.CHUNK * Catalog.TILE), float(cy * Catalog.CHUNK * Catalog.TILE)
 	)
 	var stones_cap := int(want.stones)
-	var ore_cap := mini(int(want.ore), stones_cap)
+	var ore_cap := mini(int(want.ore), stones_cap) if int(sim.land_tier) >= 1 else 0
 	for ly in Catalog.CHUNK:
 		for lx in Catalog.CHUNK:
 			if trees >= int(want.trees) and stones >= stones_cap and ore_rocks >= ore_cap:

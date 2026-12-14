@@ -220,7 +220,7 @@ func tick(delta: float) -> void:
 			return
 		dur = float(beats[beat_i].get("dur", 0.0))
 		beat_t = overflow if dur > 0.0 else 0.0
-		arrived = _apply_move(0.0)
+		arrived = _apply_move(beat_t)
 		_apply_standing_faces()
 		has_move = _move_offset(beats[beat_i]) != Vector2.INF
 		if dur <= 0.0:

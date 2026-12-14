@@ -151,8 +151,13 @@ func _force_feed() -> void:
 func _shot(name: String) -> void:
 	var img: Image = main.get_viewport().get_texture().get_image()
 	if img == null:
-		print("SHOT  SKIP %s (no viewport texture)" % name)
+		fails += 1
+		print("FAIL  shot %s (no viewport texture)" % name)
 		return
 	var path := "%s/%s.png" % [OUT, name]
-	img.save_png(path)
+	var err := img.save_png(path)
+	if err != OK:
+		fails += 1
+		print("FAIL  shot %s (%s)" % [name, error_string(err)])
+		return
 	print("SHOT  %s" % path)
