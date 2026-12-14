@@ -2125,7 +2125,7 @@ func _rebuild_links() -> void:
 			sim.link_ball[who] = int(it.id)
 
 
-## Rebuilds living_ids, dead counts, and legacy corpse starve timers.
+## Rebuilds living_ids and dead counts.
 func _rebuild_living() -> void:
 	sim.living_ids = PackedInt32Array()
 	if sim.living_at.size() != sim.slot_count:
@@ -2139,9 +2139,6 @@ func _rebuild_living() -> void:
 		elif sim.state[i] == Catalog.ST_DEAD:
 			sim.dead_n += 1
 			_dead_add(i)
-			# Legacy saves keep hunger-starve leftovers; clamp into corpse lifetime.
-			if sim.starve[i] <= 0.0 or sim.starve[i] > sim.CORPSE_LIFE:
-				sim.starve[i] = sim.CORPSE_LIFE
 
 
 ## Refreshes living tally, peak population, carry counts, and item tally caches.

@@ -469,7 +469,6 @@ func load_game() -> bool:
 		for b in mini(old_blood.size(), sim.slot_count):
 			sim.bloody[b] = int(old_blood[b])
 	if sim.blood_x.size() != sim.slot_count or sim.blood_y.size() != sim.slot_count:
-		# Legacy saves: pin blood to the corpse feet at load time.
 		var old_bx: PackedFloat32Array = sim.blood_x
 		var old_by: PackedFloat32Array = sim.blood_y
 		sim.blood_x = PackedFloat32Array()
@@ -482,9 +481,6 @@ func load_game() -> bool:
 			if b < old_bx.size() and b < old_by.size():
 				sim.blood_x[b] = float(old_bx[b])
 				sim.blood_y[b] = float(old_by[b])
-			elif int(sim.bloody[b]) != 0:
-				sim.blood_x[b] = float(sim.pos_x[b])
-				sim.blood_y[b] = float(sim.pos_y[b])
 	sim.penned_flag = PackedByteArray()
 	sim.penned_flag.resize(sim.slot_count)
 	sim.penned_flag.fill(0)

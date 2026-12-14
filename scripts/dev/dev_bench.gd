@@ -197,7 +197,7 @@ const LAB_TIME_STEP := 0.25
 const LAB_OFFSET_FALLBACK := 12.0
 ## Seat spacing used when cfg spacing is negative.
 const LAB_SPACING_FALLBACK := 12.0
-## Default seat ring radius (and legacy cfg radius).
+## Default seat ring radius.
 const LAB_RADIUS := 4.0
 ## Default directional frame offset for riders.
 const LAB_DIR_OFFSET := 4

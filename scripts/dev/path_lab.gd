@@ -562,13 +562,11 @@ func _load() -> void:
 func _piece_for_id(id: String) -> String:
 	if id.begins_with("thin_"):
 		var mask := clampi(int(id.substr(5)), 0, PathLabTune.MASK_COUNT - 1)
-		var thin = cfg.get("thin", cfg.get("pieces", []))
+		var thin = cfg.get("thin", [])
 		if typeof(thin) == TYPE_ARRAY and thin.size() > mask:
 			var row = thin[mask]
 			if typeof(row) == TYPE_DICTIONARY and row.has("piece"):
 				return str(row.piece)
-			if typeof(row) == TYPE_STRING:
-				return str(row)
 		return PathLabTune.DEFAULT_THIN[mask]
 	var fill = cfg.get("fill", [])
 	if typeof(fill) == TYPE_ARRAY:

@@ -115,7 +115,7 @@ var path_root: Node2D
 var focus_path_root: Node2D
 ## Focus subviewport path TileMapLayer mirroring main connectivity.
 var focus_pathmap: TileMapLayer
-## Legacy primary world MultiMeshInstance2D for batched iso instances.
+## First world prop MultiMeshInstance2D. The prop band pool starts with this node.
 var world: MultiMeshInstance2D
 ## Root Node2D stacking sky, tilemaps, multimesh bands, and sprites.
 var world_layer: Node2D

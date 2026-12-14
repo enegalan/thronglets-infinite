@@ -23,14 +23,10 @@ var ui_assets
 
 ## Top-right bars control that toggles the in-game pause sheet.
 var menu_button: Button
-## Legacy centered panel kept for scene compatibility; pause uses settings instead.
-var slots_panel: PanelContainer
 ## Centered panel shown after the last thronglet dies with restart and load options.
 var over_panel: PanelContainer
 ## Vertical list rebuilt when game over triggers with checkpoint buttons.
 var over_list: VBoxContainer
-## Vertical list kept for scene compatibility with PauseMenu.tscn.
-var slots_list: VBoxContainer
 ## Semi-transparent click-catcher behind pause UI; unused while settings owns dim.
 var menu_dim: ColorRect
 
@@ -98,11 +94,8 @@ func bind_pause(root: Control) -> void:
 	menu_dim = root.get_node("MenuDim")
 	menu_button = root.get_node("MenuButton")
 	menu_button.pressed.connect(toggle_slots)
-	slots_panel = root.get_node("PauseCenter/SlotsPanel")
-	slots_list = slots_panel.get_node("SlotsList")
 	over_panel = root.get_node("PauseCenter/OverPanel")
 	over_list = over_panel.get_node("OverList")
-	slots_panel.visible = false
 	menu_dim.visible = false
 
 
@@ -135,14 +128,11 @@ func toggle_slots() -> void:
 
 ## True when Tuckersoft pause settings are visible.
 func is_pause_open() -> bool:
-	if on_is_pause_settings_open.is_valid():
-		return bool(on_is_pause_settings_open.call())
-	return slots_panel != null and slots_panel.visible
+	return on_is_pause_settings_open.is_valid() and bool(on_is_pause_settings_open.call())
 
 
 ## Pauses sim and opens Tuckersoft settings as the pause menu.
 func open_menu() -> void:
-	slots_panel.visible = false
 	menu_dim.visible = false
 	ThrongletSimServer.paused = true
 	host.market_open = false
@@ -161,7 +151,6 @@ func open_menu() -> void:
 
 ## Hides pause settings and unpauses sim.
 func close_slots() -> void:
-	slots_panel.visible = false
 	menu_dim.visible = false
 	if host.video_lib != null and host.video_lib.from_pause:
 		host.video_lib.from_pause = false
@@ -174,7 +163,6 @@ func close_slots() -> void:
 
 ## Unpauses after the settings close chip dismisses pause mode.
 func finish_pause_from_settings() -> void:
-	slots_panel.visible = false
 	menu_dim.visible = false
 	ThrongletSimServer.paused = false
 
@@ -248,7 +236,6 @@ func sync_game_over() -> void:
 	host.market_open = false
 	if host.market_panel != null:
 		host.market_panel.visible = false
-	slots_panel.visible = false
 	if menu_dim != null:
 		menu_dim.visible = false
 	if on_close_pause_settings.is_valid():

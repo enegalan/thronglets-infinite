@@ -605,7 +605,6 @@ func drop_on_island() -> bool:
 		host.kit_tab_row,
 		host.market_panel,
 		host.gaze_panel,
-		host.game_flow.slots_panel,
 		host.game_flow.menu_dim
 	]:
 		if panel != null and panel.visible and panel.get_global_rect().has_point(mouse):

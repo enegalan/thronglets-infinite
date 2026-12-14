@@ -108,7 +108,7 @@ static func replaced_by_unlocked(sim, id: String) -> bool:
 	return false
 
 
-## Returns the catalog id that replaces a legacy tool, if any.
+## Catalog id that replaces [param id], or empty when nothing does.
 static func replacement_for(_sim, id: String) -> String:
 	for e in ProgressionCatalog.CATALOG:
 		if str(e.get("replaces", "")) == id:
