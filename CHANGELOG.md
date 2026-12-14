@@ -4,7 +4,7 @@
 
 ### 2026-12-11
 
-- New intro tutorial, following the reference video ([#4](https://github.com/enegalan/thronglets-infinite/issues/4)):
+- New intro tutorial ([#4](https://github.com/enegalan/thronglets-infinite/issues/4)):
   - **Egg:** it falls after a short glitch, shines and hatches with two taps.
   - **Wood frame:** it grows and shrinks around the thronglet, and the HUD hides while it is up.
   - **Care steps:** the thronglet asks with bubbles; the apple, ball and sponge unlock one by one with a "!" badge, and an animated hand shows how to drag them.
