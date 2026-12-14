@@ -411,6 +411,19 @@ func _tick_one(i: int, dt: float, decay: float = -1.0, allow_seek: bool = true) 
 func _tick_life(i: int, dt: float, decay: float) -> bool:
 	# Returns false when the agent should not move/decide further this tick.
 	sim.world_entities._ensure_agent_timers(i)
+	# Hatch hop: freeze. Tutorial still / cinematic: no seek; travel keeps gait facing,
+	# standing beats use optional face (else zero dir).
+	if i == sim.egg_hatch.hop_i:
+		sim.dir_x[i] = 0.0
+		sim.dir_y[i] = 0.0
+		return false
+	if sim.cinematic_seq.owns(i) or sim.tutorial.holds(i):
+		if sim.cinematic_seq.owns(i) and not sim.cinematic_seq.moving(i):
+			sim.cinematic_seq.sync_facing(i)
+		elif not sim.cinematic_seq.moving(i):
+			sim.dir_x[i] = 0.0
+			sim.dir_y[i] = 0.0
+		return false
 	# LiftProp: stand still while the haul rises to the head.
 	if i < sim.lift_t.size() and sim.lift_t[i] > 0.0:
 		sim.lift_t[i] = maxf(0.0, sim.lift_t[i] - dt)
@@ -444,6 +457,9 @@ func _tick_life(i: int, dt: float, decay: float) -> bool:
 		if sim.mito_t[i] <= 0.0:
 			_finish_mitosis(i)
 		return false
+	# A pending split dies once the tutorial leaves its split steps (colony capped at four).
+	if sim.mito_charge[i] > 0.0 and not sim.tutorial.allows_mitosis():
+		sim.mito_charge[i] = 0.0
 	if sim.mito_charge[i] > 0.0:
 		# Wait out Lift/DropProp before charging / starting the split.
 		if haul_pose:
@@ -456,6 +472,7 @@ func _tick_life(i: int, dt: float, decay: float) -> bool:
 		# The mitosis sheet already plays while charging, so stay put for the
 		# whole buildup + split instead of walking through the animation.
 		sim.mito_charge[i] = minf(sim.MITOSIS_CHARGE, sim.mito_charge[i] + dt)
+		_charge_note(i)
 		if sim.mito_charge[i] >= sim.MITOSIS_CHARGE:
 			_start_mitosis(i)
 		sim.dir_x[i] = 0.0
@@ -521,7 +538,11 @@ func _tick_life(i: int, dt: float, decay: float) -> bool:
 		and sim.amused[i] >= Catalog.NEED_OK
 		and sim.clean[i] >= Catalog.NEED_OK
 	):
-		if ((sim.frame_i + i) % SLEEP_CHECK_PERIOD) == 0 and randf() < SLEEP_CHANCE:
+		if (
+			((sim.frame_i + i) % SLEEP_CHECK_PERIOD) == 0
+			and randf() < SLEEP_CHANCE
+			and not sim.tutorial.escaping()
+		):
 			sim.sleep_t[i] = sim.SLEEP_DUR
 	if sim.act_t[i] > 0.0:
 		sim.act_t[i] = maxf(0.0, sim.act_t[i] - dt)
@@ -705,6 +726,7 @@ func _tick_busy(i: int, dt: float, hard_unstick: bool) -> bool:
 		and sim.amused[i] >= Catalog.NEED_OK
 		and sim.clean[i] >= Catalog.NEED_OK
 		and sim.cool[i] <= 0.0
+		and sim.tutorial.allows_mitosis()
 	)
 	if ready:
 		# Drop haul before mitosis charge so DropProp plays, then the split.
@@ -716,6 +738,7 @@ func _tick_busy(i: int, dt: float, hard_unstick: bool) -> bool:
 		if i < sim.drop_t.size() and sim.drop_t[i] > 0.0:
 			return false
 		sim.mito_charge[i] = minf(sim.MITOSIS_CHARGE, sim.mito_charge[i] + dt)
+		_charge_note(i)
 		if sim.mito_charge[i] >= sim.MITOSIS_CHARGE:
 			_start_mitosis(i)
 			return false
@@ -746,6 +769,12 @@ func _tick_decide(i: int, dt: float) -> void:
 	if sim.buff_t[i] > 0.0:
 		speed = BUFF_SPEED
 		sim.buff_t[i] = maxf(0.0, sim.buff_t[i] - dt)
+	# Tutorial escape: everyone walks out through the gap; jobs and needs wait.
+	if sim.tutorial.escaping():
+		_release_item_claims(i)
+		_release_mine_job(i)
+		sim.agent_move._wander(i, speed, dt)
+		return
 	# Distress first. Then haul / mine while needs are good enough (_work_ready).
 	# Mitosis polish (NEED_OK) waits — otherwise a tub/ride keeps them from ever mining.
 	# Wood/bone claims must drop when leaving haul, or one stuck rider locks every plank.
@@ -825,6 +854,12 @@ func _tick_decide(i: int, dt: float) -> void:
 	sim.agent_move._wander(i, speed, dt)
 
 
+## Tells the tutorial when slot [param i] is close to splitting (first mitosis scene).
+func _charge_note(i: int) -> void:
+	if sim.mito_charge[i] >= sim.MITOSIS_CHARGE - SimTutorial.MITOSIS_LEAD:
+		sim.tutorial.notify_by(i, "charging")
+
+
 ## Begins the split animation when colony space allows and clears competing jobs.
 func _start_mitosis(i: int) -> void:
 	if sim.world_entities._space_blocks_mitosis(i):
@@ -853,6 +888,9 @@ func _start_mitosis(i: int) -> void:
 func _finish_mitosis(i: int) -> void:
 	if sim.world_entities._space_blocks_mitosis(i):
 		return
+	# Checked at the spawn itself: two splits ending on one frame must not pass four.
+	if not sim.tutorial.allows_mitosis() or sim.tutorial.colony_full():
+		return
 	var x = sim.pos_x[i] + sim.MITOSIS_OFFSET
 	var y = sim.pos_y[i]
 	if sim.collision._move_blocked(x, y):
@@ -869,6 +907,7 @@ func _finish_mitosis(i: int) -> void:
 	)
 	sim.sfx_queue.append("mitosis")
 	sim.sfx_queue.append("uplink")
+	sim.tutorial.notify_by(i, "split")
 
 
 ## Routes a hungry agent to the nearer of a claimable apple or a resting home visit.
@@ -937,6 +976,7 @@ func _chew_apple(i: int, apple: Dictionary, dt: float) -> void:
 	sim.act[i] = 0
 	sim.act_t[i] = 0.0
 	sim.sfx_queue.append("apple")
+	sim.tutorial.notify_by(i, "ate")
 	sim.hungry_t[i] = 0.0
 	_release_item_claims(i)
 	if left <= 0:
@@ -1782,6 +1822,7 @@ func _seek_fun(i: int, speed: float, dt: float) -> bool:
 				ball.rest = BALL_KICK_REST
 				ball.life = sim.BALL_LIFE
 				sim.amused[i] = minf(NEED_MAX, sim.amused[i] + sim.BALL_KICK_FUN)
+				sim.tutorial.notify_by(i, "kicked")
 				sim.dir_x[i] = 0.0
 				sim.dir_y[i] = 0.0
 				sim.dialogue._pop(

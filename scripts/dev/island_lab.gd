@@ -5,19 +5,12 @@ extends Node2D
 const IslandLabTune := preload("res://scripts/data/tune/island_lab_tune.gd")
 const PropTune := preload("res://scripts/data/tune/prop_tune.gd")
 const WorldBootstrap := preload("res://scripts/presentation/world/world_bootstrap.gd")
+const LabLayout := preload("res://scripts/dev/lab_layout.gd")
 
 ## Draw z_index of the lab overlay node.
 const LAB_Z := 7
-## Gap in px between rail/bar and the screen edge.
-const PANEL_MARGIN := 4
 ## Separation in px between controls in action rows.
 const ROW_SEP := 4
-## Right edge of the param rail.
-const RAIL_RIGHT := 248
-## Left edge of the edit bar (just past the rail).
-const BAR_LEFT := 256
-## Top offset (from bottom) of the edit bar.
-const BAR_TOP := -168
 ## Typing precision of non-integer spins.
 const SPIN_FINE_STEP := 0.01
 ## Minimum size of edit spin boxes.
@@ -193,11 +186,6 @@ func _build_ui() -> void:
 	var root: Control = main.ui.get_child(0)
 
 	rail = PanelContainer.new()
-	rail.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	rail.offset_left = PANEL_MARGIN
-	rail.offset_top = PANEL_MARGIN
-	rail.offset_right = RAIL_RIGHT
-	rail.offset_bottom = -PANEL_MARGIN
 	rail.mouse_filter = Control.MOUSE_FILTER_STOP
 	rail.theme = theme
 	rail.visible = false
@@ -709,11 +697,6 @@ func _build_ui() -> void:
 			_add_biome_spin(list, id, field)
 
 	bar = PanelContainer.new()
-	bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	bar.offset_left = BAR_LEFT
-	bar.offset_top = BAR_TOP
-	bar.offset_right = -PANEL_MARGIN
-	bar.offset_bottom = -PANEL_MARGIN
 	bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	bar.theme = theme
 	bar.visible = false
@@ -729,47 +712,59 @@ func _build_ui() -> void:
 	_pair(edit, "TIER", tier_spin)
 	box.add_child(edit)
 
-	var actions := VBoxContainer.new()
-	actions.add_theme_constant_override("separation", 2)
-	var row_io := HBoxContainer.new()
-	row_io.add_theme_constant_override("separation", ROW_SEP)
-	row_io.add_child(
+	var actions := HFlowContainer.new()
+	actions.add_theme_constant_override("h_separation", ROW_SEP)
+	actions.add_theme_constant_override("v_separation", ROW_SEP)
+	actions.add_child(
 		_btn(
 			"REGENERAR",
 			_regenerate,
 			"Incrementa SEED y regenera silueta + arboles/rocas del preview."
 		)
 	)
-	row_io.add_child(
+	actions.add_child(
 		_btn(
 			"GUARDAR JSON", _save, "Escribe res://dev/island_lab.json y recarga biomes en runtime."
 		)
 	)
-	row_io.add_child(
+	actions.add_child(
 		_btn("CARGAR JSON", _load, "Recarga res://dev/island_lab.json y refresca el preview.")
 	)
-	row_io.add_child(
+	actions.add_child(
 		_btn("DEFAULTS", _reset_defaults, "Restaura los defaults de island_gen + biomes.json.")
 	)
-	actions.add_child(row_io)
-	var row_nav := HBoxContainer.new()
-	row_nav.add_theme_constant_override("separation", ROW_SEP)
-	row_nav.add_child(_btn("PROPS", func(): bench._show_props(), "Vuelve al lab de props."))
-	row_nav.add_child(_btn("ANIM", func(): bench._show_throng(), "Abre el lab de animaciones."))
-	row_nav.add_child(_btn("EFFECTS", func(): bench._show_effects(), "Abre el lab de effects."))
-	row_nav.add_child(_btn("LAB PATH", func(): bench._show_path_lab(), "Abre el lab de paths."))
-	row_nav.add_child(_btn("LAB TIOVIVO", func(): bench._show_lab(), "Abre el lab del tiovivo."))
-	row_nav.add_child(_btn("MENU", main.dev_client.leave_bench, "Sale del DevBench al titulo."))
+	actions.add_child(_btn("PROPS", func(): bench._show_props(), "Vuelve al lab de props."))
+	actions.add_child(_btn("ANIM", func(): bench._show_throng(), "Abre el lab de animaciones."))
+	actions.add_child(_btn("EFFECTS", func(): bench._show_effects(), "Abre el lab de effects."))
+	actions.add_child(_btn("LAB PATH", func(): bench._show_path_lab(), "Abre el lab de paths."))
+	actions.add_child(_btn("LAB TIOVIVO", func(): bench._show_lab(), "Abre el lab del tiovivo."))
+	actions.add_child(_btn("MENU", main.dev_client.leave_bench, "Sale del DevBench al titulo."))
 	status_label = Label.new()
 	status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	status_label.clip_text = true
 	status_label.tooltip_text = "Conteos del preview: land/water y obstacles colocados."
-	row_nav.add_child(status_label)
-	actions.add_child(row_nav)
+	actions.add_child(status_label)
 	box.add_child(actions)
 	bar.add_child(box)
 	root.add_child(bar)
+	(
+		LabLayout
+		. bind(
+			root,
+			rail,
+			bar,
+			{
+				"rail_frac": 0.34,
+				"rail_min": 200.0,
+				"rail_max": 420.0,
+				"bar_frac": 0.28,
+				"bar_min": 100.0,
+				"bar_max": 240.0,
+				"rail_full_height": true,
+			}
+		)
+	)
 
 	seed_spin.value_changed.connect(_on_seed_tier)
 	tier_spin.value_changed.connect(_on_seed_tier)

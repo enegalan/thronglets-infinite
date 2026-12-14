@@ -152,7 +152,6 @@ func tick_autosave(delta: float) -> void:
 
 ## Shifts slot files so older checkpoints roll forward.
 func rotate_autosave_history() -> void:
-	var sim = _sim
 	if not FileAccess.file_exists(slot_path(LIVE_SLOT)):
 		return
 	var dir := DirAccess.open("user://")
@@ -312,9 +311,9 @@ func save_game() -> bool:
 		"wear": sim.wear.duplicate(),
 		"revealed": sim.revealed.duplicate(true),
 		"player_name": sim.player_name,
-		"tutorial_i": sim.tutorial_i,
 		"count_unknown": sim.count_unknown,
 	}
+	data.merge(sim.tutorial.save_data())
 	var file := FileAccess.open(sim.save_path, FileAccess.WRITE)
 	if file == null:
 		sim.notes.append("NO SE PUDO GUARDAR.")
@@ -470,7 +469,6 @@ func load_game() -> bool:
 		for b in mini(old_blood.size(), sim.slot_count):
 			sim.bloody[b] = int(old_blood[b])
 	if sim.blood_x.size() != sim.slot_count or sim.blood_y.size() != sim.slot_count:
-		# Legacy saves: pin blood to the corpse feet at load time.
 		var old_bx: PackedFloat32Array = sim.blood_x
 		var old_by: PackedFloat32Array = sim.blood_y
 		sim.blood_x = PackedFloat32Array()
@@ -483,9 +481,6 @@ func load_game() -> bool:
 			if b < old_bx.size() and b < old_by.size():
 				sim.blood_x[b] = float(old_bx[b])
 				sim.blood_y[b] = float(old_by[b])
-			elif int(sim.bloody[b]) != 0:
-				sim.blood_x[b] = float(sim.pos_x[b])
-				sim.blood_y[b] = float(sim.pos_y[b])
 	sim.penned_flag = PackedByteArray()
 	sim.penned_flag.resize(sim.slot_count)
 	sim.penned_flag.fill(0)
@@ -501,7 +496,7 @@ func load_game() -> bool:
 	sim.wear_fade_cells.clear()
 	sim.revealed = data.get("revealed", {})
 	sim.player_name = str(data.get("player_name", ""))
-	sim.tutorial_i = int(data.get("tutorial_i", -1))
+	sim.tutorial.load_data(data)
 	sim.count_unknown = bool(data.get("count_unknown", false))
 	sim.world_entities._recount()
 	sim.world_entities._reindex()

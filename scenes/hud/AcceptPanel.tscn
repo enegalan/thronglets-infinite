@@ -1,0 +1,81 @@
+[gd_scene format=3 uid="uid://jxoj81knm3w3"]
+
+[ext_resource type="Texture2D" uid="uid://drv1of4hv7mbh" path="res://resources/ui/sign_plank.png" id="1_plank"]
+[ext_resource type="Texture2D" uid="uid://bm4mb4bib1xgh" path="res://resources/ui/wood_button.png" id="2_btn"]
+[ext_resource type="FontFile" uid="uid://c3h8lokyktis" path="res://resources/ui/PerfectDOSVGA437.ttf" id="3_font"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+texture = ExtResource("1_plank")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_button"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("2_btn")
+
+[node name="AcceptPanel" type="Panel" unique_id=1065155602]
+texture_filter = 1
+offset_right = 272.0
+offset_bottom = 112.0
+theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
+
+[node name="Question" type="Label" parent="." unique_id=7336789]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 256.0
+offset_bottom = 84.0
+theme_override_colors/font_color = Color(0.1, 0.07, 0.04, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 14
+text = "Question"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Yes" type="Button" parent="." unique_id=1029008420]
+texture_filter = 1
+layout_mode = 0
+offset_left = 28.0
+offset_top = 92.0
+offset_right = 108.0
+offset_bottom = 136.0
+theme_override_colors/font_color = Color(0.1, 0.07, 0.04, 1)
+theme_override_colors/font_focus_color = Color(0.1, 0.07, 0.04, 1)
+theme_override_colors/font_pressed_color = Color(0.1, 0.07, 0.04, 1)
+theme_override_colors/font_hover_color = Color(0.1, 0.07, 0.04, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxTexture_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/focus = SubResource("StyleBoxTexture_button")
+text = "Sí"
+
+[node name="No" type="Button" parent="." unique_id=1503799031]
+texture_filter = 1
+layout_mode = 0
+offset_left = 164.0
+offset_top = 92.0
+offset_right = 244.0
+offset_bottom = 136.0
+theme_override_colors/font_color = Color(0.1, 0.07, 0.04, 1)
+theme_override_colors/font_focus_color = Color(0.1, 0.07, 0.04, 1)
+theme_override_colors/font_pressed_color = Color(0.1, 0.07, 0.04, 1)
+theme_override_colors/font_hover_color = Color(0.1, 0.07, 0.04, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxTexture_button")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
+theme_override_styles/hover = SubResource("StyleBoxTexture_button")
+theme_override_styles/focus = SubResource("StyleBoxTexture_button")
+text = "No"

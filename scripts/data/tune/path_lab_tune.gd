@@ -396,13 +396,11 @@ static func piece_for_id(id: String) -> String:
 	var cfg := _ensure_cache()
 	if id.begins_with("thin_"):
 		var mask := clampi(int(id.substr(5)), 0, MASK_ALL)
-		var thin = cfg.get("thin", cfg.get("pieces", []))
+		var thin = cfg.get("thin", [])
 		if typeof(thin) == TYPE_ARRAY and thin.size() > mask:
 			var row = thin[mask]
 			if typeof(row) == TYPE_DICTIONARY and row.has("piece"):
 				return str(row.piece)
-			if typeof(row) == TYPE_STRING:
-				return str(row)
 		return DEFAULT_THIN[mask]
 	var fill = cfg.get("fill", [])
 	if typeof(fill) == TYPE_ARRAY:
@@ -536,7 +534,7 @@ static func _merge(base: Dictionary, over: Dictionary) -> Dictionary:
 	if over.has("tile_count"):
 		out.tile_count = int(over.tile_count)
 
-	var thin_src = over.get("thin", over.get("pieces", []))
+	var thin_src = over.get("thin", [])
 	if typeof(thin_src) == TYPE_ARRAY:
 		var thin: Array = out.thin
 		for i in mini(thin.size(), thin_src.size()):
@@ -544,12 +542,8 @@ static func _merge(base: Dictionary, over: Dictionary) -> Dictionary:
 			var item = thin_src[i]
 			if typeof(item) == TYPE_DICTIONARY and item.has("piece"):
 				row.piece = str(item.piece)
-			elif typeof(item) == TYPE_STRING:
-				row.piece = str(item)
 			thin[i] = row
 		out.thin = thin
-	# Drop legacy duplicate key if present in memory after merge/save.
-	out.erase("pieces")
 
 	var fill_src = over.get("fill", [])
 	if typeof(fill_src) == TYPE_ARRAY:

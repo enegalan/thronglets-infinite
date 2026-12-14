@@ -258,7 +258,10 @@ func write_mesh(mesh: MultiMesh, draws: Array) -> void:
 		var rot := deg_to_rad(float(d.get("rot", 0.0)))
 		var icon := int(d.icon)
 		# Loose cell textures always sample frame 0; w=1 applies prop tint.
+		# Cell sprites (throng ghost pops) still need instance alpha.
 		var apply_tint := 0.0 if (icon < PROP_FRAME_FIRST or icon >= PROP_FRAME_END) else 1.0
+		if float(d.tint.a) < 0.999:
+			apply_tint = 1.0
 		var outline_z := 0.0
 		var draw_scale := sprite_scale
 		var center := Vector2(0, -WorldBootstrap.WORLD_CELL * QUAD_HALF * sprite_scale).rotated(rot)

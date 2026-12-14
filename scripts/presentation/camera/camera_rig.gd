@@ -34,6 +34,8 @@ var zoom_level := 2.0
 var zoom_goal := -1.0
 ## Zoom to restore after deselect; negative means none saved.
 var zoom_restore := -1.0
+## When true, the player cannot zoom or pan (intro tutorial); scripted pans still run.
+var locked := false
 ## When true, wheel zoom uses [constant ZOOM_ABS_MIN] (island lab wide preview).
 var lab_zoom_mode := false
 ## Target iso position while animating a select pan.
@@ -90,7 +92,7 @@ func zoom_by(direction: float, modal_open: bool = false) -> void:
 
 ## Multiplies zoom level by [param factor] within configured limits.
 func zoom_factor(factor: float, modal_open: bool = false) -> void:
-	if factor <= 0.0 or modal_open:
+	if factor <= 0.0 or modal_open or locked:
 		return
 	clear_zoom_anim()
 	var lo := ZOOM_ABS_MIN if lab_zoom_mode else ZOOM_MIN
@@ -109,6 +111,8 @@ func set_lab_zoom_mode(enabled: bool) -> void:
 
 ## Starts a drag-pan from [param mouse_pos].
 func begin_drag(mouse_pos: Vector2) -> void:
+	if locked:
+		return
 	clear_pan_goal()
 	dragging = true
 	drag_from = mouse_pos
@@ -203,7 +207,7 @@ func request_focus_world(world_pos: Vector2) -> void:
 ## Applies keyboard pan, drag offset, zoom, and snap for this frame.
 func move(delta: float, typing: bool, dev_on: bool) -> void:
 	var keys := Vector2.ZERO
-	if not typing:
+	if not typing and not locked:
 		if Input.is_key_pressed(KEY_A) or (not dev_on and Input.is_key_pressed(KEY_LEFT)):
 			keys.x -= 1.0
 		if Input.is_key_pressed(KEY_D) or (not dev_on and Input.is_key_pressed(KEY_RIGHT)):

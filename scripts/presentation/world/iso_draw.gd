@@ -328,9 +328,10 @@ func effect_look_lift(tune: Dictionary, time: float, phase: float = 0.0) -> floa
 
 ## Stacks ore sprite layers beside factory [param b] at [param at].
 func push_factory_pile(draws: Array, b: Dictionary, at: Vector2) -> void:
-	var stacked := int(b.get("buffer", 0))
-	if b.has("pile") and b.get("pile") is Array:
-		stacked = (b.get("pile") as Array).size()
+	var stacked := 0
+	var pile = b.get("pile", [])
+	if pile is Array:
+		stacked = pile.size()
 	if stacked <= 0:
 		return
 	# Right of the factory wall. Layer 0 is the first deposit and stays on the ground.

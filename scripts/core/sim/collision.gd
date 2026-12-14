@@ -288,6 +288,8 @@ func _on_mine_pad_cell(cell: Vector2i) -> bool:
 func _move_blocked(px: float, py: float) -> bool:
 	if sim.save_perf_mode:
 		sim.set_meta("_ap_move_n", int(sim.get_meta("_ap_move_n", 0)) + 1)
+	if sim.tutorial.pen.blocks(px, py):
+		return true
 	var cell = sim.spatial._cell_vec(px, py)
 	# Mine zones are walkable ground pads (exception): treat as passable ground
 	# above terrain, ignoring pad footprint/feature hitboxes. Without a mine,

@@ -11,6 +11,8 @@ const SMOKE_DT := 0.2
 const WALK_DT := 0.08
 ## Max dialogue choices taken while draining a talk modal before giving up.
 const MODAL_GUARD := 80
+## Max egg steps while waiting for a hatch to finish (well over its ~1 s of stages).
+const HATCH_GUARD := 60
 ## Max dialogue choices taken while draining modals after the super-island expansion.
 const MODAL_DRAIN_GUARD := 128
 ## Max SMOKE_DT steps to wait for the first mitosis.
@@ -504,6 +506,66 @@ func _prep_shot_bld_goo() -> void:
 	print("SHOT BLD GOO READY")
 
 
+## Stages starve corpse+ghost, living, and crush ghost for capture.
+func _prep_shot_ghost() -> void:
+	_clear_shot_props()
+	sim.pops.clear()
+	sim.modal = {}
+	sim.talk_pending = {}
+	sim.gaze_queue.clear()
+	sim.frozen = false
+	var ax = 256.0
+	var ay = 256.0
+	var starve_id = sim.world_entities._push_slot(ax - 48.0, ay, 90.0, 90.0, 90.0, 90.0, 0)
+	var living_id = sim.world_entities._push_slot(ax, ay, 90.0, 90.0, 90.0, 90.0, 1)
+	var crush_id = sim.world_entities._push_slot(ax + 48.0, ay, 90.0, 90.0, 90.0, 90.0, 2)
+	if starve_id >= 0:
+		sim.dir_x[starve_id] = 1.0
+		sim.dir_y[starve_id] = 0.0
+		sim.world_entities._die_neglect(starve_id)
+	if living_id >= 0:
+		sim.dir_x[living_id] = 0.0
+		sim.dir_y[living_id] = 0.0
+		sim.act[living_id] = 0
+	var crush_at := Vector2(ax + 48.0, ay)
+	if crush_id >= 0:
+		crush_at = Vector2(sim.pos_x[crush_id], sim.pos_y[crush_id])
+		sim.dir_x[crush_id] = -1.0
+		sim.dir_y[crush_id] = 0.0
+		sim.world_entities._die_crush(crush_id, crush_at.x, crush_at.y)
+	sim.modal = {}
+	sim.talk_pending = {}
+	sim.gaze_queue.clear()
+	sim.frozen = false
+	sim.dialogue._tick_pops(0.0, false)
+	for pop in sim.pops:
+		if str(pop.get("kind", "")) != "ghost":
+			continue
+		pop.t = 1.3
+		pop.life = sim.world_entities.GHOST_POP_LIFE
+		pop.lift = 26.0
+	sim.peak = maxi(sim.peak, 3)
+	sim.dev.shot_focus = Vector2(ax, ay)
+	sim.dev.shot_span = 80.0
+	sim.view_rect = Rect2(
+		sim.dev.shot_focus.x - sim.dev.shot_span,
+		sim.dev.shot_focus.y - sim.dev.shot_span,
+		sim.dev.shot_span * 2.0,
+		sim.dev.shot_span * 2.0
+	)
+	sim.set_meta("shot_ghost_starve", starve_id)
+	sim.set_meta("shot_ghost_crush", crush_id)
+	sim.set_meta("shot_ghost_crush_at", crush_at)
+	sim.smoke_hold = true
+	sim.spatial._rebuild_hash()
+	print(
+		(
+			"SHOT GHOST READY starve=%s living=%s crush=%s ghosts=%s"
+			% [starve_id, living_id, crush_id, _count_kind_pop("ghost")]
+		)
+	)
+
+
 ## Stages neglect corpse, living thronglet, and splash-kill blood for capture.
 func _prep_shot_blood() -> void:
 	_clear_shot_props()
@@ -788,7 +850,13 @@ func _prep_shot_apple() -> void:
 	print("SHOT APPLE READY a=%s b=%s apple_bites=%s" % [a, b, apple.get("bites_left", -1)])
 
 
-## Stages one thronglet + ground ore for the haul / drop / mitosis carry sequence.
+## Starts the intro tutorial on the fresh world and lets the sim run in real time.
+func _prep_shot_tutorial() -> void:
+	sim.tutorial.start()
+	sim.smoke_hold = false
+	print("SHOT TUTORIAL READY step=%s" % sim.tutorial.step_id())
+
+
 ## Two content thronglets framed for cinematic sequence stills (unlock / hold / who).
 func _prep_shot_cinematic() -> void:
 	_clear_shot_props()
@@ -823,6 +891,7 @@ func _prep_shot_cinematic() -> void:
 	print("SHOT CINEMATIC READY throng=%s other=%s living=%s" % [a, b, sim.living])
 
 
+## Stages one thronglet + ground ore for the haul / drop / mitosis carry sequence.
 func _prep_shot_carry() -> void:
 	_clear_shot_props()
 	var focus = Vector2(256.0, 256.0)
@@ -1451,16 +1520,42 @@ func _check_opening(errors: Array) -> void:
 		errors.append("tutorial sign")
 	if crt != "Filtro de TRC":
 		errors.append("crt label")
-	sim.tutorial_i = 0
+	sim.tutorial.start_at("intro_creature")
 	sim.count_unknown = true
-	sim.dialogue.advance_tutorial()
-	sim.dialogue.advance_tutorial()
-	sim.dialogue.advance_tutorial()
-	if sim.tutorial_i != -1:
+	for _n in TutorialSteps.STEPS.size():
+		var step: Dictionary = sim.tutorial.step()
+		match str(step.get("wait", "")):
+			"bubble":
+				if sim.tutorial.leaves_current_scene():
+					sim.cinematic_seq.skip_to_hold()
+					sim.tutorial.tap_bubble()
+					sim.tutorial.tick(SimTutorial.SCENE_EXIT_READ_T)
+				else:
+					sim.tutorial.tap_bubble()
+			"tap":
+				if sim.tutorial.leaves_current_scene():
+					sim.cinematic_seq.skip_to_hold()
+					sim.tutorial.tap()
+					sim.tutorial.tick(SimTutorial.SCENE_EXIT_READ_T)
+				else:
+					sim.tutorial.tap()
+			"time":
+				sim.tutorial.tick(float(step.get("time", 0.0)))
+			var event:
+				sim.tutorial.notify(str(event))
+	if sim.tutorial.active():
 		errors.append("tutorial end")
 	sim.dialogue._know_count()
 	if sim.count_unknown:
 		errors.append("count mark")
+
+
+## Steps hatching egg [param egg] until its shell is gone.
+func _finish_hatch(egg: Dictionary) -> void:
+	var guard := 0
+	while not egg.dead and guard < HATCH_GUARD:
+		sim.egg_hatch.tick_egg(egg, WALK_DT)
+		guard += 1
 
 
 ## Smoke assertion for name modal validation, confirm flow, and persistence.
@@ -1502,11 +1597,21 @@ func _check_player_name(errors: Array) -> void:
 
 
 ## Automated smoke suite: hatch, unlocks, buildings, movement, save, and game over.
+func _count_kind_pop(kind: String) -> int:
+	var n = 0
+	for pop in sim.pops:
+		if str(pop.get("kind", "")) == kind:
+			n += 1
+	return n
+
+
+func _has_kind_pop(kind: String) -> bool:
+	return _count_kind_pop(kind) > 0
+
+
 func _run_checks() -> void:
 	var errors: Array = []
 	DialogueBook.ensure()
-	if not DialogueBook.has_tree("first_born"):
-		errors.append("dialogue tree first_born missing")
 	if not DialogueBook.trees.has("CH02_S03_010INT1"):
 		errors.append("dialogue tree CH02_S03_010INT1 missing")
 	if not DialogueBook.trees.has("ACT3_S020_GAPINGMAW"):
@@ -1531,30 +1636,22 @@ func _run_checks() -> void:
 		egg.air = 0.0
 		egg.fall = 0.0
 		for _n in sim.EGG_NEED:
-			sim.dialogue._help_egg(egg)
+			sim.egg_hatch.tap(egg)
+		_finish_hatch(egg)
 		if sim.living != 1:
 			errors.append("hatch living %s" % sim.living)
 		if not egg.dead:
 			errors.append("egg remains")
-		if sim.modal.is_empty() or str(sim.modal.get("event", "")) != "first_born":
-			errors.append("first_born talk missing")
-		else:
-			var guard = 0
-			while not sim.modal.is_empty() and guard < MODAL_GUARD:
-				if str(sim.modal.get("event", "")) == "player_name":
-					break
-				sim.dialogue.choose(0)
-				guard += 1
-			_check_player_name(errors)
-		if LineBook.lines_for("first_born").is_empty():
-			errors.append("first_born lines missing")
-		if sim.dialogue._ethics_choice("first_born") == -1:
-			errors.append("first_born ethics missing")
+		if not sim.modal.is_empty() or not sim.talk_pending.is_empty():
+			errors.append("hatch opened a talk")
+		sim.dialogue._open_name_ask()
+		_check_player_name(errors)
 		var again = sim.world_entities._add_item(Catalog.ITEM_EGG, 260.0, 260.0, 0)
 		again.air = 0.0
 		again.hatch = 0
 		again.need = 1
-		sim.dialogue._help_egg(again)
+		sim.egg_hatch.tap(again)
+		_finish_hatch(again)
 		if sim.living != 1:
 			errors.append("second egg spawned multi")
 		if not again.dead:
@@ -2126,6 +2223,8 @@ func _run_checks() -> void:
 	sim.agent_tick._tick_one(1, 0.1)
 	if sim.state[1] != Catalog.ST_DEAD:
 		errors.append("neglect state")
+	if not _has_kind_pop("ghost"):
+		errors.append("neglect ghost")
 	if sim.modal.is_empty() or str(sim.modal.get("event", "")) != "neglect":
 		errors.append("neglect gaze")
 	else:
@@ -2133,6 +2232,20 @@ func _run_checks() -> void:
 			sim.dialogue.choose(0)
 	if sim.frozen:
 		errors.append("frozen after choice")
+	var crush_id = -1
+	for i in sim.slot_count:
+		if sim.state[i] == Catalog.ST_LIVING:
+			crush_id = i
+			break
+	if crush_id < 0 or sim.living < 2:
+		errors.append("crush victim")
+	else:
+		var ghosts_before = _count_kind_pop("ghost")
+		sim.world_entities._die_crush(crush_id, sim.pos_x[crush_id], sim.pos_y[crush_id])
+		if sim.state[crush_id] != Catalog.ST_VACANT:
+			errors.append("crush vacate")
+		if _count_kind_pop("ghost") <= ghosts_before:
+			errors.append("crush ghost")
 	var live_now = sim.living
 	var gems_now = sim.gems
 	if not sim.save_system.save_game():
@@ -2179,6 +2292,8 @@ func _run_checks() -> void:
 		sim.building_sim._claim_tub(bather, tub_now)
 		var pop_now = sim.living
 		sim.world_entities._deflesh(bather, false)
+		if not _has_kind_pop("deflesh"):
+			errors.append("deflesh pop")
 		if int(tub_now.occupant) != -1:
 			errors.append("deflesh left tub occupied")
 		if sim.living != pop_now - 1:

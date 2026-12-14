@@ -46,10 +46,8 @@ const CARRY_LIFT := 12.0
 const FRUIT_MIN_GROWN := 0.15
 
 # Jitter / bob
-## Horizontal shake amplitude of a hatching egg.
-const EGG_SHAKE_X := 1.5
-## Vertical shake amplitude of a hatching egg.
-const EGG_SHAKE_Y := 1.0
+## Peak height of the first thronglet's hop out of the egg (screen px).
+const HATCH_HOP_LIFT := 16.0
 ## Shake amplitude for a shaking thronglet.
 const THRONG_SHAKE := 1.5
 ## Bob rate of an active building without a dedicated active sprite.
@@ -76,6 +74,8 @@ const CROWD_MOVE_EPS := 0.01
 const POP_LIFE_DEFAULT := 0.55
 ## Floor on pop lifetime to avoid dividing by zero.
 const POP_LIFE_MIN := 0.01
+## Last seconds of a death-ghost pop: full opacity until then, then fade to 0.
+const GHOST_FADE_T := 0.6
 
 # Tints / offsets
 ## Tint applied to an active bath tub.
@@ -189,7 +189,7 @@ func sync() -> void:
 				feat_at,
 				feat_frame,
 				Color.WHITE,
-				0.0,
+				float(feat.get("air", 0.0)),
 				feat_scale,
 				feat_sort_y,
 				feat_outline,
@@ -222,11 +222,6 @@ func sync() -> void:
 				item_scale = AnimTune.frame_scale("egg", egg_idx)
 				item_off = AnimTune.frame_offset("egg", egg_idx)
 				item_rot = AnimTune.frame_rot("egg", egg_idx)
-				if float(it.get("shake", 0.0)) > 0.0:
-					p2 += Vector2(
-						randf_range(-EGG_SHAKE_X, EGG_SHAKE_X),
-						randf_range(-EGG_SHAKE_Y, EGG_SHAKE_Y)
-					)
 				if lift > 0.0:
 					iso.push_iso(
 						egg_front,
@@ -543,7 +538,7 @@ func sync() -> void:
 						Catalog.icon_for_feature(int(rock.kind), int(rock.ore))
 					),
 					HELD_GHOST_TINT,
-					HELD_DROP_LIFT,
+					SimPlayerTools.ROCK_DROP_AIR,
 					Catalog.feature_sprite_scale(int(rock.kind), int(rock.ore))
 				)
 			else:
@@ -700,7 +695,7 @@ func sync() -> void:
 			var tint: Color = Catalog.TINTS[int(sim.tint[i]) % Catalog.TINTS.size()]
 			if sim.state[i] == Catalog.ST_DEAD:
 				tint = Color.WHITE
-			var lift = 0.0
+			var lift = maxf(0.0, sim.egg_hatch.hop_arc(i)) * HATCH_HOP_LIFT
 			var doing = int(sim.act[i])
 			var riding = false
 			var prop_anchor = Vector2.INF
@@ -886,6 +881,18 @@ func sync() -> void:
 				pop_scale = AnimTune.frame_scale("splash", splash_idx)
 				pop_off = AnimTune.frame_offset("splash", splash_idx)
 				pop_rot = AnimTune.frame_rot("splash", splash_idx)
+		elif str(pop.get("kind", "")) == "ghost":
+			pop_scale = host.anim_frames.throng_sprite_scale(frame)
+			pop_off = host.anim_frames.throng_sprite_off(frame)
+			fade = clampf(float(pop.t) / GHOST_FADE_T, 0.0, 1.0)
+		elif str(pop.get("kind", "")) == "deflesh":
+			frame = ThrongClips.frame_along(
+				"ThrongA_Deflesh", pop_elapsed / maxf(pop_life, POP_LIFE_MIN)
+			)
+			pop_scale = host.anim_frames.throng_sprite_scale(frame)
+			pop_off = host.anim_frames.throng_sprite_off(frame)
+			fade = 1.0
+			pop_lift = 0.0
 		elif picon == AssetFrames.CLEAN:
 			# One-shot strip over pop life
 			var sparkle_tune: Dictionary = (
@@ -956,7 +963,7 @@ func push_throng_crowd_draws(draws: Array, ids: Array, time: float, far_view: bo
 		if throng_hidden_indoors(sim, i):
 			continue
 		var pos = Vector2(sim.pos_x[i], sim.pos_y[i])
-		var lift := 0.0
+		var lift := maxf(0.0, sim.egg_hatch.hop_arc(i)) * HATCH_HOP_LIFT
 		var sort_y := NAN
 		var riding := false
 		var frame = host._crowd_default_frame

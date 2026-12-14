@@ -86,6 +86,8 @@ var bld_goo_phase := 0
 var bld_goo_mop_id := -1
 ## Corpse blood wide vs close-up shot phase.
 var blood_phase := 0
+## Starve ghost vs crush ghost shot phase.
+var ghost_phase := 0
 ## Selected-building i-tooltip / bubble zoom comparison phase.
 var bld_info_phase := 0
 ## Market card afford / empty comparison phase.
@@ -113,8 +115,11 @@ var cinematic_granted := false
 ## True after ProgressionManager._on_granted fired unlock_celebrate this run.
 var cinematic_prog_granted := false
 
-
 ## Caches Main and ThrongletSimServer references for shot runs.
+## --shot-tutorial director, made on its first frame.
+var tutorial_shots: TutorialShots
+
+
 func setup(p_main: Node2D) -> void:
 	main = p_main
 	sim = ThrongletSimServer
@@ -122,6 +127,12 @@ func setup(p_main: Node2D) -> void:
 
 ## Main shot driver: routes to specialized captures or UI sequence.
 func tick_shot() -> void:
+	if sim.dev.shot_tutorial:
+		if tutorial_shots == null:
+			tutorial_shots = TutorialShots.new()
+			tutorial_shots.setup(main)
+		tutorial_shots.tick(main.get_process_delta_time())
+		return
 	if sim.dev.shot_anims:
 		_tick_shot_anims()
 		return
@@ -148,6 +159,9 @@ func tick_shot() -> void:
 		return
 	if sim.dev.shot_blood:
 		_tick_shot_blood()
+		return
+	if sim.dev.shot_ghost:
+		_tick_shot_ghost()
 		return
 	if sim.dev.shot_capacity:
 		_tick_shot_capacity()
@@ -307,7 +321,7 @@ func tick_shot() -> void:
 			frames = 0
 			return
 		if not sign_saved:
-			sim.tutorial_i = 2
+			sim.tutorial.start_at("intro_needs")
 			main._set_hud_shown(false)
 			main.focus_viewport.sync_focus(0.0)
 			if frames < 4:
@@ -315,7 +329,7 @@ func tick_shot() -> void:
 			if not save_shot(main.get_viewport(), "res://shots/sign.png"):
 				main.get_tree().quit(1)
 				return
-			sim.tutorial_i = -1
+			sim.tutorial.finish()
 			if main.boot_seq.sign_button != null:
 				main.boot_seq.sign_button.visible = false
 			main._set_hud_shown(true)
@@ -330,7 +344,7 @@ func tick_shot() -> void:
 			sim.modal = {}
 			sim.talk_pending = {}
 			sim.frozen = false
-			sim.tutorial_i = -1
+			sim.tutorial.finish()
 			if main.boot_seq.sign_button != null:
 				main.boot_seq.sign_button.visible = false
 			if not egg_done:
@@ -2102,6 +2116,70 @@ func _tick_shot_bld_goo() -> void:
 		return
 
 
+## Captures starve corpse+ghost vs crush ghost (no body).
+func _tick_shot_ghost() -> void:
+	if ghost_phase == 0 and frames == 0:
+		if main.ui != null:
+			main.ui.visible = false
+		main.kit_open = false
+		main.kit_toolbar.set_kit_shown(false)
+		if main.task_panel != null:
+			main.task_panel.visible = false
+		main.prefs.crt_on = false
+		main.prefs.apply_crt()
+		main.cam_rig.set_zoom(3.0)
+		main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
+	frames += 1
+	if ghost_phase == 0:
+		if frames < SETTLE_FRAMES:
+			return
+		var ghost_n: int = sim.dev.harness._count_kind_pop("ghost")
+		var starve_id := int(sim.get_meta("shot_ghost_starve", -1))
+		var crush_id := int(sim.get_meta("shot_ghost_crush", -1))
+		if (
+			ghost_n < 2
+			or starve_id < 0
+			or crush_id < 0
+			or sim.state[starve_id] != Catalog.ST_DEAD
+			or sim.state[crush_id] != Catalog.ST_VACANT
+		):
+			print("SHOT GHOST FAIL ghosts=%d starve=%s crush=%s" % [ghost_n, starve_id, crush_id])
+			main.get_tree().quit(1)
+			return
+		RenderingServer.force_draw()
+		if not save_shot(main.get_viewport(), "res://shots/death_ghost.png"):
+			main.get_tree().quit(1)
+			return
+		main.cam_rig.set_zoom(5.0)
+		main.camera.position = main.cam_rig.to_iso(
+			Vector2(sim.pos_x[starve_id], sim.pos_y[starve_id])
+		)
+		ghost_phase = 1
+		frames = 0
+		return
+	if ghost_phase == 1:
+		if frames < 4:
+			return
+		RenderingServer.force_draw()
+		if not save_shot(main.get_viewport(), "res://shots/death_ghost_starve.png"):
+			main.get_tree().quit(1)
+			return
+		var crush_at: Vector2 = sim.get_meta("shot_ghost_crush_at", sim.dev.shot_focus) as Vector2
+		main.camera.position = main.cam_rig.to_iso(crush_at)
+		ghost_phase = 2
+		frames = 0
+		return
+	if frames < 4:
+		return
+	RenderingServer.force_draw()
+	if not save_shot(main.get_viewport(), "res://shots/death_ghost_crush.png"):
+		main.get_tree().quit(1)
+		return
+	done = true
+	print("SHOT GHOST DONE")
+	main.get_tree().quit(0)
+
+
 ## Captures neglect vs splash blood layouts.
 func _tick_shot_blood() -> void:
 	# Left: neglect corpse (no blood). Mid: living. Right: splash-kill + blood pool.
@@ -2585,11 +2663,10 @@ func build_asset_shot() -> void:
 		["sadW", ThrongClips.frame_at("ThrongA_Sad_Walk", 0), 0.0],
 		["puppy", ThrongClips.frame_at("ThrongA_PuppyDogEyes", 2), 0.0],
 		["inawe", ThrongClips.frame_at("ThrongA_InAwe", 2), 0.0],
-		["outline", ThrongClips.frame_at("Thronglet_Outline", 0), 0.0],
 		["celebrate", ThrongClips.frame_at("ThrongA_Celebrate_Spritesheet", 4), 0.0],
 		["shrug", ThrongClips.frame_at("ThrongA_Shrug", 1), 0.0],
 		["think", ThrongClips.frame_at("ThrongA_DeepThought_Spritesheet", 1), 0.0],
-		["jump", ThrongClips.frame_at("ThrongA_Jump", 0), 0.0],
+		["jump", ThrongClips.frame_at("ThrongA_Jump_High", 0), 0.0],
 		["dirty", ThrongClips.frame_at("ThrongA_Default", 0), 1.0],
 		["bubble", AssetFrames.frame(AssetFrames.BUBBLE, AssetFrames.BUBBLE_N, 0), 0.0],
 		["foam", AssetFrames.frame(AssetFrames.BUBBLE_LIGHT, AssetFrames.BUBBLE_LIGHT_N, 1), 0.0],

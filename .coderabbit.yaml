@@ -1,0 +1,11 @@
+reviews:
+  path_filters:
+    - "!references/**"
+    - "!.godot/**"
+    - "!**/*.import"
+    - "!**/*.uid"
+    - "!**/*.ctex"
+    - "!**/*.md5"
+    - "!**/*.glb"
+    - "!**/*.ogv"
+    - "!**/*.bytes"

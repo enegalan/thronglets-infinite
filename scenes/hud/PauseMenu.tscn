@@ -56,16 +56,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="SlotsPanel" type="PanelContainer" parent="PauseCenter" unique_id=845020625]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-
-[node name="SlotsList" type="VBoxContainer" parent="PauseCenter/SlotsPanel" unique_id=1153793571]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 3
-
 [node name="OverPanel" type="PanelContainer" parent="PauseCenter" unique_id=550302975]
 unique_name_in_owner = true
 visible = false

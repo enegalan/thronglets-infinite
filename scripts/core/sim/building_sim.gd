@@ -607,7 +607,7 @@ func _tick_buildings(dt: float) -> void:
 		elif kind == Catalog.BLD_FACTORY or kind == Catalog.BLD_FACTORY2:
 			_factory_clamp_queue(b)
 			var cycle = _factory_cycle_time(kind)
-			var buffered = int(b.get("buffer", 0))
+			var buffered = _factory_queued(b)
 			if buffered > 0:
 				if float(b.timer) > cycle:
 					b.timer = cycle
@@ -629,7 +629,7 @@ func _tick_buildings(dt: float) -> void:
 							float(b.y),
 							FACTORY2_GOO_SPILL if kind == Catalog.BLD_FACTORY2 else 1
 						)
-					buffered = int(b.get("buffer", 0))
+					buffered = _factory_queued(b)
 					b.timer = cycle if buffered > 0 else FACTORY_IDLE_TIMER
 				else:
 					b.active = true
@@ -1096,7 +1096,7 @@ func factory_process_progress(b: Dictionary) -> float:
 	# 0 at cycle start → 1 when the current ore is about to become energy.
 	if b.is_empty() or bool(b.get("dead", true)):
 		return 0.0
-	if int(b.get("buffer", 0)) <= 0:
+	if _factory_queued(b) <= 0:
 		return 0.0
 	var cycle = _factory_cycle_time(int(b.kind))
 	if cycle <= 0.01:
@@ -1104,25 +1104,19 @@ func factory_process_progress(b: Dictionary) -> float:
 	return clampf(1.0 - float(b.get("timer", 0.0)) / cycle, 0.0, 1.0)
 
 
-## Drops pile entries past FACTORY_QUEUE_CAP and keeps buffer equal to the stored queue.
+## Drops pile entries past FACTORY_QUEUE_CAP and mirrors that count in buffer.
 func _factory_clamp_queue(b: Dictionary) -> void:
 	var cap = sim.FACTORY_QUEUE_CAP
 	var pile = _factory_pile(b)
 	if pile.size() > cap:
 		pile.resize(cap)
 		b.pile = pile
-	if not pile.is_empty():
-		b.buffer = pile.size()
-		return
-	b.buffer = mini(maxi(0, int(b.get("buffer", 0))), cap)
+	b.buffer = pile.size()
 
 
-## Ore waiting in the factory, including a legacy buffer that has no pile tokens yet.
+## Ore tokens waiting in the factory pile.
 func _factory_queued(b: Dictionary) -> int:
-	var pile = _factory_pile(b)
-	if not pile.is_empty():
-		return pile.size()
-	return maxi(0, int(b.get("buffer", 0)))
+	return _factory_pile(b).size()
 
 
 ## True for a factory that can still accept a delivery.
@@ -1244,7 +1238,7 @@ func _factory_stack(b: Dictionary, n: int) -> int:
 	if room <= 0:
 		return 0
 	var add = mini(n, room)
-	var was_empty = pile.is_empty() and int(b.get("buffer", 0)) <= 0
+	var was_empty = pile.is_empty()
 	var start = pile.size()
 	for k in add:
 		pile.append(start + k + 1)
@@ -1256,12 +1250,10 @@ func _factory_stack(b: Dictionary, n: int) -> int:
 	return add
 
 
-## Pops one processed ore from pile or buffer when energy is granted.
+## Pops one processed ore from the pile when energy is granted.
 func _factory_spend(b: Dictionary) -> void:
 	var pile = _factory_pile(b)
-	if pile.is_empty():
-		b.buffer = maxi(0, int(b.get("buffer", 0)) - 1)
-		return
-	pile.pop_front()
-	b.pile = pile
+	if not pile.is_empty():
+		pile.pop_front()
+		b.pile = pile
 	b.buffer = pile.size()

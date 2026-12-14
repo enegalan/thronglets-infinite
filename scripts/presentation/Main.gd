@@ -115,7 +115,7 @@ var path_root: Node2D
 var focus_path_root: Node2D
 ## Focus subviewport path TileMapLayer mirroring main connectivity.
 var focus_pathmap: TileMapLayer
-## Legacy primary world MultiMeshInstance2D for batched iso instances.
+## First world prop MultiMeshInstance2D. The prop band pool starts with this node.
 var world: MultiMeshInstance2D
 ## Root Node2D stacking sky, tilemaps, multimesh bands, and sprites.
 var world_layer: Node2D
@@ -244,6 +244,8 @@ var hint: Label
 var toast: Label
 ## Whether the selected throng need card should stay visible.
 var need_show := false
+## Seconds since the player last tapped a thronglet (need card slide and fade).
+var need_t := 0.0
 ## Floating need summary card built by world marks.
 var need_card: Control
 ## Progress bar controls inside the need card.
@@ -279,6 +281,8 @@ var hud_top: Control
 var save_icon: TextureRect
 ## Bottom-left frames-per-second label toggled via prefs.
 var fps_label: Label
+## Top-right cinematic seq/clip readout while hitbox debug is on.
+var cinematic_debug_label: Label
 ## Snapshot of root UI child visibility before dev bench blanks the HUD.
 var dev_hud_vis := {}
 ## World point where the current hand grab started.
@@ -343,16 +347,31 @@ var focus_tilemap: TileMapLayer
 var focus_cam_node: Camera2D
 ## Goal banner anchor control slotted beside the population badge.
 var task_panel: Control
-## Editor-owned talk focus frame rect (FocusOverlay child).
-var talk_frame_rect: Control
-## Editor-owned egg/tutorial focus frame rect (FocusOverlay child).
-var egg_frame_rect: Control
+## Editor-owned wood frame rect (tutorial signs and talk gaze share it).
+var wood_frame_rect: Control
+## Live tutorial sign button laid out in FocusOverlay.tscn.
+var sign_rect: Button
 ## Editor-owned talk console rect (FocusOverlay child).
 var talk_console_rect: Control
+
 ## Whether focus dialogue mode has raised the subviewport overlay.
 var focus_on := false
 ## Seconds focus overlay has been held open for framing ease-in.
 var focus_hold := 0.0
+## True while the tutorial or the wood frame keeps the play HUD hidden.
+var tutorial_hid_hud := false
+## True while a tutorial step hides the kit button and tray under a shown HUD.
+var tutorial_hid_kit := false
+## Tutorial step whose camera pan already started.
+var camera_moved_for := ""
+## Tutorial step that last opened the kit by itself.
+var kit_opened_for := ""
+## Round button that opens and closes the kit.
+var kit_button: TextureButton
+## Animated tutorial hand over the HUD and the world.
+var tutorial_hand := TutorialHand.new()
+## Tutorial Yes/No accountability panel.
+var accept_panel := AcceptPanel.new()
 ## Catalog tool TextureButtons keyed by tool id for quick binding.
 var tool_buttons := {}
 ## Structure placement TextureButtons keyed by build kind id.
@@ -605,6 +624,20 @@ func _process(delta: float) -> void:
 	media.tick_captions()
 	_sync_tutorial()
 	kit_toolbar.sync_active_tool()
+	kit_toolbar.tick_cross(delta)
+	kit_toolbar.tick_idle(delta)
+	need_t += delta
+	if not in_title:
+		tutorial_hand.sync(delta, not tutorial_hid_hud)
+		accept_panel.sync(delta)
+	# Tutorial play locks keyboard pan/zoom; the dev bench always keeps its camera free.
+	var on_bench: bool = dev_client != null and dev_client.dev_on
+	cam_rig.locked = (
+		not in_title
+		and not on_bench
+		and not ThrongletSimServer.sandbox_mode
+		and ThrongletSimServer.tutorial.active()
+	)
 	if dev_client != null and dev_client.process(delta):
 		return
 	media.sync_music(in_title, cam_rig.camera_biome(is_inside_tree()))
@@ -654,10 +687,10 @@ func _process(delta: float) -> void:
 		)
 		camera.position = camera.position.lerp(focus_at, CINEMATIC_FOCUS_LERP)
 	# Follow selected thronglet continuously until clicked elsewhere
-	elif selected >= 0:
+	elif selected >= 0 and not cam_rig.locked:
 		if (
 			selected < sim.slot_count
-			and sim.state[selected] != Catalog.ST_VACANT
+			and sim.state[selected] == Catalog.ST_LIVING
 			and not sim.building_sim.indoors(selected)
 		):
 			if sim.held_kind != "thronglet" and not hand_pending:
@@ -761,6 +794,7 @@ func _sync_hud(delta: float) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	if fps_label != null:
 		fps_label.text = "%d FPS" % int(round(Engine.get_frames_per_second()))
+	_sync_cinematic_debug(sim)
 	pop_label.text = "?" if sim.count_unknown else str(sim.living)
 	var face_key := "base"
 	if sim.living <= 0:
@@ -829,6 +863,9 @@ func _sync_hud(delta: float) -> void:
 			save_flash_t > 0.0 and game_flow.menu_button != null and game_flow.menu_button.visible
 		)
 	for note in sim.spatial.take_notes():
+		# Notes raised while the tutorial hides the HUD are dropped, not shown later.
+		if tutorial_hid_hud:
+			continue
 		toast_queue.append(str(note))
 		media.play("console")
 	if toast_t <= 0.0 and not toast_queue.is_empty():
@@ -844,6 +881,51 @@ func _sync_hud(delta: float) -> void:
 		kit_toolbar.rebuild_bars()
 	world_marks_ui.sync_market_sign(sim)
 	kit_toolbar.mark_selected()
+
+
+## Hitbox debug: tutorial step, sequence id, and live clips while a cinematic plays.
+func _sync_cinematic_debug(sim: ThrongletSim) -> void:
+	if cinematic_debug_label == null:
+		return
+	var show := prefs.show_hitboxes and not in_title and sim.cinematic_seq.active()
+	cinematic_debug_label.visible = show
+	if not show:
+		return
+	var seq := sim.cinematic_seq
+	var beats: Array = ThrongCinematics.beats_for(seq.seq_id)
+	var beat: Dictionary = seq.beat()
+	var n := beats.size()
+	var dur := float(beat.get("dur", 0.0))
+	var who: Variant = beat.get("who", "all")
+	var who_txt := str(who)
+	var lines: PackedStringArray = PackedStringArray()
+	var step := sim.tutorial.step_id()
+	if step != "":
+		lines.append("STEP  %s" % step)
+	lines.append("CINEMATIC  %s" % seq.seq_id)
+	if dur <= 0.0:
+		lines.append("beat %d/%d  hold  t=%.2f" % [seq.beat_i + 1, maxi(n, 1), seq.beat_t])
+	else:
+		lines.append("beat %d/%d  %.2f/%.2fs" % [seq.beat_i + 1, maxi(n, 1), seq.beat_t, dur])
+	lines.append("clip  %s  who=%s" % [str(beat.get("clip", "")), who_txt])
+	if bool(beat.get("once", false)):
+		lines.append("once")
+	if beat.has("move"):
+		var move: Array = beat.get("move")
+		lines.append("move  [%.1f, %.1f]" % [float(move[0]), float(move[1])])
+	var playing := 0
+	for i in range(sim.slot_count):
+		if sim.state[i] != Catalog.ST_LIVING:
+			continue
+		var clip := seq.clip_for(i)
+		if clip == "":
+			continue
+		var tag := "speaker" if i == seq.speaker else str(i)
+		lines.append("#%s  %s" % [tag, clip])
+		playing += 1
+		if playing >= 8:
+			break
+	cinematic_debug_label.text = "\n".join(lines)
 
 
 ## Rebuild gem market offer list when panel is open and sim economy changed.
@@ -949,6 +1031,7 @@ func _build_ui() -> void:
 	goal_label = task_panel.get_node("GoalPanel/CyanPanel/GoalRow/BodyPanel/GoalLabel")
 
 	fps_label = root.get_node("FpsLabel")
+	cinematic_debug_label = root.get_node("CinematicDebugLabel")
 	toast = root.get_node("Toast")
 	hint = root.get_node("Hint")
 	res_label = root.get_node("ResLabel")
@@ -959,8 +1042,9 @@ func _build_ui() -> void:
 	kit_tabs = kit_tray.get_node("KitTabRow/KitTabs")
 	kit_panel = kit_tray.get_node("KitPanel")
 	kit_icons = kit_tray.get_node("KitPanel/KitIcons")
-	var kit_button: TextureButton = kit_tray.get_node("KitButton")
+	kit_button = kit_tray.get_node("KitButton")
 	kit_button.pressed.connect(kit_toolbar.toggle_kit)
+	tutorial_hand.build(self, kit_toolbar, kit_tray)
 
 	market_panel = root.get_node("MarketPanel")
 	market_list = market_panel.get_node("MarketStack/MarketBody/MarketList")
@@ -977,6 +1061,7 @@ func _build_ui() -> void:
 	var focus_overlay: Control = root.get_node("FocusOverlay")
 	focus_dim = focus_overlay.get_node("FocusDim")
 	focus_shade = focus_dim.material as ShaderMaterial
+	focus_viewport.bind_frame_tap()
 	focus_box = focus_overlay.get_node("FocusBox")
 	focus_port = focus_box.get_node("FocusPort")
 	focus_tilemap = focus_port.get_node("FocusTilemap")
@@ -988,9 +1073,20 @@ func _build_ui() -> void:
 	_focus_bands = []
 	focus_cam_node = focus_port.get_node("FocusCam")
 	focus_frame = focus_overlay.get_node("FocusFrame")
-	talk_frame_rect = focus_overlay.get_node("TalkFrameRect")
-	egg_frame_rect = focus_overlay.get_node("EggFrameRect")
+	wood_frame_rect = focus_overlay.get_node("WoodFrameRect")
+	sign_rect = focus_overlay.get_node("SignRect")
 	talk_console_rect = focus_overlay.get_node("TalkConsoleRect")
+	# Layout guides are visible in FocusOverlay.tscn for editing; hide in play.
+	# SignRect is the live sign (same node you edit); start hidden until sync shows it.
+	for guide in [wood_frame_rect, talk_console_rect]:
+		if guide != null:
+			guide.visible = false
+	if sign_rect != null:
+		sign_rect.visible = false
+
+	focus_viewport.build_bubble(
+		focus_overlay, func() -> void: ThrongletSimServer.tutorial.tap_bubble()
+	)
 	focus_cam_node.make_current()
 
 	var glyph_atlas := "res://resources/ui/atlas/Sprites-ConsoleUI/"
@@ -1084,7 +1180,7 @@ func _build_ui() -> void:
 		media,
 		ui_assets,
 		_sandbox_resize,
-		_enter_game,
+		_enter_loaded_game,
 		_start_new_game,
 		title.show_title,
 		_quit_game,
@@ -1115,7 +1211,8 @@ func _build_ui() -> void:
 	video_node.z_index = 81
 	settings_menu.bind(settings_node)
 	video_lib.bind(video_node)
-	boot_seq.bind_opening(root.get_node("BootChrome"), self)
+	boot_seq.bind_opening(root.get_node("BootChrome"), self, sign_rect)
+	accept_panel.build(self)
 	if not ThrongletSimServer.testing:
 		prefs.load_prefs()
 		prefs.apply_all()
@@ -1123,12 +1220,34 @@ func _build_ui() -> void:
 	kit_toolbar.rebuild_bars()
 
 
-## Hide play HUD while an active tutorial step is driving the player.
+## Hides the play HUD while the wood frame is up or the tutorial step asks for it,
+## and brings it back once the frame has shrunk away.
 func _sync_tutorial() -> void:
-	if in_title or ThrongletSimServer.testing:
+	var live := dev_client != null and dev_client.live_shot()
+	if in_title or (ThrongletSimServer.testing and not live):
 		return
-	if ThrongletSimServer.tutorial_i >= 0:
+	var tutorial: SimTutorial = ThrongletSimServer.tutorial
+	var hide: bool = focus_viewport.frame_up() or not tutorial.hud_shown()
+	if hide:
 		_set_hud_shown(false)
+	elif tutorial_hid_hud:
+		_set_hud_shown(true)
+	tutorial_hid_hud = hide
+	var no_kit: bool = not hide and not tutorial.kit_shown()
+	if no_kit:
+		kit_button.visible = false
+		kit_toolbar.set_kit_shown(false)
+	elif tutorial_hid_kit and not hide:
+		kit_button.visible = true
+		kit_toolbar.set_kit_shown(kit_open)
+	tutorial_hid_kit = no_kit
+	var look: Vector2 = tutorial.camera_world()
+	if look != Vector2.INF and camera_moved_for != tutorial.step_id():
+		camera_moved_for = tutorial.step_id()
+		cam_rig.request_focus_world(look)
+	if not hide and tutorial.opens_kit() and kit_opened_for != tutorial.step_id():
+		kit_opened_for = tutorial.step_id()
+		kit_toolbar.set_open(true)
 
 
 ## Toggle top HUD, menu button, FPS, kit tray, and save icon visibility.
@@ -1139,21 +1258,18 @@ func _set_hud_shown(shown: bool) -> void:
 		world_marks_ui.pollution_hud.visible = false
 	if game_flow.menu_button != null:
 		game_flow.menu_button.visible = shown
+	if kit_button != null:
+		kit_button.visible = shown
 	if save_icon != null and not shown:
 		save_icon.visible = false
 	if fps_label != null:
 		fps_label.visible = prefs.show_fps and not in_title
-	if not shown:
-		kit_toolbar.set_kit_shown(false)
+	kit_toolbar.set_kit_shown(shown and kit_open)
 
 
-## Advance sim tutorial sign and restore HUD when the chain completes.
+## Player tapped the tutorial sign.
 func _advance_sign() -> void:
-	ThrongletSimServer.dialogue.advance_tutorial()
-	if ThrongletSimServer.tutorial_i < 0:
-		_set_hud_shown(true)
-		if boot_seq.sign_button != null:
-			boot_seq.sign_button.visible = false
+	ThrongletSimServer.tutorial.tap()
 
 
 ## Leave title mode, show world UI, and unpause simulation.
@@ -1162,6 +1278,19 @@ func _enter_game() -> void:
 	title.title_root.visible = false
 	ThrongletSimServer.paused = false
 	prefs.apply_show_fps()
+
+
+## Enters a session loaded over the current one (checkpoint after game over).
+func _enter_loaded_game() -> void:
+	_reset_tutorial_marks()
+	_enter_game()
+
+
+## Forgets which tutorial steps already panned the camera or opened the kit, so a
+## replaced session replays them.
+func _reset_tutorial_marks() -> void:
+	camera_moved_for = ""
+	kit_opened_for = ""
 
 
 ## Snap camera rig to default zoom and world center after new game.
@@ -1176,6 +1305,7 @@ func _reset_camera() -> void:
 ## Start a fresh sim session, reset camera, and enter gameplay.
 func _start_new_game() -> void:
 	ThrongletSimServer.world_entities.new_game()
+	_reset_tutorial_marks()
 	_reset_camera()
 	_enter_game()
 
@@ -1184,6 +1314,7 @@ func _start_new_game() -> void:
 func _start_sandbox_game() -> void:
 	if not ThrongletSimServer.save_system.load_sandbox():
 		ThrongletSimServer.world_entities.new_sandbox_game()
+	_reset_tutorial_marks()
 	_reset_world_paint()
 	_reset_camera()
 	_enter_game()
@@ -1224,7 +1355,7 @@ func is_dev_on() -> bool:
 
 ## Whether a screenshot test run is staging stills.
 func _shot_mode() -> bool:
-	return dev_client != null and dev_client.shot_mode()
+	return dev_client != null and dev_client.shot_mode() and not dev_client.live_shot()
 
 
 ## Blank HUD and hide play overlays while the dev bench owns the screen.
@@ -1295,6 +1426,9 @@ func _restore_play_ui() -> void:
 func _continue_game() -> bool:
 	if not title.has_continue():
 		return false
+	# Only a reload replaces the session; resuming the live one keeps its marks.
+	if not ThrongletSimServer.session_live:
+		_reset_tutorial_marks()
 	if ThrongletSimServer.save_system.resume_last():
 		_enter_game()
 		return true

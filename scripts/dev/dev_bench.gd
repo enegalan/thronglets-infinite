@@ -24,6 +24,14 @@ const TiovivoLabTune := preload("res://scripts/data/tune/tiovivo_lab_tune.gd")
 const PathLabScript := preload("res://scripts/dev/path_lab.gd")
 ## Island shape + biome density lab (dev/island_lab.json).
 const IslandLabScript := preload("res://scripts/dev/island_lab.gd")
+## Throng dirt mask lab (per-clip / per-frame nudge + save).
+const DirtLabScript := preload("res://scripts/dev/dirt_lab.gd")
+## Cinematic sequence lab (dev/cinematic_lab.json draft + live preview).
+const CinematicLabScript := preload("res://scripts/dev/cinematic_lab.gd")
+## Starter pen obstacle lab (dev/starter_pen.json).
+const StarterPenLabScript := preload("res://scripts/dev/starter_pen_lab.gd")
+## Responsive rail/bar chrome for all bench labs.
+const LabLayout := preload("res://scripts/dev/lab_layout.gd")
 const WorldBootstrap := preload("res://scripts/presentation/world/world_bootstrap.gd")
 
 # --- Stage and camera ---
@@ -41,30 +49,10 @@ const GHOST_ALPHA := 0.45
 const VIEW_CELL_MARGIN := 24.0
 
 # --- Panel layout ---
-## Gap in px between rails/bars and the screen edge.
-const PANEL_MARGIN := 4
 ## Separation in px between controls in bench rows.
 const ROW_SEP := 4
-## Right edge of the prop palette rail.
-const PROP_RAIL_RIGHT := 56
-## Left edge of the prop inspector bar (just past the prop rail).
-const PROP_BAR_LEFT := 60
-## Top offset (from bottom) of the prop inspector bar.
-const PROP_BAR_TOP := -178
-## Right edge of the throng and effect rails.
-const SIDE_RAIL_RIGHT := 188
-## Left edge of the throng and effect bars (just past their rail).
-const SIDE_BAR_LEFT := 196
-## Top offset (from bottom) of the throng anim bar.
-const THRONG_BAR_TOP := -152
-## Top offset (from bottom) of the effect bar.
-const EFFECT_BAR_TOP := -188
-## Right edge of the carousel lab rail.
-const LAB_RAIL_RIGHT := 220
-## Left edge of the carousel lab bar (just past the lab rail).
-const LAB_BAR_LEFT := 228
-## Top offset (from bottom) of the carousel lab bar.
-const LAB_BAR_TOP := -132
+## Fixed width of the prop icon palette rail.
+const PROP_RAIL_WIDTH := 56.0
 ## Height in px of spin boxes and option buttons.
 const CONTROL_H := 22
 ## Minimum size of inspector spin boxes.
@@ -140,7 +128,7 @@ const BLINK_PHASE := 4
 ## Egg item preview frame rate.
 const EGG_FPS := 4.0
 ## Frames in the egg item sheet loop.
-const EGG_FRAMES := 5
+const EGG_FRAMES := 14
 ## Roundabout structure preview frame rate.
 const ROUND_FPS := 8.0
 ## Flower structure preview frame rate.
@@ -159,6 +147,16 @@ const SPARKLE_SORT := 0.4
 const RIDER_SORT_STEP := 0.01
 ## Clamp on per-frame dt in the anim strip player (s).
 const MAX_FRAME_DT := 0.1
+## LabLayout config of the effect rail and bar (bind and refits share it).
+const EFFECT_LAYOUT := {
+	"rail_frac": 0.28,
+	"rail_min": 160.0,
+	"rail_max": 320.0,
+	"bar_frac": 0.48,
+	"bar_min": 160.0,
+	"bar_max": 360.0,
+	"rail_full_height": true,
+}
 
 # --- Effect preview needs ---
 ## Full need value (needs are 0..100).
@@ -209,7 +207,7 @@ const LAB_TIME_STEP := 0.25
 const LAB_OFFSET_FALLBACK := 12.0
 ## Seat spacing used when cfg spacing is negative.
 const LAB_SPACING_FALLBACK := 12.0
-## Default seat ring radius (and legacy cfg radius).
+## Default seat ring radius.
 const LAB_RADIUS := 4.0
 ## Default directional frame offset for riders.
 const LAB_DIR_OFFSET := 4
@@ -360,6 +358,12 @@ var lab_mode := false
 var path_lab = null
 ## Island generation lab child (null until setup).
 var island_lab = null
+## Throng dirt mask lab child (null until setup).
+var dirt_lab = null
+## Cinematic sequence lab child (null until setup).
+var cinematic_lab = null
+## Starter-island pen layout lab (trees / rocks / gate).
+var starter_pen_lab = null
 ## Saved camera zoom before entering island lab (-1 = none).
 var _island_cam_zoom := -1.0
 ## Saved camera position before entering island lab.
@@ -425,10 +429,10 @@ var effect_name: Label
 var effect_status: Label
 ## Live metric readout for staged effect preview.
 var effect_live: Label
-## HBox of need and timing labels beside effect preview.
-var effect_metrics: HBoxContainer
-## HBox of clip and FX option rows for the effect.
-var effect_look: HBoxContainer
+## Flow of need and timing spins beside effect preview.
+var effect_metrics: HFlowContainer
+## Flow of clip and FX option rows for the effect.
+var effect_look: HFlowContainer
 ## Numeric effect tune fields bound to SpinBoxes.
 var effect_spins := {}
 ## OptionButton picking throng body clip during effect preview.
@@ -515,6 +519,8 @@ var play_t := 0.0
 var _rot_shown := -1
 ## Wall timestamp of last playhead sync.
 var play_ms := 0
+## Seconds since the previous tick (monotonic clock, clamped), handed to the labs.
+var frame_dt := 0.0
 ## Whether throng preview is mirrored on X.
 var mirror := false
 
@@ -538,6 +544,15 @@ func setup(host) -> void:
 	island_lab = IslandLabScript.new()
 	island_lab.setup(main, self, _theme())
 	add_child(island_lab)
+	dirt_lab = DirtLabScript.new()
+	dirt_lab.setup(main, self, _theme())
+	add_child(dirt_lab)
+	cinematic_lab = CinematicLabScript.new()
+	cinematic_lab.setup(main, self, _theme())
+	add_child(cinematic_lab)
+	starter_pen_lab = StarterPenLabScript.new()
+	starter_pen_lab.setup(main, self, _theme())
+	add_child(starter_pen_lab)
 
 
 ## Resets modes, loads saved tunes, shows prop rail, and frames the pad.
@@ -559,6 +574,14 @@ func open() -> void:
 		path_lab.close()
 	if island_lab != null:
 		island_lab.close()
+	if dirt_lab != null:
+		dirt_lab.close()
+	if cinematic_lab != null:
+		cinematic_lab.close()
+	if starter_pen_lab != null:
+		starter_pen_lab.close()
+	if starter_pen_lab != null:
+		starter_pen_lab.close()
 	_restore_island_camera()
 	rail.visible = true
 	bar.visible = true
@@ -642,6 +665,18 @@ func close() -> void:
 		island_lab.dispose()
 		island_lab.queue_free()
 		island_lab = null
+	if dirt_lab != null:
+		dirt_lab.dispose()
+		dirt_lab.queue_free()
+		dirt_lab = null
+	if cinematic_lab != null:
+		cinematic_lab.dispose()
+		cinematic_lab.queue_free()
+		cinematic_lab = null
+	if starter_pen_lab != null:
+		starter_pen_lab.dispose()
+		starter_pen_lab.queue_free()
+		starter_pen_lab = null
 
 
 ## Paints placed props or lab/effect previews and syncs playheads each frame.
@@ -654,6 +689,15 @@ func tick() -> void:
 		return
 	if island_lab != null and island_lab.is_open():
 		island_lab.tick()
+		return
+	if dirt_lab != null and dirt_lab.is_open():
+		dirt_lab.tick(frame_dt)
+		return
+	if cinematic_lab != null and cinematic_lab.is_open():
+		cinematic_lab.tick(frame_dt)
+		return
+	if starter_pen_lab != null and starter_pen_lab.is_open():
+		starter_pen_lab.tick()
 		return
 	if lab_mode:
 		_lab_drag_update()
@@ -695,6 +739,16 @@ func tick() -> void:
 
 ## Routes mouse and keyboard to prop edit, anim, effect, or lab handlers.
 func input(event: InputEvent) -> void:
+	if (
+		event is InputEventMouseButton
+		and event.pressed
+		and starter_pen_lab != null
+		and starter_pen_lab.is_open()
+		and (event.button_index == MOUSE_BUTTON_LEFT or event.button_index == MOUSE_BUTTON_RIGHT)
+	):
+		starter_pen_lab.handle_click(event.button_index == MOUSE_BUTTON_RIGHT)
+		main.get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
 		if event.pressed and (drag_id != "" or move_uid >= 0):
 			drag_id = ""
@@ -1035,6 +1089,18 @@ func _reset_kind() -> void:
 	_fill_inspector()
 	_mark_buttons()
 	_refresh_status()
+
+
+## Saves the live session, then detaches it so a lab that rewrites the world can never be
+## resumed or autosaved over the player's save: Continue reloads it from disk. False when
+## the save failed: the session stays attached and the lab must not touch the world.
+func park_live_session() -> bool:
+	var sim = ThrongletSimServer
+	if sim.session_live and not sim.game_over and not sim.testing:
+		if not sim.save_system.save_progress():
+			return false
+	sim.session_live = false
+	return true
 
 
 ## Persists prop, throng, anim, and effect tunes then reloads.
@@ -1484,11 +1550,6 @@ func _build_ui() -> void:
 	var theme := _theme()
 	var root: Control = main.ui.get_child(0)
 	rail = PanelContainer.new()
-	rail.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	rail.offset_left = PANEL_MARGIN
-	rail.offset_top = PANEL_MARGIN
-	rail.offset_right = PROP_RAIL_RIGHT
-	rail.offset_bottom = -PANEL_MARGIN
 	rail.mouse_filter = Control.MOUSE_FILTER_STOP
 	rail.theme = theme
 	rail.visible = false
@@ -1505,11 +1566,6 @@ func _build_ui() -> void:
 	_build_list()
 
 	bar = PanelContainer.new()
-	bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	bar.offset_left = PROP_BAR_LEFT
-	bar.offset_top = PROP_BAR_TOP
-	bar.offset_right = -PANEL_MARGIN
-	bar.offset_bottom = -PANEL_MARGIN
 	bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	bar.theme = theme
 	bar.visible = false
@@ -1518,12 +1574,15 @@ func _build_ui() -> void:
 	var hint := Label.new()
 	hint.text = "SHIFT+CLICK MULTI. SHIFT+CMD+CLICK RANGO. LOS CAMBIOS VAN A TODOS. SAVE ESCRIBE prop_tune, throng_tune, anim_tune Y effect_tune. RX/RY ES LA ELIPSE DE INTERACCION. AX/AY MUEVE EL SPRITE ACTIVE (CASA/TEATRO). ACTIVE PREVISUALIZA ESA VERSION."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.max_lines_visible = 3
+	hint.tooltip_text = hint.text
 	box.add_child(hint)
 	name_label = Label.new()
 	name_label.clip_text = true
 	box.add_child(name_label)
-	var metrics := HBoxContainer.new()
-	metrics.add_theme_constant_override("separation", ROW_SEP)
+	var metrics := HFlowContainer.new()
+	metrics.add_theme_constant_override("h_separation", ROW_SEP)
+	metrics.add_theme_constant_override("v_separation", ROW_SEP)
 	grid_x = _spin(1, FOOTPRINT_MAX, 1, true)
 	grid_y = _spin(1, FOOTPRINT_MAX, 1, true)
 	reach_x = _spin(REACH_MIN, REACH_MAX, 1)
@@ -1558,8 +1617,9 @@ func _build_ui() -> void:
 	_pair(metrics, "Z", z_box)
 	_pair(metrics, "R", rot_box)
 	box.add_child(metrics)
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", ROW_SEP)
+	var actions := HFlowContainer.new()
+	actions.add_theme_constant_override("h_separation", ROW_SEP)
+	actions.add_theme_constant_override("v_separation", ROW_SEP)
 	actions.add_child(_text_button("RESET", _reset_kind))
 	quit_button = _text_button("QUITAR", _remove_selected)
 	actions.add_child(quit_button)
@@ -1572,6 +1632,9 @@ func _build_ui() -> void:
 	actions.add_child(_text_button("LAB TIOVIVO", _show_lab))
 	actions.add_child(_text_button("LAB PATH", _show_path_lab))
 	actions.add_child(_text_button("LAB ISLA", _show_island_lab))
+	actions.add_child(_text_button("LAB DIRT", _show_dirt_lab))
+	actions.add_child(_text_button("LAB ESCENA", _show_cinematic_lab))
+	actions.add_child(_text_button("LAB PEN", _show_starter_pen_lab))
 	actions.add_child(_text_button("MENU", main.dev_client.leave_bench))
 	status = Label.new()
 	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1581,6 +1644,21 @@ func _build_ui() -> void:
 	box.add_child(actions)
 	bar.add_child(box)
 	root.add_child(bar)
+	(
+		LabLayout
+		. bind(
+			root,
+			rail,
+			bar,
+			{
+				"rail_width": PROP_RAIL_WIDTH,
+				"bar_frac": 0.55,
+				"bar_min": 160.0,
+				"bar_max": 280.0,
+				"rail_full_height": true,
+			}
+		)
+	)
 	grid_x.value_changed.connect(_on_foot)
 	grid_y.value_changed.connect(_on_foot)
 	reach_x.value_changed.connect(_on_reach)
@@ -1671,12 +1749,15 @@ func _spin(lo: float, hi: float, step: float, whole: bool = false) -> SpinBox:
 
 
 ## Adds a titled row with one inspector SpinBox.
-func _pair(row: HBoxContainer, title: String, box: SpinBox) -> void:
+func _pair(row: Control, title: String, box: SpinBox) -> void:
+	var wrap := HBoxContainer.new()
+	wrap.add_theme_constant_override("separation", 2)
 	var label := Label.new()
 	label.text = title
 	label.custom_minimum_size = Vector2(PAIR_LABEL_W, 0)
-	row.add_child(label)
-	row.add_child(box)
+	wrap.add_child(label)
+	wrap.add_child(box)
+	row.add_child(wrap)
 
 
 ## Shared green/wood Theme for all dev bench controls.
@@ -1975,11 +2056,6 @@ func _stroke_reach(origin: Vector2, tune: Dictionary, color: Color) -> void:
 ## Builds anim-mode rails, clip list, strip, and transport bar.
 func _build_throng_ui(theme: Theme, root: Control) -> void:
 	throng_rail = PanelContainer.new()
-	throng_rail.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	throng_rail.offset_left = PANEL_MARGIN
-	throng_rail.offset_top = PANEL_MARGIN
-	throng_rail.offset_right = SIDE_RAIL_RIGHT
-	throng_rail.offset_bottom = -PANEL_MARGIN
 	throng_rail.mouse_filter = Control.MOUSE_FILTER_STOP
 	throng_rail.theme = theme
 	throng_rail.visible = false
@@ -2004,11 +2080,6 @@ func _build_throng_ui(theme: Theme, root: Control) -> void:
 	_build_clip_list()
 
 	throng_bar = PanelContainer.new()
-	throng_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	throng_bar.offset_left = SIDE_BAR_LEFT
-	throng_bar.offset_top = THRONG_BAR_TOP
-	throng_bar.offset_right = -PANEL_MARGIN
-	throng_bar.offset_bottom = -PANEL_MARGIN
 	throng_bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	throng_bar.theme = theme
 	throng_bar.visible = false
@@ -2021,8 +2092,9 @@ func _build_throng_ui(theme: Theme, root: Control) -> void:
 	throng_name = Label.new()
 	throng_name.clip_text = true
 	box.add_child(throng_name)
-	var metrics := HBoxContainer.new()
-	metrics.add_theme_constant_override("separation", ROW_SEP)
+	var metrics := HFlowContainer.new()
+	metrics.add_theme_constant_override("h_separation", ROW_SEP)
+	metrics.add_theme_constant_override("v_separation", ROW_SEP)
 	fps_box = _spin(FPS_MIN, FPS_MAX, FPS_STEP)
 	throng_scale = _spin(SCALE_MIN, SCALE_MAX, SCALE_STEP)
 	throng_x = _spin(-OFFSET_SPIN, OFFSET_SPIN, 1)
@@ -2047,8 +2119,9 @@ func _build_throng_ui(theme: Theme, root: Control) -> void:
 	strip.add_theme_constant_override("separation", 2)
 	frame_scroll.add_child(strip)
 	box.add_child(frame_scroll)
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", ROW_SEP)
+	var actions := HFlowContainer.new()
+	actions.add_theme_constant_override("h_separation", ROW_SEP)
+	actions.add_theme_constant_override("v_separation", ROW_SEP)
 	play_button = _text_button("PAUSA", _toggle_play)
 	actions.add_child(play_button)
 	actions.add_child(_text_button("<", _step.bind(-1)))
@@ -2059,24 +2132,41 @@ func _build_throng_ui(theme: Theme, root: Control) -> void:
 	all_button.tooltip_text = "Copia escala, posicion y rotacion a cada fotograma del clip activo. Con varios clips, a todos."
 	actions.add_child(all_button)
 	actions.add_child(_text_button("RESET", _reset_clip))
-	box.add_child(actions)
-	var save_row := HBoxContainer.new()
-	save_row.add_theme_constant_override("separation", ROW_SEP)
-	save_row.add_child(_text_button("SAVE & RESTART", _save_restart))
-	save_row.add_child(_text_button("PROPS", _show_props))
-	save_row.add_child(_text_button("EFFECTS", _show_effects))
-	save_row.add_child(_text_button("LAB TIOVIVO", _show_lab))
-	save_row.add_child(_text_button("LAB PATH", _show_path_lab))
-	save_row.add_child(_text_button("LAB ISLA", _show_island_lab))
-	save_row.add_child(_text_button("MENU", main.dev_client.leave_bench))
+	actions.add_child(_text_button("SAVE & RESTART", _save_restart))
+	actions.add_child(_text_button("PROPS", _show_props))
+	actions.add_child(_text_button("EFFECTS", _show_effects))
+	actions.add_child(_text_button("LAB TIOVIVO", _show_lab))
+	actions.add_child(_text_button("LAB PATH", _show_path_lab))
+	actions.add_child(_text_button("LAB ISLA", _show_island_lab))
+	actions.add_child(_text_button("LAB DIRT", _show_dirt_lab))
+	actions.add_child(_text_button("LAB ESCENA", _show_cinematic_lab))
+	actions.add_child(_text_button("LAB PEN", _show_starter_pen_lab))
+	actions.add_child(_text_button("MENU", main.dev_client.leave_bench))
 	throng_status = Label.new()
 	throng_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	throng_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	throng_status.clip_text = true
-	save_row.add_child(throng_status)
-	box.add_child(save_row)
+	actions.add_child(throng_status)
+	box.add_child(actions)
 	throng_bar.add_child(box)
 	root.add_child(throng_bar)
+	(
+		LabLayout
+		. bind(
+			root,
+			throng_rail,
+			throng_bar,
+			{
+				"rail_frac": 0.28,
+				"rail_min": 160.0,
+				"rail_max": 320.0,
+				"bar_frac": 0.42,
+				"bar_min": 140.0,
+				"bar_max": 320.0,
+				"rail_full_height": true,
+			}
+		)
+	)
 	fps_box.value_changed.connect(_on_throng_fps)
 	throng_scale.value_changed.connect(_on_throng_scale)
 	throng_x.value_changed.connect(_on_throng_offset)
@@ -2087,11 +2177,6 @@ func _build_throng_ui(theme: Theme, root: Control) -> void:
 ## Builds effect-mode palette rail and metrics bar.
 func _build_effect_ui(theme: Theme, root: Control) -> void:
 	effect_rail = PanelContainer.new()
-	effect_rail.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	effect_rail.offset_left = PANEL_MARGIN
-	effect_rail.offset_top = PANEL_MARGIN
-	effect_rail.offset_right = SIDE_RAIL_RIGHT
-	effect_rail.offset_bottom = -PANEL_MARGIN
 	effect_rail.mouse_filter = Control.MOUSE_FILTER_STOP
 	effect_rail.theme = theme
 	effect_rail.visible = false
@@ -2108,11 +2193,6 @@ func _build_effect_ui(theme: Theme, root: Control) -> void:
 	_build_effect_list()
 
 	effect_bar = PanelContainer.new()
-	effect_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	effect_bar.offset_left = SIDE_BAR_LEFT
-	effect_bar.offset_top = EFFECT_BAR_TOP
-	effect_bar.offset_right = -PANEL_MARGIN
-	effect_bar.offset_bottom = -PANEL_MARGIN
 	effect_bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	effect_bar.theme = theme
 	effect_bar.visible = false
@@ -2128,14 +2208,17 @@ func _build_effect_ui(theme: Theme, root: Control) -> void:
 	effect_live = Label.new()
 	effect_live.clip_text = true
 	box.add_child(effect_live)
-	effect_look = HBoxContainer.new()
-	effect_look.add_theme_constant_override("separation", ROW_SEP)
+	effect_look = HFlowContainer.new()
+	effect_look.add_theme_constant_override("h_separation", ROW_SEP)
+	effect_look.add_theme_constant_override("v_separation", ROW_SEP)
 	box.add_child(effect_look)
-	effect_metrics = HBoxContainer.new()
-	effect_metrics.add_theme_constant_override("separation", ROW_SEP)
+	effect_metrics = HFlowContainer.new()
+	effect_metrics.add_theme_constant_override("h_separation", ROW_SEP)
+	effect_metrics.add_theme_constant_override("v_separation", ROW_SEP)
 	box.add_child(effect_metrics)
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", ROW_SEP)
+	var actions := HFlowContainer.new()
+	actions.add_theme_constant_override("h_separation", ROW_SEP)
+	actions.add_theme_constant_override("v_separation", ROW_SEP)
 	effect_play_button = _text_button("PAUSA", _toggle_effect_play)
 	actions.add_child(effect_play_button)
 	actions.add_child(_text_button("REPLAY", _replay_effect))
@@ -2147,6 +2230,9 @@ func _build_effect_ui(theme: Theme, root: Control) -> void:
 	actions.add_child(_text_button("LAB TIOVIVO", _show_lab))
 	actions.add_child(_text_button("LAB PATH", _show_path_lab))
 	actions.add_child(_text_button("LAB ISLA", _show_island_lab))
+	actions.add_child(_text_button("LAB DIRT", _show_dirt_lab))
+	actions.add_child(_text_button("LAB ESCENA", _show_cinematic_lab))
+	actions.add_child(_text_button("LAB PEN", _show_starter_pen_lab))
 	actions.add_child(_text_button("MENU", main.dev_client.leave_bench))
 	effect_status = Label.new()
 	effect_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2156,6 +2242,7 @@ func _build_effect_ui(theme: Theme, root: Control) -> void:
 	box.add_child(actions)
 	effect_bar.add_child(box)
 	root.add_child(effect_bar)
+	LabLayout.bind(root, effect_rail, effect_bar, EFFECT_LAYOUT)
 
 
 ## Fills effect_list buttons from EffectTune catalog.
@@ -2193,10 +2280,14 @@ func _select_effect(id: String) -> void:
 ## Pushes EffectTune fields into effect inspector controls.
 func _fill_effect() -> void:
 	_fill = true
+	# Detach now so the deferred refit measures only the new rows.
 	for child in effect_metrics.get_children():
+		effect_metrics.remove_child(child)
 		child.queue_free()
 	for child in effect_look.get_children():
+		effect_look.remove_child(child)
 		child.queue_free()
+	_refit_effect_bar()
 	effect_spins.clear()
 	effect_clip_box = null
 	effect_fx_box = null
@@ -2231,6 +2322,14 @@ func _fill_effect() -> void:
 		effect_spins[field] = box2
 	_fill = false
 	_sync_effect_live()
+
+
+## Refits the effect bar after its metric rows change so the actions row stays on screen.
+func _refit_effect_bar() -> void:
+	if effect_bar == null or effect_rail == null:
+		return
+	var root: Control = main.ui.get_child(0)
+	LabLayout.fit_bar.call_deferred(root, effect_rail, effect_bar, EFFECT_LAYOUT)
 
 
 ## Populates clip and FX option rows for the armed effect.
@@ -2856,6 +2955,12 @@ func _show_throng() -> void:
 		path_lab.close()
 	if island_lab != null:
 		island_lab.close()
+	if dirt_lab != null:
+		dirt_lab.close()
+	if cinematic_lab != null:
+		cinematic_lab.close()
+	if starter_pen_lab != null:
+		starter_pen_lab.close()
 	_restore_island_camera()
 	rail.visible = false
 	bar.visible = false
@@ -2905,6 +3010,12 @@ func _show_props() -> void:
 		path_lab.close()
 	if island_lab != null:
 		island_lab.close()
+	if dirt_lab != null:
+		dirt_lab.close()
+	if cinematic_lab != null:
+		cinematic_lab.close()
+	if starter_pen_lab != null:
+		starter_pen_lab.close()
 	_restore_island_camera()
 	if throng_rail:
 		throng_rail.visible = false
@@ -2938,6 +3049,12 @@ func _show_effects() -> void:
 		path_lab.close()
 	if island_lab != null:
 		island_lab.close()
+	if dirt_lab != null:
+		dirt_lab.close()
+	if cinematic_lab != null:
+		cinematic_lab.close()
+	if starter_pen_lab != null:
+		starter_pen_lab.close()
 	_restore_island_camera()
 	rail.visible = false
 	bar.visible = false
@@ -2967,6 +3084,12 @@ func _show_path_lab() -> void:
 	lab_mode = false
 	if island_lab != null:
 		island_lab.close()
+	if dirt_lab != null:
+		dirt_lab.close()
+	if cinematic_lab != null:
+		cinematic_lab.close()
+	if starter_pen_lab != null:
+		starter_pen_lab.close()
 	_restore_island_camera()
 	rail.visible = false
 	bar.visible = false
@@ -3004,6 +3127,12 @@ func _show_island_lab() -> void:
 	lab_mode = false
 	if path_lab != null:
 		path_lab.close()
+	if dirt_lab != null:
+		dirt_lab.close()
+	if cinematic_lab != null:
+		cinematic_lab.close()
+	if starter_pen_lab != null:
+		starter_pen_lab.close()
 	if main != null and main.cam_rig != null:
 		_island_cam_zoom = main.cam_rig.zoom_level
 		_island_cam_pos = main.camera.position
@@ -3029,6 +3158,126 @@ func _show_island_lab() -> void:
 	_paint_ground()
 	if island_lab != null:
 		island_lab.open()
+	queue_redraw()
+	_refresh_status()
+
+
+## Switches UI to throng dirt mask lab (per-frame nudge + save).
+func _show_dirt_lab() -> void:
+	throng_mode = false
+	effect_mode = false
+	lab_mode = false
+	if path_lab != null:
+		path_lab.close()
+	if island_lab != null:
+		island_lab.close()
+	if cinematic_lab != null:
+		cinematic_lab.close()
+	if starter_pen_lab != null:
+		starter_pen_lab.close()
+	_restore_island_camera()
+	rail.visible = false
+	bar.visible = false
+	if throng_rail:
+		throng_rail.visible = false
+	if throng_bar:
+		throng_bar.visible = false
+	if effect_rail:
+		effect_rail.visible = false
+	if effect_bar:
+		effect_bar.visible = false
+	if lab_rail:
+		lab_rail.visible = false
+	if lab_bar:
+		lab_bar.visible = false
+	if effect_ring:
+		effect_ring.visible = false
+	_hide_effect_need_bars()
+	_clear_placed()
+	main.world_drawer.paint_props([])
+	_paint_ground()
+	if dirt_lab != null:
+		dirt_lab.open()
+	queue_redraw()
+	_refresh_status()
+
+
+## Switches UI to cinematic sequence lab (JSON draft + live preview).
+func _show_cinematic_lab() -> void:
+	throng_mode = false
+	effect_mode = false
+	lab_mode = false
+	if path_lab != null:
+		path_lab.close()
+	if island_lab != null:
+		island_lab.close()
+	if dirt_lab != null:
+		dirt_lab.close()
+	if starter_pen_lab != null:
+		starter_pen_lab.close()
+	_restore_island_camera()
+	rail.visible = false
+	bar.visible = false
+	if throng_rail:
+		throng_rail.visible = false
+	if throng_bar:
+		throng_bar.visible = false
+	if effect_rail:
+		effect_rail.visible = false
+	if effect_bar:
+		effect_bar.visible = false
+	if lab_rail:
+		lab_rail.visible = false
+	if lab_bar:
+		lab_bar.visible = false
+	if effect_ring:
+		effect_ring.visible = false
+	_hide_effect_need_bars()
+	_clear_placed()
+	main.world_drawer.paint_props([])
+	_paint_ground()
+	if cinematic_lab != null:
+		cinematic_lab.open()
+	queue_redraw()
+	_refresh_status()
+
+
+## Switches UI to starter pen obstacle lab (trees / rocks / gate).
+func _show_starter_pen_lab() -> void:
+	throng_mode = false
+	effect_mode = false
+	lab_mode = false
+	if path_lab != null:
+		path_lab.close()
+	if island_lab != null:
+		island_lab.close()
+	if dirt_lab != null:
+		dirt_lab.close()
+	# Close cinematic only — do not close starter_pen_lab before opening it.
+	if cinematic_lab != null:
+		cinematic_lab.close()
+	_restore_island_camera()
+	rail.visible = false
+	bar.visible = false
+	if throng_rail:
+		throng_rail.visible = false
+	if throng_bar:
+		throng_bar.visible = false
+	if effect_rail:
+		effect_rail.visible = false
+	if effect_bar:
+		effect_bar.visible = false
+	if lab_rail:
+		lab_rail.visible = false
+	if lab_bar:
+		lab_bar.visible = false
+	if effect_ring:
+		effect_ring.visible = false
+	_hide_effect_need_bars()
+	_clear_placed()
+	# StarterPenLab.open() soft-resets to tier-0 island and paints pen props.
+	if starter_pen_lab != null:
+		starter_pen_lab.open()
 	queue_redraw()
 	_refresh_status()
 
@@ -3141,6 +3390,7 @@ func _advance() -> void:
 		play_ms = now
 	var dt := minf(float(now - play_ms) / 1000.0, MAX_FRAME_DT)
 	play_ms = now
+	frame_dt = dt
 	if throng_mode and playing and clip_name != "":
 		play_t += dt
 	if effect_mode and effect_playing and effect_id != "":
@@ -3849,6 +4099,12 @@ func _show_lab() -> void:
 		path_lab.close()
 	if island_lab != null:
 		island_lab.close()
+	if dirt_lab != null:
+		dirt_lab.close()
+	if cinematic_lab != null:
+		cinematic_lab.close()
+	if starter_pen_lab != null:
+		starter_pen_lab.close()
 	_restore_island_camera()
 	rail.visible = false
 	bar.visible = false
@@ -3881,11 +4137,6 @@ func _show_lab() -> void:
 ## Builds carousel tuning rail and lab action bar.
 func _build_lab_ui(theme: Theme, root: Control) -> void:
 	lab_rail = PanelContainer.new()
-	lab_rail.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	lab_rail.offset_left = PANEL_MARGIN
-	lab_rail.offset_top = PANEL_MARGIN
-	lab_rail.offset_right = LAB_RAIL_RIGHT
-	lab_rail.offset_bottom = -PANEL_MARGIN
 	lab_rail.mouse_filter = Control.MOUSE_FILTER_STOP
 	lab_rail.theme = theme
 	lab_rail.visible = false
@@ -4057,11 +4308,6 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 	v.add_child(spawn_row)
 
 	lab_bar = PanelContainer.new()
-	lab_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	lab_bar.offset_left = LAB_BAR_LEFT
-	lab_bar.offset_top = LAB_BAR_TOP
-	lab_bar.offset_right = -PANEL_MARGIN
-	lab_bar.offset_bottom = -PANEL_MARGIN
 	lab_bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	lab_bar.theme = theme
 	lab_bar.visible = false
@@ -4071,8 +4317,9 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 	lab_name.text = "LABORATORIO TIOVIVO"
 	lab_name.clip_text = true
 	box.add_child(lab_name)
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", ROW_SEP)
+	var actions := HFlowContainer.new()
+	actions.add_theme_constant_override("h_separation", ROW_SEP)
+	actions.add_theme_constant_override("v_separation", ROW_SEP)
 	actions.add_child(_text_button("PAUSA/PLAY", _lab_toggle_run))
 	actions.add_child(_text_button("STEP", _lab_step_once))
 	actions.add_child(_text_button("RESET", func(): _lab_reset_state(true)))
@@ -4083,6 +4330,9 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 	actions.add_child(_text_button("EFFECTS", _show_effects))
 	actions.add_child(_text_button("LAB PATH", _show_path_lab))
 	actions.add_child(_text_button("LAB ISLA", _show_island_lab))
+	actions.add_child(_text_button("LAB DIRT", _show_dirt_lab))
+	actions.add_child(_text_button("LAB ESCENA", _show_cinematic_lab))
+	actions.add_child(_text_button("LAB PEN", _show_starter_pen_lab))
 	actions.add_child(_text_button("MENU", main.dev_client.leave_bench))
 	lab_status = Label.new()
 	lab_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -4092,6 +4342,23 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 	box.add_child(actions)
 	lab_bar.add_child(box)
 	root.add_child(lab_bar)
+	(
+		LabLayout
+		. bind(
+			root,
+			lab_rail,
+			lab_bar,
+			{
+				"rail_frac": 0.32,
+				"rail_min": 180.0,
+				"rail_max": 380.0,
+				"bar_frac": 0.28,
+				"bar_min": 100.0,
+				"bar_max": 240.0,
+				"rail_full_height": true,
+			}
+		)
+	)
 
 
 ## Centered section title for lab tuning groups.

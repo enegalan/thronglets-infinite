@@ -75,12 +75,35 @@ const RIDE_DEFAULT_FRAMES := 8
 const BIG_PROP_FRAME_BASE := 96
 ## Atlas frame where small props start (indexed by icon id).
 const SMALL_PROP_FRAME_BASE := 24
+
 ## Bites on a fresh apple (shows the whole-apple prop frame).
 const APPLE_BITES := 3
-## Egg shake playback rate when the egg tune has no fps (fps).
-const EGG_FPS := 4.0
-## Number of frames in the egg shake loop.
-const EGG_SHAKE_FRAMES := 2
+## Egg sheet indices (AnimTune "egg"): whole egg, then its left and right wiggle.
+const EGG_WHOLE := 0
+## Cracked egg, then its left and right wiggle.
+const EGG_CRACKED := 3
+## Thronglet peeking out of the shell.
+const EGG_PEEK := 6
+## Empty shell after the hop.
+const EGG_EMPTY := 7
+## Glow outline on a tap of the whole egg.
+const EGG_GLOW := 8
+## Glow outline on a tap of the cracked egg.
+const EGG_CRACKED_GLOW := 9
+## First frame of the landing shine and sparkle.
+const EGG_SHINE := 10
+## Frames in the landing shine.
+const EGG_SHINE_N := 4
+## Idle wiggle period (s): one lean left, then one lean right.
+const EGG_WIGGLE_CYCLE := 1.0
+## Cycle time of the left lean (s).
+const EGG_WIGGLE_LEFT_AT := 0.1
+## Cycle time of the right lean (s).
+const EGG_WIGGLE_RIGHT_AT := 0.3
+## Length of each lean (s).
+const EGG_WIGGLE_T := 0.1
+## Per-egg phase offset of the wiggle so two eggs do not move together (s per id).
+const EGG_WIGGLE_SEED := 0.37
 
 ## Catalog icon ids mapped to rows in the large building/prop atlas band.
 const _BIG := {
@@ -188,9 +211,24 @@ func frame(i: int, time: float) -> int:
 	if sim.held_kind == "thronglet" and i == sim.held_ref:
 		return ThrongClips.frame_at("ThrongA_Default", 0)
 	# Declared cinematic beats outrank ambient pools (frozen stare, etc.).
+	# While a beat move is in progress, pose clips slide without gait — use walk/run.
 	var seq_clip: String = sim.cinematic_seq.clip_for(i)
 	if seq_clip != "":
-		return ThrongClips.frame_at(seq_clip, int(sim.cinematic_seq.beat_t * CLIP_FPS + float(i)))
+		if sim.cinematic_seq.moving(i):
+			if _cinematic_gait_clip(seq_clip):
+				var gait_fps := (
+					PANIC_CLIP_FPS
+					if seq_clip.find("Panic") >= 0 or seq_clip.find("FreakOut") >= 0
+					else CLIP_FPS
+				)
+				return ThrongClips.frame_at(seq_clip, int(time * gait_fps + float(i)))
+			return walk_clip(i, time, sim)
+		var seq_tick := int(sim.cinematic_seq.beat_t * CLIP_FPS)
+		if sim.cinematic_seq.beat_once():
+			return ThrongClips.frame_at(
+				seq_clip, mini(seq_tick, ThrongClips.frame_count(seq_clip) - 1)
+			)
+		return ThrongClips.frame_at(seq_clip, seq_tick + i)
 	if sim.frozen:
 		# 0–300 ms stagger by index (cinematic §2).
 		var stare_t := time + float(i) * STARE_STAGGER
@@ -376,6 +414,17 @@ func frame(i: int, time: float) -> int:
 	return clip_pool(ThrongClips.IDLE_CALM, i, time, HOLD_IDLE, "ThrongA_Default")
 
 
+## True when [param clip] is already a walk/run body (use it while cinematic-moving).
+func _cinematic_gait_clip(clip: String) -> bool:
+	return (
+		clip.find("Walk") >= 0
+		or clip.find("PanicRun") >= 0
+		or clip.find("PanicRunFire") >= 0
+		or clip.find("FreakOut") >= 0
+		or clip.find("Step") >= 0
+	)
+
+
 ## Walk cycle frame for throng [param i] from facing and needs.
 func walk_clip(i: int, time: float, sim: ThrongletSim) -> int:
 	var tick := int(time * CLIP_FPS + float(i))
@@ -491,17 +540,30 @@ func apple_frame(it: Dictionary) -> int:
 	return AnimTune.sheet_frame("apple_bite", clampi(2 - bites, 0, 2))
 
 
-## Egg hatch/shake animation metadata for item [param it].
+## Egg animation metadata for item [param it]: landing shine, tap glow, idle wiggle,
+## the thronglet peeking out and the empty shell (frames from SimEggHatch timers).
 func egg_anim(it: Dictionary, time: float) -> Dictionary:
-	var stage := int(it.get("hatch", 0))
-	var idx := 0
-	if float(it.get("shake", 0.0)) > 0.0:
-		var egg_fps := float(AnimTune.get_tune("egg").get("fps", EGG_FPS))
-		idx = 1 + posmod(int(time * egg_fps), EGG_SHAKE_FRAMES)
-	elif stage >= 3:
-		idx = 4
-	elif stage >= 1:
-		idx = 3
+	var cracked := int(it.get("hatch", 0)) >= 1
+	var idx := EGG_WHOLE
+	if float(it.get("shell", 0.0)) > 0.0:
+		idx = EGG_EMPTY
+	elif float(it.get("inside", 0.0)) > 0.0:
+		idx = EGG_PEEK
+	elif float(it.get("glow", 0.0)) > 0.0:
+		idx = EGG_CRACKED_GLOW if cracked else EGG_GLOW
+	elif float(it.get("shine", 0.0)) > 0.0:
+		var shown := SimEggHatch.SHINE_T - float(it.shine)
+		var step := clampi(int(shown / SimEggHatch.SHINE_T * EGG_SHINE_N), 0, EGG_SHINE_N - 1)
+		idx = EGG_SHINE + step
+	else:
+		var base := EGG_CRACKED if cracked else EGG_WHOLE
+		idx = base
+		if float(it.get("air", 0.0)) <= 0.0:
+			var beat := fposmod(time + float(it.get("id", 0)) * EGG_WIGGLE_SEED, EGG_WIGGLE_CYCLE)
+			if beat >= EGG_WIGGLE_LEFT_AT and beat < EGG_WIGGLE_LEFT_AT + EGG_WIGGLE_T:
+				idx = base + 1
+			elif beat >= EGG_WIGGLE_RIGHT_AT and beat < EGG_WIGGLE_RIGHT_AT + EGG_WIGGLE_T:
+				idx = base + 2
 	return {"frame": AnimTune.sheet_frame("egg", idx), "id": "egg", "idx": idx}
 
 

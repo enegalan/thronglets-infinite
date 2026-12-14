@@ -61,8 +61,23 @@ func _run() -> void:
 	print(
 		"milestone8=", sim.dialogue._milestone_at(8), " milestone9=", sim.dialogue._milestone_at(9)
 	)
+	# The escape from the tutorial clearing is the first step; past the list the ladder
+	# goes on with population, then energy.
+	var first: Dictionary = sim.dialogue._milestone_at(0)
+	var size: int = sim.dialogue._milestone_defs().size()
+	var past: Dictionary = sim.dialogue._milestone_at(size)
+	var next: Dictionary = sim.dialogue._milestone_at(size + 1)
+	var ladder_ok: bool = (
+		str(first.kind) == "escape" and str(past.kind) == "pop" and str(next.kind) == "gem"
+	)
+	print("ladder first=%s past=%s next=%s" % [first, past, next])
 	var ok: bool = (
-		r0 == 170.0 and r3 > 252.0 and r8 > r3 and land8 > land3 and sim.chunks.size() > 1
+		r0 == 170.0
+		and r3 > 252.0
+		and r8 > r3
+		and land8 > land3
+		and sim.chunks.size() > 1
+		and ladder_ok
 	)
 	print("PASS" if ok else "FAIL")
 	quit(0 if ok else 1)

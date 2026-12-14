@@ -330,8 +330,11 @@ func count_mine_nodes(cx: int, cy: int) -> int:
 
 
 ## Places super and standard mine nodes on a chunk if sparse.
+## Starter island (land_tier 0) stays ore-node free until the island expands.
 func seed_mine_nodes(cx: int, cy: int) -> void:
 	if bool(sim.sandbox_mode):
+		return
+	if int(sim.land_tier) < 1:
 		return
 	var ck: String = sim.spatial._ck(cx, cy)
 	if not sim.chunks.has(ck):
@@ -379,6 +382,11 @@ func seed_mine_nodes(cx: int, cy: int) -> void:
 func mine_spot_ok(cx: int, cy: int, lx: int, ly: int, tiles, mid_min: float) -> bool:
 	var clear_span := IslandLabTune.nest_i("mines", "clear_span", MINE_CLEAR_SPAN)
 	var building_clear := IslandLabTune.nest_f("mines", "building_clear", MINE_BUILDING_CLEAR)
+	var spot_wx := float((cx * Catalog.CHUNK + lx) * Catalog.TILE + HALF_TILE)
+	var spot_wy := float((cy * Catalog.CHUNK + ly) * Catalog.TILE + HALF_TILE)
+	# Keep the egg/tutorial clearing free — mid_min alone is inside SPAWN_CLEAR.
+	if near_spawn(spot_wx, spot_wy):
+		return false
 	for oy in range(-clear_span, clear_span + 1):
 		for ox in range(-clear_span, clear_span + 1):
 			var nx := lx + ox
@@ -762,7 +770,7 @@ func top_up_island(cx: int, cy: int, groves: Array[Vector2], rocks: Array[Vector
 	)
 	var ore_rocks := count_ore_rocks_on(cx, cy)
 	var stones_cap := int(want.stones)
-	var ore_cap := mini(int(want.ore), stones_cap)
+	var ore_cap := mini(int(want.ore), stones_cap) if int(sim.land_tier) >= 1 else 0
 	var guard := 0
 	while trees < int(want.trees) and guard < TOP_UP_TREE_TRIES:
 		guard += 1
@@ -829,7 +837,7 @@ func _top_up_scan(
 		float(cx * Catalog.CHUNK * Catalog.TILE), float(cy * Catalog.CHUNK * Catalog.TILE)
 	)
 	var stones_cap := int(want.stones)
-	var ore_cap := mini(int(want.ore), stones_cap)
+	var ore_cap := mini(int(want.ore), stones_cap) if int(sim.land_tier) >= 1 else 0
 	for ly in Catalog.CHUNK:
 		for lx in Catalog.CHUNK:
 			if trees >= int(want.trees) and stones >= stones_cap and ore_rocks >= ore_cap:
@@ -904,7 +912,7 @@ func decorate_fresh(spots: Array[Vector2]) -> void:
 		var tally: Dictionary = tallies[ck]
 		var want_trees := int(tally.want.trees)
 		var want_stones := int(tally.want.stones)
-		var want_ore := mini(int(tally.want.ore), want_stones)
+		var want_ore := mini(int(tally.want.ore), want_stones) if int(sim.land_tier) >= 1 else 0
 		var lx: int = int(sim.spatial._cell_of(spot.x)) - c.x * Catalog.CHUNK
 		var ly: int = int(sim.spatial._cell_of(spot.y)) - c.y * Catalog.CHUNK
 		var roll := float(sim.spatial._rand(c.x, c.y, lx, ly, SALT_FRESH_ROLL))
@@ -970,7 +978,8 @@ func scatter_island(cx: int, cy: int, do_top_up: bool = true) -> void:
 	var trees_cap := int(want.trees)
 	var stones_cap := int(want.stones)
 	# Ore rocks consume stone slots; never target more ore than the stone budget.
-	var ore_cap := mini(int(want.ore), stones_cap)
+	# No ore on the starter island until land_tier grows (gate / expansion).
+	var ore_cap := mini(int(want.ore), stones_cap) if int(sim.land_tier) >= 1 else 0
 	var trees_n := 0
 	var stones_n := 0
 	var ore_n := 0
@@ -1156,7 +1165,8 @@ func shape_island() -> int:
 					tiles[idx] = Catalog.TILE_VOID
 					chunk_changed = true
 		if chunk_changed or was_new:
-			if cx == 0 and cy == 0 and not bool(sim.sandbox_mode):
+			# Dry starter clearing (tier 0): water appears once the island expands.
+			if cx == 0 and cy == 0 and not bool(sim.sandbox_mode) and int(sim.land_tier) >= 1:
 				tiles = paint_water(tiles, 0, 0)
 			sim.chunks[ck].tiles = tiles
 			sim.chunks[ck].base = tiles.duplicate()

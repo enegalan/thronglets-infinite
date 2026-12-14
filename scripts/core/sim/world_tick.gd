@@ -9,10 +9,6 @@ const PLANT_FEATURE_CLEAR := 6.0
 ## A queued tree seed is dropped if any building lies within this radius (px).
 const PLANT_BUILDING_CLEAR := 10.0
 
-# --- Egg ---
-## Downward acceleration of an airborne egg (px/s^2); tuned empirically.
-const EGG_GRAVITY := 220.0
-
 # --- Building loot ---
 ## Padding past a building's south edge when its loot spot is blocked (px, half a tile).
 const LOOT_APPROACH_PAD := 8.0
@@ -44,6 +40,8 @@ const CURER_FED_RATE := 1.5
 const CURER_CLEAN_RATE := 5.0
 ## Seconds between curer heal sounds while someone is in range.
 const CURER_SND_COOLDOWN := 5.0
+## Downward acceleration of a falling rock (px/s^2). Lands with no bounce.
+const ROCK_GRAVITY := 380.0
 
 # --- Monoliths ---
 ## Default monolith spawn animation length when a feature lacks spawn_dur (s); matches dialogue.gd.
@@ -98,23 +96,6 @@ func _try_plant_tree(x: float, y: float) -> void:
 	sim.world_entities._add_feature(Catalog.FEAT_TREE, x, y, 1, 0, true)
 
 
-## Airborne egg item fall and landing prompt when it touches ground.
-func _tick_egg(it: Dictionary, dt: float) -> void:
-	it.shake = maxf(0.0, float(it.get("shake", 0.0)) - dt)
-	var air = float(it.get("air", 0.0))
-	if air <= 0.0:
-		return
-	var fall = float(it.get("fall", 0.0)) + EGG_GRAVITY * dt
-	it.fall = fall
-	air = maxf(0.0, air - fall * dt)
-	it.air = air
-	if air <= 0.0:
-		it.air = 0.0
-		it.fall = 0.0
-		sim.notes.append("TOCA EL HUEVO CON LA MANO PARA AYUDAR.")
-		sim.sfx_queue.append("egg_land")
-
-
 ## South footprint edge used as haul loot approach point for a building.
 func _loot_spot(b: Dictionary) -> Vector2:
 	var size = Catalog.footprint_for_building(int(b.kind))
@@ -167,6 +148,7 @@ func _tick_props(dt: float) -> void:
 	for feat in sim.features:
 		if feat.dead:
 			continue
+		_tick_falling_rock(feat, dt)
 		var kind = int(feat.kind)
 		if kind == Catalog.FEAT_FIRE:
 			var ids = sim.spatial.query_radius(float(feat.x), float(feat.y), FIRE_RADIUS)
@@ -208,6 +190,23 @@ func _tick_props(dt: float) -> void:
 				if float(feat.snd) <= 0.0:
 					feat.snd = CURER_SND_COOLDOWN
 					sim.sfx_queue.append("heal")
+
+
+## Integrates a released rock's air with gravity and snaps to rest on the ground.
+func _tick_falling_rock(feat: Dictionary, dt: float) -> void:
+	if int(feat.kind) != Catalog.FEAT_ROCK:
+		return
+	var air := float(feat.get("air", 0.0))
+	if air <= 0.0 or bool(feat.get("lifted", false)):
+		return
+	var vz := float(feat.get("vz", 0.0)) + ROCK_GRAVITY * dt
+	air -= vz * dt
+	if air <= 0.0:
+		feat.air = 0.0
+		feat.vz = 0.0
+		return
+	feat.vz = vz
+	feat.air = air
 
 
 ## Advances monolith spawn animation and fires _touch_monolith when a living agent enters range.

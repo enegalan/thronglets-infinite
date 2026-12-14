@@ -224,8 +224,8 @@ func start_saw_cut() -> void:
 ## Eye tool click: select thronglet or use tool.
 func world_click() -> void:
 	var sim: ThrongletSim = ThrongletSimServer
-	var aim = aim_thronglet(false)
-	var tid = sim.spatial.find_thronglet(aim.x, aim.y, EYE_PICK_RADIUS, false)
+	var aim = aim_thronglet(true)
+	var tid = sim.spatial.find_thronglet(aim.x, aim.y, EYE_PICK_RADIUS, true)
 	if (
 		tid >= 0
 		and (sim.mito_t[tid] > 0.0 or sim.mito_charge[tid] > 0.0 or sim.building_sim.indoors(tid))
@@ -254,11 +254,16 @@ func world_click() -> void:
 ## Selects [param tid], centers the camera, and eases zoom in.
 func select_thronglet(tid: int) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
+	if tid < 0 or tid >= sim.slot_count or sim.state[tid] != Catalog.ST_LIVING:
+		return
 	host.market_open = false
 	host.market_sig = ""
 	host.selected = tid
 	host.selected_bld = -1
-	if tid < 0 or tid >= sim.slot_count or sim.state[tid] == Catalog.ST_VACANT:
+	host.need_t = 0.0
+	sim.tutorial.notify_by(tid, "tapped")
+	# The tutorial camera stays put: no follow zoom on a tap.
+	if host.cam_rig.locked:
 		return
 	host.cam_rig.clear_pan_goal()
 	host.cam_rig.request_zoom_in()
@@ -471,7 +476,7 @@ func hand_release() -> void:
 			if (
 				short_click
 				and pending_click_id < sim.slot_count
-				and sim.state[pending_click_id] != Catalog.ST_VACANT
+				and sim.state[pending_click_id] == Catalog.ST_LIVING
 			):
 				select_thronglet(pending_click_id)
 			else:
@@ -600,7 +605,6 @@ func drop_on_island() -> bool:
 		host.kit_tab_row,
 		host.market_panel,
 		host.gaze_panel,
-		host.game_flow.slots_panel,
 		host.game_flow.menu_dim
 	]:
 		if panel != null and panel.visible and panel.get_global_rect().has_point(mouse):

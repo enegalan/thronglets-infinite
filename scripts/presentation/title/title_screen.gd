@@ -133,11 +133,8 @@ func show_title() -> void:
 	if host.kit_panel:
 		if on_set_kit_shown.is_valid():
 			on_set_kit_shown.call(false)
-	if host.game_flow != null:
-		if host.game_flow.slots_panel:
-			host.game_flow.slots_panel.visible = false
-		if host.game_flow.menu_dim:
-			host.game_flow.menu_dim.visible = false
+	if host.game_flow != null and host.game_flow.menu_dim:
+		host.game_flow.menu_dim.visible = false
 	if host.settings_menu != null:
 		host.settings_menu.hide_pause_shell()
 	if host.video_lib != null and host.video_lib.video_library != null:

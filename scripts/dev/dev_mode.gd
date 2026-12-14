@@ -51,10 +51,14 @@ var shot_market := false
 var shot_outline := false
 ## Capture pass highlights violent death residue.
 var shot_blood := false
+## Capture pass highlights starve/crush `ThrongA_Default_Ghost` pops.
+var shot_ghost := false
 ## Capture pass highlights building CapacityMeter bars (partial/full/LLENO).
 var shot_capacity := false
 ## Capture pass exercises cinematic sequence director (unlock + hold + who).
 var shot_cinematic := false
+## --shot-tutorial: plays the intro tutorial with the live HUD (TutorialShots).
+var shot_tutorial := false
 
 ## World point the marketing camera orbits.
 var shot_focus := Vector2(256, 256)
@@ -98,8 +102,10 @@ static func from_cmdline(sim) -> DevMode:
 	dev.shot_market = args.has("--shot-market")
 	dev.shot_outline = args.has("--shot-outline")
 	dev.shot_blood = args.has("--shot-blood")
+	dev.shot_ghost = args.has("--shot-ghost")
 	dev.shot_capacity = args.has("--shot-capacity")
 	dev.shot_cinematic = args.has("--shot-cinematic")
+	dev.shot_tutorial = args.has("--shot-tutorial")
 	dev.shot_mode = (
 		args.has("--shot")
 		or dev.shot_fx
@@ -116,8 +122,10 @@ static func from_cmdline(sim) -> DevMode:
 		or dev.shot_market
 		or dev.shot_outline
 		or dev.shot_blood
+		or dev.shot_ghost
 		or dev.shot_capacity
 		or dev.shot_cinematic
+		or dev.shot_tutorial
 	)
 	return dev
 
@@ -180,9 +188,13 @@ func start(sim) -> void:
 		harness._prep_shot_outline()
 	elif shot_blood:
 		harness._prep_shot_blood()
+	elif shot_ghost:
+		harness._prep_shot_ghost()
 	elif shot_capacity:
 		harness._prep_shot_capacity()
 	elif shot_cinematic:
 		harness._prep_shot_cinematic()
+	elif shot_tutorial:
+		harness._prep_shot_tutorial()
 	else:
 		harness._prep_shot_world()

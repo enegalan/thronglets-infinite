@@ -3,9 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://cfljtc41uxakd" path="res://resources/ui/market/frame.png" id="1_5b1sg"]
 [ext_resource type="PackedScene" uid="uid://duv6ksj18uip6" path="res://scenes/hud/MarketOfferRow.tscn" id="3_offer"]
 [ext_resource type="PackedScene" path="res://scenes/hud/MarketEmptyRow.tscn" id="4_empty"]
-
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_3k3ai"]
-load_path = "res://.godot/imported/title_plank.png-cc1ddaffbdadcbbcbf745825469e5664.ctex"
+[ext_resource type="Texture2D" uid="uid://7ydld35m7ecd" path="res://resources/ui/market/title_plank.png" id="2_plank"]
 
 [node name="MarketPanel" type="Control" unique_id=4106668]
 unique_name_in_owner = true
@@ -94,7 +92,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = SubResource("CompressedTexture2D_3k3ai")
+texture = ExtResource("2_plank")
 
 [node name="TitleLabel" type="Label" parent="MarketStack/MarketTitle" unique_id=1282985583]
 unique_name_in_owner = true

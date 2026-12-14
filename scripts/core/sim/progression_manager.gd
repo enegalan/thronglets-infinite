@@ -84,6 +84,9 @@ static func pollution_percent(sim) -> float:
 static func can_unlock(sim, id: String) -> bool:
 	if bool(sim.unlocks.get(id, false)):
 		return false
+	# The intro tutorial hands out the care tools itself.
+	if sim.tutorial.withholds(id):
+		return false
 	# Market catalog entries are bought with gems; never auto-granted by conditions.
 	if Catalog.MARKET.has(id):
 		return false
@@ -105,7 +108,7 @@ static func replaced_by_unlocked(sim, id: String) -> bool:
 	return false
 
 
-## Returns the catalog id that replaces a legacy tool, if any.
+## Catalog id that replaces [param id], or empty when nothing does.
 static func replacement_for(_sim, id: String) -> String:
 	for e in ProgressionCatalog.CATALOG:
 		if str(e.get("replaces", "")) == id:
@@ -318,7 +321,7 @@ static func apply_progression_hooks(sim, announce: bool = true) -> void:
 ## Celebration, sfx, and talk queued when an unlock fires.
 static func _on_granted(sim, id: String) -> void:
 	sim.sfx_queue.append("unlock_" + id)
-	sim.cinematic_seq.start("unlock_celebrate")
+	sim.cinematic_seq.start("unlock_celebrate", -1, false)
 	if Catalog.UNLOCK_TALK.has(id):
 		sim.dialogue._queue_talk(str(Catalog.UNLOCK_TALK[id]), {})
 	elif ProgressionCatalog.by_id(id).has("name"):
