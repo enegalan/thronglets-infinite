@@ -671,6 +671,7 @@ func _process(delta: float) -> void:
 	var _focus := get_viewport().gui_get_focus_owner()
 	var _typing := _focus is LineEdit or _focus is TextEdit
 	cam_rig.move(delta, _typing, false)
+	media.sync_zoom_audio(cam_rig.zoom_level)
 	# TODO: Condition looks hacky: str(sim.modal.get("event", "")) == "monolith_appear"
 	# Cinematic focus (e.g. monolith appearance)
 	if (
