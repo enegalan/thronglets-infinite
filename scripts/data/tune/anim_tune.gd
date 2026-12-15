@@ -48,6 +48,13 @@ const FRAME_SCALE := {
 		"1": 0.6,
 		"2": 0.6,
 	},
+	"shadow":
+	{
+		"0": 1.5,
+		"1": 1.8,
+		"2": 1.0,
+		"3": 1.0,
+	},
 }
 ## Per-frame positional nudges for world animation keys.
 const FRAME_OFF := {
@@ -67,6 +74,13 @@ const FRAME_OFF := {
 		"11": Vector2(2, 2),
 		"12": Vector2(2, 2),
 		"13": Vector2(2, 2),
+	},
+	"shadow":
+	{
+		"0": Vector2(2, 2),
+		"1": Vector2(3, 3),
+		"2": Vector2(2, 2),
+		"3": Vector2(2, 2),
 	},
 }
 ## Per-frame rotation overrides for world animation keys.
@@ -207,6 +221,14 @@ const META := {
 	"AURA": {"id": "aura", "label": "AURA", "group": "EFECTOS"},
 	"SPARK": {"id": "spark", "label": "CHISPA FX", "group": "EFECTOS"},
 	"SUDS": {"id": "suds", "label": "JABON", "group": "EFECTOS"},
+	"SHADOW":
+	{
+		"id": "shadow",
+		"label": "SOMBRA",
+		"group": "OBJETOS",
+		"where":
+		"Ground shadows, one frame per owner: 0 item, 1 rock, 2 bathtub, 3 roundabout. Scale multiplies the owner's sprite scale; offset is world px from the owner's draw point.",
+	},
 }
 
 ## Runtime world animation tune edits not yet saved.

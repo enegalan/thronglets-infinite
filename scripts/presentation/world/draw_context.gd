@@ -19,6 +19,8 @@ var draws: Array = []
 var egg_front: Array = []
 ## Items falling into void that must sit behind cliff-facing sprites.
 var void_back_draws: Array = []
+## Ground shadows flushed to the shadow layer under every sprite.
+var shadow_draws: Array = []
 ## Kit-drag and placement ghosts rendered on top of sorted world props.
 var drag_front: Array = []
 

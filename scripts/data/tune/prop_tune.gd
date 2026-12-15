@@ -176,10 +176,11 @@ const FEATURE := {
 ## Loose item tuning, keyed by Catalog.ITEM_* kind. Omitted keys use the [default].
 ##   scale   float    Sprite scale multiplier. [1.0]
 ##   offset  Vector2  World px nudge for the sprite. [ZERO]
+##   shadow  float    Ground shadow width relative to the shared item shadow. [1.0]
 const ITEM := {
 	Catalog.ITEM_APPLE: {"scale": 0.15, "offset": Vector2(1.0, 1.0)},
 	Catalog.ITEM_BALL: {"scale": 0.25},
-	Catalog.ITEM_WOOD: {"scale": 0.5},
+	Catalog.ITEM_WOOD: {"scale": 0.5, "shadow": 0.65},
 	Catalog.ITEM_BONE: {"scale": 0.25, "offset": Vector2(1.0, 1.0)},
 	Catalog.ITEM_ORE: {"scale": 0.4},
 	Catalog.ITEM_TNT: {"scale": 0.25, "offset": Vector2(2.0, 2.0)},

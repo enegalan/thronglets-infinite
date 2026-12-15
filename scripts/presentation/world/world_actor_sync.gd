@@ -90,6 +90,13 @@ const KIT_GHOST_TINT := Color(1, 1, 1, 0.85)
 const HELD_HAND_OFFSET := Vector2(10, 6)
 ## Floor on sprite scale when converting outline offsets to screen pixels.
 const MIN_SPRITE_SCALE := 0.001
+## Items that keep a shadow while resting on the ground. Every other item casts one only
+## while airborne (a log flying out of a chop, a dropped bone).
+const RESTING_SHADOW_ITEMS := [Catalog.ITEM_APPLE, Catalog.ITEM_BALL, Catalog.ITEM_EGG]
+## Thronglet clip drawn as the shadow under every standing thronglet.
+const THRONG_SHADOW_CLIP := "Throng_Prop_Shadow_A"
+## Thronglet clips whose art already carries a baked ground shadow.
+const BAKED_SHADOW_CLIPS := ["ThrongA_Mitosis_Spritesheet"]
 ## Exterior outline on the building Sprite2D itself.
 const OUTLINE_SHADER := preload("res://scripts/shaders/sprite_outline.gdshader")
 
@@ -107,6 +114,8 @@ var anim_frames: ThrongAnimFrames
 var structure_tex: StructureTextures
 ## Per-building outline materials (uniforms differ when selected vs tool-target).
 var _bld_outline_mats: Dictionary = {}
+## Frame, scale and offset of the thronglet shadow, read once per sync.
+var _throng_shadow_look: Dictionary = {}
 
 
 ## Wires host, camera, drawer, and texture helpers.
@@ -139,6 +148,11 @@ func sync() -> void:
 	var far_view = ctx.far_view
 	ctx.drag_front = []
 	var drag_front: Array = ctx.drag_front
+	var shadow_draws: Array = ctx.shadow_draws
+	iso.refresh_shadow_tune()
+	var throng_shadow_frame := ThrongClips.frame_at(THRONG_SHADOW_CLIP, 0)
+	_throng_shadow_look = host.anim_frames.throng_sprite_look(throng_shadow_frame)
+	_throng_shadow_look["frame"] = throng_shadow_frame
 	# far_view only affects thronglet anim LOD — never batch features into a stale MultiMesh.
 	drawer.clear_feat_static()
 	for feat in sim.world_entities.features_in_rect(view):
@@ -196,6 +210,14 @@ func sync() -> void:
 				feat_off,
 				feat_rot
 			)
+			# Ore-filled rocks carry a dark base in their art and get no extra shadow.
+			if feat_kind == Catalog.FEAT_ROCK and int(feat.ore) == 0:
+				iso.push_shadow(
+					shadow_draws,
+					feat_at,
+					AssetFrames.SHADOW_ROCK,
+					Catalog.feature_sprite_scale(feat_kind, int(feat.ore))
+				)
 	for it in sim.items:
 		if it.dead or it.held:
 			continue
@@ -206,6 +228,13 @@ func sync() -> void:
 		var p2 = iso.item_draw_at(int(it.kind), world_pos)
 		if view.has_point(p2):
 			var lift = float(it.get("air", 0.0))
+			if not falling_void and (lift > 0.0 or RESTING_SHADOW_ITEMS.has(int(it.kind))):
+				iso.push_shadow(
+					shadow_draws,
+					p2,
+					AssetFrames.SHADOW_ITEM,
+					Catalog.item_shadow_scale(int(it.kind))
+				)
 			var item_frame = host.anim_frames.prop_frame(Catalog.icon_for_item(int(it.kind)))
 			var item_scale = Catalog.item_sprite_scale(int(it.kind))
 			var item_outline = (
@@ -434,6 +463,17 @@ func sync() -> void:
 					b_off,
 					b_rot
 				)
+			if b_kind == Catalog.BLD_TUB or b_kind == Catalog.BLD_ROUND:
+				iso.push_shadow(
+					shadow_draws,
+					draw_at,
+					(
+						AssetFrames.SHADOW_TUB
+						if b_kind == Catalog.BLD_TUB
+						else AssetFrames.SHADOW_ROUND
+					),
+					Catalog.building_sprite_scale(b_kind)
+				)
 			if b_kind == Catalog.BLD_FACTORY or b_kind == Catalog.BLD_FACTORY2:
 				iso.push_factory_pile(draws, b, draw_at)
 			if b_kind == Catalog.BLD_APPLE:
@@ -469,6 +509,12 @@ func sync() -> void:
 			hand_rot = AnimTune.frame_rot("egg", egg_idx)
 		if host.tool_controller.drop_on_island():
 			var hand_at = grid_at if Catalog.item_snaps_grid(int(hand.kind)) else free_at
+			iso.push_shadow(
+				shadow_draws,
+				iso.item_draw_at(int(hand.kind), hand_at),
+				AssetFrames.SHADOW_ITEM,
+				Catalog.item_shadow_scale(int(hand.kind))
+			)
 			iso.push_iso(
 				draws,
 				iso.item_draw_at(int(hand.kind), hand_at),
@@ -531,6 +577,13 @@ func sync() -> void:
 		var rock = sim.feature_by_id.get(sim.held_ref, {})
 		if not rock.is_empty():
 			if host.tool_controller.drop_on_island():
+				if int(rock.kind) == Catalog.FEAT_ROCK and int(rock.ore) == 0:
+					iso.push_shadow(
+						shadow_draws,
+						iso.feature_draw_at(int(rock.kind), grid_at, int(rock.ore)),
+						AssetFrames.SHADOW_ROCK,
+						Catalog.feature_sprite_scale(int(rock.kind), int(rock.ore))
+					)
 				iso.push_iso(
 					draws,
 					iso.feature_draw_at(int(rock.kind), grid_at, int(rock.ore)),
@@ -683,7 +736,7 @@ func sync() -> void:
 	push_corpse_blood_in_view(draws, sim, view)
 	if crowd_mode:
 		var crowd_ids: Array = sim.spatial.query_rect(view)
-		push_throng_crowd_draws(draws, crowd_ids, time, far_view)
+		push_throng_crowd_draws(draws, shadow_draws, crowd_ids, time, far_view)
 	else:
 		for id in visible_ids:
 			var i = int(id)
@@ -786,6 +839,8 @@ func sync() -> void:
 			draws[draws.size() - 1]["flip"] = host.anim_frames.throng_flip(i)
 			# Dirt is a needs signal — keep it at every zoom (far_view only LODs the clip).
 			draws[draws.size() - 1]["dirty"] = host.anim_frames.throng_dirty(sim.clean[i])
+			if not riding:
+				push_throng_shadow(shadow_draws, sim, i, pos, throng_frame)
 			# Suds only on the thronglet currently under the sponge (not prior wash targets).
 			if (
 				not sim.frozen
@@ -927,6 +982,7 @@ func sync() -> void:
 	draws.append_array(drag_front)
 	drawer.paint_props(draws)
 	drawer.write_void_draws(void_back_draws)
+	drawer.write_shadow_draws(shadow_draws)
 
 
 ## Caches default crowd animation frames once.
@@ -948,7 +1004,9 @@ func clear_throng_crowd() -> void:
 
 
 ## Low-LOD thronglet icons for dense views.
-func push_throng_crowd_draws(draws: Array, ids: Array, time: float, far_view: bool) -> void:
+func push_throng_crowd_draws(
+	draws: Array, shadow_draws: Array, ids: Array, time: float, far_view: bool
+) -> void:
 	# Cheap thronglet LOD into the shared prop draw list (y-sorted; every id is in-view).
 	# Special bodies (act / carry / timers / panic) still go through anim_frames.frame_lod.
 	# Riders keep seat pos / lift / sort / no-flip so the carousel still reads in crowd mode.
@@ -1021,6 +1079,8 @@ func push_throng_crowd_draws(draws: Array, ids: Array, time: float, far_view: bo
 		iso.push_iso(draws, pos, frame, tint, lift, throng_scale, sort_y, throng_outline)
 		draws[draws.size() - 1]["flip"] = flip
 		draws[draws.size() - 1]["dirty"] = host.anim_frames.throng_dirty(sim.clean[i])
+		if not riding:
+			push_throng_shadow(shadow_draws, sim, i, pos, frame)
 		# Carry must stay readable at any zoom — haul feedback is core gameplay.
 		if sim.state[i] == Catalog.ST_LIVING:
 			var haul_kind: int = int(host.anim_frames.carry_draw_kind(i))
@@ -1040,6 +1100,29 @@ func push_throng_crowd_draws(draws: Array, ids: Array, time: float, far_view: bo
 					carry_scale,
 					haul_sort
 				)
+
+
+## Pushes the ground shadow under living thronglet [param i] standing at world [param pos].
+## Skipped in the bathtub (its own shadow covers the seat) and on clips with a baked shadow.
+func push_throng_shadow(
+	shadow_draws: Array, sim: ThrongletSim, i: int, pos: Vector2, body_frame: int
+) -> void:
+	if sim.state[i] != Catalog.ST_LIVING or int(sim.act[i]) == ThrongletSim.ACT_BATH:
+		return
+	if BAKED_SHADOW_CLIPS.has(ThrongClips.clip_name_at(body_frame)):
+		return
+	var look := _throng_shadow_look
+	(
+		shadow_draws
+		. append(
+			{
+				"p": cam_rig.to_iso(pos + look.off),
+				"icon": int(look.frame),
+				"tint": Color.WHITE,
+				"scale": float(look.scale),
+			}
+		)
+	)
 
 
 ## True when a living thronglet is inside a visit building.

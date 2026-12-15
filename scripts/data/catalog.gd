@@ -806,6 +806,11 @@ static func item_sprite_scale(kind: int) -> float:
 	return float(kind_val(PropTune.ITEM, kind, "scale", 1.0))
 
 
+## Scale for the ground shadow under a loose item: its sprite scale times its shadow factor.
+static func item_shadow_scale(kind: int) -> float:
+	return item_sprite_scale(kind) * float(kind_val(PropTune.ITEM, kind, "shadow", 1.0))
+
+
 ## EffectTune row whose "radius" is each area tool's reach. Tools not listed act on a
 ## single target and have no radius.
 const TOOL_RADIUS_TUNE := {

@@ -127,6 +127,8 @@ var throng_crowd_mesh: MultiMesh
 var feat_static: Node2D
 ## Void backfill root hiding empty chunks behind playable land.
 var void_back: Node2D
+## Ground shadow root drawn over paths and under every world sprite.
+var shadow_root: Node2D
 ## World presentation root inside the focus subviewport.
 var focus_root: Node2D
 ## Multimesh band pool allocated by focus viewport close-up draws.
@@ -167,6 +169,10 @@ var _band_cursor := 0
 var _void_bands: Array = []
 ## Next free index when allocating void multimesh bands.
 var _void_band_cursor := 0
+## Multimesh band pool for ground shadow draws.
+var _shadow_bands: Array = []
+## Next free index when allocating shadow multimesh bands.
+var _shadow_band_cursor := 0
 ## Multimesh band pool for animated world features.
 var _feat_bands: Array = []
 ## Feature ids currently receiving selection outline emphasis.
@@ -1382,6 +1388,7 @@ func hide_play_view_for_bench() -> void:
 		need_card.visible = false
 	placement_overlay.hide_agent_debug()
 	world_marks_ui.hide_marks()
+	world_drawer.write_shadow_draws([])
 	for id in _monoliths.keys():
 		var node: Node2D = _monoliths[id]
 		node.visible = false
@@ -1390,6 +1397,7 @@ func hide_play_view_for_bench() -> void:
 ## Clear dev paint state, restore HUD, and return to title after the dev bench closes.
 func restore_play_view_after_bench() -> void:
 	world_drawer.paint_props([])
+	world_drawer.write_shadow_draws([])
 	painted.clear()
 	seen_epoch = -1
 	_feat_static_epoch = -1

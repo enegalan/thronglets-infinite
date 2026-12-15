@@ -75,6 +75,18 @@ const TOOL_BUG := 831
 const TOOL_BUG_N := 4
 const TOOL_SWARM := 835
 const TOOL_SWARM_N := 4
+## World-sheet start frame for ground shadows cut from the Props atlas.
+const SHADOW := 857
+## Frame count in the world atlas for the shadow strip.
+const SHADOW_N := 4
+## Shadow strip index under apples, balls, eggs and airborne haul items.
+const SHADOW_ITEM := 0
+## Shadow strip index under surface rocks.
+const SHADOW_ROCK := 1
+## Shadow strip index under the bathtub.
+const SHADOW_TUB := 2
+## Shadow strip index under the roundabout.
+const SHADOW_ROUND := 3
 
 ## Ordered triplets of clip name, start frame, and length for bench and AnimTune.
 const SLOTS := [
@@ -100,6 +112,7 @@ const SLOTS := [
 	["TOOL_MOP", TOOL_MOP, TOOL_MOP_N],
 	["TOOL_BUG", TOOL_BUG, TOOL_BUG_N],
 	["TOOL_SWARM", TOOL_SWARM, TOOL_SWARM_N],
+	["SHADOW", SHADOW, SHADOW_N],
 ]
 
 
