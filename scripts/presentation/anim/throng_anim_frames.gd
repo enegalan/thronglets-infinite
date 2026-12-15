@@ -10,7 +10,7 @@ const TiovivoLabTune := preload("res://scripts/data/tune/tiovivo_lab_tune.gd")
 
 ## Default body clip playback rate (fps); also the fallback for tune fps.
 const CLIP_FPS := 8.0
-## Slower playback rate for eat/happy/think style loops (fps).
+## Slower playback rate for happy/think style loops (fps).
 const SLOW_CLIP_FPS := 6.0
 ## Eat loop playback rate (fps).
 const EAT_CLIP_FPS := 3.0
