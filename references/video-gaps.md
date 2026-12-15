@@ -367,7 +367,7 @@ All character sprites are packed inside `references/Assets/Texture2D/sactx-0-204
 | **Work / Haul** | `carry_prop` | `Char_ThrongA_LiftProp_*` (7f) -> `Char_ThrongA_LiftPropWalk_*` (2f) -> `Char_ThrongA_DropProp_*` (4f) | 2–7 | 2 (Action) |
 | **Work / Haul** | `mine_pickaxe` / `think` | `ThrongA_Pickaxe_Spritesheet_*` (9f), `Throng_Think_Spritesheet_*` (5f), `Throng_Think_TwiddleThumbs_Spritesheet_*` (7f) | 5–9 | 2 (Action) |
 | **Critical Event** | `mitosis` | `ThrongA_Mitosis_Spritesheet_*` (36f) / `ThrongA_MitosisCutscene_NoBlood_Spritesheet_*` (34f) | 34–36 | 3 (Blocking) |
-| **Critical Event** | `panic` / `freak_out` | `Char_ThrongA_PanicRun_*` (4f), `Char_ThrongA_PanicRunFire_*` (4f), `Char_ThrongA_FreakOut_*` (12f), `ThrongA_ReactToKill_*` (6f) | 4–12 | 3 (Blocking) |
+| **Critical Event** | `panic` / `freak_out` | `Char_ThrongA_PanicRun_*` (4f), `Char_ThrongA_PanicRunFire_*` (4f), `Char_ThrongA_FreakOut_*` (10f), `ThrongA_ReactToKill_*` (6f) | 4–12 | 3 (Blocking) |
 | **Critical Event** | `dead` / `deflesh` | `ThrongA_Dead_001_0`, `ThrongA_Dead_002_0`, `Throng_Prop_Blood_A`, `ThrongA_Bones_001`, `TEMP_ThrongA_SickDead_001_0`, `Char_ThrongA_Deflesh_1..24` | 1–24 | 3 (Blocking) |
 | **Cutscene / Talk** | `talk_to_player` | `ThrongA_Talk_*` (6f), `ThrongA_Talk_Blink_Spritesheet_*` (8f), `ThrongA_Talk_HandsBack_Spritesheet_*` (6f), `ThrongA_Talk_ScratchArm_Spritesheet_*` (9f), `ThrongA_Talk_EyeRoll_Spritesheet_*` (7f), `ThrongA_Talk_Tall_Spritesheet_*` (6f), `ThrongA_Talk_Low_Spritesheet_*` (6f) | 6–9 | 4 (Cutscene) |
 | **Cutscene / Talk** | `player_reactions` | `ThrongA_LooktAtPlayerHappyNod_Spritesheet_*` (10f), `ThrongA_SkepticalToPlayer_Spritesheet_*` (3f), `ThrongA_AngryAtPlayer_Spritesheet_*` (3f), `ThrongA_DeepThought_Spritesheet_*` (3f), `ThrongA_ImpactfulExplanation_Spritesheet_*` (3f), `ThrongA_Shrug_*` (4f), `Char_ThrongA_InAwe_Spritesheet_*` (4f) | 3–10 | 4 (Cutscene) |
@@ -399,7 +399,7 @@ Situation → animation for issue #37 is **shipped** in [`thronglet-animations.m
   - [x] Dialogue stare: `frozen` → `TALK_CONSOLE` (+ mood accents); `_begin_gaze` does not force `glitch_t` ([111:30](video-frames/t111-30.jpg) Default). `POSSESSED` only when `glitch_t` is set (monolith).
   - [x] Celebration: unlock → `sim.cinematic_seq.start("unlock_celebrate")` HappyNod→Celebrate ([0:30](video-frames/t000-30.jpg)). Eat bite → idle/`Happy` ([68:03](video-frames/t068-03.jpg)); `Rotund` not wired.
   - [x] **Spatial & local event reactions**:
-  - [x] Panic/FreakOut/ReactToKill via penned, near fire, neighbor death (`react_t`).
+  - [x] PanicRun/PanicRunFire/ReactToKill via penned, near fire, neighbor death (`react_t`).
   - [x] Mitosis frames along charge/split (`frame_along`).
   - [x] **Dirt**: DirtTex shader when clean drops. Theatre body masks **N/A** (no cosmetics layer yet; [73:30](video-frames/t073-30.jpg) remains open for overlays elsewhere).
 

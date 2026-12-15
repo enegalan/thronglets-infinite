@@ -27,7 +27,7 @@ const CLIPS := {
 	"ThrongA_EarWiggleLow": Vector2i(207, 8),
 	"ThrongA_EarWiggleStand": Vector2i(215, 4),
 	"ThrongA_Eat": Vector2i(219, 2),
-	"ThrongA_FreakOut": Vector2i(221, 12),
+	"ThrongA_FreakOut": Vector2i(221, 10),
 	"ThrongA_Grumpy": Vector2i(233, 1),
 	"ThrongA_Happy": Vector2i(234, 5),
 	"ThrongA_Happy_Walk": Vector2i(239, 2),
@@ -197,9 +197,9 @@ const POSSESSED := [
 	"ThrongA_Possessed_EarRaise_Spritesheet",
 ]
 
-## Panic run and freak-out clips for danger reactions.
+## Panic clips for danger reactions. FreakOut stays in CLIPS (banked, unused).
 const PANIC := [
-	"ThrongA_FreakOut",
+	"ThrongA_PanicRun",
 	"ThrongA_PanicRunFire",
 	"ThrongA_ReactToKill",
 ]

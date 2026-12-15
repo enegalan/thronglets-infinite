@@ -29,7 +29,7 @@ Source strips: `references/thronglet-anims/`. Runtime pack: `ThrongClips.CLIPS` 
 - [x] `ThrongA_DropProp`
 - [x] `ThrongA_EarWiggleLow`
 - [x] `ThrongA_Eat`
-- [x] `ThrongA_FreakOut`
+- [~] `ThrongA_FreakOut` — **BANKED**: packed in `ThrongClips` / SCALE; no live path (penned uses `PanicRun`)
 - [x] `ThrongA_Happy`
 - [x] `ThrongA_Happy_Walk`
 - [x] `ThrongA_ImpactfulExplanation_Spritesheet`

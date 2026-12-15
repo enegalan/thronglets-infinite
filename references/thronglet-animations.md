@@ -143,7 +143,7 @@ Each clip is **one PNG**: several sprites in a row (left → right).
 | `ThrongA_ReactToKill`                           | 6      | Neighbor reacts to death               | [![strip](thronglet-anims/ThrongA_ReactToKill.png)](thronglet-anims/ThrongA_ReactToKill.png)                                                     |
 | `ThrongA_PanicRun`                              | 4      | Penned / panic                         | [![strip](thronglet-anims/ThrongA_PanicRun.png)](thronglet-anims/ThrongA_PanicRun.png)                                                           |
 | `ThrongA_PanicRunFire`                          | 4      | Near fire                              | [![strip](thronglet-anims/ThrongA_PanicRunFire.png)](thronglet-anims/ThrongA_PanicRunFire.png)                                                   |
-| `ThrongA_FreakOut`                              | 12     | Penned body                            | [![strip](thronglet-anims/ThrongA_FreakOut.png)](thronglet-anims/ThrongA_FreakOut.png)                                                           |
+| `ThrongA_FreakOut`                              | 10     | Banked (unused)                        | [![strip](thronglet-anims/ThrongA_FreakOut.png)](thronglet-anims/ThrongA_FreakOut.png)                                                           |
 | `ThrongA_InAwe`                                 | 4      | Dialogue react                         | [![strip](thronglet-anims/ThrongA_InAwe.png)](thronglet-anims/ThrongA_InAwe.png)                                                                 |
 | `ThrongA_Deflesh`                               | 24     | Packed; kill path stays Dead (see N/A) | [![strip](thronglet-anims/ThrongA_Deflesh.png)](thronglet-anims/ThrongA_Deflesh.png)                                                             |
 
@@ -620,7 +620,7 @@ Present under `references/Assets/Sprite/` but **missing** from `ThrongClips.CLIP
 | ---------------------------------------------------------------------------------- | --------------: | --------------------------------------------------------------- |
 | `Char_ThrongA_PanicRun` (+ Alpha)                                                  | 4 (+4)          | Penned / frightened pacing                                      |
 | `Char_ThrongA_PanicRunFire`                                                        | 4               | Panic near fire                                                 |
-| `Char_ThrongA_FreakOut` (+ Alpha)                                                  | 12              | Strong fright / trapped realization                             |
+| `Char_ThrongA_FreakOut` (+ Alpha)                                                  | 10              | Strong fright / trapped realization                             |
 | `Char_ThrongA_LiftProp` → `LiftPropWalk` → `DropProp`                              | 7 → 2 → 4       | Haul crystals / ore on head ([73:30](video-frames/t073-30.jpg)) |
 | `Char_ThrongA_Happy_Walk_Spritesheet`                                              | 2               | Content walk                                                    |
 | `Char_ThrongA_Sad_Walk_Spritesheet`                                                | 2               | Low-need walk                                                   |
@@ -720,7 +720,7 @@ Source of truth: [`Main._frame`](../scripts/presentation/Main.gd) + situation po
 | --- | --- | --- |
 | Calm idle no longer mixes KickRock / Celebrate / Jump / Ghost | Done | `IDLE_CALM` only |
 | `amused < 25` → `MOOD_BORED` (KickRock / Grumpy sheets / PuppyDogEyes) | Done | |
-| Penned → `FreakOut` + rock bark | Done | `penned_flag`; `PanicRun` sheet packed unused |
+| Penned → `PanicRun` + rock bark + run speed | Done | `penned_flag`; `FreakOut` banked unused |
 | Frozen → `TALK_CONSOLE` (+ `TALK_REACT` mood accents); Possessed only when `glitch_t` | Done | `_begin_gaze` no longer forces `glitch_t` ([111:30](video-frames/t111-30.jpg) Default) |
 | Sing only when content **and** near peer | Done | `has_living_peer` |
 | `Walk_Homed` on dwelling approach | Done | `approaching_home` |
@@ -739,14 +739,14 @@ Source of truth: [`Main._frame`](../scripts/presentation/Main.gd) + situation po
 
 | Verdict | Situations |
 | --- | --- |
-| **OK** | Death, Eat, Bath soak/enter, Roundabout, Carry haul, Penned→FreakOut, Base walk, Sad stand, Default/calm idle, Wash→Happy, Unlock Celebrate |
+| **OK** | Death, Eat, Bath soak/enter, Roundabout, Carry haul, Penned→PanicRun, Base walk, Sad stand, Default/calm idle, Wash→Happy, Unlock Celebrate |
 | **WEAK** (wired, pose not crisp in frames) | TALK_CONSOLE variants, TALK_REACT, peer sing/talk, Happy/Sad/Homed walks, free-play Jump, Pickaxe/Twiddle, DropProp, Mitosis, PanicRunFire, Bored KickRock, Sleep eyes-closed, ball play |
 | **INVENTED → fixed** | Post-feed Rotund; eat `cheer_t`→Celebrate; every gaze → POSSESSED via `_begin_gaze` glitch |
-| **Asset / not live** | Rotund, Deflesh, PanicRun (penned uses FreakOut), Jump / Jump-EarWiggle (not mixed into unlock), Flying, Theatre body mask |
+| **Asset / not live** | Rotund, Deflesh, FreakOut (penned uses PanicRun), Jump / Jump-EarWiggle (not mixed into unlock), Flying, Theatre body mask |
 
 ### What is situation-correct
 
-Dead facing, mitosis along charge/split, Eat then Happy idle (not Celebrate/Rotund), FallInBath phases, Wash→Happy, ball Walk/Happy, Roundabout by angle, Jump_VariantA free play, Pickaxe when working still, Walk/WalkBack/Homed/mood walks, carry LiftProp*, Sad/Bored pools, peer sing/talk, console stare (Default/Talk — Possessed only with real `glitch_t`), penned FreakOut / fire PanicRunFire, unlock celebrate, sleep eyes-closed.
+Dead facing, mitosis along charge/split, Eat then Happy idle (not Celebrate/Rotund), FallInBath phases, Wash→Happy, ball Walk/Happy, Roundabout by angle, Jump_VariantA free play, Pickaxe when working still, Walk/WalkBack/Homed/mood walks, carry LiftProp*, Sad/Bored pools, peer sing/talk, console stare (Default/Talk — Possessed only with real `glitch_t`), penned PanicRun / fire PanicRunFire, unlock celebrate, sleep eyes-closed.
 
 ## Cinematic sequences (ordered)
 
@@ -824,7 +824,7 @@ Keyed pools in `ThrongClips` (members = clip names in `CLIPS`):
 | `TALK_REACT` | HappyNod, Skeptical, Angry, DeepThought, ImpactfulExplanation, Shrug, InAwe | Dialogue mood accents (`mood_face`) |
 | `POSSESSED` | Possessed_AntennaSpin, AntennaSpinTalk, AntennaSpinEar, EarRaise | Glitch talks (`glitch_t`) |
 | *(seq)* | HappyNod → Celebrate | Unlock / progression via `unlock_celebrate` |
-| `PANIC` | FreakOut, PanicRunFire, ReactToKill | Live paths hard-wire one clip each; `PanicRun` sheet packed unused |
+| `PANIC` | PanicRun, PanicRunFire, ReactToKill | Live paths hard-wire one clip each; `FreakOut` banked unused |
 | `PANIC` | ReactToKill, FreakOut, PanicRun, PanicRunFire | Penned, near fire; ReactToKill via `react_t` |
 
 `make_art` refreshes `CLIPS` / `SHEET_ROWS` only; pools are hand-maintained.

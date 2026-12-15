@@ -295,7 +295,7 @@ func frame(i: int, time: float) -> int:
 	if sim.world_entities.near_fire(i):
 		return ThrongClips.frame_at("ThrongA_PanicRunFire", int(time * PANIC_CLIP_FPS + float(i)))
 	if i < sim.penned_flag.size() and sim.penned_flag[i] != 0:
-		return ThrongClips.frame_at("ThrongA_FreakOut", int(time * PANIC_CLIP_FPS + float(i)))
+		return ThrongClips.frame_at("ThrongA_PanicRun", int(time * PANIC_CLIP_FPS + float(i)))
 	var doing := int(sim.act[i])
 	var moving := absf(sim.dir_x[i]) + absf(sim.dir_y[i]) >= MOVING_EPS
 	var carrying := int(sim.carry[i]) != Catalog.CARRY_NONE

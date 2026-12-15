@@ -229,10 +229,10 @@ func _run_all() -> void:
 	sim.penned_flag[a] = 1
 	var penned_counts := _sample_set(a, [0.0, 0.4, 0.9, 1.3, 2.0, 2.7, 3.5, 4.2, 5.0, 6.0])
 	print("  samples: %s" % str(penned_counts))
-	if penned_counts.size() == 1 and penned_counts.has("ThrongA_FreakOut"):
-		_pass("penned → only FreakOut")
+	if penned_counts.size() == 1 and penned_counts.has("ThrongA_PanicRun"):
+		_pass("penned → only PanicRun")
 	else:
-		_fail("penned must be only FreakOut, got %s" % str(penned_counts))
+		_fail("penned must be only PanicRun, got %s" % str(penned_counts))
 	if sim.dialogue.has_method("_is_penned"):
 		_pass("_is_penned helper present (flag writer used each tick)")
 	else:
@@ -540,8 +540,8 @@ func _run_all() -> void:
 	sim.penned_flag[a] = 1
 	sim.react_t[a] = 0.0
 	var after := _clip(a, 1.0)
-	if after == "ThrongA_FreakOut":
-		_pass("after hold, penned still FreakOut-only")
+	if after == "ThrongA_PanicRun":
+		_pass("after hold, penned still PanicRun-only")
 	else:
 		_fail("after hold penned → '%s'" % after)
 
@@ -597,8 +597,8 @@ func _run_all() -> void:
 	var far_pen: String = ThrongClips.clip_name_at(
 		int(main.anim_frames.frame_lod(a, FAR_LOD_T, true))
 	)
-	if far_pen == "ThrongA_FreakOut":
-		_pass("far penned → FreakOut")
+	if far_pen == "ThrongA_PanicRun":
+		_pass("far penned → PanicRun")
 	else:
 		_fail("far penned → '%s'" % far_pen)
 	# Sticky: act_t expiry must not wipe WORK while mine_job is set.
