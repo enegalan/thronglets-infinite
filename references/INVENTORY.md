@@ -69,7 +69,8 @@ Refs: [`video-frames/intro-tutorial/`](video-frames/intro-tutorial/). Code: `tut
 - [c] Intro glitch flash shows pop `9999` / `FEED THE THRONGLET` world (ref still `1m15_85_…`)
 - [x] Hand bob / scrub / pinch / tap / drag demos (`TutorialHand` + `Sprites-UITutorial/`)
 - [x] Needs panel in/out — `_slide_need_card` (`NEED_CARD_T` / `NEED_SLIDE_T`, tuned to video 3:32–3:35)
-- [ ] Rock dust cloud / lift shadow vs `5m44_40_rock_grab_drop_dust` — lift ghost exists; `Throng_Prop_Shadow_A` not used in play; no drop dust FX
+- [x] Rock lift shadow vs `5m45_00_rock_lifted_with_shadow` — held rock leaves its shadow on the drop point
+- [ ] Rock dust cloud vs `5m44_40_rock_grab_drop_dust` — no drop dust FX
 
 ---
 
@@ -131,14 +132,14 @@ Copy into `resources/` only when needed. Never load `references/` at runtime.
 | Throng anim strips | 110 | 99 in `ThrongClips` | 72 (+ eggs) |
 | Audio | 372 | 340 in `resources/audio/` | all 340 banked (`_fill_loose_clips`); 32 ref-only |
 | Video | 9 | 8 `.ogv` (+ logo) | SEQ 1–8 in video library; ConsoleText still ref-only |
-| FX sheets | 25 | cropped to `world_cells` | soap/splash/fire/glitch in; dust/shadow still open |
+| FX sheets | 25 | cropped to `world_cells` | soap/splash/fire/glitch/shadow in; dust still open |
 | Buildings | — | PNGs in `structures/buildings/` | listed in assets inventory |
 
 | Asset family | Status |
 | ------------ | ------ |
 | Thronglets + DirtTex / UI Tutorial / Console / Icons | [x] |
 | Structures + props (used set) | [x] |
-| FX soap/splash/fire/glitch | [x] — rock dust / lift shadow still [ ] |
+| FX soap/splash/fire/glitch/shadow | [x] — rock dust still [ ] |
 | CAPTCHA / Maw / Act3 / portal | [c] |
 | Venice splash → boot/title | [x] |
 | Fonts (VT323, aline, PerfectDOS; not Calistoga) | [~] — UI uses aline + PerfectDOS; Calistoga is credits-roll only in the original and is not loaded |

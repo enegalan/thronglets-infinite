@@ -10,7 +10,8 @@ const Z_RING := 5
 const Z_FACTORY := 6
 const Z_MARK_BACK := 7
 const Z_MARK_FRONT := 8
-const Z_CARD := 9
+const Z_BUBBLE := 9
+const Z_CARD := 10
 
 ## Pooled speech bubbles (max simultaneous barks shown).
 const BUBBLE_POOL := 3
@@ -25,6 +26,17 @@ const RING_COLOR := Color(1, 1, 1, 0.9)
 
 ## Bark glyph display size inside a bubble (px).
 const BUBBLE_GLYPH_SIZE := Vector2(16, 16)
+## Font size of words inside a bubble line (px).
+const BUBBLE_FONT_SIZE := 16
+## On-screen size of bark bubbles relative to other zoom-steady marks; a one-glyph
+## bubble then fills ~70 px of a 720p screen at any zoom, as in the reference.
+const BUBBLE_SCREEN_SCALE := 2.5
+## Ink of words inside a bubble line.
+const BUBBLE_INK := Color(0.12, 0.1, 0.22)
+## Gap between the words and glyphs of a bubble line (px).
+const BUBBLE_ROW_SEP := 2
+## Extra room at both ends of a bubble line so its first glyph clears the border (px).
+const BUBBLE_LINE_PAD := 3
 ## Screen lift from thronglet feet to the bubble tip (px).
 const BUBBLE_TIP_LIFT := 14.0
 ## Milliseconds per bubble frame variant.
@@ -110,10 +122,10 @@ var cam_rig: CameraRig
 var bubble_panels: Array = []
 ## Reserved tail TextureRects (tips baked into bubble frames).
 var bubble_tails: Array = []
-## Glyph TextureRects inside each bubble showing the bark icon.
-var bubble_icons: Array = []
-## Optional text labels kept off panels for icon-only bark sizing.
-var bubble_labels: Array = []
+## Row inside each bubble holding the bark's glyphs and words.
+var bubble_rows: Array = []
+## Pixel font for words inside bubble lines.
+var _bubble_font: Font
 ## Pooled CapacityBar.tscn instances (frame + segments + LLENO).
 var cap_bars: Array = []
 ## Dashed Line2D segments outlining selected building reach ellipses.
@@ -204,7 +216,7 @@ func build_marks() -> void:
 		var panel := PanelContainer.new()
 		panel.visible = false
 		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		panel.z_index = Z_MARK_FRONT
+		panel.z_index = Z_BUBBLE
 		panel.clip_contents = true
 		panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		panel.add_theme_stylebox_override("panel", host.ui_assets.speech_bubble_style())
@@ -214,21 +226,15 @@ func build_marks() -> void:
 		hold.clip_contents = true
 		panel.add_child(hold)
 
-		var glyph := TextureRect.new()
-		glyph.custom_minimum_size = BUBBLE_GLYPH_SIZE
-		glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		glyph.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		hold.add_child(glyph)
+		var row := HBoxContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", BUBBLE_ROW_SEP)
+		hold.add_child(row)
 
-		var said := Label.new()
-		said.visible = false
-		said.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bubble_labels.append(said)
 		host.add_child(panel)
 		bubble_panels.append(panel)
-		bubble_icons.append(glyph)
+		bubble_rows.append(row)
 
 		var tail := TextureRect.new()
 		tail.visible = false
@@ -274,13 +280,11 @@ func sync_marks() -> void:
 	var view: Rect2 = host.cam_rig.world_view()
 	for i in bubble_panels.size():
 		var panel: PanelContainer = bubble_panels[i]
-		var glyph: TextureRect = bubble_icons[i]
+		var row: HBoxContainer = bubble_rows[i]
 		var tail: TextureRect = bubble_tails[i]
 		if i >= sim.barks.size():
 			panel.visible = false
 			tail.visible = false
-			if i < bubble_labels.size():
-				bubble_labels[i].visible = false
 			continue
 		var bark: Dictionary = sim.barks[i]
 		var throng_id := int(bark.get("id", -1))
@@ -295,30 +299,25 @@ func sync_marks() -> void:
 			if on_throng_hidden_indoors.call(sim, throng_id):
 				panel.visible = false
 				tail.visible = false
-				if i < bubble_labels.size():
-					bubble_labels[i].visible = false
 				continue
 			at = Vector2(sim.pos_x[throng_id], sim.pos_y[throng_id])
 		if not view.has_point(at):
 			panel.visible = false
 			tail.visible = false
 			continue
-		var said: Label = bubble_labels[i]
 		var icon := int(bark.get("icon", -1))
-		if icon < 0:
+		var line := str(bark.get("text", ""))
+		if icon < 0 and line == "":
 			panel.visible = false
 			tail.visible = false
-			said.visible = false
 			continue
-		said.visible = false
 		tail.visible = false
-		glyph.custom_minimum_size = BUBBLE_GLYPH_SIZE
-		glyph.size = BUBBLE_GLYPH_SIZE
-		var icon_changed := int(glyph.get_meta("bark_icon", -999)) != icon
-		if icon_changed:
-			glyph.texture = bark_icon(icon)
-			glyph.set_meta("bark_icon", icon)
-		glyph.visible = true
+		# Rebuild the row only when the bark content changes: its line, else its icon.
+		var key := line if line != "" else "#%d" % icon
+		var content_changed := str(row.get_meta("bark_key", "")) != key
+		if content_changed:
+			_fill_bubble_row(row, line, icon)
+			row.set_meta("bark_key", key)
 		var frame := (
 			int(host.anim_time * 1000.0 / BUBBLE_FRAME_MS + int(bark.get("id", 0))) % BUBBLE_FRAMES
 		)
@@ -327,7 +326,7 @@ func sync_marks() -> void:
 			host.ui_assets.apply_bubble_frame(panel, frame)
 			panel.set_meta("bark_frame", frame)
 		var size: Vector2
-		if icon_changed or frame_changed or not panel.has_meta("bark_size"):
+		if content_changed or frame_changed or not panel.has_meta("bark_size"):
 			panel.reset_size()
 			size = panel.get_combined_minimum_size()
 			# Keep near native Unity frame size so the hooked pico is not 9-slice-stretched.
@@ -337,11 +336,12 @@ func sync_marks() -> void:
 			panel.set_meta("bark_size", size)
 		else:
 			size = panel.get_meta("bark_size") as Vector2
-		var hud_scale: float = host.cam_rig.hud_zoom_scale()
-		panel.pivot_offset = Vector2(size.x * 0.5, size.y)
+		var hud_scale: float = host.cam_rig.hud_zoom_scale() * BUBBLE_SCREEN_SCALE
+		# Anchor on the tail tip, which sits right of centre on wide bubbles.
+		panel.pivot_offset = Vector2(host.ui_assets.bubble_tip_x(frame, size.x), size.y)
 		panel.scale = Vector2(hud_scale, hud_scale)
 		var tip: Vector2 = host.cam_rig.to_iso(at) + Vector2(0, -tip_lift)
-		panel.position = Vector2(tip.x - size.x * 0.5, tip.y - size.y)
+		panel.position = tip - panel.pivot_offset
 		panel.visible = true
 	sync_capacity_marks(sim, view)
 	var bld: Dictionary = sim.building_by_id.get(host.selected_bld, {})
@@ -764,7 +764,45 @@ func atlas_icon(icon: int) -> AtlasTexture:
 	return atlas
 
 
-## Texture for a speech-bubble glyph icon.
+## Rebuilds a bubble row: one glyph for an icon bark, or the parts of a passive line.
+func _fill_bubble_row(row: HBoxContainer, line: String, icon: int) -> void:
+	for child in row.get_children():
+		row.remove_child(child)
+		child.queue_free()
+	var parts: Array = [{"glyph": icon}] if line == "" else LineBook.glyph_parts(line)
+	if line != "":
+		parts.push_front({"pad": BUBBLE_LINE_PAD})
+		parts.push_back({"pad": BUBBLE_LINE_PAD})
+	for part in parts:
+		if part.has("pad"):
+			var gap := Control.new()
+			gap.custom_minimum_size = Vector2(float(part.pad), 0.0)
+			gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(gap)
+			continue
+		if part.has("glyph"):
+			var glyph := TextureRect.new()
+			glyph.custom_minimum_size = BUBBLE_GLYPH_SIZE
+			glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			glyph.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			glyph.texture = bark_icon(int(part.glyph))
+			row.add_child(glyph)
+		else:
+			if _bubble_font == null:
+				_bubble_font = host.ui_assets.ui_font()
+			var said := Label.new()
+			said.text = str(part.text)
+			said.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			said.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			said.add_theme_font_override("font", _bubble_font)
+			said.add_theme_font_size_override("font_size", BUBBLE_FONT_SIZE)
+			said.add_theme_color_override("font_color", BUBBLE_INK)
+			row.add_child(said)
+
+
+## Glyph texture for a catalog icon, cropped from the bark atlas (aspect kept).
 func bark_icon(icon: int) -> Texture2D:
 	if _bark_tex_cache.has(icon):
 		return _bark_tex_cache[icon]
@@ -782,29 +820,23 @@ func bark_icon(icon: int) -> Texture2D:
 		else:
 			var region: Rect2 = Catalog.BARK_ICON_RECT[icon]
 			var crop := _bark_atlas_img.get_region(Rect2i(region))
-			const BARK_GLYPH := 16
-			crop.resize(BARK_GLYPH, BARK_GLYPH, Image.INTERPOLATE_NEAREST)
+			# Longest side becomes BUBBLE_GLYPH_SIZE so wide buildings keep their shape.
+			var fit := BUBBLE_GLYPH_SIZE.x / maxf(region.size.x, region.size.y)
+			crop.resize(
+				maxi(1, roundi(region.size.x * fit)),
+				maxi(1, roundi(region.size.y * fit)),
+				Image.INTERPOLATE_NEAREST
+			)
 			tex = ImageTexture.create_from_image(crop)
 	_bark_tex_cache[icon] = tex
 	return tex
-
-
-## Whether the market can sell something new.
-func market_has_stock(sim: ThrongletSim) -> bool:
-	if not sim.building_sim.has_building_kind(Catalog.BLD_MARKET):
-		return false
-	for key in Catalog.MARKET.keys():
-		var row: Dictionary = Catalog.MARKET[key]
-		if not bool(sim.unlocks.get(str(key), false)) and sim.gems >= int(row.cost):
-			return true
-	return false
 
 
 ## New-item signs above market buildings.
 func sync_market_sign(sim: ThrongletSim) -> void:
 	if market_signs == null:
 		return
-	var show := market_has_stock(sim)
+	var show: bool = sim.building_sim.market_has_stock()
 	var n := 0
 	if show:
 		for b in sim.buildings:

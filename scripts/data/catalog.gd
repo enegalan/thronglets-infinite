@@ -320,6 +320,15 @@ const ICON_MSTUMP := 61
 const ICON_MNODE := 62
 ## Speech-bubble heart (tutorial love bubbles). Only in BARK_ICON_RECT; no toolbar cell.
 const ICON_HEART := 63
+## Speech-bubble glyphs for passive lines. Only in BARK_ICON_RECT; no toolbar cell.
+const ICON_SKULL := 64
+const ICON_NOTE := 65
+const ICON_ABC := 66
+const ICON_ARM := 67
+const ICON_THRONGLET := 68
+const ICON_FACE_HAPPY := 69
+const ICON_FACE_THINK := 70
+const ICON_FACE_ANGRY := 71
 
 ## Column count of the 16px Sprites-Icons toolbar atlas.
 const ATLAS_COLUMNS := 32
@@ -337,7 +346,52 @@ const BARK_ICON_RECT := {
 	ICON_ROUND: Rect2(0, 608, 32, 32),
 	ICON_ORE: Rect2(113, 673, 31, 29),
 	ICON_FLOWER: Rect2(196, 673, 28, 32),
+	ICON_DWELL: Rect2(63, 716, 34, 36),
+	ICON_THEATRE: Rect2(111, 723, 33, 24),
+	ICON_MARKET: Rect2(153, 713, 49, 41),
+	ICON_TREE: Rect2(39, 256, 18, 32),
+	ICON_AXE: Rect2(1, 131, 30, 26),
+	ICON_WOOD: Rect2(2, 582, 25, 21),
+	ICON_SKULL: Rect2(0, 352, 32, 32),
+	ICON_NOTE: Rect2(0, 480, 32, 32),
+	ICON_ABC: Rect2(0, 640, 32, 32),
+	ICON_ARM: Rect2(0, 320, 32, 32),
+	ICON_THRONGLET: Rect2(0, 229, 32, 22),
+	ICON_FACE_HAPPY: Rect2(0, 288, 32, 32),
+	ICON_FACE_THINK: Rect2(64, 288, 32, 32),
+	ICON_FACE_ANGRY: Rect2(96, 288, 32, 32),
 }
+
+## Glyph tokens allowed inside bark lines, written as {name} in lines.json.
+const BARK_GLYPH := {
+	"apple": ICON_APPLE,
+	"ball": ICON_BALL,
+	"sponge": ICON_SPONGE,
+	"heart": ICON_HEART,
+	"tub": ICON_TUB,
+	"round": ICON_ROUND,
+	"tree": ICON_TREE,
+	"axe": ICON_AXE,
+	"log": ICON_WOOD,
+	"skull": ICON_SKULL,
+	"note": ICON_NOTE,
+	"abc": ICON_ABC,
+	"arm": ICON_ARM,
+	"thronglet": ICON_THRONGLET,
+	"happy": ICON_FACE_HAPPY,
+	"think": ICON_FACE_THINK,
+	"angry": ICON_FACE_ANGRY,
+}
+
+## Localization table holding the early-colony proto-language lines.
+const PASSIVE_TABLE := "SYS.PASSIVEDIALOGUE.CH1"
+## Rows of PASSIVE_TABLE spoken at each early-colony stage: before the axe, from the axe
+## until a roundabout stands, then until part two. Rows not listed are never spoken.
+const PASSIVE_ROWS := [
+	[10, 12, 8, 11, 22, 21, 20],
+	[18, 6, 4, 5, 3, 23, 7, 9],
+	[27, 26, 29, 14, 16, 15, 2],
+]
 
 ## Resource path to the bark icon texture atlas.
 const BARK_ICON_ATLAS := "res://resources/ui/text_sprites_new.png"

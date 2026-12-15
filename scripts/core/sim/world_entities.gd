@@ -1110,6 +1110,7 @@ func _reset_world() -> void:
 	sim.egg_hatch.hop_u = 0.0
 	sim.gaze_home.clear()
 	sim.barks.clear()
+	sim.passive_wait = 0.0
 	sim.wash_fx_pending.clear()
 	sim.wear.clear()
 	sim.wear_from.clear()

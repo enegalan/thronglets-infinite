@@ -132,6 +132,10 @@ const STATUE_AURA_BUFF := 0.8
 const AURA_ACT_HOLD := 0.35
 
 var sim
+## Frame and gem count of the last market stock check, and its result.
+var _market_stock_frame := -1
+var _market_stock_gems := -1
+var _market_stock := false
 
 
 ## Stores the simulation server used for building simulation.
@@ -1037,6 +1041,22 @@ func _mine_value(b: Dictionary) -> int:
 ## Public probe whether the colony currently owns a building of this kind.
 func has_building_kind(kind: int) -> bool:
 	return _has_building(kind)
+
+
+## Whether a market stands and can sell something new right now (cached per frame and gem count).
+func market_has_stock() -> bool:
+	if _market_stock_frame == sim.frame_i and _market_stock_gems == sim.gems:
+		return _market_stock
+	_market_stock_frame = sim.frame_i
+	_market_stock_gems = sim.gems
+	_market_stock = false
+	if _has_building(Catalog.BLD_MARKET):
+		for key in Catalog.MARKET.keys():
+			var row: Dictionary = Catalog.MARKET[key]
+			if not bool(sim.unlocks.get(str(key), false)) and sim.gems >= int(row.cost):
+				_market_stock = true
+				break
+	return _market_stock
 
 
 ## Scans live buildings for a catalog kind (unlocks and milestone checks).

@@ -87,3 +87,24 @@ static func row(table: String, index: int) -> String:
 	if typeof(rows) != TYPE_ARRAY or index < 0 or index >= rows.size():
 		return ""
 	return str(rows[index])
+
+
+## Splits a bark line into {"text": ...} and {"glyph": icon} parts; {name} marks a
+## Catalog.BARK_GLYPH token. Unknown tokens are dropped.
+static func glyph_parts(line: String) -> Array:
+	var parts: Array = []
+	var at := 0
+	while at < line.length():
+		var open := line.find("{", at)
+		var close := line.find("}", open + 1) if open >= 0 else -1
+		var stop := open if close >= 0 else line.length()
+		var words := line.substr(at, stop - at).strip_edges()
+		if words != "":
+			parts.append({"text": words})
+		if close < 0:
+			break
+		var name := line.substr(open + 1, close - open - 1)
+		if Catalog.BARK_GLYPH.has(name):
+			parts.append({"glyph": int(Catalog.BARK_GLYPH[name])})
+		at = close + 1
+	return parts

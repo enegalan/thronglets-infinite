@@ -97,7 +97,10 @@ tools/perf_bench.sh 500 3 --busy --busy-scale=3
 "$GODOT_BIN" --headless --path . -s res://tools/probes/probe_path_forest.gd
 "$GODOT_BIN" --headless --path . -s res://tools/probes/probe_throng_situations.gd
 "$GODOT_BIN" --headless --path . -s res://tools/probes/probe_intro_tutorial.gd
+"$GODOT_BIN" --headless --path . -s res://tools/probes/probe_passive_lines.gd
 ```
+
+The passive lines thronglets speak early in the colony are rows of `SYS.PASSIVEDIALOGUE.CH1` in `lines.json` with glyph tokens such as `{skull} es mejor`. Token names are `Catalog.BARK_GLYPH`, and `Catalog.PASSIVE_ROWS` says which rows each stage speaks (before the axe, until a roundabout stands, until part two). After changing them, run `probe_passive_lines.gd`, and `--shot-bld-info` to see the bubbles at three zoom levels.
 
 Print `PROBE PASS` / `PROBE FAIL` (or similar) and exit non-zero on failure.
 

@@ -131,6 +131,12 @@ var void_back: Node2D
 var shadow_root: Node2D
 ## World presentation root inside the focus subviewport.
 var focus_root: Node2D
+## Ground shadow root inside the focus subviewport, under focus_root's sprites.
+var focus_shadow_root: Node2D
+## Multimesh band pool for focus viewport ground shadows.
+var _focus_shadow_bands: Array = []
+## Next free index when handing out focus shadow multimesh bands.
+var _focus_shadow_band_cursor := 0
 ## Multimesh band pool allocated by focus viewport close-up draws.
 var _focus_bands: Array = []
 ## Next free index when handing out focus viewport multimesh bands.
@@ -459,6 +465,9 @@ func _ready() -> void:
 	focus_viewport.on_paint_chunk = func(ck: String, fog: bool, into = null) -> void:
 		world_boot.paint_chunk(self, ck, fog, into)
 	focus_viewport.on_write_focus_draws = world_drawer.write_focus_draws
+	focus_viewport.on_write_focus_shadows = world_drawer.write_focus_shadow_draws
+	focus_viewport.on_push_shadow = iso_draw.push_shadow
+	focus_viewport.on_push_throng_shadow = world_actor_sync.push_throng_shadow
 	focus_viewport.on_feature_draw_at = iso_draw.feature_draw_at
 	focus_viewport.on_feature_anim = anim_frames.feature_anim
 	focus_viewport.on_prop_frame = anim_frames.prop_frame
@@ -1079,6 +1088,12 @@ func _build_ui() -> void:
 	focus_path_root = focus_port.get_node("FocusPathRoot")
 	focus_root = focus_port.get_node("FocusRoot")
 	_focus_bands = []
+	# Shadows sit over the focus paths and under every focus sprite, as in the world.
+	focus_shadow_root = Node2D.new()
+	focus_shadow_root.z_index = focus_root.z_index - 1
+	focus_port.add_child(focus_shadow_root)
+	focus_port.move_child(focus_shadow_root, focus_root.get_index())
+	_focus_shadow_bands = []
 	focus_cam_node = focus_port.get_node("FocusCam")
 	focus_frame = focus_overlay.get_node("FocusFrame")
 	wood_frame_rect = focus_overlay.get_node("WoodFrameRect")

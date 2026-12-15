@@ -77,6 +77,14 @@ var _sign_rest_cached := false
 var on_paint_chunk: Callable
 ## Uploads the focus hole draw list to focus multimesh bands.
 var on_write_focus_draws: Callable
+## Uploads the focus hole ground shadows to the focus shadow layer.
+var on_write_focus_shadows: Callable
+## Host hook pushing a ground shadow strip frame under an owner (IsoDraw.push_shadow).
+var on_push_shadow: Callable
+## Host hook pushing the ground shadow under a living thronglet.
+var on_push_throng_shadow: Callable
+## Ground shadows gathered by the last focus_draws call.
+var shadow_draws: Array = []
 ## Host hook returning iso anchor for a world feature kind.
 var on_feature_draw_at: Callable
 ## Host hook resolving animated feature frames at focus anim time.
@@ -255,6 +263,7 @@ func sync_focus(delta: float) -> void:
 	host.focus_cam_node.position = subject.snapped(Vector2(1.0 / zoom, 1.0 / zoom))
 	paint_focus(anchor)
 	on_write_focus_draws.call(focus_draws())
+	on_write_focus_shadows.call(shadow_draws)
 	if not talk and frame_k >= 1.0 and sim.tutorial.bubble_icon() >= 0:
 		_sync_bubble(delta, shown_hole, zoom)
 	else:
@@ -319,12 +328,12 @@ func _sync_bubble(delta: float, hole: Rect2, zoom: float) -> void:
 	var size := bubble.get_combined_minimum_size().max(BUBBLE_MIN)
 	bubble.size = size
 	var opened := bubble_t >= BUBBLE_DELAY + BUBBLE_FLAT_T
-	bubble.pivot_offset = Vector2(size.x * 0.5, size.y)
+	bubble.pivot_offset = Vector2(host.ui_assets.bubble_tip_x(frame, size.x), size.y)
 	bubble.scale = Vector2(1.0, 1.0 if opened else BUBBLE_FLAT)
 	var head: Vector2 = host.cam_rig.to_iso(Vector2(sim.pos_x[i], sim.pos_y[i]))
 	head.y -= BUBBLE_TIP_LIFT
 	var tip: Vector2 = hole.get_center() + (head - host.focus_cam_node.position) * zoom
-	bubble.position = Vector2(tip.x - size.x * 0.5, tip.y - size.y)
+	bubble.position = tip - bubble.pivot_offset
 	# Only inside the frame: a subject out of view has no bubble over the dim.
 	if not hole.has_point(tip):
 		bubble.visible = false
@@ -536,11 +545,12 @@ func is_talk() -> bool:
 	return Catalog.GAZE.has(event) or event == "player_name"
 
 
-## Builds y-sorted draw list for the focus hole.
+## Builds y-sorted draw list for the focus hole; ground shadows go to [member shadow_draws].
 func focus_draws() -> Array:
 	var sim: ThrongletSim = ThrongletSimServer
 	var talk: bool = is_talk()
 	var draws: Array = []
+	shadow_draws = []
 	var egg_front: Array = []
 	var time = host.anim_time
 	for feat in sim.features:
@@ -582,6 +592,14 @@ func focus_draws() -> Array:
 			feat_off,
 			feat_rot
 		)
+		# Ore-filled rocks carry a dark base in their art and get no extra shadow.
+		if int(feat.kind) == Catalog.FEAT_ROCK and int(feat.ore) == 0:
+			on_push_shadow.call(
+				shadow_draws,
+				feat_at,
+				AssetFrames.SHADOW_ROCK,
+				Catalog.feature_sprite_scale(int(feat.kind), int(feat.ore))
+			)
 	for it in sim.items:
 		if it.dead or it.held:
 			continue
@@ -589,6 +607,13 @@ func focus_draws() -> Array:
 		var p2 = on_item_draw_at.call(int(it.kind), Vector2(float(it.x), float(it.y)))
 		if not focus_sees(p2, lift):
 			continue
+		if (
+			not bool(it.get("falling_void", false))
+			and (lift > 0.0 or WorldActorSync.RESTING_SHADOW_ITEMS.has(int(it.kind)))
+		):
+			on_push_shadow.call(
+				shadow_draws, p2, AssetFrames.SHADOW_ITEM, Catalog.item_shadow_scale(int(it.kind))
+			)
 		var item_frame = on_prop_frame.call(Catalog.icon_for_item(int(it.kind)))
 		var item_scale = Catalog.item_sprite_scale(int(it.kind))
 		var item_off = Vector2.ZERO
@@ -663,6 +688,17 @@ func focus_draws() -> Array:
 				Catalog.building_sprite_scale(b_kind),
 				focus_sort_y
 			)
+			if b_kind == Catalog.BLD_TUB or b_kind == Catalog.BLD_ROUND:
+				on_push_shadow.call(
+					shadow_draws,
+					draw_at,
+					(
+						AssetFrames.SHADOW_TUB
+						if b_kind == Catalog.BLD_TUB
+						else AssetFrames.SHADOW_ROUND
+					),
+					Catalog.building_sprite_scale(b_kind)
+				)
 	for i in sim.slot_count:
 		if sim.state[i] == Catalog.ST_VACANT:
 			continue
@@ -692,6 +728,8 @@ func focus_draws() -> Array:
 		)
 		draws[draws.size() - 1]["flip"] = on_throng_flip.call(i)
 		draws[draws.size() - 1]["dirty"] = on_throng_dirty.call(sim.clean[i])
+		if sim.building_sim.ride_of(i).is_empty():
+			on_push_throng_shadow.call(shadow_draws, sim, i, pos, throng_frame)
 	draws.sort_custom(func(a, b): return float(a.get("sy", a.p.y)) < float(b.get("sy", b.p.y)))
 	draws.append_array(egg_front)
 	return draws

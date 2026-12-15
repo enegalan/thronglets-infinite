@@ -14,8 +14,10 @@ const PENNED_PROBE := 14.0
 const PENNED_MIN_BLOCKED := 6
 
 # --- Barks ---
-## Max bark bubbles on screen at once.
-const BARKS_MAX := 2
+## Max bark bubbles on screen at once (need glyphs plus passive lines).
+const BARKS_MAX := 3
+## Max need-glyph bark bubbles on screen at once.
+const NEED_BARKS_MAX := 2
 ## BARK_COOL multiplier when the agent is off screen (retries sooner).
 const BARK_OFFSCREEN_COOL_MUL := 0.5
 ## Per-check bark chance for urgent thought icons.
@@ -28,6 +30,16 @@ const BARK_LIFE_URGENT := 1.2
 const BARK_LIFE := 1.4
 ## Playback rate of Sing clips; a singing bark lasts one full clip.
 const SING_CLIP_FPS := 8.0
+
+# --- Passive lines (early-colony proto-language) ---
+## Min seconds between two passive lines.
+const PASSIVE_WAIT_MIN := 1.0
+## Max seconds between two passive lines.
+const PASSIVE_WAIT_MAX := 2.5
+## Seconds a passive line stays up.
+const PASSIVE_LIFE := 2.5
+## Living agents sampled when looking for a free speaker.
+const PASSIVE_PICK_TRIES := 12
 
 # --- Ambient voice ---
 ## Target number of living agents sampled per voice tick.
@@ -213,11 +225,15 @@ func _thought_icon(i: int) -> int:
 	var in_tub = sim.link_tub[i] >= 0
 	var on_ride = sim.link_ride[i] >= 0
 	if sim.clean[i] < Catalog.NEED_SEEK and not in_tub:
+		if _thought_known("dwelling"):
+			return Catalog.ICON_DWELL
 		if _thought_known("bathtub"):
 			return Catalog.ICON_TUB
 		if _thought_known("sponge"):
 			return Catalog.ICON_SPONGE
 	if sim.amused[i] < Catalog.NEED_FUN and not on_ride:
+		if _thought_known("theatre"):
+			return Catalog.ICON_THEATRE
 		if _thought_known("roundabout"):
 			return Catalog.ICON_ROUND
 		if _thought_known("ball"):
@@ -235,12 +251,14 @@ func _thought_icon(i: int) -> int:
 			return Catalog.ICON_BALL
 	if doing == sim.ACT_WORK and (_thought_known("mine") or _thought_known("pickaxe")):
 		return Catalog.ICON_ORE
-	if (
+	var content = (
 		sim.fed[i] >= Catalog.NEED_OK
 		and sim.amused[i] >= Catalog.NEED_OK
 		and sim.clean[i] >= Catalog.NEED_OK
-		and _thought_known("flower")
-	):
+	)
+	if content and sim.building_sim.market_has_stock():
+		return Catalog.ICON_MARKET
+	if content and _thought_known("flower"):
 		return Catalog.ICON_FLOWER
 	return -1
 
@@ -267,7 +285,7 @@ func _is_penned(i: int) -> bool:
 
 ## Rare world bark when urgent thought icons pass caps, cooldown, and visibility.
 func _maybe_bark(i: int) -> void:
-	if sim.barks.size() >= BARKS_MAX:
+	if sim.barks.size() >= BARKS_MAX or _need_bark_count() >= NEED_BARKS_MAX:
 		sim.bark_cool[i] = Catalog.BARK_COOL
 		return
 	if sim.building_sim.indoors(i):
@@ -297,6 +315,8 @@ func _maybe_bark(i: int) -> void:
 		or icon == Catalog.ICON_BALL
 		or icon == Catalog.ICON_ROUND
 		or icon == Catalog.ICON_ORE
+		or icon == Catalog.ICON_DWELL
+		or icon == Catalog.ICON_THEATRE
 	)
 	if urgent:
 		if randf() > BARK_CHANCE_URGENT:
@@ -330,6 +350,94 @@ func _maybe_bark(i: int) -> void:
 			}
 		)
 	)
+
+
+## Need-glyph barks currently up (passive lines carry text and no icon).
+func _need_bark_count() -> int:
+	var n := 0
+	for bark in sim.barks:
+		if int(bark.get("icon", -1)) >= 0:
+			n += 1
+	return n
+
+
+## Early-colony stage choosing the passive line pool (index into PASSIVE_ROWS), or -1 when silent.
+func passive_stage() -> int:
+	if sim.sandbox_mode or sim.part_two or sim.tutorial.active():
+		return -1
+	if sim.peak < GOAL_FIRST_MITOSIS_PEAK:
+		return -1
+	if not bool(sim.unlocks.get("axe", false)):
+		return 0
+	if not sim.building_sim._has_building(Catalog.BLD_ROUND):
+		return 1
+	return 2
+
+
+## Gives a free on-screen thronglet one passive line now and then.
+func _tick_passive(delta: float) -> void:
+	if sim.frozen or not sim.modal.is_empty():
+		return
+	sim.passive_wait = maxf(0.0, sim.passive_wait - delta)
+	if sim.passive_wait > 0.0:
+		return
+	sim.passive_wait = randf_range(PASSIVE_WAIT_MIN, PASSIVE_WAIT_MAX)
+	var stage := passive_stage()
+	if stage < 0 or sim.barks.size() >= BARKS_MAX:
+		return
+	var text := _pick_passive_line(stage)
+	var i := _pick_passive_speaker()
+	if text == "" or i < 0:
+		return
+	(
+		sim
+		. barks
+		. append(
+			{
+				"id": i,
+				"icon": -1,
+				"text": text,
+				"t": PASSIVE_LIFE,
+				"life": PASSIVE_LIFE,
+				"x": sim.pos_x[i],
+				"y": sim.pos_y[i],
+				"sing": "",
+			}
+		)
+	)
+
+
+## Random line of a stage pool that is not already on screen.
+func _pick_passive_line(stage: int) -> String:
+	var shown := {}
+	for bark in sim.barks:
+		shown[str(bark.get("text", ""))] = true
+	var free: Array = []
+	for row in Catalog.PASSIVE_ROWS[stage]:
+		var text := LineBook.row(Catalog.PASSIVE_TABLE, int(row))
+		if text != "" and not shown.has(text):
+			free.append(text)
+	if free.is_empty():
+		return ""
+	return str(free[randi() % free.size()])
+
+
+## Random living, visible, unoccupied thronglet with no bubble, or -1.
+func _pick_passive_speaker() -> int:
+	var n = sim.living_ids.size()
+	if n <= 0:
+		return -1
+	for _k in PASSIVE_PICK_TRIES:
+		var i = int(sim.living_ids[randi() % n])
+		if not bark_can_sing(i) or not bark_of(i).is_empty() or sim.tutorial.holds(i):
+			continue
+		if (
+			sim.view_rect.size != Vector2.ZERO
+			and not sim.view_rect.has_point(Vector2(sim.pos_x[i], sim.pos_y[i]))
+		):
+			continue
+		return i
+	return -1
 
 
 ## Active bark record for an agent id, if any.

@@ -23,6 +23,10 @@ const BUBBLE_TEX_MARGIN_BOTTOM := 12
 const BUBBLE_PAD := 6
 ## Speech bubble bottom text padding, clears the tail (px).
 const BUBBLE_PAD_BOTTOM := 10
+## First texture column of the tail in each speech_bubble_N.png frame (px).
+const BUBBLE_TAIL_LEFT := [13, 12, 14, 13, 14]
+## Tail tip centre, in columns right of the tail's first column (px).
+const BUBBLE_TIP_INSET := 2
 
 ## Path-keyed texture cache so HUD widgets reuse one load per asset.
 var _textures := {}
@@ -115,16 +119,23 @@ func speech_bubble_style() -> StyleBoxTexture:
 	return style
 
 
-## Sets bubble texture margins on [param style] ([param frame] kept for call-site symmetry).
-func bubble_margins(style: StyleBoxTexture, _frame: int) -> void:
+## Sets bubble texture margins on [param style]. The right slice holds the whole tail, so a
+## wide bubble stretches only its plain left edge and the tail keeps its shape.
+func bubble_margins(style: StyleBoxTexture, frame: int) -> void:
 	style.texture_margin_left = BUBBLE_TEX_MARGIN
-	style.texture_margin_right = BUBBLE_TEX_MARGIN
+	style.texture_margin_right = style.texture.get_width() - int(BUBBLE_TAIL_LEFT[frame]) + 1
 	style.texture_margin_top = BUBBLE_TEX_MARGIN
 	style.texture_margin_bottom = BUBBLE_TEX_MARGIN_BOTTOM
 	style.content_margin_left = BUBBLE_PAD
 	style.content_margin_right = BUBBLE_PAD
 	style.content_margin_top = BUBBLE_PAD
 	style.content_margin_bottom = BUBBLE_PAD_BOTTOM
+
+
+## X of the tail tip inside a bubble of [param width] drawn with frame [param frame] (px).
+func bubble_tip_x(frame: int, width: float) -> float:
+	var tex_w := tex("res://resources/ui/speech_bubble_%d.png" % frame).get_width()
+	return width - float(tex_w - int(BUBBLE_TAIL_LEFT[frame]) - BUBBLE_TIP_INSET)
 
 
 ## Swaps [param panel] to speech bubble variant [param frame].

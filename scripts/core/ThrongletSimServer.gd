@@ -151,6 +151,8 @@ var notes: Array = []
 var sfx_queue: Array = []
 ## Remaining cooldown before another voice line may start.
 var voice_wait := 0.0
+## Remaining wait before another passive line may be spoken.
+var passive_wait := 0.0
 ## Active blocking UI state (talk, gaze, game over) if non-empty.
 var modal := {}
 ## Talk ids waiting for a free moment to open.
@@ -704,6 +706,7 @@ func _step(delta: float) -> void:
 			world_tick._tick_monoliths(delta, false)
 		mark = Time.get_ticks_usec()
 		dialogue._tick_barks(delta, not frozen)
+		dialogue._tick_passive(delta)
 		dialogue._tick_pops(delta, not frozen)
 		_milestone_cool = maxf(0.0, _milestone_cool - delta)
 		if _milestone_cool <= 0.0:
@@ -738,6 +741,7 @@ func _step(delta: float) -> void:
 		world_tick._tick_monoliths(delta, false)
 	# Keep bark and anchored pop positions on live thronglets even during gaze teleport.
 	dialogue._tick_barks(delta, not frozen)
+	dialogue._tick_passive(delta)
 	dialogue._tick_pops(delta, not frozen)
 	_milestone_cool = maxf(0.0, _milestone_cool - delta)
 	if _milestone_cool <= 0.0:
