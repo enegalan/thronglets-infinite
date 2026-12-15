@@ -38,8 +38,9 @@ const MITOSIS_CHARGE := 6.0
 const MITOSIS_ANIM := 0.45
 ## Normalized split timeline when the child agent is spawned.
 const MITOSIS_SPLIT_ALONG := 0.72
-## Spawn separation between parent and child during mitosis.
-const MITOSIS_OFFSET := 12.0
+## World offset from the splitting thronglet's spot to each daughter (parent minus, child plus).
+## The last mitosis frame shows both bodies side by side, 14 iso px either side of the anchor.
+const MITOSIS_SPLIT_OFFSET := Vector2(7.0, -7.0)
 ## Delay after hunger reaches zero before starvation death.
 const STARVE_GRACE := 30.0
 ## Taps the starter egg needs to hatch (first cracks it, second opens it).

@@ -1066,7 +1066,9 @@ func push_throng_crowd_draws(
 			and sim.dir_x[i] < 0.0
 		):
 			flip = -1.0
-		var throng_scale = host.anim_frames.throng_sprite_scale(frame)
+		var throng_look = host.anim_frames.throng_sprite_look(frame)
+		var throng_scale = float(throng_look.scale)
+		var throng_at: Vector2 = pos if riding else pos + throng_look.off
 		var throng_outline = (
 			WorldDrawer.TARGET_OUTLINE_COLOR
 			if host.outlined_throng_ids.has(i)
@@ -1076,7 +1078,7 @@ func push_throng_crowd_draws(
 			sort_y = host.cam_rig.to_iso(pos).y + THRONG_OVER_HAUL
 		else:
 			sort_y += THRONG_OVER_HAUL
-		iso.push_iso(draws, pos, frame, tint, lift, throng_scale, sort_y, throng_outline)
+		iso.push_iso(draws, throng_at, frame, tint, lift, throng_scale, sort_y, throng_outline)
 		draws[draws.size() - 1]["flip"] = flip
 		draws[draws.size() - 1]["dirty"] = host.anim_frames.throng_dirty(sim.clean[i])
 		if not riding:

@@ -891,14 +891,21 @@ func _finish_mitosis(i: int) -> void:
 	# Checked at the spawn itself: two splits ending on one frame must not pass four.
 	if not sim.tutorial.allows_mitosis() or sim.tutorial.colony_full():
 		return
-	var x = sim.pos_x[i] + sim.MITOSIS_OFFSET
-	var y = sim.pos_y[i]
-	if sim.collision._move_blocked(x, y):
-		x = sim.pos_x[i]
-		y = sim.pos_y[i]
+	# Parent and child take the two bodies of the last split frame; on blocked ground both stay put.
+	var at := Vector2(sim.pos_x[i], sim.pos_y[i])
+	var parent_at: Vector2 = at - sim.MITOSIS_SPLIT_OFFSET
+	var child_at: Vector2 = at + sim.MITOSIS_SPLIT_OFFSET
+	if (
+		sim.collision._move_blocked(parent_at.x, parent_at.y)
+		or sim.collision._move_blocked(child_at.x, child_at.y)
+	):
+		parent_at = at
+		child_at = at
+	sim.pos_x[i] = parent_at.x
+	sim.pos_y[i] = parent_at.y
 	sim.world_entities._push_slot(
-		x,
-		y,
+		child_at.x,
+		child_at.y,
 		Catalog.NEED_OK,
 		Catalog.NEED_OK,
 		Catalog.NEED_OK,
