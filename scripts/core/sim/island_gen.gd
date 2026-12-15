@@ -842,8 +842,12 @@ func _scatter_visit_order(cx: int, cy: int) -> Array[Vector2i]:
 	for i in range(cells.size() - 1, 0, -1):
 		var j := int(
 			floor(
-				float(sim.spatial._rand(cx, cy, i, SALT_SCATTER_SHUFFLE_B, SALT_SCATTER_SHUFFLE))
-				* float(i + 1)
+				(
+					float(
+						sim.spatial._rand(cx, cy, i, SALT_SCATTER_SHUFFLE_B, SALT_SCATTER_SHUFFLE)
+					)
+					* float(i + 1)
+				)
 			)
 		)
 		j = clampi(j, 0, i)
@@ -877,10 +881,7 @@ func _top_up_scan(
 			continue
 		if trees < int(want.trees):
 			if not (
-				sim
-				. world_entities
-				. _add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, true)
-				. is_empty()
+				sim.world_entities._add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, true).is_empty()
 			):
 				trees += 1
 			continue
@@ -897,9 +898,7 @@ func _top_up_scan(
 				ore_rocks += 1
 				stones += 1
 			continue
-		if not (
-			sim.world_entities._add_feature(Catalog.FEAT_ROCK, wx, wy, 1, 0, true).is_empty()
-		):
+		if not (sim.world_entities._add_feature(Catalog.FEAT_ROCK, wx, wy, 1, 0, true).is_empty()):
 			stones += 1
 
 
@@ -1053,10 +1052,7 @@ func scatter_island(cx: int, cy: int, do_top_up: bool = true) -> void:
 			and float(sim.spatial._rand(cx, cy, lx, ly, SALT_TREE)) < p_inner * jitter
 		):
 			if not (
-				sim
-				. world_entities
-				. _add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, true)
-				. is_empty()
+				sim.world_entities._add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, true).is_empty()
 			):
 				trees_n += 1
 		elif (
@@ -1065,10 +1061,7 @@ func scatter_island(cx: int, cy: int, do_top_up: bool = true) -> void:
 			and float(sim.spatial._rand(cx, cy, lx, ly, SALT_TREE)) < p_outer * jitter
 		):
 			if not (
-				sim
-				. world_entities
-				. _add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, true)
-				. is_empty()
+				sim.world_entities._add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, true).is_empty()
 			):
 				trees_n += 1
 		elif (
