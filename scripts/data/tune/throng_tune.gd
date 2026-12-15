@@ -31,7 +31,7 @@ const ALONG := {
 
 ## frame_at(clip, int(time * fps)). Missing means 8, which is also ThrongClips.pick.
 const FPS := {
-	"ThrongA_Eat": 6.0,
+	"ThrongA_Eat": 3.0,
 	"ThrongA_Happy": 6.0,
 	"ThrongA_Sad": 6.0,
 }
@@ -821,7 +821,7 @@ static func _read_rot(clip: String, raw):
 static func _fps_where(clip: String) -> String:
 	match clip:
 		"ThrongA_Eat":
-			return "Main.anim_frames.frame ACT_EAT calls frame_at(clip, int(time * 6.0))."
+			return "Main.anim_frames.frame ACT_EAT calls frame_at(clip, int(time * 3.0))."
 		"ThrongA_Happy":
 			return "Main.anim_frames.frame calls frame_at(clip, int(time * 6.0)) for an empty bath and for ACT_WASH. IDLE_CALM / SING_PEER also reach it through ThrongClips.pick, which uses 8."
 		"ThrongA_Sad":
