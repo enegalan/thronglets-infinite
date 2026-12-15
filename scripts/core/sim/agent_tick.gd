@@ -901,8 +901,7 @@ func _finish_mitosis(i: int) -> void:
 	):
 		parent_at = at
 		child_at = at
-	sim.pos_x[i] = parent_at.x
-	sim.pos_y[i] = parent_at.y
+	sim.spatial._set_agent_pos(i, parent_at.x, parent_at.y)
 	sim.world_entities._push_slot(
 		child_at.x,
 		child_at.y,
