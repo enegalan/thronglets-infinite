@@ -96,10 +96,12 @@ var market_phase := 0
 var outline_phase := 0
 ## Capacity meter suite phase index.
 var capacity_phase := 0
-## Haul sequence phase: idle → lift strip → walk strip → drop strip → mito strips.
+## Haul sequence phase: idle → lift strip → walk strip → drop strip → mito strips → split.
 var carry_phase := 0
 ## Sub-frame index inside the current carry strip capture.
 var carry_frame := 0
+## Daughter slot spawned by the split strip's last cell, or -1 before the split.
+var carry_split_child := -1
 ## Cropped frames waiting to be blitted into a carry strip PNG.
 var carry_strip_cells: Array = []
 ## Cinematic sequence still suite phase index.
@@ -847,6 +849,8 @@ const CARRY_STRIP_CELL := 288
 const CARRY_WALK_FRAMES := 6
 ## Mitosis charge frames captured along the sheet.
 const CARRY_MITO_FRAMES := 8
+## Carry storyboard phase that plays the split sheet, then the two thronglets it leaves.
+const CARRY_SPLIT_PHASE := 7
 
 
 ## Haul storyboard strips: idle, full LiftProp, walk, full DropProp, then mito path.
@@ -902,6 +906,8 @@ func _tick_shot_carry() -> void:
 			]
 		)
 	)
+	if carry_phase == CARRY_SPLIT_PHASE:
+		_carry_shot_print_split(i)
 	if not _carry_shot_clip_ok(carry_phase, clip):
 		print("SHOT CARRY FAIL phase=%d got '%s' expected '%s'" % [carry_phase, clip, expect])
 		save_shot(main.get_viewport(), "res://shots/carry_fail_phase_%d.png" % carry_phase)
@@ -938,7 +944,7 @@ func _tick_shot_carry() -> void:
 	carry_phase += 1
 	carry_frame = 0
 	frames = 0
-	if carry_phase > 6:
+	if carry_phase > CARRY_SPLIT_PHASE:
 		done = true
 		print("SHOT CARRY DONE")
 		main.get_tree().quit(0)
@@ -1223,6 +1229,9 @@ func _carry_shot_nframes(phase: int) -> int:
 		3, 5:
 			# Extra samples along DropProp so the ore fall is not a 4-step jump.
 			return maxi(ThrongClips.frame_count("ThrongA_DropProp") * 2, 1)
+		CARRY_SPLIT_PHASE:
+			# Every split sheet frame, then one cell after the daughter spawns.
+			return _carry_shot_split_sheet_frames() + 1
 		_:
 			return CARRY_MITO_FRAMES
 
@@ -1242,6 +1251,8 @@ func _carry_shot_slug(phase: int) -> String:
 			return "mito_walk"
 		5:
 			return "mito_drop"
+		CARRY_SPLIT_PHASE:
+			return "mito_split"
 		_:
 			return "mito"
 
@@ -1312,13 +1323,64 @@ func _carry_shot_pose(i: int, phase: int, frame_i: int, nframes: int) -> void:
 				sim.world_entities._drop_carried(i)
 			if int(sim.drop_spawn[i]) != 0 or int(sim.drop_kind[i]) != Catalog.CARRY_NONE:
 				sim.world_entities._finish_drop_prop(i)
-			_carry_shot_ensure_ground_ore(i)
 			sim.lift_t[i] = 0.0
 			sim.drop_t[i] = 0.0
 			sim.dir_x[i] = 0.0
 			sim.dir_y[i] = 0.0
+			if phase == CARRY_SPLIT_PHASE:
+				_carry_shot_pose_split(i, frame_i, nframes)
+				return
+			_carry_shot_ensure_ground_ore(i)
 			# Charge must be > 0 for the mitosis sheet (along 0 still needs a tick).
 			sim.mito_charge[i] = sim.MITOSIS_CHARGE * maxf(along_end, 0.02)
+
+
+## Split sheet frames, from the one MITOSIS_SPLIT_ALONG lands on to the last.
+func _carry_shot_split_sheet_frames() -> int:
+	var n := ThrongClips.frame_count("ThrongA_Mitosis_Spritesheet")
+	return n - int(ThrongletSimServer.MITOSIS_SPLIT_ALONG * float(n))
+
+
+## Poses split cell [param frame_i] of [param nframes] for throng [param i]: one cell per split
+## sheet frame (smoke_hold keeps the sim from stepping), then the real spawn so the last cell
+## shows both daughters.
+func _carry_shot_pose_split(i: int, frame_i: int, nframes: int) -> void:
+	_carry_shot_kill_ground_ore()
+	if frame_i < nframes - 1:
+		# mito_t that lands in the middle of the wanted sheet frame (inverse of frame_along).
+		var n := float(ThrongClips.frame_count("ThrongA_Mitosis_Spritesheet"))
+		var sheet_i := float(int(ThrongletSimServer.MITOSIS_SPLIT_ALONG * n) + frame_i)
+		var along := (sheet_i + 0.5) / n
+		var split_t := (
+			(along - ThrongletSimServer.MITOSIS_SPLIT_ALONG)
+			/ (ThrongAnimFrames.MITOSIS_ALONG_END - ThrongletSimServer.MITOSIS_SPLIT_ALONG)
+		)
+		sim.mito_t[i] = sim.MITOSIS_ANIM * (1.0 - clampf(split_t, 0.0, 1.0))
+		return
+	if carry_split_child < 0:
+		var before := {}
+		for j in sim.slot_count:
+			if sim.state[j] == Catalog.ST_LIVING:
+				before[j] = true
+		sim.agent_tick._finish_mitosis(i)
+		for j in sim.slot_count:
+			if sim.state[j] == Catalog.ST_LIVING and not before.has(j):
+				carry_split_child = j
+	if carry_split_child >= 0:
+		sim.dir_x[carry_split_child] = 0.0
+		sim.dir_y[carry_split_child] = 0.0
+
+
+## Logs where the split leaves throng [param i] and its daughter, in world and iso space.
+func _carry_shot_print_split(i: int) -> void:
+	var at := Vector2(sim.pos_x[i], sim.pos_y[i])
+	var line := (
+		"SHOT CARRY SPLIT f=%d parent=%s iso=%s" % [carry_frame, at, main.cam_rig.to_iso(at)]
+	)
+	if carry_split_child >= 0:
+		var child_at := Vector2(sim.pos_x[carry_split_child], sim.pos_y[carry_split_child])
+		line += " child=%s iso=%s" % [child_at, main.cam_rig.to_iso(child_at)]
+	print(line)
 
 
 ## Clears haul + lift/drop timers without spawning deferred ground ore.
@@ -1381,6 +1443,9 @@ func _carry_shot_clip_ok(phase: int, clip: String) -> bool:
 			if clip == str(name):
 				return true
 		return clip == "ThrongA_Default" or clip == "ThrongA_Happy"
+	# The split strip's last cell is after the spawn: anything but the sheet, and a daughter.
+	if phase == CARRY_SPLIT_PHASE and carry_frame == _carry_shot_nframes(phase) - 1:
+		return carry_split_child >= 0 and clip != _carry_shot_expect(phase)
 	return clip == _carry_shot_expect(phase)
 
 
