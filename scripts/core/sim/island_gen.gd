@@ -206,6 +206,10 @@ const TOP_UP_STONE_SPIRAL_OFFSET := 3
 const TOP_UP_ORE_SPIRAL_OFFSET := 7
 ## Every Nth top-up stone is plain (no ore).
 const TOP_UP_PLAIN_STONE_EVERY := 3
+## RNG salt (lx slot) for Fisher–Yates scatter visit order.
+const SALT_SCATTER_SHUFFLE := 61
+## RNG salt (ly slot) for Fisher–Yates scatter visit order.
+const SALT_SCATTER_SHUFFLE_B := 67
 
 # --- Fresh-land decoration (cumulative roll thresholds) ---
 ## RNG salt for the fresh-cell roll.
@@ -829,7 +833,31 @@ func top_up_island(cx: int, cy: int, groves: Array[Vector2], rocks: Array[Vector
 		_top_up_scan(cx, cy, want, trees, stones, ore_rocks)
 
 
-## Fills remaining quota by scanning open inland cells in order.
+## Chunk-local cell visit order shuffled so quota fills do not stripe along scan rows.
+func _scatter_visit_order(cx: int, cy: int) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for ly in Catalog.CHUNK:
+		for lx in Catalog.CHUNK:
+			cells.append(Vector2i(lx, ly))
+	for i in range(cells.size() - 1, 0, -1):
+		var j := int(
+			floor(
+				(
+					float(
+						sim.spatial._rand(cx, cy, i, SALT_SCATTER_SHUFFLE_B, SALT_SCATTER_SHUFFLE)
+					)
+					* float(i + 1)
+				)
+			)
+		)
+		j = clampi(j, 0, i)
+		var tmp := cells[i]
+		cells[i] = cells[j]
+		cells[j] = tmp
+	return cells
+
+
+## Fills remaining quota by scanning open inland cells in shuffled order.
 func _top_up_scan(
 	cx: int, cy: int, want: Dictionary, trees: int, stones: int, ore_rocks: int
 ) -> void:
@@ -838,44 +866,40 @@ func _top_up_scan(
 	)
 	var stones_cap := int(want.stones)
 	var ore_cap := mini(int(want.ore), stones_cap) if int(sim.land_tier) >= 1 else 0
-	for ly in Catalog.CHUNK:
-		for lx in Catalog.CHUNK:
-			if trees >= int(want.trees) and stones >= stones_cap and ore_rocks >= ore_cap:
-				return
-			if not open_ground(cx, cy, lx, ly):
-				continue
-			var wx := origin.x + float(lx * Catalog.TILE + HALF_TILE)
-			var wy := origin.y + float(ly * Catalog.TILE + HALF_TILE)
-			if near_spawn(wx, wy):
-				continue
-			if not sim.world_entities._feature_at(wx, wy, FREE_LAND_FEATURE_CLEAR).is_empty():
-				continue
-			if trees < int(want.trees):
-				if not (
-					sim
-					. world_entities
-					. _add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, true)
-					. is_empty()
-				):
-					trees += 1
-				continue
-			if stones >= stones_cap:
-				continue
-			# Ore reserves a stone slot; never place ore past the stone budget.
-			if ore_rocks < ore_cap:
-				if not (
-					sim
-					. world_entities
-					. _add_feature(Catalog.FEAT_ROCK, wx, wy, ORE_ROCK_HP, 1, true)
-					. is_empty()
-				):
-					ore_rocks += 1
-					stones += 1
-				continue
+	for cell in _scatter_visit_order(cx, cy):
+		var lx: int = cell.x
+		var ly: int = cell.y
+		if trees >= int(want.trees) and stones >= stones_cap and ore_rocks >= ore_cap:
+			return
+		if not open_ground(cx, cy, lx, ly):
+			continue
+		var wx := origin.x + float(lx * Catalog.TILE + HALF_TILE)
+		var wy := origin.y + float(ly * Catalog.TILE + HALF_TILE)
+		if near_spawn(wx, wy):
+			continue
+		if not sim.world_entities._feature_at(wx, wy, FREE_LAND_FEATURE_CLEAR).is_empty():
+			continue
+		if trees < int(want.trees):
 			if not (
-				sim.world_entities._add_feature(Catalog.FEAT_ROCK, wx, wy, 1, 0, true).is_empty()
+				sim.world_entities._add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, true).is_empty()
 			):
+				trees += 1
+			continue
+		if stones >= stones_cap:
+			continue
+		# Ore reserves a stone slot; never place ore past the stone budget.
+		if ore_rocks < ore_cap:
+			if not (
+				sim
+				. world_entities
+				. _add_feature(Catalog.FEAT_ROCK, wx, wy, ORE_ROCK_HP, 1, true)
+				. is_empty()
+			):
+				ore_rocks += 1
 				stones += 1
+			continue
+		if not (sim.world_entities._add_feature(Catalog.FEAT_ROCK, wx, wy, 1, 0, true).is_empty()):
+			stones += 1
 
 
 ## Seeds trees and rocks only on newly revealed land cells.
@@ -992,93 +1016,90 @@ func scatter_island(cx: int, cy: int, do_top_up: bool = true) -> void:
 	var origin := Vector2(
 		float(cx * Catalog.CHUNK * Catalog.TILE), float(cy * Catalog.CHUNK * Catalog.TILE)
 	)
-	for ly in Catalog.CHUNK:
-		for lx in Catalog.CHUNK:
-			if not open_ground(cx, cy, lx, ly):
-				continue
-			var px := float(lx * Catalog.TILE + HALF_TILE)
-			var py := float(ly * Catalog.TILE + HALF_TILE)
-			var wx := origin.x + px
-			var wy := origin.y + py
-			if near_spawn(wx, wy):
-				continue
-			var grove := nearest_point(px, py, groves)
-			var rock := nearest_point(px, py, rocks)
-			var jitter := tree_jitter(cx, cy, lx, ly)
-			var inner := (
-				IslandLabTune.nest_f("trees", "inner_base", GROVE_INNER_BASE)
-				+ (
-					float(sim.spatial._rand(cx, cy, lx, ly, SALT_GROVE_INNER))
-					* IslandLabTune.nest_f("trees", "inner_jitter", GROVE_INNER_JITTER)
-				)
+	# Shuffled visit: row-major fill hits trees_cap on the first rows of every chunk
+	# and paints diagonal stripes on iso at high land tiers.
+	for cell in _scatter_visit_order(cx, cy):
+		var lx: int = cell.x
+		var ly: int = cell.y
+		if not open_ground(cx, cy, lx, ly):
+			continue
+		var px := float(lx * Catalog.TILE + HALF_TILE)
+		var py := float(ly * Catalog.TILE + HALF_TILE)
+		var wx := origin.x + px
+		var wy := origin.y + py
+		if near_spawn(wx, wy):
+			continue
+		var grove := nearest_point(px, py, groves)
+		var rock := nearest_point(px, py, rocks)
+		var jitter := tree_jitter(cx, cy, lx, ly)
+		var inner := (
+			IslandLabTune.nest_f("trees", "inner_base", GROVE_INNER_BASE)
+			+ (
+				float(sim.spatial._rand(cx, cy, lx, ly, SALT_GROVE_INNER))
+				* IslandLabTune.nest_f("trees", "inner_jitter", GROVE_INNER_JITTER)
 			)
-			var outer := (
-				IslandLabTune.nest_f("trees", "outer_base", GROVE_OUTER_BASE)
-				+ (
-					float(sim.spatial._rand(cx, cy, lx, ly, SALT_GROVE_OUTER))
-					* IslandLabTune.nest_f("trees", "outer_jitter", GROVE_OUTER_JITTER)
-				)
+		)
+		var outer := (
+			IslandLabTune.nest_f("trees", "outer_base", GROVE_OUTER_BASE)
+			+ (
+				float(sim.spatial._rand(cx, cy, lx, ly, SALT_GROVE_OUTER))
+				* IslandLabTune.nest_f("trees", "outer_jitter", GROVE_OUTER_JITTER)
 			)
-			if (
-				trees_n < trees_cap
-				and grove < inner
-				and float(sim.spatial._rand(cx, cy, lx, ly, SALT_TREE)) < p_inner * jitter
+		)
+		if (
+			trees_n < trees_cap
+			and grove < inner
+			and float(sim.spatial._rand(cx, cy, lx, ly, SALT_TREE)) < p_inner * jitter
+		):
+			if not (
+				sim.world_entities._add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, true).is_empty()
 			):
-				if not (
-					sim
-					. world_entities
-					. _add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, true)
-					. is_empty()
-				):
-					trees_n += 1
-			elif (
-				trees_n < trees_cap
-				and grove < outer
-				and float(sim.spatial._rand(cx, cy, lx, ly, SALT_TREE)) < p_outer * jitter
+				trees_n += 1
+		elif (
+			trees_n < trees_cap
+			and grove < outer
+			and float(sim.spatial._rand(cx, cy, lx, ly, SALT_TREE)) < p_outer * jitter
+		):
+			if not (
+				sim.world_entities._add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, true).is_empty()
 			):
-				if not (
-					sim
-					. world_entities
-					. _add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, true)
-					. is_empty()
-				):
-					trees_n += 1
-			elif (
-				ore_n < ore_cap
-				and stones_n < stones_cap
-				and rock < ore_ring
-				and sim.spatial._rand(cx, cy, lx, ly, SALT_ROCK_ORE_ROLL) < ore_p
+				trees_n += 1
+		elif (
+			ore_n < ore_cap
+			and stones_n < stones_cap
+			and rock < ore_ring
+			and sim.spatial._rand(cx, cy, lx, ly, SALT_ROCK_ORE_ROLL) < ore_p
+		):
+			if not (
+				sim
+				. world_entities
+				. _add_feature(Catalog.FEAT_ROCK, wx, wy, ORE_ROCK_HP, 1, true)
+				. is_empty()
 			):
-				if not (
-					sim
-					. world_entities
-					. _add_feature(Catalog.FEAT_ROCK, wx, wy, ORE_ROCK_HP, 1, true)
-					. is_empty()
-				):
+				ore_n += 1
+				stones_n += 1
+		elif (
+			stones_n < stones_cap
+			and rock < rock_ring
+			and sim.spatial._rand(cx, cy, lx, ly, SALT_ROCK_ROLL) < rock_p
+		):
+			var ore := 1 if sim.spatial._rand(cx, cy, lx, ly, SALT_ORE) < ore_odds else 0
+			if ore > 0 and ore_n >= ore_cap:
+				ore = 0
+			# Plain rocks must leave stone slots for the remaining ore target.
+			if ore == 0 and stones_n + maxi(0, ore_cap - ore_n) >= stones_cap:
+				continue
+			if not (
+				sim
+				. world_entities
+				. _add_feature(Catalog.FEAT_ROCK, wx, wy, 1 + ore, ore, true)
+				. is_empty()
+			):
+				stones_n += 1
+				if ore > 0:
 					ore_n += 1
-					stones_n += 1
-			elif (
-				stones_n < stones_cap
-				and rock < rock_ring
-				and sim.spatial._rand(cx, cy, lx, ly, SALT_ROCK_ROLL) < rock_p
-			):
-				var ore := 1 if sim.spatial._rand(cx, cy, lx, ly, SALT_ORE) < ore_odds else 0
-				if ore > 0 and ore_n >= ore_cap:
-					ore = 0
-				# Plain rocks must leave stone slots for the remaining ore target.
-				if ore == 0 and stones_n + maxi(0, ore_cap - ore_n) >= stones_cap:
-					continue
-				if not (
-					sim
-					. world_entities
-					. _add_feature(Catalog.FEAT_ROCK, wx, wy, 1 + ore, ore, true)
-					. is_empty()
-				):
-					stones_n += 1
-					if ore > 0:
-						ore_n += 1
-			elif grove > cosmetic_min:
-				sim.world_entities._scatter_one(cx, cy, wx, wy, lx, ly)
+		elif grove > cosmetic_min:
+			sim.world_entities._scatter_one(cx, cy, wx, wy, lx, ly)
 	if do_top_up:
 		top_up_island(cx, cy, groves, rocks)
 
