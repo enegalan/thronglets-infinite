@@ -1,10 +1,10 @@
-[gd_scene format=4 uid="uid://bfhrdrp6ttd34"]
+[gd_scene format=3 uid="uid://bfhrdrp6ttd34"]
 
 [ext_resource type="Texture2D" uid="uid://dvei3frx375ed" path="res://resources/ui/menu/start.png" id="1_vx18k"]
-[ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/ui/VT323-Regular.ttf" id="5_font"]
 [ext_resource type="Texture2D" uid="uid://diu3jhuon3m43" path="res://resources/ui/menu_bars.png" id="2_bars"]
 [ext_resource type="Texture2D" uid="uid://d0u6anv85gnkf" path="res://resources/ui/video/exit.png" id="3_frame"]
 [ext_resource type="Texture2D" uid="uid://bwtb5ymw6m1af" path="res://resources/ui/menu/video.png" id="4_video"]
+[ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/ui/VT323-Regular.ttf" id="5_font"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_a3kuo"]
 
@@ -14,10 +14,8 @@ content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
 texture = ExtResource("1_vx18k")
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
+texture_margin_top = 32.0
+texture_margin_bottom = 32.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_dyc6m"]
 content_margin_left = 0.0
@@ -25,10 +23,8 @@ content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
 texture = ExtResource("1_vx18k")
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
+texture_margin_top = 15.0
+texture_margin_bottom = 15.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_wn0ag"]
 content_margin_left = 4.0
@@ -47,6 +43,8 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
 [node name="TitleBars" type="Button" parent="." unique_id=1577682075]
