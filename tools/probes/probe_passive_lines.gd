@@ -76,6 +76,9 @@ func _check_rows() -> void:
 			var at := text.find("{")
 			while at >= 0:
 				var close := text.find("}", at)
+				if close < 0:
+					errors.append("row %d unmatched '{': %s" % [row, text])
+					break
 				var name := text.substr(at + 1, close - at - 1)
 				if not Catalog.BARK_GLYPH.has(name):
 					errors.append("row %d unknown glyph {%s}" % [row, name])
