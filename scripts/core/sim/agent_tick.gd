@@ -648,6 +648,8 @@ func _tick_busy_or_coast(i: int, dt: float) -> void:
 	if sim.buff_t[i] > 0.0:
 		speed = BUFF_SPEED
 		sim.buff_t[i] = maxf(0.0, sim.buff_t[i] - dt)
+	if i < sim.penned_flag.size() and sim.penned_flag[i] != 0:
+		speed = BUFF_SPEED
 	if i < sim.seek_t.size() and sim.seek_t[i] > 0.0:
 		sim.seek_t[i] = maxf(0.0, sim.seek_t[i] - dt)
 		sim.agent_move._coast(i, sim.seek_x[i], sim.seek_y[i], speed, dt)
@@ -769,6 +771,8 @@ func _tick_decide(i: int, dt: float) -> void:
 	if sim.buff_t[i] > 0.0:
 		speed = BUFF_SPEED
 		sim.buff_t[i] = maxf(0.0, sim.buff_t[i] - dt)
+	if i < sim.penned_flag.size() and sim.penned_flag[i] != 0:
+		speed = BUFF_SPEED
 	# Tutorial escape: everyone walks out through the gap; jobs and needs wait.
 	if sim.tutorial.escaping():
 		_release_item_claims(i)
