@@ -94,8 +94,9 @@ const BUILDING := {
 	},
 	Catalog.BLD_MARKET:
 	{
-		"footprint": Vector2i(5, 4),
-		"offset": Vector2(-12.0, -12.0),
+		"footprint": Vector2i(6, 6),
+		"offset": Vector2(-4.0, -4.0),
+		"reach": Vector2(60.0, 60.0),
 	},
 	Catalog.BLD_FLOWER:
 	{
