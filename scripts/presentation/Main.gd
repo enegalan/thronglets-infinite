@@ -1388,6 +1388,7 @@ func hide_play_view_for_bench() -> void:
 		need_card.visible = false
 	placement_overlay.hide_agent_debug()
 	world_marks_ui.hide_marks()
+	world_drawer.write_shadow_draws([])
 	for id in _monoliths.keys():
 		var node: Node2D = _monoliths[id]
 		node.visible = false
@@ -1396,6 +1397,7 @@ func hide_play_view_for_bench() -> void:
 ## Clear dev paint state, restore HUD, and return to title after the dev bench closes.
 func restore_play_view_after_bench() -> void:
 	world_drawer.paint_props([])
+	world_drawer.write_shadow_draws([])
 	painted.clear()
 	seen_epoch = -1
 	_feat_static_epoch = -1

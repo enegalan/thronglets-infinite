@@ -66,6 +66,8 @@ var anim_frames: ThrongAnimFrames = null
 var _shadow_scales := PackedFloat32Array()
 ## World px offsets matching [member _shadow_scales].
 var _shadow_offs := PackedVector2Array()
+## Rotations in degrees matching [member _shadow_scales].
+var _shadow_rots := PackedFloat32Array()
 
 ## Prop atlas frame id to art-center offset for pad_nudge footprint alignment.
 const CENTER := {
@@ -216,26 +218,25 @@ func push_iso(
 func refresh_shadow_tune() -> void:
 	_shadow_scales.resize(AssetFrames.SHADOW_N)
 	_shadow_offs.resize(AssetFrames.SHADOW_N)
+	_shadow_rots.resize(AssetFrames.SHADOW_N)
 	for i in AssetFrames.SHADOW_N:
 		_shadow_scales[i] = AnimTune.frame_scale("shadow", i)
 		_shadow_offs[i] = AnimTune.frame_offset("shadow", i)
+		_shadow_rots[i] = AnimTune.frame_rot("shadow", i)
 
 
 ## Pushes the ground shadow strip frame [param index] (AssetFrames.SHADOW_*) under an owner
 ## drawn at [param world_pos] with [param owner_scale]. Shadows never take the owner's lift.
 func push_shadow(draws: Array, world_pos: Vector2, index: int, owner_scale: float) -> void:
-	var at := cam_rig.to_iso(world_pos + _shadow_offs[index])
-	(
-		draws
-		. append(
-			{
-				"p": at,
-				"icon": AssetFrames.SHADOW + index,
-				"tint": Color.WHITE,
-				"scale": owner_scale * _shadow_scales[index],
-			}
-		)
-	)
+	var d := {
+		"p": cam_rig.to_iso(world_pos + _shadow_offs[index]),
+		"icon": AssetFrames.SHADOW + index,
+		"tint": Color.WHITE,
+		"scale": owner_scale * _shadow_scales[index],
+	}
+	if not is_zero_approx(_shadow_rots[index]):
+		d["rot"] = _shadow_rots[index]
+	draws.append(d)
 
 
 ## Stacks bath foam bubbles around [param pos].
