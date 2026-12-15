@@ -60,6 +60,9 @@ const TOP_UP_STONE_SPIRAL_OFFSET := 3
 const TOP_UP_ORE_SPIRAL_OFFSET := 7
 const TOP_UP_PLAIN_STONE_EVERY := 3
 const ORE_ROCK_HP := 2
+## Matches IslandGen scatter visit shuffle salts.
+const SALT_SCATTER_SHUFFLE := 61
+const SALT_SCATTER_SHUFFLE_B := 67
 
 ## Main scene host (DevBench.main).
 var main = null
@@ -1346,6 +1349,20 @@ func _chunk_of(g: int) -> int:
 	return int(floor(float(g) / float(Catalog.CHUNK)))
 
 
+## Shuffled local-open keys so lab quota fills match IslandGen (no row stripes).
+func _shuffle_local_keys(cx: int, cy: int, local_open: Dictionary) -> Array:
+	var keys: Array = local_open.keys()
+	for i in range(keys.size() - 1, 0, -1):
+		var j := int(
+			floor(_rand(cx, cy, i, SALT_SCATTER_SHUFFLE_B, SALT_SCATTER_SHUFFLE) * float(i + 1))
+		)
+		j = clampi(j, 0, i)
+		var tmp = keys[i]
+		keys[i] = keys[j]
+		keys[j] = tmp
+	return keys
+
+
 ## Grove / rock anchors in chunk-local space (mirrors IslandGen.pick_points).
 func _pick_points(
 	cx: int, cy: int, want: int, min_mid: float, apart: float, salt: int, local_open: Dictionary
@@ -1588,7 +1605,8 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 		var rock_pts := _pick_points(
 			cx, cy, rock_count, SPAWN_CLEAR + rock_pad, rock_apart, ROCK_CLUSTER_SALT, local_open
 		)
-		for lkey in local_open.keys():
+		var visit_keys := _shuffle_local_keys(cx, cy, local_open)
+		for lkey in visit_keys:
 			var lparts := str(lkey).split(",")
 			var lx := int(lparts[0])
 			var ly := int(lparts[1])
@@ -1686,7 +1704,7 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 			_mark_cell(occupied, spot.x, spot.y)
 			chunk_stones += 1
 			chunk_ore += 1
-		for lkey in local_open.keys():
+		for lkey in visit_keys:
 			if chunk_trees >= trees_want and chunk_stones >= stones_want and chunk_ore >= ore_want:
 				break
 			var lparts := str(lkey).split(",")
