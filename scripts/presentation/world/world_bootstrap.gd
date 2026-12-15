@@ -98,6 +98,11 @@ func build_world(host: Node2D) -> void:
 	host.path_root = Node2D.new()
 	host.path_root.z_index = Z_PATHS
 	host.add_child(host.path_root)
+	# Ground shadows share the path z but come after it: over paths, under every sprite.
+	host.shadow_root = Node2D.new()
+	host.shadow_root.z_index = Z_PATHS
+	host.add_child(host.shadow_root)
+	host._shadow_bands = []
 	host._attach_world_overlay_nodes()
 	# Static quiet features sit under world_layer so far-view thronglets read on top.
 	host.feat_static = Node2D.new()

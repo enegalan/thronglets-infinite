@@ -127,6 +127,8 @@ var throng_crowd_mesh: MultiMesh
 var feat_static: Node2D
 ## Void backfill root hiding empty chunks behind playable land.
 var void_back: Node2D
+## Ground shadow root drawn over paths and under every world sprite.
+var shadow_root: Node2D
 ## World presentation root inside the focus subviewport.
 var focus_root: Node2D
 ## Multimesh band pool allocated by focus viewport close-up draws.
@@ -167,6 +169,10 @@ var _band_cursor := 0
 var _void_bands: Array = []
 ## Next free index when allocating void multimesh bands.
 var _void_band_cursor := 0
+## Multimesh band pool for ground shadow draws.
+var _shadow_bands: Array = []
+## Next free index when allocating shadow multimesh bands.
+var _shadow_band_cursor := 0
 ## Multimesh band pool for animated world features.
 var _feat_bands: Array = []
 ## Feature ids currently receiving selection outline emphasis.

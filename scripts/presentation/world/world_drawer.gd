@@ -67,14 +67,26 @@ func clear_feat_static() -> void:
 
 ## Uploads void-back layer multimesh instances.
 func write_void_draws(draws: Array) -> void:
-	if host.void_back == null:
+	write_layer_draws(host.void_back, host._void_bands, "_void_band_cursor", draws)
+
+
+## Uploads ground shadow multimesh instances, one band per shadow frame.
+func write_shadow_draws(draws: Array) -> void:
+	draws.sort_custom(func(a, b): return int(a.icon) < int(b.icon))
+	write_layer_draws(host.shadow_root, host._shadow_bands, "_shadow_band_cursor", draws)
+
+
+## Fills a container layer's bands with [param draws] and hides the unused ones.
+func write_layer_draws(root: Node2D, bands: Array, cursor_name: String, draws: Array) -> void:
+	if root == null:
 		return
-	host._void_band_cursor = 0
-	append_container_frame_runs(host.void_back, host._void_bands, "_void_band_cursor", draws)
-	for j in range(host._void_band_cursor, host._void_bands.size()):
-		write_mesh(host._void_bands[j].multimesh, [])
-		host._void_bands[j].visible = false
-	host.void_back.visible = host._void_band_cursor > 0
+	host.set(cursor_name, 0)
+	append_container_frame_runs(root, bands, cursor_name, draws)
+	var used := int(host.get(cursor_name))
+	for j in range(used, bands.size()):
+		write_mesh(bands[j].multimesh, [])
+		bands[j].visible = false
+	root.visible = used > 0
 
 
 ## Uploads focus-root multimesh instances.
