@@ -555,6 +555,23 @@ func _tick_shot_bld_info() -> void:
 						}
 					)
 				)
+			var talk_rows := [15, 18]
+			for k in mini(sim.dev.shot_talkers.size(), talk_rows.size()):
+				var talker: int = sim.dev.shot_talkers[k]
+				(
+					sim
+					. barks
+					. append(
+						{
+							"id": talker,
+							"icon": -1,
+							"text": LineBook.row(Catalog.PASSIVE_TABLE, talk_rows[k]),
+							"t": SHOT_BARK_T,
+							"x": sim.pos_x[talker],
+							"y": sim.pos_y[talker],
+						}
+					)
+				)
 			main.cam_rig.set_zoom(2.0)
 			main.camera.position = (
 				main.cam_rig.to_iso(

@@ -76,6 +76,14 @@ func write_shadow_draws(draws: Array) -> void:
 	write_layer_draws(host.shadow_root, host._shadow_bands, "_shadow_band_cursor", draws)
 
 
+## Uploads focus viewport ground shadow instances, one band per shadow frame.
+func write_focus_shadow_draws(draws: Array) -> void:
+	draws.sort_custom(func(a, b): return int(a.icon) < int(b.icon))
+	write_layer_draws(
+		host.focus_shadow_root, host._focus_shadow_bands, "_focus_shadow_band_cursor", draws
+	)
+
+
 ## Fills a container layer's bands with [param draws] and hides the unused ones.
 func write_layer_draws(root: Node2D, bands: Array, cursor_name: String, draws: Array) -> void:
 	if root == null:

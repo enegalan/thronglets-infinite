@@ -1112,6 +1112,9 @@ func push_throng_shadow(
 	if BAKED_SHADOW_CLIPS.has(ThrongClips.clip_name_at(body_frame)):
 		return
 	var look := _throng_shadow_look
+	# Filled by the world sync; the focus viewport can draw before its first pass.
+	if look.is_empty():
+		return
 	(
 		shadow_draws
 		. append(

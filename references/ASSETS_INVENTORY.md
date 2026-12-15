@@ -106,7 +106,7 @@ Source strips: `references/thronglet-anims/`. Runtime pack: `ThrongClips.CLIPS` 
 - [ ] `ThrongA_Squint` — not in `TALK_REACT` / mood pools yet
 - [ ] `Throng_Grumpy3` — extra grumpy strip; pair with `ThrongA_Grumpy` when mood ships
 - [ ] `Throng_Grumpy_Sheet` — extra grumpy strip; shot_capture / bench only until mood ships
-- [ ] `Throng_Prop_Shadow_A` — intro rock-lift shadow not implemented (see rock dust in `INVENTORY.md`)
+- [x] `Throng_Prop_Shadow_A` — ground shadow under every standing thronglet (`world_actor_sync.push_throng_shadow`)
 - [ ] `Throng_SarcasticSquint2` — unused face variant; not in talk/mood pools yet
 - [ ] `Throng_SarcasticSquint3` — unused face variant; not in talk/mood pools yet
 - [ ] `Throng_Sophisticated2` — unused face variant; not in talk pools yet
@@ -873,7 +873,9 @@ Each stem: `[x]` heard · `[~]` banked only (see decision plan: **WIRE** / **CAN
 - [x] `tile_glitch_2.png`
 - [x] `tile_glitch_3.png`
 
-Missing vs intro rock drop ref: dust cloud / lift shadow (`Throng_Prop_Shadow_A` packed, unused).
+Ground shadows (`AssetFrames.SHADOW`, frames 857–860, from the Props atlas): `Throng_Prop_Shadow_A 1` (items), `Prop_Rock_A_Shadow`, `Prop_Bathtub_Shadow`, `Prop_Rundabout_Shadow`.
+
+Missing vs intro rock drop ref: dust cloud.
 
 ## Structures / buildings (runtime)
 

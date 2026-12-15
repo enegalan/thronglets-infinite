@@ -66,6 +66,8 @@ var shot_focus := Vector2(256, 256)
 var shot_span := 210.0
 ## Agent slot staged as hero for stills, or -1 for auto.
 var shot_throng := -1
+## Extra agent slots staged to speak passive lines in bubble stills.
+var shot_talkers: Array = []
 ## Building id staged for factory stills, or -1.
 var shot_factory := -1
 ## Waypoint used to pose walkers in still shots.

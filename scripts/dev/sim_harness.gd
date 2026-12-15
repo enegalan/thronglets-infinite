@@ -284,7 +284,7 @@ func _prep_shot_bld_info() -> void:
 		sim.smoke_hold = true
 		return
 	sim.dev.shot_factory = int(theatre.id)
-	var throng_at := at + Vector2(48.0, 16.0)
+	var throng_at := at + Vector2(60.0, 64.0)
 	sim.dev.shot_throng = sim.world_entities._push_slot(
 		throng_at.x, throng_at.y, 90.0, 90.0, 90.0, 0.0, 0
 	)
@@ -293,6 +293,18 @@ func _prep_shot_bld_info() -> void:
 		sim.dir_y[sim.dev.shot_throng] = 0.0
 		sim.act[sim.dev.shot_throng] = 0
 		sim.peak = maxi(sim.peak, 1)
+	# Two neighbours that carry passive glyph lines in the bubble zoom stills.
+	sim.dev.shot_talkers.clear()
+	for offset in [Vector2(80.0, -20.0), Vector2(90.0, 40.0)]:
+		var talker_at: Vector2 = at + offset
+		var talker: int = sim.world_entities._push_slot(
+			talker_at.x, talker_at.y, 90.0, 90.0, 90.0, 0.0, 0
+		)
+		if talker >= 0:
+			sim.dir_x[talker] = 0.0
+			sim.dir_y[talker] = 0.0
+			sim.act[talker] = 0
+			sim.dev.shot_talkers.append(talker)
 	sim.dev.shot_focus = at
 	sim.dev.shot_span = 96.0
 	sim.view_rect = Rect2(
