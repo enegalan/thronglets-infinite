@@ -12,6 +12,8 @@ const TiovivoLabTune := preload("res://scripts/data/tune/tiovivo_lab_tune.gd")
 const CLIP_FPS := 8.0
 ## Slower playback rate for eat/happy/think style loops (fps).
 const SLOW_CLIP_FPS := 6.0
+## Eat loop playback rate (fps).
+const EAT_CLIP_FPS := 3.0
 ## Faster playback rate for panic and freak-out loops (fps).
 const PANIC_CLIP_FPS := 10.0
 ## Per-index time offset that desyncs mining beats and sponge loops (s).
@@ -301,7 +303,7 @@ func frame(i: int, time: float) -> int:
 	var carrying := int(sim.carry[i]) != Catalog.CARRY_NONE
 	if doing == ThrongletSimServer.ACT_EAT:
 		return ThrongClips.frame_at(
-			effect_look_clip("act:eat", "ThrongA_Eat"), int(time * SLOW_CLIP_FPS)
+			effect_look_clip("act:eat", "ThrongA_Eat"), int(time * EAT_CLIP_FPS)
 		)
 	if doing == ThrongletSimServer.ACT_BATH:
 		var bath_clip := effect_look_clip("act:bath", "Throng_FallInBath_Spritesheet")
