@@ -184,7 +184,6 @@ const ITEM := {
 	Catalog.ITEM_WOOD: {"scale": 0.5, "shadow": 0.65},
 	Catalog.ITEM_BONE: {"scale": 0.25, "offset": Vector2(1.0, 1.0)},
 	Catalog.ITEM_ORE: {"scale": 0.4},
-	Catalog.ITEM_TNT: {"scale": 0.25, "offset": Vector2(2.0, 2.0)},
 	Catalog.ITEM_EGG: {"scale": 0.4},
 }
 
@@ -202,8 +201,6 @@ const TOOL := {
 	Catalog.TOOL_SAW: {"scale": 1.0},
 	Catalog.TOOL_MOP: {"scale": 1.0},
 	Catalog.TOOL_SWARM: {"scale": 1.0},
-	Catalog.TOOL_TNT: {"scale": 1.0},
-	Catalog.TOOL_NUKE: {"scale": 1.0},
 }
 
 ## Internal cache backing prop tune tune lookups.
@@ -395,7 +392,6 @@ static func _build() -> void:
 	_item(Catalog.ITEM_WOOD, "MADERA", Catalog.ICON_WOOD)
 	_item(Catalog.ITEM_BONE, "HUESO", Catalog.ICON_BONE)
 	_item(Catalog.ITEM_ORE, "MINERAL", Catalog.ICON_ORE)
-	_item(Catalog.ITEM_TNT, "TNT", Catalog.ICON_TNT)
 	_item(Catalog.ITEM_EGG, "HUEVO", Catalog.ICON_EGG)
 
 

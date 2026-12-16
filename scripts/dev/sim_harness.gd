@@ -75,7 +75,7 @@ func debug_perf_busy(around: Vector2, scale: int = 1) -> Dictionary:
 	scale = maxi(1, scale)
 	for info in Catalog.BUILD_INFO.values():
 		sim.unlocks[str(info.unlock)] = true
-	for key in ["axe", "mine", "factory", "factory2", "theatre", "nuke", "bug"]:
+	for key in ["axe", "mine", "factory", "factory2", "theatre", "bug"]:
 		sim.unlocks[key] = true
 	sim.gems = maxi(sim.gems, 500)
 	var placed_bld = 0
@@ -1008,7 +1008,6 @@ func _prep_shot_world() -> void:
 		Catalog.ITEM_WOOD,
 		Catalog.ITEM_BONE,
 		Catalog.ITEM_ORE,
-		Catalog.ITEM_TNT,
 		Catalog.ITEM_EGG
 	]:
 		var at = _shot_spot(taken, Vector2i(1, 1), 0, 24.0, 1)

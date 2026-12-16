@@ -8,7 +8,7 @@
    "lines": [
     {
      "who": "them",
-     "text": "Creemos que quizás olvidaste que aún tenemos necesidades básicas, ."
+     "text": "Creemos que quizás olvidaste que aún tenemos necesidades básicas, {name}."
     }
    ],
    "choices": [

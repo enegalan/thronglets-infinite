@@ -1,0 +1,173 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://by376ls4011fm" path="res://scripts/presentation/hud/discovery_window.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cubddptqfa1ht" path="res://resources/ui/atlas/Sprites-ConsoleUI/SimpleBorder9Slice.png" id="2_border"]
+[ext_resource type="Texture2D" uid="uid://ddow6y2ck2l14" path="res://resources/ui/atlas/Sprites-ConsoleUI/ScreenNoise.png" id="3_noise"]
+[ext_resource type="Texture2D" uid="uid://bij6pumlskmpq" path="res://resources/ui/atlas/Sprites-ConsoleUI/dialogueUI_UI_border_A_sprite_white.png" id="4_corner"]
+[ext_resource type="Texture2D" uid="uid://bbkxrg8cqdfdt" path="res://resources/ui/atlas/Sprites-ConsoleUI/dialogueUI_UI_border_B_sprite_white.png" id="5_left"]
+[ext_resource type="Texture2D" uid="uid://ds16axeospq0o" path="res://resources/ui/atlas/Sprites-ConsoleUI/dialogueUI_UI_border_H_sprite_white.png" id="6_right"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_border"]
+texture = ExtResource("2_border")
+texture_margin_left = 16.0
+texture_margin_top = 16.0
+texture_margin_right = 16.0
+texture_margin_bottom = 16.0
+draw_center = false
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_noise"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 9.0
+texture = ExtResource("3_noise")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_aug"]
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.03, 0.02, 0.02, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+
+[node name="DiscoveryWindow" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+border_box = SubResource("StyleBoxTexture_border")
+glyph_corner = ExtResource("4_corner")
+glyph_left = ExtResource("5_left")
+glyph_right = ExtResource("6_right")
+
+[node name="Dock" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -204.0
+offset_top = 58.0
+offset_right = -40.0
+offset_bottom = 58.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="Burst" type="Control" parent="Dock"]
+visible = false
+z_index = 29
+layout_mode = 0
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Prompt" type="PanelContainer" parent="Dock/Burst"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 0
+offset_left = 16.0
+offset_top = 9.5
+offset_right = 126.0
+offset_bottom = 9.5
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_aug")
+
+[node name="Text" type="Label" parent="Dock/Burst/Prompt"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+
+[node name="Aug1" type="PanelContainer" parent="Dock/Burst"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 28.0
+offset_right = 20.0
+offset_bottom = 28.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_aug")
+metadata/cols = 3
+metadata/rows = 4
+metadata/delay = 0.0
+
+[node name="Text" type="Label" parent="Dock/Burst/Aug1"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+
+[node name="Aug2" type="PanelContainer" parent="Dock/Burst"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = -13.5
+offset_right = 60.0
+offset_bottom = -13.5
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_aug")
+metadata/cols = 3
+metadata/rows = 1
+metadata/delay = 0.13
+
+[node name="Text" type="Label" parent="Dock/Burst/Aug2"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+
+[node name="Aug3" type="PanelContainer" parent="Dock/Burst"]
+layout_mode = 0
+offset_left = -9.0
+offset_top = -10.5
+offset_right = -9.0
+offset_bottom = -10.5
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_aug")
+metadata/cols = 2
+metadata/rows = 6
+metadata/delay = 0.23
+
+[node name="Text" type="Label" parent="Dock/Burst/Aug3"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+
+[node name="Aug4" type="PanelContainer" parent="Dock/Burst"]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 24.5
+offset_right = 80.0
+offset_bottom = 24.5
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_aug")
+metadata/cols = 4
+metadata/rows = 3
+metadata/delay = 0.4
+
+[node name="Text" type="Label" parent="Dock/Burst/Aug4"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+
+[node name="Window" type="Control" parent="Dock"]
+visible = false
+z_index = 30
+layout_mode = 0
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Dock/Window"]
+custom_minimum_size = Vector2(164, 0)
+layout_mode = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_noise")
+
+[node name="Line" type="RichTextLabel" parent="Dock/Window/Panel"]
+custom_minimum_size = Vector2(152, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 12
+fit_content = true
+scroll_active = false
+autowrap_mode = 3
+
+[node name="Overlay" type="Control" parent="Dock/Window"]
+texture_filter = 1
+layout_mode = 0
+anchors_preset = 0
+mouse_filter = 2

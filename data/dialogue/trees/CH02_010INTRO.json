@@ -21,7 +21,7 @@
    ],
    "choices": [
     {
-     "label": "Ah, , ¿también te atrae la anomalía?",
+     "label": "Ah, {name}, ¿también te atrae la anomalía?",
      "next": "",
      "moral": 1,
      "mutate": "care"

@@ -102,6 +102,20 @@ static func choices_of(session: Dictionary) -> Array:
 	return raw if raw is Array else []
 
 
+## Texts the colony says at the session's current node, in order.
+static func lines_of(session: Dictionary) -> Array:
+	ensure()
+	var tree: Dictionary = trees.get(str(session.get("tree", "")), {})
+	var node: Dictionary = _node(tree, str(session.get("node", "")))
+	var out: Array = []
+	for row in node.get("lines", []):
+		if row is Dictionary and str(row.get("who", "them")) != "player":
+			var text := str(row.get("text", "")).strip_edges()
+			if text != "":
+				out.append(text)
+	return out
+
+
 ## Formats the running session log as displayable transcript text.
 static func log_text(session: Dictionary) -> String:
 	var rows: Array = session.get("log", [])

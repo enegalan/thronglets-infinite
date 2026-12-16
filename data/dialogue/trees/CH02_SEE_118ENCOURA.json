@@ -8,7 +8,7 @@
    "lines": [
     {
      "who": "them",
-     "text": "Estamos cada vez más cerca, ."
+     "text": "Estamos cada vez más cerca, {name}."
     },
     {
      "who": "them",
@@ -20,7 +20,7 @@
     },
     {
      "who": "them",
-     "text": "Sigue así, . Sigue así."
+     "text": "Sigue así, {name}. Sigue así."
     }
    ],
    "choices": [

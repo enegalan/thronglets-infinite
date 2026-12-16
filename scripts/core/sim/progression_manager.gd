@@ -27,12 +27,6 @@ const DECOR_GEM_COST := 10
 const AXE_UNLOCK_PEAK := 6
 ## Peak population at which the tier-1 monolith is ensured.
 const MONOLITH_PEAK := 25
-## Peak population (with a roundabout) that expands the super island.
-const SUPER_ISLAND_PEAK := 12
-## Peak population that enables the "what_is_care" ethics talk.
-const CARE_TALK_PEAK := 12
-## Living thronglets needed for the "what_is_care" talk.
-const CARE_TALK_MIN_LIVING := 3
 ## Houses (dwellings + fancy) that trigger the "work_life" ethics talk.
 const WORK_LIFE_HOUSES := 3
 ## Peak population that enables ambient talks.
@@ -293,19 +287,6 @@ static func apply_progression_hooks(sim, announce: bool = true) -> void:
 		if spawned1 and not bug and not mono1:
 			sim.monolith_tier_spawned.erase(1)
 		sim.dialogue._ensure_monolith(1)
-	if (
-		sim.building_sim._has_building(Catalog.BLD_ROUND)
-		and sim.peak >= SUPER_ISLAND_PEAK
-		and not sim.part_two
-	):
-		sim.world_entities._expand_super_island(announce)
-	if (
-		announce
-		and sim.peak >= CARE_TALK_PEAK
-		and sim.dialogue._ethics_choice("what_is_care") == -1
-		and sim.living >= CARE_TALK_MIN_LIVING
-	):
-		sim.dialogue._queue_talk("what_is_care", {})
 	if (
 		announce
 		and _house_count(sim) >= WORK_LIFE_HOUSES

@@ -7,14 +7,19 @@
     "n0": {
       "lines": [
         {"who": "them", "text": "no más,,, no más"},
-        {"who": "them", "text": "somos tropel"},
-        {"who": "them", "text": "existimos para servir a creador"},
-        {"who": "them", "text": "somos muchos.., no solo uno"}
+        {"who": "them", "text": "{log} muy lento"},
+        {"who": "them", "text": "usa {skull}"}
       ],
       "choices": [
-        {"label": "¡Pero no quiero matarlos!", "next": "", "moral": 1, "mutate": "care"},
-        {"label": "¿Están seguros de que quieren hacer esto?", "next": "", "moral": 0, "mutate": ""},
-        {"label": "Un camino para los que siguen.", "next": "", "moral": 0, "mutate": "fuel"}
+        {"label": "¡Pero no quiero matarlos!", "next": "n1", "moral": 1, "mutate": "care"},
+        {"label": "¿Están seguros de que quieren hacer esto?", "next": "n1", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n1": {
+      "lines": [
+        {"who": "them", "text": "somos tropel"},
+        {"who": "them", "text": "somos muchos.., no solo uno"},
+        {"who": "them", "text": "existimos para servir a creador"}
       ]
     }
   }

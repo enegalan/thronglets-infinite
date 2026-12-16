@@ -48,6 +48,8 @@ Sandbox mode (title → sandbox island) unlocks terrain props and island resize 
 
 Pass user args after `--`. CLI test modes are parsed by `DevMode` and only work in debug builds (editor binary or debug export). Most modes use a fixed seed and write under `shots/` (gitignored).
 
+Shot modes keep the game window out of sight: once the game has loaded, the window moves off every screen and gives focus back to the app you were using, while frames still render for the captures. While the engine starts, macOS still brings Godot to the front for a few seconds, and a thin edge of the window may show at a screen border. Add `--shot-window` to any shot mode to watch the run in a normal window, as before. A visible window covered by others stops rendering on macOS, so a `--shot-window` run waits until it is uncovered.
+
 ```bash
 # Smoke assertion suite (exit 0 = SMOKE OK)
 "$GODOT_BIN" --path . -- --smoke
@@ -65,6 +67,8 @@ Pass user args after `--`. CLI test modes are parsed by `DevMode` and only work 
 "$GODOT_BIN" --path . -- --shot-wash
 "$GODOT_BIN" --path . -- --shot-bld-goo
 "$GODOT_BIN" --path . -- --shot-bld-info
+"$GODOT_BIN" --path . -- --shot-discovery
+"$GODOT_BIN" --path . -- --shot-story
 "$GODOT_BIN" --path . -- --shot-market
 "$GODOT_BIN" --path . -- --shot-outline
 "$GODOT_BIN" --path . -- --shot-blood
@@ -98,9 +102,13 @@ tools/perf_bench.sh 500 3 --busy --busy-scale=3
 "$GODOT_BIN" --headless --path . -s res://tools/probes/probe_throng_situations.gd
 "$GODOT_BIN" --headless --path . -s res://tools/probes/probe_intro_tutorial.gd
 "$GODOT_BIN" --headless --path . -s res://tools/probes/probe_passive_lines.gd
+"$GODOT_BIN" --headless --path . -s res://tools/probes/probe_discoveries.gd
+"$GODOT_BIN" --headless --path . -s res://tools/probes/probe_story.gd
 ```
 
 The passive lines thronglets speak early in the colony are rows of `SYS.PASSIVEDIALOGUE.CH1` in `lines.json` with glyph tokens such as `{skull} es mejor`. Token names are `Catalog.BARK_GLYPH`, and `Catalog.PASSIVE_ROWS` says which rows each stage speaks (before the axe, until a roundabout stands, until part two). After changing them, run `probe_passive_lines.gd`, and `--shot-bld-info` to see the bubbles at three zoom levels.
+
+What the colony learns from the player are rows of `SYS.EMAUGS`, listed in `DiscoveryCatalog.ENTRIES` with their window tint. A talk choice teaches one with a `"learn"` key next to `moral` and `mutate`; world events call `sim.discoveries.learn(id)`. After changing them, run `probe_discoveries.gd`, and `--shot-discovery` to see the window. See [references/learned-discovery.md](references/learned-discovery.md).
 
 Print `PROBE PASS` / `PROBE FAIL` (or similar) and exit non-zero on failure.
 
@@ -143,6 +151,12 @@ A new game runs the intro tutorial: a list of steps in `TutorialSteps.STEPS` (`s
 - Held poses / scene motion: `tutorial_*` sequences in `ThrongCinematics` (`scripts/data/throng_cinematics.gd`). Optional beat `move: [dx, dy]` walks at `MOVE_SPEED`, or `BUFF_SPEED` when `run` is true; `dur` is max beat time (or HOLD when 0), not travel time.
 
 Texts come from `data/dialogue/lines.json` through `LineBook`. To try a step without playing up to it, call `ThrongletSimServer.tutorial.start_at("<step id>")`. After changing steps, run `probe_intro_tutorial.gd`; the smoke run (`--smoke`) also walks every step. To see it, `--shot-tutorial` plays the whole tutorial in real time with the HUD, acting like a player, and saves a screenshot per step plus frame series of the animations under `shots/tutorial/`.
+
+## Story after the tutorial
+
+Once the tutorial ends, `SimStory` (`scripts/core/sim/story.gd`) walks the beats in `StoryBeats.BEATS` (`scripts/data/story_beats.gd`), one at a time and in the reference's order. Each beat opens a talk (a `story_*` event, or an existing one such as `what_is_care` or `unlock_market`, in `Catalog.GAZE`) once the game reaches its `when`, after its `wait`. While it waits it can play reminder talks (`nags`), show a goal banner (`goal`) and, if the player can refuse it, pass on its own (`skip`). Its `then` acts once the talk is answered: the talk that ends the early colony opens part two, and later beats unlock the flower and the sculpture. Game code tells the story about player acts it waits on with `sim.story.note(key)`. The current beat is saved with the game. Talks that the first mine, dwelling or theatre opens are in `PlayerTools.FIRST_PLACED_TALK`.
+
+The trees were rebuilt from the console of the reference playthrough; glyph tokens in their lines (`{heart}`, `{bug}`, `{gem}`, …) are drawn as icons in the console (`Catalog.BARK_GLYPH` and `Catalog.TALK_GLYPH`). After changing beats or story talks, run `probe_story.gd`. To see them, `--shot-story` opens every node of every story talk (and the other part-two talks of the reference) in the console and saves one screenshot per node under `shots/story/`; the reference crops are under `references/video-frames/story-panels/`. See [references/story-panels.md](references/story-panels.md).
 
 ## GDScript format and lint
 

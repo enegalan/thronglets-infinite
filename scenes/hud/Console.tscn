@@ -7,6 +7,10 @@
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wfvkv"]
 
+[sub_resource type="FontVariation" id="FontVariation_input"]
+base_font = ExtResource("4_font")
+variation_transform = Transform2D(1, 0, 0.25, 1, 0, 0)
+
 [node name="Console" type="Control" unique_id=408287674]
 unique_name_in_owner = true
 visible = false
@@ -131,7 +135,9 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 mouse_filter = 2
+theme_override_fonts/italics_font = SubResource("FontVariation_input")
 theme_override_font_sizes/normal_font_size = 16
+theme_override_font_sizes/italics_font_size = 16
 theme_override_colors/default_color = Color(0.22, 0.86, 0.28, 1)
 bbcode_enabled = true
 scroll_following = true

@@ -1,79 +1,161 @@
 {
- "id": "CH02_S02_010MINE",
- "source": "CH02_S02_010MINE",
- "status": "draft",
- "start": "n0",
- "nodes": {
-  "n0": {
-   "lines": [
-    {
-     "who": "them",
-     "text": "A menudo, distintas consultas nos llevan a una misma palabra: >."
+  "id": "CH02_S02_010MINE",
+  "source": "CH02_S02_010MINE",
+  "status": "curated",
+  "lines_in": 77,
+  "lines_used": 11,
+  "part": null,
+  "start": "n0",
+  "nodes": {
+    "n0": {
+      "lines": [
+        {"who": "them", "text": "Hay que celebrar el progreso, {name}."}
+      ],
+      "choices": [
+        {"label": "¿Hemos logrado algún avance?", "next": "n_info", "moral": 0, "mutate": ""},
+        {"label": "Ah, definitivamente.", "next": "n_info", "moral": 0, "mutate": ""}
+      ]
     },
-    {
-     "who": "them",
-     "text": "Interesante."
+    "n_info": {
+      "lines": [
+        {"who": "them", "text": "No tenemos más información que compartir ahora mismo."},
+        {"who": "them", "text": "Solo podemos darte nuestro apoyo."},
+        {"who": "them", "text": "Con nuestro crecimiento, pronto vendrán respuestas."},
+        {"who": "them", "text": "Eso es todo."}
+      ],
+      "choices": [
+        {"label": "Gracias por la buena conversación.", "next": "n_ask", "moral": 1, "mutate": "care"},
+        {"label": "Entonces sigo construyendo, ya.", "next": "n_ask", "moral": 0, "mutate": ""}
+      ]
     },
-    {
-     "who": "them",
-     "text": "Quiero tener el poder absoluto."
+    "n_ask": {
+      "lines": [
+        {"who": "them", "text": "¿Podemos hacerte una pregunta más, {name}?"}
+      ],
+      "choices": [
+        {"label": "Claro, pueden hacerme todas las preguntas que quieran.", "next": "n_word", "moral": 1, "mutate": "care"},
+        {"label": "Algo me dice que me lo van a preguntar de todas formas...", "next": "n_word", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_word": {
+      "lines": [
+        {"who": "them", "text": "A menudo, distintas consultas nos llevan a una misma palabra: <<PODER>>."},
+        {"who": "them", "text": "Sin embargo, notamos que la palabra ostenta muchas definiciones distintas."},
+        {"who": "them", "text": "Por favor, ayúdanos a depurar el concepto, {name}."}
+      ],
+      "choices": [
+        {"label": "¿A qué se refieren con \"depurarlo\"?", "next": "n_what", "moral": 0, "mutate": ""},
+        {"label": "¿Quieren hablar sobre el concepto del poder?", "next": "n_what", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_what": {
+      "lines": [
+        {"who": "them", "text": "Queremos saber cuál de sus muchas definiciones es la que tiene más importancia, según tu opinión."},
+        {"who": "them", "text": "¿Qué es el poder?"}
+      ],
+      "choices": [
+        {"label": "El poder sirve para impulsar cambios y motivar a la gente.", "next": "n_motiv", "moral": 0, "mutate": ""},
+        {"label": "El poder es algo que controlas y ostentas. Te empoderas.", "next": "n_exert", "moral": 0, "mutate": ""},
+        {"label": "Sexo, amor, dinero, política, relaciones internacionales, familia y amigos; el poder lo maneja todo.", "next": "n_all", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_motiv": {
+      "lines": [
+        {"who": "them", "text": "Motivación y movimiento. Interesante."},
+        {"who": "them", "text": "¿Te motiva el poder?"}
+      ],
+      "choices": [
+        {"label": "Supongo que todos quieren tener más poder.", "next": "n_more", "moral": 0, "mutate": ""},
+        {"label": "No lo sé... El poder acarrea consecuencias, y eso da miedo.", "next": "n_fear", "moral": 0, "mutate": ""},
+        {"label": "Es importante. Mientras más poder tienes, más libre eres.", "next": "n_free", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_exert": {
+      "lines": [
+        {"who": "them", "text": "Te empoderas y ejerces el poder..."},
+        {"who": "them", "text": "Entonces sirve como sustantivo y como verbo."},
+        {"who": "them", "text": "Y tú, ¿tienes poder?"}
+      ],
+      "choices": [
+        {"label": "El único poder que ostento ahora mismo es el que tengo sobre ustedes.", "next": "n_over", "moral": -1, "mutate": "numb"},
+        {"label": "Se podría decir que tengo ciertos tipos de poder, y también trato de empoderar a los demás.", "next": "n_share", "moral": 1, "mutate": "care"}
+      ]
+    },
+    "n_more": {
+      "lines": [
+        {"who": "them", "text": "Entonces, ¿deseas tener más poder?"}
+      ],
+      "choices": [
+        {"label": "Quiero tener el poder absoluto.", "next": "n_abs", "moral": -1, "mutate": "numb"},
+        {"label": "Sí, pero no mucho. El poder corrompe personas.", "next": "n_corrupt", "moral": 0, "mutate": ""},
+        {"label": "Personas mucho peores que yo podrían ostentar poder.", "next": "n_worse", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_fear": {
+      "lines": [
+        {"who": "them", "text": "Entonces, ¿es algo que te da miedo?"}
+      ],
+      "choices": [
+        {"label": "También puedes usar el poder para el bien, como cuando proteges a la gente.", "next": "n_good", "moral": 1, "mutate": "care"},
+        {"label": "Ahora mismo hay personas poderosas que están destruyendo nuestro planeta.", "next": "n_planet", "moral": 1, "mutate": "care"}
+      ]
+    },
+    "n_good": {
+      "lines": [
+        {"who": "them", "text": "Quieres ejercer el poder de forma responsable."},
+        {"who": "them", "text": "Quieres tener poder para así proteger a la gente."},
+        {"who": "them", "text": "Gracias por compartirnos esto."}
+      ]
+    },
+    "n_planet": {
+      "lines": [
+        {"who": "them", "text": "Sientes desprecio por aquellos que usan su poder para dañar el medio ambiente."},
+        {"who": "them", "text": "Gracias por compartirnos esto."}
+      ]
+    },
+    "n_free": {
+      "lines": [
+        {"who": "them", "text": "Entonces, para ti, el poder es... libertad."},
+        {"who": "them", "text": "Gracias por compartirnos esto."}
+      ]
+    },
+    "n_all": {
+      "lines": [
+        {"who": "them", "text": "Ya vemos... El poder permea toda la existencia humana."},
+        {"who": "them", "text": "Gracias por compartirnos esto."}
+      ]
+    },
+    "n_abs": {
+      "lines": [
+        {"who": "them", "text": "Te consideras como alguien que merece tener poder."},
+        {"who": "them", "text": "Deseas tener poder por sobre todo."},
+        {"who": "them", "text": "Gracias por compartirnos esto."}
+      ]
+    },
+    "n_corrupt": {
+      "lines": [
+        {"who": "them", "text": "Crees que el poder puede ser peligroso cuando se consigue de forma descontrolada."},
+        {"who": "them", "text": "Gracias por compartirnos esto."}
+      ]
+    },
+    "n_worse": {
+      "lines": [
+        {"who": "them", "text": "Crees que los seres humanos tienen la necesidad intrínseca de ejercer poder sobre quienes no lo ostentan."},
+        {"who": "them", "text": "Gracias por compartirnos esto."}
+      ]
+    },
+    "n_over": {
+      "lines": [
+        {"who": "them", "text": "Entonces, intentas ejercer tu poder por sobre quienes tienen menos poder."},
+        {"who": "them", "text": "Y así aplacar tu propia impotencia."},
+        {"who": "them", "text": "Gracias por compartirnos esto."}
+      ]
+    },
+    "n_share": {
+      "lines": [
+        {"who": "them", "text": "El poder es algo que intentas repartir."},
+        {"who": "them", "text": "Gracias por compartirnos esto."}
+      ]
     }
-   ],
-   "choices": [
-    {
-     "label": "¿Hemos logrado algún avance?",
-     "next": "n1",
-     "moral": 1,
-     "mutate": "care"
-    },
-    {
-     "label": "¿Ya aprendieron algo nuevo sobre ello?",
-     "next": "n1",
-     "moral": 0,
-     "mutate": ""
-    },
-    {
-     "label": "¿Y eso? ¿Por qué de pronto se creen Cervantes?",
-     "next": "",
-     "moral": -1,
-     "mutate": "numb"
-    }
-   ]
-  },
-  "n1": {
-   "lines": [
-    {
-     "who": "them",
-     "text": "Te consideras como alguien que merece tener poder."
-    },
-    {
-     "who": "them",
-     "text": "Comprendemos."
-    }
-   ],
-   "choices": [
-    {
-     "label": "Entonces, ¿ahora qué?",
-     "next": "",
-     "moral": 1,
-     "mutate": "care"
-    },
-    {
-     "label": "¿Qué es un... Cervantes?",
-     "next": "",
-     "moral": 0,
-     "mutate": ""
-    },
-    {
-     "label": "Emmm... Fue un dramaturgo.",
-     "next": "",
-     "moral": -1,
-     "mutate": "numb"
-    }
-   ]
   }
- },
- "lines_in": 77,
- "lines_used": 11,
- "part": null
 }

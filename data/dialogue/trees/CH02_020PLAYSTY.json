@@ -1,39 +1,46 @@
 {
- "id": "CH02_020PLAYSTY",
- "source": "CH02_020PLAYSTY",
- "status": "draft",
- "start": "n0",
- "nodes": {
-  "n0": {
-   "lines": [
-    {
-     "who": "them",
-     "text": "Fascinante."
-    }
-   ],
-   "choices": [
-    {
-     "label": "Nos acomete una duda... ¿Qué motiva tus decisiones?",
-     "next": "",
-     "moral": 1,
-     "mutate": "care"
+  "id": "CH02_020PLAYSTY",
+  "source": "CH02_020PLAYSTY",
+  "status": "curated",
+  "lines_in": 15,
+  "lines_used": 4,
+  "part": null,
+  "start": "n0",
+  "nodes": {
+    "n0": {
+      "lines": [
+        {"who": "them", "text": "Dinos, {name}."},
+        {"who": "them", "text": "Observamos que tomas decisiones sobre cómo disponer las estructuras, entre otros."},
+        {"who": "them", "text": "Nos acomete una duda... ¿Qué motiva tus decisiones?"}
+      ],
+      "choices": [
+        {"label": "Me pidieron que construyera cosas.", "next": "n1", "moral": 0, "mutate": ""},
+        {"label": "¿Qué motiva qué?", "next": "n1", "moral": 0, "mutate": ""}
+      ]
     },
-    {
-     "label": "¿Qué motiva qué?",
-     "next": "",
-     "moral": 0,
-     "mutate": ""
+    "n1": {
+      "lines": [
+        {"who": "them", "text": "Queremos comprenderte mejor."},
+        {"who": "them", "text": "¿De qué dependen tus decisiones?"},
+        {"who": "them", "text": "Tal vez tus decisiones contemplan más de un eje..."},
+        {"who": "them", "text": "Pero si te preguntásemos cuál es tu prioridad primordial, ¿dirías que es la forma o la función?"},
+        {"who": "them", "text": "Necesitamos que nos enseñes estos temas."}
+      ],
+      "choices": [
+        {"label": "Importa más que las cosas se vean y se sientan bien.", "next": "n_form", "moral": 1, "mutate": "care"},
+        {"label": "La función y la eficiencia por sobre todo.", "next": "n_func", "moral": 0, "mutate": ""}
+      ]
     },
-    {
-     "label": "¿De qué dependen tus decisiones?",
-     "next": "",
-     "moral": -1,
-     "mutate": "numb"
+    "n_form": {
+      "lines": [
+        {"who": "them", "text": "Fascinante."},
+        {"who": "them", "text": "Observaremos con cuidado y aprenderemos más sobre tus placeres estéticos."}
+      ]
+    },
+    "n_func": {
+      "lines": [
+        {"who": "them", "text": "Entendemos. Quizás no debimos preguntar algo tan lógico."}
+      ]
     }
-   ]
   }
- },
- "lines_in": 15,
- "lines_used": 4,
- "part": null
 }

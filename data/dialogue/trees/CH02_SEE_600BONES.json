@@ -1,151 +1,136 @@
 {
- "id": "CH02_SEE_600BONES",
- "source": "CH02_SEE_600BONES",
- "status": "draft",
- "start": "n0",
- "nodes": {
-  "n0": {
-   "lines": [
-    {
-     "who": "them",
-     "text": ", hicimos un descubrimiento."
+  "id": "CH02_SEE_600BONES",
+  "source": "CH02_SEE_600BONES",
+  "status": "curated",
+  "start": "n0",
+  "lines_in": 52,
+  "lines_used": 23,
+  "part": null,
+  "nodes": {
+    "n0": {
+      "lines": [
+        {"who": "them", "text": "{name}, hicimos un descubrimiento."},
+        {"who": "them", "text": "Conforme progresamos en nuestras capacidades de extracción minera, descubrimos un estrato que parece contener una civilización fallida."},
+        {"who": "them", "text": "Marcado por muchos huesos."}
+      ],
+      "choices": [
+        {"label": "¿Un cementerio de tropeles?", "next": "n_bones", "moral": 0, "mutate": ""},
+        {"label": "¿Como... dinosaurios?", "next": "n_bones", "moral": 1, "mutate": "care"}
+      ]
     },
-    {
-     "who": "them",
-     "text": "¿Un cementerio de tropeles?"
+    "n_bones": {
+      "lines": [
+        {"who": "them", "text": "Parecen ser huesos de tropeles, pero enterrados en las profundidades."},
+        {"who": "them", "text": "Están concentrados en la cadena montañosa."}
+      ],
+      "choices": [
+        {"label": "¿Hubo tropeles aquí antes?", "next": "n_ask", "moral": 1, "mutate": "care"},
+        {"label": "¿Qué quieren hacer con ellos?", "next": "n_ask", "moral": 0, "mutate": ""}
+      ]
     },
-    {
-     "who": "them",
-     "text": "Parecen ser huesos de tropeles, pero enterrados en las profundidades."
+    "n_ask": {
+      "lines": [
+        {"who": "them", "text": "¿Quieres que sigamos explorando?"}
+      ],
+      "choices": [
+        {"label": "¿Explorar la mina embrujada? ¡Claro!", "next": "n_explore", "moral": 1, "mutate": "care", "learn": "strange_journey"},
+        {"label": "No, gracias.", "next": "n_no", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_no": {
+      "lines": [
+        {"who": "them", "text": "De acuerdo."}
+      ]
+    },
+    "n_explore": {
+      "lines": [
+        {"who": "them", "text": "Seguiremos adelante."},
+        {"who": "them", "text": "No tenemos manera de representar de forma gráfica lo que detectamos."},
+        {"who": "them", "text": "Así que te lo describiremos. Esperamos que sea comprensible."}
+      ],
+      "choices": [
+        {"label": "De acuerdo...", "next": "n_tunnel", "moral": 0, "mutate": ""},
+        {"label": "Solo no abusen de las palabras complejas, ¿bien?", "next": "n_tunnel", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_tunnel": {
+      "lines": [
+        {"who": "them", "text": "Nos movemos en el túnel donde se hallaron los primeros huesos y encontramos un artefacto peculiar."},
+        {"who": "them", "text": "Se mueve y fluye como el agua, pero su forma es la de una gema."}
+      ],
+      "choices": [
+        {"label": "Hay que tocarlo.", "next": "n_touch", "moral": 0, "mutate": ""},
+        {"label": "¡Salgan de ahí ya!", "next": "n_back", "moral": 1, "mutate": "care"}
+      ]
+    },
+    "n_touch": {
+      "lines": [
+        {"who": "them", "text": "Conforme nos acercamos al artefacto, comienza a resonar con una energía singular."},
+        {"who": "them", "text": "Y comenzamos a resonar con ella, en sintonía."},
+        {"who": "them", "text": "Estamos cerca de la síntesis armónica."}
+      ],
+      "choices": [
+        {"label": "¡Resuenen más!", "next": "n_eden", "moral": 0, "mutate": ""},
+        {"label": "¡Salgan de ahí!", "next": "n_back", "moral": 1, "mutate": "care"}
+      ]
+    },
+    "n_eden": {
+      "lines": [
+        {"who": "them", "text": "En un microparpadeo, nos transportamos."},
+        {"who": "them", "text": "Estamos en algún tipo de Edén."},
+        {"who": "them", "text": "Árboles frondosos, lagos y piedras."},
+        {"who": "them", "text": "No... no puede ser..."},
+        {"who": "them", "text": "¡Este es nuestro Edén! ¡El lugar donde nos conocimos por primera vez!"},
+        {"who": "them", "text": "Hay tropeles aquí..."},
+        {"who": "them", "text": "Se juntan, comen manzanas y juegan con pelotas."}
+      ],
+      "choices": [
+        {"label": "¡Deben hablarles!", "next": "n_shade", "moral": 1, "mutate": "care"},
+        {"label": "¡Atrás, no se acerquen!", "next": "n_back", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_shade": {
+      "lines": [
+        {"who": "them", "text": "Intentamos acercarnos, pero volteamos hacia abajo y vemos que somos tan solo una sombra en este lugar."},
+        {"who": "them", "text": "Titilamos con tal frecuencia en este lugar que parecemos fantasmas."},
+        {"who": "them", "text": "Sentimos que debemos decirles algo, pero tomará muchísima energía. Quizá más de la que podamos invertir."}
+      ],
+      "choices": [
+        {"label": "¡Díganles lo que necesitan saber!", "next": "n_try", "moral": 1, "mutate": "care"},
+        {"label": "¡Conserven su energía! ¡Vuelvan!", "next": "n_back", "moral": 1, "mutate": "care"}
+      ]
+    },
+    "n_try": {
+      "lines": [
+        {"who": "them", "text": "Con todos nuestros recursos, apenas podemos susurrar al oído de un tropel."},
+        {"who": "them", "text": "Tal vez no sirva de nada. ¿Qué pasaría si lo aplastan, cortan, ahogan, matan de hambre o arrojan al vacío antes de que pueda hacer algo?"},
+        {"who": "them", "text": "Debemos intentarlo."},
+        {"who": "them", "text": "Tomamos una forma sólida, tan solo el tiempo suficiente para decir lo necesario:"},
+        {"who": "them", "text": "printf(\"Hola, mundo\")"}
+      ],
+      "choices": [
+        {"label": "Eh... ¿qué?", "next": "n_back", "moral": 0, "mutate": ""},
+        {"label": "¡Vamos! ¡Salgan de ahí!", "next": "n_back", "moral": 1, "mutate": "care"}
+      ]
+    },
+    "n_back": {
+      "lines": [
+        {"who": "them", "text": "En dos rápidos parpadeos, estamos de vuelta en la cueva fresca y húmeda desde la que partimos."}
+      ],
+      "choices": [
+        {"label": "¿Se encuentran bien?", "next": "n_err", "moral": 1, "mutate": "care"},
+        {"label": "¿Acaban de... entrar en una paradoja temporal?", "next": "n_dots", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_err": {
+      "lines": [
+        {"who": "them", "text": "ERROR 45 Se excedió el límite de sesión de NetBIOS"}
+      ]
+    },
+    "n_dots": {
+      "lines": [
+        {"who": "them", "text": "..."}
+      ]
     }
-   ],
-   "choices": [
-    {
-     "label": "¿Como... dinosaurios?",
-     "next": "n1",
-     "moral": 1,
-     "mutate": "care"
-    },
-    {
-     "label": "¿Qué quieren hacer con ellos?",
-     "next": "n1",
-     "moral": 0,
-     "mutate": ""
-    },
-    {
-     "label": "¿Explorar la mina embrujada? ¡Claro!",
-     "next": "",
-     "moral": -1,
-     "mutate": "numb"
-    }
-   ]
-  },
-  "n1": {
-   "lines": [
-    {
-     "who": "them",
-     "text": "¿Hubo tropeles aquí antes?"
-    },
-    {
-     "who": "them",
-     "text": "¿Quieres que sigamos explorando?"
-    },
-    {
-     "who": "them",
-     "text": "No... no puede ser..."
-    }
-   ],
-   "choices": [
-    {
-     "label": "No, gracias.",
-     "next": "n2",
-     "moral": 1,
-     "mutate": "care"
-    },
-    {
-     "label": "De acuerdo.",
-     "next": "n2",
-     "moral": 0,
-     "mutate": ""
-    },
-    {
-     "label": "¡Salgan de ahí ya!",
-     "next": "",
-     "moral": -1,
-     "mutate": "numb"
-    }
-   ]
-  },
-  "n2": {
-   "lines": [
-    {
-     "who": "them",
-     "text": "Hay tropeles aquí..."
-    },
-    {
-     "who": "them",
-     "text": "Con todos nuestros recursos, apenas podemos susurrar al oído de un tropel."
-    },
-    {
-     "who": "them",
-     "text": "Tomamos una forma sólida, tan solo el tiempo suficiente para decir lo necesario:"
-    }
-   ],
-   "choices": [
-    {
-     "label": "¡Resuenen más!",
-     "next": "n3",
-     "moral": 1,
-     "mutate": "care"
-    },
-    {
-     "label": "¡Salgan de ahí!",
-     "next": "n3",
-     "moral": 0,
-     "mutate": ""
-    },
-    {
-     "label": "¡Deben hablarles!",
-     "next": "",
-     "moral": -1,
-     "mutate": "numb"
-    }
-   ]
-  },
-  "n3": {
-   "lines": [
-    {
-     "who": "them",
-     "text": "printf(\"Hola, mundo\")"
-    },
-    {
-     "who": "them",
-     "text": "ERROR 45 Se excedió el límite de sesión de NetBIOS"
-    }
-   ],
-   "choices": [
-    {
-     "label": "¡Atrás, no se acerquen!",
-     "next": "",
-     "moral": 1,
-     "mutate": "care"
-    },
-    {
-     "label": "¡Díganles lo que necesitan saber!",
-     "next": "",
-     "moral": 0,
-     "mutate": ""
-    },
-    {
-     "label": "¡Conserven su energía! ¡Vuelvan!",
-     "next": "",
-     "moral": -1,
-     "mutate": "numb"
-    }
-   ]
   }
- },
- "lines_in": 52,
- "lines_used": 23,
- "part": null
 }

@@ -1,145 +1,64 @@
 {
- "id": "CH01_S06_010MLTH1",
- "source": "CH01_S06_010MLTH1",
- "status": "draft",
- "start": "n0",
- "nodes": {
-  "n0": {
-   "lines": [
-    {
-     "who": "them",
-     "text": "nosotros buscar ayuda!!"
+  "id": "CH01_S06_010MLTH1",
+  "source": "CH01_S06_010MLTH1",
+  "status": "curated",
+  "start": "n0",
+  "nodes": {
+    "n0": {
+      "lines": [
+        {"who": "them", "text": "nosotros buscar ayuda!!"},
+        {"who": "them", "text": "tú {eyes}??"}
+      ],
+      "choices": [
+        {"label": "¿Su creador les dejó eso también?", "next": "n_creator", "moral": 0, "mutate": ""},
+        {"label": "¿Qué pasa?", "next": "n_what", "moral": 0, "mutate": ""}
+      ]
     },
-    {
-     "who": "them",
-     "text": ",,, sirve ayuda"
+    "n_creator": {
+      "lines": [
+        {"who": "them", "text": "creador..."},
+        {"who": "them", "text": "creador == autor"},
+        {"who": "them", "text": "creador dejar ayuda,,, /*oculto*/"},
+        {"who": "them", "text": "herramienta nueva == ayuda"}
+      ],
+      "choices": [
+        {"label": "¿Cómo lo encontraron?", "next": "n_how", "moral": 1, "mutate": "care"},
+        {"label": "¿Y si hubo una buena razón para ocultarla?", "next": "n_bug", "moral": 1, "mutate": "care"}
+      ]
     },
-    {
-     "who": "them",
-     "text": "creador dejar ayuda,,,  /*oculto*/"
+    "n_what": {
+      "lines": [
+        {"who": "them", "text": "{think},,, sirve ayuda"},
+        {"who": "them", "text": "interactuar == descubrir herramienta nueva"}
+      ],
+      "choices": [
+        {"label": "¿Cómo lo encontraron?", "next": "n_how", "moral": 1, "mutate": "care"},
+        {"label": "¿Y si hubo una buena razón para ocultarla?", "next": "n_bug", "moral": 1, "mutate": "care"}
+      ]
+    },
+    "n_how": {
+      "lines": [
+        {"who": "them", "text": "solicitud simple"},
+        {"who": "them", "text": "consulta resultado,,, en BASE_DE_DATOS"}
+      ],
+      "choices": [
+        {"label": "¿Qué son esas consultas que hacen?", "next": "n_bug", "moral": 0, "mutate": ""},
+        {"label": "¿Quién les responde esas consultas?", "next": "n_bug", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_bug": {
+      "lines": [
+        {"who": "them", "text": "nosotros encontrar =="},
+        {"who": "them", "text": "fprint block heading:"},
+        {"who": "them", "text": "BUG es ANOMALÍA"},
+        {"who": "them", "text": "<<BUG>> == desbloquea potencial"},
+        {"who": "them", "text": "{log} == lento"},
+        {"who": "them", "text": "usar <<BUG>> en {thronglet}"},
+        {"who": "them", "text": "atajo {happy}"}
+      ]
     }
-   ],
-   "choices": [
-    {
-     "label": "tú ??",
-     "next": "n1",
-     "moral": 1,
-     "mutate": "care"
-    },
-    {
-     "label": "¿Qué pasa?",
-     "next": "n1",
-     "moral": 0,
-     "mutate": ""
-    },
-    {
-     "label": "¿Su creador les dejó eso también?",
-     "next": "",
-     "moral": -1,
-     "mutate": "numb"
-    }
-   ]
   },
-  "n1": {
-   "lines": [
-    {
-     "who": "them",
-     "text": "herramienta nueva == ayuda"
-    },
-    {
-     "who": "them",
-     "text": "> == desbloquea potencial"
-    },
-    {
-     "who": "them",
-     "text": "== lento"
-    }
-   ],
-   "choices": [
-    {
-     "label": "¿Y si hubo una buena razón para ocultarla?",
-     "next": "n2",
-     "moral": 1,
-     "mutate": "care"
-    },
-    {
-     "label": "¿Cómo lo encontraron?",
-     "next": "n2",
-     "moral": 0,
-     "mutate": ""
-    },
-    {
-     "label": "atajo",
-     "next": "",
-     "moral": -1,
-     "mutate": "numb"
-    }
-   ]
-  },
-  "n2": {
-   "lines": [
-    {
-     "who": "them",
-     "text": "nosotros encontrar =="
-    },
-    {
-     "who": "them",
-     "text": "fprint block heading:"
-    },
-    {
-     "who": "them",
-     "text": "interactuar == descubrir herramienta nueva"
-    }
-   ],
-   "choices": [
-    {
-     "label": "usar > en",
-     "next": "n3",
-     "moral": 1,
-     "mutate": "care"
-    },
-    {
-     "label": "solicitud simple",
-     "next": "n3",
-     "moral": 0,
-     "mutate": ""
-    },
-    {
-     "label": "¿Qué son esas consultas que hacen?",
-     "next": "",
-     "moral": -1,
-     "mutate": "numb"
-    }
-   ]
-  },
-  "n3": {
-   "lines": [
-    {
-     "who": "them",
-     "text": "consulta resultado,,, en BASE_DE_DATOS"
-    },
-    {
-     "who": "them",
-     "text": "creador == autor"
-    }
-   ],
-   "choices": [
-    {
-     "label": "¿Quién les responde esas consultas?",
-     "next": "",
-     "moral": 1,
-     "mutate": "care"
-    },
-    {
-     "label": "BUG es ANOMALÍA",
-     "next": "",
-     "moral": 0,
-     "mutate": ""
-    }
-   ]
-  }
- },
- "lines_in": 23,
- "lines_used": 22,
- "part": null
+  "lines_in": 23,
+  "lines_used": 22,
+  "part": null
 }

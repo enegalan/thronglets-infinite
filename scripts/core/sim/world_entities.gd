@@ -11,8 +11,6 @@ const HALF_TILE := 8
 # --- Colony capacity / talk gates ---
 ## Colony cap never drops below this many living thronglets.
 const MIN_COLONY_CAP := 2
-## Living thronglets needed before the "learn_self" talk can fire on a space-cap hit.
-const LEARN_TALK_MIN_LIVING := 2
 
 # --- Feature footing (sprite span checks in _stands) ---
 ## Half-width / height (px) sampled for rocks, flowers, and stumps.
@@ -195,15 +193,12 @@ func _space_blocks_mitosis(i: int) -> bool:
 	return false
 
 
-## One-shot UI note and tutorial ping when mitosis fails for lack of buildable space.
+## One-shot UI note when mitosis fails for lack of buildable space.
 func _tell_space_cap() -> void:
 	if sim.cap_told:
 		return
 	sim.cap_told = true
 	sim.notes.append("NO HAY SITIO: AMPLIA O DESPEJA TERRENO.")
-	if not sim.learn_talked and sim.living >= LEARN_TALK_MIN_LIVING and not sim.testing:
-		sim.learn_talked = true
-		sim.dialogue._queue_talk("learn_self", {})
 
 
 ## Grow per-agent timer arrays when loading older saves missing fields.
@@ -538,7 +533,7 @@ func sandbox_shrink() -> void:
 	set_sandbox_land_tier(sim.land_tier - 1)
 
 
-## Executes destructive ethics or unlock actions (bug, swarm, burn, nuke) from dialogue choices.
+## Executes destructive ethics or unlock actions (bug, swarm, burn) from dialogue choices.
 func _apply_action(action: Dictionary) -> void:
 	var op = str(action.get("op", ""))
 	if op == "bug":
@@ -550,8 +545,6 @@ func _apply_action(action: Dictionary) -> void:
 		if not b.is_empty():
 			b.incinerate = true
 			sim.notes.append("LA FABRICA ACEPTA CADAVERES.")
-	elif op == "nuke":
-		sim.player_tools._nuke(int(action.get("cx", 0)), int(action.get("cy", 0)))
 
 
 ## Clears the haul. With [param animate], DropProp plays and the item lands when it ends.
@@ -631,6 +624,8 @@ func _deflesh(id: int, count_use: bool) -> void:
 	var y = sim.pos_y[id]
 	var was_living = sim.state[id] == Catalog.ST_LIVING
 	var was_dead = sim.state[id] == Catalog.ST_DEAD
+	if was_dead or (was_living and sim.clean[id] < Catalog.NEED_SEEK):
+		sim.discoveries.count("dirty_kills")
 	sim.agent_tick._release_mine_job(id)
 	sim.building_sim._release_claim(id)
 	sim.agent_tick._release_item_claims(id)
@@ -667,6 +662,9 @@ func _deflesh(id: int, count_use: bool) -> void:
 	)
 	if was_living:
 		_pulse_react_near(x, y, id)
+		sim.discoveries.learn("deflesh")
+	if count_use:
+		sim.story.note("bug")
 	if count_use and sim.part_two:
 		sim.bug_uses += 1
 		if sim.bug_uses >= SWARM_BUG_USES:
@@ -683,6 +681,7 @@ func _die_neglect(i: int) -> void:
 	_become_corpse(i, false)
 	_spawn_death_ghost(x, y)
 	sim.sfx_queue.append("bones")
+	sim.discoveries.neglect_death(x, y)
 	sim.dialogue._reflect("neglect")
 
 
@@ -695,6 +694,7 @@ func _die_crush(i: int, x: float, y: float) -> void:
 	_spawn_death_ghost(x, y)
 	_fall_void(x, y)
 	_vacate(i)
+	sim.discoveries.learn("void")
 
 
 ## Soul sprite that rises from starve/crush; not bound to the slot (dead/vacated).
@@ -1118,7 +1118,6 @@ func _reset_world() -> void:
 	sim.trees_chopped = 0
 	sim.stumps_cleared = 0
 	sim.bug_uses = 0
-	sim.tnt_used = 0
 	sim.goo_count = 0
 	sim.part_two = false
 	sim.cap_told = false
@@ -1133,7 +1132,8 @@ func _reset_world() -> void:
 	sim.tutorial.finish()
 	sim.count_unknown = false
 	sim.talked_trees = {}
-	sim.learn_talked = false
+	sim.discoveries.reset()
+	sim.story.reset()
 	sim.moral = 0
 	sim.mutations.clear()
 	sim.monolith_tier_spawned.clear()

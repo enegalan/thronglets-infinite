@@ -1,43 +1,28 @@
 {
- "id": "CH01_S06_015HINT",
- "source": "CH01_S06_015HINT",
- "status": "draft",
- "start": "n0",
- "nodes": {
-  "n0": {
-   "lines": [
-    {
-     "who": "them",
-     "text": ",,,"
+  "id": "CH01_S06_015HINT",
+  "source": "CH01_S06_015HINT",
+  "status": "curated",
+  "start": "n0",
+  "nodes": {
+    "n0": {
+      "lines": [
+        {"who": "them", "text": ",,,"},
+        {"who": "them", "text": "tienes {bug}"},
+        {"who": "them", "text": "usa {bug}"},
+        {"who": "them", "text": "permitir a {thronglet} servir al creador"}
+      ],
+      "choices": [
+        {"label": "¡Ya, ya, lo usaré!", "next": "", "moral": 0, "mutate": ""},
+        {"label": "¿Y si el creador tenía sus motivos para esconderla?", "next": "n1", "moral": 1, "mutate": "care"}
+      ]
     },
-    {
-     "who": "them",
-     "text": "evaluar == plan del creador"
+    "n1": {
+      "lines": [
+        {"who": "them", "text": "evaluar == plan del creador"}
+      ]
     }
-   ],
-   "choices": [
-    {
-     "label": "tienes",
-     "next": "",
-     "moral": 1,
-     "mutate": "care"
-    },
-    {
-     "label": "usa",
-     "next": "",
-     "moral": 0,
-     "mutate": ""
-    },
-    {
-     "label": "permitir a  servir al creador",
-     "next": "",
-     "moral": -1,
-     "mutate": "numb"
-    }
-   ]
-  }
- },
- "lines_in": 8,
- "lines_used": 5,
- "part": null
+  },
+  "lines_in": 8,
+  "lines_used": 5,
+  "part": null
 }

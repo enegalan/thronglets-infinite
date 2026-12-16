@@ -1,79 +1,81 @@
 {
- "id": "CH02_SEE_500STATUE",
- "source": "CH02_SEE_500STATUE",
- "status": "draft",
- "start": "n0",
- "nodes": {
-  "n0": {
-   "lines": [
-    {
-     "who": "them",
-     "text": "¿Madera o huesos?"
+  "id": "CH02_SEE_500STATUE",
+  "source": "CH02_SEE_500STATUE",
+  "status": "curated",
+  "start": "n0",
+  "lines_in": 22,
+  "lines_used": 11,
+  "part": null,
+  "nodes": {
+    "n0": {
+      "lines": [
+        {"who": "them", "text": "Disfrutamos mucho de los teatros, {name}."},
+        {"who": "them", "text": "Pero tenemos la necesidad de consumir una forma de arte menos efímera."},
+        {"who": "them", "text": "Entonces, crearemos una escultura."}
+      ],
+      "choices": [
+        {"label": "¡Me encantan las esculturas!", "next": "n_must", "moral": 1, "mutate": "care"},
+        {"label": "Eh... bien.", "next": "n_must", "moral": 0, "mutate": ""}
+      ]
     },
-    {
-     "who": "them",
-     "text": "Entendido."
+    "n_must": {
+      "lines": [
+        {"who": "them", "text": "Hay que hacerlo. Lo sabemos."},
+        {"who": "them", "text": "Pero queremos que también participes."}
+      ],
+      "choices": [
+        {"label": "No me necesitan para eso.", "next": "n_demand", "moral": 0, "mutate": ""},
+        {"label": "¡Aquí estoy!", "next": "n_mat", "moral": 1, "mutate": "care"}
+      ]
     },
-    {
-     "who": "them",
-     "text": "Interesante elección."
+    "n_demand": {
+      "lines": [
+        {"who": "them", "text": "Exigimos tu opinión."},
+        {"who": "them", "text": "¿Qué material debemos usar para esta creación?"},
+        {"who": "them", "text": "¿Madera o huesos?"}
+      ],
+      "choices": [
+        {"label": "Usemos madera, de ser posible.", "next": "n_wood", "moral": 1, "mutate": "care"},
+        {"label": "¡Huesos, huesos, huesos!", "next": "n_bones", "moral": -1, "mutate": "numb"}
+      ]
+    },
+    "n_mat": {
+      "lines": [
+        {"who": "them", "text": "¿Qué material debemos usar para esta creación?"},
+        {"who": "them", "text": "¿Madera o huesos?"}
+      ],
+      "choices": [
+        {"label": "Usemos madera, de ser posible.", "next": "n_wood", "moral": 1, "mutate": "care"},
+        {"label": "¡Huesos, huesos, huesos!", "next": "n_bones", "moral": -1, "mutate": "numb"}
+      ]
+    },
+    "n_wood": {
+      "lines": [
+        {"who": "them", "text": "Interesante elección."}
+      ]
+    },
+    "n_bones": {
+      "lines": [
+        {"who": "them", "text": "Entendido."}
+      ],
+      "choices": [
+        {"label": "¡Denme ese marfil de tropeles!", "next": "n_pun", "moral": -1, "mutate": "numb"},
+        {"label": "¡Huesa suerte!", "next": "n_pun", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_pun": {
+      "lines": [
+        {"who": "them", "text": "Comprendemos lo que quieres decir."}
+      ],
+      "choices": [
+        {"label": "Peroné puedo evitar reírme.", "next": "n_cheer", "moral": 0, "mutate": ""},
+        {"label": "¡Hasta los huesos!", "next": "n_cheer", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_cheer": {
+      "lines": [
+        {"who": "them", "text": "Registramos tu entusiasmo."}
+      ]
     }
-   ],
-   "choices": [
-    {
-     "label": "Entonces, crearemos una escultura.",
-     "next": "n1",
-     "moral": 1,
-     "mutate": "care"
-    },
-    {
-     "label": "¡Me encantan las esculturas!",
-     "next": "n1",
-     "moral": 0,
-     "mutate": ""
-    },
-    {
-     "label": "No me necesitan para eso.",
-     "next": "",
-     "moral": -1,
-     "mutate": "numb"
-    }
-   ]
-  },
-  "n1": {
-   "lines": [
-    {
-     "who": "them",
-     "text": "¡Denme ese marfil de tropeles!"
-    },
-    {
-     "who": "them",
-     "text": "Registramos tu entusiasmo."
-    }
-   ],
-   "choices": [
-    {
-     "label": "¡Aquí estoy!",
-     "next": "",
-     "moral": 1,
-     "mutate": "care"
-    },
-    {
-     "label": "¿Qué material debemos usar para esta creación?",
-     "next": "",
-     "moral": 0,
-     "mutate": ""
-    },
-    {
-     "label": "¡Huesos, huesos, huesos!",
-     "next": "",
-     "moral": -1,
-     "mutate": "numb"
-    }
-   ]
   }
- },
- "lines_in": 22,
- "lines_used": 11,
- "part": null
 }
