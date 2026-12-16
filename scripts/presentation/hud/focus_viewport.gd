@@ -224,11 +224,7 @@ func sync_focus(delta: float) -> void:
 		_apply_layout_rect(host.gaze_panel, panel_guide)
 		on_layout_console.call()
 		_set_letterbox(true)
-		# Reference hides the kit FAB while the picture panel is up.
-		if host.kit_button != null:
-			host.kit_button.visible = false
-		if host.kit_toolbar != null:
-			host.kit_toolbar.set_kit_shown(false)
+		# Kit hide/restore lives in Main._sync_tutorial (tutorial_hid_kit).
 		return
 	_set_letterbox(false)
 	var frame: Rect2 = _layout_rect(host.wood_frame_rect)

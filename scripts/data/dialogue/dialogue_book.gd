@@ -116,14 +116,68 @@ static func lines_of(session: Dictionary) -> Array:
 	return out
 
 
+## Panel dicts parallel to [method lines_of] (empty Dictionary when a line has no panel).
+static func line_panels_of(session: Dictionary) -> Array:
+	ensure()
+	var tree: Dictionary = trees.get(str(session.get("tree", "")), {})
+	var node: Dictionary = _node(tree, str(session.get("node", "")))
+	var out: Array = []
+	for row in node.get("lines", []):
+		if not (row is Dictionary) or str(row.get("who", "them")) == "player":
+			continue
+		var text := str(row.get("text", "")).strip_edges()
+		if text == "":
+			continue
+		if row.has("panel") and row.panel is Dictionary:
+			out.append((row.panel as Dictionary).duplicate(true))
+		else:
+			out.append({})
+	return out
+
+
+## Display form of a log/line row: {name}/[NAME] then bracket sanitize (matches console).
+static func _display_text(text: String, player_name: String) -> String:
+	var out := text.replace("{name}", player_name).replace("[NAME]", player_name)
+	return out.replace("[", "(").replace("]", ")")
+
+
+## Characters in the addressed transcript before the current node's colony lines.
+static func _node_reveal_prefix(session: Dictionary, player_name: String) -> int:
+	var log_rows: Array = session.get("log", [])
+	if typeof(log_rows) != TYPE_ARRAY or log_rows.is_empty():
+		return 0
+	var node_lines: Array = lines_of(session)
+	if node_lines.is_empty() or log_rows.size() < node_lines.size():
+		return 0
+	var start := log_rows.size() - node_lines.size()
+	for i in node_lines.size():
+		var expected := "> %s" % str(node_lines[i])
+		if str(log_rows[start + i]) != expected:
+			return 0
+	var prefix := 0
+	for i in start:
+		if i > 0:
+			prefix += 1
+		prefix += _display_text(str(log_rows[i]), player_name).length()
+	if start > 0:
+		prefix += 1
+	return prefix
+
+
 ## Picture-panel dict for the part-two console, sticky across lines with no panel key.
-## [param reveal] is how many characters of the typewriter are shown; panel updates as
-## each colony line becomes visible. Empty when the node has no panel data yet.
-static func panel_of(session: Dictionary, reveal: int = 999999) -> Dictionary:
+## [param reveal] is how many characters of the typewriter are shown (cumulative log);
+## timing uses a node-relative offset so cues stay tied after choices. [param player_name]
+## matches console substitution when measuring line lengths. Empty when no panel data yet.
+static func panel_of(
+	session: Dictionary, reveal: int = 999999, player_name: String = ""
+) -> Dictionary:
 	ensure()
 	var tree: Dictionary = trees.get(str(session.get("tree", "")), {})
 	var node: Dictionary = _node(tree, str(session.get("node", "")))
 	var panel: Dictionary = {}
+	var local_reveal := reveal
+	if reveal < 999999:
+		local_reveal = maxi(0, reveal - _node_reveal_prefix(session, player_name))
 	var shown := 0
 	for row in node.get("lines", []):
 		if not (row is Dictionary) or str(row.get("who", "them")) == "player":
@@ -131,12 +185,12 @@ static func panel_of(session: Dictionary, reveal: int = 999999) -> Dictionary:
 		var text := str(row.get("text", "")).strip_edges()
 		if text == "":
 			continue
-		var line := "> %s" % text
+		var line := "> %s" % _display_text(text, player_name)
 		if row.has("panel") and row.panel is Dictionary:
-			if reveal >= shown:
+			if local_reveal >= shown:
 				panel = (row.panel as Dictionary).duplicate(true)
 		shown += line.length() + 1
-		if reveal < shown:
+		if local_reveal < shown:
 			break
 	return panel
 

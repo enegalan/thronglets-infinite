@@ -604,7 +604,10 @@ func _tick_shot_story_panel() -> void:
 	if main.ui != null:
 		main.ui.visible = true
 	# Full partida view: play HUD stays up; world visible beside the panel.
+	# Keep kit FAB hidden like a live part-two talk (HUD show would re-enable it).
 	main._set_hud_shown(true)
+	if main.kit_button != null:
+		main.kit_button.visible = false
 	if main.kit_toolbar != null:
 		main.kit_open = false
 		main.kit_toolbar.set_kit_shown(false)

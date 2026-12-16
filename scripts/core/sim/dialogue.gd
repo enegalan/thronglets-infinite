@@ -958,6 +958,16 @@ func _tick_talk_wait(delta: float) -> void:
 	_open_talk_modal(event, action, tree_id)
 
 
+## Applies the authored picture for a line-based talk index (sticky when the line has none).
+func _set_line_panel(at: int) -> void:
+	var panels: Array = sim.modal.get("panels", [])
+	if at < 0 or at >= panels.size():
+		return
+	var cue = panels[at]
+	if cue is Dictionary and not (cue as Dictionary).is_empty():
+		sim.modal["panel"] = (cue as Dictionary).duplicate(true)
+
+
 ## Steps through non-branching LineBook gaze scripts and applies ethics on the final line.
 func _advance_lines() -> void:
 	var lines: Array = sim.modal.get("lines", [])
@@ -969,6 +979,7 @@ func _advance_lines() -> void:
 		var log: Array = sim.modal.get("log", [])
 		log.append("> " + str(lines[at]))
 		sim.modal["log"] = log
+		_set_line_panel(at)
 		return
 	var event = str(sim.modal.event)
 	var action: Dictionary = sim.modal.action if sim.modal.action is Dictionary else {}
@@ -1001,6 +1012,7 @@ func _open_talk_modal(event: String, action: Dictionary, tree_override: String =
 		if lines.is_empty():
 			lines = LineBook.lines_for(event)
 		if not lines.is_empty():
+			var panels: Array = DialogueBook.line_panels_of(opened) if not opened.is_empty() else []
 			sim.modal = {
 				"event": event,
 				"action": action,
@@ -1008,9 +1020,11 @@ func _open_talk_modal(event: String, action: Dictionary, tree_override: String =
 				"line": 0,
 				"log": ["> " + str(lines[0])],
 				"seq": 1,
-				"tree": "",
-				"node": "",
+				"tree": str(opened.get("tree", "")) if not opened.is_empty() else "",
+				"node": str(opened.get("node", "")) if not opened.is_empty() else "",
+				"panels": panels,
 			}
+			_set_line_panel(0)
 			_begin_gaze()
 			return
 	if opened.is_empty():

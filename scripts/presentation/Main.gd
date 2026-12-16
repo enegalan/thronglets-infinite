@@ -1272,7 +1272,9 @@ func _sync_tutorial() -> void:
 	elif tutorial_hid_hud:
 		_set_hud_shown(true)
 	tutorial_hid_hud = hide
-	var no_kit: bool = not hide and not tutorial.kit_shown()
+	# Part-two picture talks hide the kit FAB; restore via tutorial_hid_kit when they end.
+	var part_two_talk: bool = focus_viewport.is_talk() and ThrongletSimServer.part_two
+	var no_kit: bool = part_two_talk or (not hide and not tutorial.kit_shown())
 	if no_kit:
 		kit_button.visible = false
 		kit_toolbar.set_kit_shown(false)

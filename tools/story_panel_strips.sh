@@ -6,11 +6,15 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VIDEO="$ROOT/references/video-src/thronglets_playthrough.mp4"
 OUT="$ROOT/references/video-frames/story-panels/strips"
 STILLS="$ROOT/references/video-frames/story-panels"
-TMP="${TMPDIR:-/tmp}/story_panel_strips_$$"
+# Private scratch dir (mktemp creates exclusively; trap cleans on exit/fail).
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/story_panel_strips.XXXXXX")"
+trap 'rm -rf "$TMP"' EXIT
+# Stage completed strips here, then publish atomically to OUT.
+STAGE="$TMP/out"
 # Panel crop in the 640×360 playthrough (matches existing stills).
 CROP="366:248:4:69"
 FPS=3
-mkdir -p "$OUT" "$TMP"
+mkdir -p "$OUT" "$STAGE"
 
 tile_strip() {
   local name="$1"
@@ -29,8 +33,8 @@ tile_strip() {
     i=$((i + 1))
   done
   filter+="hstack=inputs=${#files[@]}[v]"
-  ffmpeg -y "${inputs[@]}" -filter_complex "$filter" -map "[v]" "$OUT/${name}.jpg" >/dev/null 2>&1
-  echo "wrote $OUT/${name}.jpg (${#files[@]} cells)"
+  ffmpeg -y "${inputs[@]}" -filter_complex "$filter" -map "[v]" "$STAGE/${name}.jpg" >/dev/null 2>&1
+  echo "staged $STAGE/${name}.jpg (${#files[@]} cells)"
 }
 
 # Sample a short window into equally spaced frames, crop to the panel, tile.
@@ -94,5 +98,9 @@ for s in "${STATIC[@]}"; do
 done
 tile_strip "ref_kinds" "${static_files[@]}"
 
-rm -rf "$TMP"
+# Publish only after every strip succeeded (set -e aborts before this on failure).
+shopt -s nullglob
+for staged in "$STAGE"/*.jpg; do
+  mv -f "$staged" "$OUT/$(basename "$staged")"
+done
 echo "done → $OUT"

@@ -240,8 +240,18 @@ func side_glyph(panel: Control, path: String, left: bool, edge: float, node_name
 	panel.add_child(strip)
 
 
-## Animated corner glyphs for dialogue slots.
+## Animated corner glyphs for dialogue slots. Reuses existing corner_* children.
 func add_corner_glyphs(panel: Control, pattern: int) -> void:
+	var reused := false
+	for child in panel.get_children():
+		var existing := child as TextureRect
+		if existing == null or not str(existing.name).begins_with("corner_"):
+			continue
+		if not host.console_corner_glyphs.has(existing):
+			host.console_corner_glyphs.append(existing)
+		reused = true
+	if reused:
+		return
 	var presets: Array[int] = [
 		Control.PRESET_TOP_LEFT,
 		Control.PRESET_TOP_RIGHT,
@@ -265,6 +275,32 @@ func add_corner_glyphs(panel: Control, pattern: int) -> void:
 			glyph.texture = host.console_glyphs[i % host.console_glyphs.size()]
 		host.console_corner_glyphs.append(glyph)
 		panel.add_child(glyph)
+
+
+## Re-registers StoryPanel corner glyphs after console_corner_glyphs is cleared.
+func _restore_story_corner_glyphs() -> void:
+	if host.story_panel == null:
+		return
+	add_corner_glyphs(host.story_panel, int(host.story_panel.get_meta("pattern", 0)))
+
+
+## Part-two talks with a picture cue (tree session or line panels) use StoryPanel.
+func _wants_story_panel(modal: Dictionary) -> bool:
+	if modal.is_empty():
+		return false
+	if (
+		modal.has("panel")
+		and modal.panel is Dictionary
+		and not (modal.panel as Dictionary).is_empty()
+	):
+		return true
+	if modal.has("panels") and modal.panels is Array:
+		for cue in modal.panels:
+			if cue is Dictionary and not (cue as Dictionary).is_empty():
+				return true
+	if str(modal.get("tree", "")) != "" and str(modal.get("node", "")) != "":
+		return true
+	return not modal.has("lines")
 
 
 ## Sizes corner glyphs to slot height.
@@ -440,6 +476,7 @@ func sync_gaze() -> void:
 		host.console_reveal = 0
 		host.console_shown = ""
 		host.console_corner_glyphs.clear()
+		_restore_story_corner_glyphs()
 		_sync_story_panel(false, {})
 		return
 	var event := str(sim.modal.event)
@@ -475,6 +512,7 @@ func sync_gaze() -> void:
 		for child in host.gaze_box.get_children():
 			child.queue_free()
 		host.console_corner_glyphs.clear()
+		_restore_story_corner_glyphs()
 		var line_talk: bool = sim.modal.has("lines")
 		if host.gaze_face != null:
 			host.gaze_face.visible = not line_talk
@@ -585,12 +623,12 @@ func sync_gaze() -> void:
 		"log": sim.modal.get("log", []),
 		"seq": int(sim.modal.get("seq", 1)),
 	}
-	var use_panel: bool = sim.part_two and not sim.modal.has("lines")
+	var use_panel: bool = sim.part_two and _wants_story_panel(sim.modal)
 	var panel_now: Dictionary = {}
 	if sim.modal.has("panel") and sim.modal.panel is Dictionary:
 		panel_now = (sim.modal.panel as Dictionary).duplicate(true)
 	else:
-		panel_now = DialogueBook.panel_of(session_now, host.console_reveal)
+		panel_now = DialogueBook.panel_of(session_now, host.console_reveal, sim.player_name)
 	_sync_story_panel(use_panel, panel_now)
 	if host.console_line != "" and host.gaze_text.get_line_count() > 0:
 		host.gaze_text.scroll_to_line(host.gaze_text.get_line_count() - 1)
@@ -687,7 +725,7 @@ func layout_console() -> void:
 	if host.gaze_log == null or host.gaze_box == null:
 		return
 	var sim: ThrongletSim = ThrongletSimServer
-	var part_two: bool = sim.part_two and not sim.modal.is_empty() and not sim.modal.has("lines")
+	var part_two: bool = sim.part_two and _wants_story_panel(sim.modal)
 	var kind := "panel" if part_two else "split"
 	if host.story_panel != null:
 		host.story_panel.visible = part_two and host.gaze_panel.visible
