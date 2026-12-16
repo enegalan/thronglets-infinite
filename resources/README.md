@@ -16,7 +16,7 @@ Every asset the game loads at runtime. Copy new art and sound here from `referen
 | `models/<model>/` | One folder per 3D model, with the textures its importer extracts |
 | `video/` | Story clips and the boot logo |
 | `tiles/` | Terrain tiles (`terrain/`, registered in `terrain.tres`), path tiles (`path/`) and the starfield |
-| `structures/buildings/` | Building sprites; animated ones are folders of frames (`flower/`, `round/`) |
+| `structures/` | Building sprites; animated ones are folders of frames (`flower/`, `round/`) |
 | `sprites/world/` | Everything drawn in the world: `thronglet/`, `props/`, `tools/`, `fx/`, `shadows/` (see below) |
 | `ui/<screen>/` | Interface art, one folder per screen or widget: `common`, `console`, `faces`, `hud`, `icons`, `market`, `menu`, `settings`, `toolbar`, `tooltip`, `tutorial`, `video` |
 

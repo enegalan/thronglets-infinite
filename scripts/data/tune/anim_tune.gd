@@ -116,7 +116,7 @@ const SPECIALS := [
 		"count": 8,
 		"fps": 8.0,
 		"where":
-		"Roundabout draws resources/structures/buildings/round/00..07.png. Idle uses frame 0; when active, Main cycles with ROUND_ANIM_N (8).",
+		"Roundabout draws resources/structures/round/00..07.png. Idle uses frame 0; when active, Main cycles with ROUND_ANIM_N (8).",
 	},
 	{
 		"id": "flower",
@@ -126,7 +126,7 @@ const SPECIALS := [
 		"count": 7,
 		"fps": 6.0,
 		"where":
-		"Flower cycles resources/structures/buildings/flower/00..06.png. Main uses FLOWER_ANIM_N (7) at 6 fps.",
+		"Flower cycles resources/structures/flower/00..06.png. Main uses FLOWER_ANIM_N (7) at 6 fps.",
 	},
 ]
 

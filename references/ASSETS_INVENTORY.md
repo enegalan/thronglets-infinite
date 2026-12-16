@@ -879,7 +879,7 @@ Missing vs intro rock drop ref: dust cloud.
 
 ## Structures / buildings (runtime)
 
-43 PNGs in `resources/structures/buildings/`:
+43 PNGs in `resources/structures/`:
 
 - [x] `apple.png`
 - [x] `dwell.png`
