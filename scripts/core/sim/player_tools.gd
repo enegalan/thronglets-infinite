@@ -14,8 +14,13 @@ const THRONG_PICK_R := 14.0
 const EYE_THRONG_PICK_R := 12.0
 ## Radius for picking a loose item into the hand.
 const ITEM_PICK_R := 10.0
-## Radius for finding an existing TNT charge at the snap point.
-const TNT_PICK_R := 14.0
+## Talks the first building of a kind opens in part two.
+const FIRST_PLACED_TALK := {
+	Catalog.BLD_MINE: "story_mine_placed",
+	Catalog.BLD_DWELL: "story_dwelling_placed",
+	Catalog.BLD_FACTORY: "story_factory_placed",
+	Catalog.BLD_THEATRE: "story_theatre",
+}
 ## Radius for finding the ore node a mine is placed on.
 const ORE_NODE_PICK_R := 12.0
 ## Half of Catalog.TILE (16): offset from a cell corner to its center.
@@ -95,15 +100,7 @@ const ROCK_DROP_AIR := 24.0
 ## Living agents within this radius of a placed rock are crushed.
 const ROCK_CRUSH_R := 16.0
 
-# --- TNT, swarm ---
-## Drop height of a newly placed TNT charge.
-const TNT_PLACE_AIR := 18.0
-## Blast radius that destroys features and converts tiles (3.5 tiles).
-const TNT_BLAST_R := 56.0
-## Splash-kill radius of a TNT blast (smaller than TNT_BLAST_R).
-const TNT_SPLASH_R := 34.0
-## Monolith tier summoned by the first TNT detonation.
-const TNT_MONOLITH_TIER := 2
+# --- Swarm ---
 ## Part-two bug uses that unlock the swarm tool.
 const SWARM_UNLOCK_USES := 3
 
@@ -173,11 +170,6 @@ func use_tool(tool: int, x: float, y: float) -> void:
 		scoop_gather(x, y)
 	elif tool == Catalog.TOOL_SWARM:
 		_tool_swarm(x, y)
-	elif tool == Catalog.TOOL_TNT:
-		_tool_tnt(x, y)
-	elif tool == Catalog.TOOL_NUKE:
-		var c = sim.spatial._chunk_at(x, y)
-		sim.dialogue._confirm("nuke", {"op": "nuke", "cx": c.x, "cy": c.y})
 
 
 ## Spawn a loose item at the cursor with terrain checks and physics launch.
@@ -213,6 +205,10 @@ func _drop_loose(kind: int, x: float, y: float, value: int) -> void:
 		return
 	var it = sim.world_entities._add_item(kind, at.x, at.y, value)
 	sim.item_physics.launch_item(it, sim.item_physics.ITEM_DROP_HEIGHT, 0.0, 0.0, 0.0)
+	if kind == Catalog.ITEM_APPLE:
+		sim.discoveries.count("apples")
+	elif kind == Catalog.ITEM_BALL:
+		sim.discoveries.count("balls")
 	if kind == Catalog.ITEM_BALL:
 		it.life = sim.BALL_LIFE
 		it.rest = 0.0
@@ -227,7 +223,8 @@ func _tool_axe(x: float, y: float) -> void:
 		var tx = float(feat.x)
 		var ty = float(feat.y)
 		_chop(feat)
-		_splash_kill(tx, ty, AXE_SPLASH_R)
+		if _splash_kill(tx, ty, AXE_SPLASH_R):
+			sim.discoveries.learn("axe_kill")
 		sim.sfx_queue.append("chop")
 		return
 	if feat.is_empty() and sim.collision._tile_at(x, y) == Catalog.TILE_MOUNTAIN:
@@ -265,6 +262,7 @@ func _chop(feat: Dictionary) -> void:
 
 ## Hammer loose ore patches, world features, or demolish buildings.
 func _tool_hammer(x: float, y: float) -> void:
+	sim.discoveries.count("hammer")
 	# Ore piles near mines: smash a whole patch into energy, not one crystal per click.
 	if sim.part_two and _smash_ore_near(x, y) > 0:
 		sim.sfx_queue.append("hammer")
@@ -355,6 +353,7 @@ func _hammer_feature(feat: Dictionary) -> void:
 		if int(feat.hp) <= 0:
 			var ore_n = int(feat.ore)
 			if ore_n > 0:
+				sim.discoveries.count("ore_rocks")
 				var ore_it = sim.world_entities._add_item(
 					Catalog.ITEM_ORE,
 					float(feat.x),
@@ -863,65 +862,6 @@ func _tool_swarm(x: float, y: float) -> void:
 	sim.dialogue._confirm("bug", {"op": "swarm", "x": x, "y": y})
 
 
-## Place new TNT charge or detonate existing charge at snap point.
-func _tool_tnt(x: float, y: float) -> void:
-	var at = Catalog.snap_world(x, y)
-	x = at.x
-	y = at.y
-	var charge = sim.world_entities._nearest_item(x, y, Catalog.ITEM_TNT, TNT_PICK_R)
-	if not charge.is_empty():
-		_detonate(charge)
-		return
-	if not _can_drop(x, y) or not sim.world_entities._item_spot_free(x, y):
-		sim.notes.append("AHI NO.")
-		sim.sfx_queue.append("error")
-		return
-	var tnt_it = sim.world_entities._add_item(Catalog.ITEM_TNT, x, y, 1)
-	sim.item_physics.launch_item(tnt_it, TNT_PLACE_AIR, 0.0, 0.0, 0.0)
-	sim.notes.append("CARGA COLOCADA. PULSALA PARA DETONARLA.")
-	sim.sfx_queue.append("tnt_place")
-
-
-## TNT blast: kill features, reshape tiles, splash agents; story monolith hook.
-func _detonate(charge: Dictionary) -> void:
-	var x = float(charge.x)
-	var y = float(charge.y)
-	charge.dead = true
-	sim.dialogue._pop(x, y, Catalog.ICON_FX_BOOM)
-	sim.tnt_used += 1
-	for feat in sim.features:
-		if feat.dead or int(feat.kind) == Catalog.FEAT_MONOLITH:
-			continue
-		if sim.spatial._dist_point(x, y, float(feat.x), float(feat.y)) <= TNT_BLAST_R:
-			sim.world_entities._kill_feature(feat)
-	_explode_tiles(x, y, TNT_BLAST_R)
-	_splash_kill(x, y, TNT_SPLASH_R)
-	if sim.tnt_used == 1:
-		sim.dialogue._ensure_monolith(TNT_MONOLITH_TIER)
-		sim.notes.append("LA DINAMITA NO BASTA. OTRO MONOLITO APARECE.")
-	sim.sfx_queue.append("tnt_arm")
-	sim.sfx_queue.append("explode")
-
-
-## Blast disk converts mountain, rubble, and goo tiles to dirt.
-func _explode_tiles(x: float, y: float, radius: float) -> void:
-	var c0 = sim.spatial._cell_vec(x - radius, y - radius)
-	var c1 = sim.spatial._cell_vec(x + radius, y + radius)
-	for cy in range(c0.y, c1.y + 1):
-		for cx in range(c0.x, c1.x + 1):
-			var wx = float(cx * Catalog.TILE + TILE_HALF)
-			var wy = float(cy * Catalog.TILE + TILE_HALF)
-			if sim.spatial._dist_point(x, y, wx, wy) > radius:
-				continue
-			var tile = sim.collision._tile_at(wx, wy)
-			if (
-				tile == Catalog.TILE_MOUNTAIN
-				or tile == Catalog.TILE_RUBBLE
-				or tile == Catalog.TILE_GOO
-			):
-				sim.collision._set_world_cell(cx, cy, Catalog.TILE_DIRT, true)
-
-
 ## Clear goo tiles in radius. Returns true when at least one cell changed.
 func _mop_clear_goo_at(x: float, y: float, mop_radius: float) -> bool:
 	var cleared := false
@@ -1107,6 +1047,7 @@ func _finish_wash(id: int) -> void:
 	sim.world_entities._ensure_agent_timers(id)
 	_pop_wash_sparkle(id)
 	sim.cheer_t[id] = sim.WASH_FX_LIFE
+	sim.discoveries.count("washes")
 	sim.dir_x[id] = 0.0
 	sim.dir_y[id] = 0.0
 
@@ -1412,6 +1353,7 @@ func release_at(
 			):
 				sim.world_entities._fall_void(px, py)
 				sim.world_entities._kill_feature(feat)
+				sim.discoveries.learn("rubbish_void")
 			elif (
 				not _can_drop(px, py)
 				or not sim.world_entities._stands(
@@ -1429,7 +1371,8 @@ func release_at(
 			else:
 				feat.air = ROCK_DROP_AIR
 				if not short_click:
-					_splash_kill(float(feat.x), float(feat.y), ROCK_CRUSH_R, true)
+					if _splash_kill(float(feat.x), float(feat.y), ROCK_CRUSH_R, true):
+						sim.discoveries.learn("rock_kill")
 			sim.feat_mesh_epoch += 1
 	_clear_held()
 	if short_click and kind == "thronglet":
@@ -1584,6 +1527,11 @@ func place_building(kind: int, x: float, y: float) -> bool:
 		return false
 	b.node = node
 	sim.sfx_queue.append(_place_sfx(kind))
+	if kind == Catalog.BLD_FLOWER or kind == Catalog.BLD_STATUE or kind == Catalog.BLD_WOOD:
+		sim.discoveries.count("decorations")
+		sim.story.note("decoration")
+	if FIRST_PLACED_TALK.has(kind) and sim.part_two:
+		sim.dialogue._reflect(str(FIRST_PLACED_TALK[kind]))
 	sim.dialogue._refresh_pop_gates()
 	return true
 
@@ -1671,58 +1619,10 @@ func _swarm(x: float, y: float) -> void:
 			sim.dialogue._grant("swarm", "EL BICHO, TRES VECES. EL ENJAMBRE ABRE UN RADIO.")
 
 
-## Cleans one chunk of goo/rubble, removes props and corpses, keeps living colony intact.
-func _nuke(cx: int, cy: int) -> void:
-	var ck = sim.spatial._ck(cx, cy)
-	if not sim.chunks.has(ck):
-		return
-	var tiles: PackedByteArray = sim.chunks[ck].tiles
-	var base: PackedByteArray = sim.chunks[ck].base
-	for i in tiles.size():
-		var tile = int(tiles[i])
-		if tile == Catalog.TILE_GOO or tile == Catalog.TILE_RUBBLE or tile == Catalog.TILE_MOUNTAIN:
-			var restore = int(base[i])
-			if (
-				restore == Catalog.TILE_GOO
-				or restore == Catalog.TILE_RUBBLE
-				or restore == Catalog.TILE_MOUNTAIN
-			):
-				restore = Catalog.TILE_DIRT
-			tiles[i] = restore
-			base[i] = restore
-	for feat in sim.features:
-		if feat.dead:
-			continue
-		if int(feat.cx) == cx and int(feat.cy) == cy and int(feat.kind) != Catalog.FEAT_MONOLITH:
-			sim.world_entities._kill_feature(feat)
-	for it in sim.items:
-		if it.dead or it.held:
-			continue
-		var ic = sim.spatial._chunk_at(float(it.x), float(it.y))
-		if ic.x == cx and ic.y == cy and int(it.kind) != Catalog.ITEM_TNT:
-			it.dead = true
-	for i in sim.slot_count:
-		if sim.state[i] != Catalog.ST_DEAD:
-			continue
-		var cc = sim.spatial._chunk_at(sim.pos_x[i], sim.pos_y[i])
-		if cc.x == cx and cc.y == cy:
-			sim.world_entities._vacate(i)
-	sim.goo_count = sim.world_entities._count_goo()
-	sim.spatial._mark_dirty(ck)
-	var mid = float(cx * Catalog.CHUNK + Catalog.CHUNK / 2) * float(Catalog.TILE)
-	sim.dialogue._pop(
-		mid,
-		float(cy * Catalog.CHUNK + Catalog.CHUNK / 2) * float(Catalog.TILE),
-		Catalog.ICON_FX_BOOM
-	)
-	sim.notes.append("EL SECTOR QUEDA LIMPIO. LA COLONIA SIGUE.")
-	sim.sfx_queue.append("nuke")
-	sim.sfx_queue.append("nuked")
-
-
 ## Violent area kill that marks corpses bloody and may trigger tool ethics reflection.
-## [param soul]: rock crush also pops `ThrongA_Default_Ghost` (saw/TNT/axe do not).
-func _splash_kill(x: float, y: float, radius: float, soul: bool = false) -> void:
+## [param soul]: rock crush also pops `ThrongA_Default_Ghost` (saw/axe do not).
+## Returns true when it killed at least one thronglet.
+func _splash_kill(x: float, y: float, radius: float, soul: bool = false) -> bool:
 	var ids = sim.spatial.query_radius(x, y, radius)
 	var any = false
 	for id in ids:
@@ -1736,6 +1636,7 @@ func _splash_kill(x: float, y: float, radius: float, soul: bool = false) -> void
 	if any:
 		sim.sfx_queue.append("crush" if soul else "bones")
 		sim.dialogue._reflect("tool")
+	return any
 
 
 ## Resolves chop target: trunk under feet or tallest blocking tree crown.

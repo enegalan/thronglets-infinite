@@ -158,7 +158,7 @@ func kit_tabs() -> Array:
 		{
 			"label": "BUGS",
 			"title": "ESPECIALES",
-			"tools": [Catalog.TOOL_BUG, Catalog.TOOL_SWARM, Catalog.TOOL_TNT, Catalog.TOOL_NUKE],
+			"tools": [Catalog.TOOL_BUG, Catalog.TOOL_SWARM],
 			"builds": [],
 			"props": []
 		},
@@ -668,7 +668,7 @@ func end_kit_drag() -> void:
 		cross_drop()
 		host.tool = Catalog.TOOL_EYE
 		return
-	var place := (kind == "tool" and id == Catalog.TOOL_TNT) or kind == "build"
+	var place := kind == "build"
 	var at: Vector2 = host.cam_rig.grid_pointer_world() if place else host.cam_rig.pointer_world()
 	if kind == "build":
 		ThrongletSimServer.player_tools.place_building(id, at.x, at.y)

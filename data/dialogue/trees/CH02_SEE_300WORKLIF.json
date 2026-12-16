@@ -6,7 +6,7 @@
   "nodes": {
     "n0": {
       "lines": [
-        {"who": "them", "text": ", ¿podemos hacerte una pregunta?"}
+        {"who": "them", "text": "{name}, ¿podemos hacerte una pregunta?"}
       ],
       "choices": [
         {"label": "No tengo tiempo.", "next": "", "moral": 0, "mutate": ""},
@@ -24,7 +24,7 @@
       ],
       "choices": [
         {"label": "Sí, menos tiempo en las viviendas.", "next": "n_less", "moral": 0, "mutate": ""},
-        {"label": "Creo que hay que mantenerlo igual.", "next": "n_keep", "moral": 0, "mutate": ""},
+        {"label": "Creo que hay que mantenerlo igual.", "next": "n_keep", "moral": 0, "mutate": "", "learn": "work_balance"},
         {"label": "Eh, ¿qué significa eso?", "next": "n_explain", "moral": 0, "mutate": ""}
       ]
     },
@@ -35,7 +35,7 @@
       ],
       "choices": [
         {"label": "Sí, menos tiempo en las viviendas.", "next": "n_less", "moral": 0, "mutate": ""},
-        {"label": "Creo que hay que mantenerlo igual.", "next": "n_keep", "moral": 0, "mutate": ""}
+        {"label": "Creo que hay que mantenerlo igual.", "next": "n_keep", "moral": 0, "mutate": "", "learn": "work_balance"}
       ]
     },
     "n_less": {
@@ -44,7 +44,7 @@
         {"who": "them", "text": "Entendido."}
       ],
       "choices": [
-        {"label": "Adelante.", "next": "", "moral": -1, "mutate": "short_rest"}
+        {"label": "Adelante.", "next": "", "moral": -1, "mutate": "short_rest", "learn": "rest_is_weak"}
       ]
     },
     "n_keep": {
@@ -53,7 +53,7 @@
         {"who": "them", "text": "Entendido."}
       ],
       "choices": [
-        {"label": "Que descansen.", "next": "", "moral": 1, "mutate": "care"}
+        {"label": "Que descansen.", "next": "", "moral": 1, "mutate": "care", "learn": "health_first"}
       ]
     }
   }

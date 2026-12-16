@@ -1,39 +1,18 @@
 {
- "id": "CH02_SEE_106MINE",
- "source": "CH02_SEE_106MINE",
- "status": "draft",
- "start": "n0",
- "nodes": {
-  "n0": {
-   "lines": [
-    {
-     "who": "them",
-     "text": "Para que así el progreso de extracción esté a la par con su correspondiente procesamiento."
+  "id": "CH02_SEE_106MINE",
+  "source": "CH02_SEE_106MINE",
+  "status": "curated",
+  "start": "n0",
+  "lines_in": 3,
+  "lines_used": 4,
+  "part": null,
+  "nodes": {
+    "n0": {
+      "lines": [
+        {"who": "them", "text": "Ahora podemos entrar a las minas y extraer materia prima."},
+        {"who": "them", "text": "Mmm... quizá nuestro siguiente objetivo debería ser producir más fábricas."},
+        {"who": "them", "text": "Para que así el progreso de extracción esté a la par con su correspondiente procesamiento."}
+      ]
     }
-   ],
-   "choices": [
-    {
-     "label": "Continuar.",
-     "next": "",
-     "moral": 1,
-     "mutate": "care"
-    },
-    {
-     "label": "De acuerdo.",
-     "next": "",
-     "moral": 0,
-     "mutate": ""
-    },
-    {
-     "label": "Ya basta.",
-     "next": "",
-     "moral": -1,
-     "mutate": "numb"
-    }
-   ]
   }
- },
- "lines_in": 3,
- "lines_used": 4,
- "part": null
 }

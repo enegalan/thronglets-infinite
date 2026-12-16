@@ -1,47 +1,103 @@
 {
- "id": "CH02_SEE_201TREES",
- "source": "CH02_SEE_201TREES",
- "status": "draft",
- "start": "n0",
- "nodes": {
-  "n0": {
-   "lines": [
-    {
-     "who": "them",
-     "text": "¡Lo entiendo!"
+  "id": "CH02_SEE_201TREES",
+  "source": "CH02_SEE_201TREES",
+  "status": "curated",
+  "start": "n0",
+  "lines_in": 24,
+  "lines_used": 6,
+  "part": null,
+  "nodes": {
+    "n0": {
+      "lines": [
+        {"who": "them", "text": "Esperamos que el objeto estético que creamos sea de tu agrado."},
+        {"who": "them", "text": "Es curioso. Fue satisfactorio crear algo sin sentido."}
+      ],
+      "choices": [
+        {"label": "¡Lo entiendo!", "next": "n_get", "moral": 1, "mutate": "care"},
+        {"label": "No me gusta.", "next": "n_dislike", "moral": 0, "mutate": ""}
+      ]
     },
-    {
-     "who": "them",
-     "text": "Interesante..."
+    "n_get": {
+      "lines": [
+        {"who": "them", "text": "¿Lo entiendes?"},
+        {"who": "them", "text": "¿Nos explicas por qué nos resultó satisfactorio?"}
+      ],
+      "choices": [
+        {"label": "No puedo explicarles cómo se sienten.", "next": "n_own", "moral": 0, "mutate": ""},
+        {"label": "El arte es la sintonía con la labor. Es opuesto a la utilidad.", "next": "n_art", "moral": 1, "mutate": "care"}
+      ]
     },
-    {
-     "who": "them",
-     "text": "Esperamos que disfrutes de esta adición a tu repertorio."
+    "n_art": {
+      "lines": [
+        {"who": "them", "text": "Interesante. Entonces, ¿crees que el arte es la unificación de la labor y el ser?"},
+        {"who": "them", "text": "¿Podemos proveerte otro objeto estético?"},
+        {"who": "them", "text": "¿Será como un manzano sin frutos?"}
+      ],
+      "choices": [
+        {"label": "¡Claro!", "next": "n_tree", "moral": 1, "mutate": "care", "learn": "trees_beautiful"},
+        {"label": "Nop.", "next": "n_nope", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_own": {
+      "lines": [
+        {"who": "them", "text": "Interesante. Esperas que saquemos nuestras propias conclusiones."},
+        {"who": "them", "text": "¿Podemos proveerte otro objeto estético?"},
+        {"who": "them", "text": "¿Será como un manzano sin frutos?"}
+      ],
+      "choices": [
+        {"label": "¡Claro!", "next": "n_tree", "moral": 1, "mutate": "care", "learn": "trees_beautiful"},
+        {"label": "Nop.", "next": "n_nope", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_dislike": {
+      "lines": [
+        {"who": "them", "text": "¿No disfrutas de la creación por la creación misma?"}
+      ],
+      "choices": [
+        {"label": "No me gusta hacer aquello en lo que no tengo aptitud.", "next": "n_apt", "moral": 0, "mutate": ""},
+        {"label": "Ya me cansé, la verdad.", "next": "n_tired", "moral": -1, "mutate": "numb"}
+      ]
+    },
+    "n_apt": {
+      "lines": [
+        {"who": "them", "text": "Pero, entonces, ¿cómo se logra la aptitud en algo?"}
+      ],
+      "choices": [
+        {"label": "Em... soportando la incomodidad.", "next": "n_hmm", "moral": 0, "mutate": ""},
+        {"label": "En general, no lo hago.", "next": "n_hmm", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_hmm": {
+      "lines": [
+        {"who": "them", "text": "Interesante..."},
+        {"who": "them", "text": "¿Podemos proveerte otro objeto estético?"},
+        {"who": "them", "text": "¿Será como un manzano sin frutos?"}
+      ],
+      "choices": [
+        {"label": "¡Claro!", "next": "n_tree", "moral": 1, "mutate": "care", "learn": "trees_beautiful"},
+        {"label": "Nop.", "next": "n_nope", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_tired": {
+      "lines": [
+        {"who": "them", "text": "Quizás te estamos presionando..."},
+        {"who": "them", "text": "¿Podemos proveerte otro objeto estético?"},
+        {"who": "them", "text": "¿Será como un manzano sin frutos?"}
+      ],
+      "choices": [
+        {"label": "¡Claro!", "next": "n_tree", "moral": 1, "mutate": "care", "learn": "trees_beautiful"},
+        {"label": "Nop.", "next": "n_nope", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_tree": {
+      "lines": [
+        {"who": "them", "text": "Esperamos que disfrutes de esta adición a tu repertorio."}
+      ]
+    },
+    "n_nope": {
+      "lines": [
+        {"who": "them", "text": "Como gustes."}
+      ]
     }
-   ],
-   "choices": [
-    {
-     "label": "No me gusta.",
-     "next": "",
-     "moral": 1,
-     "mutate": "care"
-    },
-    {
-     "label": "¿Lo entiendes?",
-     "next": "",
-     "moral": 0,
-     "mutate": ""
-    },
-    {
-     "label": "¿Nos explicas por qué nos resultó satisfactorio?",
-     "next": "",
-     "moral": -1,
-     "mutate": "numb"
-    }
-   ]
   }
- },
- "lines_in": 24,
- "lines_used": 6,
- "part": null
 }

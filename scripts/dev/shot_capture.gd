@@ -26,6 +26,16 @@ const FX_PREROLL_DT := 0.05
 const HAPPY_WALK_SCALE := 0.4
 ## Tolerance on the Happy_Walk sprite scale check.
 const HAPPY_WALK_SCALE_TOL := 0.01
+## Seconds into the discovery window hold before the capture.
+const DISCOVERY_SETTLE_T := 0.3
+## Discovery strip: frames between samples, samples kept while the line holds, the
+## screen area sampled (top right, 1280x720 px) and samples per sheet row.
+const DISCOVERY_STRIP_EVERY := 2
+const DISCOVERY_STRIP_HOLD_KEEP := 2
+const DISCOVERY_STRIP_AREA := Rect2i(860, 0, 420, 190)
+const DISCOVERY_STRIP_COLS := 6
+## Frames a story talk node rests after its text is typed out, so the buttons lay out.
+const STORY_SETTLE_FRAMES := 6
 
 ## Main scene driving viewport capture and camera framing.
 var main: Node2D
@@ -90,6 +100,14 @@ var blood_phase := 0
 var ghost_phase := 0
 ## Selected-building i-tooltip / bubble zoom comparison phase.
 var bld_info_phase := 0
+## Discovery window capture step (shot-discovery).
+var discovery_phase := 0
+## Discovery strip samples (cropped images) and whether one hold sample was kept.
+var discovery_strip: Array[Image] = []
+var discovery_hold_kept := 0
+## Story shot queue: one {event, tree, node, dir} per capture, and the next one to take.
+var story_shots: Array = []
+var story_at := -1
 ## Market card afford / empty comparison phase.
 var market_phase := 0
 ## Green tool outlines vs orange building select phase.
@@ -152,6 +170,12 @@ func tick_shot() -> void:
 		return
 	if sim.dev.shot_bld_info:
 		_tick_shot_bld_info()
+		return
+	if sim.dev.shot_discovery:
+		_tick_shot_discovery()
+		return
+	if sim.dev.shot_story:
+		_tick_shot_story()
 		return
 	if sim.dev.shot_market:
 		_tick_shot_market()
@@ -479,6 +503,252 @@ func tick_shot() -> void:
 		return
 	done = true
 	main.get_tree().quit(0)
+
+
+## Captures the discovery window holding a harm line, then a line with a heart glyph.
+func _tick_shot_discovery() -> void:
+	if main.ui != null:
+		main.ui.visible = true
+	main._set_hud_shown(true)
+	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
+	main.cam_rig.set_zoom(2.0)
+	frames += 1
+	var shots := ["res://shots/discovery_harm.png", "res://shots/discovery_glyph.png"]
+	if discovery_phase == 0:
+		if frames < SETTLE_FRAMES:
+			return
+		sim.player_name = "Ana"
+		sim.discoveries.learn("starve")
+		sim.discoveries.learn("love_makes_love")
+		discovery_phase = 1
+		frames = 0
+		return
+	if discovery_phase == shots.size() + 1:
+		_tick_discovery_strip()
+		return
+	if discovery_phase > shots.size():
+		done = true
+		main.get_tree().quit(0)
+		return
+	# The label redraws a frame after its last character: wait a moment into the hold.
+	if (
+		main.discovery_window.phase != DiscoveryWindow.Phase.HOLD
+		or main.discovery_window.phase_t < DISCOVERY_SETTLE_T
+	):
+		return
+	RenderingServer.force_draw()
+	if not save_shot(main.get_viewport(), shots[discovery_phase - 1]):
+		main.get_tree().quit(1)
+		return
+	main.discovery_window.phase_t = main.discovery_window.hold_t
+	discovery_phase += 1
+	frames = 0
+	if discovery_phase == shots.size() + 1:
+		sim.discoveries.learn("deaths_many")
+
+
+## Opens every node of every story talk in the console, in story order, and saves one
+## screenshot per node under shots/story/<order>_<event>/.
+func _tick_shot_story() -> void:
+	if main.ui != null:
+		main.ui.visible = true
+	main._set_hud_shown(true)
+	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
+	main.cam_rig.set_zoom(2.0)
+	frames += 1
+	if story_at < 0:
+		if frames < SETTLE_FRAMES:
+			return
+		if sim.tutorial.active():
+			sim.tutorial.finish()
+		sim.player_name = "Ana"
+		story_shots = _story_shot_list()
+		story_at = 0
+		_open_story_shot()
+		return
+	if story_at >= story_shots.size():
+		sim.modal = {}
+		print("SHOT STORY DONE %d" % story_shots.size())
+		done = true
+		main.get_tree().quit(0)
+		return
+	if main.console_reveal < main.console_line.length() or frames < STORY_SETTLE_FRAMES:
+		return
+	RenderingServer.force_draw()
+	var shot: Dictionary = story_shots[story_at]
+	var dir := "res://shots/story/%s" % shot.dir
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	if not save_shot(main.get_viewport(), "%s/%02d_%s.png" % [dir, shot.n, shot.node]):
+		main.get_tree().quit(1)
+		return
+	story_at += 1
+	if story_at < story_shots.size():
+		_open_story_shot()
+
+
+## Every node of every story talk, in story order: beats, their reminders, the talks the
+## first buildings open, then the other part-two talks the reference plays.
+func _story_shot_list() -> Array:
+	var events: Array = []
+	for b in StoryBeats.BEATS:
+		for nag in b.get("nags", []):
+			if not events.has(str(nag.event)):
+				events.append(str(nag.event))
+		if str(b.event) != "" and not events.has(str(b.event)):
+			events.append(str(b.event))
+	for event in SimPlayerTools.FIRST_PLACED_TALK.values():
+		if not events.has(event):
+			events.append(event)
+	var others := [
+		"unlock_bug",
+		"unlock_mine",
+		"unlock_factory",
+		"unlock_factory2",
+		"unlock_grabber",
+		"unlock_mop",
+		"goo",
+		"neglect",
+		"unlock_swarm",
+	]
+	for event in others:
+		if not events.has(event):
+			events.append(event)
+	var early_end := StoryBeats.index_of("collect")
+	var early: Array = ["unlock_bug"]
+	for i in early_end + 1:
+		var b: Dictionary = StoryBeats.BEATS[i]
+		early.append(str(b.event))
+		for nag in b.get("nags", []):
+			early.append(str(nag.event))
+	var out: Array = []
+	for i in events.size():
+		var event := str(events[i])
+		var part_two := not early.has(event)
+		var tid := DialogueBook.tree_id_for(event)
+		var dir := "%02d_%s" % [i, event]
+		if tid == "" or not DialogueBook.trees.has(tid):
+			(
+				out
+				. append(
+					{
+						"event": event,
+						"tree": "",
+						"node": "lines",
+						"dir": dir,
+						"n": 0,
+						"part_two": part_two,
+					}
+				)
+			)
+			continue
+		var tree: Dictionary = DialogueBook.trees[tid]
+		var order: Array = [str(tree.get("start", "n0"))]
+		# node -> [previous node, answer label] on the shortest way from the start.
+		var via := {}
+		var k := 0
+		while k < order.size():
+			var node: Dictionary = tree.nodes.get(order[k], {})
+			for edge in node.get("choices", []):
+				var next := str(edge.get("next", ""))
+				if next != "" and tree.nodes.has(next) and not order.has(next):
+					order.append(next)
+					via[next] = [order[k], str(edge.get("label", ""))]
+			k += 1
+		for n in order.size():
+			(
+				out
+				. append(
+					{
+						"event": event,
+						"tree": tid,
+						"node": order[n],
+						"path": _story_path(via, str(order[n])),
+						"dir": dir,
+						"n": n,
+						"part_two": part_two,
+					}
+				)
+			)
+	return out
+
+
+## Steps from a tree's start to [param node]: [{"label": answer, "node": reached}, ...].
+func _story_path(via: Dictionary, node: String) -> Array:
+	var path: Array = []
+	while via.has(node):
+		path.push_front({"label": str(via[node][1]), "node": node})
+		node = str(via[node][0])
+	return path
+
+
+## Shows the next story shot's node in the console with the log a player sees on the
+## shortest way there: every earlier line and the answers picked.
+func _open_story_shot() -> void:
+	var shot: Dictionary = story_shots[story_at]
+	frames = 0
+	sim.modal = {}
+	sim.talk_pending = {}
+	sim.gaze_queue.clear()
+	sim.part_two = bool(shot.part_two)
+	if str(shot.tree) == "":
+		sim.ethics = []
+		sim.dialogue._queue_talk(str(shot.event), {})
+		return
+	var nodes: Dictionary = DialogueBook.trees[shot.tree].nodes
+	var log: Array = []
+	DialogueBook._append_lines(log, nodes[str(DialogueBook.trees[shot.tree].get("start", "n0"))])
+	for step in shot.path:
+		log.append('>> input "%s"' % step.label)
+		DialogueBook._append_lines(log, nodes[step.node])
+	sim.modal = {
+		"event": str(shot.event),
+		"action": {},
+		"tree": str(shot.tree),
+		"node": str(shot.node),
+		"log": log,
+		"seq": story_at + 1,
+	}
+
+
+## Samples the top right corner while a whole discovery plays (drop in, ping, typing,
+## rings, slide out) and saves the samples as one sheet.
+func _tick_discovery_strip() -> void:
+	var win: DiscoveryWindow = main.discovery_window
+	if win.phase == DiscoveryWindow.Phase.IDLE and win.waiting.is_empty():
+		if frames > SETTLE_FRAMES and not discovery_strip.is_empty():
+			if not _save_discovery_strip("res://shots/discovery_strip.png"):
+				main.get_tree().quit(1)
+				return
+			discovery_phase += 1
+		return
+	if win.phase == DiscoveryWindow.Phase.HOLD:
+		if discovery_hold_kept >= DISCOVERY_STRIP_HOLD_KEEP:
+			win.phase_t = maxf(win.phase_t, win.hold_t - 0.05)
+			return
+		discovery_hold_kept += 1
+	elif frames % DISCOVERY_STRIP_EVERY != 0:
+		return
+	RenderingServer.force_draw()
+	var image := main.get_viewport().get_texture().get_image()
+	if image != null:
+		discovery_strip.append(image.get_region(DISCOVERY_STRIP_AREA))
+
+
+## Lays the strip samples out in rows and saves them to [param path].
+func _save_discovery_strip(path: String) -> bool:
+	var cell := DISCOVERY_STRIP_AREA.size
+	var rows := ceili(float(discovery_strip.size()) / DISCOVERY_STRIP_COLS)
+	var sheet := Image.create_empty(
+		cell.x * DISCOVERY_STRIP_COLS, cell.y * rows, false, discovery_strip[0].get_format()
+	)
+	for i in discovery_strip.size():
+		var at := Vector2i((i % DISCOVERY_STRIP_COLS) * cell.x, (i / DISCOVERY_STRIP_COLS) * cell.y)
+		sheet.blit_rect(discovery_strip[i], Rect2i(Vector2i.ZERO, cell), at)
+	var err := sheet.save_png(path)
+	print(
+		"SHOT %s path=%s frames=%d" % ["OK" if err == OK else "FAIL", path, discovery_strip.size()]
+	)
+	return err == OK
 
 
 ## Captures selected-building i-tooltip and bark bubbles at mid/far/near zoom.

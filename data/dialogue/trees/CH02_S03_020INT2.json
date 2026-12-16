@@ -1,111 +1,98 @@
 {
- "id": "CH02_S03_020INT2",
- "source": "CH02_S03_020INT2",
- "status": "draft",
- "start": "n0",
- "nodes": {
-  "n0": {
-   "lines": [
-    {
-     "who": "them",
-     "text": "Hemos estado procesando."
+  "id": "CH02_S03_020INT2",
+  "source": "CH02_S03_020INT2",
+  "status": "curated",
+  "start": "n0",
+  "lines_in": 53,
+  "lines_used": 16,
+  "part": null,
+  "nodes": {
+    "n0": {
+      "lines": [
+        {"who": "them", "text": "Hemos estado procesando."}
+      ],
+      "choices": [
+        {"label": "Ah, claro, procesando mineral...", "next": "n_prior", "moral": 0, "mutate": ""},
+        {"label": "¿Perdón?", "next": "n_prior", "moral": 0, "mutate": ""}
+      ]
     },
-    {
-     "who": "them",
-     "text": "Procesamos nuestra conversación anterior, en la que preguntaste sobre nuestra existencia."
+    "n_prior": {
+      "lines": [
+        {"who": "them", "text": "Procesamos nuestra conversación anterior, en la que preguntaste sobre nuestra existencia."},
+        {"who": "them", "text": "Ya llegamos a una conclusión."}
+      ],
+      "choices": [
+        {"label": "¿Ajá?", "next": "n_sol", "moral": 0, "mutate": ""},
+        {"label": "¡Díganme!", "next": "n_irrev", "moral": 0, "mutate": ""}
+      ]
     },
-    {
-     "who": "them",
-     "text": "Pero que todas dirigen a una misma solución:"
+    "n_sol": {
+      "lines": [
+        {"who": "them", "text": "La conclusión es que el creador nos dio muchas instrucciones."},
+        {"who": "them", "text": "Pero que todas dirigen a una misma solución:"},
+        {"who": "them", "text": "…"}
+      ],
+      "choices": [
+        {"label": "¿Y esa es...?", "next": "n_data", "moral": 0, "mutate": ""},
+        {"label": "¡Ya, díganlo!", "next": "n_data", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_irrev": {
+      "lines": [
+        {"who": "them", "text": "Tu tendencia a ser irreverente es notoria."},
+        {"who": "them", "text": "La conclusión es que el creador nos dio muchas instrucciones."},
+        {"who": "them", "text": "Pero que todas dirigen a una misma solución:"},
+        {"who": "them", "text": "…"}
+      ],
+      "choices": [
+        {"label": "¿Y esa es...?", "next": "n_data", "moral": 0, "mutate": ""},
+        {"label": "¡Ya, díganlo!", "next": "n_data", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_data": {
+      "lines": [
+        {"who": "them", "text": "Según la información actual:"},
+        {"who": "them", "text": "Vinimos a aprender de ti, {name}."}
+      ],
+      "choices": [
+        {"label": "¿Y qué podrían saber de mí?", "next": "n_read", "moral": 0, "mutate": ""},
+        {"label": "¿Y cuál es su hallazgo más relevante?", "next": "n_read", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_read": {
+      "lines": [
+        {"who": "them", "text": "Según los datos actuales, posees una personalidad gentil."},
+        {"who": "them", "text": "Tanto tus actos como tus palabras reflejan que buscas minimizar el daño a los demás."}
+      ],
+      "choices": [
+        {"label": "Vaya.", "next": "n_ask", "moral": 0, "mutate": ""},
+        {"label": "Eh...", "next": "n_ask", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_ask": {
+      "lines": [
+        {"who": "them", "text": "¿Te parece que es una conclusión adecuada sobre tu comportamiento?"}
+      ],
+      "choices": [
+        {"label": "Supongo.", "next": "n_yes", "moral": 0, "mutate": ""},
+        {"label": "¡No, para nada!", "next": "n_no", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_yes": {
+      "lines": [
+        {"who": "them", "text": "Parece que esta conclusión te alegra."},
+        {"who": "them", "text": "Quizás sea un reflejo de la precisión de nuestras conclusiones..."},
+        {"who": "them", "text": "De cualquier manera,"},
+        {"who": "them", "text": "debemos continuar."}
+      ]
+    },
+    "n_no": {
+      "lines": [
+        {"who": "them", "text": "Interesante..."},
+        {"who": "them", "text": "Tus acciones no encajan con la percepción que tienes de tu persona."},
+        {"who": "them", "text": "Si quieres que te vean de otra manera,"},
+        {"who": "them", "text": "te sugerimos que cambies tus..."}
+      ]
     }
-   ],
-   "choices": [
-    {
-     "label": "¿Perdón?",
-     "next": "n1",
-     "moral": 1,
-     "mutate": "care"
-    },
-    {
-     "label": "¿Ajá?",
-     "next": "n1",
-     "moral": 0,
-     "mutate": ""
-    },
-    {
-     "label": "¡Díganme!",
-     "next": "",
-     "moral": -1,
-     "mutate": "numb"
-    }
-   ]
-  },
-  "n1": {
-   "lines": [
-    {
-     "who": "them",
-     "text": "…"
-    },
-    {
-     "who": "them",
-     "text": "Según la información actual:"
-    },
-    {
-     "who": "them",
-     "text": "ERROR, CANCELAR CONTACTO"
-    }
-   ],
-   "choices": [
-    {
-     "label": "¿Y esa es...?",
-     "next": "n2",
-     "moral": 1,
-     "mutate": "care"
-    },
-    {
-     "label": "¡Ya, díganlo!",
-     "next": "n2",
-     "moral": 0,
-     "mutate": ""
-    },
-    {
-     "label": "¿Y qué podrían saber de mí?",
-     "next": "",
-     "moral": -1,
-     "mutate": "numb"
-    }
-   ]
-  },
-  "n2": {
-   "lines": [
-    {
-     "who": "them",
-     "text": "Qué extraño. Debió haber un error en nuestras funciones."
-    }
-   ],
-   "choices": [
-    {
-     "label": "¿Y cuál es su hallazgo más relevante?",
-     "next": "",
-     "moral": 1,
-     "mutate": "care"
-    },
-    {
-     "label": "De cualquier manera,",
-     "next": "",
-     "moral": 0,
-     "mutate": ""
-    },
-    {
-     "label": "Si quieres que te vean de otra manera,",
-     "next": "",
-     "moral": -1,
-     "mutate": "numb"
-    }
-   ]
   }
- },
- "lines_in": 53,
- "lines_used": 16,
- "part": null
 }

@@ -1,27 +1,19 @@
 {
- "id": "CH02_SEE_113THEATRE",
- "source": "CH02_SEE_113THEATRE",
- "status": "draft",
- "start": "n0",
- "nodes": {
-  "n0": {
-   "lines": [
-    {
-     "who": "them",
-     "text": "Y también sentir menos náuseas."
+  "id": "CH02_SEE_113THEATRE",
+  "source": "CH02_SEE_113THEATRE",
+  "status": "curated",
+  "start": "n0",
+  "lines_in": 4,
+  "lines_used": 2,
+  "part": null,
+  "nodes": {
+    "n0": {
+      "lines": [
+        {"who": "them", "text": "Ah, sí."},
+        {"who": "them", "text": "¡No más carruseles!"},
+        {"who": "them", "text": "Ahora, podemos hacer autorreflexiones en el contexto de nuestro mundo mediante simulaciones complejas y un poco de engaño."},
+        {"who": "them", "text": "Y también sentir menos náuseas."}
+      ]
     }
-   ],
-   "choices": [
-    {
-     "label": "¡No más carruseles!",
-     "next": "",
-     "moral": 1,
-     "mutate": "care"
-    }
-   ]
   }
- },
- "lines_in": 4,
- "lines_used": 2,
- "part": null
 }

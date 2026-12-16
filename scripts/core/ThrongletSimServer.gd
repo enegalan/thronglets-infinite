@@ -21,6 +21,8 @@ const SimAgentTickScript := preload("res://scripts/core/sim/agent_tick.gd")
 const SimCinematicSeqScript := preload("res://scripts/core/sim/cinematic_seq.gd")
 const SimTutorialScript := preload("res://scripts/core/sim/tutorial.gd")
 const SimEggHatchScript := preload("res://scripts/core/sim/egg_hatch.gd")
+const SimDiscoveriesScript := preload("res://scripts/core/sim/discoveries.gd")
+const SimStoryScript := preload("res://scripts/core/sim/story.gd")
 
 ## Per-second drain on the fed need while a thronglet is alive.
 const DECAY_FED := 0.24
@@ -168,8 +170,10 @@ var moral := 0
 var mutations := {}
 ## Tree features already used for learn-to-talk milestones.
 var talked_trees := {}
-## Colony has completed the teaching-tree introduction.
-var learn_talked := false
+## Discovery ids the colony has learned from the player (DiscoveryCatalog).
+var learned := {}
+## Player acts counted toward discoveries (SimDiscoveries.count): key -> count.
+var discovery_counts := {}
 
 ## Super-island expansion chapter is active.
 var part_two := false
@@ -181,8 +185,6 @@ var trees_chopped := 0
 var stumps_cleared := 0
 ## Times the debug bug tool was fired.
 var bug_uses := 0
-## Times explosives cleared terrain or props.
-var tnt_used := 0
 ## Live pollution piles; feeds pollution-percent unlocks.
 var goo_count := 0
 ## Spendable gem currency in the colony wallet.
@@ -381,7 +383,7 @@ var drop_kind := PackedInt32Array()
 var drop_value := PackedInt32Array()
 ## 1 = spawn a world item at the feet when DropProp ends.
 var drop_spawn := PackedByteArray()
-## 1 = violent corpse (saw / tnt / nuke); draw Throng_Prop_Blood_A under it.
+## 1 = violent corpse (saw / rock); draw Throng_Prop_Blood_A under it.
 var bloody := PackedByteArray()
 ## World X where violent blood was spilled (fixed; corpse can move away).
 var blood_x := PackedFloat32Array()
@@ -591,6 +593,10 @@ var cinematic_seq: SimCinematicSeq
 var tutorial: SimTutorial
 ## Starter egg fall, taps and hatch stages.
 var egg_hatch: SimEggHatch
+## What the colony learns from the player, waiting for the discovery window.
+var discoveries: SimDiscoveries
+## The talks after the tutorial, in story order.
+var story: SimStory
 
 
 ## Initializes physics, island gen, save slot, and (debug builds) the dev test-mode seam.
@@ -611,6 +617,8 @@ func _ready() -> void:
 	cinematic_seq = SimCinematicSeqScript.new(self)
 	tutorial = SimTutorialScript.new(self)
 	egg_hatch = SimEggHatchScript.new(self)
+	discoveries = SimDiscoveriesScript.new(self)
+	story = SimStoryScript.new(self)
 	save_path = save_system.slot_path(SaveSystem.LIVE_SLOT)
 	world_seed = randi()
 	if OS.is_debug_build():
@@ -655,6 +663,7 @@ func _step(delta: float) -> void:
 		frame_i = 1
 	cinematic_seq.tick(delta)
 	tutorial.tick(delta)
+	story.tick(delta)
 	if sponge_hold > 0.0:
 		sponge_hold = maxf(0.0, sponge_hold - delta)
 		if sponge_hold <= 0.0:

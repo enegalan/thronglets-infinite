@@ -412,8 +412,9 @@ Situation → animation for issue #37 is **shipped** in [`thronglet-animations.m
   - [ ] Revise this for all tools and all sprites that applies. (partial: charge arc + place cells exist; sponge hover not wired like mop)
 - [x] Green reach circle, with an outline on each target inside it. (capturas: [64:00](video-frames/t064-00.jpg), [64:30](video-frames/t064-30.jpg), [70:30](video-frames/t070-30.jpg))
   - [ ] Revise this for all tools and all sprites that applies. (partial: pick/saw/mop/grab/swarm + hammer ore; sponge skips circle; apple/ball are drops)
-- [ ] Small window titled `Learned discovery` and then a line of code over a group (`>> data == ♥ makes ♥`). (capturas: [17:00](video-frames/t017-00.jpg), [93:30](video-frames/t093-30.jpg))
-  - [ ] When moral chooses are done by the user in dialog windows a dark window will appear with that kind of texts representing new knowledge based on chooses.
+- [x] Small window titled `Learned discovery` and then a line of code over a group (`>> data == ♥ makes ♥`). (capturas: [17:00](video-frames/t017-00.jpg), [93:30](video-frames/t093-30.jpg))
+  - [x] It is one window typing one line: `Learned discovery` was `Learned discovery trumps destruction` caught mid-typing. See [learned-discovery.md](learned-discovery.md).
+  - [x] When moral chooses are done by the user in dialog windows a dark window will appear with that kind of texts representing new knowledge based on chooses.
 - [x] **CANCELLED** ~~Red mailbox on the grass with an `i` blue button that opens a window with some mechanics' info. (capturas: [35:00](video-frames/t035-00.jpg), [37:00](video-frames/t037-00.jpg))~~
   - [x] Window screenshot is missing.
 - [x] White card for one clicked thronglet instead of 3 bars on its head: `FED`, `AMUSED`, `CLEAN`. (capturas: [68:00](video-frames/t068-00.jpg), [68:30](video-frames/t068-30.jpg); shots: `needs_low.png`, `needs_card.png`)

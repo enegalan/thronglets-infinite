@@ -1,47 +1,58 @@
 {
- "id": "CH02_SEE_400PROCESS",
- "source": "CH02_SEE_400PROCESS",
- "status": "draft",
- "start": "n0",
- "nodes": {
-  "n0": {
-   "lines": [
-    {
-     "who": "them",
-     "text": "¿Moler restos de tropeles?"
+  "id": "CH02_SEE_400PROCESS",
+  "source": "CH02_SEE_400PROCESS",
+  "status": "curated",
+  "start": "n0",
+  "lines_in": 15,
+  "lines_used": 6,
+  "part": null,
+  "nodes": {
+    "n0": {
+      "lines": [
+        {"who": "them", "text": "Tuvimos una epifanía."}
+      ],
+      "choices": [
+        {"label": "¡Felicidades!", "next": "n_idea", "moral": 0, "mutate": ""},
+        {"label": "¿Me gustará?", "next": "n_unknown", "moral": 0, "mutate": ""}
+      ]
     },
-    {
-     "who": "them",
-     "text": "Del código a la ejecución; de la ejecución al código."
+    "n_unknown": {
+      "lines": [
+        {"who": "them", "text": "Es desconocido."},
+        {"who": "them", "text": "Parece que, como las fábricas están diseñadas para transformar recursos en energía..."},
+        {"who": "them", "text": "pueden recibir recursos alternativos."},
+        {"who": "them", "text": "Los restos de los fallecidos."}
+      ],
+      "choices": [
+        {"label": "¿No les incomoda eso?", "next": "n_code", "moral": 1, "mutate": "care"},
+        {"label": "¿Moler restos de tropeles?", "next": "n_code", "moral": 0, "mutate": ""}
+      ]
     },
-    {
-     "who": "them",
-     "text": "Los restos de los fallecidos."
+    "n_idea": {
+      "lines": [
+        {"who": "them", "text": "Parece que, como las fábricas están diseñadas para transformar recursos en energía..."},
+        {"who": "them", "text": "pueden recibir recursos alternativos."},
+        {"who": "them", "text": "Los restos de los fallecidos."}
+      ],
+      "choices": [
+        {"label": "¿No les incomoda eso?", "next": "n_code", "moral": 1, "mutate": "care"},
+        {"label": "¿Moler restos de tropeles?", "next": "n_code", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_code": {
+      "lines": [
+        {"who": "them", "text": "Del código a la ejecución; de la ejecución al código."},
+        {"who": "them", "text": "¿Te gustaría que habilitemos esta función?"}
+      ],
+      "choices": [
+        {"label": "¡Sí, claro!", "next": "n_yes", "moral": -1, "mutate": "numb"},
+        {"label": "No, gracias.", "next": "", "moral": 1, "mutate": "care"}
+      ]
+    },
+    "n_yes": {
+      "lines": [
+        {"who": "them", "text": "Entendido."}
+      ]
     }
-   ],
-   "choices": [
-    {
-     "label": "¡Felicidades!",
-     "next": "",
-     "moral": 1,
-     "mutate": "care"
-    },
-    {
-     "label": "¿Me gustará?",
-     "next": "",
-     "moral": 0,
-     "mutate": ""
-    },
-    {
-     "label": "¿No les incomoda eso?",
-     "next": "",
-     "moral": -1,
-     "mutate": "numb"
-    }
-   ]
   }
- },
- "lines_in": 15,
- "lines_used": 6,
- "part": null
 }

@@ -11,9 +11,9 @@
         {"who": "them", "text": "Y se supone que debes enseñarnos."}
       ],
       "choices": [
-        {"label": "¿Qué buscan aprender?", "next": "n_learn", "moral": 1, "mutate": "care"},
+        {"label": "¿Qué buscan aprender?", "next": "n_learn", "moral": 1, "mutate": "care", "learn": "player_curious"},
         {"label": "¿Tienen algún comando fijo?", "next": "n_cmd", "moral": 0, "mutate": ""},
-        {"label": "Olvídenlo, ya fue suficiente existencialismo por hoy.", "next": "n_skip", "moral": 0, "mutate": ""}
+        {"label": "Olvídenlo, ya fue suficiente existencialismo por hoy.", "next": "n_skip", "moral": 0, "mutate": "", "learn": "player_rude"}
       ]
     },
     "n_learn": {
@@ -24,7 +24,7 @@
       "choices": [
         {"label": "No sé... ¿Qué han aprendido?", "next": "n_taught", "moral": 1, "mutate": "care"},
         {"label": "Nuestro propósito es aprender.", "next": "n_purpose", "moral": 0, "mutate": ""},
-        {"label": "Olvídenlo, ya fue suficiente existencialismo por hoy.", "next": "n_skip", "moral": 0, "mutate": ""}
+        {"label": "Olvídenlo, ya fue suficiente existencialismo por hoy.", "next": "n_skip", "moral": 0, "mutate": "", "learn": "player_rude"}
       ]
     },
     "n_cmd": {
@@ -34,9 +34,9 @@
         {"who": "them", "text": "Crecer es aprender."}
       ],
       "choices": [
-        {"label": "No sé... ¿Qué han aprendido?", "next": "n_taught", "moral": 1, "mutate": "care"},
+        {"label": "No sé... ¿Qué han aprendido?", "next": "n_taught", "moral": 1, "mutate": "care", "learn": "player_curious"},
         {"label": "Entonces, continúen.", "next": "n_purpose", "moral": 0, "mutate": ""},
-        {"label": "Olvídenlo, ya fue suficiente existencialismo por hoy.", "next": "n_skip", "moral": 0, "mutate": ""}
+        {"label": "Olvídenlo, ya fue suficiente existencialismo por hoy.", "next": "n_skip", "moral": 0, "mutate": "", "learn": "player_rude"}
       ]
     },
     "n_taught": {

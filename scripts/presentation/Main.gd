@@ -382,6 +382,8 @@ var kit_opened_for := ""
 var kit_button: TextureButton
 ## Animated tutorial hand over the HUD and the world.
 var tutorial_hand := TutorialHand.new()
+## Top-right window typing what the colony has learned.
+var discovery_window: DiscoveryWindow
 ## Tutorial Yes/No accountability panel.
 var accept_panel := AcceptPanel.new()
 ## Catalog tool TextureButtons keyed by tool id for quick binding.
@@ -644,6 +646,7 @@ func _process(delta: float) -> void:
 	need_t += delta
 	if not in_title:
 		tutorial_hand.sync(delta, not tutorial_hid_hud)
+		discovery_window.sync(delta, not tutorial_hid_hud)
 		accept_panel.sync(delta)
 	# Tutorial play locks keyboard pan/zoom; the dev bench always keeps its camera free.
 	var on_bench: bool = dev_client != null and dev_client.dev_on
@@ -1062,6 +1065,8 @@ func _build_ui() -> void:
 	kit_button = kit_tray.get_node("KitButton")
 	kit_button.pressed.connect(kit_toolbar.toggle_kit)
 	tutorial_hand.build(self, kit_toolbar, kit_tray)
+	discovery_window = root.get_node("DiscoveryWindow")
+	discovery_window.bind(self)
 
 	market_panel = root.get_node("MarketPanel")
 	market_list = market_panel.get_node("MarketStack/MarketBody/MarketList")

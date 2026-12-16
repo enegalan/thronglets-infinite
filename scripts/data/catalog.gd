@@ -73,7 +73,7 @@ const TILE_DIRT := 1
 const TILE_WATER := 2
 ## Terrain tile id for impassable mountain rock.
 const TILE_MOUNTAIN := 3
-## Terrain tile id for blast or collapse rubble.
+## Terrain tile id for collapse rubble.
 const TILE_RUBBLE := 4
 ## Terrain tile id for pollution goo that needs cleaning.
 const TILE_GOO := 5
@@ -145,8 +145,6 @@ const ITEM_WOOD := 3
 const ITEM_BONE := 4
 ## Loose item kind id for mineable ore nuggets.
 const ITEM_ORE := 5
-## Loose item kind id for placed explosive charges.
-const ITEM_TNT := 6
 ## Loose item kind id for the tutorial egg prop.
 const ITEM_EGG := 7
 
@@ -203,10 +201,6 @@ const TOOL_GRAB := 9
 const TOOL_MOP := 10
 ## Player tool id for radius deflesh swarm bursts.
 const TOOL_SWARM := 11
-## Player tool id for placing remote-detonated charges.
-const TOOL_TNT := 12
-## Player tool id for the thermal sector cleanse.
-const TOOL_NUKE := 13
 
 ## Icon ids: cells of the 16px toolbar atlas (ATLAS_COLUMNS wide, 2 rows).
 ## 16px atlas index for the apple tool, dropped food pickups, and hunger bark glyphs.
@@ -259,8 +253,6 @@ const ICON_FLOWER := 23
 const ICON_STATUE := 24
 ## 16px atlas index for story monolith landmarks.
 const ICON_MONOLITH := 25
-## 16px atlas index for TNT charges and the explosives tool.
-const ICON_TNT := 26
 ## 16px atlas index for pollution goo tiles and warnings.
 const ICON_GOO := 27
 ## TODO: Update following icons positions in the atlas
@@ -282,8 +274,6 @@ const ICON_SAW := 35
 const ICON_MOP := 36
 ## 16px atlas index for the swarm radius deflesh tool.
 const ICON_SWARM := 37
-## 16px atlas index for the thermal sector cleanse tool.
-const ICON_NUKE := 38
 ## 16px atlas index for gem currency and market purchases.
 const ICON_GEM := 39
 ## 16px atlas index for the tutorial egg prop.
@@ -292,8 +282,6 @@ const ICON_EGG := 40
 const ICON_FX_CHOP := 41
 ## 16px atlas index for hammer strike effect badges.
 const ICON_FX_HAMMER := 42
-## 16px atlas index for explosion effect badges.
-const ICON_FX_BOOM := 44
 ## 16px atlas index for oversized blocking boulders.
 const ICON_BIGROCK := 47
 ## 16px atlas index for mega ore cluster features.
@@ -329,6 +317,7 @@ const ICON_THRONGLET := 68
 const ICON_FACE_HAPPY := 69
 const ICON_FACE_THINK := 70
 const ICON_FACE_ANGRY := 71
+const ICON_EYES := 72
 
 ## Column count of the 16px Sprites-Icons toolbar atlas.
 const ATLAS_COLUMNS := 32
@@ -360,6 +349,17 @@ const BARK_ICON_RECT := {
 	ICON_FACE_HAPPY: Rect2(0, 288, 32, 32),
 	ICON_FACE_THINK: Rect2(64, 288, 32, 32),
 	ICON_FACE_ANGRY: Rect2(96, 288, 32, 32),
+	ICON_EYES: Rect2(32, 320, 32, 32),
+}
+
+## Glyph tokens only talks use, drawn in the console (bark atlas, else toolbar icon). Talks also
+## use every BARK_GLYPH token; unknown tokens are dropped.
+const TALK_GLYPH := {
+	"bug": ICON_BUG,
+	"gem": ICON_GEM,
+	"ore": ICON_ORE,
+	"hammer": ICON_HAMMER,
+	"rock": ICON_ROCK,
 }
 
 ## Glyph tokens allowed inside bark lines, written as {name} in lines.json.
@@ -381,6 +381,7 @@ const BARK_GLYPH := {
 	"happy": ICON_FACE_HAPPY,
 	"think": ICON_FACE_THINK,
 	"angry": ICON_FACE_ANGRY,
+	"eyes": ICON_EYES,
 }
 
 ## Localization table holding the early-colony proto-language lines.
@@ -409,7 +410,6 @@ const MENU_ICON := {
 	ICON_GRAB: "res://resources/ui/icons/grab.png",
 	ICON_MOP: "res://resources/ui/icons/mop.png",
 	ICON_SWARM: "res://resources/ui/icons/swarm.png",
-	ICON_NUKE: "res://resources/ui/icons/nuke.png",
 	ICON_APPLE_TREE: "res://resources/ui/icons/apple_tree.png",
 	ICON_TUB: "res://resources/ui/icons/tub.png",
 	ICON_ROUND: "res://resources/ui/icons/round.png",
@@ -470,8 +470,6 @@ const UNLOCK_TALK := {
 	"bug": "unlock_bug",
 	"grabber": "unlock_grabber",
 	"mop": "unlock_mop",
-	"tnt": "unlock_tnt",
-	"nuke": "unlock_nuke",
 	"swarm": "unlock_swarm",
 }
 
@@ -554,20 +552,6 @@ const TOOL_INFO := [
 		"label": "ENJAMBRE",
 		"icon": ICON_SWARM,
 		"hint": "DESUELLA EN UN RADIO."
-	},
-	{
-		"tool": TOOL_TNT,
-		"unlock": "tnt",
-		"label": "TNT",
-		"icon": ICON_TNT,
-		"hint": "COLOCA UNA CARGA. PULSALA PARA VOLAR ESCOMBROS."
-	},
-	{
-		"tool": TOOL_NUKE,
-		"unlock": "nuke",
-		"label": "TERMAL",
-		"icon": ICON_NUKE,
-		"hint": "LIMPIA EL SECTOR. LA PARTIDA SIGUE."
 	},
 ]
 
@@ -789,7 +773,6 @@ const ITEM_INFO := {
 	ITEM_WOOD: {"icon": ICON_WOOD},
 	ITEM_BONE: {"icon": ICON_BONE},
 	ITEM_ORE: {"icon": ICON_ORE},
-	ITEM_TNT: {"icon": ICON_TNT},
 	ITEM_EGG: {"icon": ICON_EGG, "free_drop": true},
 }
 
@@ -942,7 +925,7 @@ static func feature_draw_off(kind: int, ore: int = 0) -> Vector2:
 	return kind_val(PropTune.FEATURE, kind, "offset", Vector2.ZERO, ore)
 
 
-## World sprite nudge for loose items such as apples and TNT.
+## World sprite nudge for loose items such as apples and ore.
 static func item_draw_off(kind: int) -> Vector2:
 	return kind_val(PropTune.ITEM, kind, "offset", Vector2.ZERO)
 
@@ -1033,24 +1016,22 @@ const GAZE := {
 	"unlock_axe": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
 	"unlock_hammer": {"kind": "reflect", "tree": "CH02_SEE_101BREAK", "allow": [0, 1, 2]},
 	"ambient": {"kind": "reflect", "tree": "CH01.RECAP", "allow": [0, 1, 2]},
-	"unlock_bathtub": {"kind": "reflect", "tree": "CH02_SEE_117ENCOURA", "allow": [0, 1, 2]},
-	"unlock_apple_tree": {"kind": "reflect", "tree": "CH02_SEE_201TREES", "allow": [0, 1, 2]},
+	"unlock_bathtub": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
+	"unlock_apple_tree": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
 	"unlock_roundabout": {"kind": "reflect", "tree": "CH02_SEE_104RNDABT", "allow": [0, 1, 2]},
 	"unlock_market": {"kind": "reflect", "tree": "CH02_SEE_103MARKET", "allow": [0, 1, 2]},
 	"unlock_pickaxe": {"kind": "reflect", "tree": "CH02_SEE_105PICKAXE", "allow": [0, 1, 2]},
-	"unlock_mine": {"kind": "reflect", "tree": "CH02_FTUE_ABOUTMINES", "allow": [0, 1, 2]},
-	"unlock_dwelling": {"kind": "reflect", "tree": "CH02_SEE_102DWELL", "allow": [0, 1, 2]},
+	"unlock_mine": {"kind": "reflect", "tree": "CH02_SEE_114ORE", "allow": [0, 1, 2]},
+	"unlock_dwelling": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
 	"unlock_factory": {"kind": "reflect", "tree": "CH02_SEE_107FACTORY", "allow": [0, 1, 2]},
 	"unlock_chainsaw": {"kind": "reflect", "tree": "CH02_SEE_109CHAINSA", "allow": [0, 1, 2]},
 	"unlock_theatre": {"kind": "reflect", "tree": "CH02_SEE_112THEATRE", "allow": [0, 1, 2]},
-	"unlock_factory2": {"kind": "reflect", "tree": "CH02_SEE_108FACTORY", "allow": [0, 1, 2]},
-	"unlock_mine2": {"kind": "reflect", "tree": "CH02_SEE_120MINE2", "allow": [0, 1, 2]},
-	"unlock_fancy": {"kind": "reflect", "tree": "CH02_SEE_102DWELL", "allow": [0, 1, 2]},
+	"unlock_factory2": {"kind": "reflect", "tree": "ITEM_FACTORY2UN", "allow": [0, 1, 2]},
+	"unlock_mine2": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
+	"unlock_fancy": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
 	"unlock_bug": {"kind": "reflect", "tree": "CH02_FIRSTBUGUS", "allow": [0, 1, 2]},
 	"unlock_grabber": {"kind": "reflect", "tree": "CH02_SEE_119GRAB", "allow": [0, 1, 2]},
 	"unlock_mop": {"kind": "reflect", "tree": "CH02_SEE_116MOP", "allow": [0, 1, 2]},
-	"unlock_tnt": {"kind": "reflect", "tree": "CH02_S04_010TNT", "allow": [0, 1, 2]},
-	"unlock_nuke": {"kind": "reflect", "tree": "CH02_ITEM_NUKEUNLOCK", "allow": [0, 1, 2]},
 	"unlock_swarm": {"kind": "reflect", "tree": "CH02_SEE_600BONES", "allow": [0, 1, 2]},
 	"neglect": {"kind": "reflect", "tree": "CH02_SEE_700DEATH", "allow": [0, 1, 2]},
 	"tool": {"kind": "reflect", "tree": "CH01_S07_030CARELES", "allow": [0, 1, 2]},
@@ -1058,12 +1039,32 @@ const GAZE := {
 	"bones": {"kind": "reflect", "tree": "CH01_S07_010BONES", "allow": [0, 1, 2]},
 	"goo": {"kind": "reflect", "tree": "CH02_SEE_115POLLUTE", "allow": [0, 1, 2]},
 	"burn": {"kind": "confirm", "tree": "confirm_burn", "allow": [0, 1]},
-	"nuke": {"kind": "confirm", "tree": "confirm_nuke", "allow": [0, 1]},
 	"learn_self": {"kind": "reflect", "tree": "CH02_S03_010INT1", "allow": [0, 1, 2]},
 	"what_is_care": {"kind": "reflect", "tree": "CH01_S06_WHATISLOVE", "allow": [0, 1, 2]},
 	"work_life": {"kind": "reflect", "tree": "CH02_SEE_300WORKLIF", "allow": [0, 1, 2]},
 	"monolith_appear": {"kind": "reflect", "tree": "", "allow": [0]},
 	"act3_maw": {"kind": "reflect", "tree": "ACT3_S020_GAPINGMAW", "allow": [0, 1, 2]},
+	# The story after the tutorial (StoryBeats), and talks a first building opens.
+	"story_hello": {"kind": "reflect", "tree": "CH01_S03_010HELLO", "allow": [0, 1, 2]},
+	"story_monolith": {"kind": "reflect", "tree": "CH01_S06_010MLTH1", "allow": [0, 1, 2]},
+	"story_bug_hint": {"kind": "reflect", "tree": "CH01_S06_015HINT", "allow": [0, 1, 2]},
+	"story_bones": {"kind": "reflect", "tree": "CH01_S07_010BONES", "allow": [0, 1, 2]},
+	"story_no_lumber": {"kind": "reflect", "tree": "CH01_S07_020NOLUMBE", "allow": [0, 1, 2]},
+	"story_careful": {"kind": "reflect", "tree": "CH01_S07_040CAREFUL", "allow": [0, 1, 2]},
+	"story_collect": {"kind": "reflect", "tree": "CH01_S08_020COLLECT", "allow": [0, 1, 2]},
+	"story_econ": {"kind": "reflect", "tree": "CH02_SEE_100ECON__p0", "allow": [0, 1, 2]},
+	"story_mine_placed": {"kind": "reflect", "tree": "CH02_SEE_120MINE2", "allow": [0, 1, 2]},
+	"story_factory_placed": {"kind": "reflect", "tree": "CH02_SEE_108FACTORY", "allow": [0, 1, 2]},
+	"story_dwelling_placed": {"kind": "reflect", "tree": "CH02_SEE_102DWELL", "allow": [0, 1, 2]},
+	"story_flower": {"kind": "reflect", "tree": "CH02_SEE_200FLOWER", "allow": [0, 1, 2]},
+	"story_trees": {"kind": "reflect", "tree": "CH02_SEE_201TREES", "allow": [0, 1, 2]},
+	"story_theatre": {"kind": "reflect", "tree": "CH02_SEE_113THEATRE", "allow": [0, 1, 2]},
+	"story_statue": {"kind": "reflect", "tree": "CH02_SEE_500STATUE", "allow": [0, 1, 2]},
+	"story_statue_done": {"kind": "reflect", "tree": "CH02_SEE_501COMPLET", "allow": [0, 1, 2]},
+	"story_assess": {"kind": "reflect", "tree": "CH02_S03_020INT2", "allow": [0, 1, 2]},
+	"story_process": {"kind": "reflect", "tree": "CH02_SEE_400PROCESS", "allow": [0, 1, 2]},
+	"story_power": {"kind": "reflect", "tree": "CH02_S02_010MINE", "allow": [0, 1, 2]},
+	"story_playstyle": {"kind": "reflect", "tree": "CH02_020PLAYSTY", "allow": [0, 1, 2]},
 }
 
 

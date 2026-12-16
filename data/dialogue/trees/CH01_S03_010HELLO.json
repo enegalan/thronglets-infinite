@@ -6,37 +6,45 @@
   "nodes": {
     "n0": {
       "lines": [
-        {"who": "them", "text": "hola??"},
-        {"who": "them", "text": "somos tropel"},
-        {"who": "them", "text": "nosotros aprender tu"}
-      ],
-      "choices": [
-        {"label": "Sí. Os cuidaré.", "next": "n_care", "moral": 1, "mutate": "care"},
-        {"label": "¿Quiénes sois?", "next": "n_ask", "moral": 0, "mutate": ""},
-        {"label": "No, gracias.", "next": "", "moral": -1, "mutate": "numb"}
-      ]
-    },
-    "n_care": {
-      "lines": [
-        {"who": "them", "text": "creador dejar para nosotros"},
-        {"who": "them", "text": "tu ayudar nosotros conseguir???"}
-      ],
-      "choices": [
-        {"label": "Supongo que puedo ayudar.", "next": "", "moral": 1, "mutate": "care"},
-        {"label": "Cuéntame más...", "next": "", "moral": 0, "mutate": ""},
-        {"label": "¡Está bien!", "next": "", "moral": 1, "mutate": "care"}
-      ]
-    },
-    "n_ask": {
-      "lines": [
         {"who": "them", "text": "ERROR 0B FORMATO NO VÁLIDO"},
         {"who": "them", "text": "printf(\"hola??\")"},
+        {"who": "them", "text": "hola??"},
+        {"who": "them", "text": "¿escuchas???"}
+      ],
+      "choices": [
+        {"label": "Sí.", "next": "n1", "moral": 1, "mutate": "care"},
+        {"label": "¿Quién es?", "next": "n1", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n1": {
+      "lines": [
+        {"who": "them", "text": "somos tropel {note}"},
+        {"who": "them", "text": "nosotros aprender tu {abc}"},
+        {"who": "them", "text": "creador dejar {bug} para nosotros"},
         {"who": "them", "text": "ayudar encontrar???"}
       ],
       "choices": [
-        {"label": "¡Sí, ya entendí!", "next": "", "moral": 0, "mutate": ""},
-        {"label": "¿Van a aceptar un no como respuesta?", "next": "", "moral": -1, "mutate": "numb"},
-        {"label": "¡Por supuesto!", "next": "", "moral": 1, "mutate": "care"}
+        {"label": "¡Por supuesto!", "next": "n_help", "moral": 1, "mutate": "care"},
+        {"label": "Cuéntame más...", "next": "n_more", "moral": 0, "mutate": ""}
+      ]
+    },
+    "n_more": {
+      "lines": [
+        {"who": "them", "text": "procesar \"más\" ///"},
+        {"who": "them", "text": "ERROR 11 FUNCIÓN NO VÁLIDA"},
+        {"who": "them", "text": "tu ayudar nosotros conseguir???"}
+      ],
+      "choices": [
+        {"label": "Supongo que puedo ayudar.", "next": "n_help", "moral": 1, "mutate": "care"},
+        {"label": "No, gracias.", "next": "", "moral": -1, "mutate": "numb"}
+      ]
+    },
+    "n_help": {
+      "lines": [
+        {"who": "them", "text": "{happy} {happy} {happy}"},
+        {"who": "them", "text": "creador dejar {bug}"},
+        {"who": "them", "text": "{name} ayudar multiplicar {thronglet}"},
+        {"who": "them", "text": "nosotros {eyes}.., buscar {bug}"}
       ]
     }
   }

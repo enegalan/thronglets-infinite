@@ -82,7 +82,7 @@ Refs: [`video-frames/intro-tutorial/`](video-frames/intro-tutorial/). Code: `tut
 - [x] Sequential starter kit: apple → ball → sponge
 - [x] Charge arc + green target outline — `PlacementOverlay` / charge ring; area tools + hammer/axe/pick/saw/grab
 - [x] Green reach ellipse + in-range outlines — same overlay; sponge excluded on purpose (scrub, not radius tool); apple/ball are drops
-- [ ] `Learned discovery` window + moral-choice knowledge lines (`>> data == ♥…`)
+- [x] `Learned discovery` window + moral-choice knowledge lines (`>> data == ♥…`) — `DiscoveryWindow` / `SimDiscoveries`; see [learned-discovery.md](learned-discovery.md)
 - [ ] Unlock parchment card `New Item!` (picture, text, `Continue` / `&&continue`) — today: celebrate cinematic + toast / `UNLOCK_TALK` only
   - [ ] Card order / copy table in video-gaps (APPLE TREE → … → MOP; cannon cancelled)
   - [ ] BUG card uses `&&continue` while scrolling
@@ -112,7 +112,7 @@ Refs: [`video-frames/intro-tutorial/`](video-frames/intro-tutorial/). Code: `tut
 | chainsaw / grabber / mop | [x] | |
 | theatre / flower / sculpture | [x] | |
 | factory2 / mine2 / fancy | [x] | |
-| bug / swarm / tnt / nuke | [x] | |
+| bug / swarm | [x] | |
 | orbital cannon | [c] | Cancelled for Infinite |
 | endgame uplink / void / captcha / report | [c] | Cancelled |
 

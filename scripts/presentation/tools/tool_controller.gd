@@ -240,11 +240,8 @@ func world_click() -> void:
 		return
 	if is_charge_tool(used):
 		return
-	# Placeables use the cursor cell, not a thronglet under the pointer.
 	var at = host.cam_rig.pointer_world()
-	if used == Catalog.TOOL_TNT:
-		at = host.cam_rig.grid_pointer_world()
-	elif used == Catalog.TOOL_EYE:
+	if used == Catalog.TOOL_EYE:
 		at = aim
 	sim.player_tools.use_tool(used, at.x, at.y)
 	if used != Catalog.TOOL_EYE:
@@ -588,13 +585,13 @@ func want_place_grid() -> bool:
 		var drag_type = str(host.kit_drag.get("type", ""))
 		if drag_type == "build" or drag_type == "prop":
 			return true
-		return int(host.kit_drag.get("id", -1)) == Catalog.TOOL_TNT
+		return false
 	if sim.hand_id != -1:
 		var hand: Dictionary = sim.player_tools.hand_item()
 		return not hand.is_empty() and Catalog.item_snaps_grid(int(hand.kind))
 	if sim.held_kind == "building" or sim.held_kind == "rock":
 		return true
-	return host.tool == Catalog.TOOL_TNT
+	return false
 
 
 ## False when pointer is over blocking UI panels.

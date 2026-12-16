@@ -8,7 +8,7 @@
 The original ends once industrial milestones are reached and the end-game devices are triggered. This version lets the creatures expand without limit through a procedural world of discoverable biomes, keeps each creature individually identifiable and inspectable, and uses **only the real structures, tools, and items from the Thronglets universe**.
 
 ### 1.2 Design Pillars
-1. **Absolute fidelity to the official universe:** Strict use of the structures, tools, resources, and items from the *Black Mirror / Netflix Games* title (apple trees, bathtubs, roundabouts, dwellings, mines, factories, orbital cannon, axe, pickaxe, mop, TNT, and so on).
+1. **Absolute fidelity to the official universe:** Strict use of the structures, tools, resources, and items from the *Black Mirror / Netflix Games* title (apple trees, bathtubs, roundabouts, dwellings, mines, factories, axe, pickaxe, mop, and so on).
 2. **Endless sandbox:** The run has no forced game over and no permanent destruction of the save. The colony expands without limit across procedural biomes.
 3. **Fourth-wall break (the Collective Gaze):** At key ethical events the game freezes and every thronglet turns, in sync, to stare at the player.
 4. **Individual fidelity at scale:** Each thronglet has a unique id and status stats that can be inspected live on click.
@@ -27,8 +27,6 @@ To stay as close as possible to the official *Black Mirror: Thronglets*, the Pha
 * 🧲 **Grabber:** Gathers and pulls resources and items in a radius.
 * 🪚 **Chainsaw:** Cuts several resources or objects at once in an area.
 * 🧹 **Mop:** Cleans factory pollution and purple goo off factories and thronglets.
-* 🧨 **TNT:** Destroys mountains and clears large obstacles on the map.
-* ☢️ **Thermonuclear device:** Special tool. In the endless game it becomes a sector reset, a large clean that leaves the overall run intact.
 
 ### 2.2 Real Buildings and Structures
 * 🍎 **Apple tree:** Basic food source.
@@ -66,7 +64,7 @@ To stay as close as possible to the official *Black Mirror: Thronglets*, the Pha
    * Sprites for apple trees, standard trees, ore rocks, exploration fog, and purple goo.
 3. **Real building and tool sprites:**
    * Sprites for bathtub, roundabout, dwelling, fancy dwelling, mines I/II, factories I/II, theatre, orbital cannon, and market.
-   * Icons for axe, pickaxe, bug, grabber, chainsaw, mop, TNT, and the thermonuclear device.
+   * Icons for axe, pickaxe, bug, grabber, chainsaw, and mop.
 4. **User interface assets:**
    * Icons for apple (hunger), bathtub (hygiene), roundabout (fun), and eye (moral).
    * Transparent 9-patch frames in a retro 16-bit style.

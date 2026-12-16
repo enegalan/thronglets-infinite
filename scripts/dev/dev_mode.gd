@@ -6,6 +6,7 @@ extends RefCounted
 ## save_perf_mode, save_path, world_seed) and never the flags below.
 
 const SimHarnessScript := preload("res://scripts/dev/sim_harness.gd")
+const HiddenShotDrawScript := preload("res://scripts/dev/hidden_shot_draw.gd")
 
 ## Fixed RNG seed for smoke, shot, and save-perf runs so captures are reproducible.
 const TEST_WORLD_SEED := 12345
@@ -45,6 +46,10 @@ var shot_wash := false
 var shot_bld_goo := false
 ## Capture pass highlights selected-building i-tooltip and HUD zoom scale.
 var shot_bld_info := false
+## Capture pass shows the discovery window: a harm line, then a line with a glyph.
+var shot_discovery := false
+## Capture pass opens every node of every story talk in the console.
+var shot_story := false
 ## Capture pass highlights the market card, orange select, and afford badges.
 var shot_market := false
 ## Capture pass highlights VeniceSprites green tool outlines and orange building select.
@@ -59,6 +64,8 @@ var shot_capacity := false
 var shot_cinematic := false
 ## --shot-tutorial: plays the intro tutorial with the live HUD (TutorialShots).
 var shot_tutorial := false
+## --shot-window: shot runs show their window; by default it stays hidden.
+var shot_window := false
 
 ## World point the marketing camera orbits.
 var shot_focus := Vector2(256, 256)
@@ -101,6 +108,8 @@ static func from_cmdline(sim) -> DevMode:
 	dev.shot_wash = args.has("--shot-wash")
 	dev.shot_bld_goo = args.has("--shot-bld-goo")
 	dev.shot_bld_info = args.has("--shot-bld-info")
+	dev.shot_discovery = args.has("--shot-discovery")
+	dev.shot_story = args.has("--shot-story")
 	dev.shot_market = args.has("--shot-market")
 	dev.shot_outline = args.has("--shot-outline")
 	dev.shot_blood = args.has("--shot-blood")
@@ -108,6 +117,7 @@ static func from_cmdline(sim) -> DevMode:
 	dev.shot_capacity = args.has("--shot-capacity")
 	dev.shot_cinematic = args.has("--shot-cinematic")
 	dev.shot_tutorial = args.has("--shot-tutorial")
+	dev.shot_window = args.has("--shot-window")
 	dev.shot_mode = (
 		args.has("--shot")
 		or dev.shot_fx
@@ -121,6 +131,8 @@ static func from_cmdline(sim) -> DevMode:
 		or dev.shot_wash
 		or dev.shot_bld_goo
 		or dev.shot_bld_info
+		or dev.shot_discovery
+		or dev.shot_story
 		or dev.shot_market
 		or dev.shot_outline
 		or dev.shot_blood
@@ -143,6 +155,8 @@ func configure(sim) -> void:
 	sim.save_perf_mode = save_perf_mode
 	if not sim.testing:
 		return
+	if shot_mode and not shot_window:
+		sim.add_child(HiddenShotDrawScript.new())
 	sim.world_seed = TEST_WORLD_SEED
 	seed(sim.world_seed)
 	if save_perf_mode:
@@ -182,7 +196,7 @@ func start(sim) -> void:
 		harness._prep_shot_wash()
 	elif shot_bld_goo:
 		harness._prep_shot_bld_goo()
-	elif shot_bld_info:
+	elif shot_bld_info or shot_discovery:
 		harness._prep_shot_bld_info()
 	elif shot_market:
 		harness._prep_shot_market()

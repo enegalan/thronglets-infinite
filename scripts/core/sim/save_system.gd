@@ -258,12 +258,12 @@ func save_game() -> bool:
 		"moral": sim.moral,
 		"mutations": sim.mutations.duplicate(true),
 		"talked_trees": sim.talked_trees.duplicate(true),
-		"learn_talked": sim.learn_talked,
+		"learned": sim.learned.duplicate(),
+		"discovery_counts": sim.discovery_counts.duplicate(),
 		"part_two": sim.part_two,
 		"trees_chopped": sim.trees_chopped,
 		"stumps_cleared": sim.stumps_cleared,
 		"bug_uses": sim.bug_uses,
-		"tnt_used": sim.tnt_used,
 		"goo_count": sim.goo_count,
 		"cap_told": sim.cap_told,
 		"monoliths": sim.monolith_tier_spawned.duplicate(true),
@@ -314,6 +314,7 @@ func save_game() -> bool:
 		"count_unknown": sim.count_unknown,
 	}
 	data.merge(sim.tutorial.save_data())
+	data["story"] = sim.story.save_data()
 	var file := FileAccess.open(sim.save_path, FileAccess.WRITE)
 	if file == null:
 		sim.notes.append("NO SE PUDO GUARDAR.")
@@ -362,12 +363,16 @@ func load_game() -> bool:
 	sim.talked_trees = data.get("talked_trees", {})
 	if typeof(sim.talked_trees) != TYPE_DICTIONARY:
 		sim.talked_trees = {}
-	sim.learn_talked = bool(data.get("learn_talked", false))
+	sim.learned = data.get("learned", {})
+	if typeof(sim.learned) != TYPE_DICTIONARY:
+		sim.learned = {}
+	sim.discovery_counts = data.get("discovery_counts", {})
+	if typeof(sim.discovery_counts) != TYPE_DICTIONARY:
+		sim.discovery_counts = {}
 	sim.part_two = bool(data.get("part_two", false))
 	sim.trees_chopped = int(data.get("trees_chopped", 0))
 	sim.stumps_cleared = int(data.get("stumps_cleared", 0))
 	sim.bug_uses = int(data.get("bug_uses", 0))
-	sim.tnt_used = int(data.get("tnt_used", 0))
 	sim.goo_count = int(data.get("goo_count", 0))
 	sim.cap_told = bool(data.get("cap_told", false))
 	sim.monolith_tier_spawned = data.get("monoliths", {})
@@ -497,6 +502,8 @@ func load_game() -> bool:
 	sim.revealed = data.get("revealed", {})
 	sim.player_name = str(data.get("player_name", ""))
 	sim.tutorial.load_data(data)
+	var story = data.get("story", {})
+	sim.story.load_data(story if story is Dictionary else {})
 	sim.count_unknown = bool(data.get("count_unknown", false))
 	sim.world_entities._recount()
 	sim.world_entities._reindex()

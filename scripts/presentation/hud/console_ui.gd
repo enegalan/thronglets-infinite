@@ -34,6 +34,10 @@ const GLYPH_FRAME_MS := 160.0
 const GAZE_FACE_SIZE := Vector2(72, 72)
 ## Green console text and choice ink.
 const CONSOLE_TEXT_INK := Color(0.22, 0.86, 0.28)
+## Ink of the player's answers echoed in the console log.
+const CONSOLE_INPUT_INK := Color(0.6, 0.6, 0.6)
+## Start of a console row that echoes the player's answer (DialogueBook writes them).
+const PLAYER_INPUT_MARK := ">> input"
 ## Choice text color on hover/focus.
 const CHOICE_HOVER_INK := Color(0.7, 1.0, 0.7)
 ## Choice text color while pressed.
@@ -45,6 +49,10 @@ const CHOICE_PAD_TOP := 10
 const CHOICE_PAD_BOTTOM := 8
 ## Font size for console text and choices.
 const CONSOLE_FONT_SIZE := 16
+## Smallest font a long answer shrinks to so it fits its button.
+const CHOICE_FONT_MIN := 11
+## Top and bottom padding of an answer that still does not fit at CHOICE_FONT_MIN.
+const CHOICE_PAD_TIGHT := 2
 ## Characters revealed per sync by the console typewriter.
 const CONSOLE_CHARS_PER_TICK := 4
 
@@ -519,7 +527,7 @@ func sync_gaze() -> void:
 			build_console_frame(slot, CONSOLE_EDGE, i + 1)
 			var button := Button.new()
 			button.set_anchors_preset(Control.PRESET_FULL_RECT)
-			button.text = str(edge.get("label", ""))
+			button.text = sim.dialogue.address(str(edge.get("label", "")))
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			button.add_theme_font_size_override("font_size", CONSOLE_FONT_SIZE)
@@ -554,7 +562,7 @@ func sync_gaze() -> void:
 			host.gaze_text.clear()
 			host.gaze_text.add_theme_font_size_override("normal_font_size", CONSOLE_FONT_SIZE)
 			host.gaze_text.add_theme_color_override("default_color", CONSOLE_TEXT_INK)
-			host.gaze_text.append_text(shown)
+			_append_talk(shown)
 	if not host.console_glyphs.is_empty():
 		var tick := int(host.anim_time * 1000.0 / GLYPH_FRAME_MS)
 		var alive: Array[TextureRect] = []
@@ -571,6 +579,84 @@ func sync_gaze() -> void:
 	layout_console()
 	if host.console_line != "" and host.gaze_text.get_line_count() > 0:
 		host.gaze_text.scroll_to_line(host.gaze_text.get_line_count() - 1)
+
+
+## Shrinks a choice button's font until its label fits the slot, down to
+## CHOICE_FONT_MIN, then tightens its padding if it still does not fit; long answers in a
+## three-answer talk need two or three lines.
+func _fit_choice_font(button: Button, slot_size: Vector2) -> void:
+	var font: Font = button.get_theme_font("font")
+	if font == null or slot_size.x <= 1.0 or slot_size.y <= 1.0:
+		return
+	var width := slot_size.x - CHOICE_PAD_LEFT - CHOICE_PAD_RIGHT
+	var room := slot_size.y - CHOICE_PAD_TOP - CHOICE_PAD_BOTTOM
+	var size := CONSOLE_FONT_SIZE
+	var text_h := INF
+	while true:
+		text_h = (
+			font.get_multiline_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, width, size).y
+		)
+		if text_h <= room or size <= CHOICE_FONT_MIN:
+			break
+		size -= 1
+	if button.get_theme_font_size("font_size") != size:
+		button.add_theme_font_size_override("font_size", size)
+	if text_h > room and not button.has_meta("tight"):
+		button.set_meta("tight", true)
+		var tight: StyleBox = button.get_theme_stylebox("normal").duplicate()
+		tight.content_margin_top = CHOICE_PAD_TIGHT
+		tight.content_margin_bottom = CHOICE_PAD_TIGHT
+		for state in ["normal", "hover", "focus", "pressed", "hover_pressed"]:
+			button.add_theme_stylebox_override(state, tight)
+
+
+## Writes talk text into the console line by line. The player's answers (rows starting
+## with PLAYER_INPUT_MARK) show in italics in CONSOLE_INPUT_INK, as in the reference.
+func _append_talk(text: String) -> void:
+	var rows := text.split("\n")
+	for i in rows.size():
+		if i > 0:
+			host.gaze_text.newline()
+		var row: String = rows[i]
+		if row.begins_with(PLAYER_INPUT_MARK):
+			host.gaze_text.push_italics()
+			host.gaze_text.push_color(CONSOLE_INPUT_INK)
+			_append_glyphs(row)
+			host.gaze_text.pop()
+			host.gaze_text.pop()
+		else:
+			_append_glyphs(row)
+
+
+## Writes one console row, drawing {token} glyphs as icons. A token still being typed out
+## stays hidden until its closing brace shows.
+func _append_glyphs(text: String) -> void:
+	var at := 0
+	while at < text.length():
+		var open := text.find("{", at)
+		if open < 0:
+			host.gaze_text.append_text(text.substr(at))
+			return
+		host.gaze_text.append_text(text.substr(at, open - at))
+		var close := text.find("}", open + 1)
+		if close < 0:
+			return
+		var tex := _talk_glyph(text.substr(open + 1, close - open - 1))
+		if tex != null:
+			host.gaze_text.add_image(tex, CONSOLE_FONT_SIZE, CONSOLE_FONT_SIZE)
+		at = close + 1
+
+
+## Icon for a talk glyph token, or null when the token has none.
+func _talk_glyph(token: String) -> Texture2D:
+	if Catalog.BARK_GLYPH.has(token):
+		return host.world_marks_ui.bark_icon(int(Catalog.BARK_GLYPH[token]))
+	if not Catalog.TALK_GLYPH.has(token):
+		return null
+	var icon := int(Catalog.TALK_GLYPH[token])
+	if Catalog.BARK_ICON_RECT.has(icon):
+		return host.world_marks_ui.bark_icon(icon)
+	return host.kit_toolbar.icon_tex(icon)
 
 
 ## Toggles choice column using scene-captured split; sizes art from live Control sizes.
@@ -597,3 +683,6 @@ func layout_console() -> void:
 			var slot: Control = child
 			var slot_h: float = maxf(slot.size.y, panel_h / float(count))
 			fit_console_art(slot, panel_h, slot_h)
+			for button in slot.get_children():
+				if button is Button:
+					_fit_choice_font(button, slot.size)

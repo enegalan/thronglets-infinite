@@ -160,8 +160,6 @@ const MONOLITH1_PEAK := 25
 const GOAL_FIRST_MITOSIS_PEAK := 2
 ## Population goal shown before the axe unlock.
 const GOAL_POP_AXE := 6
-## Population goal shown after the first three builds.
-const GOAL_POP_EXPAND := 12
 ## Early ore deposits seeded on entering part two.
 const PART_TWO_EARLY_ORE := 6
 
@@ -212,6 +210,8 @@ func _thought_icon(i: int) -> int:
 	sim.world_entities._ensure_agent_timers(i)
 	if posmod(sim.frame_i + i, PENNED_CHECK_EVERY) == 0:
 		sim.penned_flag[i] = 1 if _is_penned(i) else 0
+		if sim.penned_flag[i] != 0:
+			sim.discoveries.learn("trapped")
 	if sim.penned_flag[i] != 0:
 		return Catalog.ICON_ROCK
 	var tile = sim.collision._tile_at(sim.pos_x[i], sim.pos_y[i])
@@ -723,6 +723,13 @@ func choose(index: int) -> void:
 	sim.modal["node"] = step.session.node
 	sim.modal["seq"] = step.session.seq
 	sim.sfx_queue.append("ui")
+	var learn_id := str(edge.get("learn", ""))
+	if learn_id != "":
+		sim.discoveries.learn(learn_id)
+	var now := Time.get_ticks_msec()
+	var waited := float(now - int(sim.modal.get("asked_ms", now))) / 1000.0
+	sim.discoveries.answered(int(edge.get("moral", 0)), waited)
+	sim.modal["asked_ms"] = now
 	if not bool(step.done):
 		return
 	var label = str(edge.get("label", ""))
@@ -987,6 +994,7 @@ func _open_tree_modal(event: String, action: Dictionary, opened: Dictionary) -> 
 		"node": opened.node,
 		"log": opened.log,
 		"seq": opened.seq,
+		"asked_ms": Time.get_ticks_msec(),
 	}
 	_begin_gaze()
 
@@ -1311,14 +1319,14 @@ func _refresh_pop_gates(announce: bool = true) -> void:
 	ProgressionManager.apply_progression_hooks(sim, announce)
 
 
-## Static campaign ladder of population, gem, and part-two expansion thresholds. The
-## first step is the escape from the tutorial clearing, which opens the wider world.
+## Static campaign ladder of population and gem thresholds. The first step is the escape
+## from the tutorial clearing, which opens the wider world; part two opens from the story.
 func _milestone_defs() -> Array:
 	return [
 		{"kind": "escape", "n": 0},
 		{"kind": "pop", "n": 6},
 		{"kind": "pop", "n": 12},
-		{"kind": "expand", "n": 0},
+		{"kind": "pop", "n": MONOLITH1_PEAK},
 		{"kind": "gem", "n": 20},
 		{"kind": "pop", "n": 30},
 		{"kind": "gem", "n": 20},
@@ -1338,15 +1346,13 @@ func _milestone_at(tier: int) -> Dictionary:
 	return {"kind": "gem", "n": MILESTONE_EXTRA_GEM_BASE + n_base * MILESTONE_EXTRA_GEM_STEP}
 
 
-## Tests whether peak population, gem peak, or part_two satisfies one milestone row.
+## Tests whether peak population, gem peak, or the escape satisfies one milestone row.
 func _milestone_met(step: Dictionary) -> bool:
 	var kind = str(step.kind)
 	if kind == "pop":
 		return sim.peak >= int(step.n)
 	if kind == "gem":
 		return sim.gems_peak >= int(step.n)
-	if kind == "expand":
-		return sim.part_two
 	if kind == "escape":
 		return sim.tutorial.pen.open or (not sim.tutorial.active() and sim.peak > 0)
 	return false
@@ -1359,6 +1365,7 @@ func _check_milestones(announce: bool = true) -> void:
 	sim.total_gems_earned = maxi(sim.total_gems_earned, sim.gems_peak)
 	if sim.sandbox_mode:
 		return
+	sim.discoveries.check_milestones()
 	if sim.peak >= MONOLITH1_PEAK:
 		var mono1 = false
 		for feat in sim.features:
@@ -1399,6 +1406,9 @@ func goal_line() -> String:
 		return forced
 	if sim.sandbox_mode:
 		return "SANDBOX  ISLA %d" % sim.land_tier
+	var told: String = sim.story.goal_text()
+	if told != "":
+		return told
 	if sim.living <= 0 and sim.world_entities._has_egg():
 		return "AYUDA AL HUEVO A ECLOSIONAR"
 	if sim.peak < GOAL_FIRST_MITOSIS_PEAK:
@@ -1415,10 +1425,11 @@ func goal_line() -> String:
 		return _goal_build("PLANTA UN MANZANO", int(Catalog.BUILD_INFO[Catalog.BLD_APPLE].wood))
 	if not sim.building_sim._has_building(Catalog.BLD_ROUND):
 		return _goal_build("COLOCA UN TIOVIVO", int(Catalog.BUILD_INFO[Catalog.BLD_ROUND].wood))
-	if sim.peak < GOAL_POP_EXPAND:
-		return "CRECE LA COLONIA  %d/%d" % [mini(sim.peak, GOAL_POP_EXPAND), GOAL_POP_EXPAND]
 	if not sim.part_two:
-		return "HAZ CRECER LA COLONIA PARA EXPANDIR LA ISLA"
+		var want: int = StoryBeats.COLLECT_PEAK
+		if not bool(sim.monolith_tier_spawned.get(1, false)):
+			want = MONOLITH1_PEAK
+		return "CRECE LA COLONIA  %d/%d" % [mini(sim.peak, want), want]
 	var sand = _sandbox_goal()
 	if sand != "":
 		return sand
@@ -1431,8 +1442,6 @@ func goal_line() -> String:
 		if sim.world_entities.count_item(Catalog.ITEM_ORE) > 0:
 			return "JUNTA ENERGIA  %d/%d  (MARTILLO EN EL MINERAL)" % [mini(sim.gems_peak, n), n]
 		return "JUNTA ENERGIA  %d/%d  (MARTILLO: ROCA → MINERAL)" % [mini(sim.gems_peak, n), n]
-	if kind == "expand":
-		return "HAZ CRECER LA COLONIA PARA EXPANDIR LA ISLA"
 	if kind == "escape":
 		return LineBook.row("GOALS.ACT1", 4)
 	return "EXPANSION LIBRE  %d MULTIS · %d ENERGIA" % [sim.living, sim.gems]
@@ -1515,8 +1524,6 @@ func _enter_part_two(reason: String, talk_market: bool = true) -> void:
 	var first = not sim.part_two
 	sim.part_two = true
 	_grant("market", "", talk_market)
-	_grant("flower", "", false)
-	_grant("sculpture", "", false)
 	if first:
 		sim.world_entities._seed_early_ore(PART_TWO_EARLY_ORE)
 		sim.notes.append("EL MERCADO ESTA LISTO. COMPRA EL PICO ALLI.")
@@ -1530,8 +1537,6 @@ func _ensure_monolith(tier: int) -> void:
 	if bool(sim.monolith_tier_spawned.get(tier, false)):
 		return
 	if tier == 1 and bool(sim.unlocks.get("bug", false)):
-		return
-	if tier == 2 and bool(sim.unlocks.get("nuke", false)):
 		return
 	var x = MONOLITH_X0 + float(tier) * MONOLITH_X_STEP
 	var y = MONOLITH_Y
@@ -1577,7 +1582,7 @@ func _ensure_monolith(tier: int) -> void:
 		_begin_gaze()
 
 
-## Agent contact grants bug or nuke tools, triggers glitch beat, and removes the monolith.
+## Agent contact grants the bug tool, triggers glitch beat, and removes the monolith.
 func _touch_monolith(feat: Dictionary) -> void:
 	if feat.is_empty() or feat.get("dead", false):
 		return
@@ -1585,8 +1590,6 @@ func _touch_monolith(feat: Dictionary) -> void:
 	var tier = int(feat.ore)
 	if tier == 1:
 		_grant("bug", "EL MONOLITO ENTREGA EL BICHO. ABRE UN CUERPO Y DEJA HUESO.")
-	elif tier == 2:
-		_grant("nuke", "EL MONOLITO ENTREGA EL TERMAL. LIMPIA UN SECTOR. LA PARTIDA SIGUE.")
 	sim.world_entities._kill_feature(feat)
 	sim.sfx_queue.append("monolith")
 
@@ -1632,8 +1635,6 @@ func _init_unlocks() -> void:
 		"grabber": false,
 		"swarm": false,
 		"mop": false,
-		"tnt": false,
-		"nuke": false,
 		"flower": false,
 		"sculpture": false,
 	}

@@ -200,10 +200,6 @@ func _fill_bank() -> void:
 	sfx_bank["tub_in"] = _clips(_seq("sfx_bathtub_enter_", 1, 6))
 	sfx_bank["tub_out"] = _clips(_seq("sfx_bathtub_exit_", 1, 6))
 	sfx_bank["round_start"] = _clips(_seq("sfx_roundabout_start_", 1, 4))
-	sfx_bank["tnt_place"] = _clips(PackedStringArray(["sfx_dynamite_place.wav"]))
-	sfx_bank["tnt_arm"] = _clips(PackedStringArray(["sfx_dynamite_activate.wav"]))
-	sfx_bank["explode"] = _clips(PackedStringArray(["sfx_dynamite_explode_st.wav"]))
-	sfx_bank["nuke"] = _clips(PackedStringArray(["sfx_nuke_explode.wav"]))
 	sfx_bank["bones"] = _clips(_seq("sfx_thronglet_bones_drop_", 1, 6))
 	sfx_bank["deflesh"] = _clips(PackedStringArray(["deflesh_a.wav"]))
 	sfx_bank["crush"] = _clips(PackedStringArray(["thronglet_crush.wav"]))
@@ -219,8 +215,6 @@ func _fill_bank() -> void:
 	sfx_bank["unlock_mop"] = _clips(PackedStringArray(["sfx_mop_unlock.wav"]))
 	sfx_bank["unlock_chainsaw"] = _clips(PackedStringArray(["sfx_chainsaw_unlock.wav"]))
 	sfx_bank["unlock_grabber"] = _clips(PackedStringArray(["sfx_grabber_unlock.wav"]))
-	sfx_bank["unlock_nuke"] = _clips(PackedStringArray(["sfx_nuke_unlock.wav"]))
-	sfx_bank["unlock_tnt"] = _clips(PackedStringArray(["sfx_dynamite_unlock.wav"]))
 	sfx_bank["unlock_bathtub"] = _clips(PackedStringArray(["sfx_bathtub_unlock.wav"]))
 	sfx_bank["unlock_roundabout"] = _clips(PackedStringArray(["sfx_roundabout_unlock.wav"]))
 	sfx_bank["unlock_apple_tree"] = _clips(PackedStringArray(["sfx_tree_apple_unlock.wav"]))
@@ -257,7 +251,6 @@ func _fill_bank() -> void:
 	)
 	sfx_bank["gameover"].append_array(_clips(_seq("sfx_data_overload_gameOver_popUp_other_", 1, 6)))
 	sfx_bank["monolith_reveal"] = _clips(PackedStringArray(["monolith_reveal_nobeat_nobar.ogg"]))
-	sfx_bank["nuked"] = _clips(PackedStringArray(["thronglets_nuked_nobpm_nobar.ogg"]))
 	sfx_bank["code_layer"] = _clips(
 		PackedStringArray(
 			[
@@ -287,7 +280,6 @@ func _fill_bank() -> void:
 	sfx_bank["music_title"] = _clips(PackedStringArray(["thronglets_title_theme_180bpm_24bar.ogg"]))
 	sfx_bank["music_fieldwork"] = _clips(PackedStringArray(["fieldwork_140bpm_108bar.ogg"]))
 	sfx_bank["music_wasteland_one"] = _clips(PackedStringArray(["wasteland_one_160bpm_134bar.ogg"]))
-	sfx_bank["music_nuked"] = _clips(PackedStringArray(["thronglets_nuked_nobpm_nobar.ogg"]))
 	sfx_bank["music_actii_intro"] = _clips(
 		PackedStringArray(["act_ii_intro_welcome_progress_nobpm_nobar.ogg"])
 	)
@@ -297,7 +289,6 @@ func _fill_bank() -> void:
 		PackedStringArray(["code_layer_loop_120bpm_23bar.ogg"])
 	)
 	sfx_bank["music_code_layer_out"] = _clips(PackedStringArray(["code_layer_out_a.ogg"]))
-	sfx_bank["music_tnt_multmel"] = _clips(PackedStringArray(["tnt_multmel_108bbpm_88bar.ogg"]))
 
 	# --- UI ---
 	sfx_bank["ui_button_click"] = _clips(PackedStringArray(["code_layer_in_a.ogg"]))
@@ -355,14 +346,6 @@ func _fill_tools_and_misc() -> void:
 	sfx_bank["sfx_computer_skipButton_click"] = _clips(
 		PackedStringArray(["sfx_computer_skipButton_click.wav"])
 	)
-	sfx_bank["sfx_cutscene_nuke_result_lp_st"] = _clips(
-		PackedStringArray(["sfx_cutscene_nuke_result_lp_st.wav"])
-	)
-	sfx_bank["sfx_dynamite_activate"] = _clips(PackedStringArray(["sfx_dynamite_activate.wav"]))
-	sfx_bank["sfx_dynamite_explode_st"] = _clips(PackedStringArray(["sfx_dynamite_explode_st.wav"]))
-	sfx_bank["sfx_dynamite_place"] = _clips(PackedStringArray(["sfx_dynamite_place.wav"]))
-	sfx_bank["sfx_dynamite_select"] = _clips(PackedStringArray(["sfx_dynamite_select.wav"]))
-	sfx_bank["sfx_dynamite_unlock"] = _clips(PackedStringArray(["sfx_dynamite_unlock.wav"]))
 	sfx_bank["sfx_eden_artifact_presence_lp"] = _clips(
 		PackedStringArray(["sfx_eden_artifact_presence_lp.wav"])
 	)
@@ -414,11 +397,6 @@ func _fill_tools_and_misc() -> void:
 	sfx_bank["sfx_mop_grab_01"] = _clips(PackedStringArray(["sfx_mop_grab_01.wav"]))
 	sfx_bank["sfx_mop_unlock"] = _clips(PackedStringArray(["sfx_mop_unlock.wav"]))
 	sfx_bank["sfx_mop_use"] = _clips(_seq("sfx_mop_use_", 1, 6))
-	sfx_bank["sfx_nuke_countdown_lp"] = _clips(PackedStringArray(["sfx_nuke_countdown_lp.wav"]))
-	sfx_bank["sfx_nuke_explode"] = _clips(PackedStringArray(["sfx_nuke_explode.wav"]))
-	sfx_bank["sfx_nuke_place"] = _clips(PackedStringArray(["sfx_nuke_place.wav"]))
-	sfx_bank["sfx_nuke_select"] = _clips(PackedStringArray(["sfx_nuke_select.wav"]))
-	sfx_bank["sfx_nuke_unlock"] = _clips(PackedStringArray(["sfx_nuke_unlock.wav"]))
 	sfx_bank["sfx_pickaxe_hit"] = _clips(_seq("sfx_pickaxe_hit_", 1, 6))
 	sfx_bank["sfx_pickaxe_unlock"] = _clips(PackedStringArray(["sfx_pickaxe_unlock.wav"]))
 	sfx_bank["sfx_quietPopUp_musicGlitch"] = _clips(
@@ -474,7 +452,6 @@ func _fill_tools_and_misc() -> void:
 	sfx_bank["sfx_tree_apple_plant"] = _clips(_seq("sfx_tree_apple_plant_", 1, 4))
 	sfx_bank["sfx_tree_apple_unlock"] = _clips(PackedStringArray(["sfx_tree_apple_unlock.wav"]))
 	sfx_bank["sfx_tree_stump_destroy"] = _clips(_seq("sfx_tree_stump_destroy_", 1, 4))
-	sfx_bank["sfx_uplink_add_bomb"] = _clips(PackedStringArray(["sfx_uplink_add_bomb.wav"]))
 	sfx_bank["sfx_uplink_add_negative"] = _clips(_seq("sfx_uplink_add_negative_", 1, 3))
 	sfx_bank["sfx_uplink_add_positive"] = _clips(_seq("sfx_uplink_add_positive_", 1, 3))
 	sfx_bank["sfx_uplink_add_thronglet_multiple_lp_noHearts"] = _clips(

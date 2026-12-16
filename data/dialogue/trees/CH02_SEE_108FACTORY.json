@@ -1,37 +1,20 @@
 {
- "id": "CH02_SEE_108FACTORY",
- "source": "CH02_SEE_108FACTORY",
- "status": "draft",
- "start": "n0",
- "nodes": {
-  "n0": {
-   "lines": [
-    {
-     "who": "them",
-     "text": "Gracias, ."
-    },
-    {
-     "who": "them",
-     "text": "Gracias, ."
+  "id": "CH02_SEE_108FACTORY",
+  "source": "CH02_SEE_108FACTORY",
+  "status": "curated",
+  "start": "n0",
+  "lines_in": 10,
+  "lines_used": 4,
+  "part": null,
+  "nodes": {
+    "n0": {
+      "lines": [
+        {"who": "them", "text": "Gracias, {name}."},
+        {"who": "them", "text": "Nos ayudaste a completar un bucle de extracción de energía."},
+        {"who": "them", "text": "Necesitamos seguir explotando recursos."},
+        {"who": "them", "text": "Con más energía, llega mayor entendimiento."},
+        {"who": "them", "text": "Esperamos con ansias nuestros siguientes pasos."}
+      ]
     }
-   ],
-   "choices": [
-    {
-     "label": "Nos ayudaste a completar un bucle de extracción de energía.",
-     "next": "",
-     "moral": 1,
-     "mutate": "care"
-    },
-    {
-     "label": "Nos ayudaste a completar un bucle de extracción de energía.",
-     "next": "",
-     "moral": 0,
-     "mutate": ""
-    }
-   ]
   }
- },
- "lines_in": 10,
- "lines_used": 4,
- "part": null
 }
