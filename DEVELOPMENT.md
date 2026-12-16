@@ -120,7 +120,7 @@ Print `PROBE PASS` / `PROBE FAIL` (or similar) and exit non-zero on failure.
 
 Everything drawn in the world (thronglets, props, tools, effects, shadows) is 128×128 PNGs under `resources/sprites/world/`, drawn bottom-centered, each with its dirt mask beside it as `<name>_dirt.png`. Code refers to them by frame id; `world_frames.tres` (`WorldFrameTable`) says which file or folder starts at each id (see [resources/README.md](resources/README.md)). To add an animation, add its folder, add a clip to `world_frames.tres` starting after the highest id in use, and register it: a `"Name": Vector2i(start, count)` row in `ThrongClips.CLIPS` (`scripts/data/throng_clips.gd`), or `NAME`/`NAME_N` constants plus a `SLOTS` row in `scripts/data/asset_frames.gd`. Thronglet body frames keep their feet on y = 126 and share one horizontal offset across the clip; the dirt mask must sit exactly over the body.
 
-After art changes that touch throng cells, verify with the matching `--shot-*` flag (e.g. dirt → `--shot-dirt`, wash → `--shot-wash`). Dev bench **LAB DIRT** previews each clip dirty and can nudge/save each frame's `_dirt.png` mask.
+After art changes that touch throng cells, verify with the matching `--shot-*` flag (e.g. dirt → `--shot-dirt`, which saves `dirt_in_world.png` and the `dirt_walk_vs_held.png` board; wash → `--shot-wash`). Dev bench **LAB DIRT** previews each clip dirty and can nudge/save each frame's `_dirt.png` mask.
 
 Reference capture notes: `references/video-gaps.md`, `references/thronglet-animations.md`.
 
