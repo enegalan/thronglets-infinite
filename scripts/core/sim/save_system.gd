@@ -316,6 +316,7 @@ func save_game() -> bool:
 	}
 	data.merge(sim.tutorial.save_data())
 	data["story"] = sim.story.save_data()
+	data["modal"] = sim.dialogue.save_data()
 	var file := FileAccess.open(sim.save_path, FileAccess.WRITE)
 	if file == null:
 		sim.notes.append("NO SE PUDO GUARDAR.")
@@ -517,14 +518,21 @@ func load_game() -> bool:
 	sim.dirty_chunks.clear()
 	for key in sim.revealed.keys():
 		sim.dirty_chunks.append(str(key))
-	sim.frozen = false
 	sim.game_over = false
 	sim.paused = false
-	sim.modal = {}
 	sim.hand_id = -1
 	sim.player_tools._clear_held()
 	sim.sponge_id = -1
 	sim.sponge_hold = 0.0
+	var modal = data.get("modal", {})
+	sim.dialogue.load_data(modal if modal is Dictionary else {})
+	# Restored talk: wait for its answer instead of re-queuing the beat's event.
+	if not sim.modal.is_empty() and sim.story.reask:
+		sim.story.asked = true
+		sim.story.asked_t = 0.0
+		sim.story.reask = false
+	elif sim.modal.is_empty():
+		sim.frozen = false
 	sim.notes.append("PARTIDA CARGADA.")
 	sim.session_live = true
 	if sim.living <= 0 and sim.peak > 0:

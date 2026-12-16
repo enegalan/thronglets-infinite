@@ -156,14 +156,28 @@ func _check_save(sim) -> void:
 		errors.append("story state lost on load")
 	elif not sim.story.reask:
 		errors.append("a talk asked before saving is not asked again after loading")
+	# load–save–load before the talk advances: reask intent must survive another save.
+	elif not sim.save_system.save_game():
+		errors.append("second save failed")
+	else:
+		sim.story.reset()
+		if not sim.save_system.load_game():
+			errors.append("second load failed")
+		elif not sim.story.reask:
+			errors.append("reask intent lost across repeated saves")
 	sim.story.reset()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 
 
 ## A talk's last reply stays on screen until the player taps on; the answer that led
-## to it counts once, when it is chosen.
+## to it counts once, when it is chosen. Saving mid-ack restores the session without
+## applying the choice a second time.
 func _check_last_reply(sim) -> void:
 	_clear(sim)
+	# Walk may leave peak>0 with no living agents; avoid game-over wiping the modal on load.
+	sim.peak = 0
+	sim.living = 0
+	sim.game_over = false
 	sim.moral = 0
 	sim.ethics = []
 	sim.dialogue._open_talk_modal("story_flower", {})
@@ -173,6 +187,35 @@ func _check_last_reply(sim) -> void:
 		errors.append("the flower talk closed before its last reply was read")
 	elif sim.dialogue._ethics_choice("story_flower") != -1:
 		errors.append("the flower talk counted as answered before its last reply was read")
+	sim.save_path = SAVE_PATH
+	var moral_at_ack: int = int(sim.moral)
+	if not sim.save_system.save_game():
+		errors.append("ack save failed")
+	else:
+		sim.moral = 0
+		sim.ethics = []
+		sim.modal = {}
+		if not sim.save_system.load_game():
+			errors.append("ack load failed")
+		elif sim.modal.is_empty() or not sim.modal.has("ack"):
+			errors.append("ack session was not restored")
+		elif sim.moral != moral_at_ack:
+			errors.append("ack load changed moral from %d to %d" % [moral_at_ack, sim.moral])
+		else:
+			sim.dialogue.choose(0)
+			if not sim.modal.is_empty():
+				errors.append("tapping the restored last reply did not close it")
+			elif sim.dialogue._ethics_choice("story_flower") != 0:
+				errors.append("the restored flower talk's answer was not recorded")
+			elif sim.moral != moral_at_ack:
+				errors.append("ack close reapplied moral (%d)" % sim.moral)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	_clear(sim)
+	sim.moral = 0
+	sim.ethics = []
+	sim.dialogue._open_talk_modal("story_flower", {})
+	sim.dialogue.choose(0)
+	sim.dialogue.choose(0)
 	sim.dialogue.choose(0)
 	if not sim.modal.is_empty():
 		errors.append("tapping the flower talk's last reply did not close it")

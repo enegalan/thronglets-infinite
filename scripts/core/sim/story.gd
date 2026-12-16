@@ -180,7 +180,8 @@ func save_data() -> Dictionary:
 		"waited": waited,
 		"nagged": nagged,
 		"counts": counts.duplicate(),
-		"asked": asked,
+		# asked or reask: a load that set reask must keep that intent across another save.
+		"asked": asked or reask,
 	}
 
 

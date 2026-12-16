@@ -738,11 +738,30 @@ func choose(index: int) -> void:
 		return
 	var label = str(edge.get("label", ""))
 	if str(step.session.node) != "":
-		# The answer led to a last reply: it stays on screen until the player taps on.
+		# Last reply stays on screen; effects already applied above. Completion waits for ack tap.
 		sim.modal["ack"] = index
 		sim.modal["ack_label"] = label
 		return
 	_close_tree(event, index, label, action, gaze)
+
+
+## Snapshot of the open talk (tree session, ack, lines, name flow) for save_game.
+func save_data() -> Dictionary:
+	if sim.modal.is_empty():
+		return {}
+	return sim.modal.duplicate(true)
+
+
+## Restores [method save_data]. Ack'd sessions keep applied choice effects; only the
+## acknowledgement tap still runs [method _close_tree].
+func load_data(data: Dictionary) -> void:
+	if data.is_empty() or typeof(data) != TYPE_DICTIONARY:
+		sim.modal = {}
+		return
+	sim.modal = data.duplicate(true)
+	sim.frozen = true
+	_clear_action_motion()
+	_line_up_gaze()
 
 
 ## Ends a tree talk answered with choice [param index]: records the answer, closes the
