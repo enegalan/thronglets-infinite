@@ -12,10 +12,8 @@ const PATH_PX := 16
 const PATH_PX_LAST := 15
 ## Pixel-space center of a raw path tile.
 const PATH_PX_CENTER := 7.5
-## Horizontal pixel stride between tiles in path_overlay.png.
-const PATH_SHEET_STRIDE := 32
-## Sheet pixels per raw tile pixel (the sheet is stored at 2x).
-const PATH_SHEET_SCALE := 2
+## Path tile PNG pixels per raw tile pixel (the PNGs are stored at 2x).
+const PATH_PNG_SCALE := 2
 ## Pixels at or below this alpha are treated as transparent.
 const PATH_ALPHA_CUTOFF := 40.0 / 255.0
 ## Fill color used when a path tile has no opaque pixels.
@@ -39,8 +37,8 @@ var path_nodes := {}
 var focus_path_nodes := {}
 ## Baked iso diamond textures cached per piece string.
 var path_iso := {}
-## Decoded pixels from path_overlay.png for slicing raw path tiles.
-var path_sheet: Image
+## Decoded path tile PNGs keyed by tile id.
+var path_pngs := {}
 
 ## Main island path TileMapLayer stamped alongside terrain paints.
 var _pathmap: TileMapLayer
@@ -50,7 +48,7 @@ var _path_root: Node2D
 var _focus_pathmap: TileMapLayer
 ## Scene parent for focus-path diamond sprites.
 var _focus_path_root: Node2D
-## Texture loader used to read path_overlay.png into path_sheet.
+## Texture loader used to read the path tile PNGs.
 var _ui_assets: UIAssets
 ## Camera rig that positions each path sprite at the cell iso center.
 var _cam_rig: CameraRig
@@ -185,18 +183,16 @@ func path_iso_tex(piece: String) -> Texture2D:
 	return tex
 
 
-## Extracts one 16x16 path tile from the sheet by [param index].
+## One 16x16 path tile, read from its 2x PNG in PathLabTune.TILES by [param index].
 func path_raw(index: int) -> Image:
-	if path_sheet == null:
-		var tex: Texture2D = _ui_assets.tex("res://resources/tiles/path_overlay.png")
-		path_sheet = tex.get_image()
+	if not path_pngs.has(index):
+		var tex: Texture2D = _ui_assets.tex("%s/%02d.png" % [PathLabTune.TILES, index])
+		path_pngs[index] = tex.get_image()
+	var png: Image = path_pngs[index]
 	var raw := Image.create(PATH_PX, PATH_PX, false, Image.FORMAT_RGBA8)
-	var ox := index * PATH_SHEET_STRIDE
 	for y in PATH_PX:
 		for x in PATH_PX:
-			raw.set_pixel(
-				x, y, path_sheet.get_pixel(ox + x * PATH_SHEET_SCALE, y * PATH_SHEET_SCALE)
-			)
+			raw.set_pixel(x, y, png.get_pixel(x * PATH_PNG_SCALE, y * PATH_PNG_SCALE))
 	return raw
 
 

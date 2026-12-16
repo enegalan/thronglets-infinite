@@ -55,6 +55,8 @@ const UI_FONT_SIZE := 16
 const BUTTON_DISABLED_FONT_COLOR := Color(0.55, 0.45, 0.35)
 ## Edge inset passed to the console side glyphs.
 const CONSOLE_GLYPH_EDGE := 2.0
+## Frames of the console frame glyph animation (ui/console/frame_glyph/00.png ...).
+const CONSOLE_FRAME_GLYPHS := 7
 
 ## Active Camera2D the rig positions for the main world view.
 var camera: Camera2D
@@ -485,7 +487,7 @@ func _ready() -> void:
 	focus_viewport.on_throng_dirty = anim_frames.throng_dirty
 	focus_viewport.on_layout_console = console_ui.layout_console
 	focus_viewport.on_set_box = kit_toolbar.set_box
-	kit_toolbar.on_atlas_icon = world_marks_ui.atlas_icon
+	kit_toolbar.on_small_icon = world_marks_ui.small_icon
 	_build_ui()
 	path_overlay.setup(pathmap, path_root, focus_pathmap, focus_path_root, ui_assets, cam_rig)
 	_link_agent_task_panel()
@@ -1117,16 +1119,10 @@ func _build_ui() -> void:
 	)
 	focus_cam_node.make_current()
 
-	var glyph_atlas := "res://resources/ui/console/"
-	var glyph_sheets := [
-		"frame_glyph_0.png",
-		"frame_glyph_1.png",
-		"frame_glyph_2.png",
-		"frame_glyph_3.png",
-		"frame_glyph_4.png",
-		"frame_glyph_5.png",
-		"frame_glyph_6.png",
-	]
+	var glyph_atlas := "res://resources/ui/console/frame_glyph/"
+	var glyph_sheets: Array = []
+	for i in CONSOLE_FRAME_GLYPHS:
+		glyph_sheets.append("%02d.png" % i)
 	for sheet in glyph_sheets:
 		var glyph_tex := ui_assets.tex(glyph_atlas + sheet)
 		if glyph_tex != null:

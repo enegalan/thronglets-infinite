@@ -5,11 +5,12 @@ class_name PathLabTune
 ## Thin trails use the 4 cardinal bits (N=1 E=2 S=4 W=8) when no diagonal
 ## "counts". Filled plazas (2x2 / 4x4 blobs from screenshots ~54:30+) also need
 ## diagonals: a diagonal only counts when both adjacent cardinals are path
-## (classic blob rule). That unlocks the unused atlas tiles (3,7–14), especially
+## (classic blob rule). That unlocks the unused path tiles (3,7–14), especially
 ## tile 9 rotated for outer corners of a filled block.
 
 const PATH := "res://dev/path_lab.json"
-const SHEET := "res://resources/tiles/path_overlay.png"
+## Folder of path tiles 00.png .. 14.png, one PNG per tile id.
+const TILES := "res://resources/tiles/path"
 const TILE_COUNT := 15
 
 ## Cardinal bits.
@@ -231,7 +232,7 @@ static func defaults() -> Dictionary:
 			)
 		)
 	return {
-		"sheet": SHEET,
+		"tiles": TILES,
 		"tile_count": TILE_COUNT,
 		"bits": {"N": N, "E": E, "S": S, "W": W, "NE": NE, "SE": SE, "SW": SW, "NW": NW},
 		"thin": thin,
@@ -529,8 +530,8 @@ static func _normalize(cfg: Dictionary) -> Dictionary:
 ## Merges saved thin/fill piece strings over defaults.
 static func _merge(base: Dictionary, over: Dictionary) -> Dictionary:
 	var out := base.duplicate(true)
-	if over.has("sheet"):
-		out.sheet = str(over.sheet)
+	if over.has("tiles"):
+		out.tiles = str(over.tiles)
 	if over.has("tile_count"):
 		out.tile_count = int(over.tile_count)
 

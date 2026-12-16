@@ -1237,18 +1237,18 @@ func _rebuild_preview_async(token: int) -> void:
 				continue
 			if wet_set.has("%d,%d" % [gx, gy]):
 				var variant := absi((gx * 3 + gy * 5) % WorldBootstrap.WATER_FRAMES)
-				main.tilemap.set_cell(cell, 0, Vector2i(WorldBootstrap.RIVER_ATLAS + variant, 0))
+				main.tilemap.set_cell(cell, WorldBootstrap.RIVER_TILE + variant, Vector2i.ZERO)
 				main.water_cells[cell] = variant
 				water_n += 1
 				land_n -= 1
 			else:
 				var pick := absi((gx * 13 + gy * 7) % WorldBootstrap.GRASS_VARIANTS)
-				var atlas_x := Catalog.TILE_GRASS
+				var tile_id := Catalog.TILE_GRASS
 				if pick == 1:
-					atlas_x = WorldBootstrap.GRASS_ALT_ATLAS_A
+					tile_id = WorldBootstrap.GRASS_ALT_TILE_A
 				elif pick == 2:
-					atlas_x = WorldBootstrap.GRASS_ALT_ATLAS_B
-				main.tilemap.set_cell(cell, 0, Vector2i(atlas_x, 0))
+					tile_id = WorldBootstrap.GRASS_ALT_TILE_B
+				main.tilemap.set_cell(cell, tile_id, Vector2i.ZERO)
 
 	var open_keys := {}
 	for gy in range(bounds.x, bounds.y + 1):

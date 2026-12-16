@@ -266,7 +266,7 @@ func _run() -> void:
 ## Heart and apple bubble steps, from ask_love to looks_hungry.
 func _bubble_steps(subject: int) -> void:
 	print("==== 7 Bubbles and poses ====")
-	_check(Catalog.BARK_ICON_RECT.has(Catalog.ICON_HEART), "heart has a bubble glyph")
+	_check(Catalog.BARK_ICON.has(Catalog.ICON_HEART), "heart has a bubble glyph")
 	_check(sim.tutorial.bubble_icon() == Catalog.ICON_HEART, "ask_love shows the heart bubble")
 	_check(sim.cinematic_seq.seq_id == "tutorial_ask", "ask_love plays tutorial_ask")
 	_check(sim.cinematic_seq.speaker == subject, "the scene plays on the subject")

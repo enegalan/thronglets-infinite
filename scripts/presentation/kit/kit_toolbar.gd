@@ -78,8 +78,8 @@ var on_is_charge_tool: Callable
 var on_clear_tool_charge: Callable
 ## Host hook true when the pointer is over the island, not blocking UI.
 var on_drop_on_island: Callable
-## Host hook that returns an atlas Texture2D for icons without HQ PNGs.
-var on_atlas_icon: Callable
+## Host hook that returns the 16px icon for icons without HQ PNGs.
+var on_small_icon: Callable
 ## TextureRect faces for tool buttons, keyed by tool id (for use-anim swaps).
 var tool_faces := {}
 
@@ -263,12 +263,12 @@ func tab_icon(label: String) -> String:
 			return "res://resources/ui/toolbar/tab_dev.png"
 
 
-## Toolbar texture for a catalog icon: its HQ PNG, else the structures tileset slice.
+## Toolbar texture for a catalog icon: its HQ PNG, else its 16px icon.
 func icon_tex(icon: int) -> Texture2D:
 	var hq := Catalog.menu_icon_path(icon)
 	if hq != "":
 		return host.ui_assets.tex(hq)
-	return on_atlas_icon.call(icon)
+	return on_small_icon.call(icon)
 
 
 ## Centered icon TextureRect padded inside a cell.
@@ -364,9 +364,9 @@ func tray_price_row(cell: Panel, resource: String, amount: int) -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var icon := TextureRect.new()
 	if resource == "wood":
-		icon.texture = on_atlas_icon.call(Catalog.ICON_WOOD)
+		icon.texture = on_small_icon.call(Catalog.ICON_WOOD)
 	else:
-		icon.texture = on_atlas_icon.call(Catalog.ICON_GEM)
+		icon.texture = on_small_icon.call(Catalog.ICON_GEM)
 	icon.custom_minimum_size = Vector2(PRICE_ICON_SIZE, PRICE_ICON_SIZE)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

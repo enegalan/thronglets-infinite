@@ -630,7 +630,7 @@ func _talk_glyph(token: String) -> Texture2D:
 	if not Catalog.TALK_GLYPH.has(token):
 		return null
 	var icon := int(Catalog.TALK_GLYPH[token])
-	if Catalog.BARK_ICON_RECT.has(icon):
+	if Catalog.BARK_ICON.has(icon):
 		return host.world_marks_ui.bark_icon(icon)
 	return host.kit_toolbar.icon_tex(icon)
 

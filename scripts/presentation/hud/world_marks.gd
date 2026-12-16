@@ -111,8 +111,6 @@ const CARD_BODY_INK := Color(0.18, 0.18, 0.2)
 const CARD_ICON_OVERHANG := 0.55
 ## Card tip offset above the building sprite anchor (px).
 const CARD_OFFSET := Vector2(0, -64.0)
-## Structures tileset cell size (px).
-const ATLAS_CELL := 16
 
 ## World or HUD host receiving mark nodes and reading cam_rig each sync.
 var host: Node2D
@@ -162,12 +160,8 @@ var agent_task_panel: PanelContainer
 var agent_task_title: Label
 ## Body rows under the task title (rebuilt by the host each sync).
 var agent_task_rows: Array[Label] = []
-## Cached AtlasTexture slices from structures_tileset for generic icons.
-var _atlas_tex_cache := {}
 ## Cached textures for speech-bubble bark glyph ids.
 var _bark_tex_cache := {}
-## Decoded bark icon sheet pixels for nearest-neighbor glyph crops.
-var _bark_atlas_img: Image
 ## Host hook for idle building sprite anchors on capacity marks.
 var on_building_draw_at: Callable
 ## Host hook for active building anchors when guests occupy visit sites.
@@ -747,17 +741,11 @@ func _slide_need_card(t: float) -> void:
 	card.offset_right = card.offset_left + width
 
 
-## AtlasTexture slice from the structures tileset.
-func atlas_icon(icon: int) -> AtlasTexture:
-	if _atlas_tex_cache.has(icon):
-		return _atlas_tex_cache[icon]
-	var atlas := AtlasTexture.new()
-	atlas.atlas = host.ui_assets.tex("res://resources/structures/structures_tileset.png")
-	var col := icon % Catalog.ATLAS_COLUMNS
-	var row := int(icon / Catalog.ATLAS_COLUMNS)
-	atlas.region = Rect2(col * ATLAS_CELL, row * ATLAS_CELL, ATLAS_CELL, ATLAS_CELL)
-	_atlas_tex_cache[icon] = atlas
-	return atlas
+## 16px icon from Catalog.SMALL_ICON, or null when the icon has none.
+func small_icon(icon: int) -> Texture2D:
+	if not Catalog.SMALL_ICON.has(icon):
+		return null
+	return host.ui_assets.tex(Catalog.SMALL_ICON[icon])
 
 
 ## Rebuilds a bubble row: one glyph for an icon bark, or the parts of a passive line.
@@ -798,32 +786,26 @@ func _fill_bubble_row(row: HBoxContainer, line: String, icon: int) -> void:
 			row.add_child(said)
 
 
-## Glyph texture for a catalog icon, cropped from the bark atlas (aspect kept).
+## Glyph texture for a catalog icon from Catalog.BARK_ICON, scaled to the bubble (aspect kept).
 func bark_icon(icon: int) -> Texture2D:
 	if _bark_tex_cache.has(icon):
 		return _bark_tex_cache[icon]
 	var tex: Texture2D
-	if Catalog.BARK_ICON_RECT.has(icon):
-		# Load source pixels once so CompressedTexture2D.get_image() is not required.
-		if _bark_atlas_img == null or _bark_atlas_img.is_empty():
-			var path := ProjectSettings.globalize_path(Catalog.BARK_ICON_ATLAS)
-			_bark_atlas_img = Image.load_from_file(path)
-		if _bark_atlas_img == null or _bark_atlas_img.is_empty():
-			var atlas := AtlasTexture.new()
-			atlas.atlas = host.ui_assets.tex(Catalog.BARK_ICON_ATLAS)
-			atlas.region = Catalog.BARK_ICON_RECT[icon]
-			tex = atlas
+	if Catalog.BARK_ICON.has(icon):
+		var path: String = Catalog.BARK_ICON[icon]
+		# Read source pixels so CompressedTexture2D.get_image() is not required.
+		var img := Image.load_from_file(ProjectSettings.globalize_path(path))
+		if img == null or img.is_empty():
+			tex = host.ui_assets.tex(path)
 		else:
-			var region: Rect2 = Catalog.BARK_ICON_RECT[icon]
-			var crop := _bark_atlas_img.get_region(Rect2i(region))
 			# Longest side becomes BUBBLE_GLYPH_SIZE so wide buildings keep their shape.
-			var fit := BUBBLE_GLYPH_SIZE.x / maxf(region.size.x, region.size.y)
-			crop.resize(
-				maxi(1, roundi(region.size.x * fit)),
-				maxi(1, roundi(region.size.y * fit)),
+			var fit := BUBBLE_GLYPH_SIZE.x / float(maxi(img.get_width(), img.get_height()))
+			img.resize(
+				maxi(1, roundi(img.get_width() * fit)),
+				maxi(1, roundi(img.get_height() * fit)),
 				Image.INTERPOLATE_NEAREST
 			)
-			tex = ImageTexture.create_from_image(crop)
+			tex = ImageTexture.create_from_image(img)
 	_bark_tex_cache[icon] = tex
 	return tex
 

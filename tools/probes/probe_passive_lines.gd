@@ -82,7 +82,7 @@ func _check_rows() -> void:
 				var name := text.substr(at + 1, close - at - 1)
 				if not Catalog.BARK_GLYPH.has(name):
 					errors.append("row %d unknown glyph {%s}" % [row, name])
-				elif not Catalog.BARK_ICON_RECT.has(int(Catalog.BARK_GLYPH[name])):
+				elif not Catalog.BARK_ICON.has(int(Catalog.BARK_GLYPH[name])):
 					errors.append("row %d glyph {%s} has no atlas rect" % [row, name])
 				at = text.find("{", close)
 

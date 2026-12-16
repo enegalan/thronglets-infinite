@@ -8,32 +8,28 @@ const DashArea := preload("res://scripts/presentation/overlays/dash_area.gd")
 # Size of every world sprite PNG (see WorldFrameTable). The quad is the whole cell; sprites sit on its bottom edge.
 ## World grid cell size in pixels.
 const WORLD_CELL := 128.0
-## Atlas tile id for river water.
-const RIVER_ATLAS := 12
-## Atlas tile id base for waste variants.
-const WASTE_ATLAS := 48
+## Tile id of the first river water frame.
+const RIVER_TILE := 12
+## Tile id of the first waste variant.
+const WASTE_TILE := 48
 ## Number of waste tile variants.
 const WASTE_VARIANTS := 6
 ## Frames in the water animation loop.
 const WATER_FRAMES := 4
 ## Water animation speed in frames per second.
 const WATER_ANIM_SPEED := 6.0
-## Atlas tile id of the first alternate grass variant.
-const GRASS_ALT_ATLAS_A := 10
-## Atlas tile id of the second alternate grass variant.
-const GRASS_ALT_ATLAS_B := 11
+## Tile id of the first alternate grass variant.
+const GRASS_ALT_TILE_A := 10
+## Tile id of the second alternate grass variant.
+const GRASS_ALT_TILE_B := 11
 ## Grass variants picked by the cell hash (base plus two alternates).
 const GRASS_VARIANTS := 3
-## Number of tiles in the path overlay atlas.
-const PATH_TILE_COUNT := 15
 
 # Tilesets
+## Terrain TileSet; each tile PNG in tiles/terrain is the source whose id is its tile id.
+const TERRAIN_TILESET := "res://resources/tiles/terrain.tres"
 ## Iso diamond size in pixels for terrain and path tilesets.
 const ISO_TILE_SIZE := Vector2i(32, 16)
-## Pixel width/height of one atlas cell in the terrain and path sheets.
-const ATLAS_TILE_PX := 32
-## Atlas region size for terrain and path tiles.
-const ATLAS_REGION := Vector2i(ATLAS_TILE_PX, ATLAS_TILE_PX)
 
 # Layering
 ## CanvasLayer index of the starfield backdrop (behind the world).
@@ -55,7 +51,7 @@ const VIEW_PAINT_MARGIN := 128.0
 ## Initial MultiMesh instance capacity (grown on demand).
 const MESH_INITIAL_INSTANCES := 16
 
-## Cached terrain and path atlases loaded when building tilesets and painting.
+## Texture loader shared with the path overlay.
 var _ui_assets: UIAssets
 ## Connects grass-path cells to tilemap stamps and iso path sprites per chunk.
 var _path_overlay: PathOverlay
@@ -133,37 +129,17 @@ func build_world(host: Node2D) -> void:
 	host.camera.make_current()
 
 
-## Builds the isometric terrain tileset from the terrain atlas.
+## Terrain tileset: one source per tile PNG, source id = tile id (see TERRAIN_TILESET).
 func make_tileset() -> TileSet:
-	var tileset := TileSet.new()
-	tileset.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
-	tileset.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
-	tileset.tile_size = ISO_TILE_SIZE
-	var atlas := TileSetAtlasSource.new()
-	var terrain := _ui_assets.tex("res://resources/tiles/terrain_tileset.png")
-	atlas.texture = terrain
-	atlas.texture_region_size = ATLAS_REGION
-	tileset.add_source(atlas, 0)
-	for i in terrain.get_width() / ATLAS_TILE_PX:
-		var coord := Vector2i(i, 0)
-		if not atlas.has_tile(coord):
-			atlas.create_tile(coord)
-	return tileset
+	return load(TERRAIN_TILESET)
 
 
-## Builds the isometric path overlay tileset.
+## Path layer tileset: only its iso shape and size, used to place path sprites.
 func make_path_tileset() -> TileSet:
 	var tileset := TileSet.new()
 	tileset.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
 	tileset.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
 	tileset.tile_size = ISO_TILE_SIZE
-	var atlas := TileSetAtlasSource.new()
-	var path_tex := _ui_assets.tex("res://resources/tiles/path_overlay.png")
-	atlas.texture = path_tex
-	atlas.texture_region_size = ATLAS_REGION
-	tileset.add_source(atlas, 0)
-	for i in PATH_TILE_COUNT:
-		atlas.create_tile(Vector2i(i, 0))
 	return tileset
 
 
@@ -176,7 +152,7 @@ func sync_water_animation(host: Node2D, anim_time: float) -> void:
 		return
 	_water_frame = frame
 	for cell in host.water_cells.keys():
-		host.tilemap.set_cell(cell, 0, Vector2i(RIVER_ATLAS + frame, 0))
+		host.tilemap.set_cell(cell, RIVER_TILE + frame, Vector2i.ZERO)
 
 
 ## Repaints dirty/fog chunks and ensures the camera neighborhood is drawn.
@@ -259,21 +235,21 @@ func paint_chunk(host: Node2D, ck: String, fog: bool, into = null) -> void:
 				if main_world:
 					host.water_cells.erase(cell)
 			else:
-				var atlas_x := tile
+				var tile_id := tile
 				if tile == Catalog.TILE_GRASS:
 					var pick := absi((lx * 13 + ly * 7) % GRASS_VARIANTS)
 					if pick == 1:
-						atlas_x = GRASS_ALT_ATLAS_A
+						tile_id = GRASS_ALT_TILE_A
 					elif pick == 2:
-						atlas_x = GRASS_ALT_ATLAS_B
+						tile_id = GRASS_ALT_TILE_B
 				elif tile == Catalog.TILE_WATER:
 					var variant := absi((cell.x * 3 + cell.y * 5) % WATER_FRAMES)
-					atlas_x = RIVER_ATLAS + variant
+					tile_id = RIVER_TILE + variant
 					if main_world:
 						host.water_cells[cell] = variant
 				elif tile == Catalog.TILE_GOO:
-					atlas_x = WASTE_ATLAS + absi((cell.x * 3 + cell.y * 5) % WASTE_VARIANTS)
-				map.set_cell(cell, 0, Vector2i(atlas_x, 0))
+					tile_id = WASTE_TILE + absi((cell.x * 3 + cell.y * 5) % WASTE_VARIANTS)
+				map.set_cell(cell, tile_id, Vector2i.ZERO)
 				_path_overlay.paint_path_cell(paths, cell, tile)
 	if main_world:
 		host.painted[ck] = "real"

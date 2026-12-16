@@ -127,9 +127,9 @@ func goo_structure_texture(kind: int) -> Texture2D:
 func structure_anim_path(kind: int, idx: int) -> String:
 	match kind:
 		Catalog.BLD_FLOWER:
-			return "res://resources/structures/buildings/flower_%d.png" % idx
+			return "res://resources/structures/buildings/flower/%02d.png" % idx
 		Catalog.BLD_ROUND:
-			return "res://resources/structures/buildings/round_%d.png" % idx
+			return "res://resources/structures/buildings/round/%02d.png" % idx
 	return ""
 
 
