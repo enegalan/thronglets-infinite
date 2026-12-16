@@ -15,8 +15,8 @@ Every asset the game loads at runtime. Copy new art and sound here from `referen
 | `shaders/` | Every `.gdshader` |
 | `models/<model>/` | One folder per 3D model, with the textures its importer extracts |
 | `video/` | Story clips and the boot logo |
-| `tiles/` | Terrain tileset and tile overlays |
-| `structures/` | Building sprites (`buildings/`) and the 16 px icon atlas |
+| `tiles/` | Terrain tiles (`terrain/`, registered in `terrain.tres`), path tiles (`path/`) and the starfield |
+| `structures/buildings/` | Building sprites; animated ones are folders of frames (`flower/`, `round/`) |
 | `sprites/world/` | Everything drawn in the world: `thronglet/`, `props/`, `tools/`, `fx/`, `shadows/` (see below) |
 | `ui/<screen>/` | Interface art, one folder per screen or widget: `common`, `console`, `faces`, `hud`, `icons`, `market`, `menu`, `settings`, `toolbar`, `tooltip`, `tutorial`, `video` |
 
@@ -24,12 +24,13 @@ Every asset the game loads at runtime. Copy new art and sound here from `referen
 
 - Files and folders are `snake_case`. Keep a source name only where the code reads it as data, such as audio clip names or video ids.
 - An animation is a folder of frames named `00.png`, `01.png`, … (for example `ui/hud/speech_bubble/` or `ui/icons/tool_anim/axe/`).
-- A single sheet holding many images is only for what Godot slices itself, such as the terrain tileset.
+- One image per PNG: no sprite sheets or atlases. Where code or Godot needs a set (a TileSet, an icon map), it lists the separate files.
 
 ## Adding an asset
 
 - **Sound:** drop the file in its `audio/` folder. Clips are found by file name in any of those folders, so `play("sfx_axe_chop")` works wherever the file sits.
-- **Interface image:** put it in the folder of the screen that uses it and point the scene at it in the editor.
+- **Interface image:** put it in the folder of the screen that uses it and point the scene at it in the editor. Icons go in `ui/icons/` (toolbar), `ui/icons/small/` (16 px) or `ui/hud/glyphs/` (speech bubbles), each listed by icon id in `Catalog`.
+- **Terrain tile:** add the PNG to `tiles/terrain/` and add it to `terrain.tres` as a new source whose id is the tile id.
 - **Animation:** add a folder with numbered frames next to the others of its kind.
 - **Model:** add a folder under `models/` with the model and its textures.
 

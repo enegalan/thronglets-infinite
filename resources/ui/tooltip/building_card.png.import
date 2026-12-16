@@ -10,7 +10,7 @@ metadata={
 
 [deps]
 
-source_file="res://resources/ui/tooltip/building_sheet.png"
+source_file="res://resources/ui/tooltip/building_card.png"
 dest_files=["res://.godot/imported/building_sheet.png-b8a45d9f779994df91097630f935a73f.ctex"]
 
 [params]

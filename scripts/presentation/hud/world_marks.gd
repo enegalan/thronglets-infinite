@@ -599,7 +599,7 @@ func build_building_card() -> void:
 	panel.position = Vector2.ZERO
 	panel.size = Vector2(CARD_W, CARD_H)
 	var style := StyleBoxTexture.new()
-	style.texture = host.ui_assets.tex("res://resources/ui/tooltip/building_sheet.png")
+	style.texture = host.ui_assets.tex("res://resources/ui/tooltip/building_card.png")
 	style.texture_margin_left = CARD_TEX_MARGIN
 	style.texture_margin_right = CARD_TEX_MARGIN
 	style.texture_margin_top = CARD_TEX_MARGIN
