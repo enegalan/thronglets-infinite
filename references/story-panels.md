@@ -91,48 +91,34 @@ The talks above now play in order through `SimStory` and `StoryBeats` (see DEVEL
 - **Out of scope:** the bridge lines, the gift glyph (written `{bug}`), the orbital cannon lines in `CH02_S05_020ABYSSAL`, the 86:22 reward promise (`CH02_SEE_118ENCOURA`) and the 94:55 "we must update, come back" talk (`CH02_S07_010SUCCESS`), which lead to the gift and the ending; everything about the TNT, the explosions and the nuke (`CH02_S04_*`, `CH02_S05_*`, `CH02_S06_*`, `CH02_ITEM_NUKEUNLOCK`, the networking component in the mountain, the push into space), which this game does not have; and the "come back" lines of `CH01_S08_020COLLECT`, since part two starts right after it.
 - **Picked by us:** the conditions and waits of the beats; the answers the reference player never picked lead where they fit best.
 - **Tables the reference uses elsewhere than their names say:** the 74:45 power talk is `CH02_S02_010MINE` (`story_power`); the 72:39 talk is `ITEM_FACTORY2UN` (`unlock_factory2`); `CH02_SEE_108FACTORY` plays on the first factory (`story_factory_placed`); `CH02_SEE_120MINE2` on the first mine (`story_mine_placed`) `CH02_S03_030INT3` never plays.
-- **The panel** described below is not built yet: every talk still plays in the console.
+- **The panel** is built for part two (`StoryPanel` above the console when `sim.part_two`). Early colony still uses the wood frame. Parity: full-partida refs in [video-frames/story-panels/ingame/](video-frames/story-panels/ingame/), panel strips in [video-frames/story-panels/strips/](video-frames/story-panels/strips/), game shots in `shots/story-panels/` via `--shot-story-panel` (full viewport).
 
-## What this game needs
+## Built in this game
 
-**1. The panel instead of the wood frame (part two).**
+**1. The panel instead of the wood frame (part two).** `scenes/hud/StoryPanel.tscn` + `scripts/presentation/hud/story_panel.gd`. Part-two talks skip the wood `FocusViewport`; the world stays visible. Open/close uses a horizontal line wipe.
 
-- When a talk opens in part two, the console grows a picture panel above it, in the console frame.
-- The panel opens on a horizontal line, like the reference, and closes the same way.
-- The world stays visible behind it, not darkened.
-- Early colony talks and the tutorial keep `FocusViewport`.
-
-**2. A picture for each line.** Each tree line may name what the panel shows. A sketch:
+**2. A picture for each line.** Optional `panel` on tree lines:
 
 ```json
 {"who": "them", "text": "...", "panel": {"clip": "ThrongA_Talk", "props": ["gem"], "chain": false, "mark": ""}}
 ```
 
-- `clip`: the thronglet's clip, from `ThrongClips` (`Default`, `Happy`, `Sad`, `PuppyDogEyes`, …). `close` doubles its size.
-- `props`: object sprites from the icon atlas, laid out in a row over its head.
-- `chain`: the props appear one by one with ▸ arrows between them.
-- `mark`: a red ↓, a red ✕ or a ◂ on the last prop.
-- `scene`: a fixed set of sprites instead (dead thronglet in blood, stumps, log and bone).
-- A line with no `panel` keeps the last picture.
+- `clip`: thronglet clip from `ThrongClips`. `close` doubles its size.
+- `props`: icon names (`gem`, `hammer`, …) in a row over its head.
+- `chain`: props appear one by one with ▸ arrows.
+- `mark`: `down` / `cross` / `swap` on the last prop.
+- `scene`: `ram_bars`, `flying_swarm`, `glitch`, `bones_dark`, `dead_blood`, `stumps`, `log_bone`, `portrait`, `tuckersoft`.
+- A line with no `panel` keeps the last picture (`DialogueBook.panel_of`).
 
-**3. Animated scenes** that props cannot do:
+**3. Full pictures:** `resources/ui/console/colin_ritman.png` and `tuckersoft.png` (cropped from the Unity Misc atlas).
 
-- rising green bars;
-- thronglets flying across with a rainbow trail;
-- the glitch bars;
-- the dark world for the bones talk.
+**4. Talks:** wired through `SimStory` (see [Wired in this game](#wired-in-this-game)).
 
-Each is a small presentation script the `scene` key names.
+## Parity
 
-**4. Full pictures:** the creator's portrait and the `TUCKERSOFT` logo. The art has to be found in the asset dump or drawn.
-
-**5. Talks:** wired through `SimStory` (see [Wired in this game](#wired-in-this-game)).
-
-## Order of work
-
-1. The panel and its frame, with one thronglet in it, for every part-two talk.
-2. The `panel` key and the props, chains and marks, filled for the talks already wired.
-3. The animated scenes.
+| Reference | Game |
+| --------- | ---- |
+| [strips/](video-frames/story-panels/strips/) (`tools/story_panel_strips.sh`) | `shots/story-panels/` (`--shot-story-panel`) |
 
 ## Open questions
 

@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://resources/ui/console/swirl_right.png" id="2_rfqe7"]
 [ext_resource type="Texture2D" path="res://resources/ui/console/swirl_line.png" id="3_ucrro"]
 [ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/fonts/VT323-Regular.ttf" id="4_font"]
+[ext_resource type="PackedScene" path="res://scenes/hud/StoryPanel.tscn" id="5_story"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wfvkv"]
 
@@ -18,6 +19,9 @@ z_index = 33
 layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
+
+[node name="StoryPanel" parent="." instance=ExtResource("5_story")]
+unique_name_in_owner = true
 
 [node name="GazeLog" type="Control" parent="." unique_id=543301756]
 unique_name_in_owner = true

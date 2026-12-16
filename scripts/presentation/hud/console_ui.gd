@@ -69,11 +69,34 @@ func setup(p_host: Node2D, p_cam_rig: CameraRig) -> void:
 
 
 ## Snapshots GazeLog/GazeBox anchors from the scene so layout_console never hardcodes them.
+## Also stores the part-two "panel" layout (log/box under the picture panel).
 func capture_layout() -> void:
 	if host.gaze_log == null or host.gaze_box == null:
 		return
 	_store_anchors(host.gaze_log, "split")
 	_store_anchors(host.gaze_box, "split")
+	# Part-two (matches reference): picture ~45% wide / 62% tall;
+	# text console under it is WIDER than the picture (~57%); answers to its right.
+	host.gaze_log.anchor_top = 0.62
+	host.gaze_log.anchor_bottom = 1.0
+	host.gaze_log.anchor_left = 0.0
+	host.gaze_log.anchor_right = 0.57
+	host.gaze_log.offset_top = 2.0
+	host.gaze_log.offset_bottom = 0.0
+	host.gaze_log.offset_left = 0.0
+	host.gaze_log.offset_right = -2.0
+	host.gaze_box.anchor_top = 0.62
+	host.gaze_box.anchor_bottom = 1.0
+	host.gaze_box.anchor_left = 0.57
+	host.gaze_box.anchor_right = 0.92
+	host.gaze_box.offset_top = 2.0
+	host.gaze_box.offset_bottom = 0.0
+	host.gaze_box.offset_left = 4.0
+	host.gaze_box.offset_right = 0.0
+	_store_anchors(host.gaze_log, "panel")
+	_store_anchors(host.gaze_box, "panel")
+	_restore_anchors(host.gaze_log, "split")
+	_restore_anchors(host.gaze_box, "split")
 
 
 ## Writes current Control anchors/offsets under meta key prefix [param kind].
@@ -417,6 +440,7 @@ func sync_gaze() -> void:
 		host.console_reveal = 0
 		host.console_shown = ""
 		host.console_corner_glyphs.clear()
+		_sync_story_panel(false, {})
 		return
 	var event := str(sim.modal.event)
 	var seq := int(sim.modal.get("seq", 1))
@@ -425,6 +449,8 @@ func sync_gaze() -> void:
 			if host.shown_event != "":
 				host.media.play("dialogue_out")
 			host.media.play("dialogue_in")
+			if host.story_panel != null:
+				host.story_panel.sticky = {}
 		else:
 			host.media.play("console")
 		var session := {
@@ -553,8 +579,28 @@ func sync_gaze() -> void:
 		host.console_corner_glyphs = alive
 	host.gaze_panel.visible = true
 	layout_console()
+	var session_now := {
+		"tree": str(sim.modal.get("tree", "")),
+		"node": str(sim.modal.get("node", "")),
+		"log": sim.modal.get("log", []),
+		"seq": int(sim.modal.get("seq", 1)),
+	}
+	var use_panel: bool = sim.part_two and not sim.modal.has("lines")
+	var panel_now: Dictionary = {}
+	if sim.modal.has("panel") and sim.modal.panel is Dictionary:
+		panel_now = (sim.modal.panel as Dictionary).duplicate(true)
+	else:
+		panel_now = DialogueBook.panel_of(session_now, host.console_reveal)
+	_sync_story_panel(use_panel, panel_now)
 	if host.console_line != "" and host.gaze_text.get_line_count() > 0:
 		host.gaze_text.scroll_to_line(host.gaze_text.get_line_count() - 1)
+
+
+## Drives the part-two picture panel (or hides it).
+func _sync_story_panel(active: bool, panel: Dictionary) -> void:
+	if host.story_panel == null:
+		return
+	host.story_panel.sync_panel(active, panel, host.get_process_delta_time())
 
 
 ## Shrinks a choice button's font until its label fits the slot, down to
@@ -636,23 +682,37 @@ func _talk_glyph(token: String) -> Texture2D:
 
 
 ## Toggles choice column using scene-captured split; sizes art from live Control sizes.
+## Part-two talks use the "panel" anchors (log under the picture panel).
 func layout_console() -> void:
 	if host.gaze_log == null or host.gaze_box == null:
 		return
+	var sim: ThrongletSim = ThrongletSimServer
+	var part_two: bool = sim.part_two and not sim.modal.is_empty() and not sim.modal.has("lines")
+	var kind := "panel" if part_two else "split"
+	if host.story_panel != null:
+		host.story_panel.visible = part_two and host.gaze_panel.visible
+		if host.story_panel.visible:
+			var story_h: float = maxf(host.story_panel.size.y, 1.0)
+			# Stage swirls/glyphs/fade stay scene-authored (StoryPanel.tscn); corners still animate.
+			fit_corner_glyphs(host.story_panel, story_h)
 	var count := 0
 	for child in host.gaze_box.get_children():
 		if not child.is_queued_for_deletion():
 			count += 1
 	if count <= 0:
-		_apply_log_full()
+		if part_two:
+			# No answers: log keeps its wider-than-picture width from panel anchors.
+			_restore_anchors(host.gaze_log, "panel")
+		else:
+			_apply_log_full()
 		host.gaze_box.visible = false
 		var log_h: float = maxf(host.gaze_log.size.y, 1.0)
 		fit_console_art(host.gaze_log, log_h, log_h)
 		return
-	_restore_anchors(host.gaze_log, "split")
-	_restore_anchors(host.gaze_box, "split")
+	_restore_anchors(host.gaze_log, kind)
+	_restore_anchors(host.gaze_box, kind)
 	host.gaze_box.visible = true
-	var panel_h: float = maxf(host.gaze_panel.size.y, 1.0)
+	var panel_h: float = maxf(host.gaze_log.size.y, 1.0)
 	fit_console_art(host.gaze_log, panel_h, panel_h)
 	for child in host.gaze_box.get_children():
 		if child is Control and not child.is_queued_for_deletion():

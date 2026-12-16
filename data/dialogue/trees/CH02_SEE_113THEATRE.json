@@ -9,10 +9,25 @@
   "nodes": {
     "n0": {
       "lines": [
-        {"who": "them", "text": "Ah, sí."},
-        {"who": "them", "text": "¡No más carruseles!"},
-        {"who": "them", "text": "Ahora, podemos hacer autorreflexiones en el contexto de nuestro mundo mediante simulaciones complejas y un poco de engaño."},
-        {"who": "them", "text": "Y también sentir menos náuseas."}
+        {
+          "who": "them",
+          "text": "Ah, sí.",
+          "panel": {
+            "clip": "ThrongA_Default"
+          }
+        },
+        {
+          "who": "them",
+          "text": "¡No más carruseles!"
+        },
+        {
+          "who": "them",
+          "text": "Ahora, podemos hacer autorreflexiones en el contexto de nuestro mundo mediante simulaciones complejas y un poco de engaño."
+        },
+        {
+          "who": "them",
+          "text": "Y también sentir menos náuseas."
+        }
       ]
     }
   }

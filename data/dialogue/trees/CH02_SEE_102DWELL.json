@@ -9,10 +9,44 @@
   "nodes": {
     "n0": {
       "lines": [
-        {"who": "them", "text": "Bien hecho, {name}, colocaste una vivienda."},
-        {"who": "them", "text": "Las viviendas tienen dos propósitos: alimentan y limpian tropeles."},
-        {"who": "them", "text": "Quizás notaste que nuestro total de gemas disminuyó; se necesita energía para alzar edificios."},
-        {"who": "them", "text": "¡Esperamos continuar con las alzas contigo!"}
+        {
+          "who": "them",
+          "text": "Bien hecho, {name}, colocaste una vivienda.",
+          "panel": {
+            "clip": "ThrongA_Happy",
+            "props": [
+              "dwell"
+            ]
+          }
+        },
+        {
+          "who": "them",
+          "text": "Las viviendas tienen dos propósitos: alimentan y limpian tropeles.",
+          "panel": {
+            "clip": "ThrongA_Happy",
+            "props": [
+              "dwell"
+            ]
+          }
+        },
+        {
+          "who": "them",
+          "text": "Quizás notaste que nuestro total de gemas disminuyó; se necesita energía para alzar edificios.",
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "props": [
+              "gem"
+            ],
+            "mark": "down"
+          }
+        },
+        {
+          "who": "them",
+          "text": "¡Esperamos continuar con las alzas contigo!",
+          "panel": {
+            "clip": "ThrongA_Default"
+          }
+        }
       ]
     }
   }

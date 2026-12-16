@@ -9,72 +9,191 @@
   "nodes": {
     "n0": {
       "lines": [
-        {"who": "them", "text": "Disfrutamos mucho de los teatros, {name}."},
-        {"who": "them", "text": "Pero tenemos la necesidad de consumir una forma de arte menos efímera."},
-        {"who": "them", "text": "Entonces, crearemos una escultura."}
+        {
+          "who": "them",
+          "text": "Disfrutamos mucho de los teatros, {name}.",
+          "panel": {
+            "clip": "ThrongA_Default"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Pero tenemos la necesidad de consumir una forma de arte menos efímera."
+        },
+        {
+          "who": "them",
+          "text": "Entonces, crearemos una escultura.",
+          "panel": {
+            "clip": "ThrongA_Happy",
+            "props": [
+              "statue"
+            ]
+          }
+        }
       ],
       "choices": [
-        {"label": "¡Me encantan las esculturas!", "next": "n_must", "moral": 1, "mutate": "care"},
-        {"label": "Eh... bien.", "next": "n_must", "moral": 0, "mutate": ""}
+        {
+          "label": "¡Me encantan las esculturas!",
+          "next": "n_must",
+          "moral": 1,
+          "mutate": "care"
+        },
+        {
+          "label": "Eh... bien.",
+          "next": "n_must",
+          "moral": 0,
+          "mutate": ""
+        }
       ]
     },
     "n_must": {
       "lines": [
-        {"who": "them", "text": "Hay que hacerlo. Lo sabemos."},
-        {"who": "them", "text": "Pero queremos que también participes."}
+        {
+          "who": "them",
+          "text": "Hay que hacerlo. Lo sabemos."
+        },
+        {
+          "who": "them",
+          "text": "Pero queremos que también participes."
+        }
       ],
       "choices": [
-        {"label": "No me necesitan para eso.", "next": "n_demand", "moral": 0, "mutate": ""},
-        {"label": "¡Aquí estoy!", "next": "n_mat", "moral": 1, "mutate": "care"}
+        {
+          "label": "No me necesitan para eso.",
+          "next": "n_demand",
+          "moral": 0,
+          "mutate": ""
+        },
+        {
+          "label": "¡Aquí estoy!",
+          "next": "n_mat",
+          "moral": 1,
+          "mutate": "care"
+        }
       ]
     },
     "n_demand": {
       "lines": [
-        {"who": "them", "text": "Exigimos tu opinión."},
-        {"who": "them", "text": "¿Qué material debemos usar para esta creación?"},
-        {"who": "them", "text": "¿Madera o huesos?"}
+        {
+          "who": "them",
+          "text": "Exigimos tu opinión."
+        },
+        {
+          "who": "them",
+          "text": "¿Qué material debemos usar para esta creación?"
+        },
+        {
+          "who": "them",
+          "text": "¿Madera o huesos?",
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "scene": "log_bone"
+          }
+        }
       ],
       "choices": [
-        {"label": "Usemos madera, de ser posible.", "next": "n_wood", "moral": 1, "mutate": "care"},
-        {"label": "¡Huesos, huesos, huesos!", "next": "n_bones", "moral": -1, "mutate": "numb"}
+        {
+          "label": "Usemos madera, de ser posible.",
+          "next": "n_wood",
+          "moral": 1,
+          "mutate": "care"
+        },
+        {
+          "label": "¡Huesos, huesos, huesos!",
+          "next": "n_bones",
+          "moral": -1,
+          "mutate": "numb"
+        }
       ]
     },
     "n_mat": {
       "lines": [
-        {"who": "them", "text": "¿Qué material debemos usar para esta creación?"},
-        {"who": "them", "text": "¿Madera o huesos?"}
+        {
+          "who": "them",
+          "text": "¿Qué material debemos usar para esta creación?"
+        },
+        {
+          "who": "them",
+          "text": "¿Madera o huesos?",
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "scene": "log_bone"
+          }
+        }
       ],
       "choices": [
-        {"label": "Usemos madera, de ser posible.", "next": "n_wood", "moral": 1, "mutate": "care"},
-        {"label": "¡Huesos, huesos, huesos!", "next": "n_bones", "moral": -1, "mutate": "numb"}
+        {
+          "label": "Usemos madera, de ser posible.",
+          "next": "n_wood",
+          "moral": 1,
+          "mutate": "care"
+        },
+        {
+          "label": "¡Huesos, huesos, huesos!",
+          "next": "n_bones",
+          "moral": -1,
+          "mutate": "numb"
+        }
       ]
     },
     "n_wood": {
       "lines": [
-        {"who": "them", "text": "Interesante elección."}
+        {
+          "who": "them",
+          "text": "Interesante elección."
+        }
       ]
     },
     "n_bones": {
       "lines": [
-        {"who": "them", "text": "Entendido."}
+        {
+          "who": "them",
+          "text": "Entendido."
+        }
       ],
       "choices": [
-        {"label": "¡Denme ese marfil de tropeles!", "next": "n_pun", "moral": -1, "mutate": "numb"},
-        {"label": "¡Huesa suerte!", "next": "n_pun", "moral": 0, "mutate": ""}
+        {
+          "label": "¡Denme ese marfil de tropeles!",
+          "next": "n_pun",
+          "moral": -1,
+          "mutate": "numb"
+        },
+        {
+          "label": "¡Huesa suerte!",
+          "next": "n_pun",
+          "moral": 0,
+          "mutate": ""
+        }
       ]
     },
     "n_pun": {
       "lines": [
-        {"who": "them", "text": "Comprendemos lo que quieres decir."}
+        {
+          "who": "them",
+          "text": "Comprendemos lo que quieres decir."
+        }
       ],
       "choices": [
-        {"label": "Peroné puedo evitar reírme.", "next": "n_cheer", "moral": 0, "mutate": ""},
-        {"label": "¡Hasta los huesos!", "next": "n_cheer", "moral": 0, "mutate": ""}
+        {
+          "label": "Peroné puedo evitar reírme.",
+          "next": "n_cheer",
+          "moral": 0,
+          "mutate": ""
+        },
+        {
+          "label": "¡Hasta los huesos!",
+          "next": "n_cheer",
+          "moral": 0,
+          "mutate": ""
+        }
       ]
     },
     "n_cheer": {
       "lines": [
-        {"who": "them", "text": "Registramos tu entusiasmo."}
+        {
+          "who": "them",
+          "text": "Registramos tu entusiasmo."
+        }
       ]
     }
   }

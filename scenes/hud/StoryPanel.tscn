@@ -1,0 +1,312 @@
+[gd_scene format=3 uid="uid://waxh0nwe25r7"]
+
+[ext_resource type="Script" uid="uid://clmwdtv2qarfe" path="res://scripts/presentation/hud/story_panel.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://ddow6y2ck2l14" path="res://resources/ui/console/screen_noise.png" id="2_noise"]
+[ext_resource type="Texture2D" uid="uid://bxkf4qie66keg" path="res://resources/ui/console/swirl_left.png" id="3_swirl_l"]
+[ext_resource type="Texture2D" uid="uid://cphvnbdgvapk8" path="res://resources/ui/console/swirl_right.png" id="4_swirl_r"]
+[ext_resource type="Texture2D" uid="uid://c11jeqfpvu6qw" path="res://resources/ui/console/side_glyphs_left_back.png" id="5_side_bl"]
+[ext_resource type="Texture2D" uid="uid://dd7g1sv6y4ysy" path="res://resources/ui/console/side_glyphs_right_back.png" id="6_side_br"]
+[ext_resource type="Texture2D" uid="uid://b1141hs4o2amd" path="res://resources/ui/console/side_glyphs_left_front.png" id="7_side_fl"]
+[ext_resource type="Texture2D" uid="uid://clonyyu4tyn0a" path="res://resources/ui/console/side_glyphs_right_front.png" id="8_side_fr"]
+
+[sub_resource type="Gradient" id="GradEdge"]
+offsets = PackedFloat32Array(0, 0.15, 0.4, 0.7, 1)
+colors = PackedColorArray(0.05, 0.18, 0.1, 0.62, 0.035, 0.12, 0.07, 0.4, 0.02, 0.08, 0.05, 0.18, 0.015, 0.06, 0.05, 0.05, 0.012, 0.055, 0.055, 0)
+
+[sub_resource type="GradientTexture2D" id="TexEdge"]
+gradient = SubResource("GradEdge")
+width = 128
+height = 8
+fill_from = Vector2(0, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="StoryPanel" type="Control" unique_id=1895591449]
+visible = false
+clip_contents = true
+layout_mode = 3
+anchor_right = 0.45
+anchor_bottom = 0.62
+offset_right = -2.0
+offset_bottom = -2.0
+mouse_filter = 2
+script = ExtResource("1_script")
+metadata/pattern = 0
+
+[node name="Frame" type="Control" parent="." unique_id=169308754]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Fill" type="ColorRect" parent="Frame" unique_id=1868916823]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.012, 0.055, 0.055, 0.97)
+
+[node name="RuleTop" type="ColorRect" parent="Frame" unique_id=546642491]
+layout_mode = 0
+anchor_right = 1.0
+offset_bottom = 2.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0, 0.8784314, 0, 1)
+
+[node name="RuleBottom" type="ColorRect" parent="Frame" unique_id=1692569428]
+layout_mode = 0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0, 0.8784314, 0, 1)
+
+[node name="RuleLeft" type="ColorRect" parent="Frame" unique_id=434487032]
+layout_mode = 0
+anchor_bottom = 1.0
+offset_right = 2.0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0.8784314, 0, 1)
+
+[node name="RuleRight" type="ColorRect" parent="Frame" unique_id=1850157171]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -2.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0.8784314, 0, 1)
+
+[node name="Stage" type="Control" parent="." unique_id=1345114479]
+clip_contents = true
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Backdrop" type="ColorRect" parent="Stage" unique_id=1145779231]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.012, 0.055, 0.055, 0.97)
+
+[node name="Noise" type="TextureRect" parent="Stage" unique_id=1080562402]
+modulate = Color(0.18, 0.65, 0.25, 0.22)
+texture_filter = 1
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_noise")
+stretch_mode = 6
+
+[node name="swirl_l" type="TextureRect" parent="Stage" unique_id=232923529]
+modulate = Color(1, 1, 1, 0.28)
+texture_filter = 2
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.16
+anchor_bottom = 1.0
+offset_right = 237.88
+mouse_filter = 2
+texture = ExtResource("3_swirl_l")
+expand_mode = 2
+stretch_mode = 1
+
+[node name="swirl_r" type="TextureRect" parent="Stage" unique_id=1986167143]
+modulate = Color(1, 1, 1, 0.28)
+texture_filter = 2
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.84
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -238.87999
+mouse_filter = 2
+texture = ExtResource("4_swirl_r")
+expand_mode = 3
+stretch_mode = 1
+
+[node name="side_back_l" type="TextureRect" parent="Stage" unique_id=497738453]
+modulate = Color(1, 1, 1, 0.35)
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 50.0
+offset_bottom = -2.0
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("5_side_bl")
+expand_mode = 1
+stretch_mode = 2
+
+[node name="side_back_r" type="TextureRect" parent="Stage" unique_id=599573166]
+modulate = Color(1, 1, 1, 0.35)
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -47.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -2.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("6_side_br")
+expand_mode = 1
+stretch_mode = 2
+
+[node name="side_glyph_l" type="TextureRect" parent="Stage" unique_id=1508795245]
+modulate = Color(1, 1, 1, 0.55)
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 65.0
+offset_bottom = -2.0
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("7_side_fl")
+expand_mode = 1
+stretch_mode = 2
+
+[node name="side_glyph_r" type="TextureRect" parent="Stage" unique_id=1356415183]
+modulate = Color(1, 1, 1, 0.55)
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -49.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -2.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("8_side_fr")
+expand_mode = 1
+stretch_mode = 2
+
+[node name="EdgeGlowL" type="TextureRect" parent="Stage" unique_id=1827896474]
+texture_filter = 2
+layout_mode = 0
+anchor_right = 0.4
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("TexEdge")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="EdgeGlowR" type="TextureRect" parent="Stage" unique_id=892468459]
+texture_filter = 2
+layout_mode = 0
+anchor_left = 0.6
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("TexEdge")
+expand_mode = 1
+stretch_mode = 1
+flip_h = true
+
+[node name="Dust" type="Control" parent="Stage" unique_id=848340187]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="FullPicture" type="TextureRect" parent="Stage" unique_id=1735943799]
+visible = false
+texture_filter = 1
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Props" type="HBoxContainer" parent="Stage" unique_id=1616454197]
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -90.0
+offset_top = 10.0
+offset_right = 90.0
+offset_bottom = 50.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Throng" type="TextureRect" parent="Stage" unique_id=1828136819]
+texture_filter = 1
+layout_mode = 0
+offset_left = 100.0
+offset_top = 70.0
+offset_right = 172.0
+offset_bottom = 142.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SceneRoot" type="Control" parent="Stage" unique_id=1930154776]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="OpenLine" type="ColorRect" parent="." unique_id=355500459]
+visible = false
+z_index = 20
+layout_mode = 0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 24.0
+offset_top = -1.0
+offset_right = -24.0
+offset_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.95, 0.95, 0.55, 1)

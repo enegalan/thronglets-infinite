@@ -116,6 +116,31 @@ static func lines_of(session: Dictionary) -> Array:
 	return out
 
 
+## Picture-panel dict for the part-two console, sticky across lines with no panel key.
+## [param reveal] is how many characters of the typewriter are shown; panel updates as
+## each colony line becomes visible. Empty when the node has no panel data yet.
+static func panel_of(session: Dictionary, reveal: int = 999999) -> Dictionary:
+	ensure()
+	var tree: Dictionary = trees.get(str(session.get("tree", "")), {})
+	var node: Dictionary = _node(tree, str(session.get("node", "")))
+	var panel: Dictionary = {}
+	var shown := 0
+	for row in node.get("lines", []):
+		if not (row is Dictionary) or str(row.get("who", "them")) == "player":
+			continue
+		var text := str(row.get("text", "")).strip_edges()
+		if text == "":
+			continue
+		var line := "> %s" % text
+		if row.has("panel") and row.panel is Dictionary:
+			if reveal >= shown:
+				panel = (row.panel as Dictionary).duplicate(true)
+		shown += line.length() + 1
+		if reveal < shown:
+			break
+	return panel
+
+
 ## Formats the running session log as displayable transcript text.
 static func log_text(session: Dictionary) -> String:
 	var rows: Array = session.get("log", [])
