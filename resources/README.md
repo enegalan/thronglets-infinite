@@ -17,7 +17,7 @@ Every asset the game loads at runtime. Copy new art and sound here from `referen
 | `video/` | Story clips and the boot logo |
 | `tiles/` | Terrain tileset and tile overlays |
 | `structures/` | Building sprites (`buildings/`) and the 16 px icon atlas |
-| `sprites/world/` | Thronglet, prop and effect frames drawn in the world (see below) |
+| `sprites/world/` | Everything drawn in the world: `thronglet/`, `props/`, `tools/`, `fx/`, `shadows/` (see below) |
 | `ui/<screen>/` | Interface art, one folder per screen or widget: `common`, `console`, `faces`, `hud`, `icons`, `market`, `menu`, `settings`, `toolbar`, `tooltip`, `tutorial`, `video` |
 
 ## Naming
@@ -33,6 +33,15 @@ Every asset the game loads at runtime. Copy new art and sound here from `referen
 - **Animation:** add a folder with numbered frames next to the others of its kind.
 - **Model:** add a folder under `models/` with the model and its textures.
 
-## Not yet in this layout
+## World sprites
 
-`sprites/world/world_cells/` and `world_cells_dirt/` still hold frames numbered by their place in the original world sheet (`0024.png` … `0860.png`; 0–23 were terrain tiles, now in `tiles/`). The code reads them by number through `AssetFrames`, `ThrongClips` and `24 + icon id`. Moving them to named folders is the next step.
+Every image in `sprites/world/` is a 128×128 PNG drawn bottom-centered, with its dirt mask next to it as `<name>_dirt.png` (for example `thronglet/sing_b/00.png` and `00_dirt.png`).
+
+- `thronglet/<clip>/`: one folder per thronglet animation.
+- `props/<prop>/`: `small.png` (carried or held), `big.png` (placed in the world) and any extra frames, such as `apple/bitten/` or `egg/hatch/`.
+- `tools/<tool>/`: `small.png` and its `use/` loop.
+- `fx/`: effects. `shadows/`: ground shadows.
+
+The code refers to these images by frame id, a number kept from the original world sheet: `AssetFrames`, `ThrongClips.CLIPS`, and props at `24 + icon id` (small) or `96 + row` (big). `world_frames.tres` lists each image or folder with the id it starts at (`first`), its `path` and its frame `count`; open it in the Godot inspector to see or edit it.
+
+To add a world animation: add its folder of numbered frames, add a clip to `world_frames.tres` whose `first` is past the highest id in use, then register that id in `AssetFrames` or `ThrongClips`.

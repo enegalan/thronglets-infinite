@@ -1,0 +1,1212 @@
+[gd_resource type="Resource" script_class="WorldFrameTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/world_frame_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/data/world_clip.gd" id="2_clip"]
+
+[sub_resource type="Resource" id="clip_24"]
+script = ExtResource("2_clip")
+first = 24
+path = "props/apple/small.png"
+
+[sub_resource type="Resource" id="clip_25"]
+script = ExtResource("2_clip")
+first = 25
+path = "props/ball/small.png"
+
+[sub_resource type="Resource" id="clip_26"]
+script = ExtResource("2_clip")
+first = 26
+path = "props/tree/small.png"
+
+[sub_resource type="Resource" id="clip_27"]
+script = ExtResource("2_clip")
+first = 27
+path = "props/stump/small.png"
+
+[sub_resource type="Resource" id="clip_28"]
+script = ExtResource("2_clip")
+first = 28
+path = "props/rock/small.png"
+
+[sub_resource type="Resource" id="clip_29"]
+script = ExtResource("2_clip")
+first = 29
+path = "props/ore_rock/small.png"
+
+[sub_resource type="Resource" id="clip_30"]
+script = ExtResource("2_clip")
+first = 30
+path = "props/ore_node/small.png"
+
+[sub_resource type="Resource" id="clip_31"]
+script = ExtResource("2_clip")
+first = 31
+path = "props/super_node/small.png"
+
+[sub_resource type="Resource" id="clip_32"]
+script = ExtResource("2_clip")
+first = 32
+path = "props/wood/small.png"
+
+[sub_resource type="Resource" id="clip_33"]
+script = ExtResource("2_clip")
+first = 33
+path = "props/bone/small.png"
+
+[sub_resource type="Resource" id="clip_34"]
+script = ExtResource("2_clip")
+first = 34
+path = "props/ore/small.png"
+
+[sub_resource type="Resource" id="clip_35"]
+script = ExtResource("2_clip")
+first = 35
+path = "props/apple_tree/small.png"
+
+[sub_resource type="Resource" id="clip_36"]
+script = ExtResource("2_clip")
+first = 36
+path = "props/tub/small.png"
+
+[sub_resource type="Resource" id="clip_37"]
+script = ExtResource("2_clip")
+first = 37
+path = "props/roundabout/small.png"
+
+[sub_resource type="Resource" id="clip_38"]
+script = ExtResource("2_clip")
+first = 38
+path = "props/dwelling/small.png"
+
+[sub_resource type="Resource" id="clip_39"]
+script = ExtResource("2_clip")
+first = 39
+path = "props/fancy_dwelling/small.png"
+
+[sub_resource type="Resource" id="clip_40"]
+script = ExtResource("2_clip")
+first = 40
+path = "props/mine/small.png"
+
+[sub_resource type="Resource" id="clip_41"]
+script = ExtResource("2_clip")
+first = 41
+path = "props/mine2/small.png"
+
+[sub_resource type="Resource" id="clip_42"]
+script = ExtResource("2_clip")
+first = 42
+path = "props/factory/small.png"
+
+[sub_resource type="Resource" id="clip_43"]
+script = ExtResource("2_clip")
+first = 43
+path = "props/factory2/small.png"
+
+[sub_resource type="Resource" id="clip_44"]
+script = ExtResource("2_clip")
+first = 44
+path = "props/theatre/small.png"
+
+[sub_resource type="Resource" id="clip_46"]
+script = ExtResource("2_clip")
+first = 46
+path = "props/market/small.png"
+
+[sub_resource type="Resource" id="clip_47"]
+script = ExtResource("2_clip")
+first = 47
+path = "props/flower/small.png"
+
+[sub_resource type="Resource" id="clip_48"]
+script = ExtResource("2_clip")
+first = 48
+path = "props/statue/small.png"
+
+[sub_resource type="Resource" id="clip_49"]
+script = ExtResource("2_clip")
+first = 49
+path = "props/monolith/small.png"
+
+[sub_resource type="Resource" id="clip_51"]
+script = ExtResource("2_clip")
+first = 51
+path = "props/goo/small.png"
+
+[sub_resource type="Resource" id="clip_52"]
+script = ExtResource("2_clip")
+first = 52
+path = "tools/hand/small.png"
+
+[sub_resource type="Resource" id="clip_53"]
+script = ExtResource("2_clip")
+first = 53
+path = "tools/axe/small.png"
+
+[sub_resource type="Resource" id="clip_54"]
+script = ExtResource("2_clip")
+first = 54
+path = "tools/hammer/small.png"
+
+[sub_resource type="Resource" id="clip_55"]
+script = ExtResource("2_clip")
+first = 55
+path = "tools/sponge/small.png"
+
+[sub_resource type="Resource" id="clip_56"]
+script = ExtResource("2_clip")
+first = 56
+path = "tools/pick/small.png"
+
+[sub_resource type="Resource" id="clip_57"]
+script = ExtResource("2_clip")
+first = 57
+path = "tools/bug/small.png"
+
+[sub_resource type="Resource" id="clip_58"]
+script = ExtResource("2_clip")
+first = 58
+path = "tools/grab/small.png"
+
+[sub_resource type="Resource" id="clip_59"]
+script = ExtResource("2_clip")
+first = 59
+path = "tools/saw/small.png"
+
+[sub_resource type="Resource" id="clip_60"]
+script = ExtResource("2_clip")
+first = 60
+path = "tools/mop/small.png"
+
+[sub_resource type="Resource" id="clip_61"]
+script = ExtResource("2_clip")
+first = 61
+path = "tools/swarm/small.png"
+
+[sub_resource type="Resource" id="clip_63"]
+script = ExtResource("2_clip")
+first = 63
+path = "props/gem/small.png"
+
+[sub_resource type="Resource" id="clip_64"]
+script = ExtResource("2_clip")
+first = 64
+path = "props/egg/small.png"
+
+[sub_resource type="Resource" id="clip_65"]
+script = ExtResource("2_clip")
+first = 65
+path = "fx/chop.png"
+
+[sub_resource type="Resource" id="clip_66"]
+script = ExtResource("2_clip")
+first = 66
+path = "fx/hammer_hit.png"
+
+[sub_resource type="Resource" id="clip_67"]
+script = ExtResource("2_clip")
+first = 67
+path = "fx/sparkle.png"
+
+[sub_resource type="Resource" id="clip_69"]
+script = ExtResource("2_clip")
+first = 69
+path = "fx/bubbles.png"
+
+[sub_resource type="Resource" id="clip_70"]
+script = ExtResource("2_clip")
+first = 70
+path = "fx/blood_splat.png"
+
+[sub_resource type="Resource" id="clip_71"]
+script = ExtResource("2_clip")
+first = 71
+path = "props/big_rock/small.png"
+
+[sub_resource type="Resource" id="clip_72"]
+script = ExtResource("2_clip")
+first = 72
+path = "props/dead_tree/a.png"
+
+[sub_resource type="Resource" id="clip_73"]
+script = ExtResource("2_clip")
+first = 73
+path = "props/dead_tree/b.png"
+
+[sub_resource type="Resource" id="clip_74"]
+script = ExtResource("2_clip")
+first = 74
+path = "props/ore_mega/small.png"
+
+[sub_resource type="Resource" id="clip_75"]
+script = ExtResource("2_clip")
+first = 75
+path = "props/ore_super/small.png"
+
+[sub_resource type="Resource" id="clip_76"]
+script = ExtResource("2_clip")
+first = 76
+path = "props/ore_ultra/small.png"
+
+[sub_resource type="Resource" id="clip_77"]
+script = ExtResource("2_clip")
+first = 77
+path = "props/wood_statue/small.png"
+
+[sub_resource type="Resource" id="clip_78"]
+script = ExtResource("2_clip")
+first = 78
+path = "props/fire/small.png"
+
+[sub_resource type="Resource" id="clip_79"]
+script = ExtResource("2_clip")
+first = 79
+path = "props/totem/small.png"
+
+[sub_resource type="Resource" id="clip_80"]
+script = ExtResource("2_clip")
+first = 80
+path = "props/curer/small.png"
+
+[sub_resource type="Resource" id="clip_81"]
+script = ExtResource("2_clip")
+first = 81
+path = "props/jack/small.png"
+
+[sub_resource type="Resource" id="clip_82"]
+script = ExtResource("2_clip")
+first = 82
+path = "props/superbug/small.png"
+
+[sub_resource type="Resource" id="clip_85"]
+script = ExtResource("2_clip")
+first = 85
+path = "props/mine_stump/small.png"
+
+[sub_resource type="Resource" id="clip_86"]
+script = ExtResource("2_clip")
+first = 86
+path = "props/mine_node/small.png"
+
+[sub_resource type="Resource" id="clip_87"]
+script = ExtResource("2_clip")
+first = 87
+path = "props/egg/small_hatch"
+count = 5
+
+[sub_resource type="Resource" id="clip_92"]
+script = ExtResource("2_clip")
+first = 92
+path = "props/apple/bitten"
+count = 3
+
+[sub_resource type="Resource" id="clip_96"]
+script = ExtResource("2_clip")
+first = 96
+path = "props/tree/big.png"
+
+[sub_resource type="Resource" id="clip_97"]
+script = ExtResource("2_clip")
+first = 97
+path = "props/rock/big.png"
+
+[sub_resource type="Resource" id="clip_98"]
+script = ExtResource("2_clip")
+first = 98
+path = "props/ore_rock/big.png"
+
+[sub_resource type="Resource" id="clip_99"]
+script = ExtResource("2_clip")
+first = 99
+path = "props/ore_node/big.png"
+
+[sub_resource type="Resource" id="clip_100"]
+script = ExtResource("2_clip")
+first = 100
+path = "props/super_node/big.png"
+
+[sub_resource type="Resource" id="clip_101"]
+script = ExtResource("2_clip")
+first = 101
+path = "props/apple_tree/big.png"
+
+[sub_resource type="Resource" id="clip_102"]
+script = ExtResource("2_clip")
+first = 102
+path = "props/tub/big.png"
+
+[sub_resource type="Resource" id="clip_103"]
+script = ExtResource("2_clip")
+first = 103
+path = "props/roundabout/big.png"
+
+[sub_resource type="Resource" id="clip_104"]
+script = ExtResource("2_clip")
+first = 104
+path = "props/dwelling/big.png"
+
+[sub_resource type="Resource" id="clip_105"]
+script = ExtResource("2_clip")
+first = 105
+path = "props/fancy_dwelling/big.png"
+
+[sub_resource type="Resource" id="clip_106"]
+script = ExtResource("2_clip")
+first = 106
+path = "props/mine/big.png"
+
+[sub_resource type="Resource" id="clip_107"]
+script = ExtResource("2_clip")
+first = 107
+path = "props/mine2/big.png"
+
+[sub_resource type="Resource" id="clip_108"]
+script = ExtResource("2_clip")
+first = 108
+path = "props/factory/big.png"
+
+[sub_resource type="Resource" id="clip_109"]
+script = ExtResource("2_clip")
+first = 109
+path = "props/factory2/big.png"
+
+[sub_resource type="Resource" id="clip_110"]
+script = ExtResource("2_clip")
+first = 110
+path = "props/theatre/big.png"
+
+[sub_resource type="Resource" id="clip_111"]
+script = ExtResource("2_clip")
+first = 111
+path = "props/market/big.png"
+
+[sub_resource type="Resource" id="clip_112"]
+script = ExtResource("2_clip")
+first = 112
+path = "props/monolith/big.png"
+
+[sub_resource type="Resource" id="clip_113"]
+script = ExtResource("2_clip")
+first = 113
+path = "props/statue/big.png"
+
+[sub_resource type="Resource" id="clip_114"]
+script = ExtResource("2_clip")
+first = 114
+path = "props/goo/big.png"
+
+[sub_resource type="Resource" id="clip_115"]
+script = ExtResource("2_clip")
+first = 115
+path = "props/big_rock/big.png"
+
+[sub_resource type="Resource" id="clip_118"]
+script = ExtResource("2_clip")
+first = 118
+path = "props/ore_mega/big.png"
+
+[sub_resource type="Resource" id="clip_119"]
+script = ExtResource("2_clip")
+first = 119
+path = "props/ore_super/big.png"
+
+[sub_resource type="Resource" id="clip_120"]
+script = ExtResource("2_clip")
+first = 120
+path = "props/ore_ultra/big.png"
+
+[sub_resource type="Resource" id="clip_121"]
+script = ExtResource("2_clip")
+first = 121
+path = "props/wood_statue/big.png"
+
+[sub_resource type="Resource" id="clip_122"]
+script = ExtResource("2_clip")
+first = 122
+path = "props/fire/big.png"
+
+[sub_resource type="Resource" id="clip_123"]
+script = ExtResource("2_clip")
+first = 123
+path = "props/totem/big.png"
+
+[sub_resource type="Resource" id="clip_124"]
+script = ExtResource("2_clip")
+first = 124
+path = "props/curer/big.png"
+
+[sub_resource type="Resource" id="clip_125"]
+script = ExtResource("2_clip")
+first = 125
+path = "props/jack/big.png"
+
+[sub_resource type="Resource" id="clip_126"]
+script = ExtResource("2_clip")
+first = 126
+path = "props/superbug/big.png"
+
+[sub_resource type="Resource" id="clip_127"]
+script = ExtResource("2_clip")
+first = 127
+path = "props/mine_stump/big.png"
+
+[sub_resource type="Resource" id="clip_128"]
+script = ExtResource("2_clip")
+first = 128
+path = "props/mine_node/big.png"
+
+[sub_resource type="Resource" id="clip_140"]
+script = ExtResource("2_clip")
+first = 140
+path = "fx/embers_small"
+count = 4
+
+[sub_resource type="Resource" id="clip_144"]
+script = ExtResource("2_clip")
+first = 144
+path = "thronglet/angry_at_player"
+count = 3
+
+[sub_resource type="Resource" id="clip_147"]
+script = ExtResource("2_clip")
+first = 147
+path = "thronglet/bones"
+
+[sub_resource type="Resource" id="clip_148"]
+script = ExtResource("2_clip")
+first = 148
+path = "thronglet/bored_kick_rock"
+count = 14
+
+[sub_resource type="Resource" id="clip_162"]
+script = ExtResource("2_clip")
+first = 162
+path = "thronglet/celebrate"
+count = 9
+
+[sub_resource type="Resource" id="clip_171"]
+script = ExtResource("2_clip")
+first = 171
+path = "thronglet/dead_001"
+
+[sub_resource type="Resource" id="clip_172"]
+script = ExtResource("2_clip")
+first = 172
+path = "thronglet/dead_002"
+
+[sub_resource type="Resource" id="clip_173"]
+script = ExtResource("2_clip")
+first = 173
+path = "thronglet/deep_thought"
+count = 3
+
+[sub_resource type="Resource" id="clip_176"]
+script = ExtResource("2_clip")
+first = 176
+path = "thronglet/default"
+
+[sub_resource type="Resource" id="clip_177"]
+script = ExtResource("2_clip")
+first = 177
+path = "thronglet/default_blink"
+
+[sub_resource type="Resource" id="clip_178"]
+script = ExtResource("2_clip")
+first = 178
+path = "thronglet/default_ghost"
+
+[sub_resource type="Resource" id="clip_179"]
+script = ExtResource("2_clip")
+first = 179
+path = "thronglet/deflesh"
+count = 24
+
+[sub_resource type="Resource" id="clip_203"]
+script = ExtResource("2_clip")
+first = 203
+path = "thronglet/drop_prop"
+count = 4
+
+[sub_resource type="Resource" id="clip_207"]
+script = ExtResource("2_clip")
+first = 207
+path = "thronglet/ear_wiggle_low"
+count = 8
+
+[sub_resource type="Resource" id="clip_215"]
+script = ExtResource("2_clip")
+first = 215
+path = "thronglet/ear_wiggle_stand"
+count = 4
+
+[sub_resource type="Resource" id="clip_219"]
+script = ExtResource("2_clip")
+first = 219
+path = "thronglet/eat"
+count = 2
+
+[sub_resource type="Resource" id="clip_221"]
+script = ExtResource("2_clip")
+first = 221
+path = "thronglet/freak_out"
+count = 10
+
+[sub_resource type="Resource" id="clip_231"]
+script = ExtResource("2_clip")
+first = 231
+path = "thronglet/small_walk"
+count = 2
+
+[sub_resource type="Resource" id="clip_233"]
+script = ExtResource("2_clip")
+first = 233
+path = "thronglet/grumpy"
+
+[sub_resource type="Resource" id="clip_234"]
+script = ExtResource("2_clip")
+first = 234
+path = "thronglet/happy"
+count = 5
+
+[sub_resource type="Resource" id="clip_239"]
+script = ExtResource("2_clip")
+first = 239
+path = "thronglet/happy_walk"
+count = 2
+
+[sub_resource type="Resource" id="clip_241"]
+script = ExtResource("2_clip")
+first = 241
+path = "thronglet/impactful_explanation"
+count = 3
+
+[sub_resource type="Resource" id="clip_244"]
+script = ExtResource("2_clip")
+first = 244
+path = "thronglet/in_awe"
+count = 4
+
+[sub_resource type="Resource" id="clip_248"]
+script = ExtResource("2_clip")
+first = 248
+path = "thronglet/jump"
+
+[sub_resource type="Resource" id="clip_249"]
+script = ExtResource("2_clip")
+first = 249
+path = "thronglet/jump_ear_wiggle"
+count = 5
+
+[sub_resource type="Resource" id="clip_254"]
+script = ExtResource("2_clip")
+first = 254
+path = "thronglet/jump_blink"
+
+[sub_resource type="Resource" id="clip_255"]
+script = ExtResource("2_clip")
+first = 255
+path = "thronglet/jump_high"
+
+[sub_resource type="Resource" id="clip_256"]
+script = ExtResource("2_clip")
+first = 256
+path = "thronglet/jump_variant_a"
+count = 10
+
+[sub_resource type="Resource" id="clip_266"]
+script = ExtResource("2_clip")
+first = 266
+path = "thronglet/lift_prop"
+count = 7
+
+[sub_resource type="Resource" id="clip_273"]
+script = ExtResource("2_clip")
+first = 273
+path = "thronglet/lift_prop_walk"
+count = 2
+
+[sub_resource type="Resource" id="clip_275"]
+script = ExtResource("2_clip")
+first = 275
+path = "thronglet/look_at_player_happy_nod"
+count = 10
+
+[sub_resource type="Resource" id="clip_285"]
+script = ExtResource("2_clip")
+first = 285
+path = "thronglet/mitosis_cutscene"
+count = 34
+
+[sub_resource type="Resource" id="clip_319"]
+script = ExtResource("2_clip")
+first = 319
+path = "thronglet/mitosis"
+count = 36
+
+[sub_resource type="Resource" id="clip_355"]
+script = ExtResource("2_clip")
+first = 355
+path = "thronglet/panic_run"
+count = 4
+
+[sub_resource type="Resource" id="clip_359"]
+script = ExtResource("2_clip")
+first = 359
+path = "thronglet/panic_run_fire"
+count = 4
+
+[sub_resource type="Resource" id="clip_363"]
+script = ExtResource("2_clip")
+first = 363
+path = "thronglet/pickaxe"
+count = 9
+
+[sub_resource type="Resource" id="clip_372"]
+script = ExtResource("2_clip")
+first = 372
+path = "thronglet/possessed_antenna_spin_ear"
+count = 6
+
+[sub_resource type="Resource" id="clip_378"]
+script = ExtResource("2_clip")
+first = 378
+path = "thronglet/possessed_antenna_spin_talk"
+count = 6
+
+[sub_resource type="Resource" id="clip_384"]
+script = ExtResource("2_clip")
+first = 384
+path = "thronglet/possessed_antenna_spin"
+count = 6
+
+[sub_resource type="Resource" id="clip_390"]
+script = ExtResource("2_clip")
+first = 390
+path = "thronglet/possessed_ear_raise"
+count = 6
+
+[sub_resource type="Resource" id="clip_396"]
+script = ExtResource("2_clip")
+first = 396
+path = "thronglet/puppy_dog_eyes"
+count = 4
+
+[sub_resource type="Resource" id="clip_400"]
+script = ExtResource("2_clip")
+first = 400
+path = "thronglet/react_to_kill"
+count = 6
+
+[sub_resource type="Resource" id="clip_406"]
+script = ExtResource("2_clip")
+first = 406
+path = "thronglet/rotund"
+count = 4
+
+[sub_resource type="Resource" id="clip_410"]
+script = ExtResource("2_clip")
+first = 410
+path = "thronglet/roundabout"
+count = 8
+
+[sub_resource type="Resource" id="clip_418"]
+script = ExtResource("2_clip")
+first = 418
+path = "thronglet/sad"
+count = 7
+
+[sub_resource type="Resource" id="clip_425"]
+script = ExtResource("2_clip")
+first = 425
+path = "thronglet/sad_walk"
+count = 2
+
+[sub_resource type="Resource" id="clip_427"]
+script = ExtResource("2_clip")
+first = 427
+path = "thronglet/shrug"
+count = 4
+
+[sub_resource type="Resource" id="clip_431"]
+script = ExtResource("2_clip")
+first = 431
+path = "thronglet/sing_to_thronglet"
+count = 6
+
+[sub_resource type="Resource" id="clip_437"]
+script = ExtResource("2_clip")
+first = 437
+path = "thronglet/skeptical_to_player"
+count = 3
+
+[sub_resource type="Resource" id="clip_440"]
+script = ExtResource("2_clip")
+first = 440
+path = "thronglet/sophisticated"
+
+[sub_resource type="Resource" id="clip_441"]
+script = ExtResource("2_clip")
+first = 441
+path = "thronglet/squint"
+count = 3
+
+[sub_resource type="Resource" id="clip_444"]
+script = ExtResource("2_clip")
+first = 444
+path = "thronglet/step"
+count = 4
+
+[sub_resource type="Resource" id="clip_448"]
+script = ExtResource("2_clip")
+first = 448
+path = "thronglet/talk"
+count = 6
+
+[sub_resource type="Resource" id="clip_454"]
+script = ExtResource("2_clip")
+first = 454
+path = "thronglet/talk_to_other_thronglet"
+count = 3
+
+[sub_resource type="Resource" id="clip_457"]
+script = ExtResource("2_clip")
+first = 457
+path = "thronglet/talk_blink"
+count = 8
+
+[sub_resource type="Resource" id="clip_465"]
+script = ExtResource("2_clip")
+first = 465
+path = "thronglet/talk_ear_offset"
+count = 5
+
+[sub_resource type="Resource" id="clip_470"]
+script = ExtResource("2_clip")
+first = 470
+path = "thronglet/talk_eye_roll"
+count = 7
+
+[sub_resource type="Resource" id="clip_477"]
+script = ExtResource("2_clip")
+first = 477
+path = "thronglet/talk_hands_back"
+count = 6
+
+[sub_resource type="Resource" id="clip_483"]
+script = ExtResource("2_clip")
+first = 483
+path = "thronglet/talk_low"
+count = 6
+
+[sub_resource type="Resource" id="clip_489"]
+script = ExtResource("2_clip")
+first = 489
+path = "thronglet/talk_off_center"
+count = 6
+
+[sub_resource type="Resource" id="clip_495"]
+script = ExtResource("2_clip")
+first = 495
+path = "thronglet/talk_scratch_arm"
+count = 9
+
+[sub_resource type="Resource" id="clip_504"]
+script = ExtResource("2_clip")
+first = 504
+path = "thronglet/talk_tall"
+count = 6
+
+[sub_resource type="Resource" id="clip_510"]
+script = ExtResource("2_clip")
+first = 510
+path = "thronglet/b_sing_to_thronglet"
+count = 8
+
+[sub_resource type="Resource" id="clip_518"]
+script = ExtResource("2_clip")
+first = 518
+path = "thronglet/b_talk_to_other_thronglet"
+count = 3
+
+[sub_resource type="Resource" id="clip_521"]
+script = ExtResource("2_clip")
+first = 521
+path = "thronglet/c_sing_to_thronglet"
+count = 8
+
+[sub_resource type="Resource" id="clip_529"]
+script = ExtResource("2_clip")
+first = 529
+path = "thronglet/c_talk_to_other_thronglet"
+count = 3
+
+[sub_resource type="Resource" id="clip_532"]
+script = ExtResource("2_clip")
+first = 532
+path = "thronglet/d_sing_to_thronglet"
+count = 9
+
+[sub_resource type="Resource" id="clip_541"]
+script = ExtResource("2_clip")
+first = 541
+path = "thronglet/d_talk_to_other_thronglet"
+count = 3
+
+[sub_resource type="Resource" id="clip_544"]
+script = ExtResource("2_clip")
+first = 544
+path = "thronglet/e_sing_to_thronglet"
+count = 8
+
+[sub_resource type="Resource" id="clip_552"]
+script = ExtResource("2_clip")
+first = 552
+path = "thronglet/e_talk_to_other_thronglet_alt"
+count = 3
+
+[sub_resource type="Resource" id="clip_555"]
+script = ExtResource("2_clip")
+first = 555
+path = "thronglet/e_talk_to_other_thronglet"
+count = 3
+
+[sub_resource type="Resource" id="clip_558"]
+script = ExtResource("2_clip")
+first = 558
+path = "thronglet/flying"
+count = 9
+
+[sub_resource type="Resource" id="clip_567"]
+script = ExtResource("2_clip")
+first = 567
+path = "thronglet/fall_in_bath"
+count = 8
+
+[sub_resource type="Resource" id="clip_575"]
+script = ExtResource("2_clip")
+first = 575
+path = "thronglet/grumpy3"
+count = 2
+
+[sub_resource type="Resource" id="clip_577"]
+script = ExtResource("2_clip")
+first = 577
+path = "thronglet/grumpy_sheet"
+count = 3
+
+[sub_resource type="Resource" id="clip_580"]
+script = ExtResource("2_clip")
+first = 580
+path = "thronglet/idle_antenna_spin_eyes_closed"
+count = 4
+
+[sub_resource type="Resource" id="clip_584"]
+script = ExtResource("2_clip")
+first = 584
+path = "thronglet/idle_antenna_spin"
+count = 4
+
+[sub_resource type="Resource" id="clip_588"]
+script = ExtResource("2_clip")
+first = 588
+path = "thronglet/idle_back_turned"
+
+[sub_resource type="Resource" id="clip_589"]
+script = ExtResource("2_clip")
+first = 589
+path = "thronglet/idle_ears_up"
+
+[sub_resource type="Resource" id="clip_590"]
+script = ExtResource("2_clip")
+first = 590
+path = "thronglet/idle_eyes_direction"
+count = 8
+
+[sub_resource type="Resource" id="clip_598"]
+script = ExtResource("2_clip")
+first = 598
+path = "thronglet/outline"
+
+[sub_resource type="Resource" id="clip_599"]
+script = ExtResource("2_clip")
+first = 599
+path = "thronglet/prop_blood_a"
+
+[sub_resource type="Resource" id="clip_600"]
+script = ExtResource("2_clip")
+first = 600
+path = "thronglet/prop_shadow_a"
+
+[sub_resource type="Resource" id="clip_601"]
+script = ExtResource("2_clip")
+first = 601
+path = "thronglet/front"
+
+[sub_resource type="Resource" id="clip_602"]
+script = ExtResource("2_clip")
+first = 602
+path = "thronglet/sarcastic_squint2"
+count = 3
+
+[sub_resource type="Resource" id="clip_605"]
+script = ExtResource("2_clip")
+first = 605
+path = "thronglet/sarcastic_squint3"
+count = 2
+
+[sub_resource type="Resource" id="clip_607"]
+script = ExtResource("2_clip")
+first = 607
+path = "thronglet/sing_b"
+count = 8
+
+[sub_resource type="Resource" id="clip_615"]
+script = ExtResource("2_clip")
+first = 615
+path = "thronglet/sing_c"
+count = 9
+
+[sub_resource type="Resource" id="clip_624"]
+script = ExtResource("2_clip")
+first = 624
+path = "thronglet/sing_d"
+count = 9
+
+[sub_resource type="Resource" id="clip_633"]
+script = ExtResource("2_clip")
+first = 633
+path = "thronglet/sing_e"
+count = 8
+
+[sub_resource type="Resource" id="clip_641"]
+script = ExtResource("2_clip")
+first = 641
+path = "thronglet/sing"
+count = 6
+
+[sub_resource type="Resource" id="clip_647"]
+script = ExtResource("2_clip")
+first = 647
+path = "thronglet/sophisticated2"
+count = 3
+
+[sub_resource type="Resource" id="clip_650"]
+script = ExtResource("2_clip")
+first = 650
+path = "thronglet/sophisticated3"
+count = 2
+
+[sub_resource type="Resource" id="clip_652"]
+script = ExtResource("2_clip")
+first = 652
+path = "thronglet/think"
+count = 5
+
+[sub_resource type="Resource" id="clip_657"]
+script = ExtResource("2_clip")
+first = 657
+path = "thronglet/think_twiddle_thumbs"
+count = 7
+
+[sub_resource type="Resource" id="clip_664"]
+script = ExtResource("2_clip")
+first = 664
+path = "thronglet/walk_back_anim"
+count = 5
+
+[sub_resource type="Resource" id="clip_669"]
+script = ExtResource("2_clip")
+first = 669
+path = "thronglet/walk_anim"
+count = 5
+
+[sub_resource type="Resource" id="clip_674"]
+script = ExtResource("2_clip")
+first = 674
+path = "thronglet/walk_homed"
+count = 5
+
+[sub_resource type="Resource" id="clip_679"]
+script = ExtResource("2_clip")
+first = 679
+path = "thronglet/ghost_glow"
+
+[sub_resource type="Resource" id="clip_680"]
+script = ExtResource("2_clip")
+first = 680
+path = "fx/bubble"
+count = 3
+
+[sub_resource type="Resource" id="clip_683"]
+script = ExtResource("2_clip")
+first = 683
+path = "fx/bubble_light"
+count = 3
+
+[sub_resource type="Resource" id="clip_686"]
+script = ExtResource("2_clip")
+first = 686
+path = "fx/clean"
+count = 2
+
+[sub_resource type="Resource" id="clip_688"]
+script = ExtResource("2_clip")
+first = 688
+path = "fx/splash"
+count = 3
+
+[sub_resource type="Resource" id="clip_691"]
+script = ExtResource("2_clip")
+first = 691
+path = "fx/smoke"
+count = 13
+
+[sub_resource type="Resource" id="clip_704"]
+script = ExtResource("2_clip")
+first = 704
+path = "fx/aura"
+
+[sub_resource type="Resource" id="clip_705"]
+script = ExtResource("2_clip")
+first = 705
+path = "fx/spark"
+
+[sub_resource type="Resource" id="clip_706"]
+script = ExtResource("2_clip")
+first = 706
+path = "fx/glitch"
+count = 3
+
+[sub_resource type="Resource" id="clip_709"]
+script = ExtResource("2_clip")
+first = 709
+path = "fx/tile_glitch"
+count = 4
+
+[sub_resource type="Resource" id="clip_713"]
+script = ExtResource("2_clip")
+first = 713
+path = "tools/hand/cursor"
+count = 4
+
+[sub_resource type="Resource" id="clip_717"]
+script = ExtResource("2_clip")
+first = 717
+path = "fx/fire"
+count = 15
+
+[sub_resource type="Resource" id="clip_732"]
+script = ExtResource("2_clip")
+first = 732
+path = "fx/suds"
+
+[sub_resource type="Resource" id="clip_733"]
+script = ExtResource("2_clip")
+first = 733
+path = "fx/fumes"
+count = 8
+
+[sub_resource type="Resource" id="clip_741"]
+script = ExtResource("2_clip")
+first = 741
+path = "fx/fire_blob"
+count = 8
+
+[sub_resource type="Resource" id="clip_749"]
+script = ExtResource("2_clip")
+first = 749
+path = "fx/glitch_blocks"
+count = 7
+
+[sub_resource type="Resource" id="clip_756"]
+script = ExtResource("2_clip")
+first = 756
+path = "tools/hand/grab"
+count = 4
+
+[sub_resource type="Resource" id="clip_760"]
+script = ExtResource("2_clip")
+first = 760
+path = "fx/embers"
+count = 15
+
+[sub_resource type="Resource" id="clip_786"]
+script = ExtResource("2_clip")
+first = 786
+path = "fx/bubbles_big.png"
+
+[sub_resource type="Resource" id="clip_795"]
+script = ExtResource("2_clip")
+first = 795
+path = "fx/steam"
+count = 8
+
+[sub_resource type="Resource" id="clip_803"]
+script = ExtResource("2_clip")
+first = 803
+path = "fx/flame_small"
+count = 8
+
+[sub_resource type="Resource" id="clip_811"]
+script = ExtResource("2_clip")
+first = 811
+path = "tools/axe/use"
+count = 4
+
+[sub_resource type="Resource" id="clip_815"]
+script = ExtResource("2_clip")
+first = 815
+path = "tools/hammer/use"
+count = 4
+
+[sub_resource type="Resource" id="clip_819"]
+script = ExtResource("2_clip")
+first = 819
+path = "tools/pick/use"
+count = 4
+
+[sub_resource type="Resource" id="clip_823"]
+script = ExtResource("2_clip")
+first = 823
+path = "tools/saw/use"
+count = 4
+
+[sub_resource type="Resource" id="clip_827"]
+script = ExtResource("2_clip")
+first = 827
+path = "tools/mop/use"
+count = 4
+
+[sub_resource type="Resource" id="clip_831"]
+script = ExtResource("2_clip")
+first = 831
+path = "tools/bug/use"
+count = 4
+
+[sub_resource type="Resource" id="clip_835"]
+script = ExtResource("2_clip")
+first = 835
+path = "tools/swarm/use"
+count = 4
+
+[sub_resource type="Resource" id="clip_839"]
+script = ExtResource("2_clip")
+first = 839
+path = "tools/saw/run"
+count = 4
+
+[sub_resource type="Resource" id="clip_843"]
+script = ExtResource("2_clip")
+first = 843
+path = "props/egg/hatch"
+count = 14
+
+[sub_resource type="Resource" id="clip_857"]
+script = ExtResource("2_clip")
+first = 857
+path = "shadows"
+count = 4
+
+[resource]
+script = ExtResource("1_table")
+clips = Array[ExtResource("2_clip")]([SubResource("clip_24"), SubResource("clip_25"), SubResource("clip_26"), SubResource("clip_27"), SubResource("clip_28"), SubResource("clip_29"), SubResource("clip_30"), SubResource("clip_31"), SubResource("clip_32"), SubResource("clip_33"), SubResource("clip_34"), SubResource("clip_35"), SubResource("clip_36"), SubResource("clip_37"), SubResource("clip_38"), SubResource("clip_39"), SubResource("clip_40"), SubResource("clip_41"), SubResource("clip_42"), SubResource("clip_43"), SubResource("clip_44"), SubResource("clip_46"), SubResource("clip_47"), SubResource("clip_48"), SubResource("clip_49"), SubResource("clip_51"), SubResource("clip_52"), SubResource("clip_53"), SubResource("clip_54"), SubResource("clip_55"), SubResource("clip_56"), SubResource("clip_57"), SubResource("clip_58"), SubResource("clip_59"), SubResource("clip_60"), SubResource("clip_61"), SubResource("clip_63"), SubResource("clip_64"), SubResource("clip_65"), SubResource("clip_66"), SubResource("clip_67"), SubResource("clip_69"), SubResource("clip_70"), SubResource("clip_71"), SubResource("clip_72"), SubResource("clip_73"), SubResource("clip_74"), SubResource("clip_75"), SubResource("clip_76"), SubResource("clip_77"), SubResource("clip_78"), SubResource("clip_79"), SubResource("clip_80"), SubResource("clip_81"), SubResource("clip_82"), SubResource("clip_85"), SubResource("clip_86"), SubResource("clip_87"), SubResource("clip_92"), SubResource("clip_96"), SubResource("clip_97"), SubResource("clip_98"), SubResource("clip_99"), SubResource("clip_100"), SubResource("clip_101"), SubResource("clip_102"), SubResource("clip_103"), SubResource("clip_104"), SubResource("clip_105"), SubResource("clip_106"), SubResource("clip_107"), SubResource("clip_108"), SubResource("clip_109"), SubResource("clip_110"), SubResource("clip_111"), SubResource("clip_112"), SubResource("clip_113"), SubResource("clip_114"), SubResource("clip_115"), SubResource("clip_118"), SubResource("clip_119"), SubResource("clip_120"), SubResource("clip_121"), SubResource("clip_122"), SubResource("clip_123"), SubResource("clip_124"), SubResource("clip_125"), SubResource("clip_126"), SubResource("clip_127"), SubResource("clip_128"), SubResource("clip_140"), SubResource("clip_144"), SubResource("clip_147"), SubResource("clip_148"), SubResource("clip_162"), SubResource("clip_171"), SubResource("clip_172"), SubResource("clip_173"), SubResource("clip_176"), SubResource("clip_177"), SubResource("clip_178"), SubResource("clip_179"), SubResource("clip_203"), SubResource("clip_207"), SubResource("clip_215"), SubResource("clip_219"), SubResource("clip_221"), SubResource("clip_231"), SubResource("clip_233"), SubResource("clip_234"), SubResource("clip_239"), SubResource("clip_241"), SubResource("clip_244"), SubResource("clip_248"), SubResource("clip_249"), SubResource("clip_254"), SubResource("clip_255"), SubResource("clip_256"), SubResource("clip_266"), SubResource("clip_273"), SubResource("clip_275"), SubResource("clip_285"), SubResource("clip_319"), SubResource("clip_355"), SubResource("clip_359"), SubResource("clip_363"), SubResource("clip_372"), SubResource("clip_378"), SubResource("clip_384"), SubResource("clip_390"), SubResource("clip_396"), SubResource("clip_400"), SubResource("clip_406"), SubResource("clip_410"), SubResource("clip_418"), SubResource("clip_425"), SubResource("clip_427"), SubResource("clip_431"), SubResource("clip_437"), SubResource("clip_440"), SubResource("clip_441"), SubResource("clip_444"), SubResource("clip_448"), SubResource("clip_454"), SubResource("clip_457"), SubResource("clip_465"), SubResource("clip_470"), SubResource("clip_477"), SubResource("clip_483"), SubResource("clip_489"), SubResource("clip_495"), SubResource("clip_504"), SubResource("clip_510"), SubResource("clip_518"), SubResource("clip_521"), SubResource("clip_529"), SubResource("clip_532"), SubResource("clip_541"), SubResource("clip_544"), SubResource("clip_552"), SubResource("clip_555"), SubResource("clip_558"), SubResource("clip_567"), SubResource("clip_575"), SubResource("clip_577"), SubResource("clip_580"), SubResource("clip_584"), SubResource("clip_588"), SubResource("clip_589"), SubResource("clip_590"), SubResource("clip_598"), SubResource("clip_599"), SubResource("clip_600"), SubResource("clip_601"), SubResource("clip_602"), SubResource("clip_605"), SubResource("clip_607"), SubResource("clip_615"), SubResource("clip_624"), SubResource("clip_633"), SubResource("clip_641"), SubResource("clip_647"), SubResource("clip_650"), SubResource("clip_652"), SubResource("clip_657"), SubResource("clip_664"), SubResource("clip_669"), SubResource("clip_674"), SubResource("clip_679"), SubResource("clip_680"), SubResource("clip_683"), SubResource("clip_686"), SubResource("clip_688"), SubResource("clip_691"), SubResource("clip_704"), SubResource("clip_705"), SubResource("clip_706"), SubResource("clip_709"), SubResource("clip_713"), SubResource("clip_717"), SubResource("clip_732"), SubResource("clip_733"), SubResource("clip_741"), SubResource("clip_749"), SubResource("clip_756"), SubResource("clip_760"), SubResource("clip_786"), SubResource("clip_795"), SubResource("clip_803"), SubResource("clip_811"), SubResource("clip_815"), SubResource("clip_819"), SubResource("clip_823"), SubResource("clip_827"), SubResource("clip_831"), SubResource("clip_835"), SubResource("clip_839"), SubResource("clip_843"), SubResource("clip_857")])

@@ -1,7 +1,7 @@
 extends Node2D
 
 ## Throng dirt mask lab. Preview each ThrongClips frame with dirt strength,
-## nudge / copy / clear the mask, and write `world_cells_dirt/NNNN.png`.
+## nudge / copy / clear the mask, and write the frame's `_dirt.png` mask.
 
 const ThrongTune := preload("res://scripts/data/tune/throng_tune.gd")
 const LabLayout := preload("res://scripts/dev/lab_layout.gd")
@@ -514,12 +514,12 @@ func _load_dirt(frame: int) -> void:
 
 ## res path for a dirt cell.
 func _dirt_path(frame: int) -> String:
-	return "res://resources/sprites/world/world_cells_dirt/%04d.png" % frame
+	return WorldFrameTable.shared().dirt_path_of(frame)
 
 
 ## res path for a body cell.
 func _body_path(frame: int) -> String:
-	return "res://resources/sprites/world/world_cells/%04d.png" % frame
+	return WorldFrameTable.shared().path_of(frame)
 
 
 ## True when a dirt cell is missing or fully transparent.
