@@ -1315,10 +1315,12 @@ func _enter_loaded_game() -> void:
 
 
 ## Forgets which tutorial steps already panned the camera or opened the kit, so a
-## replaced session replays them.
+## replaced session replays them, and drops the discovery on screen.
 func _reset_tutorial_marks() -> void:
 	camera_moved_for = ""
 	kit_opened_for = ""
+	if discovery_window != null:
+		discovery_window.reset()
 
 
 ## Snap camera rig to default zoom and world center after new game.

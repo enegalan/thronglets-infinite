@@ -696,6 +696,9 @@ func choose(index: int) -> void:
 		return
 	var action: Dictionary = sim.modal.action if sim.modal.action is Dictionary else {}
 	var gaze: Dictionary = Catalog.GAZE[event]
+	if sim.modal.has("ack"):
+		_close_tree(event, int(sim.modal.ack), str(sim.modal.get("ack_label", "")), action, gaze)
+		return
 	if not sim.modal.has("node") or str(sim.modal.get("tree", "")) == "":
 		var opened: Dictionary = DialogueBook.open_session(event)
 		if opened.is_empty():
@@ -730,11 +733,24 @@ func choose(index: int) -> void:
 	var waited := float(now - int(sim.modal.get("asked_ms", now))) / 1000.0
 	sim.discoveries.answered(int(edge.get("moral", 0)), waited)
 	sim.modal["asked_ms"] = now
+	_apply_moral_edge(edge)
 	if not bool(step.done):
 		return
 	var label = str(edge.get("label", ""))
+	if str(step.session.node) != "":
+		# The answer led to a last reply: it stays on screen until the player taps on.
+		sim.modal["ack"] = index
+		sim.modal["ack_label"] = label
+		return
+	_close_tree(event, index, label, action, gaze)
+
+
+## Ends a tree talk answered with choice [param index]: records the answer, closes the
+## console and runs the talk's action when the gaze allows that answer.
+func _close_tree(
+	event: String, index: int, label: String, action: Dictionary, gaze: Dictionary
+) -> void:
 	_set_ethics(event, index, label)
-	_apply_moral_edge(edge)
 	sim.talked_trees[str(sim.modal.tree)] = true
 	sim.modal = {}
 	sim.frozen = false
@@ -961,7 +977,10 @@ func _open_talk_modal(event: String, action: Dictionary, tree_override: String =
 		_open_tree_modal(event, action, opened)
 		return
 	if not confirm:
-		var lines: Array = LineBook.lines_for(event)
+		# A talk with no choices plays its tree's lines; the table rows are the fallback.
+		var lines: Array = DialogueBook.lines_of(opened) if not opened.is_empty() else []
+		if lines.is_empty():
+			lines = LineBook.lines_for(event)
 		if not lines.is_empty():
 			sim.modal = {
 				"event": event,

@@ -260,6 +260,7 @@ func save_game() -> bool:
 		"talked_trees": sim.talked_trees.duplicate(true),
 		"learned": sim.learned.duplicate(),
 		"discovery_counts": sim.discovery_counts.duplicate(),
+		"discovery_queue": sim.discoveries.queued_ids(),
 		"part_two": sim.part_two,
 		"trees_chopped": sim.trees_chopped,
 		"stumps_cleared": sim.stumps_cleared,
@@ -501,6 +502,7 @@ func load_game() -> bool:
 	sim.wear_fade_cells.clear()
 	sim.revealed = data.get("revealed", {})
 	sim.player_name = str(data.get("player_name", ""))
+	sim.discoveries.load_queue(data.get("discovery_queue", []))
 	sim.tutorial.load_data(data)
 	var story = data.get("story", {})
 	sim.story.load_data(story if story is Dictionary else {})

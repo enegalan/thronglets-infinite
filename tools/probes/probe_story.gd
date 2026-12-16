@@ -42,6 +42,8 @@ func _run() -> void:
 	_check_nags(sim)
 	_check_walk(sim)
 	_check_save(sim)
+	_check_last_reply(sim)
+	_check_line_talk(sim)
 	if errors.is_empty():
 		print("PROBE OK story")
 		quit(0)
@@ -142,6 +144,7 @@ func _check_save(sim) -> void:
 	sim.story.reset()
 	sim.story.step = 3
 	sim.story.note("bug")
+	sim.story.asked = true
 	sim.save_path = SAVE_PATH
 	if not sim.save_system.save_game():
 		errors.append("save failed")
@@ -151,7 +154,43 @@ func _check_save(sim) -> void:
 		errors.append("load failed")
 	elif sim.story.step != 3 or int(sim.story.counts.get("bug", 0)) != 1:
 		errors.append("story state lost on load")
+	elif not sim.story.reask:
+		errors.append("a talk asked before saving is not asked again after loading")
+	sim.story.reset()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+
+
+## A talk's last reply stays on screen until the player taps on; the answer that led
+## to it counts once, when it is chosen.
+func _check_last_reply(sim) -> void:
+	_clear(sim)
+	sim.moral = 0
+	sim.ethics = []
+	sim.dialogue._open_talk_modal("story_flower", {})
+	sim.dialogue.choose(0)
+	sim.dialogue.choose(0)
+	if sim.modal.is_empty() or not sim.modal.has("ack"):
+		errors.append("the flower talk closed before its last reply was read")
+	elif sim.dialogue._ethics_choice("story_flower") != -1:
+		errors.append("the flower talk counted as answered before its last reply was read")
+	sim.dialogue.choose(0)
+	if not sim.modal.is_empty():
+		errors.append("tapping the flower talk's last reply did not close it")
+	if sim.dialogue._ethics_choice("story_flower") != 0:
+		errors.append("the flower talk's answer was not recorded")
+	if sim.moral != 1:
+		errors.append("the flower talk's answer moved moral by %d, not 1" % sim.moral)
+	_clear(sim)
+
+
+## A talk with no choices plays its tree's lines, not the raw table rows.
+func _check_line_talk(sim) -> void:
+	_clear(sim)
+	sim.dialogue._open_talk_modal("story_factory_placed", {})
+	var lines: Array = sim.modal.get("lines", [])
+	if lines.size() != 5:
+		errors.append("the factory talk plays %d lines, not its tree's 5" % lines.size())
+	_clear(sim)
 
 
 ## Makes the game reach what [param b] waits for.

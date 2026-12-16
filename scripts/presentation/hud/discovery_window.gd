@@ -107,8 +107,8 @@ var aug_labels: Array[Label] = []
 var burst_style: StyleBoxFlat
 ## Prompt line typed in this burst.
 var prompt_line := ""
-## Discoveries waiting to be shown: {"id", "text", "tint", "aug"}.
-var waiting: Array = []
+## Id of the discovery on screen; it leaves the sim queue once the window closes.
+var shown_id := ""
 var phase := Phase.IDLE
 ## The line on screen: strings and glyph textures, in order.
 var pieces: Array = []
@@ -139,11 +139,10 @@ func bind(p_host: Node2D) -> void:
 	host = p_host
 
 
-## Takes new discoveries from the sim and plays the window. [param hud_on] false
-## (tutorial hiding the HUD) holds the queue and hides the window.
+## Plays the sim's waiting discoveries one by one. [param hud_on] false (tutorial
+## hiding the HUD) holds the queue and hides the window.
 func sync(delta: float, hud_on: bool) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
-	waiting.append_array(sim.discoveries.take())
 	if not hud_on:
 		window.visible = false
 		burst.visible = false
@@ -152,8 +151,9 @@ func sync(delta: float, hud_on: bool) -> void:
 	phase_t += delta
 	match phase:
 		Phase.IDLE:
-			if not waiting.is_empty():
-				_show(waiting.pop_front())
+			var next := sim.discoveries.peek()
+			if not next.is_empty():
+				_show(next)
 		Phase.BURST:
 			_play_burst()
 		Phase.OPEN:
@@ -184,17 +184,29 @@ func sync(delta: float, hud_on: bool) -> void:
 		Phase.CLOSE:
 			if phase_t >= close_t:
 				window.visible = false
+				sim.discoveries.shown(shown_id)
 				_go(Phase.IDLE)
 	_place()
 
 
 ## Whether a discovery is on screen or waiting.
 func busy() -> bool:
-	return phase != Phase.IDLE or not waiting.is_empty()
+	var sim: ThrongletSim = ThrongletSimServer
+	return phase != Phase.IDLE or not sim.discoveries.queue.is_empty()
+
+
+## Drops the discovery on screen, for a new or reloaded session; the sim queue keeps
+## what is still to show.
+func reset() -> void:
+	_go(Phase.IDLE)
+	shown_id = ""
+	window.visible = false
+	burst.visible = false
 
 
 ## Fills the window with one discovery and starts dropping it in.
 func _show(entry: Dictionary) -> void:
+	shown_id = str(entry.get("id", ""))
 	var tint := str(entry.get("tint", "plain"))
 	border_ink = border_inks.get(tint, border_inks.get("plain", Color.WHITE))
 	text_ink = text_inks.get(tint, text_inks.get("plain", Color.WHITE))
