@@ -11,13 +11,15 @@ const SLOW_CHECK_EVERY := 4
 
 var sim
 
-## Discoveries learned and not yet shown: {"id", "text", "tint", "aug"}.
+## Discoveries learned and not yet shown: {"id", "text", "tint", "aug"}. An entry
+## stays until the HUD has shown it (see [method shown]), and is saved with the game.
 var queue: Array = []
 ## Milestone checks done, for spacing the slower scans.
 var _checks := 0
-## Open ground tiles in revealed chunks, and the revealed chunk count it was taken at.
+## Open ground tiles in revealed chunks, and the world state it was counted at
+## (revealed chunks, land tier, world repaints).
 var _open_tiles := 0
-var _open_at := -1
+var _open_at := ""
 
 
 func _init(sim_ref) -> void:
@@ -31,13 +33,7 @@ func learn(id: String) -> bool:
 	if bool(sim.learned.get(id, false)):
 		return false
 	sim.learned[id] = true
-	var entry := {
-		"id": id,
-		"text": text_of(id),
-		"tint": DiscoveryCatalog.tint(id),
-		"aug": DiscoveryCatalog.aug(id),
-	}
-	queue.append(entry)
+	queue.append(_entry(id))
 	if DiscoveryCatalog.TOOL_KILL_IDS.has(id):
 		learn("tools_deadly")
 	if DiscoveryCatalog.DEATH_IDS.has(id) and _knows_all(DiscoveryCatalog.DEATH_IDS):
@@ -148,11 +144,12 @@ func _check_resources() -> void:
 
 
 ## Open (walkable, buildable) ground tiles in the revealed chunks. Counted again only
-## when more chunks are revealed.
+## when more chunks are revealed, the island grows or the world is rebuilt.
 func _open_ground() -> int:
-	if _open_at == sim.revealed.size():
+	var at := "%d:%d:%d" % [sim.revealed.size(), sim.land_tier, sim.paint_epoch]
+	if _open_at == at:
 		return _open_tiles
-	_open_at = sim.revealed.size()
+	_open_at = at
 	_open_tiles = 0
 	for ck in sim.revealed:
 		var ch = sim.chunks.get(ck)
@@ -164,7 +161,48 @@ func _open_ground() -> int:
 	return _open_tiles
 
 
-## Hands the waiting discoveries to the HUD and empties the queue.
+## What the discovery window shows for [param id].
+func _entry(id: String) -> Dictionary:
+	return {
+		"id": id,
+		"text": text_of(id),
+		"tint": DiscoveryCatalog.tint(id),
+		"aug": DiscoveryCatalog.aug(id),
+	}
+
+
+## The next discovery to show, or empty.
+func peek() -> Dictionary:
+	return queue[0] if not queue.is_empty() else {}
+
+
+## The HUD has shown the discovery [param id]: it leaves the queue.
+func shown(id: String) -> void:
+	for i in queue.size():
+		if str(queue[i].id) == id:
+			queue.remove_at(i)
+			return
+
+
+## Ids of the discoveries not shown yet, for the save file.
+func queued_ids() -> Array:
+	var out: Array = []
+	for entry in queue:
+		out.append(str(entry.id))
+	return out
+
+
+## Restores the discoveries a save had not shown yet.
+func load_queue(ids) -> void:
+	queue.clear()
+	if not ids is Array:
+		return
+	for id in ids:
+		if DiscoveryCatalog.ENTRIES.has(str(id)):
+			queue.append(_entry(str(id)))
+
+
+## Hands the waiting discoveries over and empties the queue.
 func take() -> Array:
 	var out := queue.duplicate()
 	queue.clear()
@@ -177,4 +215,4 @@ func reset() -> void:
 	sim.discovery_counts = {}
 	queue.clear()
 	_checks = 0
-	_open_at = -1
+	_open_at = ""

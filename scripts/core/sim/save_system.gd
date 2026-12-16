@@ -260,6 +260,7 @@ func save_game() -> bool:
 		"talked_trees": sim.talked_trees.duplicate(true),
 		"learned": sim.learned.duplicate(),
 		"discovery_counts": sim.discovery_counts.duplicate(),
+		"discovery_queue": sim.discoveries.queued_ids(),
 		"part_two": sim.part_two,
 		"trees_chopped": sim.trees_chopped,
 		"stumps_cleared": sim.stumps_cleared,
@@ -315,6 +316,7 @@ func save_game() -> bool:
 	}
 	data.merge(sim.tutorial.save_data())
 	data["story"] = sim.story.save_data()
+	data["modal"] = sim.dialogue.save_data()
 	var file := FileAccess.open(sim.save_path, FileAccess.WRITE)
 	if file == null:
 		sim.notes.append("NO SE PUDO GUARDAR.")
@@ -501,6 +503,7 @@ func load_game() -> bool:
 	sim.wear_fade_cells.clear()
 	sim.revealed = data.get("revealed", {})
 	sim.player_name = str(data.get("player_name", ""))
+	sim.discoveries.load_queue(data.get("discovery_queue", []))
 	sim.tutorial.load_data(data)
 	var story = data.get("story", {})
 	sim.story.load_data(story if story is Dictionary else {})
@@ -515,14 +518,21 @@ func load_game() -> bool:
 	sim.dirty_chunks.clear()
 	for key in sim.revealed.keys():
 		sim.dirty_chunks.append(str(key))
-	sim.frozen = false
 	sim.game_over = false
 	sim.paused = false
-	sim.modal = {}
 	sim.hand_id = -1
 	sim.player_tools._clear_held()
 	sim.sponge_id = -1
 	sim.sponge_hold = 0.0
+	var modal = data.get("modal", {})
+	sim.dialogue.load_data(modal if modal is Dictionary else {})
+	# Restored talk: wait for its answer instead of re-queuing the beat's event.
+	if not sim.modal.is_empty() and sim.story.reask:
+		sim.story.asked = true
+		sim.story.asked_t = 0.0
+		sim.story.reask = false
+	elif sim.modal.is_empty():
+		sim.frozen = false
 	sim.notes.append("PARTIDA CARGADA.")
 	sim.session_live = true
 	if sim.living <= 0 and sim.peak > 0:

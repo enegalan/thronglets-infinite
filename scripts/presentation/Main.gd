@@ -648,7 +648,9 @@ func _process(delta: float) -> void:
 	need_t += delta
 	if not in_title:
 		tutorial_hand.sync(delta, not tutorial_hid_hud)
-		discovery_window.sync(delta, not tutorial_hid_hud)
+		# Pause menu (game_flow_ui) sets ThrongletSimServer.paused; hold discovery phase/timer.
+		if not ThrongletSimServer.paused:
+			discovery_window.sync(delta, not tutorial_hid_hud)
 		accept_panel.sync(delta)
 	# Tutorial play locks keyboard pan/zoom; the dev bench always keeps its camera free.
 	var on_bench: bool = dev_client != null and dev_client.dev_on
@@ -1311,10 +1313,12 @@ func _enter_loaded_game() -> void:
 
 
 ## Forgets which tutorial steps already panned the camera or opened the kit, so a
-## replaced session replays them.
+## replaced session replays them, and drops the discovery on screen.
 func _reset_tutorial_marks() -> void:
 	camera_moved_for = ""
 	kit_opened_for = ""
+	if discovery_window != null:
+		discovery_window.reset()
 
 
 ## Snap camera rig to default zoom and world center after new game.

@@ -21,6 +21,9 @@ var asked := false
 var asked_t := 0.0
 ## Player acts the beats wait on (SimStory.note): key -> count.
 var counts := {}
+## The current beat's talk was asked in a saved game and not answered: it opens again
+## without waiting for the beat's condition.
+var reask := false
 
 
 func _init(sim_ref) -> void:
@@ -79,7 +82,7 @@ func tick(delta: float) -> void:
 	waited += delta
 	if waited < float(b.get("wait", 0.0)):
 		return
-	if _met(b):
+	if reask or _met(b):
 		_open(b)
 		return
 	var nags: Array = b.get("nags", [])
@@ -129,6 +132,7 @@ func _open(b: Dictionary) -> void:
 	sim.dialogue._queue_talk(event, {})
 	asked = true
 	asked_t = 0.0
+	reask = false
 
 
 ## The beat is over: runs its "then" and moves to the next one.
@@ -139,6 +143,7 @@ func _finish() -> void:
 	nagged = 0
 	asked = false
 	asked_t = 0.0
+	reask = false
 	_act(str(b.get("then", "")))
 
 
@@ -170,10 +175,18 @@ func _talk_waiting(event: String) -> bool:
 
 ## Saved state.
 func save_data() -> Dictionary:
-	return {"step": step, "waited": waited, "nagged": nagged, "counts": counts.duplicate()}
+	return {
+		"step": step,
+		"waited": waited,
+		"nagged": nagged,
+		"counts": counts.duplicate(),
+		# asked or reask: a load that set reask must keep that intent across another save.
+		"asked": asked or reask,
+	}
 
 
-## Restores [method save_data]; a talk that was asked is asked again.
+## Restores [method save_data]; a talk that was asked is asked again, whether or not
+## the game still meets the beat's condition.
 func load_data(data: Dictionary) -> void:
 	reset()
 	step = clampi(int(data.get("step", 0)), 0, StoryBeats.BEATS.size())
@@ -181,6 +194,7 @@ func load_data(data: Dictionary) -> void:
 	nagged = int(data.get("nagged", 0))
 	var saved = data.get("counts", {})
 	counts = saved.duplicate() if saved is Dictionary else {}
+	reask = bool(data.get("asked", false))
 
 
 ## Back to the first beat, for a new run.
@@ -191,3 +205,4 @@ func reset() -> void:
 	asked = false
 	asked_t = 0.0
 	counts = {}
+	reask = false

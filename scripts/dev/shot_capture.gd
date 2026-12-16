@@ -716,7 +716,7 @@ func _open_story_shot() -> void:
 ## rings, slide out) and saves the samples as one sheet.
 func _tick_discovery_strip() -> void:
 	var win: DiscoveryWindow = main.discovery_window
-	if win.phase == DiscoveryWindow.Phase.IDLE and win.waiting.is_empty():
+	if not win.busy():
 		if frames > SETTLE_FRAMES and not discovery_strip.is_empty():
 			if not _save_discovery_strip("res://shots/discovery_strip.png"):
 				main.get_tree().quit(1)

@@ -277,10 +277,13 @@ func _check_save(sim) -> void:
 		return
 	sim.learned = {}
 	sim.discovery_counts = {}
+	sim.discoveries.queue.clear()
 	if not sim.save_system.load_game():
 		errors.append("load failed")
 	elif not bool(sim.learned.get("void", false)):
 		errors.append("learned discoveries lost on load")
 	elif int(sim.discovery_counts.get("apples", 0)) != 1:
 		errors.append("discovery counts lost on load")
+	elif not sim.discoveries.queued_ids().has("void"):
+		errors.append("a discovery not shown yet was lost on load")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))

@@ -397,7 +397,7 @@ func on_console_input(event: InputEvent) -> void:
 		str(sim.modal.get("event", "")) == "player_name"
 		and str(sim.modal.get("step", "")) == "echo"
 	)
-	if not naming and not sim.modal.has("lines"):
+	if not naming and not sim.modal.has("lines") and not sim.modal.has("ack"):
 		return
 	host.media.play("console_select")
 	sim.dialogue.choose(0)
