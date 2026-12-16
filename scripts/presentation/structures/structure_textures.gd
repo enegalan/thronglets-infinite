@@ -27,33 +27,33 @@ func structure_sprite_lift(tex: Texture2D, sprite_scale: float) -> Vector2:
 func idle_structure_sprite_path(kind: int) -> String:
 	match kind:
 		Catalog.BLD_DWELL:
-			return "res://resources/structures/buildings/dwell.png"
+			return "res://resources/structures/dwell.png"
 		Catalog.BLD_FANCY:
-			return "res://resources/structures/buildings/fancy.png"
+			return "res://resources/structures/fancy.png"
 		Catalog.BLD_THEATRE:
-			return "res://resources/structures/buildings/theatre.png"
+			return "res://resources/structures/theatre.png"
 		Catalog.BLD_MINE:
-			return "res://resources/structures/buildings/mine.png"
+			return "res://resources/structures/mine.png"
 		Catalog.BLD_MINE2:
-			return "res://resources/structures/buildings/mine2.png"
+			return "res://resources/structures/mine2.png"
 		Catalog.BLD_FACTORY:
-			return "res://resources/structures/buildings/factory.png"
+			return "res://resources/structures/factory.png"
 		Catalog.BLD_FACTORY2:
-			return "res://resources/structures/buildings/factory2.png"
+			return "res://resources/structures/factory2.png"
 		Catalog.BLD_APPLE:
-			return "res://resources/structures/buildings/apple.png"
+			return "res://resources/structures/apple.png"
 		Catalog.BLD_TUB:
-			return "res://resources/structures/buildings/tub.png"
+			return "res://resources/structures/tub.png"
 		Catalog.BLD_ROUND:
-			return "res://resources/structures/buildings/round.png"
+			return "res://resources/structures/round.png"
 		Catalog.BLD_FLOWER:
-			return "res://resources/structures/buildings/flower.png"
+			return "res://resources/structures/flower.png"
 		Catalog.BLD_MARKET:
-			return "res://resources/structures/buildings/market.png"
+			return "res://resources/structures/market.png"
 		Catalog.BLD_STATUE:
-			return "res://resources/structures/buildings/statue.png"
+			return "res://resources/structures/statue.png"
 		Catalog.BLD_WOOD:
-			return "res://resources/structures/buildings/wood.png"
+			return "res://resources/structures/wood.png"
 	return ""
 
 
@@ -61,19 +61,19 @@ func idle_structure_sprite_path(kind: int) -> String:
 func active_structure_sprite_path(kind: int) -> String:
 	match kind:
 		Catalog.BLD_DWELL:
-			return "res://resources/structures/buildings/dwell_active.png"
+			return "res://resources/structures/dwell_active.png"
 		Catalog.BLD_FANCY:
-			return "res://resources/structures/buildings/fancy_active.png"
+			return "res://resources/structures/fancy_active.png"
 		Catalog.BLD_THEATRE:
-			return "res://resources/structures/buildings/theatre_active.png"
+			return "res://resources/structures/theatre_active.png"
 		Catalog.BLD_MINE:
-			return "res://resources/structures/buildings/mine_active.png"
+			return "res://resources/structures/mine_active.png"
 		Catalog.BLD_MINE2:
-			return "res://resources/structures/buildings/mine2_active.png"
+			return "res://resources/structures/mine2_active.png"
 		Catalog.BLD_FACTORY:
-			return "res://resources/structures/buildings/factory_active.png"
+			return "res://resources/structures/factory_active.png"
 		Catalog.BLD_FACTORY2:
-			return "res://resources/structures/buildings/factory2_active.png"
+			return "res://resources/structures/factory2_active.png"
 	return ""
 
 
@@ -81,19 +81,19 @@ func active_structure_sprite_path(kind: int) -> String:
 func goo_structure_sprite_path(kind: int) -> String:
 	match kind:
 		Catalog.BLD_DWELL:
-			return "res://resources/structures/buildings/dwell_goo.png"
+			return "res://resources/structures/dwell_goo.png"
 		Catalog.BLD_FANCY:
-			return "res://resources/structures/buildings/fancy_goo.png"
+			return "res://resources/structures/fancy_goo.png"
 		Catalog.BLD_THEATRE:
-			return "res://resources/structures/buildings/theatre_goo.png"
+			return "res://resources/structures/theatre_goo.png"
 		Catalog.BLD_MINE:
-			return "res://resources/structures/buildings/mine_goo.png"
+			return "res://resources/structures/mine_goo.png"
 		Catalog.BLD_MINE2:
-			return "res://resources/structures/buildings/mine2_goo.png"
+			return "res://resources/structures/mine2_goo.png"
 		Catalog.BLD_FACTORY:
-			return "res://resources/structures/buildings/factory_goo.png"
+			return "res://resources/structures/factory_goo.png"
 		Catalog.BLD_FACTORY2:
-			return "res://resources/structures/buildings/factory2_goo.png"
+			return "res://resources/structures/factory2_goo.png"
 	return ""
 
 
@@ -127,9 +127,9 @@ func goo_structure_texture(kind: int) -> Texture2D:
 func structure_anim_path(kind: int, idx: int) -> String:
 	match kind:
 		Catalog.BLD_FLOWER:
-			return "res://resources/structures/buildings/flower_%d.png" % idx
+			return "res://resources/structures/flower/%02d.png" % idx
 		Catalog.BLD_ROUND:
-			return "res://resources/structures/buildings/round_%d.png" % idx
+			return "res://resources/structures/round/%02d.png" % idx
 	return ""
 
 

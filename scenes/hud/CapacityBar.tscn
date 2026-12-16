@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://c0rystsa5qjyt"]
 
 [ext_resource type="Script" uid="uid://bb10khocldevm" path="res://scripts/presentation/hud/capacity_bar.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://bv72hkmekibgp" path="res://resources/ui/capacity_frame.png" id="2_frame"]
-[ext_resource type="Texture2D" uid="uid://bl6tebngy8dgv" path="res://resources/ui/capacity_gauge.png" id="3_gauge"]
-[ext_resource type="FontFile" uid="uid://cus5ee42v10g7" path="res://resources/ui/aline_font.ttf" id="4_font"]
-[ext_resource type="Texture2D" uid="uid://c1vwx7dmaoxhm" path="res://resources/ui/gem_frame.png" id="5_wood"]
+[ext_resource type="Texture2D" uid="uid://bv72hkmekibgp" path="res://resources/ui/hud/capacity_frame.png" id="2_frame"]
+[ext_resource type="Texture2D" uid="uid://bl6tebngy8dgv" path="res://resources/ui/hud/capacity_gauge.png" id="3_gauge"]
+[ext_resource type="FontFile" uid="uid://cus5ee42v10g7" path="res://resources/fonts/aline_font.ttf" id="4_font"]
+[ext_resource type="Texture2D" uid="uid://c1vwx7dmaoxhm" path="res://resources/ui/hud/gem_frame.png" id="5_wood"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frame"]
 bg_color = Color(0, 0, 0, 1)

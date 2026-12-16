@@ -314,7 +314,7 @@ func _outline_mode(outline: Color) -> float:
 func cell_tex(frame: int) -> Texture2D:
 	if host._cell_tex_cache.has(frame):
 		return host._cell_tex_cache[frame]
-	var path := "res://resources/sprites/world/world_cells/%04d.png" % frame
+	var path := WorldFrameTable.shared().path_of(frame)
 	var abs_path := ProjectSettings.globalize_path(path)
 	var tex: Texture2D = null
 	if FileAccess.file_exists(path) or FileAccess.file_exists(abs_path):
@@ -329,7 +329,7 @@ func cell_tex(frame: int) -> Texture2D:
 func cell_dirt(frame: int) -> Texture2D:
 	if host._cell_dirt_cache.has(frame):
 		return host._cell_dirt_cache[frame]
-	var path := "res://resources/sprites/world/world_cells_dirt/%04d.png" % frame
+	var path := WorldFrameTable.shared().dirt_path_of(frame)
 	var abs_path := ProjectSettings.globalize_path(path)
 	var tex: Texture2D = null
 	if FileAccess.file_exists(path) or FileAccess.file_exists(abs_path):

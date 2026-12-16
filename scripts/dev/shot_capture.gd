@@ -6,6 +6,8 @@ const WorldBootstrap := preload("res://scripts/presentation/world/world_bootstra
 
 ## Frames to let the view settle before most shot captures.
 const SETTLE_FRAMES := 8
+## Camera zoom for the live-world dirt shot, close enough to read the dirt.
+const DIRT_WORLD_ZOOM := 3.0
 ## Fixed frame dt (s, ~1/60) for manual focus-sync and building ticks during shots.
 const FRAME_DT := 0.016
 ## 1 / sqrt(2): iso half-height factor of a square span (half-width uses sqrt(2)).
@@ -2714,7 +2716,7 @@ func _tick_shot_ball() -> void:
 	main.get_tree().quit(0)
 
 
-## Captures dirt shader parity on walk vs held board.
+## Captures dirty thronglets in the world, then dirt shader parity on walk vs held board.
 func _tick_shot_dirt() -> void:
 	# Screen-space board through the real thronglet shader (no headless SubViewport).
 	if frames == 0:
@@ -2726,7 +2728,19 @@ func _tick_shot_dirt() -> void:
 			main.task_panel.visible = false
 		main.prefs.crt_on = false
 		main.prefs.apply_crt()
-		# Hide island thronglets — board owns the proof sprites.
+		# First the live world with every thronglet filthy, close up.
+		for i in sim.slot_count:
+			if sim.state[i] == Catalog.ST_LIVING:
+				sim.clean[i] = 0.0
+		main.cam_rig.set_zoom(DIRT_WORLD_ZOOM)
+		main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
+	frames += 1
+	if frames == SETTLE_FRAMES:
+		RenderingServer.force_draw()
+		if not save_shot(main.get_viewport(), "res://shots/dirt_in_world.png"):
+			main.get_tree().quit(1)
+			return
+		# Then hide island thronglets — the board owns the proof sprites.
 		sim.held_kind = ""
 		sim.held_ref = -1
 		for i in sim.slot_count:
@@ -2735,8 +2749,7 @@ func _tick_shot_dirt() -> void:
 		main.cam_rig.set_zoom(2.0)
 		main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 		_build_dirt_screen_board()
-	frames += 1
-	if frames < SETTLE_FRAMES:
+	if frames < SETTLE_FRAMES * 2:
 		return
 	var far: bool = main.cam_rig.zoom_level < 2.5
 	print(
@@ -2784,17 +2797,9 @@ func _build_dirt_screen_board() -> void:
 	title.position = Vector2(16, 10)
 	title.size = Vector2(900, 24)
 	root.add_child(title)
-	var sheet := MultiMeshInstance2D.new()
-	sheet.texture = main.world_drawer.cell_tex(ThrongClips.frame_at("ThrongA_Default", 0))
-	sheet.material = main.world.material
-	sheet.multimesh = main.world_boot.mesh(
-		true, Vector2(WorldBootstrap.WORLD_CELL, WorldBootstrap.WORLD_CELL)
-	)
-	sheet.z_index = 1
-	root.add_child(sheet)
-	board = sheet
+	board = root
 	var scale := 1.15
-	var draws: Array = []
+	var shown := 0
 	var cols := 3
 	for i in samples.size():
 		var sample: Array = samples[i]
@@ -2806,26 +2811,38 @@ func _build_dirt_screen_board() -> void:
 		var row := int(i / cols)
 		var center := Vector2(140.0 + float(col) * 200.0, 120.0 + float(row) * 160.0)
 		var frame := ThrongClips.frame_at(clip, int(sample[2]))
+		# One band per sample, bound like a world band: own texture, own dirt mask.
+		var band := MultiMeshInstance2D.new()
+		band.multimesh = main.world_boot.mesh(
+			true, Vector2(WorldBootstrap.WORLD_CELL, WorldBootstrap.WORLD_CELL)
+		)
+		band.z_index = 1
+		root.add_child(band)
+		main.world_drawer.bind_band_frame(band, frame)
 		(
-			draws
-			. append(
-				{
-					"p": center + Vector2(0.0, WorldBootstrap.WORLD_CELL * 0.5 * scale),
-					"icon": frame,
-					"tint": Color.WHITE,
-					"scale": scale,
-					"dirty": float(sample[3]),
-				}
+			main
+			. world_drawer
+			. write_mesh(
+				band.multimesh,
+				[
+					{
+						"p": center + Vector2(0.0, WorldBootstrap.WORLD_CELL * 0.5 * scale),
+						"icon": frame,
+						"tint": Color.WHITE,
+						"scale": scale,
+						"dirty": float(sample[3]),
+					}
+				]
 			)
 		)
+		shown += 1
 		var tag := Label.new()
 		tag.text = "%s  f=%d d=%.0f" % [str(sample[0]), frame, float(sample[3])]
-		tag.position = center + Vector2(-70, 58)
+		tag.position = center + Vector2(-70, 80)
 		tag.size = Vector2(160, 18)
 		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		root.add_child(tag)
-	main.world_drawer.write_mesh(sheet.multimesh, draws)
-	print("SHOT DIRT BOARD n=%d zoom=%.2f" % [draws.size(), main.cam_rig.zoom_level])
+	print("SHOT DIRT BOARD n=%d zoom=%.2f" % [shown, main.cam_rig.zoom_level])
 
 
 ## Clip matrix used for anim review and strip dumps.
@@ -3080,9 +3097,9 @@ func build_asset_shot() -> void:
 	var panel := PanelContainer.new()
 	panel.position = Vector2(16, 820)
 	panel.custom_minimum_size = Vector2(620, 120)
-	if ResourceLoader.exists("res://resources/ui/wood_panel.png"):
+	if ResourceLoader.exists("res://resources/ui/tutorial/wood_panel.png"):
 		panel.add_theme_stylebox_override(
-			"panel", main.ui_assets.box_style("res://resources/ui/wood_panel.png", 24, 24)
+			"panel", main.ui_assets.box_style("res://resources/ui/tutorial/wood_panel.png", 24, 24)
 		)
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 28)

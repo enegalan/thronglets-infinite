@@ -300,7 +300,7 @@ func build_bubble(parent: Control, on_tap: Callable) -> void:
 	bubble_glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(bubble_glyph)
 	var arrow := TextureRect.new()
-	arrow.texture = host.ui_assets.tex("res://resources/ui/sign_arrow.png")
+	arrow.texture = host.ui_assets.tex("res://resources/ui/tutorial/sign_arrow.png")
 	arrow.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(arrow)

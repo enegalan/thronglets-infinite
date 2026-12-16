@@ -333,7 +333,7 @@ func _build_ui() -> void:
 	edit.add_child(iso_preview)
 
 	tile_spin = _spin(0, PathLabTune.TILE_COUNT - 1, 1, true)
-	tile_spin.tooltip_text = "Indice del tile en path_overlay.png (0..14)"
+	tile_spin.tooltip_text = "Indice del tile en tiles/path (0..14)"
 	flip_h = CheckBox.new()
 	flip_h.text = "H"
 	flip_h.focus_mode = Control.FOCUS_NONE

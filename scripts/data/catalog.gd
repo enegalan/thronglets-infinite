@@ -202,113 +202,112 @@ const TOOL_MOP := 10
 ## Player tool id for radius deflesh swarm bursts.
 const TOOL_SWARM := 11
 
-## Icon ids: cells of the 16px toolbar atlas (ATLAS_COLUMNS wide, 2 rows).
-## 16px atlas index for the apple tool, dropped food pickups, and hunger bark glyphs.
+## Icon ids. Each id keys its images in SMALL_ICON, MENU_ICON and BARK_ICON.
+## Icon id for the apple tool, dropped food pickups, and hunger bark glyphs.
 const ICON_APPLE := 0
-## 16px atlas index for the ball tool and kickable amusement items.
+## Icon id for the ball tool and kickable amusement items.
 const ICON_BALL := 1
-## 16px atlas index for living trees on the minimap and placement hints.
+## Icon id for living trees on the minimap and placement hints.
 const ICON_TREE := 2
-## 16px atlas index for tree stumps and chop targets.
+## Icon id for tree stumps and chop targets.
 const ICON_STUMP := 3
-## 16px atlas index for plain surface boulders.
+## Icon id for plain surface boulders.
 const ICON_ROCK := 4
-## 16px atlas index for ore-bearing surface rocks.
+## Icon id for ore-bearing surface rocks.
 const ICON_ORE_ROCK := 5
-## 16px atlas index for standard underground ore nodes.
+## Icon id for standard underground ore nodes.
 const ICON_NODE := 6
-## 16px atlas index for rare super resource nodes.
+## Icon id for rare super resource nodes.
 const ICON_SUPER := 7
-## 16px atlas index for haulable wood logs.
+## Icon id for haulable wood logs.
 const ICON_WOOD := 8
-## 16px atlas index for bone loot and deflesh results.
+## Icon id for bone loot and deflesh results.
 const ICON_BONE := 9
-## 16px atlas index for loose ore nuggets and mine output.
+## Icon id for loose ore nuggets and mine output.
 const ICON_ORE := 10
-## 16px atlas index for the apple tree building in build mode.
+## Icon id for the apple tree building in build mode.
 const ICON_APPLE_TREE := 11
-## 16px atlas index for the bathtub building and soak barks.
+## Icon id for the bathtub building and soak barks.
 const ICON_TUB := 12
-## 16px atlas index for the tiovivo carousel building.
+## Icon id for the tiovivo carousel building.
 const ICON_ROUND := 13
-## 16px atlas index for standard dwelling placements.
+## Icon id for standard dwelling placements.
 const ICON_DWELL := 14
-## 16px atlas index for luxury dwelling placements.
+## Icon id for luxury dwelling placements.
 const ICON_FANCY := 15
-## 16px atlas index for the tier-one mine structure.
+## Icon id for the tier-one mine structure.
 const ICON_MINE := 16
-## 16px atlas index for the upgraded tier-two mine.
+## Icon id for the upgraded tier-two mine.
 const ICON_MINE2 := 17
-## 16px atlas index for the tier-one smelting factory.
+## Icon id for the tier-one smelting factory.
 const ICON_FACTORY := 18
-## 16px atlas index for the tier-two gem factory.
+## Icon id for the tier-two gem factory.
 const ICON_FACTORY2 := 19
-## 16px atlas index for the amusement theatre building.
+## Icon id for the amusement theatre building.
 const ICON_THEATRE := 20
-## 16px atlas index for the gem shop market stall.
+## Icon id for the gem shop market stall.
 const ICON_MARKET := 22
-## 16px atlas index for decorative flower placements.
+## Icon id for decorative flower placements.
 const ICON_FLOWER := 23
-## 16px atlas index for stone sculpture placements.
+## Icon id for stone sculpture placements.
 const ICON_STATUE := 24
-## 16px atlas index for story monolith landmarks.
+## Icon id for story monolith landmarks.
 const ICON_MONOLITH := 25
-## 16px atlas index for pollution goo tiles and warnings.
+## Icon id for pollution goo tiles and warnings.
 const ICON_GOO := 27
-## TODO: Update following icons positions in the atlas
-## 16px atlas index for the tree-chopping axe tool.
+## Icon id for the tree-chopping axe tool.
 const ICON_AXE := 29
-## 16px atlas index for the structure-breaking hammer tool.
+## Icon id for the structure-breaking hammer tool.
 const ICON_HAMMER := 30
-## 16px atlas index for the sponge wash tool and scrub barks.
+## Icon id for the sponge wash tool and scrub barks.
 const ICON_SPONGE := 31
-## 16px atlas index for the pickaxe mining tool.
+## Icon id for the pickaxe mining tool.
 const ICON_PICK := 32
-## 16px atlas index for the deflesh bug tool.
+## Icon id for the deflesh bug tool.
 const ICON_BUG := 33
-## 16px atlas index for the grabber relocation tool.
+## Icon id for the grabber relocation tool.
 const ICON_GRAB := 34
-## 16px atlas index for the chainsaw clear-cut tool.
+## Icon id for the chainsaw clear-cut tool.
 const ICON_SAW := 35
-## 16px atlas index for the mop goo-cleaning tool.
+## Icon id for the mop goo-cleaning tool.
 const ICON_MOP := 36
-## 16px atlas index for the swarm radius deflesh tool.
+## Icon id for the swarm radius deflesh tool.
 const ICON_SWARM := 37
-## 16px atlas index for gem currency and market purchases.
+## Icon id for gem currency and market purchases.
 const ICON_GEM := 39
-## 16px atlas index for the tutorial egg prop.
+## Icon id for the tutorial egg prop.
 const ICON_EGG := 40
-## 16px atlas index for chop impact effect badges.
+## Icon id for chop impact effect badges.
 const ICON_FX_CHOP := 41
-## 16px atlas index for hammer strike effect badges.
+## Icon id for hammer strike effect badges.
 const ICON_FX_HAMMER := 42
-## 16px atlas index for oversized blocking boulders.
+## Icon id for oversized blocking boulders.
 const ICON_BIGROCK := 47
-## 16px atlas index for mega ore cluster features.
+## Icon id for mega ore cluster features.
 const ICON_ORE_MEGA := 50
-## 16px atlas index for super ore cluster features.
+## Icon id for super ore cluster features.
 const ICON_ORE_SUPER := 51
-## 16px atlas index for ultra ore cluster features.
+## Icon id for ultra ore cluster features.
 const ICON_ORE_ULTRA := 52
-## 16px atlas index for carved wood statue placements.
+## Icon id for carved wood statue placements.
 const ICON_WOOD_STATUE := 53
-## 16px atlas index for fire hazards and burn barks.
+## Icon id for fire hazards and burn barks.
 const ICON_FIRE := 54
-## 16px atlas index for totem landmark features.
+## Icon id for totem landmark features.
 const ICON_TOTEM := 55
-## 16px atlas index for the curer healing shrine.
+## Icon id for the curer healing shrine.
 const ICON_CURER := 56
-## 16px atlas index for jack-of-all-trades debug or event markers.
+## Icon id for jack-of-all-trades debug or event markers.
 const ICON_JACK := 57
-## 16px atlas index for the superbug swarm upgrade.
+## Icon id for the superbug swarm upgrade.
 const ICON_SUPERBUG := 58
-## 16px atlas index for monolith-tier mutant stumps.
+## Icon id for monolith-tier mutant stumps.
 const ICON_MSTUMP := 61
-## 16px atlas index for monolith-tier mutant ore nodes.
+## Icon id for monolith-tier mutant ore nodes.
 const ICON_MNODE := 62
-## Speech-bubble heart (tutorial love bubbles). Only in BARK_ICON_RECT; no toolbar cell.
+## Speech-bubble heart (tutorial love bubbles). Only in BARK_ICON; no small icon.
 const ICON_HEART := 63
-## Speech-bubble glyphs for passive lines. Only in BARK_ICON_RECT; no toolbar cell.
+## Speech-bubble glyphs for passive lines. Only in BARK_ICON; no small icon.
 const ICON_SKULL := 64
 const ICON_NOTE := 65
 const ICON_ABC := 66
@@ -319,40 +318,37 @@ const ICON_FACE_THINK := 70
 const ICON_FACE_ANGRY := 71
 const ICON_EYES := 72
 
-## Column count of the 16px Sprites-Icons toolbar atlas.
-const ATLAS_COLUMNS := 32
-
-## Speech-bubble thought glyphs from text_sprites_new.png (Unity rects, Godot Y).
-## Every icon _thought_icon can return needs a rect here; others show no glyph.
-const BARK_ICON_RECT := {
-	ICON_APPLE: Rect2(3, 1, 26, 31),
-	ICON_HEART: Rect2(0, 32, 34, 32),
-	ICON_SPONGE: Rect2(0, 64, 32, 32),
-	ICON_BALL: Rect2(2, 100, 26, 26),
-	ICON_TUB: Rect2(0, 192, 28, 30),
-	ICON_ROCK: Rect2(0, 416, 32, 32),
-	ICON_FIRE: Rect2(0, 544, 32, 32),
-	ICON_ROUND: Rect2(0, 608, 32, 32),
-	ICON_ORE: Rect2(113, 673, 31, 29),
-	ICON_FLOWER: Rect2(196, 673, 28, 32),
-	ICON_DWELL: Rect2(63, 716, 34, 36),
-	ICON_THEATRE: Rect2(111, 723, 33, 24),
-	ICON_MARKET: Rect2(153, 713, 49, 41),
-	ICON_TREE: Rect2(39, 256, 18, 32),
-	ICON_AXE: Rect2(1, 131, 30, 26),
-	ICON_WOOD: Rect2(2, 582, 25, 21),
-	ICON_SKULL: Rect2(0, 352, 32, 32),
-	ICON_NOTE: Rect2(0, 480, 32, 32),
-	ICON_ABC: Rect2(0, 640, 32, 32),
-	ICON_ARM: Rect2(0, 320, 32, 32),
-	ICON_THRONGLET: Rect2(0, 229, 32, 22),
-	ICON_FACE_HAPPY: Rect2(0, 288, 32, 32),
-	ICON_FACE_THINK: Rect2(64, 288, 32, 32),
-	ICON_FACE_ANGRY: Rect2(96, 288, 32, 32),
-	ICON_EYES: Rect2(32, 320, 32, 32),
+## Speech-bubble thought glyphs, one PNG per icon in ui/hud/glyphs.
+## Every icon _thought_icon can return needs a glyph here; others show no glyph.
+const BARK_ICON := {
+	ICON_APPLE: "res://resources/ui/hud/glyphs/apple.png",
+	ICON_HEART: "res://resources/ui/hud/glyphs/heart.png",
+	ICON_SPONGE: "res://resources/ui/hud/glyphs/sponge.png",
+	ICON_BALL: "res://resources/ui/hud/glyphs/ball.png",
+	ICON_TUB: "res://resources/ui/hud/glyphs/tub.png",
+	ICON_ROCK: "res://resources/ui/hud/glyphs/rock.png",
+	ICON_FIRE: "res://resources/ui/hud/glyphs/fire.png",
+	ICON_ROUND: "res://resources/ui/hud/glyphs/round.png",
+	ICON_ORE: "res://resources/ui/hud/glyphs/ore.png",
+	ICON_FLOWER: "res://resources/ui/hud/glyphs/flower.png",
+	ICON_DWELL: "res://resources/ui/hud/glyphs/dwell.png",
+	ICON_THEATRE: "res://resources/ui/hud/glyphs/theatre.png",
+	ICON_MARKET: "res://resources/ui/hud/glyphs/market.png",
+	ICON_TREE: "res://resources/ui/hud/glyphs/tree.png",
+	ICON_AXE: "res://resources/ui/hud/glyphs/axe.png",
+	ICON_WOOD: "res://resources/ui/hud/glyphs/wood.png",
+	ICON_SKULL: "res://resources/ui/hud/glyphs/skull.png",
+	ICON_NOTE: "res://resources/ui/hud/glyphs/note.png",
+	ICON_ABC: "res://resources/ui/hud/glyphs/abc.png",
+	ICON_ARM: "res://resources/ui/hud/glyphs/arm.png",
+	ICON_THRONGLET: "res://resources/ui/hud/glyphs/thronglet.png",
+	ICON_FACE_HAPPY: "res://resources/ui/hud/glyphs/face_happy.png",
+	ICON_FACE_THINK: "res://resources/ui/hud/glyphs/face_think.png",
+	ICON_FACE_ANGRY: "res://resources/ui/hud/glyphs/face_angry.png",
+	ICON_EYES: "res://resources/ui/hud/glyphs/eyes.png",
 }
 
-## Glyph tokens only talks use, drawn in the console (bark atlas, else toolbar icon). Talks also
+## Glyph tokens only talks use, drawn in the console (bubble glyph, else toolbar icon). Talks also
 ## use every BARK_GLYPH token; unknown tokens are dropped.
 const TALK_GLYPH := {
 	"bug": ICON_BUG,
@@ -394,10 +390,62 @@ const PASSIVE_ROWS := [
 	[27, 26, 29, 14, 16, 15, 2],
 ]
 
-## Resource path to the bark icon texture atlas.
-const BARK_ICON_ATLAS := "res://resources/ui/text_sprites_new.png"
+## 16px icons in ui/icons/small, used where an icon has no HQ toolbar glyph.
+const SMALL_ICON := {
+	ICON_APPLE: "res://resources/ui/icons/small/apple.png",
+	ICON_BALL: "res://resources/ui/icons/small/ball.png",
+	ICON_TREE: "res://resources/ui/icons/small/tree.png",
+	ICON_STUMP: "res://resources/ui/icons/small/stump.png",
+	ICON_ROCK: "res://resources/ui/icons/small/rock.png",
+	ICON_ORE_ROCK: "res://resources/ui/icons/small/ore_rock.png",
+	ICON_NODE: "res://resources/ui/icons/small/node.png",
+	ICON_SUPER: "res://resources/ui/icons/small/super.png",
+	ICON_WOOD: "res://resources/ui/icons/small/wood.png",
+	ICON_BONE: "res://resources/ui/icons/small/bone.png",
+	ICON_ORE: "res://resources/ui/icons/small/ore.png",
+	ICON_APPLE_TREE: "res://resources/ui/icons/small/apple_tree.png",
+	ICON_TUB: "res://resources/ui/icons/small/tub.png",
+	ICON_ROUND: "res://resources/ui/icons/small/round.png",
+	ICON_DWELL: "res://resources/ui/icons/small/dwell.png",
+	ICON_FANCY: "res://resources/ui/icons/small/fancy.png",
+	ICON_MINE: "res://resources/ui/icons/small/mine.png",
+	ICON_MINE2: "res://resources/ui/icons/small/mine2.png",
+	ICON_FACTORY: "res://resources/ui/icons/small/factory.png",
+	ICON_FACTORY2: "res://resources/ui/icons/small/factory2.png",
+	ICON_THEATRE: "res://resources/ui/icons/small/theatre.png",
+	ICON_MARKET: "res://resources/ui/icons/small/market.png",
+	ICON_FLOWER: "res://resources/ui/icons/small/flower.png",
+	ICON_STATUE: "res://resources/ui/icons/small/statue.png",
+	ICON_MONOLITH: "res://resources/ui/icons/small/monolith.png",
+	ICON_GOO: "res://resources/ui/icons/small/goo.png",
+	ICON_AXE: "res://resources/ui/icons/small/axe.png",
+	ICON_HAMMER: "res://resources/ui/icons/small/hammer.png",
+	ICON_SPONGE: "res://resources/ui/icons/small/sponge.png",
+	ICON_PICK: "res://resources/ui/icons/small/pick.png",
+	ICON_BUG: "res://resources/ui/icons/small/bug.png",
+	ICON_GRAB: "res://resources/ui/icons/small/grab.png",
+	ICON_SAW: "res://resources/ui/icons/small/saw.png",
+	ICON_MOP: "res://resources/ui/icons/small/mop.png",
+	ICON_SWARM: "res://resources/ui/icons/small/swarm.png",
+	ICON_GEM: "res://resources/ui/icons/small/gem.png",
+	ICON_EGG: "res://resources/ui/icons/small/egg.png",
+	ICON_FX_CHOP: "res://resources/ui/icons/small/fx_chop.png",
+	ICON_FX_HAMMER: "res://resources/ui/icons/small/fx_hammer.png",
+	ICON_BIGROCK: "res://resources/ui/icons/small/bigrock.png",
+	ICON_ORE_MEGA: "res://resources/ui/icons/small/ore_mega.png",
+	ICON_ORE_SUPER: "res://resources/ui/icons/small/ore_super.png",
+	ICON_ORE_ULTRA: "res://resources/ui/icons/small/ore_ultra.png",
+	ICON_WOOD_STATUE: "res://resources/ui/icons/small/wood_statue.png",
+	ICON_FIRE: "res://resources/ui/icons/small/fire.png",
+	ICON_TOTEM: "res://resources/ui/icons/small/totem.png",
+	ICON_CURER: "res://resources/ui/icons/small/curer.png",
+	ICON_JACK: "res://resources/ui/icons/small/jack.png",
+	ICON_SUPERBUG: "res://resources/ui/icons/small/superbug.png",
+	ICON_MSTUMP: "res://resources/ui/icons/small/mstump.png",
+	ICON_MNODE: "res://resources/ui/icons/small/mnode.png",
+}
 
-## HQ toolbar glyphs sliced from Sprites-Icons. Missing keys fall back to the 16px atlas.
+## HQ toolbar glyphs in ui/icons. Missing keys fall back to SMALL_ICON.
 const MENU_ICON := {
 	ICON_APPLE: "res://resources/ui/icons/apple.png",
 	ICON_BALL: "res://resources/ui/icons/ball.png",
@@ -563,7 +611,7 @@ const TOOL_INFO := [
 ##   unlock      String   Key in sim.unlocks that makes the building placeable.
 ##   wood        int      Wood cost to place it.
 ##   label       String   Uppercase name for the toolbar and notes.
-##   icon        int      ICON_* atlas index for toolbar and world sprite. [ICON_MARKET]
+##   icon        int      ICON_* id for toolbar and world sprite. [ICON_MARKET]
 ##   title       String   Name on the selected-building info card. [label]
 ##   blurb       String   Description on the info card. [""]
 ##
@@ -738,7 +786,7 @@ const BUILD_INFO := {
 ## the feature_* / icon_for_feature accessors; omitted keys use the [default].
 ## Footprint and sprite tuning (scale, offset) lives in PropTune.FEATURE.
 ##
-##   icon        int      ICON_* atlas index for toolbar and world sprite. [ICON_ROCK]
+##   icon        int      ICON_* id for toolbar and world sprite. [ICON_ROCK]
 ##   blocks      bool     Blocks walking and items on its cells. [false]
 ##   ore         Dictionary  Keys above that change when the feature carries ore (ore > 0).
 const FEATURE_INFO := {
@@ -764,7 +812,7 @@ const FEATURE_INFO := {
 ## icon_for_item accessors; omitted keys use the [default].
 ## Sprite tuning (scale, offset) lives in PropTune.ITEM.
 ##
-##   icon        int      ICON_* atlas index for HUD and world sprite. [ICON_APPLE]
+##   icon        int      ICON_* id for HUD and world sprite. [ICON_APPLE]
 ##   free_drop   bool     Dropping keeps the cursor position instead of snapping to the
 ##                        tile grid (care drops: apple, ball, egg). [false]
 const ITEM_INFO := {
@@ -1068,7 +1116,7 @@ const GAZE := {
 }
 
 
-## Maps a world feature kind (and ore tier) to a toolbar atlas icon.
+## Maps a world feature kind (and ore tier) to a toolbar icon id.
 static func icon_for_feature(kind: int, ore: int) -> int:
 	return int(_feature_val(kind, ore, "icon", ICON_ROCK))
 

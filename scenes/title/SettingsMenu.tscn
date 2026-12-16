@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" path="res://resources/ui/menu/video.png" id="1_video"]
 [ext_resource type="Texture2D" path="res://resources/ui/settings/tab_unselected.png" id="2_tab_off"]
 [ext_resource type="Texture2D" path="res://resources/ui/settings/tuckersoft_logo.png" id="3_logo"]
-[ext_resource type="FontFile" uid="uid://c3h8lokyktis" path="res://resources/ui/PerfectDOSVGA437.ttf" id="9_font"]
+[ext_resource type="FontFile" uid="uid://c3h8lokyktis" path="res://resources/fonts/PerfectDOSVGA437.ttf" id="9_font"]
 [ext_resource type="Texture2D" uid="uid://drf2ad4adeerm" path="res://resources/ui/settings/close.png" id="4_close"]
 [ext_resource type="Texture2D" uid="uid://dwx13b5fo1m8t" path="res://resources/ui/settings/tab_mail.png" id="5_mail"]
 [ext_resource type="Texture2D" uid="uid://caf43hse87get" path="res://resources/ui/settings/tab_cog.png" id="6_cog"]

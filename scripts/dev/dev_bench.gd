@@ -1131,7 +1131,7 @@ func _paint_ground() -> void:
 	main.path_overlay.clear_paths(main.pathmap)
 	for y in range(PAD_MIN, PAD_MAX + 1):
 		for x in range(PAD_MIN, PAD_MAX + 1):
-			main.tilemap.set_cell(Vector2i(x, y), 0, Vector2i(0, 0))
+			main.tilemap.set_cell(Vector2i(x, y), Catalog.TILE_GRASS, Vector2i.ZERO)
 
 
 ## Removes every placed instance and frees pooled nodes.
@@ -1680,7 +1680,7 @@ func _build_ui() -> void:
 func _build_list() -> void:
 	_section("MULTI")
 	var multi := Button.new()
-	multi.icon = main.ui_assets.tex("res://resources/ui/face_base.png")
+	multi.icon = main.ui_assets.tex("res://resources/ui/faces/base.png")
 	multi.tooltip_text = "MULTI"
 	multi.custom_minimum_size = ICON_BUTTON_SIZE
 	multi.expand_icon = true
@@ -2585,14 +2585,11 @@ func _stage_effect() -> void:
 				var cell := throng_cell + Vector2i(ox, oy)
 				main.tilemap.set_cell(
 					cell,
-					0,
-					Vector2i(
-						(
-							WorldBootstrap.WASTE_ATLAS
-							+ absi((cell.x * 3 + cell.y * 5) % WorldBootstrap.WASTE_VARIANTS)
-						),
-						0
-					)
+					(
+						WorldBootstrap.WASTE_TILE
+						+ absi((cell.x * 3 + cell.y * 5) % WorldBootstrap.WASTE_VARIANTS)
+					),
+					Vector2i.ZERO
 				)
 	# Items sit beside the thronglet. Buildings/features are painted with the throng so sort stays correct.
 	var item_id := ""

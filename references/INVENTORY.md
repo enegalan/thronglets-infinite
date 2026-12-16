@@ -132,8 +132,8 @@ Copy into `resources/` only when needed. Never load `references/` at runtime.
 | Throng anim strips | 110 | 99 in `ThrongClips` | 72 (+ eggs) |
 | Audio | 372 | 340 in `resources/audio/` | all 340 banked (`_fill_loose_clips`); 32 ref-only |
 | Video | 9 | 8 `.ogv` (+ logo) | SEQ 1–8 in video library; ConsoleText still ref-only |
-| FX sheets | 25 | cropped to `world_cells` | soap/splash/fire/glitch/shadow in; dust still open |
-| Buildings | — | PNGs in `structures/buildings/` | listed in assets inventory |
+| FX sheets | 25 | cropped to `sprites/world/fx` | soap/splash/fire/glitch/shadow in; dust still open |
+| Buildings | — | PNGs in `structures/` | listed in assets inventory |
 
 | Asset family | Status |
 | ------------ | ------ |

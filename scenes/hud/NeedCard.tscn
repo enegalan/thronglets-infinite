@@ -1,9 +1,9 @@
 [gd_scene format=4 uid="uid://b7wj2clg2t6b2"]
 
-[ext_resource type="Texture2D" uid="uid://dsjtuje0878mi" path="res://resources/ui/tooltip_panel.png" id="1_nm1ug"]
-[ext_resource type="Texture2D" uid="uid://bvi7usfb36lwe" path="res://resources/ui/tooltip_info.png" id="2_77gxe"]
-[ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/ui/VT323-Regular.ttf" id="3_font"]
-[ext_resource type="Texture2D" uid="uid://c1sqeuuurquva" path="res://resources/ui/tooltip_gauge.png" id="4_gauge"]
+[ext_resource type="Texture2D" uid="uid://dsjtuje0878mi" path="res://resources/ui/tooltip/need_panel.png" id="1_nm1ug"]
+[ext_resource type="Texture2D" uid="uid://bvi7usfb36lwe" path="res://resources/ui/tooltip/need_info.png" id="2_77gxe"]
+[ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/fonts/VT323-Regular.ttf" id="3_font"]
+[ext_resource type="Texture2D" uid="uid://c1sqeuuurquva" path="res://resources/ui/tooltip/need_gauge.png" id="4_gauge"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bhls0"]
 texture = ExtResource("1_nm1ug")

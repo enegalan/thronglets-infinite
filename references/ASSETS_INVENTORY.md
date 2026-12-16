@@ -824,7 +824,7 @@ Each stem: `[x]` heard · `[~]` banked only (see decision plan: **WIRE** / **CAN
 - [ ] `UI_Toolbar_GlowB_Spritesheet.png` — needed for market new items, they are saw for the first time this wouldn't be displayed
 - [c] `UnitySplash-HolographicTrackingLoss.png`
 
-### Runtime FX cells (`resources/sprites/world/world_cells/`)
+### Runtime FX cells (now `resources/sprites/world/fx/`)
 
 - [x] `bubble_0.png`
 - [x] `bubble_1.png`
@@ -879,7 +879,7 @@ Missing vs intro rock drop ref: dust cloud.
 
 ## Structures / buildings (runtime)
 
-43 PNGs in `resources/structures/buildings/`:
+43 PNGs in `resources/structures/`:
 
 - [x] `apple.png`
 - [x] `dwell.png`

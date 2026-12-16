@@ -1,11 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" uid="uid://by376ls4011fm" path="res://scripts/presentation/hud/discovery_window.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://cubddptqfa1ht" path="res://resources/ui/atlas/Sprites-ConsoleUI/SimpleBorder9Slice.png" id="2_border"]
-[ext_resource type="Texture2D" uid="uid://ddow6y2ck2l14" path="res://resources/ui/atlas/Sprites-ConsoleUI/ScreenNoise.png" id="3_noise"]
-[ext_resource type="Texture2D" uid="uid://bij6pumlskmpq" path="res://resources/ui/atlas/Sprites-ConsoleUI/dialogueUI_UI_border_A_sprite_white.png" id="4_corner"]
-[ext_resource type="Texture2D" uid="uid://bbkxrg8cqdfdt" path="res://resources/ui/atlas/Sprites-ConsoleUI/dialogueUI_UI_border_B_sprite_white.png" id="5_left"]
-[ext_resource type="Texture2D" uid="uid://ds16axeospq0o" path="res://resources/ui/atlas/Sprites-ConsoleUI/dialogueUI_UI_border_H_sprite_white.png" id="6_right"]
+[ext_resource type="Texture2D" uid="uid://cubddptqfa1ht" path="res://resources/ui/console/border_9slice.png" id="2_border"]
+[ext_resource type="Texture2D" uid="uid://ddow6y2ck2l14" path="res://resources/ui/console/screen_noise.png" id="3_noise"]
+[ext_resource type="Texture2D" uid="uid://bij6pumlskmpq" path="res://resources/ui/console/border_corner.png" id="4_corner"]
+[ext_resource type="Texture2D" uid="uid://bbkxrg8cqdfdt" path="res://resources/ui/console/border_left.png" id="5_left"]
+[ext_resource type="Texture2D" uid="uid://ds16axeospq0o" path="res://resources/ui/console/border_right.png" id="6_right"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_border"]
 texture = ExtResource("2_border")

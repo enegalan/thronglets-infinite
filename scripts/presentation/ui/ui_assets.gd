@@ -4,12 +4,12 @@ class_name UIAssets
 
 ## Portrait PNG paths keyed by mood id for dialogue and pop-up faces.
 const POP_FACES := {
-	"base": "res://resources/ui/face_base.png",
-	"happy": "res://resources/ui/face_happy.png",
-	"cry": "res://resources/ui/face_cry.png",
-	"suspicious": "res://resources/ui/face_suspicious.png",
-	"freak": "res://resources/ui/face_freak.png",
-	"trance": "res://resources/ui/face_trance.png",
+	"base": "res://resources/ui/faces/base.png",
+	"happy": "res://resources/ui/faces/happy.png",
+	"cry": "res://resources/ui/faces/cry.png",
+	"suspicious": "res://resources/ui/faces/suspicious.png",
+	"freak": "res://resources/ui/faces/freak.png",
+	"trance": "res://resources/ui/faces/trance.png",
 }
 
 ## Default menu text ink (dark brown).
@@ -23,7 +23,7 @@ const BUBBLE_TEX_MARGIN_BOTTOM := 12
 const BUBBLE_PAD := 6
 ## Speech bubble bottom text padding, clears the tail (px).
 const BUBBLE_PAD_BOTTOM := 10
-## First texture column of the tail in each speech_bubble_N.png frame (px).
+## First texture column of the tail in each hud/speech_bubble/NN.png frame (px).
 const BUBBLE_TAIL_LEFT := [13, 12, 14, 13, 14]
 ## Tail tip centre, in columns right of the tail's first column (px).
 const BUBBLE_TIP_INSET := 2
@@ -68,11 +68,11 @@ func ui_font() -> FontFile:
 	font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
 	font.oversampling = 1.0
 	font.allow_system_fallback = false
-	if font.load_dynamic_font("res://resources/ui/VT323-Regular.ttf") == OK:
+	if font.load_dynamic_font("res://resources/fonts/VT323-Regular.ttf") == OK:
 		return font
 	font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
 	font.allow_system_fallback = true
-	if font.load_dynamic_font("res://resources/ui/aline_font.ttf") == OK:
+	if font.load_dynamic_font("res://resources/fonts/aline_font.ttf") == OK:
 		return font
 	return null
 
@@ -83,21 +83,21 @@ func dos_font() -> FontFile:
 	font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 	font.hinting = TextServer.HINTING_NONE
 	font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
-	if font.load_dynamic_font("res://resources/ui/PerfectDOSVGA437.ttf") == OK:
+	if font.load_dynamic_font("res://resources/fonts/PerfectDOSVGA437.ttf") == OK:
 		return font
 	return ui_font()
 
 
 ## Large framed panel style for dialogs.
 func panel_style() -> StyleBoxTexture:
-	var style := box_style("res://resources/ui/ui_frame_9patch.png", 8, 8)
+	var style := box_style("res://resources/ui/common/frame_9patch.png", 8, 8)
 	style.content_margin_top = 14
 	return style
 
 
 ## Inventory slot frame style.
 func slot_style() -> StyleBoxTexture:
-	return box_style("res://resources/ui/ui_slot.png", 4, 3)
+	return box_style("res://resources/ui/common/slot.png", 4, 3)
 
 
 ## Nine-patch box from [param path] with edge and padding.
@@ -114,7 +114,7 @@ func box_style(path: String, edge: int, pad: int) -> StyleBoxTexture:
 
 ## Speech bubble panel style (frame 0).
 func speech_bubble_style() -> StyleBoxTexture:
-	var style := box_style("res://resources/ui/speech_bubble_0.png", BUBBLE_PAD, BUBBLE_PAD)
+	var style := box_style("res://resources/ui/hud/speech_bubble/00.png", BUBBLE_PAD, BUBBLE_PAD)
 	bubble_margins(style, 0)
 	return style
 
@@ -134,7 +134,7 @@ func bubble_margins(style: StyleBoxTexture, frame: int) -> void:
 
 ## X of the tail tip inside a bubble of [param width] drawn with frame [param frame] (px).
 func bubble_tip_x(frame: int, width: float) -> float:
-	var tex_w := tex("res://resources/ui/speech_bubble_%d.png" % frame).get_width()
+	var tex_w := tex("res://resources/ui/hud/speech_bubble/%02d.png" % frame).get_width()
 	return width - float(tex_w - int(BUBBLE_TAIL_LEFT[frame]) - BUBBLE_TIP_INSET)
 
 
@@ -143,5 +143,5 @@ func apply_bubble_frame(panel: PanelContainer, frame: int) -> void:
 	var style := panel.get_theme_stylebox("panel") as StyleBoxTexture
 	if style == null:
 		return
-	style.texture = tex("res://resources/ui/speech_bubble_%d.png" % frame)
+	style.texture = tex("res://resources/ui/hud/speech_bubble/%02d.png" % frame)
 	bubble_margins(style, frame)
