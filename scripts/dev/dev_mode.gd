@@ -50,6 +50,8 @@ var shot_bld_info := false
 var shot_discovery := false
 ## Capture pass opens every node of every story talk in the console.
 var shot_story := false
+## Capture pass builds picture-panel strips for part-two parity checks.
+var shot_story_panel := false
 ## Capture pass highlights the market card, orange select, and afford badges.
 var shot_market := false
 ## Capture pass highlights VeniceSprites green tool outlines and orange building select.
@@ -110,6 +112,7 @@ static func from_cmdline(sim) -> DevMode:
 	dev.shot_bld_info = args.has("--shot-bld-info")
 	dev.shot_discovery = args.has("--shot-discovery")
 	dev.shot_story = args.has("--shot-story")
+	dev.shot_story_panel = args.has("--shot-story-panel")
 	dev.shot_market = args.has("--shot-market")
 	dev.shot_outline = args.has("--shot-outline")
 	dev.shot_blood = args.has("--shot-blood")
@@ -133,6 +136,7 @@ static func from_cmdline(sim) -> DevMode:
 		or dev.shot_bld_info
 		or dev.shot_discovery
 		or dev.shot_story
+		or dev.shot_story_panel
 		or dev.shot_market
 		or dev.shot_outline
 		or dev.shot_blood

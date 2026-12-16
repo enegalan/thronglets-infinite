@@ -178,6 +178,8 @@ func sync_focus(delta: float) -> void:
 	var event = str(sim.modal.get("event", "")) if not sim.modal.is_empty() else ""
 	var monolith_reveal = event == "monolith_appear"
 	var talk: bool = is_talk()
+	## Part-two talks use the picture panel; no wood frame or focus hole.
+	var part_two_talk: bool = talk and sim.part_two
 	var egg = starter_egg()
 	var falling = not egg.is_empty() and float(egg.get("air", 0.0)) > 0.0
 	if falling:
@@ -190,7 +192,7 @@ func sync_focus(delta: float) -> void:
 		framed = false
 	frame_k = FrameMorph.step(frame_k, framed, delta)
 	var show: bool = talk or frame_k > 0.0
-	var show_focus_overlay = show and not monolith_reveal
+	var show_focus_overlay = show and not monolith_reveal and not part_two_talk
 	if show and not host.focus_on:
 		host.focus_on = true
 	if not show and host.focus_on:
@@ -208,11 +210,23 @@ func sync_focus(delta: float) -> void:
 	if talk or frame_k < 1.0 or sim.tutorial.bubble_icon() < 0:
 		_hide_bubble()
 	if not show:
+		_set_letterbox(false)
 		return
 	if monolith_reveal:
+		_set_letterbox(false)
 		_apply_layout_rect(host.gaze_panel, host.talk_console_rect)
 		on_layout_console.call()
 		return
+	if part_two_talk:
+		var panel_guide: Control = host.talk_panel_rect
+		if panel_guide == null:
+			panel_guide = host.talk_console_rect
+		_apply_layout_rect(host.gaze_panel, panel_guide)
+		on_layout_console.call()
+		_set_letterbox(true)
+		# Kit hide/restore lives in Main._sync_tutorial (tutorial_hid_kit).
+		return
+	_set_letterbox(false)
 	var frame: Rect2 = _layout_rect(host.wood_frame_rect)
 	var inner = frame.grow(-FOCUS_FRAME_INSET)
 	var hole = inner
@@ -533,6 +547,14 @@ func focus_sees(world_pos: Vector2, lift: float) -> bool:
 	var half = Vector2(host.focus_port.size) / host.focus_cam_node.zoom * 0.5 + FOCUS_CULL_MARGIN
 	var delta = at - host.focus_cam_node.position
 	return absf(delta.x) <= half.x and absf(delta.y) <= half.y
+
+
+## Shows or hides the part-two cinematic letterbox bars.
+func _set_letterbox(on: bool) -> void:
+	if host.letterbox_top != null:
+		host.letterbox_top.visible = on
+	if host.letterbox_bottom != null:
+		host.letterbox_bottom.visible = on
 
 
 ## True while a console talk is open: a gaze talk or the player-name prompt, which lines

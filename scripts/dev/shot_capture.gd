@@ -110,6 +110,13 @@ var discovery_hold_kept := 0
 ## Story shot queue: one {event, tree, node, dir} per capture, and the next one to take.
 var story_shots: Array = []
 var story_at := -1
+## Part-two picture panel strip suite: kinds to capture and current index.
+var story_panel_shots: Array = []
+var story_panel_at := -1
+## Frames sampled into the current story-panel strip.
+var story_panel_cells: Array = []
+## Sub-frame inside an animated story-panel strip.
+var story_panel_frame := 0
 ## Market card afford / empty comparison phase.
 var market_phase := 0
 ## Green tool outlines vs orange building select phase.
@@ -178,6 +185,9 @@ func tick_shot() -> void:
 		return
 	if sim.dev.shot_story:
 		_tick_shot_story()
+		return
+	if sim.dev.shot_story_panel:
+		_tick_shot_story_panel()
 		return
 	if sim.dev.shot_market:
 		_tick_shot_market()
@@ -586,6 +596,373 @@ func _tick_shot_story() -> void:
 	story_at += 1
 	if story_at < story_shots.size():
 		_open_story_shot()
+
+
+## Captures part-two picture panels as full in-game screenshots (world + HUD + console),
+## matching how a normal partida looks. Animated beats also write filmstrips.
+func _tick_shot_story_panel() -> void:
+	if main.ui != null:
+		main.ui.visible = true
+	# Full partida view: play HUD stays up; world visible beside the panel.
+	# Keep kit FAB hidden like a live part-two talk (HUD show would re-enable it).
+	main._set_hud_shown(true)
+	if main.kit_button != null:
+		main.kit_button.visible = false
+	if main.kit_toolbar != null:
+		main.kit_open = false
+		main.kit_toolbar.set_kit_shown(false)
+	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
+	main.cam_rig.set_zoom(2.0)
+	frames += 1
+	if story_panel_at < 0:
+		if frames < SETTLE_FRAMES:
+			return
+		if sim.tutorial.active():
+			sim.tutorial.finish()
+		sim.player_name = "Ana"
+		sim.part_two = true
+		_story_panel_seed_colony()
+		story_panel_shots = _story_panel_shot_list()
+		story_panel_at = 0
+		story_panel_frame = 0
+		story_panel_cells.clear()
+		_open_story_panel_shot()
+		return
+	if story_panel_at >= story_panel_shots.size():
+		sim.modal = {}
+		print("SHOT STORY PANEL DONE %d" % story_panel_shots.size())
+		done = true
+		main.get_tree().quit(0)
+		return
+	if main.console_reveal < main.console_line.length() or frames < STORY_SETTLE_FRAMES:
+		return
+	if main.story_panel != null:
+		main.story_panel.visible = true
+	main.gaze_panel.visible = true
+	var shot: Dictionary = story_panel_shots[story_panel_at]
+	# Typing beats: picture + log only. Choice beats keep the answer column.
+	if not bool(shot.get("choices", false)):
+		_story_panel_hide_choices()
+	main.console_ui.layout_console()
+	RenderingServer.force_draw()
+	var tex: ViewportTexture = main.get_viewport().get_texture()
+	if tex == null:
+		if frames < STORY_SETTLE_FRAMES + 8:
+			return
+		print("SHOT STORY PANEL FAIL no viewport texture")
+		main.get_tree().quit(1)
+		return
+	var full: Image = tex.get_image()
+	if full == null:
+		if frames < STORY_SETTLE_FRAMES + 8:
+			return
+		print("SHOT STORY PANEL FAIL no image")
+		main.get_tree().quit(1)
+		return
+	# Full viewport = partida view (not a panel-only crop).
+	var cell: Image = full
+	var nframes := int(shot.get("frames", 1))
+	DirAccess.make_dir_recursive_absolute(
+		ProjectSettings.globalize_path("res://shots/story-panels")
+	)
+	if nframes > 1:
+		story_panel_cells.append(cell)
+		story_panel_frame += 1
+		frames = 0
+		if main.story_panel != null:
+			main.story_panel.sync_panel(true, shot.panel, 0.25)
+		if story_panel_frame < nframes:
+			return
+		var strip_path := "res://shots/story-panels/%s_strip.png" % str(shot.id)
+		if not _story_panel_save_strip(story_panel_cells, strip_path):
+			main.get_tree().quit(1)
+			return
+		story_panel_cells.clear()
+		story_panel_frame = 0
+	else:
+		var path := "res://shots/story-panels/%s.png" % str(shot.id)
+		var err := cell.save_png(path)
+		print("SHOT %s path=%s" % ["OK" if err == OK else "FAIL", path])
+		if err != OK:
+			main.get_tree().quit(1)
+			return
+	story_panel_at += 1
+	if story_panel_at < story_panel_shots.size():
+		_open_story_panel_shot()
+
+
+## Panel kinds mirrored from references/story-panels.md (in-scope only).
+func _story_panel_shot_list() -> Array:
+	return [
+		{
+			"id": "welcome",
+			"panel": {"clip": "ThrongA_Default"},
+			"log": ["> Welcome, Ana", "> Our quest has now progressed"],
+			"frames": 1,
+		},
+		{
+			# Multi-frame strip: stars scroll left through the green CRT void.
+			"id": "welcome_stars",
+			"panel": {"clip": "ThrongA_Default"},
+			"log": ["> Welcome, Ana", "> Our quest has now progressed"],
+			"frames": 8,
+		},
+		{
+			"id": "questions_choice",
+			"panel": {"clip": "ThrongA_Default"},
+			"log":
+			[
+				"> Do you have any questions for us, Ana?",
+				'>> input "Like what?"',
+				"> We believe humans to be curious creatures.",
+				"> We wish you to feel rewarded.",
+			],
+			"choices": true,
+			"frames": 1,
+		},
+		{
+			"id": "open_line",
+			"panel": {"clip": "ThrongA_Default"},
+			"log": ["> Welcome, Ana"],
+			"frames": 6,
+			"open": true,
+		},
+		{
+			"id": "ram_bars",
+			"panel": {"clip": "ThrongA_Talk", "scene": "ram_bars"},
+			"log":
+			[
+				"> Our software was designed to operate in an",
+				"> environment sustained by 2MB of random access",
+				"> memory.",
+			],
+			"frames": 8,
+		},
+		{
+			"id": "gem",
+			"panel": {"clip": "ThrongA_Default", "props": ["gem"]},
+			"log":
+			["> We need to amass energy.", "> Energy will be represented by this <<GEM>> symbol."],
+			"frames": 1,
+		},
+		{
+			"id": "chain_hammer_ore_gem",
+			"panel":
+			{"clip": "ThrongA_Talk", "props": ["hammer", "rock", "ore", "gem"], "chain": true},
+			"log": ["> Please break rocks. With the hammer.", "> This will produce <<ORE>>"],
+			"frames": 8,
+		},
+		{
+			"id": "ball",
+			"panel": {"clip": "ThrongA_Default", "props": ["ball"]},
+			"log": ["> … entertainment and sanitation"],
+			"frames": 1,
+		},
+		{
+			"id": "dwelling",
+			"panel": {"clip": "ThrongA_Happy", "props": ["dwell"]},
+			"log": ["> Well done, you placed a Dwelling"],
+			"frames": 1,
+		},
+		{
+			"id": "ore",
+			"panel": {"clip": "ThrongA_Talk", "props": ["ore"]},
+			"log": ["> We have detected vast quantities of energy hidden below"],
+			"frames": 1,
+		},
+		{
+			"id": "dead_blood",
+			"panel": {"clip": "ThrongA_Sad", "scene": "dead_blood"},
+			"log": ["> Death is a natural process…"],
+			"frames": 1,
+		},
+		{
+			"id": "gem_down",
+			"panel": {"clip": "ThrongA_Talk", "props": ["gem"], "mark": "down"},
+			"log": ["> our gem count decreased; it requires energy to erect buildings"],
+			"frames": 1,
+		},
+		{
+			"id": "axe_cross",
+			"panel": {"clip": "ThrongA_Talk", "props": ["axe"], "mark": "cross"},
+			"log": ["> That tool is forbidden here"],
+			"frames": 1,
+		},
+		{
+			"id": "close_up",
+			"panel": {"clip": "ThrongA_Talk", "close": true},
+			"log": ["> We have produced a means of building factories"],
+			"frames": 1,
+		},
+		{
+			"id": "portrait",
+			"panel": {"scene": "portrait"},
+			"log": ['> This software was authored by "Colin Ritman"'],
+			"frames": 1,
+		},
+		{
+			"id": "tuckersoft",
+			"panel": {"scene": "tuckersoft"},
+			"log": ["> This software was produced by a company called Tuckersoft"],
+			"frames": 1,
+		},
+		{
+			"id": "stumps",
+			"panel": {"clip": "ThrongA_Sad", "scene": "stumps"},
+			"log": ["> We have noticed that this land has swiftly become quite different"],
+			"frames": 1,
+		},
+		{
+			"id": "flower",
+			"panel": {"clip": "ThrongA_Happy", "props": ["flower"]},
+			"log": ["> A flower for the colony"],
+			"frames": 1,
+		},
+		{
+			"id": "theatre",
+			"panel": {"clip": "ThrongA_Happy", "props": ["theatre"]},
+			"log": ["> We enjoy our theatres very much"],
+			"frames": 1,
+		},
+		{
+			"id": "log_bone",
+			"panel": {"clip": "ThrongA_Talk", "scene": "log_bone"},
+			"log": ["> From which material should we construct our installation? Wood or bones?"],
+			"frames": 1,
+		},
+		{
+			"id": "statue",
+			"panel": {"clip": "ThrongA_Happy", "props": ["statue"]},
+			"log": ["> Do you enjoy our sculpture"],
+			"frames": 1,
+		},
+		{
+			"id": "flying_swarm",
+			"panel": {"clip": "ThrongA_FreakOut", "scene": "flying_swarm"},
+			"log": ["> From code to execution"],
+			"frames": 8,
+		},
+		{
+			"id": "bones_dark",
+			"panel": {"clip": "ThrongA_Default_Ghost", "scene": "bones_dark"},
+			"log": ["> flickering in and out of existence…"],
+			"frames": 6,
+		},
+	]
+
+
+## Opens a fabricated part-two talk so the picture panel shows [param shot].panel.
+func _open_story_panel_shot() -> void:
+	var shot: Dictionary = story_panel_shots[story_panel_at]
+	sim.part_two = true
+	sim.frozen = true
+	var log_lines: Array = shot.get("log", ["> %s" % str(shot.id)])
+	sim.modal = {
+		"event": "story_econ",
+		"tree": "CH02_SEE_100ECON__p0",
+		"node": "n0",
+		"log": log_lines,
+		"seq": story_panel_at + 1,
+		"asked_ms": Time.get_ticks_msec(),
+		"panel": shot.panel,
+	}
+	frames = 0
+	story_panel_frame = 0
+	story_panel_cells.clear()
+	# Layout console under TalkPanelRect, then force the picture (tree line may not match).
+	if main.talk_panel_rect != null:
+		main.focus_viewport._apply_layout_rect(main.gaze_panel, main.talk_panel_rect)
+	main.gaze_panel.visible = true
+	if not bool(shot.get("choices", false)):
+		_story_panel_hide_choices()
+	main.console_ui.layout_console()
+	if main.story_panel != null:
+		main.story_panel.visible = true
+		main.story_panel.sticky = {}
+		main.story_panel._chain_shown = 0
+		main.story_panel._chain_t = 0.0
+		main.story_panel._scene_t = 0.0
+		# Skip the open wipe on every beat; only the dedicated open_line shot plays it.
+		main.story_panel._open = true
+		if main.story_panel._line_tween != null:
+			main.story_panel._line_tween.kill()
+			main.story_panel._line_tween = null
+		main.story_panel._open_line.visible = false
+		main.story_panel._open_line.modulate.a = 0.0
+		main.story_panel.sync_panel(true, shot.panel, 0.0)
+		if bool(shot.get("open", false)):
+			main.story_panel._play_line(true)
+
+
+## Ensures the colony looks like a live partida behind the panel.
+func _story_panel_seed_colony() -> void:
+	if int(sim.living) >= 8:
+		return
+	sim.dev.harness.debug_spawn(16, sim.dev.shot_focus)
+
+
+## Drops answer slots so the log spans under the picture (reference layout).
+func _story_panel_hide_choices() -> void:
+	if main.gaze_box == null:
+		return
+	for child in main.gaze_box.get_children():
+		child.queue_free()
+
+
+## Crops the picture panel rect from a full viewport image.
+## get_image() is window pixels; Control rects are viewport (640×360) — scale when they differ.
+func _story_panel_crop(img: Image) -> Image:
+	if main.story_panel != null and main.story_panel.visible:
+		var r: Rect2i = main.story_panel.panel_rect()
+		var vp: Vector2 = main.get_viewport().get_visible_rect().size
+		if vp.x > 1.0 and vp.y > 1.0:
+			var sx := float(img.get_width()) / vp.x
+			var sy := float(img.get_height()) / vp.y
+			r = Rect2i(
+				Vector2i(
+					int(round(float(r.position.x) * sx)), int(round(float(r.position.y) * sy))
+				),
+				Vector2i(int(round(float(r.size.x) * sx)), int(round(float(r.size.y) * sy)))
+			)
+		r = r.intersection(Rect2i(0, 0, img.get_width(), img.get_height()))
+		if r.size.x > 8 and r.size.y > 8:
+			return img.get_region(r)
+	# Fallback: top-left panel-sized crop (window pixels).
+	var w := mini(366, img.get_width())
+	var h := mini(248, img.get_height())
+	return img.get_region(Rect2i(4, 69, w, h))
+
+
+## Horizontal strip from panel crops (may be non-square).
+func _story_panel_save_strip(cells: Array, path: String) -> bool:
+	if cells.is_empty():
+		print("SHOT STORY PANEL FAIL empty strip %s" % path)
+		return false
+	var cell0: Image = cells[0]
+	var cw := cell0.get_width()
+	var ch := cell0.get_height()
+	var strip := Image.create(cw * cells.size(), ch, false, cell0.get_format())
+	for idx in cells.size():
+		var cell: Image = cells[idx]
+		var blit := cell
+		if cell.get_width() != cw or cell.get_height() != ch:
+			blit = cell.duplicate()
+			blit.resize(cw, ch, Image.INTERPOLATE_NEAREST)
+		strip.blit_rect(blit, Rect2i(0, 0, cw, ch), Vector2i(idx * cw, 0))
+	var err := strip.save_png(path)
+	print(
+		(
+			"SHOT %s path=%s frames=%d size=%dx%d"
+			% [
+				"OK" if err == OK else "FAIL",
+				path,
+				cells.size(),
+				strip.get_width(),
+				strip.get_height(),
+			]
+		)
+	)
+	return err == OK
 
 
 ## Every node of every story talk, in story order: beats, their reminders, the talks the

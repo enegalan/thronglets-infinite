@@ -9,11 +9,41 @@
   "nodes": {
     "n0": {
       "lines": [
-        {"who": "them", "text": "Bien hecho, {name}."},
-        {"who": "them", "text": "Las minas serán una gran ayuda para extraer recursos del mundo que nos rodea."},
-        {"who": "them", "text": "Las minas nos permiten extraer los recursos que se esconden en las profundidades."},
-        {"who": "them", "text": "Estos vienen en forma de \"minerales\"."},
-        {"who": "them", "text": "Debes colocarlas sobre las vetas con forma de yacimiento que se asoman por sobre la superficie."}
+        {
+          "who": "them",
+          "text": "Bien hecho, {name}.",
+          "panel": {
+            "clip": "ThrongA_Default"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Las minas serán una gran ayuda para extraer recursos del mundo que nos rodea.",
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "props": [
+              "ore"
+            ]
+          }
+        },
+        {
+          "who": "them",
+          "text": "Las minas nos permiten extraer los recursos que se esconden en las profundidades.",
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "props": [
+              "ore"
+            ]
+          }
+        },
+        {
+          "who": "them",
+          "text": "Estos vienen en forma de \"minerales\"."
+        },
+        {
+          "who": "them",
+          "text": "Debes colocarlas sobre las vetas con forma de yacimiento que se asoman por sobre la superficie."
+        }
       ]
     }
   }

@@ -9,49 +9,138 @@
   "nodes": {
     "n0": {
       "lines": [
-        {"who": "them", "text": "Tuvimos una epifanía."}
+        {
+          "who": "them",
+          "text": "Tuvimos una epifanía.",
+          "panel": {
+            "clip": "ThrongA_InAwe",
+            "close": true
+          }
+        }
       ],
       "choices": [
-        {"label": "¡Felicidades!", "next": "n_idea", "moral": 0, "mutate": ""},
-        {"label": "¿Me gustará?", "next": "n_unknown", "moral": 0, "mutate": ""}
+        {
+          "label": "¡Felicidades!",
+          "next": "n_idea",
+          "moral": 0,
+          "mutate": ""
+        },
+        {
+          "label": "¿Me gustará?",
+          "next": "n_unknown",
+          "moral": 0,
+          "mutate": ""
+        }
       ]
     },
     "n_unknown": {
       "lines": [
-        {"who": "them", "text": "Es desconocido."},
-        {"who": "them", "text": "Parece que, como las fábricas están diseñadas para transformar recursos en energía..."},
-        {"who": "them", "text": "pueden recibir recursos alternativos."},
-        {"who": "them", "text": "Los restos de los fallecidos."}
+        {
+          "who": "them",
+          "text": "Es desconocido."
+        },
+        {
+          "who": "them",
+          "text": "Parece que, como las fábricas están diseñadas para transformar recursos en energía...",
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "close": true
+          }
+        },
+        {
+          "who": "them",
+          "text": "pueden recibir recursos alternativos."
+        },
+        {
+          "who": "them",
+          "text": "Los restos de los fallecidos."
+        }
       ],
       "choices": [
-        {"label": "¿No les incomoda eso?", "next": "n_code", "moral": 1, "mutate": "care"},
-        {"label": "¿Moler restos de tropeles?", "next": "n_code", "moral": 0, "mutate": ""}
+        {
+          "label": "¿No les incomoda eso?",
+          "next": "n_code",
+          "moral": 1,
+          "mutate": "care"
+        },
+        {
+          "label": "¿Moler restos de tropeles?",
+          "next": "n_code",
+          "moral": 0,
+          "mutate": ""
+        }
       ]
     },
     "n_idea": {
       "lines": [
-        {"who": "them", "text": "Parece que, como las fábricas están diseñadas para transformar recursos en energía..."},
-        {"who": "them", "text": "pueden recibir recursos alternativos."},
-        {"who": "them", "text": "Los restos de los fallecidos."}
+        {
+          "who": "them",
+          "text": "Parece que, como las fábricas están diseñadas para transformar recursos en energía...",
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "close": true
+          }
+        },
+        {
+          "who": "them",
+          "text": "pueden recibir recursos alternativos."
+        },
+        {
+          "who": "them",
+          "text": "Los restos de los fallecidos."
+        }
       ],
       "choices": [
-        {"label": "¿No les incomoda eso?", "next": "n_code", "moral": 1, "mutate": "care"},
-        {"label": "¿Moler restos de tropeles?", "next": "n_code", "moral": 0, "mutate": ""}
+        {
+          "label": "¿No les incomoda eso?",
+          "next": "n_code",
+          "moral": 1,
+          "mutate": "care"
+        },
+        {
+          "label": "¿Moler restos de tropeles?",
+          "next": "n_code",
+          "moral": 0,
+          "mutate": ""
+        }
       ]
     },
     "n_code": {
       "lines": [
-        {"who": "them", "text": "Del código a la ejecución; de la ejecución al código."},
-        {"who": "them", "text": "¿Te gustaría que habilitemos esta función?"}
+        {
+          "who": "them",
+          "text": "Del código a la ejecución; de la ejecución al código.",
+          "panel": {
+            "clip": "ThrongA_FreakOut",
+            "scene": "flying_swarm"
+          }
+        },
+        {
+          "who": "them",
+          "text": "¿Te gustaría que habilitemos esta función?"
+        }
       ],
       "choices": [
-        {"label": "¡Sí, claro!", "next": "n_yes", "moral": -1, "mutate": "numb"},
-        {"label": "No, gracias.", "next": "", "moral": 1, "mutate": "care"}
+        {
+          "label": "¡Sí, claro!",
+          "next": "n_yes",
+          "moral": -1,
+          "mutate": "numb"
+        },
+        {
+          "label": "No, gracias.",
+          "next": "",
+          "moral": 1,
+          "mutate": "care"
+        }
       ]
     },
     "n_yes": {
       "lines": [
-        {"who": "them", "text": "Entendido."}
+        {
+          "who": "them",
+          "text": "Entendido."
+        }
       ]
     }
   }

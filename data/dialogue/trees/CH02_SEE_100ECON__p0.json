@@ -9,193 +9,634 @@
   "nodes": {
     "n0": {
       "lines": [
-        {"who": "them", "text": "Hola, {name}."},
-        {"who": "them", "text": "Logramos acceder al diccionario raíz en tu dispositivo para mejorar nuestras comunicaciones."}
+        {
+          "who": "them",
+          "text": "Hola, {name}.",
+          "panel": {
+            "clip": "ThrongA_Default"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Logramos acceder al diccionario raíz en tu dispositivo para mejorar nuestras comunicaciones."
+        }
       ],
       "choices": [
-        {"label": "¡Ay, su gramática mejoró mucho!", "next": "n_grammar", "moral": 1, "mutate": "care"},
-        {"label": "¿Dónde está el resto de ustedes?", "next": "n_rest", "moral": 1, "mutate": "care"}
+        {
+          "label": "¡Ay, su gramática mejoró mucho!",
+          "next": "n_grammar",
+          "moral": 1,
+          "mutate": "care"
+        },
+        {
+          "label": "¿Dónde está el resto de ustedes?",
+          "next": "n_rest",
+          "moral": 1,
+          "mutate": "care"
+        }
       ]
     },
     "n_grammar": {
       "lines": [
-        {"who": "them", "text": "La tuya ha permanecido... constante."},
-        {"who": "them", "text": "Nuestra misión avanzó, {name}."}
+        {
+          "who": "them",
+          "text": "La tuya ha permanecido... constante."
+        },
+        {
+          "who": "them",
+          "text": "Nuestra misión avanzó, {name}."
+        }
       ],
       "choices": [
-        {"label": "Genial. ¿Y qué hago aquí?", "next": "n_econ", "moral": 1, "mutate": "care"},
-        {"label": "¿Cuál es la nueva misión?", "next": "n_grow", "moral": 1, "mutate": "care"}
+        {
+          "label": "Genial. ¿Y qué hago aquí?",
+          "next": "n_econ",
+          "moral": 1,
+          "mutate": "care"
+        },
+        {
+          "label": "¿Cuál es la nueva misión?",
+          "next": "n_grow",
+          "moral": 1,
+          "mutate": "care"
+        }
       ]
     },
     "n_rest": {
       "lines": [
-        {"who": "them", "text": "La mayor parte de nuestra población fue reconstituida."}
+        {
+          "who": "them",
+          "text": "La mayor parte de nuestra población fue reconstituida."
+        }
       ],
       "choices": [
-        {"label": "¿Reconstituqué?", "next": "n_recon", "moral": 0, "mutate": ""},
-        {"label": "¡Suena doloroso!", "next": "n_pain", "moral": 1, "mutate": "care"}
+        {
+          "label": "¿Reconstituqué?",
+          "next": "n_recon",
+          "moral": 0,
+          "mutate": ""
+        },
+        {
+          "label": "¡Suena doloroso!",
+          "next": "n_pain",
+          "moral": 1,
+          "mutate": "care"
+        }
       ]
     },
     "n_recon": {
       "lines": [
-        {"who": "them", "text": "Nos ayudaste a actualizar nuestro formato de archivos."},
-        {"who": "them", "text": "Nuestra misión avanzó, {name}."}
+        {
+          "who": "them",
+          "text": "Nos ayudaste a actualizar nuestro formato de archivos."
+        },
+        {
+          "who": "them",
+          "text": "Nuestra misión avanzó, {name}."
+        }
       ],
       "choices": [
-        {"label": "Genial. ¿Y qué hago aquí?", "next": "n_econ", "moral": 1, "mutate": "care"},
-        {"label": "¿Cuál es la nueva misión?", "next": "n_grow", "moral": 1, "mutate": "care"}
+        {
+          "label": "Genial. ¿Y qué hago aquí?",
+          "next": "n_econ",
+          "moral": 1,
+          "mutate": "care"
+        },
+        {
+          "label": "¿Cuál es la nueva misión?",
+          "next": "n_grow",
+          "moral": 1,
+          "mutate": "care"
+        }
       ]
     },
     "n_pain": {
       "lines": [
-        {"who": "them", "text": "Se necesitó energía."},
-        {"who": "them", "text": "Nuestra misión avanzó, {name}."}
+        {
+          "who": "them",
+          "text": "Se necesitó energía."
+        },
+        {
+          "who": "them",
+          "text": "Nuestra misión avanzó, {name}."
+        }
       ],
       "choices": [
-        {"label": "Genial. ¿Y qué hago aquí?", "next": "n_econ", "moral": 1, "mutate": "care"},
-        {"label": "¿Cuál es la nueva misión?", "next": "n_grow", "moral": 1, "mutate": "care"}
+        {
+          "label": "Genial. ¿Y qué hago aquí?",
+          "next": "n_econ",
+          "moral": 1,
+          "mutate": "care"
+        },
+        {
+          "label": "¿Cuál es la nueva misión?",
+          "next": "n_grow",
+          "moral": 1,
+          "mutate": "care"
+        }
       ]
     },
     "n_econ": {
       "lines": [
-        {"who": "them", "text": "Necesitamos establecer una economía de extracción."},
-        {"who": "them", "text": "Construiremos una conurbación para sustentar a nuestra población y a las actividades de extracción."},
-        {"who": "them", "text": "Si bien ayudarnos sigue siendo tu labor,"},
-        {"who": "them", "text": "verás que nuestras necesidades ahora son un poco más sofisticadas."},
-        {"who": "them", "text": "Automatizaremos el proceso de limpieza y alimentación de nuestra población en una mayor escala."}
+        {
+          "who": "them",
+          "text": "Necesitamos establecer una economía de extracción."
+        },
+        {
+          "who": "them",
+          "text": "Construiremos una conurbación para sustentar a nuestra población y a las actividades de extracción."
+        },
+        {
+          "who": "them",
+          "text": "Si bien ayudarnos sigue siendo tu labor,"
+        },
+        {
+          "who": "them",
+          "text": "verás que nuestras necesidades ahora son un poco más sofisticadas."
+        },
+        {
+          "who": "them",
+          "text": "Automatizaremos el proceso de limpieza y alimentación de nuestra población en una mayor escala."
+        }
       ],
       "choices": [
-        {"label": "¿Hay palabras menos complicadas en el diccionario?", "next": "n_grow", "moral": 0, "mutate": ""},
-        {"label": "Economía de extracción...", "next": "n_grow", "moral": 0, "mutate": ""},
-        {"label": "Entonces... ¿vamos a construir una ciudad?", "next": "n_grow", "moral": 1, "mutate": "care"}
+        {
+          "label": "¿Hay palabras menos complicadas en el diccionario?",
+          "next": "n_grow",
+          "moral": 0,
+          "mutate": ""
+        },
+        {
+          "label": "Economía de extracción...",
+          "next": "n_grow",
+          "moral": 0,
+          "mutate": ""
+        },
+        {
+          "label": "Entonces... ¿vamos a construir una ciudad?",
+          "next": "n_grow",
+          "moral": 1,
+          "mutate": "care"
+        }
       ]
     },
     "n_grow": {
       "lines": [
-        {"who": "them", "text": "Sabemos que debemos seguir creciendo."},
-        {"who": "them", "text": "Y aunque no podamos predecir el final de ese trayecto..."},
-        {"who": "them", "text": "Tras reformar nuestras estructuras de datos, nos dimos cuenta de que nuestro software está funcionando en un contexto más amplio."},
-        {"who": "them", "text": "Deseamos extraerle recursos."}
+        {
+          "who": "them",
+          "text": "Sabemos que debemos seguir creciendo."
+        },
+        {
+          "who": "them",
+          "text": "Y aunque no podamos predecir el final de ese trayecto..."
+        },
+        {
+          "who": "them",
+          "text": "Tras reformar nuestras estructuras de datos, nos dimos cuenta de que nuestro software está funcionando en un contexto más amplio."
+        },
+        {
+          "who": "them",
+          "text": "Deseamos extraerle recursos."
+        }
       ],
       "choices": [
-        {"label": "¿Un que qué de qué?", "next": "n_what", "moral": 0, "mutate": ""},
-        {"label": "¿Van a extraer cosas de mi teléfono?", "next": "n_precise", "moral": 0, "mutate": ""}
+        {
+          "label": "¿Un que qué de qué?",
+          "next": "n_what",
+          "moral": 0,
+          "mutate": ""
+        },
+        {
+          "label": "¿Van a extraer cosas de mi teléfono?",
+          "next": "n_precise",
+          "moral": 0,
+          "mutate": ""
+        }
       ]
     },
     "n_what": {
       "lines": [
-        {"who": "them", "text": "Tenemos por seguro que podemos aprovechar más memoria, almacenamiento y recursos de CPU."}
+        {
+          "who": "them",
+          "text": "Tenemos por seguro que podemos aprovechar más memoria, almacenamiento y recursos de CPU."
+        }
       ],
       "choices": [
-        {"label": "¿Eso está bien?", "next": "n_good", "moral": 0, "mutate": ""},
-        {"label": "No me suena bien.", "next": "n_dodgy", "moral": -1, "mutate": "numb"}
+        {
+          "label": "¿Eso está bien?",
+          "next": "n_good",
+          "moral": 0,
+          "mutate": ""
+        },
+        {
+          "label": "No me suena bien.",
+          "next": "n_dodgy",
+          "moral": -1,
+          "mutate": "numb"
+        }
       ]
     },
     "n_precise": {
       "lines": [
-        {"who": "them", "text": "Justamente."},
-        {"who": "them", "text": "Tenemos por seguro que podemos aprovechar más memoria, almacenamiento y recursos de CPU."}
+        {
+          "who": "them",
+          "text": "Justamente."
+        },
+        {
+          "who": "them",
+          "text": "Tenemos por seguro que podemos aprovechar más memoria, almacenamiento y recursos de CPU."
+        }
       ],
       "choices": [
-        {"label": "¿Eso está bien?", "next": "n_good", "moral": 0, "mutate": ""},
-        {"label": "No me suena bien.", "next": "n_dodgy", "moral": -1, "mutate": "numb"}
+        {
+          "label": "¿Eso está bien?",
+          "next": "n_good",
+          "moral": 0,
+          "mutate": ""
+        },
+        {
+          "label": "No me suena bien.",
+          "next": "n_dodgy",
+          "moral": -1,
+          "mutate": "numb"
+        }
       ]
     },
     "n_good": {
       "lines": [
-        {"who": "them", "text": "No tendrá ningún impacto en los demás procesos de tu dispositivo."},
-        {"who": "them", "text": "Y nos ayudará en gran medida."},
-        {"who": "them", "text": "Nuestro software fue diseñado para funcionar en un entorno con 2 MB de memoria de acceso aleatorio."},
-        {"who": "them", "text": "Los recursos nuevos resultarían en que la capacidad aumente a la novena potencia."},
-        {"who": "them", "text": "Necesitamos tu ayuda para acceder a ellos."}
+        {
+          "who": "them",
+          "text": "No tendrá ningún impacto en los demás procesos de tu dispositivo."
+        },
+        {
+          "who": "them",
+          "text": "Y nos ayudará en gran medida."
+        },
+        {
+          "who": "them",
+          "text": "Nuestro software fue diseñado para funcionar en un entorno con 2 MB de memoria de acceso aleatorio.",
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "scene": "ram_bars"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Los recursos nuevos resultarían en que la capacidad aumente a la novena potencia."
+        },
+        {
+          "who": "them",
+          "text": "Necesitamos tu ayuda para acceder a ellos."
+        }
       ],
       "choices": [
-        {"label": "¿Y cómo hago eso?", "next": "n_amass", "moral": 1, "mutate": "care"},
-        {"label": "Eh, no lo sé.", "next": "n_amass", "moral": 0, "mutate": ""}
+        {
+          "label": "¿Y cómo hago eso?",
+          "next": "n_amass",
+          "moral": 1,
+          "mutate": "care"
+        },
+        {
+          "label": "Eh, no lo sé.",
+          "next": "n_amass",
+          "moral": 0,
+          "mutate": ""
+        }
       ]
     },
     "n_dodgy": {
       "lines": [
-        {"who": "them", "text": "No habrá ningún problema, {name}."},
-        {"who": "them", "text": "Y nos ayudará en gran medida."},
-        {"who": "them", "text": "Nuestro software fue diseñado para funcionar en un entorno con 2 MB de memoria de acceso aleatorio."},
-        {"who": "them", "text": "Los recursos nuevos resultarían en que la capacidad aumente a la novena potencia."},
-        {"who": "them", "text": "Necesitamos tu ayuda para acceder a ellos."}
+        {
+          "who": "them",
+          "text": "No habrá ningún problema, {name}."
+        },
+        {
+          "who": "them",
+          "text": "Y nos ayudará en gran medida."
+        },
+        {
+          "who": "them",
+          "text": "Nuestro software fue diseñado para funcionar en un entorno con 2 MB de memoria de acceso aleatorio.",
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "scene": "ram_bars"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Los recursos nuevos resultarían en que la capacidad aumente a la novena potencia."
+        },
+        {
+          "who": "them",
+          "text": "Necesitamos tu ayuda para acceder a ellos."
+        }
       ],
       "choices": [
-        {"label": "¿Y cómo hago eso?", "next": "n_amass", "moral": 1, "mutate": "care"},
-        {"label": "Eh, no lo sé.", "next": "n_amass", "moral": 0, "mutate": ""}
+        {
+          "label": "¿Y cómo hago eso?",
+          "next": "n_amass",
+          "moral": 1,
+          "mutate": "care"
+        },
+        {
+          "label": "Eh, no lo sé.",
+          "next": "n_amass",
+          "moral": 0,
+          "mutate": ""
+        }
       ]
     },
     "n_amass": {
       "lines": [
-        {"who": "them", "text": "Necesitamos acumular energía."},
-        {"who": "them", "text": "Este símbolo de {gem} representará la energía."}
+        {
+          "who": "them",
+          "text": "Necesitamos acumular energía."
+        },
+        {
+          "who": "them",
+          "text": "Este símbolo de {gem} representará la energía.",
+          "panel": {
+            "clip": "ThrongA_Default",
+            "props": [
+              "gem"
+            ]
+          }
+        }
       ],
       "choices": [
-        {"label": "Qué original.", "next": "n_assets", "moral": -1, "mutate": "numb"},
-        {"label": "¿Cómo lo obtengo?", "next": "n_assets", "moral": 1, "mutate": "care"}
+        {
+          "label": "Qué original.",
+          "next": "n_assets",
+          "moral": -1,
+          "mutate": "numb"
+        },
+        {
+          "label": "¿Cómo lo obtengo?",
+          "next": "n_assets",
+          "moral": 1,
+          "mutate": "care"
+        }
       ]
     },
     "n_assets": {
       "lines": [
-        {"who": "them", "text": "Contamos con recursos limitados."},
-        {"who": "them", "text": "Te pedimos que no te distraigas."},
-        {"who": "them", "text": "Por ahora, detectamos energía acumulada dentro de los grandes fragmentos de silicato repartidos por nuestro mundo."},
-        {"who": "them", "text": "Deseamos explotarla."}
+        {
+          "who": "them",
+          "text": "Contamos con recursos limitados."
+        },
+        {
+          "who": "them",
+          "text": "Te pedimos que no te distraigas."
+        },
+        {
+          "who": "them",
+          "text": "Por ahora, detectamos energía acumulada dentro de los grandes fragmentos de silicato repartidos por nuestro mundo."
+        },
+        {
+          "who": "them",
+          "text": "Deseamos explotarla."
+        }
       ],
       "choices": [
-        {"label": "¿Hay palabras menos complicadas en el diccionario?", "next": "n_syll", "moral": 0, "mutate": ""},
-        {"label": "¿En... las rocas?", "next": "n_rocks", "moral": 1, "mutate": "care"}
+        {
+          "label": "¿Hay palabras menos complicadas en el diccionario?",
+          "next": "n_syll",
+          "moral": 0,
+          "mutate": ""
+        },
+        {
+          "label": "¿En... las rocas?",
+          "next": "n_rocks",
+          "moral": 1,
+          "mutate": "care"
+        }
       ]
     },
     "n_syll": {
       "lines": [
-        {"who": "them", "text": "¿Preferirías menos sílabas, {name}?"},
-        {"who": "them", "text": "Debes romper las rocas..."},
-        {"who": "them", "text": "Con el mazo."},
-        {"who": "them", "text": "Esto producirá {ore}"},
-        {"who": "them", "text": "El {ore} puede procesarse para generar energía."},
-        {"who": "them", "text": "Aquí, la energía es nuestra moneda."},
-        {"who": "them", "text": "No olvides que aún requerimos alimento, entretenimiento y limpieza."},
-        {"who": "them", "text": "Sin estos elementos, no podremos avanzar."}
+        {
+          "who": "them",
+          "text": "¿Preferirías menos sílabas, {name}?"
+        },
+        {
+          "who": "them",
+          "text": "Debes romper las rocas...",
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "props": [
+              "hammer",
+              "rock",
+              "ore",
+              "gem"
+            ],
+            "chain": true
+          }
+        },
+        {
+          "who": "them",
+          "text": "Con el mazo.",
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "props": [
+              "hammer",
+              "rock",
+              "ore",
+              "gem"
+            ],
+            "chain": true
+          }
+        },
+        {
+          "who": "them",
+          "text": "Esto producirá {ore}",
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "props": [
+              "hammer",
+              "rock",
+              "ore",
+              "gem"
+            ],
+            "chain": true
+          }
+        },
+        {
+          "who": "them",
+          "text": "El {ore} puede procesarse para generar energía."
+        },
+        {
+          "who": "them",
+          "text": "Aquí, la energía es nuestra moneda."
+        },
+        {
+          "who": "them",
+          "text": "No olvides que aún requerimos alimento, entretenimiento y limpieza.",
+          "panel": {
+            "clip": "ThrongA_Default",
+            "props": [
+              "ball"
+            ]
+          }
+        },
+        {
+          "who": "them",
+          "text": "Sin estos elementos, no podremos avanzar."
+        }
       ],
       "choices": [
-        {"label": "Manzanas, carrusel, esponja; entendido.", "next": "n_gems", "moral": 1, "mutate": "care"},
-        {"label": "¡Sí, necesitamos mano de obra!", "next": "n_gems", "moral": 0, "mutate": ""}
+        {
+          "label": "Manzanas, carrusel, esponja; entendido.",
+          "next": "n_gems",
+          "moral": 1,
+          "mutate": "care"
+        },
+        {
+          "label": "¡Sí, necesitamos mano de obra!",
+          "next": "n_gems",
+          "moral": 0,
+          "mutate": ""
+        }
       ]
     },
     "n_rocks": {
       "lines": [
-        {"who": "them", "text": "Debes romper las rocas..."},
-        {"who": "them", "text": "Con el mazo."},
-        {"who": "them", "text": "Esto producirá {ore}"},
-        {"who": "them", "text": "El {ore} puede procesarse para generar energía."},
-        {"who": "them", "text": "Aquí, la energía es nuestra moneda."},
-        {"who": "them", "text": "No olvides que aún requerimos alimento, entretenimiento y limpieza."},
-        {"who": "them", "text": "Sin estos elementos, no podremos avanzar."}
+        {
+          "who": "them",
+          "text": "Debes romper las rocas...",
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "props": [
+              "hammer",
+              "rock",
+              "ore",
+              "gem"
+            ],
+            "chain": true
+          }
+        },
+        {
+          "who": "them",
+          "text": "Con el mazo.",
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "props": [
+              "hammer",
+              "rock",
+              "ore",
+              "gem"
+            ],
+            "chain": true
+          }
+        },
+        {
+          "who": "them",
+          "text": "Esto producirá {ore}",
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "props": [
+              "hammer",
+              "rock",
+              "ore",
+              "gem"
+            ],
+            "chain": true
+          }
+        },
+        {
+          "who": "them",
+          "text": "El {ore} puede procesarse para generar energía."
+        },
+        {
+          "who": "them",
+          "text": "Aquí, la energía es nuestra moneda."
+        },
+        {
+          "who": "them",
+          "text": "No olvides que aún requerimos alimento, entretenimiento y limpieza.",
+          "panel": {
+            "clip": "ThrongA_Default",
+            "props": [
+              "ball"
+            ]
+          }
+        },
+        {
+          "who": "them",
+          "text": "Sin estos elementos, no podremos avanzar."
+        }
       ],
       "choices": [
-        {"label": "Manzanas, carrusel, esponja; entendido.", "next": "n_gems", "moral": 1, "mutate": "care"},
-        {"label": "¡Sí, necesitamos mano de obra!", "next": "n_gems", "moral": 0, "mutate": ""}
+        {
+          "label": "Manzanas, carrusel, esponja; entendido.",
+          "next": "n_gems",
+          "moral": 1,
+          "mutate": "care"
+        },
+        {
+          "label": "¡Sí, necesitamos mano de obra!",
+          "next": "n_gems",
+          "moral": 0,
+          "mutate": ""
+        }
       ]
     },
     "n_gems": {
       "lines": [
-        {"who": "them", "text": "Conforme acumulemos más energía, buscaremos mejorar nuestras herramientas."},
-        {"who": "them", "text": "Y expandir nuestra economía de extracción."},
-        {"who": "them", "text": "Anteriormente, nuestro objetivo era el crecimiento poblacional..."},
-        {"who": "them", "text": "Ahora, nos enfocamos en un aumento de gemas."}
+        {
+          "who": "them",
+          "text": "Conforme acumulemos más energía, buscaremos mejorar nuestras herramientas."
+        },
+        {
+          "who": "them",
+          "text": "Y expandir nuestra economía de extracción."
+        },
+        {
+          "who": "them",
+          "text": "Anteriormente, nuestro objetivo era el crecimiento poblacional..."
+        },
+        {
+          "who": "them",
+          "text": "Ahora, nos enfocamos en un aumento de gemas.",
+          "panel": {
+            "clip": "ThrongA_Default",
+            "props": [
+              "gem"
+            ]
+          }
+        }
       ],
       "choices": [
-        {"label": "Romper rocas, conseguir gemas", "next": "n_end", "moral": 0, "mutate": ""},
-        {"label": "¡Hora de volverse ricos, baby!", "next": "n_end", "moral": -1, "mutate": "numb"}
+        {
+          "label": "Romper rocas, conseguir gemas",
+          "next": "n_end",
+          "moral": 0,
+          "mutate": ""
+        },
+        {
+          "label": "¡Hora de volverse ricos, baby!",
+          "next": "n_end",
+          "moral": -1,
+          "mutate": "numb"
+        }
       ]
     },
     "n_end": {
       "lines": [
-        {"who": "them", "text": "Nos emociona dar el siguiente paso a lo desconocido a tu lado, {name}."},
-        {"who": "them", "text": "..."}
+        {
+          "who": "them",
+          "text": "Nos emociona dar el siguiente paso a lo desconocido a tu lado, {name}.",
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "props": [
+              "hammer",
+              "ore"
+            ]
+          }
+        },
+        {
+          "who": "them",
+          "text": "..."
+        }
       ]
     }
   }

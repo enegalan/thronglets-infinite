@@ -1,0 +1,470 @@
+extends Control
+class_name StoryPanel
+## Picture panel above the part-two console: thronglet, props, marks and scenes.
+
+const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
+const ThrongClips := preload("res://scripts/data/throng_clips.gd")
+
+## Default thronglet clip when a panel has none.
+const DEFAULT_CLIP := "ThrongA_Default"
+## Prop TextureRect size (px).
+const PROP_SIZE := Vector2(32, 32)
+## Default thronglet draw size (px); close-up multiplies by CLOSE_SCALE.
+const THRONG_SIZE := 72.0
+## Close-up thronglet scale vs default.
+const CLOSE_SCALE := 1.85
+## Vertical placement of throng center (0=top, 1=bottom); reference sits low-center.
+const THRONG_CY := 0.72
+## Seconds the open/close line wipe holds.
+const LINE_HOLD := 0.12
+## Chain step delay (s) between props.
+const CHAIN_STEP := 0.35
+## RAM bar count and rise speed.
+const RAM_BARS := 6
+const RAM_RISE := 0.55
+## Flying swarm count.
+const SWARM_N := 5
+## Full-picture paths for portrait / logo scenes.
+const PORTRAIT := "res://resources/ui/console/colin_ritman.png"
+const TUCKERSOFT := "res://resources/ui/console/tuckersoft.png"
+## Star speck count (scroll left). Tune in the inspector; rebuild needs a restart.
+@export var dust_count: int = 10
+## Base leftward star drift (px/s). Editable in StoryPanel.tscn.
+@export var star_speed: float = 28.0
+## How far EdgeGlowL/R reach into the stage (0-1 of width). Edit in StoryPanel.tscn.
+@export_range(0.1, 0.55, 0.01) var edge_glow_width: float = 0.42
+
+## Presentation host (Main) for textures and world drawer.
+var host: Node2D
+## Last applied panel dict (sticky across lines with no panel key).
+var sticky: Dictionary = {}
+## Open-line wipe tween.
+var _line_tween: Tween
+## True while the panel is shown for a part-two talk.
+var _open := false
+## Chain reveal count.
+var _chain_shown := 0
+## Chain timer (s).
+var _chain_t := 0.0
+## Scene animation time (s).
+var _scene_t := 0.0
+## Full-screen black overlay for bones_dark (owned by host.ui).
+var _world_dim: ColorRect
+## Cached stage nodes.
+@onready var _stage: Control = $Stage
+@onready var _throng: TextureRect = $Stage/Throng
+@onready var _props: HBoxContainer = $Stage/Props
+@onready var _scene_root: Control = $Stage/SceneRoot
+@onready var _full: TextureRect = $Stage/FullPicture
+@onready var _open_line: ColorRect = $OpenLine
+@onready var _backdrop: ColorRect = $Stage/Backdrop
+@onready var _dust: Control = $Stage/Dust
+@onready var _edge_glow_l: TextureRect = $Stage/EdgeGlowL
+@onready var _edge_glow_r: TextureRect = $Stage/EdgeGlowR
+## Scene-authored Backdrop color (restored after dead_blood etc.).
+var _backdrop_default: Color = Color(0.035, 0.075, 0.075, 0.94)
+## Dust speck rects and their drift speeds.
+var _dust_bits: Array[ColorRect] = []
+var _dust_vel: Array[Vector2] = []
+
+
+## Binds the Main host that owns world_drawer / kit icons.
+func setup(p_host: Node2D) -> void:
+	host = p_host
+	# Keep the fill the editor authored in StoryPanel.tscn.
+	if _backdrop != null:
+		_backdrop_default = _backdrop.color
+	if not resized.is_connected(_fit_edge_glow):
+		resized.connect(_fit_edge_glow)
+	if _stage != null and not _stage.resized.is_connected(_fit_edge_glow):
+		_stage.resized.connect(_fit_edge_glow)
+	_fit_edge_glow()
+	_ensure_dust()
+	# Corner glyphs animate; side swirls/glyphs/gradients live in StoryPanel.tscn.
+	if host != null and host.console_ui != null:
+		host.console_ui.add_corner_glyphs(self, 0)
+		set_meta("pattern", 0)
+
+
+## Sizes EdgeGlowL/R from [member edge_glow_width] so the soft CRT fade matches both sides.
+func _fit_edge_glow() -> void:
+	if _stage == null or _edge_glow_l == null or _edge_glow_r == null:
+		return
+	var stage_w: float = maxf(_stage.size.x, 1.0)
+	var stage_h: float = maxf(_stage.size.y, 1.0)
+	var band: float = stage_w * clampf(edge_glow_width, 0.05, 0.55)
+	for glow in [_edge_glow_l, _edge_glow_r]:
+		glow.anchor_left = 0.0
+		glow.anchor_top = 0.0
+		glow.anchor_right = 0.0
+		glow.anchor_bottom = 0.0
+	_edge_glow_l.position = Vector2.ZERO
+	_edge_glow_l.size = Vector2(band, stage_h)
+	_edge_glow_r.position = Vector2(stage_w - band, 0.0)
+	_edge_glow_r.size = Vector2(band, stage_h)
+
+
+## Shows or hides the panel for a part-two talk; [param panel] may be empty.
+func sync_panel(active: bool, panel: Dictionary, delta: float) -> void:
+	if not active:
+		if _open:
+			_play_line(false)
+			_open = false
+		visible = false
+		_set_world_dim(false)
+		return
+	if not _open:
+		_open = true
+		visible = true
+		# Open wipe only when the talk begins; skip if already mid-talk.
+		_play_line(true)
+	elif not visible:
+		visible = true
+	if not panel.is_empty():
+		var prev_props := str(sticky.get("props", []))
+		var prev_scene := str(sticky.get("scene", ""))
+		sticky = panel.duplicate(true)
+		if str(sticky.get("props", [])) != prev_props or str(sticky.get("scene", "")) != prev_scene:
+			# Chain starts with the first prop visible, then reveals the rest.
+			_chain_shown = 1 if bool(sticky.get("chain", false)) else 0
+			_chain_t = 0.0
+			_scene_t = 0.0
+	_apply(sticky, delta)
+
+
+## Crop rect of the picture area in viewport pixels (for --shot-story-panel).
+func panel_rect() -> Rect2i:
+	var r := get_global_rect()
+	return Rect2i(Vector2i(r.position), Vector2i(r.size))
+
+
+func _play_line(opening: bool) -> void:
+	if _line_tween != null:
+		_line_tween.kill()
+	# Line sits over the stage; keep the picture drawn underneath.
+	_stage.visible = true
+	_open_line.visible = true
+	_open_line.modulate.a = 1.0
+	_line_tween = create_tween()
+	_line_tween.tween_interval(LINE_HOLD)
+	_line_tween.tween_property(_open_line, "modulate:a", 0.0, 0.18)
+	_line_tween.tween_callback(func() -> void: _open_line.visible = false)
+	if not opening:
+		_open_line.visible = false
+
+
+func _apply(panel: Dictionary, delta: float) -> void:
+	_scene_t += delta
+	_tick_dust(delta)
+	var scene := str(panel.get("scene", ""))
+	_set_world_dim(scene == "bones_dark")
+	_clear_scene()
+	_backdrop.color = _backdrop_default
+	_full.visible = false
+	_throng.visible = true
+	_props.visible = true
+	match scene:
+		"portrait":
+			_show_full(PORTRAIT)
+			return
+		"tuckersoft":
+			_show_full(TUCKERSOFT)
+			return
+		"ram_bars":
+			_draw_ram_bars()
+		"flying_swarm":
+			_draw_swarm()
+		"glitch":
+			_draw_glitch()
+		"dead_blood":
+			_draw_dead_blood()
+		"stumps":
+			_draw_stumps()
+		"log_bone":
+			_draw_log_bone()
+		"bones_dark":
+			pass
+		_:
+			pass
+	_draw_throng(panel)
+	_draw_props(panel, delta)
+
+
+func _show_full(path: String) -> void:
+	_throng.visible = false
+	_props.visible = false
+	_full.visible = true
+	_full.texture = host.ui_assets.tex(path) if host != null else null
+
+
+func _draw_throng(panel: Dictionary) -> void:
+	var clip := str(panel.get("clip", DEFAULT_CLIP))
+	if clip == "" or not ThrongClips.CLIPS.has(clip):
+		clip = DEFAULT_CLIP
+	var frame := ThrongClips.frame_at(clip, 0)
+	var tex: Texture2D = null
+	if host != null and host.world_drawer != null:
+		tex = host.world_drawer.cell_tex(frame)
+	if tex == null:
+		var path := WorldFrameTable.shared().path_of(frame)
+		if path != "" and ResourceLoader.exists(path):
+			tex = load(path) as Texture2D
+	# Prefer imported textures for Control blit reliability.
+	if host != null and host.ui_assets != null:
+		var path := WorldFrameTable.shared().path_of(frame)
+		if path != "":
+			var ui_tex: Texture2D = host.ui_assets.tex(path)
+			if ui_tex != null:
+				tex = ui_tex
+	_throng.texture = _throng_atlas(tex)
+	_throng.visible = tex != null and str(panel.get("scene", "")) not in ["portrait", "tuckersoft"]
+	var close := bool(panel.get("close", false))
+	var base := mini(
+		THRONG_SIZE * (CLOSE_SCALE if close else 1.0), maxf(_stage.size.y * 0.55, 40.0)
+	)
+	_throng.anchor_left = 0.0
+	_throng.anchor_top = 0.0
+	_throng.anchor_right = 0.0
+	_throng.anchor_bottom = 0.0
+	var px := (_stage.size.x - base) * 0.5
+	var py := clampf(
+		_stage.size.y * THRONG_CY - base * 0.5, 8.0, maxf(_stage.size.y - base - 8.0, 8.0)
+	)
+	_throng.offset_left = px
+	_throng.offset_top = py
+	_throng.offset_right = px + base
+	_throng.offset_bottom = py + base
+	_throng.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_throng.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_throng.z_index = 2
+	_props.z_index = 3
+	_dust.z_index = 1
+	if str(panel.get("scene", "")) == "bones_dark":
+		_throng.modulate = Color(0.7, 0.85, 1.0, 0.55)
+	else:
+		_throng.modulate = Color.WHITE
+
+
+## Crops world throng frames to the opaque feet box so the panel isn't mostly empty.
+func _throng_atlas(tex: Texture2D) -> Texture2D:
+	if tex == null:
+		return null
+	var w := tex.get_width()
+	var h := tex.get_height()
+	if w < 8 or h < 8:
+		return tex
+	# World sheets park the figure in the lower third; pad a little above the feet.
+	var region := Rect2(w * 0.28, h * 0.55, w * 0.44, h * 0.42)
+	var atlas := AtlasTexture.new()
+	atlas.atlas = tex
+	atlas.region = region
+	return atlas
+
+
+func _draw_props(panel: Dictionary, delta: float) -> void:
+	var props: Array = panel.get("props", [])
+	if typeof(props) != TYPE_ARRAY:
+		props = []
+	var chain := bool(panel.get("chain", false))
+	if not chain:
+		_chain_shown = props.size()
+		_chain_t = 0.0
+	else:
+		_chain_t += delta
+		while _chain_shown < props.size() and _chain_t >= CHAIN_STEP:
+			_chain_t -= CHAIN_STEP
+			_chain_shown += 1
+	for child in _props.get_children():
+		child.queue_free()
+	var mark := str(panel.get("mark", ""))
+	var n := mini(_chain_shown, props.size())
+	for i in n:
+		if chain and i > 0:
+			var arrow := Label.new()
+			arrow.text = "▸"
+			arrow.add_theme_color_override("font_color", Color(0.2, 0.9, 0.3))
+			arrow.add_theme_font_size_override("font_size", 18)
+			_props.add_child(arrow)
+		var wrap := Control.new()
+		wrap.custom_minimum_size = PROP_SIZE
+		var icon := TextureRect.new()
+		icon.set_anchors_preset(Control.PRESET_FULL_RECT)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.texture = _prop_tex(str(props[i]))
+		wrap.add_child(icon)
+		if i == n - 1 and mark != "":
+			var badge := Label.new()
+			badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+			badge.offset_left = -14.0
+			badge.offset_bottom = 14.0
+			badge.add_theme_color_override("font_color", Color(1.0, 0.15, 0.1))
+			badge.add_theme_font_size_override("font_size", 16)
+			match mark:
+				"down":
+					badge.text = "↓"
+				"cross":
+					badge.text = "✕"
+				"swap":
+					badge.text = "◂"
+				_:
+					badge.text = ""
+			wrap.add_child(badge)
+		_props.add_child(wrap)
+
+
+func _prop_tex(name: String) -> Texture2D:
+	if host == null:
+		return null
+	var key := name.to_lower()
+	if Catalog.TALK_GLYPH.has(key):
+		return host.kit_toolbar.icon_tex(int(Catalog.TALK_GLYPH[key]))
+	if Catalog.BARK_GLYPH.has(key):
+		var icon := int(Catalog.BARK_GLYPH[key])
+		return host.kit_toolbar.icon_tex(icon)
+	match key:
+		"gem":
+			return host.kit_toolbar.icon_tex(Catalog.ICON_GEM)
+		"ball":
+			return host.kit_toolbar.icon_tex(Catalog.ICON_BALL)
+		"hammer":
+			return host.kit_toolbar.icon_tex(Catalog.ICON_HAMMER)
+		"rock":
+			return host.kit_toolbar.icon_tex(Catalog.ICON_ROCK)
+		"ore":
+			return host.kit_toolbar.icon_tex(Catalog.ICON_ORE)
+		"dwell", "dwelling":
+			return host.kit_toolbar.icon_tex(Catalog.ICON_DWELL)
+		"flower":
+			return host.kit_toolbar.icon_tex(Catalog.ICON_FLOWER)
+		"theatre":
+			return host.kit_toolbar.icon_tex(Catalog.ICON_THEATRE)
+		"statue":
+			return host.kit_toolbar.icon_tex(Catalog.ICON_STATUE)
+		"axe":
+			return host.kit_toolbar.icon_tex(Catalog.ICON_AXE)
+		"wood":
+			return host.kit_toolbar.icon_tex(Catalog.ICON_WOOD)
+		"bone":
+			return host.kit_toolbar.icon_tex(Catalog.ICON_BONE)
+		"stump":
+			return host.kit_toolbar.icon_tex(Catalog.ICON_STUMP)
+	return null
+
+
+func _clear_scene() -> void:
+	for child in _scene_root.get_children():
+		child.queue_free()
+
+
+## Spawns the star field once (white dots drifting left through space).
+func _ensure_dust() -> void:
+	if _dust == null or not _dust_bits.is_empty():
+		return
+	for i in dust_count:
+		var bit := ColorRect.new()
+		bit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var big := i % 4 == 0
+		bit.size = Vector2(2, 2) if big else Vector2(1, 1)
+		bit.color = Color(0.95, 0.98, 0.92, 0.45 + float(i % 5) * 0.1)
+		bit.position = Vector2(float((i * 53) % 300), float((i * 79) % 180))
+		_dust.add_child(bit)
+		_dust_bits.append(bit)
+		# Parallax: nearer (bigger) stars drift faster to the left.
+		var factor := 1.6 if big else (0.7 + float(i % 5) * 0.2)
+		_dust_vel.append(Vector2(-star_speed * factor, 0.0))
+
+
+## Scrolls stars left forever, wrapping at the right edge (space travel).
+func _tick_dust(delta: float) -> void:
+	_ensure_dust()
+	if _stage.size.x < 8.0 or _stage.size.y < 8.0:
+		return
+	for i in _dust_bits.size():
+		var bit: ColorRect = _dust_bits[i]
+		bit.position += _dust_vel[i] * delta
+		if bit.position.x < -2.0:
+			bit.position.x = _stage.size.x + 2.0
+			bit.position.y = fmod(bit.position.y + 41.0, maxf(_stage.size.y, 1.0))
+		if bit.position.y < 0.0 or bit.position.y > _stage.size.y:
+			bit.position.y = fmod(absf(bit.position.y), maxf(_stage.size.y, 1.0))
+
+
+func _draw_ram_bars() -> void:
+	for i in RAM_BARS:
+		var bar := ColorRect.new()
+		var h := fmod(_scene_t * RAM_RISE + float(i) * 0.12, 1.0)
+		bar.color = Color(0.15, 0.85, 0.25, 0.85)
+		bar.position = Vector2(24.0 + float(i) * 22.0, _stage.size.y * (1.0 - h) - 20.0)
+		bar.size = Vector2(14.0, _stage.size.y * h * 0.55)
+		_scene_root.add_child(bar)
+
+
+func _draw_swarm() -> void:
+	for i in SWARM_N:
+		var spr := TextureRect.new()
+		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		spr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		spr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		spr.custom_minimum_size = Vector2(40, 40)
+		spr.size = Vector2(40, 40)
+		var swarm_tex: Texture2D = null
+		if host != null and host.world_drawer != null:
+			swarm_tex = host.world_drawer.cell_tex(ThrongClips.frame_at("ThrongA_PanicRun", i % 4))
+		spr.texture = _throng_atlas(swarm_tex)
+		var along := fmod(_scene_t * 0.55 + float(i) * 0.18, 1.0)
+		spr.position = Vector2(lerpf(-40.0, _stage.size.x + 10.0, along), 30.0 + float(i) * 18.0)
+		spr.modulate = Color.from_hsv(fmod(along + float(i) * 0.1, 1.0), 0.7, 1.0)
+		_scene_root.add_child(spr)
+
+
+func _draw_glitch() -> void:
+	for i in 8:
+		var bar := ColorRect.new()
+		var y := fmod(_scene_t * 90.0 + float(i) * 17.0, maxf(_stage.size.y, 1.0))
+		bar.color = Color(0.75, 0.2, 0.55, 0.55) if i % 2 == 0 else Color(0.55, 0.55, 0.6, 0.5)
+		bar.position = Vector2(0, y)
+		bar.size = Vector2(_stage.size.x, 6.0 + float(i % 3) * 3.0)
+		_scene_root.add_child(bar)
+
+
+func _draw_dead_blood() -> void:
+	_place_prop_scene("bone", Vector2(0.35, 0.72))
+	_backdrop.color = Color(0.05, 0.0, 0.0, 1.0)
+
+
+func _draw_stumps() -> void:
+	_place_prop_scene("stump", Vector2(0.28, 0.7))
+	_place_prop_scene("stump", Vector2(0.72, 0.68))
+
+
+func _draw_log_bone() -> void:
+	_place_prop_scene("wood", Vector2(0.32, 0.55))
+	_place_prop_scene("bone", Vector2(0.68, 0.55))
+
+
+func _place_prop_scene(name: String, at: Vector2) -> void:
+	var icon := TextureRect.new()
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.size = Vector2(48, 48)
+	icon.texture = _prop_tex(name)
+	icon.position = Vector2(_stage.size.x * at.x - 24.0, _stage.size.y * at.y - 24.0)
+	_scene_root.add_child(icon)
+
+
+func _set_world_dim(on: bool) -> void:
+	if host == null or host.ui == null:
+		return
+	if _world_dim == null:
+		_world_dim = ColorRect.new()
+		_world_dim.name = "StoryPanelWorldDim"
+		_world_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_world_dim.color = Color(0, 0, 0, 1)
+		_world_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_world_dim.z_index = 28
+		host.ui.add_child(_world_dim)
+		host.ui.move_child(_world_dim, 0)
+	_world_dim.visible = on

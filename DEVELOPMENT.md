@@ -69,6 +69,7 @@ Shot modes keep the game window out of sight: once the game has loaded, the wind
 "$GODOT_BIN" --path . -- --shot-bld-info
 "$GODOT_BIN" --path . -- --shot-discovery
 "$GODOT_BIN" --path . -- --shot-story
+"$GODOT_BIN" --path . -- --shot-story-panel
 "$GODOT_BIN" --path . -- --shot-market
 "$GODOT_BIN" --path . -- --shot-outline
 "$GODOT_BIN" --path . -- --shot-blood
@@ -156,7 +157,7 @@ Texts come from `data/dialogue/lines.json` through `LineBook`. To try a step wit
 
 Once the tutorial ends, `SimStory` (`scripts/core/sim/story.gd`) walks the beats in `StoryBeats.BEATS` (`scripts/data/story_beats.gd`), one at a time and in the reference's order. Each beat opens a talk (a `story_*` event, or an existing one such as `what_is_care` or `unlock_market`, in `Catalog.GAZE`) once the game reaches its `when`, after its `wait`. While it waits it can play reminder talks (`nags`), show a goal banner (`goal`) and, if the player can refuse it, pass on its own (`skip`). Its `then` acts once the talk is answered: the talk that ends the early colony opens part two, and later beats unlock the flower and the sculpture. Game code tells the story about player acts it waits on with `sim.story.note(key)`. The current beat is saved with the game. Talks that the first mine, dwelling or theatre opens are in `PlayerTools.FIRST_PLACED_TALK`.
 
-The trees were rebuilt from the console of the reference playthrough; glyph tokens in their lines (`{heart}`, `{bug}`, `{gem}`, …) are drawn as icons in the console (`Catalog.BARK_GLYPH` and `Catalog.TALK_GLYPH`). After changing beats or story talks, run `probe_story.gd`. To see them, `--shot-story` opens every node of every story talk (and the other part-two talks of the reference) in the console and saves one screenshot per node under `shots/story/`; the reference crops are under `references/video-frames/story-panels/`. See [references/story-panels.md](references/story-panels.md).
+The trees were rebuilt from the console of the reference playthrough; glyph tokens in their lines (`{heart}`, `{bug}`, `{gem}`, …) are drawn as icons in the console (`Catalog.BARK_GLYPH` and `Catalog.TALK_GLYPH`). After changing beats or story talks, run `probe_story.gd`. To see them, `--shot-story` opens every node of every story talk (and the other part-two talks of the reference) in the console and saves one screenshot per node under `shots/story/`; the reference crops are under `references/video-frames/story-panels/`. Part-two talks use the picture panel (issue #66); `--shot-story-panel` saves full in-game screenshots (world + HUD + console + picture panel) under `shots/story-panels/`, to set beside `references/video-frames/story-panels/ingame/` and the panel strips. See [references/story-panels.md](references/story-panels.md).
 
 ## GDScript format and lint
 

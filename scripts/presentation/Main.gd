@@ -367,6 +367,13 @@ var wood_frame_rect: Control
 var sign_rect: Button
 ## Editor-owned talk console rect (FocusOverlay child).
 var talk_console_rect: Control
+## Editor-owned part-two console+panel rect (FocusOverlay child).
+var talk_panel_rect: Control
+## Cinematic bars for part-two picture talks (FocusOverlay children).
+var letterbox_top: ColorRect
+var letterbox_bottom: ColorRect
+## Picture panel above the part-two console (Console/StoryPanel).
+var story_panel: StoryPanel
 
 ## Whether focus dialogue mode has raised the subviewport overlay.
 var focus_on := false
@@ -1108,9 +1115,12 @@ func _build_ui() -> void:
 	wood_frame_rect = focus_overlay.get_node("WoodFrameRect")
 	sign_rect = focus_overlay.get_node("SignRect")
 	talk_console_rect = focus_overlay.get_node("TalkConsoleRect")
+	talk_panel_rect = focus_overlay.get_node_or_null("TalkPanelRect")
+	letterbox_top = focus_overlay.get_node_or_null("LetterboxTop") as ColorRect
+	letterbox_bottom = focus_overlay.get_node_or_null("LetterboxBottom") as ColorRect
 	# Layout guides are visible in FocusOverlay.tscn for editing; hide in play.
 	# SignRect is the live sign (same node you edit); start hidden until sync shows it.
-	for guide in [wood_frame_rect, talk_console_rect]:
+	for guide in [wood_frame_rect, talk_console_rect, talk_panel_rect]:
 		if guide != null:
 			guide.visible = false
 	if sign_rect != null:
@@ -1135,6 +1145,9 @@ func _build_ui() -> void:
 	gaze_text = gaze_panel.get_node("GazeLog/GazeMargin/GazeCol/GazeText")
 	name_edit = gaze_panel.get_node("GazeLog/GazeMargin/GazeCol/NameEdit")
 	gaze_box = gaze_panel.get_node("GazeBox")
+	story_panel = gaze_panel.get_node_or_null("StoryPanel") as StoryPanel
+	if story_panel != null:
+		story_panel.setup(self)
 	console_ui.capture_layout()
 	gaze_log.gui_input.connect(console_ui.on_console_input)
 	if gaze_log.get_node_or_null("side_glyph_l") == null:
@@ -1259,7 +1272,9 @@ func _sync_tutorial() -> void:
 	elif tutorial_hid_hud:
 		_set_hud_shown(true)
 	tutorial_hid_hud = hide
-	var no_kit: bool = not hide and not tutorial.kit_shown()
+	# Part-two picture talks hide the kit FAB; restore via tutorial_hid_kit when they end.
+	var part_two_talk: bool = focus_viewport.is_talk() and ThrongletSimServer.part_two
+	var no_kit: bool = part_two_talk or (not hide and not tutorial.kit_shown())
 	if no_kit:
 		kit_button.visible = false
 		kit_toolbar.set_kit_shown(false)
