@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://ktunwx2pl5yy"]
 
-[ext_resource type="FontFile" uid="uid://c3h8lokyktis" path="res://resources/ui/PerfectDOSVGA437.ttf" id="1_font"]
+[ext_resource type="FontFile" uid="uid://c3h8lokyktis" path="res://resources/fonts/PerfectDOSVGA437.ttf" id="1_font"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_df5d0"]
 content_margin_left = 2.0

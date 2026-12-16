@@ -114,7 +114,7 @@ Print `PROBE PASS` / `PROBE FAIL` (or similar) and exit non-zero on failure.
 
 ## Art and asset pipeline
 
-`resources/` is the source of truth for every runtime asset: edit or add PNG/audio files there directly. Plain JSON/TXT read via `FileAccess`: `data/`.
+`resources/` is the source of truth for every runtime asset: edit or add PNG/audio files there directly, following the layout in [resources/README.md](resources/README.md). Plain JSON/TXT read via `FileAccess`: `data/`.
 
 `references/Assets/` (Unity export: `Sprite/*.json` rects + `Texture2D/` atlases) is only a quarry: copy what you need into `resources/` by hand. Nothing at runtime reads it.
 

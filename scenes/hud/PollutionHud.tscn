@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bbcopt882u3vj"]
 
-[ext_resource type="Texture2D" uid="uid://cygb6sydbymxj" path="res://resources/ui/pollution_building_1.png" id="1_icon"]
-[ext_resource type="Texture2D" uid="uid://dju8a47h353dq" path="res://resources/ui/pollution_background.png" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://cygb6sydbymxj" path="res://resources/ui/hud/pollution_building_1.png" id="1_icon"]
+[ext_resource type="Texture2D" uid="uid://dju8a47h353dq" path="res://resources/ui/hud/pollution_background.png" id="2_bg"]
 
 [node name="PollutionHud" type="Control" unique_id=1860277035]
 texture_filter = 1

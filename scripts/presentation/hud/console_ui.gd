@@ -159,11 +159,11 @@ func console_rule(frame: Control, horizontal: bool, at_end: bool, thick: float, 
 
 ## Attaches swirl background textures to a panel.
 func add_swirls(panel: Control, pattern: int) -> void:
-	var atlas := "res://resources/ui/atlas/Sprites-ConsoleUI/"
+	var atlas := "res://resources/ui/console/"
 	if pattern == 0:
-		swirl_rect(panel, atlas + "UI_DialogueUI_E_SwirlFX_Background_Left.png", "swirl_l")
-	swirl_rect(panel, atlas + "UI_DialogueUI_E_SwirlFX_Background_Right.png", "swirl_r")
-	var line := swirl_rect(panel, atlas + "UI_DialogueUI_E_SwirlFX_Background.png", "swirl_line")
+		swirl_rect(panel, atlas + "swirl_left.png", "swirl_l")
+	swirl_rect(panel, atlas + "swirl_right.png", "swirl_r")
+	var line := swirl_rect(panel, atlas + "swirl_line.png", "swirl_line")
 	line.anchor_right = 1.0
 
 
@@ -187,35 +187,11 @@ func swirl_rect(panel: Control, path: String, node_name: String) -> TextureRect:
 
 ## Adds side decorative glyph strips.
 func add_side_glyphs(panel: Control, edge: float) -> void:
-	var atlas := "res://resources/ui/atlas/Sprites-ConsoleUI/"
-	side_glyph(
-		panel,
-		atlas + "UI_DialogueUI_E_AddlGlyphs_Left_Background_Map.png",
-		true,
-		edge,
-		"side_back_l"
-	)
-	side_glyph(
-		panel,
-		atlas + "UI_DialogueUI_E_AddlGlyphs_Right_Background_Map.png",
-		false,
-		edge,
-		"side_back_r"
-	)
-	side_glyph(
-		panel,
-		atlas + "UI_DialogueUI_UI_E_AddlGlyphs_Left_Foreground_Map.png",
-		true,
-		edge,
-		"side_glyph_l"
-	)
-	side_glyph(
-		panel,
-		atlas + "UI_DialogueUI_E_AddlGlyphs_Right_Foreground_Map.png",
-		false,
-		edge,
-		"side_glyph_r"
-	)
+	var atlas := "res://resources/ui/console/"
+	side_glyph(panel, atlas + "side_glyphs_left_back.png", true, edge, "side_back_l")
+	side_glyph(panel, atlas + "side_glyphs_right_back.png", false, edge, "side_back_r")
+	side_glyph(panel, atlas + "side_glyphs_left_front.png", true, edge, "side_glyph_l")
+	side_glyph(panel, atlas + "side_glyphs_right_front.png", false, edge, "side_glyph_r")
 
 
 ## One vertical side glyph strip on the panel edge.

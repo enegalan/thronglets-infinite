@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://resources/ui/menu_bars.png" id="1_tlwgd"]
+[ext_resource type="Texture2D" path="res://resources/ui/common/menu_bars.png" id="1_tlwgd"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_s7smw"]
 

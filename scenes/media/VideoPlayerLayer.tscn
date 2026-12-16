@@ -1,6 +1,6 @@
 [gd_scene format=4]
 
-[ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/ui/VT323-Regular.ttf" id="1_font"]
+[ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/fonts/VT323-Regular.ttf" id="1_font"]
 
 [node name="VideoPlayerLayer" type="CanvasLayer" unique_id=1616850687]
 unique_name_in_owner = true

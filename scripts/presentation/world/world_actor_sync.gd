@@ -98,7 +98,7 @@ const THRONG_SHADOW_CLIP := "Throng_Prop_Shadow_A"
 ## Thronglet clips whose art already carries a baked ground shadow.
 const BAKED_SHADOW_CLIPS := ["ThrongA_Mitosis_Spritesheet"]
 ## Exterior outline on the building Sprite2D itself.
-const OUTLINE_SHADER := preload("res://scripts/shaders/sprite_outline.gdshader")
+const OUTLINE_SHADER := preload("res://resources/shaders/sprite_outline.gdshader")
 
 ## Main presentation host owning layers, outlines, kit drag, and anim time.
 var host: Node2D

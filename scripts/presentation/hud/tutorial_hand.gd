@@ -10,11 +10,11 @@ class_name TutorialHand
 
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 
-const HAND_POINT_A := "res://resources/ui/atlas/Sprites-UITutorial/UI_Tutorial_HandPointA.png"
-const HAND_POINT_B := "res://resources/ui/atlas/Sprites-UITutorial/UI_Tutorial_HandPointB.png"
-const HAND_TOUCH := "res://resources/ui/atlas/Sprites-UITutorial/UI_Tutorial_HandTouch.png"
-const HAND_PINCH_OPEN := "res://resources/ui/atlas/Sprites-UITutorial/UI_Tutorial_HandPinch_0.png"
-const HAND_PINCH_SHUT := "res://resources/ui/atlas/Sprites-UITutorial/UI_Tutorial_HandPinch_1.png"
+const HAND_POINT_A := "res://resources/ui/tutorial/hand_point_a.png"
+const HAND_POINT_B := "res://resources/ui/tutorial/hand_point_b.png"
+const HAND_TOUCH := "res://resources/ui/tutorial/hand_touch.png"
+const HAND_PINCH_OPEN := "res://resources/ui/tutorial/hand_pinch_open.png"
+const HAND_PINCH_SHUT := "res://resources/ui/tutorial/hand_pinch_shut.png"
 ## Pinch point between thumb and index in the HandPinch sprites (px).
 const TIP_PINCH := Vector2(6, 14)
 ## Pinch loop: seconds pointing, then open over the rock, then pinched.

@@ -41,7 +41,7 @@ const BUBBLE_LINE_PAD := 3
 const BUBBLE_TIP_LIFT := 14.0
 ## Milliseconds per bubble frame variant.
 const BUBBLE_FRAME_MS := 160.0
-## Number of speech bubble frame variants (speech_bubble_0..4).
+## Number of speech bubble frame variants (hud/speech_bubble/00..04).
 const BUBBLE_FRAMES := 5
 ## Minimum bubble size near the native frame so the tail is not 9-slice-stretched (px).
 const BUBBLE_MIN_W := 38.0
@@ -205,8 +205,8 @@ func bind_pollution_hud(card: Control, p_ui_assets) -> void:
 	pollution_icon = card.get_node("Icon")
 	pollution_count = card.get_node("CountBg/Count")
 	pollution_bld_texs = [
-		p_ui_assets.tex("res://resources/ui/pollution_building_1.png"),
-		p_ui_assets.tex("res://resources/ui/pollution_building_2.png"),
+		p_ui_assets.tex("res://resources/ui/hud/pollution_building_1.png"),
+		p_ui_assets.tex("res://resources/ui/hud/pollution_building_2.png"),
 	]
 
 
@@ -423,7 +423,7 @@ func sync_capacity_marks(sim: ThrongletSim, view: Rect2) -> void:
 func ensure_factory_slice_texs() -> void:
 	if not _factory_slice_texs.is_empty():
 		return
-	var src: Texture2D = host.ui_assets.tex("res://resources/ui/factory_slice.png")
+	var src: Texture2D = host.ui_assets.tex("res://resources/ui/hud/factory_slice.png")
 	if src == null:
 		return
 	var img: Image = src.get_image()
@@ -458,7 +458,7 @@ func make_factory_mark() -> Dictionary:
 	ensure_factory_slice_texs()
 	var fill_scale := FACTORY_FILL_SCALE
 	var frame := Sprite2D.new()
-	frame.texture = host.ui_assets.tex("res://resources/ui/factory_frame.png")
+	frame.texture = host.ui_assets.tex("res://resources/ui/hud/factory_frame.png")
 	frame.visible = false
 	frame.z_index = Z_FACTORY
 	frame.scale = Vector2(FACTORY_FRAME_SCALE, FACTORY_FRAME_SCALE)
@@ -605,9 +605,7 @@ func build_building_card() -> void:
 	panel.position = Vector2.ZERO
 	panel.size = Vector2(CARD_W, CARD_H)
 	var style := StyleBoxTexture.new()
-	style.texture = host.ui_assets.tex(
-		"res://resources/ui/atlas/Sprites-Tooltip/UI_TooltipUI_SpriteSheet.png"
-	)
+	style.texture = host.ui_assets.tex("res://resources/ui/tooltip/building_sheet.png")
 	style.texture_margin_left = CARD_TEX_MARGIN
 	style.texture_margin_right = CARD_TEX_MARGIN
 	style.texture_margin_top = CARD_TEX_MARGIN
@@ -644,9 +642,7 @@ func build_building_card() -> void:
 	bld_card_body.add_theme_color_override("font_color", CARD_BODY_INK)
 	col.add_child(bld_card_body)
 	var icon := TextureRect.new()
-	icon.texture = host.ui_assets.tex(
-		"res://resources/ui/atlas/Sprites-Tooltip/UI_TooltipUI_InfoIcon.png"
-	)
+	icon.texture = host.ui_assets.tex("res://resources/ui/tooltip/info_icon.png")
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -848,7 +844,7 @@ func sync_market_sign(sim: ThrongletSim) -> void:
 			else:
 				sprite = Sprite2D.new()
 				sprite.centered = true
-				sprite.texture = host.ui_assets.tex("res://resources/ui/new_item.png")
+				sprite.texture = host.ui_assets.tex("res://resources/ui/hud/new_item.png")
 				sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 				sprite.scale = MARKET_SIGN_SCALE
 				market_signs.add_child(sprite)

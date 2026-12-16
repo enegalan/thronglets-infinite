@@ -1117,15 +1117,15 @@ func _build_ui() -> void:
 	)
 	focus_cam_node.make_current()
 
-	var glyph_atlas := "res://resources/ui/atlas/Sprites-ConsoleUI/"
+	var glyph_atlas := "res://resources/ui/console/"
 	var glyph_sheets := [
-		"UI_ConsoleUI_FrameGlyph_Animation_SpriteSheet_0.png",
-		"UI_ConsoleUI_FrameGlyph1_Animation_SpriteSheet_0.png",
-		"UI_ConsoleUI_FrameGlyph2_Animation_SpriteSheet_0.png",
-		"UI_ConsoleUI_FrameGlyph3_Animation_SpriteSheet_0.png",
-		"UI_ConsoleUI_FrameGlyph4_Animation_SpriteSheet_0.png",
-		"UI_ConsoleUI_FrameGlyph5_Animation_SpriteSheet_0.png",
-		"UI_ConsoleUI_FrameGlyph6_Animation_SpriteSheet_0.png",
+		"frame_glyph_0.png",
+		"frame_glyph_1.png",
+		"frame_glyph_2.png",
+		"frame_glyph_3.png",
+		"frame_glyph_4.png",
+		"frame_glyph_5.png",
+		"frame_glyph_6.png",
 	]
 	for sheet in glyph_sheets:
 		var glyph_tex := ui_assets.tex(glyph_atlas + sheet)

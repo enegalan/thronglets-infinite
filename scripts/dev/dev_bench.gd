@@ -1680,7 +1680,7 @@ func _build_ui() -> void:
 func _build_list() -> void:
 	_section("MULTI")
 	var multi := Button.new()
-	multi.icon = main.ui_assets.tex("res://resources/ui/face_base.png")
+	multi.icon = main.ui_assets.tex("res://resources/ui/faces/base.png")
 	multi.tooltip_text = "MULTI"
 	multi.custom_minimum_size = ICON_BUTTON_SIZE
 	multi.expand_icon = true

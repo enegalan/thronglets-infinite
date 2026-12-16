@@ -56,6 +56,8 @@ const WAV_RATE_AT := 24
 const WAV_BITS_AT := 34
 ## Sample rate used when the WAV header reports none (Hz).
 const WAV_DEFAULT_RATE := 44100
+## Folder holding every audio clip, sorted into music, ambience, voice, ui and sfx.
+const AUDIO_ROOT := "res://resources/audio"
 
 ## Main scene node receiving boot/title callbacks after video rolls.
 var host: Node2D
@@ -72,6 +74,8 @@ var amb: AudioStreamPlayer
 var sting: AudioStreamPlayer
 ## Active biome or title key driving sync_music bed selection.
 var music_mode := ""
+## Audio file name -> res:// path; filled once by _audio_paths.
+var _audio_path_cache := {}
 ## Nearest special spot amb ("mine", "market", "") under the camera.
 var spot_mode := ""
 ## Countdown until the next random field bird one-shot may play.
@@ -508,21 +512,30 @@ func _fill_loose_clips() -> void:
 	for key in sfx_bank.keys():
 		for stream in sfx_bank[key]:
 			packed[stream] = true
-	var dir := DirAccess.open("res://resources/audio")
+	for file_name in _audio_paths():
+		var stream := _load_stream(file_name)
+		if stream != null and not packed.has(stream):
+			sfx_bank[str(file_name).get_basename()] = [stream]
+			packed[stream] = true
+
+
+## Audio file name -> res:// path, for every clip under AUDIO_ROOT and its folders
+## (music, ambience, voice, ui, sfx). Clips are named by file name alone.
+func _audio_paths() -> Dictionary:
+	if _audio_path_cache.is_empty():
+		_index_audio(AUDIO_ROOT)
+	return _audio_path_cache
+
+
+func _index_audio(folder: String) -> void:
+	var dir := DirAccess.open(folder)
 	if dir == null:
 		return
-	dir.list_dir_begin()
-	var file_name := dir.get_next()
-	while file_name != "":
-		if (
-			not dir.current_is_dir()
-			and (file_name.ends_with(".wav") or file_name.ends_with(".ogg"))
-		):
-			var stream := _load_stream(file_name)
-			if stream != null and not packed.has(stream):
-				sfx_bank[file_name.get_basename()] = [stream]
-				packed[stream] = true
-		file_name = dir.get_next()
+	for sub in dir.get_directories():
+		_index_audio(folder + "/" + sub)
+	for file_name in dir.get_files():
+		if file_name.ends_with(".wav") or file_name.ends_with(".ogg"):
+			_audio_path_cache[file_name] = folder + "/" + file_name
 
 
 ## Instantiates VideoPlayerLayer.tscn and binds player/captions.
@@ -543,7 +556,7 @@ func build_video() -> void:
 ## Loads VT323 for caption text.
 func _ui_font() -> FontFile:
 	var font := FontFile.new()
-	font.load_dynamic_font("res://resources/ui/VT323-Regular.ttf")
+	font.load_dynamic_font("res://resources/fonts/VT323-Regular.ttf")
 	return font
 
 
@@ -767,7 +780,7 @@ func _clips(names: PackedStringArray) -> Array:
 
 ## Loads wav or resource audio by file name.
 func _load_stream(clip_name: String) -> AudioStream:
-	var path := "res://resources/audio/" + clip_name
+	var path := str(_audio_paths().get(clip_name, AUDIO_ROOT + "/" + clip_name))
 	if ResourceLoader.exists(path):
 		var stream: AudioStream = load(path)
 		if stream != null:
@@ -936,7 +949,7 @@ func _sync_spot_amb(in_title: bool) -> void:
 
 ## Plays a file on the sting player.
 func play_file(file_name: String, looped: bool) -> void:
-	var loaded: AudioStream = load("res://resources/audio/" + file_name)
+	var loaded := _load_stream(file_name)
 	if loaded == null:
 		return
 	var stream := loaded
@@ -953,7 +966,7 @@ func play_file(file_name: String, looped: bool) -> void:
 
 ## Sets looping stream on a bed player.
 func _loop_bed(player: AudioStreamPlayer, file_name: String) -> void:
-	var loaded: AudioStream = load("res://resources/audio/" + file_name)
+	var loaded := _load_stream(file_name)
 	if loaded == null:
 		return
 	var stream := loaded

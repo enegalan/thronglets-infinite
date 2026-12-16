@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://bn1wcq2ker4s7"]
 
 [ext_resource type="Texture2D" uid="uid://b2ds7wnmpguyh" path="res://resources/tiles/space.png" id="1_3uqsq"]
-[ext_resource type="Texture2D" uid="uid://bmuqjppmaufmu" path="res://resources/ui/wood_frame.png" id="2_woodfrm"]
-[ext_resource type="Texture2D" uid="uid://drv1of4hv7mbh" path="res://resources/ui/sign_plank.png" id="3_sign"]
-[ext_resource type="Texture2D" uid="uid://8itu35ehewr1" path="res://resources/ui/sign_arrow.png" id="4_arrow"]
-[ext_resource type="FontFile" uid="uid://c3h8lokyktis" path="res://resources/ui/PerfectDOSVGA437.ttf" id="5_font"]
+[ext_resource type="Texture2D" uid="uid://bmuqjppmaufmu" path="res://resources/ui/tutorial/wood_frame.png" id="2_woodfrm"]
+[ext_resource type="Texture2D" uid="uid://drv1of4hv7mbh" path="res://resources/ui/tutorial/sign_plank.png" id="3_sign"]
+[ext_resource type="Texture2D" uid="uid://8itu35ehewr1" path="res://resources/ui/tutorial/sign_arrow.png" id="4_arrow"]
+[ext_resource type="FontFile" uid="uid://c3h8lokyktis" path="res://resources/fonts/PerfectDOSVGA437.ttf" id="5_font"]
 
 [sub_resource type="Shader" id="Shader_m0wa3"]
 code = "shader_type canvas_item;

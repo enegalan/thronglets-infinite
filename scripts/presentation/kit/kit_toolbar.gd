@@ -48,13 +48,13 @@ const BUILD_ACTIVE_TINT := Color(1, 0.95, 0.6)
 ## Build button tint when not being dragged.
 const BUILD_IDLE_TINT := Color(0.75, 0.75, 0.8)
 ## "!" badge on kit items the tutorial just unlocked (video 2:03).
-const NEW_BADGE := "res://resources/ui/new_item_badge.png"
+const NEW_BADGE := "res://resources/ui/hud/new_item_badge.png"
 ## "!" badge size (px).
 const NEW_BADGE_SIZE := Vector2(14, 14)
 ## "!" badge offset from the cell's top-right corner (px).
 const NEW_BADGE_OFF := Vector2(-11, -3)
 ## Red cross shown where a kit item is released over the HUD (video 2:08.1).
-const DROP_CROSS := "res://resources/ui/atlas/Sprites-Icons/IconHide.png"
+const DROP_CROSS := "res://resources/ui/toolbar/hide.png"
 ## Red cross size (px).
 const DROP_CROSS_SIZE := Vector2(20, 20)
 ## Seconds the red cross stays up.
@@ -248,19 +248,19 @@ func ready_tabs() -> Array:
 func tab_icon(label: String) -> String:
 	match label:
 		"MAPA":
-			return "res://resources/ui/tab_build.png"
+			return "res://resources/ui/toolbar/tab_build.png"
 		"CUIDA":
-			return "res://resources/ui/tab_care.png"
+			return "res://resources/ui/toolbar/tab_care.png"
 		"UTIL":
-			return "res://resources/ui/tab_tools.png"
+			return "res://resources/ui/toolbar/tab_tools.png"
 		"OBRA":
-			return "res://resources/ui/tab_build.png"
+			return "res://resources/ui/toolbar/tab_build.png"
 		"HOGAR":
-			return "res://resources/ui/tab_home.png"
+			return "res://resources/ui/toolbar/tab_home.png"
 		"DECOR":
-			return "res://resources/ui/tab_decor.png"
+			return "res://resources/ui/toolbar/tab_decor.png"
 		_:
-			return "res://resources/ui/tab_dev.png"
+			return "res://resources/ui/toolbar/tab_dev.png"
 
 
 ## Toolbar texture for a catalog icon: its HQ PNG, else the structures tileset slice.
@@ -334,10 +334,10 @@ func tray_cell(
 	var cell := Panel.new()
 	cell.custom_minimum_size = Vector2(wide, tall)
 	cell.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var path := "res://resources/ui/toolbar_border.png"
+	var path := "res://resources/ui/toolbar/border.png"
 	var src_frame := BORDER_SRC_FRAME
 	if kind == "all" or kind == "on":
-		path = "res://resources/ui/toolbar_slot.png"
+		path = "res://resources/ui/toolbar/slot.png"
 		src_frame = SLOT_SRC_FRAME
 	cell.add_theme_stylebox_override("panel", tray_style(path, src_frame))
 	if glyph != null:

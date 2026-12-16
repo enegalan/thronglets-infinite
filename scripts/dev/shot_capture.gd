@@ -3080,9 +3080,9 @@ func build_asset_shot() -> void:
 	var panel := PanelContainer.new()
 	panel.position = Vector2(16, 820)
 	panel.custom_minimum_size = Vector2(620, 120)
-	if ResourceLoader.exists("res://resources/ui/wood_panel.png"):
+	if ResourceLoader.exists("res://resources/ui/tutorial/wood_panel.png"):
 		panel.add_theme_stylebox_override(
-			"panel", main.ui_assets.box_style("res://resources/ui/wood_panel.png", 24, 24)
+			"panel", main.ui_assets.box_style("res://resources/ui/tutorial/wood_panel.png", 24, 24)
 		)
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 28)

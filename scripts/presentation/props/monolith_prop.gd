@@ -1,6 +1,6 @@
 extends Node2D
 
-const MODEL := "res://resources/models/Monolith_Act1.glb"
+const MODEL := "res://resources/models/monolith/Monolith_Act1.glb"
 # Same pixels-per-unit as the other props, then fitted so the stack
 # stands a little taller than a house instead of several times one.
 ## Orthographic scale tying 3D units to on-island pixel height.

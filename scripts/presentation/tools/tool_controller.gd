@@ -124,7 +124,7 @@ func tool_anim_icon_path(tool_id: int, frame_i: int) -> String:
 			name = "hand"
 		_:
 			return ""
-	return "res://resources/ui/icons/tool_anim/%s_%d.png" % [name, clampi(frame_i, 0, 3)]
+	return "res://resources/ui/icons/tool_anim/%s/%02d.png" % [name, clampi(frame_i, 0, 3)]
 
 
 ## World-cell frame for the tool strip, or -1 when idle/static.

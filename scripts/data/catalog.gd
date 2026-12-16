@@ -319,10 +319,10 @@ const ICON_FACE_THINK := 70
 const ICON_FACE_ANGRY := 71
 const ICON_EYES := 72
 
-## Column count of the 16px Sprites-Icons toolbar atlas.
+## Column count of the 16px toolbar atlas (structures_tileset.png).
 const ATLAS_COLUMNS := 32
 
-## Speech-bubble thought glyphs from text_sprites_new.png (Unity rects, Godot Y).
+## Speech-bubble thought glyphs from ui/hud/glyphs.png (Unity rects, Godot Y).
 ## Every icon _thought_icon can return needs a rect here; others show no glyph.
 const BARK_ICON_RECT := {
 	ICON_APPLE: Rect2(3, 1, 26, 31),
@@ -395,9 +395,9 @@ const PASSIVE_ROWS := [
 ]
 
 ## Resource path to the bark icon texture atlas.
-const BARK_ICON_ATLAS := "res://resources/ui/text_sprites_new.png"
+const BARK_ICON_ATLAS := "res://resources/ui/hud/glyphs.png"
 
-## HQ toolbar glyphs sliced from Sprites-Icons. Missing keys fall back to the 16px atlas.
+## HQ toolbar glyphs in ui/icons. Missing keys fall back to the 16px atlas.
 const MENU_ICON := {
 	ICON_APPLE: "res://resources/ui/icons/apple.png",
 	ICON_BALL: "res://resources/ui/icons/ball.png",

@@ -18,7 +18,7 @@ What a thronglet's world bubble says, when, and how it looks: what the reference
   - Full frames were opened around each new kind of bubble to read the situation.
   - Scripted lines were read from 1 fps filmstrips and OCR.
 - **Limits:** no audio, and a bubble shorter than 0.5 s can slip between samples.
-- **Glyph names:** the glyphs are the sprites of `resources/ui/text_sprites_new.png`, the reference's text sprite atlas. The atlas settles the less clear ones: the coloured disc is the roundabout, and there are six emoji faces (happy, crying, thinking, angry, grumpy, sick).
+- **Glyph names:** the glyphs are the sprites of `resources/ui/hud/glyphs.png`, the reference's text sprite atlas. The atlas settles the less clear ones: the coloured disc is the roundabout, and there are six emoji faces (happy, crying, thinking, angry, grumpy, sick).
 
 Crops are in [video-frames/bubbles/](video-frames/bubbles/):
 - Main playthrough files start with the time (`bMMM-SS`).

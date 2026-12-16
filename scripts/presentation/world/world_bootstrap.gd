@@ -282,7 +282,7 @@ func paint_chunk(host: Node2D, ck: String, fog: bool, into = null) -> void:
 ## Creates the thronglet atlas shader material for MultiMesh bands.
 func material(h_frames: int, v_frames: int) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
-	mat.shader = load("res://scripts/shaders/thronglet_shader.gdshader")
+	mat.shader = load("res://resources/shaders/thronglet_shader.gdshader")
 	mat.set_shader_parameter("h_frames", h_frames)
 	mat.set_shader_parameter("v_frames", v_frames)
 	return mat
