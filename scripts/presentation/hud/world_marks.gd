@@ -4,6 +4,7 @@ class_name WorldMarks
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
 const CapacityBarScene := preload("res://scenes/hud/CapacityBar.tscn")
+const SculptureBarScene := preload("res://scenes/hud/SculptureBar.tscn")
 
 ## Draw layers for world marks (higher draws on top).
 const Z_RING := 5
@@ -17,6 +18,8 @@ const Z_CARD := 10
 const BUBBLE_POOL := 3
 ## Pooled capacity bars and occupancy labels.
 const CAP_MARK_POOL := 24
+## Pooled progress bars over sculpture sites.
+const SCULPTURE_BAR_POOL := 12
 ## Dash segments in the selected-building reach ring.
 const RING_DASHES := 12
 ## Reach ring dash line width (px).
@@ -126,6 +129,8 @@ var bubble_rows: Array = []
 var _bubble_font: Font
 ## Pooled CapacityBar.tscn instances (frame + segments + LLENO).
 var cap_bars: Array = []
+## Pooled SculptureBar.tscn instances.
+var sculpture_bars: Array = []
 ## Dashed Line2D segments outlining selected building reach ellipses.
 var ring_lines: Array = []
 ## Fullscreen HUD ColorRect toggled during sim glitch events.
@@ -234,6 +239,7 @@ func build_marks() -> void:
 		tail.visible = false
 		bubble_tails.append(tail)
 	build_capacity_bars(CAP_MARK_POOL)
+	build_sculpture_bars(SCULPTURE_BAR_POOL)
 	for _i in RING_DASHES:
 		var dash := Line2D.new()
 		dash.width = RING_WIDTH
@@ -259,6 +265,8 @@ func hide_marks() -> void:
 		tail.visible = false
 	for bar in cap_bars:
 		(bar as CapacityBar).clear()
+	for bar in sculpture_bars:
+		(bar as SculptureBar).clear()
 	for line in ring_lines:
 		line.visible = false
 	if bld_card != null:
@@ -338,6 +346,7 @@ func sync_marks() -> void:
 		panel.position = tip - panel.pivot_offset
 		panel.visible = true
 	sync_capacity_marks(sim, view)
+	sync_sculpture_bars(sim, view)
 	var bld: Dictionary = sim.building_by_id.get(host.selected_bld, {})
 	var show_ring := (
 		not bld.is_empty()
@@ -411,6 +420,34 @@ func sync_capacity_marks(sim: ThrongletSim, view: Rect2) -> void:
 			bar_n += 1
 	for i in range(bar_n, cap_bars.size()):
 		(cap_bars[i] as CapacityBar).clear()
+
+
+## Preallocates SculptureBar.tscn instances in world space.
+func build_sculpture_bars(n: int) -> void:
+	sculpture_bars.clear()
+	for _i in n:
+		var bar: SculptureBar = SculptureBarScene.instantiate() as SculptureBar
+		bar.z_index = Z_MARK_FRONT
+		host.add_child(bar)
+		sculpture_bars.append(bar)
+
+
+## Puts a progress bar on every sculpture site in view.
+func sync_sculpture_bars(sim: ThrongletSim, view: Rect2) -> void:
+	var bar_n := 0
+	for b in sim.sculpture.open_sites():
+		if bar_n >= sculpture_bars.size():
+			break
+		var origin := Vector2(float(b.x), float(b.y))
+		if not view.has_point(origin):
+			continue
+		if not sim.spatial.chunk_shown(sim.spatial.chunk_key_at(origin.x, origin.y)):
+			continue
+		var bar: SculptureBar = sculpture_bars[bar_n]
+		bar.show_at(host.cam_rig.to_iso(origin), SimSculpture.progress(b), host.cam_rig.zoom_level)
+		bar_n += 1
+	for i in range(bar_n, sculpture_bars.size()):
+		(sculpture_bars[i] as SculptureBar).clear()
 
 
 ## Slices factory pie texture into wedge textures.

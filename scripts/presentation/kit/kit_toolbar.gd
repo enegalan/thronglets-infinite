@@ -152,7 +152,7 @@ func kit_tabs() -> Array:
 			"label": "DECOR",
 			"title": "DECORACION",
 			"tools": [],
-			"builds": [Catalog.BLD_FLOWER, Catalog.BLD_STATUE],
+			"builds": [Catalog.BLD_FLOWER, Catalog.BLD_WOOD, Catalog.BLD_STATUE],
 			"props": []
 		},
 		{

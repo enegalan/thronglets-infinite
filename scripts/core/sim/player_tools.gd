@@ -1123,8 +1123,13 @@ func _describe_building(b: Dictionary) -> void:
 			sim.notes.append("EL TEATRO TIENE CUPO. LA FUNCION ACABA Y SALEN.")
 		Catalog.BLD_FLOWER:
 			sim.notes.append("LA FLOR ES BONITA. SOLO DECORA.")
-		Catalog.BLD_STATUE:
-			sim.notes.append("LA ESCULTURA ES UNA OBRA DE ARTE DE LOS MULTIS. SOLO DECORA.")
+		Catalog.BLD_STATUE, Catalog.BLD_WOOD:
+			if SimSculpture.is_done(b):
+				sim.notes.append("LA ESCULTURA ES UNA OBRA DE ARTE DE LOS MULTIS. SOLO DECORA.")
+			elif int(b.kind) == Catalog.BLD_STATUE:
+				sim.notes.append("LOS MULTIS TRAEN HUESOS HASTA TERMINAR LA ESCULTURA.")
+			else:
+				sim.notes.append("LOS MULTIS TRAEN MADERA HASTA TERMINAR LA ESCULTURA.")
 		_:
 			if Catalog.BUILD_INFO.has(kind):
 				sim.notes.append(str(Catalog.BUILD_INFO[kind].label))
@@ -1526,6 +1531,8 @@ func place_building(kind: int, x: float, y: float) -> bool:
 		sim.sfx_queue.append("error")
 		return false
 	b.node = node
+	if SimSculpture.is_sculpture(kind):
+		sim.sculpture.start_site(b)
 	sim.sfx_queue.append(_place_sfx(kind))
 	if kind == Catalog.BLD_FLOWER or kind == Catalog.BLD_STATUE or kind == Catalog.BLD_WOOD:
 		sim.discoveries.count("decorations")

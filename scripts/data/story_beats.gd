@@ -100,8 +100,7 @@ const BEATS := [
 	{
 		"id": "statue_done",
 		"event": "story_statue_done",
-		"when": "built",
-		"kind": Catalog.BLD_STATUE,
+		"when": "sculpted",
 		"skip": SKIP_T,
 	},
 	{"id": "assess", "event": "story_assess", "when": "time", "wait": PACE_T},

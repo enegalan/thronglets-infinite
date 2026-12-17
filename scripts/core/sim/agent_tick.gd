@@ -1832,17 +1832,29 @@ func _seek_fun(i: int, speed: float, dt: float) -> bool:
 	return true
 
 
-## Delivers carried ore to a factory or seeks ground ore when industry exists and hands are free.
+## Delivers carried ore to a factory and bones or wood to a sculpture site; with free hands
+## and not penned in, seeks ground ore when industry exists, then material a sculpture
+## site still needs.
 func _try_haul(i: int, speed: float, dt: float) -> bool:
 	if sim.carry[i] != Catalog.CARRY_NONE:
 		_release_item_claims(i)
-		return _deliver(i, speed, dt)
+		match int(sim.carry[i]):
+			Catalog.CARRY_ORE:
+				return _deliver(i, speed, dt)
+			Catalog.CARRY_WOOD, Catalog.CARRY_BONE:
+				return sim.sculpture.deliver(i, speed, dt)
+		return false
+	# Penned in: a thronglet that cannot get out picks nothing up.
+	if i < sim.penned_flag.size() and sim.penned_flag[i] != 0:
+		_release_item_claims(i)
+		sim.sculpture_haul.erase(i)
+		return false
 	# Only grab ore when a factory can accept it — otherwise pick→drop loops forever.
 	if sim.building_sim._has_open_factory():
 		var ore = _nearest_free_item(i, Catalog.ITEM_ORE, Catalog.NEAR_BUILDING)
 		if not ore.is_empty():
 			return _walk_pickup(i, ore, Catalog.CARRY_ORE, speed, dt)
-	return false
+	return sim.sculpture.fetch(i, speed, dt)
 
 
 ## Walks to a claimed haul item and lifts it into carry state when in pickup range.

@@ -96,13 +96,15 @@
           "label": "Usemos madera, de ser posible.",
           "next": "n_wood",
           "moral": 1,
-          "mutate": "care"
+          "mutate": "care",
+          "sculpture": "wood"
         },
         {
           "label": "¡Huesos, huesos, huesos!",
           "next": "n_bones",
           "moral": -1,
-          "mutate": "numb"
+          "mutate": "numb",
+          "sculpture": "bone"
         }
       ]
     },
@@ -126,13 +128,15 @@
           "label": "Usemos madera, de ser posible.",
           "next": "n_wood",
           "moral": 1,
-          "mutate": "care"
+          "mutate": "care",
+          "sculpture": "wood"
         },
         {
           "label": "¡Huesos, huesos, huesos!",
           "next": "n_bones",
           "moral": -1,
-          "mutate": "numb"
+          "mutate": "numb",
+          "sculpture": "bone"
         }
       ]
     },

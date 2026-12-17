@@ -23,6 +23,7 @@ const SimTutorialScript := preload("res://scripts/core/sim/tutorial.gd")
 const SimEggHatchScript := preload("res://scripts/core/sim/egg_hatch.gd")
 const SimDiscoveriesScript := preload("res://scripts/core/sim/discoveries.gd")
 const SimStoryScript := preload("res://scripts/core/sim/story.gd")
+const SimSculptureScript := preload("res://scripts/core/sim/sculpture.gd")
 
 ## Per-second drain on the fed need while a thronglet is alive.
 const DECAY_FED := 0.24
@@ -184,6 +185,8 @@ var part_two := false
 var special_biomes := {}
 ## Lifetime trees felled; gates axe and pollution talks.
 var trees_chopped := 0
+## Sculpture material the player chose in the statue talk: "wood", "bone" or "".
+var sculpture_material := ""
 ## Stumps removed after chopping.
 var stumps_cleared := 0
 ## Times the debug bug tool was fired.
@@ -491,6 +494,8 @@ var factory_haul_bid := {}
 var factory_haul_n := {}
 ## Factory id -> ore units haulers have reserved but not delivered yet.
 var factory_inbound := {}
+## Agent slot -> sculpture site id it is bringing bones or wood to.
+var sculpture_haul := {}
 ## Full AI while the colony fits — LOD budgets only above this (50k–120k scale).
 const AGENT_FULL_CAP := 220
 ## Agents allowed to keep chasing their current goal each frame once population exceeds full AI.
@@ -600,6 +605,8 @@ var egg_hatch: SimEggHatch
 var discoveries: SimDiscoveries
 ## The talks after the tutorial, in story order.
 var story: SimStory
+## Sculpture sites and the thronglets that bring them their material.
+var sculpture: SimSculpture
 
 
 ## Initializes physics, island gen, save slot, and (debug builds) the dev test-mode seam.
@@ -622,6 +629,7 @@ func _ready() -> void:
 	egg_hatch = SimEggHatchScript.new(self)
 	discoveries = SimDiscoveriesScript.new(self)
 	story = SimStoryScript.new(self)
+	sculpture = SimSculptureScript.new(self)
 	save_path = save_system.slot_path(SaveSystem.LIVE_SLOT)
 	world_seed = randi()
 	if OS.is_debug_build():

@@ -7,6 +7,7 @@ extends Node2D
 const StarterPenTune := preload("res://scripts/data/tune/starter_pen_tune.gd")
 const PropTune := preload("res://scripts/data/tune/prop_tune.gd")
 const LabLayout := preload("res://scripts/dev/lab_layout.gd")
+const LabIsland := preload("res://scripts/dev/lab_island.gd")
 const TutorialPen := preload("res://scripts/core/sim/tutorial_pen.gd")
 
 const LAB_Z := 7
@@ -64,7 +65,7 @@ func open() -> void:
 	if bar:
 		bar.visible = true
 	cfg = StarterPenTune.load_saved()
-	_reset_lab_island()
+	LabIsland.reset_starter(main)
 	_frame_camera()
 	_ensure_ghost()
 	_sync_kind_buttons()
@@ -191,43 +192,8 @@ func _build_ui() -> void:
 	LabLayout.apply(root, rail, bar, LAYOUT)
 
 
-## Soft-resets sim to land_tier 0 starter island and paints terrain (does not wipe saves).
-func _reset_lab_island() -> void:
-	if main == null:
-		return
-	var sim = ThrongletSimServer
-	var keep: int = int(sim.world_seed)
-	if keep == 0:
-		keep = 1
-	sim.world_entities._reset_world()
-	sim.world_seed = keep
-	sim.land_tier = 0
-	sim.sandbox_mode = false
-	sim.paused = true
-	sim.world_entities._reveal(0, 0)
-	sim.island_gen.clear_spawn()
-	for feat in sim.features.duplicate():
-		if feat.dead:
-			continue
-		sim.world_entities._kill_feature(feat)
-	sim.spatial._rebuild_hash()
-	sim.paint_epoch += 1
-	sim.feat_mesh_epoch += 1
-	main.painted.clear()
-	main.seen_epoch = sim.paint_epoch
-	main._feat_static_epoch = -1
-	main.world_drawer.clear_feat_static()
-	main.tilemap.clear()
-	main.water_cells.clear()
-	if main.path_overlay != null and main.pathmap != null:
-		main.path_overlay.clear_paths(main.pathmap)
-	if main.world_boot != null:
-		for ck in sim.revealed.keys():
-			main.world_boot.paint_chunk(main, str(ck), false)
-
-
 func _reset_lab_island_ui() -> void:
-	_reset_lab_island()
+	LabIsland.reset_starter(main)
 	_frame_camera()
 	_paint()
 	_set_status("Mapa reiniciado · isla inicial")

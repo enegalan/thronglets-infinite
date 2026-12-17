@@ -87,6 +87,9 @@ const ENTRIES := {
 	"likes_balls": {"row": 9, "tint": TINT_PLAIN, "aug": "CRE"},
 	"likes_hammer": {"row": 319, "tint": TINT_PLAIN, "aug": "PRO"},
 	"decorations_many": {"row": 202, "tint": TINT_PLAIN, "aug": "CRE"},
+	# A finished sculpture, by its material.
+	"wood_elegant": {"row": 38, "tint": TINT_PLAIN, "aug": "CRE"},
+	"sculpt_ivory": {"row": 39, "tint": TINT_PLAIN, "aug": "VOL"},
 	# Dialogue choices.
 	"love_makes_love": {"row": 391, "tint": TINT_PLAIN, "aug": "CRE"},
 	"love_transaction": {"row": 396, "tint": TINT_PLAIN, "aug": "EFF"},

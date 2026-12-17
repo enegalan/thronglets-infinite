@@ -401,6 +401,8 @@ func sync() -> void:
 					anim_idx = 0
 				b_off = AnimTune.frame_offset("round", anim_idx)
 				b_rot = AnimTune.frame_rot("round", anim_idx)
+			elif SimSculpture.is_sculpture(b_kind):
+				anim_idx = SimSculpture.stage(b)
 			if bool(b.get("active", false)) and b_kind != Catalog.BLD_APPLE:
 				if b_kind == Catalog.BLD_TUB:
 					b_tint = TUB_ACTIVE_TINT

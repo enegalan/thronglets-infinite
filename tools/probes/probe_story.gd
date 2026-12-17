@@ -134,7 +134,7 @@ func _check_walk(sim) -> void:
 		errors.append("story did not end (at %s)" % sim.story.beat_id())
 	if not sim.part_two:
 		errors.append("part two did not open")
-	for key in ["market", "flower", "sculpture"]:
+	for key in ["market", "flower", "sculpture_wood"]:
 		if not bool(sim.unlocks.get(key, false)):
 			errors.append("%s not unlocked by the story" % key)
 
@@ -258,6 +258,9 @@ func _reach(sim, b: Dictionary) -> void:
 		"corpse":
 			_build(sim, Catalog.BLD_FACTORY)
 			sim.dead_n = maxi(sim.dead_n, 1)
+		"sculpted":
+			# No "built" key: a finished sculpture.
+			_build(sim, Catalog.BLD_WOOD)
 
 
 func _build(sim, kind: int) -> void:

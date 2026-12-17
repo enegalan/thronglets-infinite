@@ -30,6 +30,8 @@ const DirtLabScript := preload("res://scripts/dev/dirt_lab.gd")
 const CinematicLabScript := preload("res://scripts/dev/cinematic_lab.gd")
 ## Starter pen obstacle lab (dev/starter_pen.json).
 const StarterPenLabScript := preload("res://scripts/dev/starter_pen_lab.gd")
+## Sculpture build + progress bar lab.
+const SculptureLabScript := preload("res://scripts/dev/sculpture_lab.gd")
 ## Responsive rail/bar chrome for all bench labs.
 const LabLayout := preload("res://scripts/dev/lab_layout.gd")
 const WorldBootstrap := preload("res://scripts/presentation/world/world_bootstrap.gd")
@@ -364,6 +366,8 @@ var dirt_lab = null
 var cinematic_lab = null
 ## Starter-island pen layout lab (trees / rocks / gate).
 var starter_pen_lab = null
+## Sculpture build and progress bar lab.
+var sculpture_lab = null
 ## Saved camera zoom before entering island lab (-1 = none).
 var _island_cam_zoom := -1.0
 ## Saved camera position before entering island lab.
@@ -553,6 +557,9 @@ func setup(host) -> void:
 	starter_pen_lab = StarterPenLabScript.new()
 	starter_pen_lab.setup(main, self, _theme())
 	add_child(starter_pen_lab)
+	sculpture_lab = SculptureLabScript.new()
+	sculpture_lab.setup(main, self, _theme())
+	add_child(sculpture_lab)
 
 
 ## Resets modes, loads saved tunes, shows prop rail, and frames the pad.
@@ -578,6 +585,8 @@ func open() -> void:
 		dirt_lab.close()
 	if cinematic_lab != null:
 		cinematic_lab.close()
+	if sculpture_lab != null:
+		sculpture_lab.close()
 	if starter_pen_lab != null:
 		starter_pen_lab.close()
 	if starter_pen_lab != null:
@@ -677,6 +686,10 @@ func close() -> void:
 		starter_pen_lab.dispose()
 		starter_pen_lab.queue_free()
 		starter_pen_lab = null
+	if sculpture_lab != null:
+		sculpture_lab.dispose()
+		sculpture_lab.queue_free()
+		sculpture_lab = null
 
 
 ## Paints placed props or lab/effect previews and syncs playheads each frame.
@@ -698,6 +711,8 @@ func tick() -> void:
 		return
 	if starter_pen_lab != null and starter_pen_lab.is_open():
 		starter_pen_lab.tick()
+	if sculpture_lab != null and sculpture_lab.is_open():
+		sculpture_lab.tick()
 		return
 	if lab_mode:
 		_lab_drag_update()
@@ -838,6 +853,8 @@ func _draw() -> void:
 	if main == null:
 		return
 	if path_lab != null and path_lab.is_open():
+		return
+	if sculpture_lab != null and sculpture_lab.is_open():
 		return
 	if lab_mode:
 		_lab_draw()
@@ -1635,6 +1652,7 @@ func _build_ui() -> void:
 	actions.add_child(_text_button("LAB DIRT", _show_dirt_lab))
 	actions.add_child(_text_button("LAB ESCENA", _show_cinematic_lab))
 	actions.add_child(_text_button("LAB PEN", _show_starter_pen_lab))
+	actions.add_child(_text_button("LAB ESCULTURA", _show_sculpture_lab))
 	actions.add_child(_text_button("MENU", main.dev_client.leave_bench))
 	status = Label.new()
 	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2141,6 +2159,7 @@ func _build_throng_ui(theme: Theme, root: Control) -> void:
 	actions.add_child(_text_button("LAB DIRT", _show_dirt_lab))
 	actions.add_child(_text_button("LAB ESCENA", _show_cinematic_lab))
 	actions.add_child(_text_button("LAB PEN", _show_starter_pen_lab))
+	actions.add_child(_text_button("LAB ESCULTURA", _show_sculpture_lab))
 	actions.add_child(_text_button("MENU", main.dev_client.leave_bench))
 	throng_status = Label.new()
 	throng_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2233,6 +2252,7 @@ func _build_effect_ui(theme: Theme, root: Control) -> void:
 	actions.add_child(_text_button("LAB DIRT", _show_dirt_lab))
 	actions.add_child(_text_button("LAB ESCENA", _show_cinematic_lab))
 	actions.add_child(_text_button("LAB PEN", _show_starter_pen_lab))
+	actions.add_child(_text_button("LAB ESCULTURA", _show_sculpture_lab))
 	actions.add_child(_text_button("MENU", main.dev_client.leave_bench))
 	effect_status = Label.new()
 	effect_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2950,6 +2970,8 @@ func _show_throng() -> void:
 		dirt_lab.close()
 	if cinematic_lab != null:
 		cinematic_lab.close()
+	if sculpture_lab != null:
+		sculpture_lab.close()
 	if starter_pen_lab != null:
 		starter_pen_lab.close()
 	_restore_island_camera()
@@ -3005,6 +3027,8 @@ func _show_props() -> void:
 		dirt_lab.close()
 	if cinematic_lab != null:
 		cinematic_lab.close()
+	if sculpture_lab != null:
+		sculpture_lab.close()
 	if starter_pen_lab != null:
 		starter_pen_lab.close()
 	_restore_island_camera()
@@ -3044,6 +3068,8 @@ func _show_effects() -> void:
 		dirt_lab.close()
 	if cinematic_lab != null:
 		cinematic_lab.close()
+	if sculpture_lab != null:
+		sculpture_lab.close()
 	if starter_pen_lab != null:
 		starter_pen_lab.close()
 	_restore_island_camera()
@@ -3079,6 +3105,8 @@ func _show_path_lab() -> void:
 		dirt_lab.close()
 	if cinematic_lab != null:
 		cinematic_lab.close()
+	if sculpture_lab != null:
+		sculpture_lab.close()
 	if starter_pen_lab != null:
 		starter_pen_lab.close()
 	_restore_island_camera()
@@ -3122,6 +3150,8 @@ func _show_island_lab() -> void:
 		dirt_lab.close()
 	if cinematic_lab != null:
 		cinematic_lab.close()
+	if sculpture_lab != null:
+		sculpture_lab.close()
 	if starter_pen_lab != null:
 		starter_pen_lab.close()
 	if main != null and main.cam_rig != null:
@@ -3164,6 +3194,8 @@ func _show_dirt_lab() -> void:
 		island_lab.close()
 	if cinematic_lab != null:
 		cinematic_lab.close()
+	if sculpture_lab != null:
+		sculpture_lab.close()
 	if starter_pen_lab != null:
 		starter_pen_lab.close()
 	_restore_island_camera()
@@ -3206,6 +3238,8 @@ func _show_cinematic_lab() -> void:
 		dirt_lab.close()
 	if starter_pen_lab != null:
 		starter_pen_lab.close()
+	if sculpture_lab != null:
+		sculpture_lab.close()
 	_restore_island_camera()
 	rail.visible = false
 	bar.visible = false
@@ -3247,6 +3281,8 @@ func _show_starter_pen_lab() -> void:
 	# Close cinematic only — do not close starter_pen_lab before opening it.
 	if cinematic_lab != null:
 		cinematic_lab.close()
+	if sculpture_lab != null:
+		sculpture_lab.close()
 	_restore_island_camera()
 	rail.visible = false
 	bar.visible = false
@@ -3269,6 +3305,47 @@ func _show_starter_pen_lab() -> void:
 	# StarterPenLab.open() soft-resets to tier-0 island and paints pen props.
 	if starter_pen_lab != null:
 		starter_pen_lab.open()
+	queue_redraw()
+	_refresh_status()
+
+
+## Opens the sculpture lab: a live build on the starter island and the bar tuning.
+func _show_sculpture_lab() -> void:
+	throng_mode = false
+	effect_mode = false
+	lab_mode = false
+	if path_lab != null:
+		path_lab.close()
+	if island_lab != null:
+		island_lab.close()
+	if dirt_lab != null:
+		dirt_lab.close()
+	if cinematic_lab != null:
+		cinematic_lab.close()
+	if starter_pen_lab != null:
+		starter_pen_lab.close()
+	_restore_island_camera()
+	rail.visible = false
+	bar.visible = false
+	if throng_rail:
+		throng_rail.visible = false
+	if throng_bar:
+		throng_bar.visible = false
+	if effect_rail:
+		effect_rail.visible = false
+	if effect_bar:
+		effect_bar.visible = false
+	if lab_rail:
+		lab_rail.visible = false
+	if lab_bar:
+		lab_bar.visible = false
+	if effect_ring:
+		effect_ring.visible = false
+	_hide_effect_need_bars()
+	_clear_placed()
+	# SculptureLab.open() soft-resets to the tier-0 island and stages a site.
+	if sculpture_lab != null:
+		sculpture_lab.open()
 	queue_redraw()
 	_refresh_status()
 
@@ -4094,6 +4171,8 @@ func _show_lab() -> void:
 		dirt_lab.close()
 	if cinematic_lab != null:
 		cinematic_lab.close()
+	if sculpture_lab != null:
+		sculpture_lab.close()
 	if starter_pen_lab != null:
 		starter_pen_lab.close()
 	_restore_island_camera()
@@ -4324,6 +4403,7 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 	actions.add_child(_text_button("LAB DIRT", _show_dirt_lab))
 	actions.add_child(_text_button("LAB ESCENA", _show_cinematic_lab))
 	actions.add_child(_text_button("LAB PEN", _show_starter_pen_lab))
+	actions.add_child(_text_button("LAB ESCULTURA", _show_sculpture_lab))
 	actions.add_child(_text_button("MENU", main.dev_client.leave_bench))
 	lab_status = Label.new()
 	lab_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
