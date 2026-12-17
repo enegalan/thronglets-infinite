@@ -1578,7 +1578,7 @@ func _strip_frame(pass_info: Dictionary) -> Image:
 	var image := main.get_viewport().get_texture().get_image()
 	var card: UnlockCard = main.unlock_card
 	var px := float(image.get_width()) / main.get_viewport().get_visible_rect().size.x
-	var home := card.card_home + card.get_global_rect().position
+	var home := card.home() + card.get_global_rect().position
 	var left := (home.x - float(pass_info["reach"])) * px
 	var right := (home.x + card.card.size.x + UNLOCK_CARD_STRIP_REACH_RIGHT) * px
 	var rect := Rect2i(int(left), 0, int(right - left), image.get_height())

@@ -56,8 +56,9 @@ var shown_t := 0.0
 var closing_t := -1.0
 ## The card on screen is the corrupted one.
 var glitch := false
-## Card position from the scene; the animations move it around this spot.
-var card_home := Vector2.ZERO
+## Card offset from its anchor point in the scene; the animations move it around
+## [method home].
+var card_rest := Vector2.ZERO
 ## Seconds until the settled corrupted card glitches next, and seconds left of the glitch
 ## on screen; [member _flash_stuck] is true when that glitch puts the card back at the
 ## stuck spot instead of breaking its picture.
@@ -79,7 +80,7 @@ var _rng := RandomNumberGenerator.new()
 ## Keeps the Main host and wires Continue.
 func bind(p_host: Node2D) -> void:
 	host = p_host
-	card_home = card.position
+	card_rest = Vector2(card.offset_left, card.offset_top)
 	continue_button.pressed.connect(_on_continue)
 
 
@@ -108,7 +109,12 @@ func sync(delta: float, can_show: bool) -> void:
 		offset = Vector2(0.0, _close_offset())
 		_show_broken(false)
 		card.scale.y = 1.0
-	card.position = card_home + offset
+	card.position = home() + offset
+
+
+## Resting position of the card, from its anchors in the current visible size.
+func home() -> Vector2:
+	return Vector2(card.anchor_left, card.anchor_top) * size + card_rest
 
 
 ## Hides the card and forgets the one on screen (session replaced).
@@ -191,7 +197,7 @@ func _fill(key: String) -> void:
 	head.text = str(info.get("head", ""))
 	blurb.text = str(info.get("blurb", ""))
 	continue_button.text = str(info.get("button", ""))
-	card.position = card_home + (glitch_stuck if glitch else Vector2(0.0, open_from))
+	card.position = home() + (glitch_stuck if glitch else Vector2(0.0, open_from))
 	card.scale.y = 1.0
 	_rng.seed = hash(key)
 	_flash_wait = _rng.randf_range(glitch_every.x, glitch_every.y)
@@ -216,5 +222,5 @@ func _finish_close() -> void:
 	shown_key = ""
 	closing_t = -1.0
 	visible = false
-	card.position = card_home
+	card.position = home()
 	card.scale.y = 1.0

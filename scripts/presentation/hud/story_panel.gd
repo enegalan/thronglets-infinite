@@ -13,8 +13,12 @@ const ThrongClips := preload("res://scripts/data/throng_clips.gd")
 
 ## Default thronglet clip when a panel has none.
 const DEFAULT_CLIP := "ThrongA_Default"
-## Prop TextureRect size (px).
-const PROP_SIZE := Vector2(32, 32)
+## One prop of the panel: icon plus the mark badge.
+const PROP_SCENE := preload("res://scenes/hud/StoryPanelProp.tscn")
+## Arrow between the props of a chain.
+const ARROW_SCENE := preload("res://scenes/hud/StoryPanelArrow.tscn")
+## Badge glyph of each panel mark.
+const MARK_GLYPHS := {"down": "↓", "cross": "✕", "swap": "◂"}
 ## Default thronglet draw size (px); close-up multiplies by CLOSE_SCALE.
 const THRONG_SIZE := 72.0
 ## Close-up thronglet scale vs default.
@@ -39,6 +43,8 @@ const TUCKERSOFT := "res://resources/ui/console/tuckersoft.png"
 @export var star_speed: float = 28.0
 ## How far EdgeGlowL/R reach into the stage (0-1 of width). Edit in StoryPanel.tscn.
 @export_range(0.1, 0.55, 0.01) var edge_glow_width: float = 0.42
+## Least gap kept between the thronglet and the stage edges (px).
+@export var throng_inset := Vector2(4.0, 8.0)
 
 ## Presentation host (Main) for textures and world drawer.
 var host: Node2D
@@ -241,8 +247,16 @@ func _draw_throng(panel: Dictionary) -> void:
 	var spot := _layout_spot("Throng", str(panel.get("layout", "")))
 	if spot != null:
 		centre = Vector2(spot.anchor_left, spot.anchor_top) * _stage.size
-	var px := clampf(centre.x - base * 0.5, 4.0, maxf(_stage.size.x - base - 4.0, 4.0))
-	var py := clampf(centre.y - base * 0.5, 8.0, maxf(_stage.size.y - base - 8.0, 8.0))
+	var px := clampf(
+		centre.x - base * 0.5,
+		throng_inset.x,
+		maxf(_stage.size.x - base - throng_inset.x, throng_inset.x)
+	)
+	var py := clampf(
+		centre.y - base * 0.5,
+		throng_inset.y,
+		maxf(_stage.size.y - base - throng_inset.y, throng_inset.y)
+	)
 	_throng.offset_left = px
 	_throng.offset_top = py
 	_throng.offset_right = px + base
@@ -294,38 +308,14 @@ func _draw_props(panel: Dictionary, delta: float) -> void:
 	var n := mini(_chain_shown, props.size())
 	for i in n:
 		if chain and i > 0:
-			var arrow := Label.new()
-			arrow.text = "▸"
-			arrow.add_theme_color_override("font_color", Color(0.2, 0.9, 0.3))
-			arrow.add_theme_font_size_override("font_size", 18)
-			_props.add_child(arrow)
-		var wrap := Control.new()
-		wrap.custom_minimum_size = PROP_SIZE
-		var icon := TextureRect.new()
-		icon.set_anchors_preset(Control.PRESET_FULL_RECT)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		icon.texture = _prop_tex(str(props[i]))
-		wrap.add_child(icon)
-		if i == n - 1 and mark != "":
-			var badge := Label.new()
-			badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-			badge.offset_left = -14.0
-			badge.offset_bottom = 14.0
-			badge.add_theme_color_override("font_color", Color(1.0, 0.15, 0.1))
-			badge.add_theme_font_size_override("font_size", 16)
-			match mark:
-				"down":
-					badge.text = "↓"
-				"cross":
-					badge.text = "✕"
-				"swap":
-					badge.text = "◂"
-				_:
-					badge.text = ""
-			wrap.add_child(badge)
-		_props.add_child(wrap)
+			_props.add_child(ARROW_SCENE.instantiate())
+		var prop: Control = PROP_SCENE.instantiate()
+		(prop.get_node("Icon") as TextureRect).texture = _prop_tex(str(props[i]))
+		if i == n - 1:
+			var badge: Label = prop.get_node("Badge")
+			badge.text = str(MARK_GLYPHS.get(mark, ""))
+			badge.visible = badge.text != ""
+		_props.add_child(prop)
 
 
 ## True when [param panel] reveals its props one at a time (a chain, or one_by_one).
