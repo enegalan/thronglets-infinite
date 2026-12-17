@@ -821,7 +821,7 @@ Each stem: `[x]` heard · `[~]` banked only (see decision plan: **WIRE** / **CAN
 - [c] `T_Monolith_Ground_Glitch_Shape.png` — epilogue / ground artifact path not shipped
 - [ ] `T_WaterSplash_10x1_01.png` — need to be replaced by `FX_WaterSplash_Spritesheet` → `splash_*`
 - [x] `Tile_Glitch_Anim_Spritesheet.png` → tile_glitch_*
-- [ ] `UI_Toolbar_GlowB_Spritesheet.png` — needed for market new items, they are saw for the first time this wouldn't be displayed
+- [x] `UI_Toolbar_GlowB_Spritesheet.png` — `resources/ui/unlock/item_glow.png`: the two-frame glow behind the picture of the unlock card (`UnlockCard.tscn`, `Glow`)
 - [c] `UnitySplash-HolographicTrackingLoss.png`
 
 ### Runtime FX cells (now `resources/sprites/world/fx/`)

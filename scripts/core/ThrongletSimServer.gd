@@ -162,6 +162,9 @@ var modal := {}
 var talk_pending := {}
 ## Monolith or spectacle ids lined up for forced camera beats.
 var gaze_queue: Array = []
+## Unlock keys whose "New item!" card waits to be shown; the front one is on screen.
+## Talks wait while it is not empty.
+var unlock_cards: Array = []
 ## Simulation time is halted for gaze, modal, or endgame.
 var frozen := false
 ## Aggregate ethics score influencing rare outcomes.

@@ -1128,6 +1128,7 @@ func _reset_world() -> void:
 	sim.modal = {}
 	sim.talk_pending = {}
 	sim.gaze_queue.clear()
+	sim.unlock_cards.clear()
 	sim.player_name = ""
 	sim.tutorial.finish()
 	sim.count_unknown = false

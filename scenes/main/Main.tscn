@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/hud/PollutionHud.tscn" id="5_pollution"]
 [ext_resource type="PackedScene" path="res://scenes/hud/AgentTaskPanel.tscn" id="6_task"]
 [ext_resource type="PackedScene" path="res://scenes/hud/DiscoveryWindow.tscn" id="6_discovery"]
+[ext_resource type="PackedScene" path="res://scenes/hud/UnlockCard.tscn" id="6_unlock_card"]
 [ext_resource type="PackedScene" path="res://scenes/hud/FocusOverlay.tscn" id="7_focus"]
 [ext_resource type="PackedScene" path="res://scenes/hud/Console.tscn" id="8_console"]
 [ext_resource type="PackedScene" path="res://scenes/hud/GlitchOverlay.tscn" id="9_glitch"]
@@ -304,6 +305,8 @@ mouse_filter = 2
 [node name="AgentTaskPanel" parent="UI/Root" instance=ExtResource("6_task")]
 
 [node name="DiscoveryWindow" parent="UI/Root" instance=ExtResource("6_discovery")]
+
+[node name="UnlockCard" parent="UI/Root" instance=ExtResource("6_unlock_card")]
 
 [node name="FocusOverlay" parent="UI/Root" instance=ExtResource("7_focus")]
 

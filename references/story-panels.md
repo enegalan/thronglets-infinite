@@ -48,11 +48,11 @@ Kinds of picture:
 | 34:05 | Thronglet, green bars | `Our software was designed to operate in an environment sustained by 2MB of random access memory` | `CH02_SEE_100ECON` | `story_econ`, first talk of part two |
 | 34:24 | Gem over it | `Energy will be represented by this <<GEM>> symbol` | `CH02_SEE_100ECON` | `story_econ`, first talk of part two |
 | 34:49 | Hammer ▸ rock ▸ ore ▸ gem | `Please break rocks. With the hammer. This will produce <<ORE>>` | `CH02_SEE_100ECON` | `story_econ`, first talk of part two |
-| 34:59 | Ball | `… entertainment and sanitation` | `CH02_SEE_100ECON` | `story_econ`, first talk of part two |
+| 34:59 | Ball, apple on the left; thronglet on the right | `… entertainment and sanitation` | `CH02_SEE_100ECON` | `story_econ`, first talk of part two |
 | 35:12 | Dwelling | `Apples, roundabouts, sponge; got it.` | `CH02_SEE_100ECON` | `story_econ`, first talk of part two |
 | 35:23 | Gem | `Here, our focus is on gem count.` | `CH02_SEE_100ECON` | `story_econ`, first talk of part two |
 | 35:36 | Hammer ▸ ore | `We are excited to take this next leap into the unknown beside you` | `CH02_SEE_100ECON` | `story_econ`, first talk of part two |
-| 39:20 | Thronglet, ore; four ores | `We have detected vast quantities of energy hidden below` | `CH02_FTUE_ABOUTMINES` | `unlock_mine` (as `CH02_SEE_114ORE`) |
+| 39:20 | Thronglet; a row of the four ores under it (red, green, yellow, purple), one at a time | `We have detected vast quantities of energy hidden below` | `CH02_FTUE_ABOUTMINES` | `unlock_mine` (as `CH02_SEE_114ORE`) |
 | 41:33 | Dead thronglet in blood | `Death is a natural process…` | `CH02_SEE_700DEATH` | `neglect` |
 | 43:51 | Dwelling | `Well done, you placed a Dwelling` | `CH02_SEE_102DWELL` | `story_dwelling_placed`, first dwelling placed |
 | 43:56 | Gem with red ↓ | `our gem count decreased; it requires energy to erect buildings` | `CH02_SEE_102DWELL` | `story_dwelling_placed`, first dwelling placed |
@@ -104,8 +104,10 @@ The talks above now play in order through `SimStory` and `StoryBeats` (see DEVEL
 ```
 
 - `clip`: thronglet clip from `ThrongClips`. `close` doubles its size.
-- `props`: icon names (`gem`, `hammer`, …) in a row over its head.
+- `props`: icon names (`gem`, `hammer`, `apple`, `ore`, `ore_super`, `ore_mega`, `ore_ultra`, …) in a row over its head.
+- `layout`: `side` puts the props on the left and the thronglet on the right; `below` puts the props in a row under the thronglet. The spots are the `Stage/Layouts` nodes of `StoryPanel.tscn`.
 - `chain`: props appear one by one with ▸ arrows.
+- `one_by_one`: props appear one by one, without arrows.
 - `mark`: `down` / `cross` / `swap` on the last prop.
 - `scene`: `ram_bars`, `flying_swarm`, `glitch`, `bones_dark`, `dead_blood`, `stumps`, `log_bone`, `portrait`, `tuckersoft`.
 - A line with no `panel` keeps the last picture (`DialogueBook.panel_of`).

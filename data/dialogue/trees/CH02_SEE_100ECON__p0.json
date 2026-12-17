@@ -474,8 +474,10 @@
           "panel": {
             "clip": "ThrongA_Default",
             "props": [
-              "ball"
-            ]
+              "ball",
+              "apple"
+            ],
+            "layout": "side"
           }
         },
         {
@@ -556,8 +558,10 @@
           "panel": {
             "clip": "ThrongA_Default",
             "props": [
-              "ball"
-            ]
+              "ball",
+              "apple"
+            ],
+            "layout": "side"
           }
         },
         {

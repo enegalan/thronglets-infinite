@@ -393,6 +393,8 @@ var kit_button: TextureButton
 var tutorial_hand := TutorialHand.new()
 ## Top-right window typing what the colony has learned.
 var discovery_window: DiscoveryWindow
+## Parchment "New item!" card of the unlock queue.
+var unlock_card: UnlockCard
 ## Tutorial Yes/No accountability panel.
 var accept_panel := AcceptPanel.new()
 ## Catalog tool TextureButtons keyed by tool id for quick binding.
@@ -653,6 +655,11 @@ func _process(delta: float) -> void:
 	kit_toolbar.tick_cross(delta)
 	kit_toolbar.tick_idle(delta)
 	need_t += delta
+	# Shot passes drive the card themselves, tick by tick.
+	if not _shot_mode():
+		unlock_card.sync(
+			delta, not in_title and not tutorial_hid_hud and not ThrongletSimServer.paused
+		)
 	if not in_title:
 		tutorial_hand.sync(delta, not tutorial_hid_hud)
 		# Pause menu (game_flow_ui) sets ThrongletSimServer.paused; hold discovery phase/timer.
@@ -1078,6 +1085,8 @@ func _build_ui() -> void:
 	tutorial_hand.build(self, kit_toolbar, kit_tray)
 	discovery_window = root.get_node("DiscoveryWindow")
 	discovery_window.bind(self)
+	unlock_card = root.get_node("UnlockCard")
+	unlock_card.bind(self)
 
 	market_panel = root.get_node("MarketPanel")
 	market_list = market_panel.get_node("MarketStack/MarketBody/MarketList")
@@ -1334,6 +1343,8 @@ func _reset_tutorial_marks() -> void:
 	kit_opened_for = ""
 	if discovery_window != null:
 		discovery_window.reset()
+	if unlock_card != null:
+		unlock_card.reset()
 
 
 ## Snap camera rig to default zoom and world center after new game.

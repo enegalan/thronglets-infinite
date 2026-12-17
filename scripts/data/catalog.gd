@@ -521,6 +521,48 @@ const UNLOCK_TALK := {
 	"swarm": "unlock_swarm",
 }
 
+## Line table of the unlock card texts.
+const UNLOCK_CARD_TABLE := "SYS.ITEMS"
+## UNLOCK_CARD_TABLE rows of the card title and of its button (plain and glitched).
+const UNLOCK_CARD_TITLE_ROW := 0
+const UNLOCK_CARD_BUTTON_ROW := 1
+const UNLOCK_CARD_GLITCH_BUTTON_ROW := 15
+
+## Unlocks that open the "New item!" card. The tutorial's apple, ball and sponge do not.
+##   head   int     UNLOCK_CARD_TABLE row of "You've unlocked X!".
+##   blurb  int     UNLOCK_CARD_TABLE row of the one-line description.
+##   text   String  Description used instead of a row (the original one does not fit this game).
+##   icon   int     ICON_* id of the picture.
+##   glitch bool    Corrupted card: glitched button label.
+const UNLOCK_CARD := {
+	"bathtub": {"head": 4, "blurb": 5, "icon": ICON_TUB},
+	"apple_tree": {"head": 6, "blurb": 7, "icon": ICON_APPLE_TREE},
+	"roundabout": {"head": 8, "blurb": 9, "icon": ICON_ROUND},
+	"hammer": {"head": 10, "blurb": 11, "icon": ICON_HAMMER},
+	"axe": {"head": 2, "blurb": 3, "icon": ICON_AXE},
+	"bug":
+	{
+		"head": 12,
+		"text": "la envía el creador == abre cuerpos,,, deja hueso",
+		"icon": ICON_BUG,
+		"glitch": true,
+	},
+	"pickaxe": {"head": 37, "blurb": 38, "icon": ICON_PICK},
+	"mine": {"head": 20, "blurb": 21, "icon": ICON_MINE},
+	"dwelling": {"head": 18, "blurb": 19, "icon": ICON_DWELL},
+	"factory": {"head": 16, "blurb": 17, "icon": ICON_FACTORY},
+	"chainsaw": {"head": 40, "blurb": 39, "icon": ICON_SAW},
+	"grabber": {"head": 52, "blurb": 53, "icon": ICON_GRAB},
+	"mop": {"head": 23, "blurb": 24, "icon": ICON_MOP},
+	"theatre": {"head": 22, "blurb": 25, "icon": ICON_THEATRE},
+	"flower": {"head": 45, "blurb": 46, "icon": ICON_FLOWER},
+	"sculpture": {"head": 49, "blurb": 51, "icon": ICON_WOOD_STATUE},
+	"swarm": {"head": 41, "blurb": 42, "icon": ICON_SWARM},
+	"factory2": {"head": 26, "blurb": 27, "icon": ICON_FACTORY2},
+	"mine2": {"head": 31, "blurb": 34, "icon": ICON_MINE2},
+	"fancy": {"head": 32, "blurb": 33, "icon": ICON_FANCY},
+}
+
 ## Toolbar metadata rows mapping tool ids to labels, icons, and hints.
 const TOOL_INFO := [
 	{"tool": TOOL_EYE, "label": "", "icon": -1, "hint": ""},
@@ -1051,6 +1093,36 @@ static func market_blurb(key: String) -> String:
 	if row.is_empty():
 		return ""
 	return LineBook.row("SYS.MARKET", int(row.get("desc_row", -1)))
+
+
+## UNLOCK_CARD_TABLE row as card text: literal \n become line breaks, edges and the
+## quotes the book wraps some rows in are trimmed.
+static func unlock_card_line(row: int) -> String:
+	var text := LineBook.row(UNLOCK_CARD_TABLE, row).replace("\\n", "\n").strip_edges()
+	if text.length() >= 2 and text.begins_with("'") and text.ends_with("'"):
+		text = text.substr(1, text.length() - 2)
+	return text
+
+
+## Texts and picture of one unlock card: {title, head, blurb, button, icon, glitch}, or
+## empty when [param key] has no card.
+static func unlock_card(key: String) -> Dictionary:
+	var row: Dictionary = UNLOCK_CARD.get(key, {})
+	if row.is_empty():
+		return {}
+	var glitch := bool(row.get("glitch", false))
+	var blurb := str(row.get("text", ""))
+	if row.has("blurb"):
+		blurb = unlock_card_line(int(row.blurb))
+	return {
+		"title": unlock_card_line(UNLOCK_CARD_TITLE_ROW),
+		"head": unlock_card_line(int(row.head)),
+		"blurb": blurb,
+		"button":
+		unlock_card_line(UNLOCK_CARD_GLITCH_BUTTON_ROW if glitch else UNLOCK_CARD_BUTTON_ROW),
+		"icon": int(row.icon),
+		"glitch": glitch,
+	}
 
 
 ## Empty-slot caption shown when the market has nothing left to sell.

@@ -83,11 +83,11 @@ Refs: [`video-frames/intro-tutorial/`](video-frames/intro-tutorial/). Code: `tut
 - [x] Charge arc + green target outline — `PlacementOverlay` / charge ring; area tools + hammer/axe/pick/saw/grab
 - [x] Green reach ellipse + in-range outlines — same overlay; sponge excluded on purpose (scrub, not radius tool); apple/ball are drops
 - [x] `Learned discovery` window + moral-choice knowledge lines (`>> data == ♥…`) — `DiscoveryWindow` / `SimDiscoveries`; see [learned-discovery.md](learned-discovery.md)
-- [ ] Unlock parchment card `New Item!` (picture, text, `Continue` / `&&continue`) — today: celebrate cinematic + toast / `UNLOCK_TALK` only
-  - [ ] Card order / copy table in video-gaps (APPLE TREE → … → MOP; cannon cancelled)
-  - [ ] BUG card uses `&&continue` while scrolling
+- [x] Unlock parchment card `New Item!` (picture, text, `Continue` / `&&continue`) — `UnlockCard` (`scenes/hud/UnlockCard.tscn`), texts from `SYS.ITEMS`, `Catalog.UNLOCK_CARD`
+  - [x] Card order / copy table in video-gaps (APPLE TREE → … → MOP; cannon cancelled)
+  - [x] BUG card uses `&&continue`, shows up stuck and glitched, then drops into the middle
 - [x] Market parchment layout (`MarketPanel` / offer rows; cart + orange select on building)
-- [ ] Console object drawings (ball / apple / thronglet / ore panels) for some talks — console chrome glyphs ≠ content drawings
+- [x] Console object drawings (ball / apple / thronglet / ore panels) for some talks — `StoryPanel` (`scenes/hud/StoryPanel.tscn`): thronglet clip, props over its head, ▸ chains, scenes; cues in the talk trees (`panel`); see [story-panels.md](story-panels.md)
 - [ ] Floating `+N` gem prize text on factory cycles
 - [x] Factory pay rates for Infinite — `FACTORY_GEM_PAY` 10 / `FACTORY_GEM_PAY2` 25 (not video `+1500`)
 - [~] Credits — settings page exists (`settings_credits`); missing green-on-black roll + team/localization list
@@ -116,7 +116,7 @@ Refs: [`video-frames/intro-tutorial/`](video-frames/intro-tutorial/). Code: `tut
 | orbital cannon | [c] | Cancelled for Infinite |
 | endgame uplink / void / captcha / report | [c] | Cancelled |
 
-- [ ] Unlock-card presentation for gifts that are not market buys (blocked on parchment card above)
+- [x] Unlock-card presentation for gifts and market buys (`Catalog.UNLOCK_CARD`)
 - [x] Infinite cost multipliers intentional — `costMultiplier` / `baseGemCost` in `ProgressionCatalog` + `ProgressionManager.placement_cost`
 
 ---
@@ -142,7 +142,7 @@ Copy into `resources/` only when needed. Never load `references/` at runtime.
 | FX soap/splash/fire/glitch/shadow | [x] — rock dust still [ ] |
 | CAPTCHA / Maw / Act3 / portal | [c] |
 | Venice splash → boot/title | [x] |
-| Fonts (VT323, aline, PerfectDOS; not Calistoga) | [~] — UI uses aline + PerfectDOS; Calistoga is credits-roll only in the original and is not loaded |
+| Fonts (VT323, aline, PerfectDOS, Calistoga) | [x] — UI uses aline + PerfectDOS; Calistoga (`resources/fonts/Calistoga-Regular.ttf`, OFL) is the unlock card title |
 | `SEQ_*` Unity timelines → simplified `cinematic_seq` | [~] — beats/holds ship; full Unity SEQ player [c] |
 | Theatre body masks / `Rotund` | [ ] packed, unwired — theatre guests hide indoors; Rotund open if post-feed wanted — [`ASSETS_INVENTORY.md`](ASSETS_INVENTORY.md) |
 

@@ -865,6 +865,7 @@ func _enter_game_over() -> void:
 	sim.modal = {}
 	sim.talk_pending = {}
 	sim.gaze_queue.clear()
+	sim.unlock_cards.clear()
 	sim.player_tools.cancel_hold()
 	sim.notes.append("EL ULTIMO MULTI HA MUERTO.")
 
@@ -945,6 +946,8 @@ func _schedule_talk(event: String, action: Dictionary) -> void:
 ## Counts down talk_pending and opens the modal when delay expires and UI is idle.
 func _tick_talk_wait(delta: float) -> void:
 	if sim.talk_pending.is_empty() or not sim.modal.is_empty() or sim.frozen or sim.game_over:
+		return
+	if not sim.unlock_cards.is_empty():
 		return
 	sim.talk_pending.wait = maxf(0.0, float(sim.talk_pending.wait) - delta)
 	if float(sim.talk_pending.wait) > 0.0:
@@ -1349,18 +1352,40 @@ func _apply_moral_edge(edge: Dictionary) -> void:
 
 
 ## First-time unlock: sets flag, celebrates, may queue unlock talk or append a note.
-func _grant(key: String, message: String = "", talk: bool = true) -> bool:
+func _grant(key: String, message: String = "", talk: bool = true, card: bool = true) -> bool:
 	if bool(sim.unlocks.get(key, false)):
 		return false
 	sim.unlocks[key] = true
 	sim.unlock_serial += 1
 	sim.cinematic_seq.start("unlock_celebrate", -1, false)
 	sim.sfx_queue.append("unlock_" + key)
+	var carded := card and queue_unlock_card(key)
 	if talk and Catalog.UNLOCK_TALK.has(key):
 		_queue_talk(str(Catalog.UNLOCK_TALK[key]), {})
-	elif message != "":
+	elif message != "" and not carded:
 		sim.notes.append(message)
 	return true
+
+
+## Lines up the "New item!" card of [param key]; false when it has none. Test runs skip
+## it: nobody presses Continue there, and it would hold every talk.
+func queue_unlock_card(key: String) -> bool:
+	if not Catalog.UNLOCK_CARD.has(key) or sim.testing or sim.sandbox_mode:
+		return false
+	if not sim.unlock_cards.has(key):
+		sim.unlock_cards.append(key)
+	return true
+
+
+## Key of the unlock card to show now, or empty.
+func front_unlock_card() -> String:
+	return "" if sim.unlock_cards.is_empty() else str(sim.unlock_cards[0])
+
+
+## Closes the card on screen (Continue); the next one, or a waiting talk, follows.
+func dismiss_unlock_card() -> void:
+	if not sim.unlock_cards.is_empty():
+		sim.unlock_cards.pop_front()
 
 
 ## Re-evaluates progression unlocks and hooks when population peak or gems change.

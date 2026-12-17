@@ -380,6 +380,7 @@ func load_game() -> bool:
 	sim.monolith_tier_spawned = data.get("monoliths", {})
 	sim.talk_pending = {}
 	sim.gaze_queue.clear()
+	sim.unlock_cards.clear()
 	sim.pos_x = sim.spatial._as_f32(data.pos_x)
 	sim.pos_y = sim.spatial._as_f32(data.pos_y)
 	sim.dir_x = sim.spatial._as_f32(data.dir_x)

@@ -119,6 +119,8 @@ var story_panel_cells: Array = []
 var story_panel_frame := 0
 ## Market card afford / empty comparison phase.
 var market_phase := 0
+## Unlock card shot index into UNLOCK_CARD_SHOTS.
+var unlock_card_phase := 0
 ## Green tool outlines vs orange building select phase.
 var outline_phase := 0
 ## Capacity meter suite phase index.
@@ -191,6 +193,9 @@ func tick_shot() -> void:
 		return
 	if sim.dev.shot_market:
 		_tick_shot_market()
+		return
+	if sim.dev.shot_unlock_card:
+		_tick_shot_unlock_card()
 		return
 	if sim.dev.shot_outline:
 		_tick_shot_outline()
@@ -753,8 +758,8 @@ func _story_panel_shot_list() -> Array:
 			"frames": 8,
 		},
 		{
-			"id": "ball",
-			"panel": {"clip": "ThrongA_Default", "props": ["ball"]},
+			"id": "ball_apple",
+			"panel": {"clip": "ThrongA_Default", "props": ["ball", "apple"], "layout": "side"},
 			"log": ["> … entertainment and sanitation"],
 			"frames": 1,
 		},
@@ -765,10 +770,16 @@ func _story_panel_shot_list() -> Array:
 			"frames": 1,
 		},
 		{
-			"id": "ore",
-			"panel": {"clip": "ThrongA_Talk", "props": ["ore"]},
+			"id": "ores",
+			"panel":
+			{
+				"clip": "ThrongA_Default",
+				"props": ["ore", "ore_super", "ore_mega", "ore_ultra"],
+				"layout": "below",
+				"one_by_one": true,
+			},
 			"log": ["> We have detected vast quantities of energy hidden below"],
-			"frames": 1,
+			"frames": 8,
 		},
 		{
 			"id": "dead_blood",
@@ -1435,6 +1446,167 @@ func _tick_shot_market() -> void:
 			print("SHOT MARKET DONE market=%s" % sim.dev.shot_factory)
 			done = true
 			main.get_tree().quit(0)
+
+
+## Unlock cards captured by --shot-unlock-card: two plain gifts, the corrupted bug, a
+## market buy.
+const UNLOCK_CARD_SHOTS := ["apple_tree", "flower", "bug", "theatre"]
+## Frames each unlock card runs before its capture (the bug card has settled by then).
+const UNLOCK_CARD_SHOT_FRAMES := 150
+## Strip passes after the stills, saved as shots/unlock_card_strip_<key>_open.png and
+## _close.png, frames left to right. [code]open[/code]: 60 fps ticks captured after the
+## card is queued; [code]flashes[/code]: also add the first tick of each kind of glitch of
+## the settled corrupted card; [code]close[/code]: ticks after Continue, which is pressed
+## once the open captures are done; [code]reach[/code]: viewport px left of the card's
+## place the frames keep (the corrupted card shows up stuck to the left).
+const UNLOCK_CARD_STRIPS := [
+	{
+		"key": "apple_tree",
+		"open": [3, 7, 13, 17, 23, 40],
+		"close": [0, 6, 12, 16, 20, 24],
+		"reach": 12,
+	},
+	{
+		"key": "bug",
+		"open": [4, 20, 40, 44, 52, 60, 66, 72, 84, 120],
+		"flashes": true,
+		"close": [0, 6, 12, 16, 20, 24],
+		"reach": 112,
+	},
+]
+## Most ticks a strip pass waits for the glitches of the corrupted card.
+const UNLOCK_CARD_FLASH_WAIT := 900
+## Viewport px kept right of the card's place in strip frames.
+const UNLOCK_CARD_STRIP_REACH_RIGHT := 12
+## Frames per strip row.
+const UNLOCK_CARD_STRIP_COLUMNS := 6
+## Seconds per tick.
+const UNLOCK_CARD_TICK := 1.0 / 60.0
+
+## Strip pass state: frames captured while opening and closing, ticks since Continue
+## (-1 before), and the glitch kinds already captured.
+var _strip_open: Array[Image] = []
+var _strip_close: Array[Image] = []
+var _strip_close_t := -1
+var _strip_flashes := {}
+
+
+## Opens each UNLOCK_CARD_SHOTS card over the market colony and saves it, then runs the
+## UNLOCK_CARD_STRIPS passes.
+func _tick_shot_unlock_card() -> void:
+	if main.ui != null:
+		main.ui.visible = true
+	main._set_hud_shown(true)
+	main.prefs.crt_on = false
+	main.prefs.apply_crt()
+	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
+	main.cam_rig.set_zoom(1.6)
+	if unlock_card_phase >= UNLOCK_CARD_SHOTS.size():
+		_tick_shot_unlock_strip(unlock_card_phase - UNLOCK_CARD_SHOTS.size())
+		return
+	var key := str(UNLOCK_CARD_SHOTS[unlock_card_phase])
+	if sim.unlock_cards.is_empty():
+		sim.unlock_cards.append(key)
+	main.unlock_card.sync(UNLOCK_CARD_TICK, true)
+	frames += 1
+	if frames < UNLOCK_CARD_SHOT_FRAMES:
+		return
+	RenderingServer.force_draw()
+	if not save_shot(main.get_viewport(), "res://shots/unlock_card_%s.png" % key):
+		main.get_tree().quit(1)
+		return
+	sim.dialogue.dismiss_unlock_card()
+	main.unlock_card.reset()
+	unlock_card_phase += 1
+	frames = 0
+
+
+## One tick of strip pass [param idx]: open captures (and glitches), Continue, close
+## captures, then the two strips.
+func _tick_shot_unlock_strip(idx: int) -> void:
+	if idx >= UNLOCK_CARD_STRIPS.size():
+		print("SHOT UNLOCK CARD DONE")
+		done = true
+		main.get_tree().quit(0)
+		return
+	var pass_info: Dictionary = UNLOCK_CARD_STRIPS[idx]
+	var card: UnlockCard = main.unlock_card
+	if frames == 0:
+		sim.unlock_cards.append(str(pass_info["key"]))
+		_strip_open.clear()
+		_strip_close.clear()
+		_strip_close_t = -1
+		_strip_flashes.clear()
+	else:
+		card.sync(UNLOCK_CARD_TICK, true)
+	if _strip_close_t < 0:
+		var open_ticks: Array = pass_info["open"]
+		if open_ticks.has(frames):
+			_strip_open.append(_strip_frame(pass_info))
+		var wants_flashes := bool(pass_info.get("flashes", false))
+		var first_tick := card.glitch_flash_t - UNLOCK_CARD_TICK
+		if wants_flashes and is_equal_approx(card._flash_left, first_tick):
+			if not _strip_flashes.has(card._flash_stuck):
+				_strip_flashes[card._flash_stuck] = true
+				_strip_open.append(_strip_frame(pass_info))
+		var flashes_done := not wants_flashes or _strip_flashes.size() == 2
+		var waited := frames >= UNLOCK_CARD_FLASH_WAIT
+		if frames >= int(open_ticks[-1]) and (flashes_done or waited):
+			card._on_continue()
+			_strip_close_t = 0
+	else:
+		_strip_close_t += 1
+	var close_ticks: Array = pass_info["close"]
+	if _strip_close_t >= 0 and close_ticks.has(_strip_close_t):
+		_strip_close.append(_strip_frame(pass_info))
+	frames += 1
+	if _strip_close_t < int(close_ticks[-1]):
+		return
+	var key := str(pass_info["key"])
+	for part in [["open", _strip_open], ["close", _strip_close]]:
+		var path := "res://shots/unlock_card_strip_%s_%s.png" % [key, part[0]]
+		if not _save_strip(part[1], path):
+			main.get_tree().quit(1)
+			return
+	unlock_card_phase += 1
+	frames = 0
+
+
+## The viewport around the card's place, as one strip frame of [param pass_info].
+func _strip_frame(pass_info: Dictionary) -> Image:
+	RenderingServer.force_draw()
+	var image := main.get_viewport().get_texture().get_image()
+	var card: UnlockCard = main.unlock_card
+	var px := float(image.get_width()) / main.get_viewport().get_visible_rect().size.x
+	var home := card.card_home + card.get_global_rect().position
+	var left := (home.x - float(pass_info["reach"])) * px
+	var right := (home.x + card.card.size.x + UNLOCK_CARD_STRIP_REACH_RIGHT) * px
+	var rect := Rect2i(int(left), 0, int(right - left), image.get_height())
+	return image.get_region(rect.intersection(Rect2i(Vector2i.ZERO, image.get_size())))
+
+
+## Lays [param images] in rows of UNLOCK_CARD_STRIP_COLUMNS, left to right and top to
+## bottom, with a black gap, and saves them to [param path].
+func _save_strip(images: Array[Image], path: String) -> bool:
+	if images.is_empty():
+		print("SHOT FAIL empty strip %s" % path)
+		return false
+	var gap := 4
+	var cell := images[0].get_size() + Vector2i(gap, gap)
+	var cols := mini(images.size(), UNLOCK_CARD_STRIP_COLUMNS)
+	var rows := ceili(float(images.size()) / cols)
+	var strip := Image.create_empty(
+		cell.x * cols - gap, cell.y * rows - gap, false, Image.FORMAT_RGBA8
+	)
+	strip.fill(Color.BLACK)
+	for i in images.size():
+		var image := images[i]
+		image.convert(Image.FORMAT_RGBA8)
+		var at := Vector2i(i % cols, i / cols) * cell
+		strip.blit_rect(image, Rect2i(Vector2i.ZERO, image.get_size()), at)
+	var err := strip.save_png(path)
+	print("SHOT %s path=%s frames=%d" % ["OK" if err == OK else "FAIL", path, images.size()])
+	return err == OK
 
 
 ## Captures need-bar low and recovered card shots.

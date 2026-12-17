@@ -71,6 +71,7 @@ Shot modes keep the game window out of sight: once the game has loaded, the wind
 "$GODOT_BIN" --path . -- --shot-story
 "$GODOT_BIN" --path . -- --shot-story-panel
 "$GODOT_BIN" --path . -- --shot-market
+"$GODOT_BIN" --path . -- --shot-unlock-card
 "$GODOT_BIN" --path . -- --shot-outline
 "$GODOT_BIN" --path . -- --shot-blood
 "$GODOT_BIN" --path . -- --shot-ghost
