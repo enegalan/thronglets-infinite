@@ -19,16 +19,28 @@ const FETCH_RANGE := 360.0
 const ARRIVE := 12.0
 ## World px from the site center that also counts as arrived.
 const SITE_NEAR := 40.0
+## Frames a thronglet skips re-picking an unreachable material piece after a failed walk.
+const FETCH_SKIP_FRAMES := 90
 
 var sim
 ## Open sites found this sim frame; thronglets ask for them every tick.
 var _open: Array = []
 ## sim.frame_i at which [member _open] was gathered.
 var _open_frame := -1
+## Unreachable fetch targets: agent index -> {id, until} so _nearest_free_item cannot loop.
+var _fetch_skip := {}
 
 
 func _init(p_sim) -> void:
 	sim = p_sim
+
+
+## Drops haul and fetch-skip state (world reset / rebuild).
+func clear_runtime() -> void:
+	sim.sculpture_haul.clear()
+	_fetch_skip.clear()
+	_open.clear()
+	_open_frame = -1
 
 
 ## Whether [param kind] is a sculpture building.
@@ -173,6 +185,12 @@ func fetch(i: int, speed: float, dt: float) -> bool:
 	if open_sites().is_empty():
 		_end_haul(i)
 		return false
+	var skip: Dictionary = _fetch_skip.get(i, {})
+	var skip_id := int(skip.get("id", -1))
+	var skip_until := int(skip.get("until", -1))
+	if skip_until >= 0 and skip_until <= sim.frame_i:
+		_fetch_skip.erase(i)
+		skip_id = -1
 	for item_kind in [Catalog.ITEM_BONE, Catalog.ITEM_WOOD]:
 		var site := _site_for(i, item_kind)
 		if site.is_empty():
@@ -180,8 +198,14 @@ func fetch(i: int, speed: float, dt: float) -> bool:
 		var item: Dictionary = sim.agent_tick._nearest_free_item(i, item_kind, FETCH_RANGE)
 		if item.is_empty():
 			continue
+		if skip_id >= 0 and int(item.id) == skip_id:
+			continue
 		sim.sculpture_haul[i] = int(site.id)
-		return sim.agent_tick._walk_pickup(i, item, material_carry(int(site.kind)), speed, dt)
+		if sim.agent_tick._walk_pickup(i, item, material_carry(int(site.kind)), speed, dt):
+			return true
+		_fetch_skip[i] = {"id": int(item.id), "until": sim.frame_i + FETCH_SKIP_FRAMES}
+		_end_haul(i)
+		return false
 	_end_haul(i)
 	return false
 

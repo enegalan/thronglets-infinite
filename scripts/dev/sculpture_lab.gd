@@ -79,7 +79,7 @@ func setup(host, owner_bench, ui_theme: Theme) -> void:
 ## Opens the lab, parks the live session, loads the saved layout, restarts the site and starts the shot run.
 func open() -> void:
 	if not bench.park_live_session():
-		_set_status("No se pudo guardar la partida: lab cancelado")
+		_refuse_open()
 		return
 	visible = true
 	rail.visible = true
@@ -88,6 +88,16 @@ func open() -> void:
 	_restart()
 	if OS.get_cmdline_user_args().has(SHOT_ARG):
 		_shot_frames = 0
+
+
+## Shows only the bar with the reason and Banco return when the live colony could not be saved.
+func _refuse_open() -> void:
+	visible = true
+	if rail != null:
+		rail.visible = false
+	if bar != null:
+		bar.visible = true
+	_set_status("No se pudo guardar la partida: lab cancelado")
 
 
 ## Closes the lab, unparks the live session, saves the layout and resets the world.
@@ -154,10 +164,14 @@ func tick() -> void:
 func _tick_shot() -> void:
 	_shot_frames += 1
 	if _shot_frames == SHOT_LIVE_FRAMES:
-		_save_shot("res://shots/sculpture_lab_live.png")
+		if not _save_shot("res://shots/sculpture_lab_live.png"):
+			main.get_tree().quit(1)
+			return
 		built_slider.value = SimSculpture.NEED / 2
 	elif _shot_frames == SHOT_LIVE_FRAMES + SHOT_HALF_FRAMES:
-		_save_shot("res://shots/sculpture_lab_half.png")
+		if not _save_shot("res://shots/sculpture_lab_half.png"):
+			main.get_tree().quit(1)
+			return
 		_check_save()
 		print("SCULPTURE LAB SHOT DONE")
 		main.get_tree().quit(0)
@@ -182,12 +196,18 @@ func _check_save() -> void:
 	print("SCULPTURE LAB SAVE CHECK %s %s" % ["OK" if ok else "FAIL", got])
 
 
-## Saves a screenshot of the live build to [param path].
-func _save_shot(path: String) -> void:
+## Saves a screenshot of the live build to [param path]. True when the PNG was written.
+func _save_shot(path: String) -> bool:
 	RenderingServer.force_draw()
 	var img: Image = main.get_viewport().get_texture().get_image()
-	var err := img.save_png(ProjectSettings.globalize_path(path))
+	if img == null or img.get_width() < 2:
+		print("SCULPTURE LAB SHOT FAIL no image %s" % path)
+		return false
+	var abs_path := ProjectSettings.globalize_path(path)
+	DirAccess.make_dir_recursive_absolute(abs_path.get_base_dir())
+	var err := img.save_png(abs_path)
 	print("SCULPTURE LAB SHOT %s %s" % [path, "OK" if err == OK else "FAIL %d" % err])
+	return err == OK
 
 
 ## Builds the lab's UI.
@@ -228,15 +248,17 @@ func _build_ui() -> void:
 	for row in SPIN_ROWS:
 		grid.add_child(_label(str(row[1])))
 		var spin := SpinBox.new()
+		var key := str(row[0])
 		spin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		spin.min_value = float(row[2])
 		spin.max_value = float(row[3])
 		spin.step = float(row[4])
 		spin.allow_greater = true
-		spin.allow_lesser = true
-		spin.value_changed.connect(_spin_changed.bind(str(row[0])))
+		# Position can go negative; size dims must stay at the SpinBox minimum.
+		spin.allow_lesser = key in ["line_x", "line_y", "bar_x", "bar_y"]
+		spin.value_changed.connect(_spin_changed.bind(key))
 		grid.add_child(spin)
-		spins[str(row[0])] = spin
+		spins[key] = spin
 	rail_box.add_child(grid)
 	scroll.add_child(rail_box)
 	rail.add_child(scroll)
@@ -351,9 +373,20 @@ func _sync_controls() -> void:
 func _spin_changed(value: float, key: String) -> void:
 	if _filling:
 		return
-	layout[key] = value
+	layout[key] = _clamp_layout_value(key, value)
 	for sculpture_bar in main.world_marks_ui.sculpture_bars:
 		_apply_layout(sculpture_bar)
+
+
+## Keeps size keys at least their SpinBox minimum so layout never stores zero/negative dims.
+func _clamp_layout_value(key: String, value: float) -> float:
+	match key:
+		"line_size", "bar_w", "bar_h":
+			var spin: SpinBox = spins.get(key)
+			var lo := float(spin.min_value) if spin != null else 1.0
+			return maxf(lo, value)
+		_:
+			return value
 
 
 ## Reads the bar values from [param node] (a SculptureBar.tscn instance).
@@ -374,6 +407,9 @@ func _read_layout(node: Node) -> Dictionary:
 
 ## Puts the lab's bar values on [param node] (a SculptureBar.tscn instance).
 func _apply_layout(node: Node) -> void:
+	layout.line_size = _clamp_layout_value("line_size", float(layout.get("line_size", 1.0)))
+	layout.bar_w = _clamp_layout_value("bar_w", float(layout.get("bar_w", 4.0)))
+	layout.bar_h = _clamp_layout_value("bar_h", float(layout.get("bar_h", 1.0)))
 	var line: Sprite2D = node.get_node("Line")
 	var holder: Node2D = node.get_node("Bar")
 	var frame: Control = node.get_node("Bar/Frame")

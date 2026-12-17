@@ -1845,10 +1845,15 @@ func _try_haul(i: int, speed: float, dt: float) -> bool:
 				return sim.sculpture.deliver(i, speed, dt)
 		return false
 	# Penned in: a thronglet that cannot get out picks nothing up.
+	# penned_flag is sampled on the bark path; re-check a positive cache so a freed
+	# agent is not stuck unable to haul until the next thought sample.
 	if i < sim.penned_flag.size() and sim.penned_flag[i] != 0:
-		_release_item_claims(i)
-		sim.sculpture_haul.erase(i)
-		return false
+		if not sim.dialogue._is_penned(i):
+			sim.penned_flag[i] = 0
+		else:
+			_release_item_claims(i)
+			sim.sculpture_haul.erase(i)
+			return false
 	# Only grab ore when a factory can accept it — otherwise pick→drop loops forever.
 	if sim.building_sim._has_open_factory():
 		var ore = _nearest_free_item(i, Catalog.ITEM_ORE, Catalog.NEAR_BUILDING)
@@ -1881,6 +1886,10 @@ func _walk_pickup(i: int, item: Dictionary, carry_kind: int, speed: float, dt: f
 		_release_item_claims(i)
 		return true
 	sim.agent_move._walk(i, tx, ty, speed, dt)
+	# Walk clears seek when the goal is sealed — that is not progress toward pickup.
+	if i < sim.seek_t.size() and sim.seek_t[i] <= 0.0:
+		_release_item_claims(i)
+		return false
 	return true
 
 

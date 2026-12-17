@@ -711,6 +711,7 @@ func tick() -> void:
 		return
 	if starter_pen_lab != null and starter_pen_lab.is_open():
 		starter_pen_lab.tick()
+		return
 	if sculpture_lab != null and sculpture_lab.is_open():
 		sculpture_lab.tick()
 		return

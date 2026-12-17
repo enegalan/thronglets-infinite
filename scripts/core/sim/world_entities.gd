@@ -1206,7 +1206,7 @@ func _reset_world() -> void:
 	sim.factory_haul_bid.clear()
 	sim.factory_haul_n.clear()
 	sim.factory_inbound.clear()
-	sim.sculpture_haul.clear()
+	sim.sculpture.clear_runtime()
 	sim.seek_x = PackedFloat32Array()
 	sim.seek_y = PackedFloat32Array()
 	sim.seek_t = PackedFloat32Array()
@@ -2094,7 +2094,7 @@ func _rebuild_links() -> void:
 	sim.factory_haul_bid.clear()
 	sim.factory_haul_n.clear()
 	sim.factory_inbound.clear()
-	sim.sculpture_haul.clear()
+	sim.sculpture.clear_runtime()
 	for i in sim.mine_job.size():
 		var bid = int(sim.mine_job[i])
 		if bid < 0:

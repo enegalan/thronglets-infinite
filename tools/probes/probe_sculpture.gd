@@ -177,12 +177,30 @@ func _check_penned(sim, i: int, at: Vector2) -> void:
 	sim.pos_x[i] = at.x + 90.0
 	sim.pos_y[i] = at.y + 4.0
 	sim.spatial._hash_relocate(i)
+	# Real enclosure: haul re-validates a positive penned_flag against pathing.
+	# Pen helpers skip spawn-clear / scatter spacing that block campaign trees.
+	var cell: Vector2i = sim.spatial._cell_vec(sim.pos_x[i], sim.pos_y[i])
+	var trees: Array = []
+	for ox in range(-1, 2):
+		for oy in range(-1, 2):
+			if ox == 0 and oy == 0:
+				continue
+			var spot: Vector2 = Catalog.cell_world(cell + Vector2i(ox, oy))
+			var feat: Dictionary = sim.world_entities._add_pen_feature(
+				Catalog.FEAT_TREE, spot.x, spot.y
+			)
+			if not feat.is_empty():
+				trees.append(feat)
 	sim.penned_flag[i] = 1
+	if not sim.dialogue._is_penned(i):
+		errors.append("penned setup failed to enclose thronglet")
 	var hauled: bool = sim.agent_tick._try_haul(i, sim.MOVE_SPEED, DT)
 	if hauled or sim.carry[i] != Catalog.CARRY_NONE or sim.link_claim[i] >= 0:
 		errors.append("a penned thronglet went for material")
 	if sim.sculpture_haul.has(i):
 		errors.append("a penned thronglet holds a sculpture haul")
+	for feat in trees:
+		sim.world_entities._kill_feature(feat)
 	sim.penned_flag[i] = 0
 
 

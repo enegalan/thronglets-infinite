@@ -436,13 +436,16 @@ func build_sculpture_bars(n: int) -> void:
 func sync_sculpture_bars(sim: ThrongletSim, view: Rect2) -> void:
 	var bar_n := 0
 	for b in sim.sculpture.open_sites():
-		if bar_n >= sculpture_bars.size():
-			break
 		var origin := Vector2(float(b.x), float(b.y))
 		if not view.has_point(origin):
 			continue
 		if not sim.spatial.chunk_shown(sim.spatial.chunk_key_at(origin.x, origin.y)):
 			continue
+		while bar_n >= sculpture_bars.size():
+			var extra: SculptureBar = SculptureBarScene.instantiate() as SculptureBar
+			extra.z_index = Z_MARK_FRONT
+			host.add_child(extra)
+			sculpture_bars.append(extra)
 		var bar: SculptureBar = sculpture_bars[bar_n]
 		bar.show_at(host.cam_rig.to_iso(origin), SimSculpture.progress(b), host.cam_rig.zoom_level)
 		bar_n += 1
