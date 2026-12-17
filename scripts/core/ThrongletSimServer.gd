@@ -688,9 +688,6 @@ func _step(delta: float) -> void:
 			building_sim._tick_buildings(delta)
 			parts["bld"] = float(Time.get_ticks_usec() - mark) * USEC_TO_MS
 			mark = Time.get_ticks_usec()
-			building_sim._tick_auras(delta)
-			parts["aura"] = float(Time.get_ticks_usec() - mark) * USEC_TO_MS
-			mark = Time.get_ticks_usec()
 			agent_tick._tick_agents(delta)
 			world_tick._tick_corpses(delta)
 			parts["agents"] = float(Time.get_ticks_usec() - mark) * USEC_TO_MS
@@ -733,7 +730,6 @@ func _step(delta: float) -> void:
 		world_tick._tick_props(delta)
 		world_tick._tick_monoliths(delta)
 		building_sim._tick_buildings(delta)
-		building_sim._tick_auras(delta)
 		agent_tick._tick_agents(delta)
 		world_tick._tick_corpses(delta)
 		# Compacting 3k+ feature dicts every frame was a large sync tax; only when dirty or periodically.

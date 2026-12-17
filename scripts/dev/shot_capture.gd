@@ -2250,7 +2250,6 @@ func _tick_shot_round() -> void:
 ## Steps dev bench effects and saves each fx_*.png.
 func _tick_shot_fx() -> void:
 	var cases := [
-		{"id": "aura:flower", "wait": FX_WAIT_FRAMES, "path": "res://shots/fx_aura_flower.png"},
 		{"id": "act:bath", "wait": FX_WAIT_FRAMES, "path": "res://shots/fx_act_bath.png"},
 		{"id": "act:sponge", "wait": FX_WAIT_FRAMES, "path": "res://shots/fx_act_sponge.png"},
 		{"id": "visit:dwell", "wait": FX_WAIT_FRAMES, "path": "res://shots/fx_visit_dwell.png"},

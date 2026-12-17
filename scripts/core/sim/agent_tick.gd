@@ -115,8 +115,6 @@ const FUN_ROUND_R := 18.0
 const BALL_PLAY_R := 16.0
 ## Interaction radius (px) for a show building (theatre).
 const FUN_SHOW_R := 52.0
-## Interaction radius (px) for a passive fun aura building.
-const FUN_AURA_R := 22.0
 ## Ball kick launch velocities (px/s): horizontal x, horizontal y, and vertical.
 const BALL_KICK_VX := 96.0
 const BALL_KICK_VY := 78.0
@@ -1691,16 +1689,12 @@ func _tend_fun(i: int, speed: float, dt: float) -> bool:
 	return _seek_fun(i, speed, dt)
 
 
-## Picks the best fun source nearby: carousel, kickball, theatre, or aura buildings.
+## Picks the best fun source nearby: carousel, kickball, or theatre.
 func _seek_fun(i: int, speed: float, dt: float) -> bool:
 	var round = _nearest_roundabout(i, FUN_ROUND_RANGE)
 	var ball = _nearest_free_item(i, Catalog.ITEM_BALL, FUN_BALL_RANGE)
 	var play = sim.building_sim._nearest_building_kinds(
-		sim.pos_x[i],
-		sim.pos_y[i],
-		[Catalog.BLD_THEATRE, Catalog.BLD_FLOWER, Catalog.BLD_STATUE, Catalog.BLD_WOOD],
-		FUN_PLAY_RANGE,
-		i
+		sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_THEATRE], FUN_PLAY_RANGE, i
 	)
 	var tx = 0.0
 	var ty = 0.0
@@ -1708,7 +1702,7 @@ func _seek_fun(i: int, speed: float, dt: float) -> bool:
 	var radius = BALL_PLAY_R
 	var use_ball = false
 	var use_round = false
-	var play_kind = -1
+	var use_show = false
 	if not round.is_empty():
 		best = sim.spatial._dist_i(i, float(round.x), float(round.y))
 		tx = float(round.x)
@@ -1730,11 +1724,8 @@ func _seek_fun(i: int, speed: float, dt: float) -> bool:
 			best = d2
 			tx = float(play.x)
 			ty = float(play.y)
-			play_kind = int(play.kind)
-			if sim.building_sim._is_show(play_kind):
-				radius = FUN_SHOW_R
-			else:
-				radius = FUN_AURA_R
+			radius = FUN_SHOW_R
+			use_show = true
 			use_ball = false
 			use_round = false
 	if best > 900000.0:
@@ -1764,11 +1755,8 @@ func _seek_fun(i: int, speed: float, dt: float) -> bool:
 					best = d_play
 					tx = float(play.x)
 					ty = float(play.y)
-					play_kind = int(play.kind)
-					if sim.building_sim._is_show(play_kind):
-						radius = FUN_SHOW_R
-					else:
-						radius = FUN_AURA_R
+					radius = FUN_SHOW_R
+					use_show = true
 					use_ball = false
 			if best > 900000.0:
 				return false
@@ -1783,12 +1771,7 @@ func _seek_fun(i: int, speed: float, dt: float) -> bool:
 	# blocked, so _approach_building sits just outside the reach ellipse and a
 	# strict inside-only check leaves thronglets camping the door forever.
 	# Rim must match _walk's give-up distance (TILE*1.25): walk stops before 10px.
-	if (
-		not use_ball
-		and not play.is_empty()
-		and play_kind >= 0
-		and sim.building_sim._is_show(play_kind)
-	):
+	if not use_ball and use_show:
 		var show_edge = sim.collision._approach_building(play, i)
 		var at_rim = (
 			sim.spatial._dist_i(i, float(show_edge.x), float(show_edge.y))
@@ -1801,16 +1784,6 @@ func _seek_fun(i: int, speed: float, dt: float) -> bool:
 				return true
 			return false
 		sim.agent_move._walk(i, float(show_edge.x), float(show_edge.y), speed, dt)
-		return true
-	if (
-		not use_ball
-		and not play.is_empty()
-		and play_kind >= 0
-		and sim.collision._inside_building_reach(sim.pos_x[i], sim.pos_y[i], play)
-	):
-		sim.act[i] = sim.ACT_PLAY
-		sim.act_t[i] = ACT_HOLD
-		sim.amused[i] = minf(NEED_MAX, sim.amused[i] + sim.PLAY_AURA_FUN * dt)
 		return true
 	if best < radius:
 		sim.act[i] = sim.ACT_PLAY
@@ -2090,7 +2063,7 @@ func _debug_can_clean(i: int) -> bool:
 	)
 
 
-## Whether fun seeks are viable: ride, roundabout, ball, or amusement buildings nearby.
+## Whether fun seeks are viable: ride, roundabout, ball, or theatre nearby.
 func _debug_can_fun(i: int) -> bool:
 	if not _ride_building(i).is_empty():
 		return true
@@ -2102,11 +2075,7 @@ func _debug_can_fun(i: int) -> bool:
 		sim
 		. building_sim
 		. _nearest_building_kinds(
-			sim.pos_x[i],
-			sim.pos_y[i],
-			[Catalog.BLD_THEATRE, Catalog.BLD_FLOWER, Catalog.BLD_STATUE, Catalog.BLD_WOOD],
-			FUN_PLAY_RANGE,
-			i
+			sim.pos_x[i], sim.pos_y[i], [Catalog.BLD_THEATRE], FUN_PLAY_RANGE, i
 		)
 		. is_empty()
 	)
