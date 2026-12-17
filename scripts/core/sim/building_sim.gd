@@ -114,20 +114,6 @@ const MINE2_SUPER_VALUE := 3
 const MINE_VALUE_DEFAULT := 2
 
 # --- Auras ---
-## Flower fun aura radius.
-const FLOWER_AURA_R := 28.0
-## Max agents a flower aura affects at once.
-const FLOWER_AURA_N := 3
-## Flower amusement per second.
-const FLOWER_AURA_FUN := 3.5
-## Statue / wood building fun aura radius (larger than FLOWER_AURA_R).
-const STATUE_AURA_R := 36.0
-## Max agents a statue / wood aura affects at once.
-const STATUE_AURA_N := 4
-## Statue / wood amusement per second.
-const STATUE_AURA_FUN := 5.0
-## Buff timer granted by statue / wood auras.
-const STATUE_AURA_BUFF := 0.8
 ## Minimum act timer kept on agents marked by an aura.
 const AURA_ACT_HOLD := 0.35
 
@@ -160,7 +146,7 @@ func seat_of(i: int) -> Dictionary:
 ## Interior guest of a visit building (hides thought bubbles off-world).
 func indoors(i: int) -> bool:
 	# Guest of a visit building (home / theatre / mine). Roundabout and tub keep
-	# their on-world animations; flower/statue auras never register guests.
+	# their on-world animations.
 	if i < 0 or i >= sim.slot_count or sim.state[i] != Catalog.ST_LIVING:
 		return false
 	var visit = _guest_building(i)
@@ -718,38 +704,6 @@ func capacity_info(b: Dictionary) -> Dictionary:
 	var cap2 = int(rule.cap)
 	var n2 = clampi(_live_guests(b), 0, cap2)
 	return {"n": n2, "cap": cap2, "full": n2 >= cap2, "mine": false, "visit": true}
-
-
-## Pulse flower, statue, and wood building fun auras each frame.
-func _tick_auras(dt: float) -> void:
-	for b in sim.buildings:
-		if b.dead or bool(b.get("lifted", false)):
-			continue
-		var kind = int(b.kind)
-		if kind == Catalog.BLD_FLOWER:
-			_boost(
-				float(b.x),
-				float(b.y),
-				FLOWER_AURA_R,
-				FLOWER_AURA_N,
-				0.0,
-				0.0,
-				FLOWER_AURA_FUN * dt,
-				0.0,
-				sim.ACT_PLAY
-			)
-		elif kind == Catalog.BLD_STATUE or kind == Catalog.BLD_WOOD:
-			_boost(
-				float(b.x),
-				float(b.y),
-				STATUE_AURA_R,
-				STATUE_AURA_N,
-				0.0,
-				0.0,
-				STATUE_AURA_FUN * dt,
-				STATUE_AURA_BUFF,
-				sim.ACT_PLAY
-			)
 
 
 ## Restore needs for nearest living agents inside a capped radius.

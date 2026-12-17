@@ -597,6 +597,8 @@ This phase introduces ore extraction, refining into gems (currency/energy), and 
 
 *Design note (original):* during Phase 2 there are optional cosmetic elements (**Flowers** and **Sculptures**) that slightly increase passive happiness depending on player decisions.
 
+**Frame evidence disagrees:** flowers and sculptures are decoration only. The flower talk calls it `a cosmetic item? To... decorate.` / `It will serve no purpose.` ([59:36](video-frames/story/CH02_SEE_200FLOWER/t059-36.jpg)), and its unlock card reads `It's pretty, it looks pretty`, while the roundabout and theatre cards say they entertain. The sculpture is the thronglets' own `less transient work of art` ([62:14](video-frames/story/CH02_SEE_500STATUE/t062-14.jpg)). No frame shows amusement rising near either. In this game they give no fun or buff and thronglets do not seek them to play.
+
 **Cross-check with frame evidence above:** the tables in [Order of the unlock cards](#order-of-the-unlock-cards) and [Order of the market](#order-of-the-market) also show `FLOWER` and `ORBITAL CANNON` as unlock cards and `Mine two, minerer` naming in-market. IDs, names, and availability should be reconciled against observed footage, especially for cosmetic or campaign-specific/late items that may need different treatment in Thronglets: Infinite.
 
 ### 3. Key differences and findings for Thronglets: Infinite

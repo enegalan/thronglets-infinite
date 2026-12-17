@@ -421,7 +421,7 @@ var lab_messages: Array = []
 var effect_list: VBoxContainer
 ## Effect id to palette Button in effect mode.
 var effect_buttons := {}
-## Armed effect tune id (e.g. aura:flower).
+## Armed effect tune id (e.g. aura:ball).
 var effect_id := ""
 ## Label showing human title of the armed effect.
 var effect_name: Label
@@ -2489,7 +2489,7 @@ func _effect_clip_for(id: String) -> String:
 			return BATH_CLIP
 		"act:round":
 			return RIDE_CLIP
-		"act:play", "act:ball", "aura:flower", "aura:statue", "aura:wood", "aura:ball", "feat:totem":
+		"act:play", "act:ball", "aura:ball", "feat:totem":
 			return "ThrongA_Jump_VariantA_Spritesheet"
 		"act:sponge", "feat:curer":
 			return "ThrongA_Happy"
@@ -2520,7 +2520,7 @@ func _effect_reset_needs() -> void:
 			effect_fed = NEED_HIGH
 			effect_fun = NEED_HIGH
 			effect_clean = NEED_LOW
-		"act:play", "act:ball", "act:round", "visit:theatre", "aura:flower", "aura:statue", "aura:wood", "aura:ball", "feat:totem":
+		"act:play", "act:ball", "act:round", "visit:theatre", "aura:ball", "feat:totem":
 			effect_fed = NEED_HIGH
 			effect_fun = NEED_LOW
 			effect_clean = NEED_HIGH
@@ -2543,12 +2543,6 @@ func _effect_partner_kind() -> int:
 			return Catalog.BLD_FANCY
 		"visit:theatre":
 			return Catalog.BLD_THEATRE
-		"aura:flower", "act:play":
-			return Catalog.BLD_FLOWER
-		"aura:statue":
-			return Catalog.BLD_STATUE
-		"aura:wood":
-			return Catalog.BLD_WOOD
 		"act:bath":
 			return Catalog.BLD_TUB
 		"act:round":
@@ -2624,7 +2618,7 @@ func _tick_effect(dt: float) -> void:
 			effect_fed = minf(NEED_MAX, effect_fed + float(tune.fed) * step)
 			effect_clean = minf(NEED_MAX, effect_clean + float(tune.clean) * step)
 			effect_fun = minf(NEED_MAX, effect_fun + float(tune.fun) * step)
-		"aura:flower", "aura:statue", "aura:wood", "feat:totem", "aura:ball":
+		"feat:totem", "aura:ball":
 			effect_fun = minf(NEED_MAX, effect_fun + float(tune.fun) * step)
 		"feat:curer":
 			effect_fed = minf(NEED_MAX, effect_fed + float(tune.fed) * step)

@@ -19,9 +19,6 @@ const DEFAULTS := {
 	"visit:fancy": {"cap": 10.0, "stay": 24.0, "cool": 12.0, "fed": 7.0, "clean": 12.0, "fun": 0.0},
 	"visit:theatre":
 	{"cap": 18.0, "stay": 30.0, "cool": 10.0, "fed": 0.0, "clean": 0.0, "fun": 9.0},
-	"aura:flower": {"radius": 28.0, "limit": 3.0, "fun": 3.5, "buff": 0.0},
-	"aura:statue": {"radius": 36.0, "limit": 4.0, "fun": 5.0, "buff": 0.8},
-	"aura:wood": {"radius": 36.0, "limit": 4.0, "fun": 5.0, "buff": 0.8},
 	"feat:totem": {"radius": 32.0, "limit": 4.0, "fun": 4.0, "buff": 0.0},
 	"feat:curer": {"radius": 28.0, "limit": 3.0, "fed": 1.5, "clean": 5.0, "fun": 0.0, "buff": 0.0},
 	"feat:fire": {"radius": 28.0, "clean": 8.0},
@@ -47,30 +44,6 @@ const LOOK := {
 	"visit:dwell": {"clip": "ThrongA_Default", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
 	"visit:fancy": {"clip": "ThrongA_Default", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
 	"visit:theatre":
-	{
-		"clip": "ThrongA_Jump_VariantA_Spritesheet",
-		"fx": "none",
-		"lift": 0.0,
-		"bob": 0.0,
-		"orbit": 0.0
-	},
-	"aura:flower":
-	{
-		"clip": "ThrongA_Jump_VariantA_Spritesheet",
-		"fx": "none",
-		"lift": 0.0,
-		"bob": 0.0,
-		"orbit": 0.0
-	},
-	"aura:statue":
-	{
-		"clip": "ThrongA_Jump_VariantA_Spritesheet",
-		"fx": "none",
-		"lift": 0.0,
-		"bob": 0.0,
-		"orbit": 0.0
-	},
-	"aura:wood":
 	{
 		"clip": "ThrongA_Jump_VariantA_Spritesheet",
 		"fx": "none",
@@ -356,9 +329,6 @@ static func _build() -> void:
 	_push("VISIT", "visit:dwell", "CASA", ["cap", "stay", "cool", "fed", "clean", "fun"])
 	_push("VISIT", "visit:fancy", "CASA FANCY", ["cap", "stay", "cool", "fed", "clean", "fun"])
 	_push("VISIT", "visit:theatre", "TEATRO", ["cap", "stay", "cool", "fed", "clean", "fun"])
-	_push("AURA", "aura:flower", "FLOR", ["radius", "limit", "fun", "buff"])
-	_push("AURA", "aura:statue", "ESTATUA", ["radius", "limit", "fun", "buff"])
-	_push("AURA", "aura:wood", "MADERA", ["radius", "limit", "fun", "buff"])
 	_push("AURA", "feat:totem", "TOTEM", ["radius", "limit", "fun", "buff"])
 	_push("AURA", "feat:curer", "CURACION", ["radius", "limit", "fed", "clean", "fun", "buff"])
 	_push("AURA", "feat:fire", "FUEGO", ["radius", "clean"])
@@ -577,21 +547,6 @@ static func _apply_in(id: String, key: String) -> String:
 			return "ThrongletSimServer.building_sim._visit_rule BLD_FANCY key '%s'." % key
 		"visit:theatre":
 			return "ThrongletSimServer.building_sim._visit_rule BLD_THEATRE key '%s'." % key
-		"aura:flower":
-			return (
-				"ThrongletSimServer.building_sim._tick_auras BLD_FLOWER _boost args (%s). fun is rate/sec passed as fun * dt."
-				% key
-			)
-		"aura:statue":
-			return (
-				"ThrongletSimServer.building_sim._tick_auras BLD_STATUE _boost args (%s). fun is rate/sec passed as fun * dt."
-				% key
-			)
-		"aura:wood":
-			return (
-				"ThrongletSimServer.building_sim._tick_auras BLD_WOOD _boost args (%s). fun is rate/sec passed as fun * dt."
-				% key
-			)
 		"feat:totem":
 			return (
 				"ThrongletSimServer._tick_props FEAT_TOTEM _boost args (%s). fun is rate/sec." % key
