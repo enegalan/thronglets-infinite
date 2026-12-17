@@ -1122,9 +1122,9 @@ func _describe_building(b: Dictionary) -> void:
 		Catalog.BLD_THEATRE:
 			sim.notes.append("EL TEATRO TIENE CUPO. LA FUNCION ACABA Y SALEN.")
 		Catalog.BLD_FLOWER:
-			sim.notes.append("LA FLOR DA UN POCO DE ALEGRIA.")
+			sim.notes.append("LA FLOR ES BONITA. SOLO DECORA.")
 		Catalog.BLD_STATUE:
-			sim.notes.append("LA ESCULTURA ANIMA Y ACELERA A LOS CERCANOS.")
+			sim.notes.append("LA ESCULTURA ES UNA OBRA DE ARTE DE LOS MULTIS. SOLO DECORA.")
 		_:
 			if Catalog.BUILD_INFO.has(kind):
 				sim.notes.append(str(Catalog.BUILD_INFO[kind].label))
