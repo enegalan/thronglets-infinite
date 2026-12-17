@@ -1,0 +1,231 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/presentation/hud/unlock_card.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cfljtc41uxakd" path="res://resources/ui/market/frame.png" id="2_frame"]
+[ext_resource type="Texture2D" uid="uid://bdqfbj3arm870" path="res://resources/ui/market/icon_frame.png" id="3_pic_frame"]
+[ext_resource type="Texture2D" uid="uid://bm4mb4bib1xgh" path="res://resources/ui/tutorial/wood_button.png" id="4_button"]
+[ext_resource type="Texture2D" path="res://resources/ui/unlock/item_glow.png" id="5_glow"]
+[ext_resource type="FontFile" uid="uid://7g7n2foleg3o" path="res://resources/fonts/Calistoga-Regular.ttf" id="6_title_font"]
+[ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/fonts/VT323-Regular.ttf" id="7_text_font"]
+[ext_resource type="Shader" uid="uid://0u0x8716k8kj" path="res://resources/shaders/item_glitch.gdshader" id="8_glitch"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_button"]
+
+[sub_resource type="FontVariation" id="FontVariation_text"]
+base_font = ExtResource("7_text_font")
+spacing_glyph = -1
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_glow0"]
+atlas = ExtResource("5_glow")
+region = Rect2(0, 0, 34, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_glow1"]
+atlas = ExtResource("5_glow")
+region = Rect2(34, 0, 34, 35)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_glow"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_glow1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_glow0")
+}],
+"loop": true,
+"name": &"default",
+"speed": 2.0
+}]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glitch"]
+shader = ExtResource("8_glitch")
+
+[node name="UnlockCard" type="Control"]
+visible = false
+z_index = 25
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Card" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -116.0
+offset_top = -158.0
+offset_right = 116.0
+offset_bottom = 139.0
+pivot_offset = Vector2(116, 148.5)
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Frame" type="NinePatchRect" parent="Card"]
+texture_filter = 1
+layout_mode = 0
+offset_right = 357.0
+offset_bottom = 457.0
+scale = Vector2(0.65, 0.65)
+mouse_filter = 2
+texture = ExtResource("2_frame")
+patch_margin_left = 21
+patch_margin_top = 23
+patch_margin_right = 21
+patch_margin_bottom = 23
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[node name="Title" type="Label" parent="Card"]
+layout_mode = 0
+offset_top = 21.0
+offset_right = 232.0
+offset_bottom = 49.0
+theme_override_colors/font_color = Color(0.56, 0.19, 0.07, 1)
+theme_override_fonts/font = ExtResource("6_title_font")
+theme_override_font_sizes/font_size = 20
+text = "¡Nuevo objeto!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Head" type="Label" parent="Card"]
+layout_mode = 0
+offset_left = 31.0
+offset_top = 51.0
+offset_right = 201.0
+offset_bottom = 84.0
+theme_override_colors/font_color = Color(0.06, 0.02, 0.01, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = SubResource("FontVariation_text")
+theme_override_font_sizes/font_size = 18
+text = "¡Felicidades! ¡Desbloqueaste el MANZANO!"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Pic" type="Control" parent="Card"]
+layout_mode = 0
+offset_left = 66.0
+offset_top = 88.0
+offset_right = 166.0
+offset_bottom = 187.5
+mouse_filter = 2
+
+[node name="PicBg" type="ColorRect" parent="Card/Pic"]
+clip_contents = true
+layout_mode = 0
+offset_left = 11.0
+offset_top = 12.0
+offset_right = 89.0
+offset_bottom = 85.5
+mouse_filter = 2
+color = Color(0.31, 0.224, 0.133, 1)
+
+[node name="Glow" type="AnimatedSprite2D" parent="Card/Pic/PicBg"]
+self_modulate = Color(1, 1, 1, 0.54)
+texture_filter = 1
+position = Vector2(39, 36.75)
+scale = Vector2(2.845, 2.845)
+sprite_frames = SubResource("SpriteFrames_glow")
+autoplay = "default"
+
+[node name="Icon" type="TextureRect" parent="Card/Pic"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 18.0
+offset_top = 17.0
+offset_right = 82.0
+offset_bottom = 83.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GlitchPic" type="TextureRect" parent="Card/Pic"]
+visible = false
+texture_filter = 1
+material = SubResource("ShaderMaterial_glitch")
+layout_mode = 0
+offset_left = 11.0
+offset_top = 12.0
+offset_right = 89.0
+offset_bottom = 85.5
+mouse_filter = 2
+expand_mode = 1
+
+[node name="PicFrame" type="NinePatchRect" parent="Card/Pic"]
+texture_filter = 1
+layout_mode = 0
+offset_right = 85.0
+offset_bottom = 83.7
+scale = Vector2(1.18, 1.18)
+mouse_filter = 2
+texture = ExtResource("3_pic_frame")
+patch_margin_left = 12
+patch_margin_top = 12
+patch_margin_right = 12
+patch_margin_bottom = 13
+
+[node name="Blurb" type="Label" parent="Card"]
+layout_mode = 0
+offset_left = 31.0
+offset_top = 194.0
+offset_right = 201.0
+offset_bottom = 227.0
+theme_override_colors/font_color = Color(0.06, 0.02, 0.01, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = SubResource("FontVariation_text")
+theme_override_font_sizes/font_size = 18
+text = "Ahora los tropeles pueden alimentarse solos"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ButtonSlot" type="Control" parent="Card"]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 233.0
+offset_right = 183.0
+offset_bottom = 274.0
+mouse_filter = 2
+
+[node name="Plank" type="NinePatchRect" parent="Card/ButtonSlot"]
+texture_filter = 1
+layout_mode = 0
+offset_right = 205.0
+offset_bottom = 63.0
+scale = Vector2(0.65, 0.65)
+mouse_filter = 2
+texture = ExtResource("4_button")
+patch_margin_left = 20
+patch_margin_top = 21
+patch_margin_right = 20
+patch_margin_bottom = 19
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[node name="Continue" type="Button" parent="Card/ButtonSlot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.06, 0.02, 0.01, 1)
+theme_override_colors/font_pressed_color = Color(0.06, 0.02, 0.01, 1)
+theme_override_colors/font_hover_color = Color(0.06, 0.02, 0.01, 1)
+theme_override_fonts/font = SubResource("FontVariation_text")
+theme_override_font_sizes/font_size = 25
+theme_override_styles/normal = SubResource("StyleBoxEmpty_button")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_button")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_button")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_button")
+text = "Continuar"

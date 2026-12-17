@@ -406,8 +406,8 @@ Situation → animation for issue #37 is **shipped** in [`thronglet-animations.m
 ### World and tools
 
 - [x] Fix Energy frame, it is positioned right behind the tasks frame, in a buggy way.
-- [ ] Pointing hand of the tutorial: a big white hand (`UI_Tutorial_HandPointA.json`, `UI_Tutorial_HandPointB.json`, `UI_Tutorial_HandTouch.json`, `UI_Tutorial_TouchRings_1..2.json` in `sactx-0-128x128-ASTC 4x4-Sprites-UITutorial-d57718eb.png`) that points at the thronglet and asks for the first click. (capturas: [3:30](video-frames/t003-30.jpg))
-  - [ ] Adding to this, I would make changes related to what is given to the user initially. Right now we are giving him apple, sponge and ball. We should give first an apple (`ThrongA_Eat` → idle/`Happy`; [4:30](video-frames/t004-30.jpg), [68:03](video-frames/t068-03.jpg)), then the ball (`Jump_VariantA` / play), then sponge (clean FX → mitosis / sign). Confirm exact sequence against `SEQ_1.json`–`SEQ_8.json`. (partial: all three unlocked at start; no sequential give)
+- [x] Pointing hand of the tutorial: a big white hand (`UI_Tutorial_HandPointA.json`, `UI_Tutorial_HandPointB.json`, `UI_Tutorial_HandTouch.json`, `UI_Tutorial_TouchRings_1..2.json` in `sactx-0-128x128-ASTC 4x4-Sprites-UITutorial-d57718eb.png`) that points at the thronglet and asks for the first click. (capturas: [3:30](video-frames/t003-30.jpg)) (`TutorialHand` tap step: PointA beside the head, then PointB on it, 1 s each, as in the [3:30 strip](video-frames/intro-tutorial/strips/3m30_00_tap_thronglet_demo.jpg); the original shows no TouchRings there)
+  - [x] Adding to this, I would make changes related to what is given to the user initially. Right now we are giving him apple, sponge and ball. We should give first an apple (`ThrongA_Eat` → idle/`Happy`; [4:30](video-frames/t004-30.jpg), [68:03](video-frames/t068-03.jpg)), then the ball (`Jump_VariantA` / play), then sponge (clean FX → mitosis / sign). Confirm exact sequence against `SEQ_1.json`–`SEQ_8.json`. (`Catalog` tutorial steps give `apple`, then `ball`, then `sponge`, one per step, with no unlock card)
 - [x] White arc while dragging the hammer, and a green box on the rock or the trunk. (capturas: [11:00](video-frames/t011-00.jpg), [17:00](video-frames/t017-00.jpg), [37:00](video-frames/t037-00.jpg))
   - [ ] Revise this for all tools and all sprites that applies. (partial: charge arc + place cells exist; sponge hover not wired like mop)
 - [x] Green reach circle, with an outline on each target inside it. (capturas: [64:00](video-frames/t064-00.jpg), [64:30](video-frames/t064-30.jpg), [70:30](video-frames/t070-30.jpg))
@@ -431,8 +431,8 @@ Situation → animation for issue #37 is **shipped** in [`thronglet-animations.m
 
 ### Cards (To Be Defined better)
 
-- [ ] Unlock card: picture, text, and `Continue`/`&&continue`. (partial: `_grant` celebrate + toast/`UNLOCK_TALK`; missing parchment `New Item!` layout). (capturas: [8:24](video-frames/t008-24.jpg), [9:30](video-frames/t009-30.jpg), [10:26](video-frames/t010-26.jpg), [14:34](video-frames/t014-34.jpg), [20:00](video-frames/t020-00.jpg), [59:00](video-frames/t059-00.jpg), [59:46](video-frames/t059-46.jpg), [60:21](video-frames/t060-21.jpg), [89:15](video-frames/t089-15.jpg))
-  - [ ] When unlocking new items a new window will appear with the sprite picture, item/build text and `Continue`/`&&continue`(when buggy group item/building is unlocked) button
+- [x] Unlock card: picture, text, and `Continue`/`&&continue`. (`UnlockCard`; texts from `SYS.ITEMS`). (capturas: [8:24](video-frames/t008-24.jpg), [9:30](video-frames/t009-30.jpg), [10:26](video-frames/t010-26.jpg), [14:34](video-frames/t014-34.jpg), [20:00](video-frames/t020-00.jpg), [59:00](video-frames/t059-00.jpg), [59:46](video-frames/t059-46.jpg), [60:21](video-frames/t060-21.jpg), [89:15](video-frames/t089-15.jpg))
+  - [x] When unlocking new items a new window will appear with the sprite picture, item/build text and `Continue`/`&&continue`(when buggy group item/building is unlocked) button
 
   #### Order of the unlock cards
 
@@ -444,15 +444,40 @@ Situation → animation for issue #37 is **shipped** in [`thronglet-animations.m
   | 2 | 9:30  | `ROUNDABOUT`     | `Thronglets can be entertained en masse`       | centered, same layout                                |
   | 3 | 10:26 | `HAMMER`         | `Use it to remove unwanted structures`         | centered, same layout                                |
   | 4 | 14:34 | `AXE`            | `Chops trees and other materials`              | centered, same layout                                |
+  | 5 | 20:00 | `BUG`            | `this gift from creator == help bridge faster` | stuck at the left first, then centered, `&&continue` |
   | 6 | 59:00 | `THEATRE`        | `Entertains Thronglets & applies a speed buff` | centered, picture of the two masks                   |
   | 7 | 59:46 | `FLOWER`         | `It's pretty, it looks pretty`                 | centered, picture of the flower                      |
   | 8 | 60:21 | `MOP`            | `It cleans, but over a radius`                 | centered, picture of the mop                         |
   | 9 | 89:15 | `ORBITAL CANNON` | `Sets up fetch-execute cycles in orbit`        | at the left, no red title, picture of the glitch     |
 
   - [x] The order of the cards is now known: five in the first twenty minutes, then a gap of almost forty minutes with no card at all, then three in a row, and the last one much later. (capturas: [8:24](video-frames/t008-24.jpg), [10:26](video-frames/t010-26.jpg), [14:34](video-frames/t014-34.jpg), [20:00](video-frames/t020-00.jpg), [59:00](video-frames/t059-00.jpg), [59:46](video-frames/t059-46.jpg), [60:21](video-frames/t060-21.jpg), [89:15](video-frames/t089-15.jpg))
-    - [ ] Before the first card the tutorial gives the tray: `BALL`, `APPLE` and `SPONGE` (the card at the end of the run names them: `THE BEGINNING / BALL, APPLE, SPONGE / CHOOSE`). The tray already shows a hammer at 3:30, but the hammer has its own card at 10:26. (capturas: [3:30](video-frames/t003-30.jpg), [10:26](video-frames/t010-26.jpg))
-    - [ ] `BUG` is the buggy one: its card is still scrolling when it is caught, and its button reads `&&continue` instead of `Continue`. (capturas: [20:00](video-frames/t020-00.jpg))
+    - [x] Before the first card the tutorial gives the tray: `BALL`, `APPLE` and `SPONGE` (the card at the end of the run names them: `THE BEGINNING / BALL, APPLE, SPONGE / CHOOSE`). The tray already shows a hammer at 3:30, but the hammer has its own card at 10:26. (capturas: [3:30](video-frames/t003-30.jpg), [10:26](video-frames/t010-26.jpg))
+    - [x] `BUG` is the buggy one: its card first shows up stuck up and to the left with a broken picture, shaking (~0.6 s), flips upside down with a magenta burst (~0.25 s), then drops into the middle like the others and stays there. While it is open it glitches now and then for a moment (back at the stuck spot, a broken picture, a torn corner). Its button reads `&&continue` instead of `Continue`. The 20:00 frame catches it while it is stuck. (capturas: [20:00](video-frames/t020-00.jpg))
     - [x] **CANCELLED** ~~`ORBITAL CANNON` is the one with a different layout: no red title, and the card sits to the left of the screen. (capturas: [89:15](video-frames/t089-15.jpg))~~
+
+  #### Which unlocks get a card
+
+  Evidence besides the cards themselves:
+
+  - The tutorial gives `APPLE`, `BALL` and `SPONGE` inside its framed dialogue (`Oh! It needs a little clean!`), with no card. (capturas: [2:58](video-frames/t002-58.jpg), [3:30](video-frames/t003-30.jpg), [4:30](video-frames/t004-30.jpg))
+  - `THEATRE` is a market buy: it is still on sale at 50:59 and gone by 67:25. So market buys open the card too. Its card reads `You've unlocked THEATRE!`, without `Congratulations!`. (capturas: [50:59](video-frames/t050-59.jpg), [59:00](video-frames/t059-00.jpg))
+  - `FLOWER` opens its card right after its story talk. (capturas: [59:41](video-frames/story/CH02_SEE_200FLOWER/t059-41.jpg), [59:46](video-frames/t059-46.jpg))
+  - The asset dump has one unlock sound per item for `tree_apple`, `roundabout`, `hammer`, `axe`, `ladybug` (the bug), `bathtub`, `pickaxe`, `chainsaw`, `grabber` and `mop`, plus `sfx_general_unlock`. There is none for apple, ball or sponge.
+  - `UI_NewItemIcon` is the `New item!` label under the gem counter (the market has something new), not the card. (capturas: [43:30](video-frames/t043-30.jpg))
+
+  Decision for Infinite:
+
+  | Card | Unlocks | Why |
+  | ---- | ------- | --- |
+  | yes | `apple_tree`, `roundabout`, `hammer`, `axe`, `bug`, `theatre`, `flower`, `mop` | seen in the frames |
+  | yes | `bathtub`, `grabber`, `sculpture` | own unlock sound (bathtub, grabber) or same story path as the flower (sculpture); the frames miss them |
+  | yes | every market buy: `pickaxe`, `mine`, `dwelling`, `factory`, `chainsaw`, `factory2`, `mine2`, `fancy` | the theatre buy opens one; pickaxe and chainsaw have their own unlock sound |
+  | yes | `swarm` | it replaces the bug, same tier as the other tool upgrades |
+  | no | `apple`, `ball`, `sponge` | the tutorial gives them in its frame |
+  | no | `market`, `camera` | the console introduces the market; the camera is not an item |
+
+  - [x] The `BUG` card keeps the glitched look and `&&continue`, but its text needs new copy: the original talks about the bridge, which this game does not have. Now `la envía el creador == abre cuerpos,,, deja hueso`.
+  - [x] When each card shows: at the grant, as soon as no talk is open; the grant's talk waits until Continue.
 - [x] Market card: icon, name, description, and a price that if user has not enough energy will be with red background. (partial: market list + cart sign + costs; missing picture card, orange select border, blue/red afford badge). (capturas: [46:00](video-frames/t046-00.jpg))
   - [x] Revise market listing, so it has sense with how the game evolves.
   - [x] The building is with a cart icon above it. (capturas: [43:30](video-frames/t043-30.jpg))
@@ -477,10 +502,10 @@ Situation → animation for issue #37 is **shipped** in [`thronglet-animations.m
   | 10| 93:44      | `[Empty]` x2       | —       | the market is empty by the end of the run                            |
 
   - [x] The order of the market is known. (capturas: [37:33](video-frames/t037-33.jpg), [39:14](video-frames/t039-14.jpg), [43:31](video-frames/t043-31.jpg), [46:00](video-frames/t046-00.jpg), [49:36](video-frames/t049-36.jpg), [50:59](video-frames/t050-59.jpg), [67:25](video-frames/t067-25.jpg), [74:41](video-frames/t074-41.jpg), [93:44](video-frames/t093-44.jpg))
-    - [ ] `Theatre` is the only entry that is also given by an unlock card. The rest is either sold (the buildings and the tools) or given (the gifts).
+    - [x] `Theatre` is the only entry that is also given by an unlock card. The rest is either sold (the buildings and the tools) or given (the gifts). In Infinite every market buy opens its card (see "Which unlocks get a card").
     - [x] The `+5000` of the pile capture is the price of `Factory Mark II`, not the prize of a cycle. (capturas: [50:59](video-frames/t050-59.jpg))
-- [ ] Console that shows the objects as drawings (ball, apple, thronglet...etc) for some scene animations. (capturas: [35:00](video-frames/t035-00.jpg), [39:30](video-frames/t039-30.jpg))
-  - [ ] We need to define which animations will need these and define each animation making it coherent with the game history.
+- [x] Console that shows the objects as drawings (ball, apple, thronglet...etc) for some scene animations. (`StoryPanel`; see [story-panels.md](story-panels.md)) (capturas: [35:00](video-frames/t035-00.jpg), [39:30](video-frames/t039-30.jpg))
+  - [x] We need to define which animations will need these and define each animation making it coherent with the game history. (`panel` cues in `data/dialogue/trees/*.json`)
 
 ### Factory and failure
 

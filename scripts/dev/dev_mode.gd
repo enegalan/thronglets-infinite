@@ -54,6 +54,8 @@ var shot_story := false
 var shot_story_panel := false
 ## Capture pass highlights the market card, orange select, and afford badges.
 var shot_market := false
+## Capture pass opens the "New item!" card: a plain one, the corrupted one, a market buy.
+var shot_unlock_card := false
 ## Capture pass highlights VeniceSprites green tool outlines and orange building select.
 var shot_outline := false
 ## Capture pass highlights violent death residue.
@@ -114,6 +116,7 @@ static func from_cmdline(sim) -> DevMode:
 	dev.shot_story = args.has("--shot-story")
 	dev.shot_story_panel = args.has("--shot-story-panel")
 	dev.shot_market = args.has("--shot-market")
+	dev.shot_unlock_card = args.has("--shot-unlock-card")
 	dev.shot_outline = args.has("--shot-outline")
 	dev.shot_blood = args.has("--shot-blood")
 	dev.shot_ghost = args.has("--shot-ghost")
@@ -138,6 +141,7 @@ static func from_cmdline(sim) -> DevMode:
 		or dev.shot_story
 		or dev.shot_story_panel
 		or dev.shot_market
+		or dev.shot_unlock_card
 		or dev.shot_outline
 		or dev.shot_blood
 		or dev.shot_ghost
@@ -202,7 +206,7 @@ func start(sim) -> void:
 		harness._prep_shot_bld_goo()
 	elif shot_bld_info or shot_discovery:
 		harness._prep_shot_bld_info()
-	elif shot_market:
+	elif shot_market or shot_unlock_card:
 		harness._prep_shot_market()
 	elif shot_outline:
 		harness._prep_shot_outline()

@@ -10,7 +10,15 @@
           "who": "them",
           "text": "Tal vez hayas visto las erupciones iridiscentes en el terreno.",
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Default",
+            "props": [
+              "ore",
+              "ore_super",
+              "ore_mega",
+              "ore_ultra"
+            ],
+            "layout": "below",
+            "one_by_one": true
           }
         },
         {

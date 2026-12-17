@@ -288,6 +288,46 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
+[node name="Layouts" type="Control" parent="Stage"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="PropsSide" type="Control" parent="Stage/Layouts"]
+layout_mode = 1
+anchor_left = 0.2
+anchor_top = 0.4
+anchor_right = 0.66
+anchor_bottom = 0.58
+mouse_filter = 2
+
+[node name="ThrongSide" type="Control" parent="Stage/Layouts"]
+layout_mode = 1
+anchor_left = 0.83
+anchor_top = 0.49
+anchor_right = 0.83
+anchor_bottom = 0.49
+mouse_filter = 2
+
+[node name="PropsBelow" type="Control" parent="Stage/Layouts"]
+layout_mode = 1
+anchor_left = 0.1
+anchor_top = 0.76
+anchor_right = 0.9
+anchor_bottom = 0.9
+mouse_filter = 2
+
+[node name="ThrongBelow" type="Control" parent="Stage/Layouts"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.58
+anchor_right = 0.5
+anchor_bottom = 0.58
+mouse_filter = 2
+
 [node name="SceneRoot" type="Control" parent="Stage" unique_id=1930154776]
 layout_mode = 1
 anchors_preset = 15

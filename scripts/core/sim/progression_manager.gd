@@ -268,7 +268,7 @@ static func apply_progression_hooks(sim, announce: bool = true) -> void:
 	# Narrative/world side effects not modeled in the progression catalog.
 	# Tutorial gate: axe unlocks once the colony has reached 6 (peak), even if pop later drops.
 	if sim.peak >= AXE_UNLOCK_PEAK and not bool(sim.unlocks.get("axe", false)):
-		sim.dialogue._grant("axe", "", announce)
+		sim.dialogue._grant("axe", "", announce, announce)
 	if sim.peak >= MONOLITH_PEAK:
 		var mono1 := false
 		for feat in sim.features:
@@ -303,8 +303,9 @@ static func apply_progression_hooks(sim, announce: bool = true) -> void:
 static func _on_granted(sim, id: String) -> void:
 	sim.sfx_queue.append("unlock_" + id)
 	sim.cinematic_seq.start("unlock_celebrate", -1, false)
+	var carded: bool = sim.dialogue.queue_unlock_card(id)
 	if Catalog.UNLOCK_TALK.has(id):
 		sim.dialogue._queue_talk(str(Catalog.UNLOCK_TALK[id]), {})
-	elif ProgressionCatalog.by_id(id).has("name"):
+	elif ProgressionCatalog.by_id(id).has("name") and not carded:
 		sim.notes.append("DESBLOQUEADO: " + str(ProgressionCatalog.by_id(id).name))
 	# Auto-upgrade: when a replacement tool unlocks, ensure active selection moves if needed handled in UI.

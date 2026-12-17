@@ -1,14 +1,24 @@
 extends Control
 class_name StoryPanel
 ## Picture panel above the part-two console: thronglet, props, marks and scenes.
+##
+## A panel cue may set [code]layout[/code]: [code]side[/code] puts the props on the left
+## and the thronglet on the right, [code]below[/code] puts the props in a row under the
+## thronglet; without it the props sit over its head. The spots are the
+## [code]Stage/Layouts[/code] nodes of StoryPanel.tscn. [code]one_by_one[/code] reveals
+## the props like a chain, without the arrows.
 
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const ThrongClips := preload("res://scripts/data/throng_clips.gd")
 
 ## Default thronglet clip when a panel has none.
 const DEFAULT_CLIP := "ThrongA_Default"
-## Prop TextureRect size (px).
-const PROP_SIZE := Vector2(32, 32)
+## One prop of the panel: icon plus the mark badge.
+const PROP_SCENE := preload("res://scenes/hud/StoryPanelProp.tscn")
+## Arrow between the props of a chain.
+const ARROW_SCENE := preload("res://scenes/hud/StoryPanelArrow.tscn")
+## Badge glyph of each panel mark.
+const MARK_GLYPHS := {"down": "↓", "cross": "✕", "swap": "◂"}
 ## Default thronglet draw size (px); close-up multiplies by CLOSE_SCALE.
 const THRONG_SIZE := 72.0
 ## Close-up thronglet scale vs default.
@@ -33,6 +43,8 @@ const TUCKERSOFT := "res://resources/ui/console/tuckersoft.png"
 @export var star_speed: float = 28.0
 ## How far EdgeGlowL/R reach into the stage (0-1 of width). Edit in StoryPanel.tscn.
 @export_range(0.1, 0.55, 0.01) var edge_glow_width: float = 0.42
+## Least gap kept between the thronglet and the stage edges (px).
+@export var throng_inset := Vector2(4.0, 8.0)
 
 ## Presentation host (Main) for textures and world drawer.
 var host: Node2D
@@ -61,11 +73,15 @@ var _world_dim: ColorRect
 @onready var _dust: Control = $Stage/Dust
 @onready var _edge_glow_l: TextureRect = $Stage/EdgeGlowL
 @onready var _edge_glow_r: TextureRect = $Stage/EdgeGlowR
+@onready var _layouts: Control = $Stage/Layouts
 ## Scene-authored Backdrop color (restored after dead_blood etc.).
 var _backdrop_default: Color = Color(0.035, 0.075, 0.075, 0.94)
 ## Dust speck rects and their drift speeds.
 var _dust_bits: Array[ColorRect] = []
 var _dust_vel: Array[Vector2] = []
+## Props box anchors and offsets from the scene (over the head), restored when a cue has
+## no layout.
+var _props_home: Array[float] = []
 
 
 ## Binds the Main host that owns world_drawer / kit icons.
@@ -80,6 +96,7 @@ func setup(p_host: Node2D) -> void:
 		_stage.resized.connect(_fit_edge_glow)
 	_fit_edge_glow()
 	_ensure_dust()
+	_props_home = _box_of(_props)
 	# Corner glyphs animate; side swirls/glyphs/gradients live in StoryPanel.tscn.
 	if host != null and host.console_ui != null:
 		host.console_ui.add_corner_glyphs(self, 0)
@@ -126,7 +143,7 @@ func sync_panel(active: bool, panel: Dictionary, delta: float) -> void:
 		sticky = panel.duplicate(true)
 		if str(sticky.get("props", [])) != prev_props or str(sticky.get("scene", "")) != prev_scene:
 			# Chain starts with the first prop visible, then reveals the rest.
-			_chain_shown = 1 if bool(sticky.get("chain", false)) else 0
+			_chain_shown = 1 if _reveals(sticky) else 0
 			_chain_t = 0.0
 			_scene_t = 0.0
 	_apply(sticky, delta)
@@ -226,9 +243,19 @@ func _draw_throng(panel: Dictionary) -> void:
 	_throng.anchor_top = 0.0
 	_throng.anchor_right = 0.0
 	_throng.anchor_bottom = 0.0
-	var px := (_stage.size.x - base) * 0.5
+	var centre := Vector2(_stage.size.x * 0.5, _stage.size.y * THRONG_CY)
+	var spot := _layout_spot("Throng", str(panel.get("layout", "")))
+	if spot != null:
+		centre = Vector2(spot.anchor_left, spot.anchor_top) * _stage.size
+	var px := clampf(
+		centre.x - base * 0.5,
+		throng_inset.x,
+		maxf(_stage.size.x - base - throng_inset.x, throng_inset.x)
+	)
 	var py := clampf(
-		_stage.size.y * THRONG_CY - base * 0.5, 8.0, maxf(_stage.size.y - base - 8.0, 8.0)
+		centre.y - base * 0.5,
+		throng_inset.y,
+		maxf(_stage.size.y - base - throng_inset.y, throng_inset.y)
 	)
 	_throng.offset_left = px
 	_throng.offset_top = py
@@ -266,7 +293,8 @@ func _draw_props(panel: Dictionary, delta: float) -> void:
 	if typeof(props) != TYPE_ARRAY:
 		props = []
 	var chain := bool(panel.get("chain", false))
-	if not chain:
+	_place_props(str(panel.get("layout", "")))
+	if not _reveals(panel):
 		_chain_shown = props.size()
 		_chain_t = 0.0
 	else:
@@ -280,38 +308,61 @@ func _draw_props(panel: Dictionary, delta: float) -> void:
 	var n := mini(_chain_shown, props.size())
 	for i in n:
 		if chain and i > 0:
-			var arrow := Label.new()
-			arrow.text = "▸"
-			arrow.add_theme_color_override("font_color", Color(0.2, 0.9, 0.3))
-			arrow.add_theme_font_size_override("font_size", 18)
-			_props.add_child(arrow)
-		var wrap := Control.new()
-		wrap.custom_minimum_size = PROP_SIZE
-		var icon := TextureRect.new()
-		icon.set_anchors_preset(Control.PRESET_FULL_RECT)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		icon.texture = _prop_tex(str(props[i]))
-		wrap.add_child(icon)
-		if i == n - 1 and mark != "":
-			var badge := Label.new()
-			badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-			badge.offset_left = -14.0
-			badge.offset_bottom = 14.0
-			badge.add_theme_color_override("font_color", Color(1.0, 0.15, 0.1))
-			badge.add_theme_font_size_override("font_size", 16)
-			match mark:
-				"down":
-					badge.text = "↓"
-				"cross":
-					badge.text = "✕"
-				"swap":
-					badge.text = "◂"
-				_:
-					badge.text = ""
-			wrap.add_child(badge)
-		_props.add_child(wrap)
+			_props.add_child(ARROW_SCENE.instantiate())
+		var prop: Control = PROP_SCENE.instantiate()
+		(prop.get_node("Icon") as TextureRect).texture = _prop_tex(str(props[i]))
+		if i == n - 1:
+			var badge: Label = prop.get_node("Badge")
+			badge.text = str(MARK_GLYPHS.get(mark, ""))
+			badge.visible = badge.text != ""
+		_props.add_child(prop)
+
+
+## True when [param panel] reveals its props one at a time (a chain, or one_by_one).
+func _reveals(panel: Dictionary) -> bool:
+	return bool(panel.get("chain", false)) or bool(panel.get("one_by_one", false))
+
+
+## The [code]Stage/Layouts[/code] spot [param what] + Side/Below for [param layout], or
+## null when the layout has none.
+func _layout_spot(what: String, layout: String) -> Control:
+	if layout == "" or _layouts == null:
+		return null
+	return _layouts.get_node_or_null(what + layout.capitalize()) as Control
+
+
+## Moves the props box to the spot of [param layout], or back over the head.
+func _place_props(layout: String) -> void:
+	var spot := _layout_spot("Props", layout)
+	_set_box(_props, _box_of(spot) if spot != null else _props_home)
+
+
+## Anchors then offsets of [param node], left, top, right, bottom.
+func _box_of(node: Control) -> Array[float]:
+	return [
+		node.anchor_left,
+		node.anchor_top,
+		node.anchor_right,
+		node.anchor_bottom,
+		node.offset_left,
+		node.offset_top,
+		node.offset_right,
+		node.offset_bottom,
+	]
+
+
+## Applies a [method _box_of] box to [param node].
+func _set_box(node: Control, box: Array[float]) -> void:
+	if box.size() < 8:
+		return
+	node.anchor_left = box[0]
+	node.anchor_top = box[1]
+	node.anchor_right = box[2]
+	node.anchor_bottom = box[3]
+	node.offset_left = box[4]
+	node.offset_top = box[5]
+	node.offset_right = box[6]
+	node.offset_bottom = box[7]
 
 
 func _prop_tex(name: String) -> Texture2D:
@@ -334,6 +385,14 @@ func _prop_tex(name: String) -> Texture2D:
 			return host.kit_toolbar.icon_tex(Catalog.ICON_ROCK)
 		"ore":
 			return host.kit_toolbar.icon_tex(Catalog.ICON_ORE)
+		"ore_super":
+			return host.kit_toolbar.icon_tex(Catalog.ICON_ORE_SUPER)
+		"ore_mega":
+			return host.kit_toolbar.icon_tex(Catalog.ICON_ORE_MEGA)
+		"ore_ultra":
+			return host.kit_toolbar.icon_tex(Catalog.ICON_ORE_ULTRA)
+		"apple":
+			return host.kit_toolbar.icon_tex(Catalog.ICON_APPLE)
 		"dwell", "dwelling":
 			return host.kit_toolbar.icon_tex(Catalog.ICON_DWELL)
 		"flower":

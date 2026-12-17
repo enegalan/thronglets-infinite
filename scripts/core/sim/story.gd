@@ -158,9 +158,14 @@ func _act(what: String) -> void:
 			sim.dialogue._grant("sculpture")
 
 
-## No talk is open, scheduled or queued.
+## No talk is open, scheduled or queued, and no unlock card is waiting.
 func _idle() -> bool:
-	return sim.modal.is_empty() and sim.talk_pending.is_empty() and sim.gaze_queue.is_empty()
+	return (
+		sim.modal.is_empty()
+		and sim.talk_pending.is_empty()
+		and sim.gaze_queue.is_empty()
+		and sim.unlock_cards.is_empty()
+	)
 
 
 ## Whether [param event] is still scheduled or queued to open.
