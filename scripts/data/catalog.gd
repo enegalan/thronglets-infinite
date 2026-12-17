@@ -172,7 +172,7 @@ const BLD_THEATRE := 10
 const BLD_MARKET := 12
 ## Building kind id for placeable flower beds.
 const BLD_FLOWER := 13
-## Building kind id for stone sculpture placements.
+## Building kind id for the bone (ivory) sculpture.
 const BLD_STATUE := 14
 ## Building kind id for carved wood statue placements.
 const BLD_WOOD := 16
@@ -249,7 +249,7 @@ const ICON_THEATRE := 20
 const ICON_MARKET := 22
 ## Icon id for decorative flower placements.
 const ICON_FLOWER := 23
-## Icon id for stone sculpture placements.
+## Icon id for the bone (ivory) sculpture.
 const ICON_STATUE := 24
 ## Icon id for story monolith landmarks.
 const ICON_MONOLITH := 25
@@ -556,7 +556,8 @@ const UNLOCK_CARD := {
 	"mop": {"head": 23, "blurb": 24, "icon": ICON_MOP},
 	"theatre": {"head": 22, "blurb": 25, "icon": ICON_THEATRE},
 	"flower": {"head": 45, "blurb": 46, "icon": ICON_FLOWER},
-	"sculpture": {"head": 49, "blurb": 51, "icon": ICON_WOOD_STATUE},
+	"sculpture_wood": {"head": 49, "blurb": 51, "icon": ICON_WOOD_STATUE},
+	"sculpture_bone": {"head": 50, "blurb": 51, "icon": ICON_STATUE},
 	"swarm": {"head": 41, "blurb": 42, "icon": ICON_SWARM},
 	"factory2": {"head": 26, "blurb": 27, "icon": ICON_FACTORY2},
 	"mine2": {"head": 31, "blurb": 34, "icon": ICON_MINE2},
@@ -804,22 +805,22 @@ const BUILD_INFO := {
 	},
 	BLD_STATUE:
 	{
-		"unlock": "sculpture",
+		"unlock": "sculpture_bone",
 		"wood": 0,
 		"label": "ESCULTURA",
 		"icon": ICON_STATUE,
-		"title": "Escultura",
-		"blurb": "Escultura simbólica para los multis",
+		"title": "Estatua de hueso",
+		"blurb": "Los multis la levantan con huesos",
 		"blocks": true
 	},
 	BLD_WOOD:
 	{
-		"unlock": "sculpture",
+		"unlock": "sculpture_wood",
 		"wood": 0,
 		"label": "TALLA",
 		"icon": ICON_WOOD_STATUE,
-		"title": "Talla",
-		"blurb": "Escultura simbólica para los multis",
+		"title": "Estatua de madera",
+		"blurb": "Los multis la levantan con madera",
 		"blocks": true
 	},
 }

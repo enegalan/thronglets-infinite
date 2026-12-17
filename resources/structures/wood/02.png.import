@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://643f0c67dc83"
-path="res://.godot/imported/statue.png-261d01d79c4ce8af5dfb97c913cdac3a.ctex"
+uid="uid://boa2h0g3u2qi0"
+path="res://.godot/imported/02.png-b0aca437bf038d2be261b81b8472a62d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://resources/structures/statue.png"
-dest_files=["res://.godot/imported/statue.png-261d01d79c4ce8af5dfb97c913cdac3a.ctex"]
+source_file="res://resources/structures/wood/02.png"
+dest_files=["res://.godot/imported/02.png-b0aca437bf038d2be261b81b8472a62d.ctex"]
 
 [params]
 

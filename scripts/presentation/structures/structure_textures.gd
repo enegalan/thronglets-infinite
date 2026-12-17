@@ -51,9 +51,9 @@ func idle_structure_sprite_path(kind: int) -> String:
 		Catalog.BLD_MARKET:
 			return "res://resources/structures/market.png"
 		Catalog.BLD_STATUE:
-			return "res://resources/structures/statue.png"
+			return "res://resources/structures/statue/00.png"
 		Catalog.BLD_WOOD:
-			return "res://resources/structures/wood.png"
+			return "res://resources/structures/wood/00.png"
 	return ""
 
 
@@ -123,17 +123,22 @@ func goo_structure_texture(kind: int) -> Texture2D:
 	return load_structure_tex(_goo_structure_tex, kind, goo_structure_sprite_path(kind))
 
 
-## Path for animated building frame [param idx] of [param kind].
+## Path for animated building frame [param idx] of [param kind]. For sculptures the
+## frame is the building stage (SimSculpture.stage).
 func structure_anim_path(kind: int, idx: int) -> String:
 	match kind:
 		Catalog.BLD_FLOWER:
 			return "res://resources/structures/flower/%02d.png" % idx
 		Catalog.BLD_ROUND:
 			return "res://resources/structures/round/%02d.png" % idx
+		Catalog.BLD_STATUE:
+			return "res://resources/structures/statue/%02d.png" % idx
+		Catalog.BLD_WOOD:
+			return "res://resources/structures/wood/%02d.png" % idx
 	return ""
 
 
-## Returns one cyclic animation frame for round or flower buildings, keyed in the anim cache.
+## Returns one animation frame (round, flower) or sculpture stage, keyed in the anim cache.
 func structure_anim_texture(kind: int, idx: int) -> Texture2D:
 	var key := "%d:%d" % [kind, idx]
 	if _structure_anim_tex.has(key):

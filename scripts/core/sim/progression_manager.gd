@@ -149,8 +149,10 @@ static func build_kind_for_id(id: String) -> int:
 			return Catalog.BLD_FANCY
 		"flower":
 			return Catalog.BLD_FLOWER
-		"sculpture":
+		"sculpture_bone":
 			return Catalog.BLD_STATUE
+		"sculpture_wood":
+			return Catalog.BLD_WOOD
 	return -1
 
 
@@ -175,7 +177,7 @@ static func placement_cost(sim, id: String) -> Dictionary:
 			# 200, 207, 229, 266, 318, ...
 			var gems := (THEATRE_QUAD * count * count - count + THEATRE_BASE) / 2
 			return {"resource": "gem", "amount": gems}
-		"flower", "sculpture":
+		"flower", "sculpture_bone", "sculpture_wood":
 			return {"resource": "gem", "amount": DECOR_GEM_COST}
 	var gems := _exponential_gem_cost(sim, id)
 	if gems > 0:
@@ -230,7 +232,7 @@ static func _exponential_gem_cost(sim, id: String) -> int:
 ## Compact string invalidating build-menu prices after changes.
 static func kit_cost_signature(sim) -> String:
 	return (
-		"%d:%d:%d:%d:%d:%d:%d:%d:%d"
+		"%d:%d:%d:%d:%d:%d:%d:%d:%d:%d"
 		% [
 			int(sim.unlock_serial),
 			building_count(sim, Catalog.BLD_DWELL),
@@ -239,6 +241,7 @@ static func kit_cost_signature(sim) -> String:
 			building_count(sim, Catalog.BLD_THEATRE),
 			building_count(sim, Catalog.BLD_FLOWER),
 			building_count(sim, Catalog.BLD_STATUE),
+			building_count(sim, Catalog.BLD_WOOD),
 			building_count(sim, Catalog.BLD_FANCY),
 			building_count(sim, Catalog.BLD_FACTORY2) + building_count(sim, Catalog.BLD_MINE2),
 		]

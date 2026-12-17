@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://4n2i604jrw17"]
+
+[ext_resource type="Script" uid="uid://cuhn201h4nk3o" path="res://scripts/presentation/hud/sculpture_bar.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://2v7x02k61067" path="res://resources/ui/hud/sculpture_bar_frame.png" id="2_frame"]
+[ext_resource type="Texture2D" uid="uid://dykbvqc6rsmys" path="res://resources/ui/hud/sculpture_bar_line.png" id="3_line"]
+
+[node name="SculptureBar" type="Node2D" unique_id=607982746]
+texture_filter = 3
+script = ExtResource("1_script")
+
+[node name="Line" type="Sprite2D" parent="." unique_id=179727888]
+modulate = Color(0.4, 0.84, 0.25, 1)
+position = Vector2(16.5, -35)
+scale = Vector2(0.157895, 0.157895)
+texture = ExtResource("3_line")
+centered = false
+
+[node name="Bar" type="Node2D" parent="." unique_id=2091035558]
+position = Vector2(32, -41)
+scale = Vector2(0.157895, 0.157895)
+
+[node name="Frame" type="NinePatchRect" parent="Bar" unique_id=2095145010]
+modulate = Color(0.4, 0.84, 0.25, 1)
+offset_right = 393.0
+offset_bottom = 38.0
+texture = ExtResource("2_frame")
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 10
+
+[node name="Fill" type="ColorRect" parent="Bar" unique_id=49788221]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 382.0
+offset_bottom = 26.0
+mouse_filter = 2
+color = Color(0.4, 0.84, 0.25, 1)

@@ -40,7 +40,7 @@ Autoload: `ThrongletSimServer` (`scripts/core/ThrongletSimServer.gd`). Presentat
 
 ### Dev bench
 
-Title → settings (cog) → **DEV** (debug builds only; hidden in release exports, as is the Hitboxes toggle). Opens the layout playground (`scripts/dev/dev_bench.gd`): prop footprints, anim/effect labs, path lab (`dev/path_lab.json`), island lab (`dev/island_lab.json`), cinematic scene lab (`dev/cinematic_lab.json`), starter pen lab (`dev/starter_pen.json` — authored trees/rocks/gate for the intro clearing). Esc / quit in the bench returns to the title. Starter island (`land_tier` 0) has no lake/pond water and does not spawn ore rocks or mine nodes until the island expands.
+Title → settings (cog) → **DEV** (debug builds only; hidden in release exports, as is the Hitboxes toggle). Opens the layout playground (`scripts/dev/dev_bench.gd`): prop footprints, anim/effect labs, path lab (`dev/path_lab.json`), island lab (`dev/island_lab.json`), cinematic scene lab (`dev/cinematic_lab.json`), starter pen lab (`dev/starter_pen.json` — authored trees/rocks/gate for the intro clearing). The sculpture lab (`scripts/dev/sculpture_lab.gd`; `--sculpture-lab` boots straight into it) runs a real build on the starter island (bone or wood, a progress slider that holds the sim) and moves the progress bar and its line; Guardar writes them into `scenes/hud/SculptureBar.tscn`. `--sculpture-lab-shot` saves `shots/sculpture_lab_live.png` and `sculpture_lab_half.png`, checks that Guardar round-trips (into `user://`, not the real scene) and quits. Esc / quit in the bench returns to the title. Starter island (`land_tier` 0) has no lake/pond water and does not spawn ore rocks or mine nodes until the island expands.
 
 Sandbox mode (title → sandbox island) unlocks terrain props and island resize from the pause menu (`ISLA +` / `ISLA -`).
 
@@ -75,6 +75,7 @@ Shot modes keep the game window out of sight: once the game has loaded, the wind
 "$GODOT_BIN" --path . -- --shot-outline
 "$GODOT_BIN" --path . -- --shot-blood
 "$GODOT_BIN" --path . -- --shot-ghost
+"$GODOT_BIN" --path . -- --shot-sculpture
 "$GODOT_BIN" --path . -- --shot-cinematic
 "$GODOT_BIN" --path . -- --shot-tutorial
 
@@ -106,6 +107,7 @@ tools/perf_bench.sh 500 3 --busy --busy-scale=3
 "$GODOT_BIN" --headless --path . -s res://tools/probes/probe_passive_lines.gd
 "$GODOT_BIN" --headless --path . -s res://tools/probes/probe_discoveries.gd
 "$GODOT_BIN" --headless --path . -s res://tools/probes/probe_story.gd
+"$GODOT_BIN" --headless --path . -s res://tools/probes/probe_sculpture.gd
 ```
 
 The passive lines thronglets speak early in the colony are rows of `SYS.PASSIVEDIALOGUE.CH1` in `lines.json` with glyph tokens such as `{skull} es mejor`. Token names are `Catalog.BARK_GLYPH`, and `Catalog.PASSIVE_ROWS` says which rows each stage speaks (before the axe, until a roundabout stands, until part two). After changing them, run `probe_passive_lines.gd`, and `--shot-bld-info` to see the bubbles at three zoom levels.
@@ -157,6 +159,10 @@ Texts come from `data/dialogue/lines.json` through `LineBook`. To try a step wit
 ## Story after the tutorial
 
 Once the tutorial ends, `SimStory` (`scripts/core/sim/story.gd`) walks the beats in `StoryBeats.BEATS` (`scripts/data/story_beats.gd`), one at a time and in the reference's order. Each beat opens a talk (a `story_*` event, or an existing one such as `what_is_care` or `unlock_market`, in `Catalog.GAZE`) once the game reaches its `when`, after its `wait`. While it waits it can play reminder talks (`nags`), show a goal banner (`goal`) and, if the player can refuse it, pass on its own (`skip`). Its `then` acts once the talk is answered: the talk that ends the early colony opens part two, and later beats unlock the flower and the sculpture. Game code tells the story about player acts it waits on with `sim.story.note(key)`. The current beat is saved with the game. Talks that the first mine, dwelling or theatre opens are in `PlayerTools.FIRST_PLACED_TALK`.
+
+## Sculptures
+
+The statue talk (`story_statue`, tree `CH02_SEE_500STATUE`) asks for wood or bones. The answer's `"sculpture"` key (`"wood"` or `"bone"`) sets `sim.sculpture_material`, and the beat's `grant_sculpture` unlocks only that sculpture: `sculpture_wood` (`BLD_WOOD`) or `sculpture_bone` (`BLD_STATUE`), each with its own card. A placed sculpture is a site, not a finished statue: `SimSculpture` (`scripts/core/sim/sculpture.gd`) gives it a `built` count, and work-ready thronglets with free hands carry bones or wood lying nearby to it, after ore for a factory. A penned thronglet (PanicRun) picks nothing up. It shows four stages (`resources/structures/statue/` and `wood/`, `00` the sign to `03` finished) and a progress bar (`scenes/hud/SculptureBar.tscn`) drawn with the original's sprites from the Misc atlas, `UI_BridgeProgress_BlackFill_SpriteSheet_0` (frame, nine-sliced) and `_1` (line), cut to `resources/ui/hud/sculpture_bar_frame.png` and `sculpture_bar_line.png` and tinted green; tune where they sit in the sculpture lab. When it is finished the `built` key goes away, the colony learns `sculpt_ivory` or `wood_elegant`, and the beat that asks whether the player enjoys it (`statue_done`) can open. After changing it, run `probe_sculpture.gd`, and `--shot-sculpture` to see every stage of both sculptures (`shots/sculpture.png`, `sculpture_far.png`) and a bone sculpture that thronglets build (`sculpture_build_carry.png`, `sculpture_build_stage1..3.png`). `--shot-unlock-card` also saves both sculpture cards.
 
 The trees were rebuilt from the console of the reference playthrough; glyph tokens in their lines (`{heart}`, `{bug}`, `{gem}`, …) are drawn as icons in the console (`Catalog.BARK_GLYPH` and `Catalog.TALK_GLYPH`). After changing beats or story talks, run `probe_story.gd`. To see them, `--shot-story` opens every node of every story talk (and the other part-two talks of the reference) in the console and saves one screenshot per node under `shots/story/`; the reference crops are under `references/video-frames/story-panels/`. Part-two talks use the picture panel (issue #66); `--shot-story-panel` saves full in-game screenshots (world + HUD + console + picture panel) under `shots/story-panels/`, to set beside `references/video-frames/story-panels/ingame/` and the panel strips. See [references/story-panels.md](references/story-panels.md).
 

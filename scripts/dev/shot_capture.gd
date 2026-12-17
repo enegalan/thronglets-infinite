@@ -100,6 +100,17 @@ var bld_goo_mop_id := -1
 var blood_phase := 0
 ## Starve ghost vs crush ghost shot phase.
 var ghost_phase := 0
+## Sculpture shot phase: lineup near, lineup far, then the live build.
+var sculpture_phase := 0
+## Live build site of the sculpture shot.
+var _sculpture_site := {}
+## Build stages of the live site already saved.
+var _sculpture_saved := {}
+## Sim seconds the live build has run.
+var _sculpture_t := 0.0
+## Shot of the live build waiting for the world to redraw, and frames left to wait.
+var _sculpture_pending := ""
+var _sculpture_wait := 0
 ## Selected-building i-tooltip / bubble zoom comparison phase.
 var bld_info_phase := 0
 ## Discovery window capture step (shot-discovery).
@@ -202,6 +213,9 @@ func tick_shot() -> void:
 		return
 	if sim.dev.shot_blood:
 		_tick_shot_blood()
+		return
+	if sim.dev.shot_sculpture:
+		_tick_shot_sculpture()
 		return
 	if sim.dev.shot_ghost:
 		_tick_shot_ghost()
@@ -1450,7 +1464,9 @@ func _tick_shot_market() -> void:
 
 ## Unlock cards captured by --shot-unlock-card: two plain gifts, the corrupted bug, a
 ## market buy.
-const UNLOCK_CARD_SHOTS := ["apple_tree", "flower", "bug", "theatre"]
+const UNLOCK_CARD_SHOTS := [
+	"apple_tree", "flower", "bug", "theatre", "sculpture_wood", "sculpture_bone"
+]
 ## Frames each unlock card runs before its capture (the bug card has settled by then).
 const UNLOCK_CARD_SHOT_FRAMES := 150
 ## Strip passes after the stills, saved as shots/unlock_card_strip_<key>_open.png and
@@ -3080,6 +3096,83 @@ func _tick_shot_ghost() -> void:
 	done = true
 	print("SHOT GHOST DONE")
 	main.get_tree().quit(0)
+
+
+## Captures both sculptures at each building stage with their progress bars, near and far,
+## then a bone sculpture that thronglets build: one shot when the first bones are on their
+## way and one at each stage.
+func _tick_shot_sculpture() -> void:
+	if sculpture_phase >= 2:
+		_tick_shot_sculpture_build()
+		return
+	if frames == 0:
+		if main.ui != null:
+			main.ui.visible = false
+		main.kit_open = false
+		main.kit_toolbar.set_kit_shown(false)
+		if main.task_panel != null:
+			main.task_panel.visible = false
+		main.prefs.crt_on = false
+		main.prefs.apply_crt()
+		main.cam_rig.set_zoom(3.0 if sculpture_phase == 0 else 1.5)
+		main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
+	frames += 1
+	main.world_marks_ui.sync_marks()
+	if frames < SETTLE_FRAMES:
+		return
+	RenderingServer.force_draw()
+	var path := (
+		"res://shots/sculpture.png" if sculpture_phase == 0 else "res://shots/sculpture_far.png"
+	)
+	if not save_shot(main.get_viewport(), path):
+		main.get_tree().quit(1)
+		return
+	frames = 0
+	sculpture_phase += 1
+	if sculpture_phase == 2:
+		_sculpture_site = sim.dev.harness._prep_shot_sculpture_build()
+		if _sculpture_site.is_empty():
+			main.get_tree().quit(1)
+
+
+## Live part of the sculpture shot: lets the sim run and saves the build as it goes.
+func _tick_shot_sculpture_build() -> void:
+	main.cam_rig.set_zoom(2.4)
+	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
+	_sculpture_t += main.get_process_delta_time()
+	# No mitosis during the shot: a splitting thronglet drops its load first.
+	for i in sim.slot_count:
+		if sim.state[i] == Catalog.ST_LIVING:
+			sim.cool[i] = 5.0
+	var stage := SimSculpture.stage(_sculpture_site)
+	if _sculpture_pending == "":
+		var key := ""
+		if stage == SimSculpture.STAGE_SIGN and sim.carry_bone_n > 0:
+			key = "carry"
+		elif stage > SimSculpture.STAGE_SIGN:
+			key = "stage%d" % stage
+		if key != "" and not _sculpture_saved.has(key):
+			_sculpture_saved[key] = true
+			_sculpture_pending = key
+			_sculpture_wait = 6
+	if _sculpture_pending != "":
+		_sculpture_wait -= 1
+		if _sculpture_wait > 0:
+			return
+		RenderingServer.force_draw()
+		var path := "res://shots/sculpture_build_%s.png" % _sculpture_pending
+		_sculpture_pending = ""
+		if not save_shot(main.get_viewport(), path):
+			main.get_tree().quit(1)
+			return
+		if _sculpture_saved.has("stage%d" % SimSculpture.STAGE_DONE):
+			done = true
+			print("SHOT SCULPTURE DONE saved=%s" % str(_sculpture_saved.keys()))
+			main.get_tree().quit(0)
+		return
+	if _sculpture_t > 120.0:
+		print("SHOT SCULPTURE FAIL build not finished")
+		main.get_tree().quit(1)
 
 
 ## Captures neglect vs splash blood layouts.

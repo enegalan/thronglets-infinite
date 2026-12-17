@@ -112,6 +112,8 @@ func _met(b: Dictionary) -> bool:
 			return sim.part_two
 		"built":
 			return sim.building_sim._has_building(int(b.kind))
+		"sculpted":
+			return sim.sculpture.any_done()
 		"trees":
 			return sim.trees_chopped >= n
 		"corpse":
@@ -155,7 +157,9 @@ func _act(what: String) -> void:
 		"grant_flower":
 			sim.dialogue._grant("flower")
 		"grant_sculpture":
-			sim.dialogue._grant("sculpture")
+			# The statue talk's answer picks the material; wood when it was never answered.
+			var material := "bone" if sim.sculpture_material == "bone" else "wood"
+			sim.dialogue._grant("sculpture_" + material)
 
 
 ## No talk is open, scheduled or queued, and no unlock card is waiting.

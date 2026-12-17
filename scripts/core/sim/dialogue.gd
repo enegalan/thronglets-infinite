@@ -734,6 +734,9 @@ func choose(index: int) -> void:
 	sim.discoveries.answered(int(edge.get("moral", 0)), waited)
 	sim.modal["asked_ms"] = now
 	_apply_moral_edge(edge)
+	var material := str(edge.get("sculpture", ""))
+	if material != "":
+		sim.sculpture_material = material
 	if not bool(step.done):
 		return
 	var label = str(edge.get("label", ""))
@@ -1682,7 +1685,8 @@ func _unlock_all() -> void:
 		sim.unlocks[str(key)] = true
 	sim.unlocks["camera"] = true
 	sim.unlocks["flower"] = true
-	sim.unlocks["sculpture"] = true
+	sim.unlocks["sculpture_wood"] = true
+	sim.unlocks["sculpture_bone"] = true
 	sim.unlock_serial += 1
 
 
@@ -1713,5 +1717,6 @@ func _init_unlocks() -> void:
 		"swarm": false,
 		"mop": false,
 		"flower": false,
-		"sculpture": false,
+		"sculpture_wood": false,
+		"sculpture_bone": false,
 	}

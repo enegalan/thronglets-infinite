@@ -5,6 +5,10 @@ extends RefCounted
 ## screenshot capture, perf / save-perf / pick-zoom benches, and the F8 debug spawn.
 
 const DevBench := preload("res://scripts/dev/dev_bench.gd")
+## Command-line flag that boots straight into the DevBench sculpture lab.
+const SCULPTURE_LAB_ARG := "--sculpture-lab"
+## Same, saving the lab's shots and quitting (see SculptureLab).
+const SCULPTURE_LAB_SHOT_ARG := "--sculpture-lab-shot"
 const ShotCaptureScript := preload("res://scripts/dev/shot_capture.gd")
 const PerfBenchScript := preload("res://scripts/dev/perf_bench.gd")
 const SavePerfScript := preload("res://scripts/dev/save_perf.gd")
@@ -82,6 +86,11 @@ func start() -> bool:
 		return true
 	if PropTune.consume_boot():
 		enter_bench()
+		return true
+	var args := OS.get_cmdline_user_args()
+	if args.has(SCULPTURE_LAB_ARG) or args.has(SCULPTURE_LAB_SHOT_ARG):
+		enter_bench()
+		dev_bench._show_sculpture_lab()
 		return true
 	return false
 

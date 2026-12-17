@@ -519,6 +519,90 @@ func _prep_shot_bld_goo() -> void:
 
 
 ## Stages starve corpse+ghost, living, and crush ghost for capture.
+func _prep_shot_sculpture() -> void:
+	_clear_shot_props()
+	var taken := {}
+	var size: Vector2i = Catalog.footprint_for_building(Catalog.BLD_STATUE)
+	var built := [0, 3, 7, -1]
+	var first := Vector2(-1, -1)
+	for kind in [Catalog.BLD_WOOD, Catalog.BLD_STATUE]:
+		for k in built.size():
+			var at: Vector2 = _shot_spot(taken, size, 1, 40.0, 0)
+			if at.x < 0.0:
+				print("SHOT SCULPTURE FAIL spot")
+				sim.smoke_hold = true
+				return
+			var b: Dictionary = sim.world_entities._add_building(kind, at.x, at.y)
+			if b.is_empty():
+				print("SHOT SCULPTURE FAIL place")
+				sim.smoke_hold = true
+				return
+			if int(built[k]) >= 0:
+				b.built = int(built[k])
+			if first.x < 0.0:
+				first = at
+	sim.dev.shot_focus = first + Vector2(48.0, 24.0)
+	sim.spatial._rebuild_hash()
+	sim.smoke_hold = true
+	print("SHOT SCULPTURE READY at=%s" % first)
+
+
+## Second part of the sculpture shot: a bone sculpture site that thronglets build.
+func _prep_shot_sculpture_build() -> Dictionary:
+	var site := stage_sculpture_build(Catalog.BLD_STATUE, sim.dev.shot_focus)
+	if site.is_empty():
+		print("SHOT SCULPTURE FAIL build site")
+		return {}
+	var c := Vector2(float(site.x), float(site.y))
+	sim.dev.shot_focus = c + Vector2(0.0, 20.0)
+	print("SHOT SCULPTURE BUILD READY at=%s" % c)
+	return site
+
+
+## Clears every sculpture and lays out a new site of [param kind] on the free spot nearest
+## [param at], with the material it needs on a ring around it and six thronglets beside
+## it, then lets the sim run. Returns the site, or {} when no spot was free.
+func stage_sculpture_build(kind: int, at: Vector2) -> Dictionary:
+	for b in sim.buildings.duplicate():
+		if not b.dead and SimSculpture.is_sculpture(int(b.kind)):
+			sim.world_entities._remove_building(b)
+	var site := {}
+	for r in range(0, 8):
+		for dx in range(-r, r + 1):
+			for dy in [-r, r]:
+				var p: Vector2 = Catalog.snap_world(
+					at.x + float(dx * Catalog.TILE), at.y + float(dy * Catalog.TILE)
+				)
+				if site.is_empty() and sim.player_tools.spot_ok(p.x, p.y, -1, -1, kind):
+					site = sim.world_entities._add_building(kind, p.x, p.y)
+	if site.is_empty():
+		return {}
+	sim.sculpture.start_site(site)
+	var c := Vector2(float(site.x), float(site.y))
+	var item := SimSculpture.material_item(kind)
+	for k in SimSculpture.NEED:
+		var ang := TAU * float(k) / float(SimSculpture.NEED)
+		sim.world_entities._add_item(item, c.x + cos(ang) * 70.0, c.y + sin(ang) * 70.0, 1)
+	for k in 6:
+		sim.world_entities._push_slot(
+			c.x + 50.0 + float(k % 3) * 12.0,
+			c.y + 50.0 + float(int(k / 3)) * 12.0,
+			95.0,
+			95.0,
+			95.0,
+			5.0,
+			0
+		)
+	sim.modal = {}
+	sim.talk_pending = {}
+	sim.gaze_queue.clear()
+	sim.frozen = false
+	sim.spatial._rebuild_hash()
+	sim.smoke_hold = false
+	return site
+
+
+## Screenshot setup: a starved ghost and a crushed ghost side by side.
 func _prep_shot_ghost() -> void:
 	_clear_shot_props()
 	sim.pops.clear()

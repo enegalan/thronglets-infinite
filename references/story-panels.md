@@ -70,7 +70,7 @@ Kinds of picture:
 | 61:05 | Thronglet | `We hope you are enjoying the cosmetic…` / `an apple tree that drops no fruit?` | `CH02_SEE_201TREES` | `story_trees` (first decoration placed) |
 | 62:09 | Theatre | `We enjoy our theatres very much` | `CH02_SEE_113THEATRE`? | `story_theatre` (first theatre); in the reference this line opens `CH02_SEE_500STATUE` |
 | 62:43 | Log and bone | `From which material should we construct our installation? Wood or bones?` | `CH02_SEE_500STATUE` | `story_statue`; unlocks the sculpture |
-| 65:38 | Statue | `Do you enjoy our sculpture` | `CH02_SEE_501COMPLET` | `story_statue_done` (first sculpture placed) |
+| 65:38 | Statue | `Do you enjoy our sculpture` | `CH02_SEE_501COMPLET` | `story_statue_done` (first sculpture finished) |
 | 71:07 | Thronglet | `Do you feel this is an accurate assessment of your behaviour?` | `CH02_S03_020INT2` | `story_assess` |
 | 73:51 | Close-up | `We have had an epiphany… factories… the remains of the deceased` | `CH02_SEE_400PROCESS` | `story_process` (a corpse and a factory) |
 | 74:03 | Flying thronglets, rainbow glitch | `From code to execution` | `CH02_SEE_400PROCESS` | `story_process` (a corpse and a factory) |

@@ -263,6 +263,7 @@ func save_game() -> bool:
 		"discovery_queue": sim.discoveries.queued_ids(),
 		"part_two": sim.part_two,
 		"trees_chopped": sim.trees_chopped,
+		"sculpture_material": sim.sculpture_material,
 		"stumps_cleared": sim.stumps_cleared,
 		"bug_uses": sim.bug_uses,
 		"goo_count": sim.goo_count,
@@ -373,6 +374,7 @@ func load_game() -> bool:
 		sim.discovery_counts = {}
 	sim.part_two = bool(data.get("part_two", false))
 	sim.trees_chopped = int(data.get("trees_chopped", 0))
+	sim.sculpture_material = str(data.get("sculpture_material", ""))
 	sim.stumps_cleared = int(data.get("stumps_cleared", 0))
 	sim.bug_uses = int(data.get("bug_uses", 0))
 	sim.goo_count = int(data.get("goo_count", 0))
