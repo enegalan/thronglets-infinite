@@ -65,6 +65,8 @@ var _filling := false
 var _status: Label = null
 ## Frames the shot run has ticked, or -1 when it is not a shot run.
 var _shot_frames := -1
+## True after park_live_session succeeds; close/dispose may reset the staged world only then.
+var _owns_staged_world := false
 
 
 ## Initializes the lab's UI and binds the main host (the world).
@@ -81,6 +83,7 @@ func open() -> void:
 	if not bench.park_live_session():
 		_refuse_open()
 		return
+	_owns_staged_world = true
 	visible = true
 	rail.visible = true
 	bar.visible = true
@@ -100,13 +103,16 @@ func _refuse_open() -> void:
 	_set_status("No se pudo guardar la partida: lab cancelado")
 
 
-## Closes the lab, unparks the live session, saves the layout and resets the world.
+## Closes the lab UI; resets the world only when this lab owns the staged session.
 func close() -> void:
 	if not visible:
 		return
 	visible = false
 	rail.visible = false
 	bar.visible = false
+	if not _owns_staged_world:
+		return
+	_owns_staged_world = false
 	var sim = ThrongletSimServer
 	sim.paused = true
 	sim.world_entities._reset_world()
