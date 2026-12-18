@@ -8,7 +8,7 @@ const LIVE_SLOT := 0
 ## Persistent path for sandbox free-build sessions.
 const SANDBOX_PATH := "user://thronglets_sandbox.save"
 ## Save-format version written to "v"; load_game rejects files with any other value.
-const SAVE_VERSION := 2
+const SAVE_VERSION := 1
 
 var _sim
 
