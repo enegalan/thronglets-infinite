@@ -252,13 +252,40 @@ func _ore_tier(kind: int) -> int:
 		return 1
 	if kind == Catalog.FEAT_SUPER:
 		return 2
-	if kind == Catalog.FEAT_ORE_MEGA:
-		return 3
 	if kind == Catalog.FEAT_ORE_SUPER:
+		return 3
+	if kind == Catalog.FEAT_ORE_MEGA:
 		return 4
 	if kind == Catalog.FEAT_ORE_ULTRA:
 		return 5
 	return 0
+
+
+## Ore grade a mine on feature [param kind] digs. Eruption nodes give basic ore.
+func _ore_grade(kind: int) -> int:
+	if kind == Catalog.FEAT_ORE_SUPER:
+		return Catalog.ORE_GRADE_SUPER
+	if kind == Catalog.FEAT_ORE_MEGA:
+		return Catalog.ORE_GRADE_MEGA
+	if kind == Catalog.FEAT_ORE_ULTRA:
+		return Catalog.ORE_GRADE_ULTRA
+	return Catalog.ORE_GRADE_BASIC
+
+
+## Ore grade of mine [param b].
+func _mine_grade(b: Dictionary) -> int:
+	return _clamp_grade(int(b.get("grade", Catalog.ORE_GRADE_BASIC)))
+
+
+## Clamps [param grade] to a known ore grade.
+func _clamp_grade(grade: int) -> int:
+	return clampi(grade, Catalog.ORE_GRADE_BASIC, Catalog.ORE_GRADE_ULTRA)
+
+
+## Gems one ore unit of [param grade] pays in factory kind [param kind].
+func factory_ore_pay(kind: int, grade: int) -> int:
+	var pay := int(sim.FACTORY_ORE_PAY[_clamp_grade(grade)])
+	return pay * sim.FACTORY2_PAY_MULT if kind == Catalog.BLD_FACTORY2 else pay
 
 
 ## Boulder feature kinds that respond to hammer/pick, not ore nodes.
@@ -401,7 +428,7 @@ func _mine_finish_dig(b: Dictionary, id: int) -> void:
 		return
 	b.buffer = maxi(0, int(b.get("buffer", 0)) - 1)
 	# Already dug underground — exit with ore on the head, no LiftProp.
-	sim.world_entities._set_carry(id, Catalog.CARRY_ORE, _mine_value(b), false)
+	sim.world_entities._set_carry(id, Catalog.CARRY_ORE, _mine_value(b), false, _mine_grade(b))
 	sim.agent_tick._release_mine_job(id)
 
 
@@ -603,16 +630,11 @@ func _tick_buildings(dt: float) -> void:
 					b.timer = cycle
 				b.timer = float(b.timer) - dt
 				if float(b.timer) <= 0.0:
-					_factory_spend(b)
-					var _g = (
-						sim.FACTORY_GEM_PAY2
-						if kind == Catalog.BLD_FACTORY2
-						else sim.FACTORY_GEM_PAY
-					)
+					var _g = factory_ore_pay(kind, _factory_spend(b))
 					sim.gems += _g
 					sim.total_gems_earned += _g
 					b.active = true
-					sim.dialogue._pop(float(b.x), float(b.y) - GEM_POP_LIFT, Catalog.ICON_GEM)
+					sim.dialogue._pop_prize(float(b.x), float(b.y) - GEM_POP_LIFT, _g)
 					if randf() < sim.FACTORY_GOO_CHANCE:
 						sim.world_tick._spill_goo(
 							float(b.x),
@@ -979,16 +1001,18 @@ func _work_ready(i: int) -> bool:
 	return sim.fed[i] >= need and sim.amused[i] >= need and sim.clean[i] >= need
 
 
-## Maps mine building kind and ore node tier to stock payout value.
+## Ore units one dig carries out of mine [param b]. Graded ore pays per unit in the
+## factory, so a graded node gives one unit (two from a Mk II mine); eruption nodes
+## give more units of basic ore.
 func _mine_value(b: Dictionary) -> int:
-	var node = int(b.get("node", 1))
 	var mine = 1 if int(b.kind) == Catalog.BLD_MINE else 2
+	if _mine_grade(b) > Catalog.ORE_GRADE_BASIC:
+		return mine
+	var node = int(b.get("node", 1))
 	if mine == 1 and node == 1:
 		return 1
 	if mine == 2 and node == 2:
 		return MINE2_SUPER_VALUE
-	if node >= 3:
-		return node
 	return MINE_VALUE_DEFAULT
 
 
@@ -1198,12 +1222,12 @@ func _factory_destination(i: int) -> Dictionary:
 func _factory_haul_take(i: int, b: Dictionary) -> int:
 	var units = maxi(1, int(sim.carry_value[i]))
 	var reserved = _factory_claim_n(i, int(b.id))
-	return _factory_stack(b, mini(units, reserved))
+	return _factory_stack(b, mini(units, reserved), int(sim.carry_grade[i]))
 
 
-## Pushes ore tokens onto the factory pile and starts the timer when idle.
-## Returns how many units fit under FACTORY_QUEUE_CAP.
-func _factory_stack(b: Dictionary, n: int) -> int:
+## Pushes [param n] ore tokens of [param grade] onto the factory pile and starts the
+## timer when idle. Returns how many units fit under FACTORY_QUEUE_CAP.
+func _factory_stack(b: Dictionary, n: int, grade: int = Catalog.ORE_GRADE_BASIC) -> int:
 	if n <= 0:
 		return 0
 	_factory_clamp_queue(b)
@@ -1213,9 +1237,9 @@ func _factory_stack(b: Dictionary, n: int) -> int:
 		return 0
 	var add = mini(n, room)
 	var was_empty = pile.is_empty()
-	var start = pile.size()
-	for k in add:
-		pile.append(start + k + 1)
+	var token = _clamp_grade(grade)
+	for _k in add:
+		pile.append(token)
 	b.pile = pile
 	b.buffer = pile.size()
 	# First ore in an idle factory starts a fresh process cycle.
@@ -1224,10 +1248,12 @@ func _factory_stack(b: Dictionary, n: int) -> int:
 	return add
 
 
-## Pops one processed ore from the pile when energy is granted.
-func _factory_spend(b: Dictionary) -> void:
+## Pops one processed ore from the pile when energy is granted. Returns its grade.
+func _factory_spend(b: Dictionary) -> int:
 	var pile = _factory_pile(b)
+	var grade = Catalog.ORE_GRADE_BASIC
 	if not pile.is_empty():
-		pile.pop_front()
+		grade = _clamp_grade(int(pile.pop_front()))
 		b.pile = pile
 	b.buffer = pile.size()
+	return grade

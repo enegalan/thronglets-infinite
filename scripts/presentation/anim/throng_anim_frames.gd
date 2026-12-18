@@ -569,11 +569,14 @@ func egg_anim(it: Dictionary, time: float) -> Dictionary:
 	return {"frame": AnimTune.sheet_frame("egg", idx), "id": "egg", "idx": idx}
 
 
-## UI icon id for carry type [param kind].
-func carry_icon(kind: int) -> int:
+## UI icon id for carry type [param kind]; ore held by throng [param i] shows its grade.
+func carry_icon(kind: int, i: int = -1) -> int:
 	if kind == Catalog.CARRY_BONE:
 		return Catalog.ICON_BONE
 	if kind == Catalog.CARRY_ORE:
+		var sim: ThrongletSim = ThrongletSimServer
+		if i >= 0 and i < sim.carry_grade.size():
+			return Catalog.ore_grade_icon(int(sim.carry_grade[i]))
 		return Catalog.ICON_ORE
 	return Catalog.ICON_WOOD
 

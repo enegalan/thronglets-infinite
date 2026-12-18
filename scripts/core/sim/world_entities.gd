@@ -121,10 +121,10 @@ const RARE_FIRE_CUT := 0.014
 const RARE_TOTEM_CUT := 0.017
 ## Cumulative cut for a curer.
 const RARE_CURER_CUT := 0.020
-## Ore value of a mega ore node.
-const ORE_MEGA_VALUE := 3
 ## Ore value of a super ore node.
-const ORE_SUPER_VALUE := 4
+const ORE_SUPER_VALUE := 3
+## Ore value of a mega ore node.
+const ORE_MEGA_VALUE := 4
 ## Ore value of an ultra ore node.
 const ORE_ULTRA_VALUE := 5
 ## RNG salt for the biome ore-rock roll.
@@ -377,9 +377,13 @@ func _carry_inc(i: int) -> void:
 
 ## Assigns haul state on a slot, keeps aggregate counts in sync, and arms lift/drop poses.
 ## [param animate]: LiftProp when gaining a haul / DropProp when clearing one. Mine exits skip lift.
-func _set_carry(i: int, kind: int, value: int = 0, animate: bool = true) -> void:
+## [param grade]: ore grade of an ore haul; 0 keeps the grade already held. The grade stays
+## after the haul is cleared so a pending drop lands with it.
+func _set_carry(i: int, kind: int, value: int = 0, animate: bool = true, grade: int = 0) -> void:
 	if i < 0 or i >= sim.carry.size():
 		return
+	if kind == Catalog.CARRY_ORE and grade > 0:
+		sim.carry_grade[i] = grade
 	if (
 		int(sim.carry[i]) == kind
 		and (kind == Catalog.CARRY_NONE or int(sim.carry_value[i]) == value)
@@ -589,6 +593,8 @@ func _spawn_dropped_haul(i: int, haul: int, value: int) -> void:
 	var dropped_carry = _add_item(
 		_item_kind_for_carry(haul), sim.pos_x[i], sim.pos_y[i], maxi(1, value)
 	)
+	if haul == Catalog.CARRY_ORE:
+		dropped_carry.grade = int(sim.carry_grade[i])
 	sim.item_physics.launch_item(
 		dropped_carry,
 		DROP_TOSS_AIR,
@@ -1172,6 +1178,7 @@ func _reset_world() -> void:
 	sim.state = PackedInt32Array()
 	sim.carry = PackedInt32Array()
 	sim.carry_value = PackedInt32Array()
+	sim.carry_grade = PackedByteArray()
 	sim.tint = PackedInt32Array()
 	sim.claim = PackedInt32Array()
 	sim.mine_job = PackedInt32Array()
@@ -1268,6 +1275,7 @@ func _push_slot_quiet(
 	sim.state.append(Catalog.ST_LIVING)
 	sim.carry.append(Catalog.CARRY_NONE)
 	sim.carry_value.append(0)
+	sim.carry_grade.append(Catalog.ORE_GRADE_BASIC)
 	sim.tint.append(_birth_tint(tint_i))
 	sim.claim.append(-1)
 	sim.mine_job.append(-1)

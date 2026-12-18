@@ -235,7 +235,7 @@ func sync() -> void:
 					AssetFrames.SHADOW_ITEM,
 					Catalog.item_shadow_scale(int(it.kind))
 				)
-			var item_frame = host.anim_frames.prop_frame(Catalog.icon_for_item(int(it.kind)))
+			var item_frame = host.anim_frames.prop_frame(Catalog.icon_for_item_entry(it))
 			var item_scale = Catalog.item_sprite_scale(int(it.kind))
 			var item_outline = (
 				WorldDrawer.TARGET_OUTLINE_COLOR
@@ -858,7 +858,7 @@ func sync() -> void:
 				and haul_kind != Catalog.CARRY_NONE
 				and haul_lift >= 0.0
 			):
-				var carry_icon = host.anim_frames.carry_icon(haul_kind)
+				var carry_icon = host.anim_frames.carry_icon(haul_kind, i)
 				var carry_scale = Catalog.item_sprite_scale(host.anim_frames.carry_item(haul_kind))
 				# High lift: prop in front of the body. Low lift / DropProp: body stays readable.
 				var haul_sort: float = (
@@ -920,6 +920,9 @@ func sync() -> void:
 	var bath_exit_tune: Dictionary = EffectTune.get_tune("act:bath_exit")
 	var wash_sparkle_tune: Dictionary = EffectTune.get_tune("act:wash_sparkle")
 	for pop in sim.pops:
+		# Prize badges are PrizeBadge.tscn nodes placed by WorldMarks.
+		if str(pop.get("kind", "")) == "prize":
+			continue
 		var pop_life = float(pop.get("life", POP_LIFE_DEFAULT))
 		var fade = clampf(float(pop.t) / maxf(pop_life, POP_LIFE_MIN), 0.0, 1.0)
 		var picon = int(pop.icon)
@@ -1090,7 +1093,7 @@ func push_throng_crowd_draws(
 			var haul_kind: int = int(host.anim_frames.carry_draw_kind(i))
 			var haul_lift: float = float(host.anim_frames.carry_prop_lift(i, CARRY_LIFT))
 			if haul_kind != Catalog.CARRY_NONE and haul_lift >= 0.0:
-				var carry_icon = host.anim_frames.carry_icon(haul_kind)
+				var carry_icon = host.anim_frames.carry_icon(haul_kind, i)
 				var carry_scale = Catalog.item_sprite_scale(host.anim_frames.carry_item(haul_kind))
 				var haul_sort: float = (
 					sort_y + 0.5 if haul_lift >= CARRY_LIFT * 0.55 else sort_y - 1.0

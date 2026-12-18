@@ -301,6 +301,7 @@ func save_game() -> bool:
 		"state": sim.state,
 		"carry": sim.carry,
 		"carry_value": sim.carry_value,
+		"carry_grade": sim.carry_grade,
 		"tint": sim.tint,
 		"claim": sim.claim,
 		"act": sim.act,
@@ -421,6 +422,9 @@ func load_game() -> bool:
 	sim.state = sim.spatial._as_i32(data.state)
 	sim.carry = sim.spatial._as_i32(data.carry)
 	sim.carry_value = sim.spatial._as_i32(data.carry_value)
+	sim.carry_grade = PackedByteArray()
+	for raw_grade in data.get("carry_grade", []):
+		sim.carry_grade.append(int(raw_grade))
 	sim.tint = sim.spatial._as_i32(data.tint)
 	sim.claim = sim.spatial._as_i32(data.claim)
 	sim.slot_count = sim.pos_x.size()

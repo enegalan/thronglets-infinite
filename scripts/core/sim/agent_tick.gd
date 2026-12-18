@@ -1875,7 +1875,9 @@ func _walk_pickup(i: int, item: Dictionary, carry_kind: int, speed: float, dt: f
 			if _item_claim_holds(int(item.get("claimer", -1))):
 				return false
 			item.claimer = i
-		sim.world_entities._set_carry(i, carry_kind, int(item.value))
+		sim.world_entities._set_carry(
+			i, carry_kind, int(item.value), true, int(item.get("grade", Catalog.ORE_GRADE_BASIC))
+		)
 		item.claimer = -1
 		item.dead = true
 		sim.world_entities._invalidate_item_counts()

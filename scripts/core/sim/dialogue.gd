@@ -74,6 +74,9 @@ const MORAL_MAX := 5
 const POP_LIFE := 0.55
 ## Rise speed of detached pop icons (world units per second).
 const POP_RISE_SPEED := 22.0
+## Life of the gem prize badge over a factory that finished a cycle; matches the length
+## of the `show` animation in PrizeBadge.tscn.
+const PRIZE_POP_LIFE := 0.68
 
 # --- Gaze lineup ---
 ## Columns in the gaze formation grid.
@@ -829,6 +832,12 @@ func _pop(
 	)
 
 
+## Shows a `+[param amount]` gem prize badge, fixed at world point ([param x], [param y]).
+func _pop_prize(x: float, y: float, amount: int) -> void:
+	_pop(x, y, Catalog.ICON_GEM, 1.0, -1, PRIZE_POP_LIFE, "prize")
+	sim.pops[sim.pops.size() - 1]["amount"] = amount
+
+
 ## Advances pop lifetimes, lifts detached icons, and drops pops tied to dead agents.
 func _tick_pops(dt: float, age: bool = true) -> void:
 	var kept: Array = []
@@ -837,7 +846,7 @@ func _tick_pops(dt: float, age: bool = true) -> void:
 		var throng_id = int(pop.get("throng_id", -1))
 		if age:
 			pop.t = float(pop.t) - dt
-			if throng_id < 0 and str(pop.get("kind", "")) != "deflesh":
+			if throng_id < 0 and not str(pop.get("kind", "")) in ["deflesh", "prize"]:
 				pop.lift = float(pop.lift) + POP_RISE_SPEED * dt
 		if (
 			float(pop.t) <= 0.0

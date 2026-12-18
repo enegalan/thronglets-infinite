@@ -1,0 +1,123 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/presentation/hud/prize_badge.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://c1vwx7dmaoxhm" path="res://resources/ui/hud/gem_frame.png" id="2_plank"]
+[ext_resource type="Texture2D" uid="uid://oiv2t6l46dxg" path="res://resources/ui/hud/gem_icon.png" id="3_gem"]
+[ext_resource type="FontFile" uid="uid://cus5ee42v10g7" path="res://resources/fonts/aline_font.ttf" id="4_font"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_plank"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+texture = ExtResource("2_plank")
+texture_margin_left = 17.0
+texture_margin_top = 5.0
+texture_margin_right = 19.0
+texture_margin_bottom = 5.0
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Badge:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Badge/Panel/Row/Gem:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_show"]
+resource_name = "show"
+length = 0.68
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Badge:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.6, 0.68),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Badge/Panel/Row/Gem:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.27),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(4, 4, 4, 1), Color(4, 4, 4, 1), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_badge"]
+_data = {
+&"RESET": SubResource("Animation_reset"),
+&"show": SubResource("Animation_show")
+}
+
+[node name="PrizeBadge" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1_script")
+
+[node name="Badge" type="Node2D" parent="."]
+scale = Vector2(0.35, 0.35)
+
+[node name="Panel" type="PanelContainer" parent="Badge"]
+offset_left = -48.0
+offset_top = -28.0
+offset_right = 48.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_plank")
+
+[node name="Row" type="HBoxContainer" parent="Badge/Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Gem" type="TextureRect" parent="Badge/Panel/Row"]
+custom_minimum_size = Vector2(17, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_gem")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Amount" type="Label" parent="Badge/Panel/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 16
+text = "+1500"
+vertical_alignment = 1
+
+[node name="Anim" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_badge")
+}

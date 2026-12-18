@@ -1488,6 +1488,7 @@ func place_building(kind: int, x: float, y: float) -> bool:
 		sim.notes.append("SOLO PUEDE HABER UN MERCADO.")
 		return false
 	var node = 0
+	var grade = Catalog.ORE_GRADE_BASIC
 	var ore_feat = {}
 	if kind == Catalog.BLD_MINE or kind == Catalog.BLD_MINE2:
 		if sim.sandbox_mode:
@@ -1499,6 +1500,7 @@ func place_building(kind: int, x: float, y: float) -> bool:
 				sim.sfx_queue.append("error")
 				return false
 			node = sim.building_sim._ore_tier(int(ore_feat.kind))
+			grade = sim.building_sim._ore_grade(int(ore_feat.kind))
 			at = Catalog.snap_world(float(ore_feat.x), float(ore_feat.y))
 	var allow_ore = not ore_feat.is_empty()
 	if (
@@ -1531,6 +1533,8 @@ func place_building(kind: int, x: float, y: float) -> bool:
 		sim.sfx_queue.append("error")
 		return false
 	b.node = node
+	if kind == Catalog.BLD_MINE or kind == Catalog.BLD_MINE2:
+		b.grade = grade
 	if SimSculpture.is_sculpture(kind):
 		sim.sculpture.start_site(b)
 	sim.sfx_queue.append(_place_sfx(kind))

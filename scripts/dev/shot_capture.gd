@@ -22,6 +22,8 @@ const ROUND_SEP_TOL := 0.12
 const FX_WAIT_FRAMES := 24
 ## Effect ticks run when switching effect, before capture frames start.
 const FX_PREROLL_STEPS := 40
+## Age (s) the factory prize badge is held at for its shot: past the fade-in and gem flash.
+const FACTORY_PRIZE_AGE := 0.35
 ## dt (s) per effect pre-roll tick.
 const FX_PREROLL_DT := 0.05
 ## Expected Happy_Walk sprite scale in the ball-kick shot.
@@ -64,6 +66,10 @@ var settings_saved := false
 var sign_saved := false
 ## Whether island overview shot finished before path zoom.
 var path_saved := false
+## Whether the factory pile and prize badge close-up was captured.
+var factory_saved := false
+## Prize pop spawned for the factory shot, kept at FACTORY_PRIZE_AGE until captured.
+var factory_prize: Dictionary = {}
 ## Whether dev-bench FX reference shots all succeeded.
 var fx_saved := false
 ## Index of current effect case in the FX shot suite.
@@ -505,6 +511,27 @@ func tick_shot() -> void:
 				return
 			bubbles_saved = true
 			sim.barks.clear()
+			frames = 0
+			return
+		if not factory_saved:
+			var factory: Dictionary = sim.building_by_id.get(sim.dev.shot_factory, {})
+			if factory.is_empty():
+				factory_saved = true
+				return
+			if frames == 1:
+				sim.dialogue._pop_prize(float(factory.x), float(factory.y), 1500)
+				factory_prize = sim.pops[sim.pops.size() - 1]
+			# Pins the prize mid-hold: slow shot frames would outlive its short life.
+			factory_prize.t = float(factory_prize.life) - FACTORY_PRIZE_AGE
+			main.camera.position = main.cam_rig.to_iso(Vector2(float(factory.x), float(factory.y)))
+			main.cam_rig.set_zoom(4.0)
+			main.world_marks_ui.sync_marks()
+			if frames < 6:
+				return
+			if not save_shot(main.get_viewport(), "res://shots/factory_pile.png"):
+				main.get_tree().quit(1)
+				return
+			factory_saved = true
 			frames = 0
 			return
 		if not path_saved:

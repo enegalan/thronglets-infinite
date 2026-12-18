@@ -230,7 +230,7 @@ The same walkthrough, read at the other half of every minute. It fills the gaps 
 - 52:30 ([screenshot](video-frames/t052-30.jpg)). `We move through the tunnel where the first bones were discovered, and find a strange artefact. It shifts and ripples like water, thou`
 - 53:30 ([screenshot](video-frames/t053-30.jpg)). The world is black and only the console is lit: `flickering in and out of existence so rapidly we appear ghost-like. We suddenly know we must tell them something, but it wi` The dark stretch the first pass only suspected.
 - 54:30 ([screenshot](video-frames/t054-30.jpg)). Gems 487, counter 158; a blue glow on the ground.
-- 56:30 ([screenshot](video-frames/t056-30.jpg)). Gems 543; a pile of colored crystals in a patch of dirt, a `+10` badge and a green bar. This cycle pays ten.
+- 56:30 ([screenshot](video-frames/t056-30.jpg)). Gems 543; a pile of colored crystals in a patch of dirt, a `+10` badge with a log icon and a green bar. The badge is wood from the felled trees, not a factory prize.
 - 57:30 ([screenshot](video-frames/t057-30.jpg)). Gems 333, counter 270; a wide view of the town, and a red X over one of the build buttons.
 - 58:30 ([screenshot](video-frames/t058-30.jpg)). Gems 551; a row of red houses, each with a `FULL` bar over its chimney.
 - 59:30 ([screenshot](video-frames/t059-30.jpg)). `input "less green, I guess." This is an apt observation.`; a white chapel with a golden statue.
@@ -331,9 +331,9 @@ Things that were invisible at the whole-minute marks, or that the first pass rea
 - The window behind the mailbox, with the quest text and the gem bar, that the checklist had as missing. ([33:30](video-frames/t033-30.jpg), [35:30](video-frames/t035-30.jpg))
 - The market building boxed in orange with the cart icon, before the market card appears at 46:00. ([37:30](video-frames/t037-30.jpg))
 - The four ore drawings (coal, green gems, gold, purple crystal) in the console panel. ([39:30](video-frames/t039-30.jpg))
-- The factory cycle pays `+10` in the early pile (56:30) and `+1500` in the late ones (81:30, 82:30), not the `+5000` the first pass saw. ([56:30](video-frames/t056-30.jpg), [81:30](video-frames/t081-30.jpg))
+- The factory cycle pays by ore and factory tier: `+50` on a Mk I with green ore (67:30), `+500` on a Mark II with green ore (80:30), `+1500` on a Mark II with gold and purple ore (81:30, 82:30). Not the `+5000` the first pass saw. The `+10` at 56:30 is a wood badge. ([67:30](video-frames/t067-30.jpg), [80:30](video-frames/t080-30.jpg), [81:30](video-frames/t081-30.jpg))
 - A save icon (floppy disk) in the top bar, next to the menu. ([55:30](video-frames/t055-30.jpg))
-- A yellow level box at the left of the screen, with a number that goes 3, 2, 1. ([64:30](video-frames/t064-30.jpg))
+- A yellow box at the left of the screen, with a factory and hazard stripes, and a number that goes up and down (3, 2, 1, 2, once a red 2). It does not count upgrades; probably a pollution warning (unverified). ([64:30](video-frames/t064-30.jpg), [80:30](video-frames/t080-30.jpg), [81:00](video-frames/t081-00.jpg))
 - `FULL` bars over the factories, and speech bubbles with an item icon (bee, coal, gem). ([58:30](video-frames/t058-30.jpg), [65:30](video-frames/t065-30.jpg), [81:30](video-frames/t081-30.jpg))
 - The masks of the theatre unlock, worn by the thronglets. ([73:30](video-frames/t073-30.jpg))
 - The cannon, on its dark base, next to the purple columns. ([89:30](video-frames/t089-30.jpg))
@@ -511,9 +511,9 @@ Situation → animation for issue #37 is **shipped** in [`thronglet-animations.m
 
 - [x] Column of round yellow and black pieces, with a numbered plate, that leaves the screen (minute 81). (capturas: [81:00](video-frames/t081-00.jpg), [91:00](video-frames/t091-00.jpg))
   - [x] Factory ore pile works (`_factory_pile` / `_push_factory_pile`). Skeletons-as-feedstock not verified against the video column.
-- [ ] Large gem prize per cycle. The pile capture reads `+5000`.
-  - The half-minute marks show `+10` on the early crystal pile and `+1500` on the late factories, so the prize is not a fixed `+5000`. (capturas: [56:30](video-frames/t056-30.jpg), [81:30](video-frames/t081-30.jpg), [82:30](video-frames/t082-30.jpg))
-  - [ ] We have to define the way a factory increases its production. (partial: mk1→mk2 pay/`FACTORY_GEM_PAY`; no floating `+N` prize text, no continuous per-cycle scaling)
+- [x] Large gem prize per cycle. The pile capture reads `+5000`.
+  - The prize depends on ore tier and factory tier: `+50` Mk I with green ore, `+500` Mark II with green ore, `+1500` Mark II with gold/purple ore. The `+10` at 56:30 is a wood badge, not a factory prize. (capturas: [67:30](video-frames/t067-30.jpg), [80:30](video-frames/t080-30.jpg), [81:30](video-frames/t081-30.jpg), [82:30](video-frames/t082-30.jpg))
+  - [x] We have to define the way a factory increases its production. Prize = ore grade value (`FACTORY_ORE_PAY`) × factory multiplier (`FACTORY2_PAY_MULT`); upgrade by replacing Mk I with Mark II (`ITEM_FACTORY2UN`). Each pile token keeps its grade; `PrizeBadge.tscn` shows `+N` fixed over the factory (fade in ~0.10 s, hold ~0.50 s, fade out ~0.08 s, white gem flash ~0.25 s).
 - [x] Factory/mine progress UI: process wedges (`factory_process_progress` / `_sync_factory_mark`) and blue/red capacity bars (`_sync_capacity_marks`). (capturas: [40:30](video-frames/t040-30.jpg), [50:30](video-frames/t050-30.jpg))
   - [x] Factory/mine ON sprite swaps (`*_active.png`) + goo/polluted swaps (`*_goo.png`) for dwell/fancy/theatre/mine/factory; polluted footprint disables the building until mopped.
 - [x] **CANCELLED** ~~`Game Over` from `OverflowException` that leaves the population at 1 and lets play continue. (capturas: [92:00](video-frames/t092-00.jpg))~~

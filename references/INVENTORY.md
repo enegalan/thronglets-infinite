@@ -88,8 +88,8 @@ Refs: [`video-frames/intro-tutorial/`](video-frames/intro-tutorial/). Code: `tut
   - [x] BUG card uses `&&continue`, shows up stuck and glitched, then drops into the middle
 - [x] Market parchment layout (`MarketPanel` / offer rows; cart + orange select on building)
 - [x] Console object drawings (ball / apple / thronglet / ore panels) for some talks — `StoryPanel` (`scenes/hud/StoryPanel.tscn`): thronglet clip, props over its head, ▸ chains, scenes; cues in the talk trees (`panel`); see [story-panels.md](story-panels.md)
-- [ ] Floating `+N` gem prize text on factory cycles
-- [x] Factory pay rates for Infinite — `FACTORY_GEM_PAY` 10 / `FACTORY_GEM_PAY2` 25 (not video `+1500`)
+- [x] Floating `+N` gem prize text on factory cycles — `PrizeBadge` (`scenes/hud/PrizeBadge.tscn`), wood plank + gem icon. Its `show` animation follows the playthrough (Mk I `+50` near 67:29.7, Mark II `+500` near 80:29.9, frame by frame): fixed in place, no scale; fades in over ~0.10 s, holds ~0.50 s, fades out over ~0.08 s (~0.7 s total); the gem starts white and returns to its colour over ~0.25 s
+- [x] Factory pay by ore grade — `FACTORY_ORE_PAY` 10 / 50 / 150 / 500 (basic / super / mega / ultra) on a Mk I, ×`FACTORY2_PAY_MULT` 10 on a Mark II (video: `+50` green Mk I, `+500` green Mark II, `+1500` gold Mark II); the pile, the haul and loose ore show their grade
 - [~] Credits — settings page exists (`settings_credits`); missing green-on-black roll + team/localization list
 
 ### Already done (do not reopen)
