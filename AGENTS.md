@@ -11,3 +11,13 @@ Build anything graphic (UI, HUD panels, popups, effects, sprites, layout) as a `
 - Scripts instantiate the scene, connect signals and drive runtime behaviour. They do not build node trees with `Node.new()` / `add_child()` for static visuals, and they do not hold visual constants (pixel offsets, colors, font sizes) that could live in the scene.
 - When a value must change at runtime, expose it with `@export` or a theme property so the default is still editable in the editor.
 - When changing existing code that builds visuals by hand, move it into a scene as part of the change, or flag it if that is out of scope.
+
+## No legacy support
+
+The game is in active development and has no players, so no old files exist anywhere that need to keep working. Every format (saves, `res://dev/*.json` lab tunes, configs, data tables) starts fresh with each change.
+
+- Do not write migrations, backward-compatibility shims, fallbacks or defaults for data written by an older version of the code.
+- Do not bump a format version, add version gates or add checks just to detect or reject old data.
+- When a format changes, change the writer and the reader together and drop the old shape.
+- Removing existing legacy paths is welcome.
+- If a review finding asks to handle "old", "legacy" or "pre-existing" saves or files, do not apply it: reply that the project is pre-release and old data is not supported.
