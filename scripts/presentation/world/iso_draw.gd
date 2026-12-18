@@ -357,7 +357,8 @@ func effect_look_lift(tune: Dictionary, time: float, phase: float = 0.0) -> floa
 	return sin(time * bob + phase) * amp
 
 
-## Stacks ore sprite layers beside factory [param b] at [param at].
+## Stacks ore sprite layers beside factory [param b] at [param at], each drawn as the
+## ore grade it holds.
 func push_factory_pile(draws: Array, b: Dictionary, at: Vector2) -> void:
 	var stacked := 0
 	var pile = b.get("pile", [])
@@ -368,17 +369,18 @@ func push_factory_pile(draws: Array, b: Dictionary, at: Vector2) -> void:
 	# Right of the factory wall. Layer 0 is the first deposit and stays on the ground.
 	var ore_at := at + ORE_PILE_OFFSET
 	var ore_sy := cam_rig.to_iso(ore_at).y
-	var frame: int = host.anim_frames.prop_frame(Catalog.ICON_ORE_ULTRA)
+	var scale := Catalog.item_sprite_scale(Catalog.ITEM_ORE)
 	# One layer per queued ore. The queue cap is what still fits at the widest zoom.
 	var drawn := mini(stacked, ThrongletSim.FACTORY_QUEUE_CAP)
 	for layer in drawn:
+		var grade := int(pile[layer])
 		push_iso(
 			draws,
 			ore_at,
-			frame,
+			host.anim_frames.prop_frame(Catalog.ore_grade_icon(grade)),
 			Color.WHITE,
 			float(layer) * ORE_PILE_LAYER_LIFT,
-			Catalog.feature_sprite_scale(Catalog.FEAT_ORE_ULTRA),
+			scale,
 			ore_sy + float(drawn - layer) * ORE_PILE_SORT_STEP
 		)
 

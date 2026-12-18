@@ -60,10 +60,11 @@ const FACTORY_WEDGES := 8
 const FACTORY_PROCESS_TIME := 8.0
 ## Duration of one Mk II factory smelt cycle.
 const FACTORY_PROCESS_TIME2 := 4.0
-## Per ore unit spent. Early original cycles paid ~+10; Mk II pays more.
-const FACTORY_GEM_PAY := 10
-## Gems paid per ore when a Mk II factory completes.
-const FACTORY_GEM_PAY2 := 25
+## Gems a Mk I factory pays per ore unit, indexed by ore grade (Catalog.ORE_GRADE_*).
+## The original pays +50 for green ore on a Mk I and +1500 for gold ore on a Mark II.
+const FACTORY_ORE_PAY := [0, 10, 50, 150, 500]
+## Mark II pay over Mk I for the same ore (+50 → +500 for green ore in the original).
+const FACTORY2_PAY_MULT := 10
 ## Chance that a finished factory cycle spills goo (was always on; too aggressive).
 const FACTORY_GOO_CHANCE := 0.025
 ## Ore units stored on one factory. Caps the pile array and the drawn stack.
@@ -401,6 +402,8 @@ var state := PackedInt32Array()
 var carry := PackedInt32Array()
 ## Ore units or stack count for the carried haul per slot.
 var carry_value := PackedInt32Array()
+## Ore grade (Catalog.ORE_GRADE_*) of the ore haul per slot.
+var carry_grade := PackedByteArray()
 ## Cosmetic palette index per slot.
 var tint := PackedInt32Array()
 ## World item id reserved for this agent's current job.

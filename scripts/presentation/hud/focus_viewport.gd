@@ -636,7 +636,7 @@ func focus_draws() -> Array:
 			on_push_shadow.call(
 				shadow_draws, p2, AssetFrames.SHADOW_ITEM, Catalog.item_shadow_scale(int(it.kind))
 			)
-		var item_frame = on_prop_frame.call(Catalog.icon_for_item(int(it.kind)))
+		var item_frame = on_prop_frame.call(Catalog.icon_for_item_entry(it))
 		var item_scale = Catalog.item_sprite_scale(int(it.kind))
 		var item_off = Vector2.ZERO
 		var item_rot = 0.0

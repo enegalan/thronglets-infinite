@@ -5,6 +5,7 @@ const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
 const CapacityBarScene := preload("res://scenes/hud/CapacityBar.tscn")
 const SculptureBarScene := preload("res://scenes/hud/SculptureBar.tscn")
+const PrizeBadgeScene := preload("res://scenes/hud/PrizeBadge.tscn")
 
 ## Draw layers for world marks (higher draws on top).
 const Z_RING := 5
@@ -20,6 +21,8 @@ const BUBBLE_POOL := 3
 const CAP_MARK_POOL := 24
 ## Pooled progress bars over sculpture sites.
 const SCULPTURE_BAR_POOL := 12
+## Prize badges prebuilt for factories finishing cycles; grows when more show at once.
+const PRIZE_BADGE_POOL := 12
 ## Dash segments in the selected-building reach ring.
 const RING_DASHES := 12
 ## Reach ring dash line width (px).
@@ -131,6 +134,8 @@ var _bubble_font: Font
 var cap_bars: Array = []
 ## Pooled SculptureBar.tscn instances.
 var sculpture_bars: Array = []
+## Pooled PrizeBadge.tscn instances.
+var prize_badges: Array = []
 ## Dashed Line2D segments outlining selected building reach ellipses.
 var ring_lines: Array = []
 ## Fullscreen HUD ColorRect toggled during sim glitch events.
@@ -240,6 +245,8 @@ func build_marks() -> void:
 		bubble_tails.append(tail)
 	build_capacity_bars(CAP_MARK_POOL)
 	build_sculpture_bars(SCULPTURE_BAR_POOL)
+	for _i in PRIZE_BADGE_POOL:
+		_add_prize_badge()
 	for _i in RING_DASHES:
 		var dash := Line2D.new()
 		dash.width = RING_WIDTH
@@ -267,6 +274,8 @@ func hide_marks() -> void:
 		(bar as CapacityBar).clear()
 	for bar in sculpture_bars:
 		(bar as SculptureBar).clear()
+	for badge in prize_badges:
+		(badge as PrizeBadge).clear()
 	for line in ring_lines:
 		line.visible = false
 	if bld_card != null:
@@ -347,6 +356,7 @@ func sync_marks() -> void:
 		panel.visible = true
 	sync_capacity_marks(sim, view)
 	sync_sculpture_bars(sim, view)
+	sync_prize_badges(sim, view)
 	var bld: Dictionary = sim.building_by_id.get(host.selected_bld, {})
 	var show_ring := (
 		not bld.is_empty()
@@ -451,6 +461,36 @@ func sync_sculpture_bars(sim: ThrongletSim, view: Rect2) -> void:
 		bar_n += 1
 	for i in range(bar_n, sculpture_bars.size()):
 		(sculpture_bars[i] as SculptureBar).clear()
+
+
+## Adds one PrizeBadge.tscn instance to the pool.
+func _add_prize_badge() -> PrizeBadge:
+	var badge: PrizeBadge = PrizeBadgeScene.instantiate() as PrizeBadge
+	badge.z_index = Z_MARK_FRONT
+	host.add_child(badge)
+	prize_badges.append(badge)
+	return badge
+
+
+## Shows a gem prize badge for every factory prize pop in view.
+func sync_prize_badges(sim: ThrongletSim, view: Rect2) -> void:
+	var badge_n := 0
+	for pop in sim.pops:
+		if str(pop.get("kind", "")) != "prize":
+			continue
+		var origin := Vector2(float(pop.x), float(pop.y))
+		if not view.has_point(origin):
+			continue
+		var badge: PrizeBadge = (
+			prize_badges[badge_n] if badge_n < prize_badges.size() else _add_prize_badge()
+		)
+		var elapsed := float(pop.get("life", 0.0)) - float(pop.t)
+		badge.show_at(
+			host.cam_rig.to_iso(origin), int(pop.get("amount", 0)), elapsed, host.cam_rig.zoom_level
+		)
+		badge_n += 1
+	for i in range(badge_n, prize_badges.size()):
+		(prize_badges[i] as PrizeBadge).clear()
 
 
 ## Slices factory pie texture into wedge textures.

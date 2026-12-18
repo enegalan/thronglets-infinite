@@ -135,6 +135,15 @@ const FEAT_MSTUMP := 18
 ## World feature kind id for monolith-tier mutant nodes.
 const FEAT_MNODE := 19
 
+## Ore grade of the mixed eruption nodes and ore rocks: the red basic ore.
+const ORE_GRADE_BASIC := 1
+## Ore grade of the green super ore clusters.
+const ORE_GRADE_SUPER := 2
+## Ore grade of the gold mega ore clusters.
+const ORE_GRADE_MEGA := 3
+## Ore grade of the purple ultra ore clusters.
+const ORE_GRADE_ULTRA := 4
+
 ## Loose item kind id for edible apples on the ground.
 const ITEM_APPLE := 1
 ## Loose item kind id for kickable amusement balls.
@@ -289,6 +298,8 @@ const ICON_ORE_MEGA := 50
 const ICON_ORE_SUPER := 51
 ## Icon id for ultra ore cluster features.
 const ICON_ORE_ULTRA := 52
+## Icon of one ore unit of each grade, indexed by ORE_GRADE_* (index 0 unused).
+const ORE_GRADE_ICON := [ICON_ORE, ICON_ORE, ICON_ORE_SUPER, ICON_ORE_MEGA, ICON_ORE_ULTRA]
 ## Icon id for carved wood statue placements.
 const ICON_WOOD_STATUE := 53
 ## Icon id for fire hazards and burn barks.
@@ -1197,6 +1208,18 @@ static func icon_for_feature(kind: int, ore: int) -> int:
 ## Maps a loose item kind to its HUD and world icon index.
 static func icon_for_item(kind: int) -> int:
 	return int(_item_val(kind, "icon", ICON_APPLE))
+
+
+## Icon of one ore unit of [param grade].
+static func ore_grade_icon(grade: int) -> int:
+	return int(ORE_GRADE_ICON[clampi(grade, ORE_GRADE_BASIC, ORE_GRADE_ULTRA)])
+
+
+## World icon of loose item [param it]; ore shows its grade.
+static func icon_for_item_entry(it: Dictionary) -> int:
+	if int(it.kind) == ITEM_ORE:
+		return ore_grade_icon(int(it.get("grade", ORE_GRADE_BASIC)))
+	return icon_for_item(int(it.kind))
 
 
 ## Maps a building kind to its placement and UI icon index.

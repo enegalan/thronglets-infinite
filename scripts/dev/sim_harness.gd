@@ -1111,8 +1111,8 @@ func _prep_shot_world() -> void:
 		{"kind": Catalog.FEAT_MSTUMP, "ore": 0},
 		{"kind": Catalog.FEAT_ROCK, "ore": 0},
 		{"kind": Catalog.FEAT_ROCK, "ore": 1},
-		{"kind": Catalog.FEAT_ORE_MEGA, "ore": 3},
-		{"kind": Catalog.FEAT_ORE_SUPER, "ore": 4},
+		{"kind": Catalog.FEAT_ORE_SUPER, "ore": 3},
+		{"kind": Catalog.FEAT_ORE_MEGA, "ore": 4},
 		{"kind": Catalog.FEAT_ORE_ULTRA, "ore": 5},
 		{"kind": Catalog.FEAT_MONOLITH, "ore": 0},
 		{"kind": Catalog.FEAT_FIRE, "ore": 0},
@@ -1351,9 +1351,10 @@ func _smoke_find_spot(kind: int, hints: Array) -> Vector2:
 
 ## Preloads factory pile and buffer for factory visual and smoke checks.
 func _shot_fill_factory(b: Dictionary) -> void:
+	# Six of each grade, basic at the bottom, so the shot shows every ore sprite.
 	var piled: Array = []
 	for n in 24:
-		piled.append(n + 1)
+		piled.append(Catalog.ORE_GRADE_BASIC + n / 6)
 	b.pile = piled
 	b.buffer = piled.size()
 
@@ -1505,12 +1506,17 @@ func _check_factory_fill(errors: Array) -> void:
 			]
 		)
 	)
-	# Pile still stacks beyond the ring; order is FIFO for spend.
+	# Pile still stacks beyond the ring; each token keeps the grade it was hauled with,
+	# and spend is FIFO.
 	factory.buffer = 0
 	factory.pile = []
 	var deposits = sim.FACTORY_WEDGES + 2
+	var want = PackedStringArray()
 	for step in deposits:
-		sim.world_entities._set_carry(i, Catalog.CARRY_ORE, 1)
+		var grade = Catalog.ORE_GRADE_BASIC + step % Catalog.ORE_GRADE_ULTRA
+		want.append(str(grade))
+		sim.world_entities._set_carry(i, Catalog.CARRY_NONE)
+		sim.world_entities._set_carry(i, Catalog.CARRY_ORE, 1, true, grade)
 		sim.pos_x[i] = float(factory.x)
 		sim.pos_y[i] = float(factory.y)
 		sim.agent_tick._deliver(i, sim.MOVE_SPEED, DELIVER_DT)
@@ -1519,17 +1525,22 @@ func _check_factory_fill(errors: Array) -> void:
 	for token in piled:
 		order.append(str(int(token)))
 	print("FACTORY PILE " + " ".join(order))
-	var want = PackedStringArray()
-	for n in deposits:
-		want.append(str(n + 1))
 	if " ".join(order) != " ".join(want):
 		errors.append("factory pile order " + " ".join(order))
-	sim.building_sim._factory_spend(factory)
+	var spent = sim.building_sim._factory_spend(factory)
 	var left: Array = factory.get("pile", [])
-	if left.size() != deposits - 1:
+	if spent != Catalog.ORE_GRADE_BASIC or left.size() != deposits - 1:
 		errors.append("factory pile spend")
-	elif int(left[0]) != 2:
+	elif int(left[0]) != Catalog.ORE_GRADE_SUPER:
 		errors.append("factory pile spend")
+	# Pay: grade value on a Mk I, ten times that on a Mark II.
+	var bs = sim.building_sim
+	if (
+		bs.factory_ore_pay(Catalog.BLD_FACTORY, Catalog.ORE_GRADE_SUPER) != 50
+		or bs.factory_ore_pay(Catalog.BLD_FACTORY2, Catalog.ORE_GRADE_SUPER) != 500
+		or bs.factory_ore_pay(Catalog.BLD_FACTORY2, Catalog.ORE_GRADE_MEGA) != 1500
+	):
+		errors.append("factory ore pay")
 	factory.pile = []
 	factory.buffer = 0
 	var added = 0
