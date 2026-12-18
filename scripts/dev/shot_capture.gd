@@ -531,6 +531,7 @@ func tick_shot() -> void:
 			if not save_shot(main.get_viewport(), "res://shots/factory_pile.png"):
 				main.get_tree().quit(1)
 				return
+			sim.pops.erase(factory_prize)
 			factory_saved = true
 			frames = 0
 			return

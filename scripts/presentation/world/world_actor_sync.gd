@@ -496,7 +496,7 @@ func sync() -> void:
 	var free_at = cam_rig.pointer_world()
 	var hand: Dictionary = sim.player_tools.hand_item()
 	if not hand.is_empty():
-		var hand_frame = host.anim_frames.prop_frame(Catalog.icon_for_item(int(hand.kind)))
+		var hand_frame = host.anim_frames.prop_frame(Catalog.icon_for_item_entry(hand))
 		var hand_scale = Catalog.item_sprite_scale(int(hand.kind))
 		var hand_off = Vector2.ZERO
 		var hand_rot = 0.0
@@ -548,9 +548,7 @@ func sync() -> void:
 			var scooped = sim.item_by_id.get(int(raw), {})
 			if scooped.is_empty() or scooped.dead:
 				continue
-			var scooped_frame = host.anim_frames.prop_frame(
-				Catalog.icon_for_item(int(scooped.kind))
-			)
+			var scooped_frame = host.anim_frames.prop_frame(Catalog.icon_for_item_entry(scooped))
 			var scooped_scale = Catalog.item_sprite_scale(int(scooped.kind))
 			var scooped_off = Vector2.ZERO
 			var scooped_rot = 0.0
