@@ -109,20 +109,18 @@ func _check_stages(sim) -> void:
 	sim.peak = 1
 	_expect_stage(sim, -1, "before first mitosis")
 	sim.peak = 6
+	sim.unlocks.hammer = false
 	sim.unlocks.axe = false
-	_expect_stage(sim, 0, "before the axe")
+	_expect_stage(sim, 0, "before the hammer")
+	sim.unlocks.hammer = true
+	_expect_stage(sim, 1, "hammer, no axe")
 	sim.unlocks.axe = true
-	_expect_stage(sim, 1, "axe, no roundabout")
-	var b: Dictionary = sim.world_entities._add_building(Catalog.BLD_ROUND, 300.0, 300.0)
-	if b.is_empty():
-		errors.append("could not place a roundabout")
-	_expect_stage(sim, 2, "roundabout built")
+	_expect_stage(sim, 2, "axe unlocked")
 	sim.part_two = true
 	_expect_stage(sim, -1, "part two")
 	sim.part_two = false
-	if not b.is_empty():
-		b.dead = true
 	sim.unlocks.axe = false
+	sim.unlocks.hammer = false
 
 
 ## Compares passive_stage with the expected pool index.
@@ -165,6 +163,8 @@ func _check_spawn(sim) -> void:
 		most = maxi(most, sim.barks.size())
 	if lines.is_empty():
 		errors.append("no passive line spawned in stage 0")
+	if lines.size() > 1:
+		errors.append("stage 0 spoke too often in 20 s: %d" % lines.size())
 	if most > sim.dialogue.BARKS_MAX:
 		errors.append("barks over cap: %d" % most)
 	var pool := {}

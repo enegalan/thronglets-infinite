@@ -1,11 +1,38 @@
 class_name CinematicLabTune
 
-## Cinematic sequence lab. Saved to res://dev/cinematic_lab.json.
+## Cinematic and story lab. Saved to res://dev/cinematic_lab.json.
 
 const PATH := "res://dev/cinematic_lab.json"
 ## Preview id injected into ThrongCinematics.lab_override while the lab plays.
 const PREVIEW_ID := "_lab_preview"
+## Lab scene id for the hello wood-frame / console cinematic.
+const HELLO_ID := "story_hello"
 const VERSION := 1
+## Default talk cast: hello matches the five thronglets of the reference.
+const HELLO_CAST := 5
+const TALK_CAST := 3
+const CAST_MAX := 8
+## Step kinds a scene can hold.
+const STEP_TYPES := ["clip", "glitch", "frame", "console", "line", "choices", "choice", "wait"]
+## Pause after a typed dialogue line before the next one, when the line has no hold.
+const DEFAULT_LINE_HOLD := 3.2
+## Typewriter speed for talks that have no cinematic line step.
+const DEFAULT_LINE_CPS := 18.0
+## Hello formation offsets from the still subject (world units). 3 front + 2 back.
+const HELLO_DEST := [
+	[0.0, 0.0],
+	[-22.0, 0.0],
+	[22.0, 0.0],
+	[-11.0, -16.0],
+	[12.0, -16.0],
+]
+
+## Loaded cinematic_lab.json (or from_code). Empty until reload().
+static var live: Dictionary = {}
+## Lab preview: run the talk step player even when the scene has no staging.
+static var force_scene := false
+## Lab preview: last step index to play, or -1 to run the rest of the scene.
+static var preview_last := -1
 
 ## Doc lines for sequences seeded from the current SEQUENCES const.
 const SEED_DOCS := {
@@ -23,15 +50,17 @@ const SEED_DOCS := {
 	"_probe_who": "Probe-only: speaker who vs swarm idle.",
 	"_probe_who_index": "Probe-only: int who index (assumes first spawn slot 0 after reset).",
 	"_probe_move": "Probe-only: speaker walks a short beat move then holds.",
+	"story_hello":
+	"Hello: glitch, wood frame, subject still, joiners walk in on clip dests, talk clips, console.",
 }
 
 
 ## Empty lab config shell.
 static func defaults() -> Dictionary:
-	return {"version": VERSION, "sequences": {}}
+	return {"version": VERSION, "sequences": {}, "beats": []}
 
 
-## Builds a lab config from ThrongCinematics.SEQUENCES (runtime code).
+## Builds a lab config from ThrongCinematics.SEQUENCES, StoryBeats and the story talk scenes.
 static func from_code() -> Dictionary:
 	var sequences := {}
 	for id in ThrongCinematics.SEQUENCES.keys():
@@ -44,17 +73,272 @@ static func from_code() -> Dictionary:
 			"doc": str(SEED_DOCS.get(str(id), "")),
 			"beats": beats,
 		}
-	return {"version": VERSION, "sequences": sequences}
+	for event in talk_events():
+		var talk_id := str(event)
+		sequences[talk_id] = {
+			"doc":
+			str(
+				(
+					SEED_DOCS
+					. get(
+						talk_id,
+						"Story talk. Empty until the lab adds cinematic steps; play paces the console lines."
+					)
+				)
+			),
+			"beats": hello_steps() if talk_id == HELLO_ID else [],
+			"cast": HELLO_CAST if talk_id == HELLO_ID else TALK_CAST,
+			"subject": 0,
+		}
+	var story: Array = []
+	for beat in StoryBeats.BEATS:
+		story.append(_normalize_story(beat))
+	return {"version": VERSION, "sequences": sequences, "beats": story}
+
+
+## Hello cinematic as typed steps (reference 11:19–11:44).
+## 10:30–11:18 is colony wander; the staged scene starts at the glitch.
+static func hello_steps() -> Array:
+	return [
+		{"type": "glitch", "dur": 0.25, "force": 0.9},
+		{"type": "frame", "dur": 0.5, "on": true},
+		_hello_clip(
+			0.8,
+			[
+				_hello_track(0, "ThrongA_Talk", HELLO_DEST[0]),
+				_hello_track(1, "ThrongA_Default"),
+				_hello_track(2, "ThrongA_Default"),
+				_hello_track(3, "ThrongA_Default"),
+				_hello_track(4, "ThrongA_Default"),
+			]
+		),
+		_hello_clip(
+			1.0,
+			[
+				_hello_track(0, "ThrongA_Talk", HELLO_DEST[0]),
+				_hello_track(1, "ThrongA_Default", HELLO_DEST[1]),
+				_hello_track(2, "ThrongA_Default", HELLO_DEST[2]),
+				_hello_track(3, "ThrongA_Default"),
+				_hello_track(4, "ThrongA_Default"),
+			]
+		),
+		_hello_clip(
+			0.9,
+			[
+				_hello_track(0, "ThrongA_Talk", HELLO_DEST[0]),
+				_hello_track(1, "ThrongA_Talk", HELLO_DEST[1]),
+				_hello_track(2, "ThrongA_Talk", HELLO_DEST[2]),
+				_hello_track(3, "ThrongA_Default", HELLO_DEST[3]),
+				_hello_track(4, "ThrongA_Default"),
+			]
+		),
+		_hello_clip(
+			0.4,
+			[
+				_hello_track(0, "ThrongA_Talk", HELLO_DEST[0]),
+				_hello_track(1, "ThrongA_Talk", HELLO_DEST[1]),
+				_hello_track(2, "ThrongA_Talk_Blink_Spritesheet", HELLO_DEST[2]),
+				_hello_track(3, "ThrongA_Talk", HELLO_DEST[3]),
+				_hello_track(4, "ThrongA_Default"),
+			]
+		),
+		_hello_clip(
+			0.9,
+			[
+				_hello_track(0, "ThrongA_Talk", HELLO_DEST[0]),
+				_hello_track(1, "ThrongA_Talk", HELLO_DEST[1]),
+				_hello_track(2, "ThrongA_Talk", HELLO_DEST[2]),
+				_hello_track(3, "ThrongA_Talk", HELLO_DEST[3]),
+				_hello_track(4, "ThrongA_Default", HELLO_DEST[4]),
+			]
+		),
+		_hello_hold("ThrongA_Talk", 1.5),
+		_hello_hold("ThrongA_Talk_Blink_Spritesheet", 0.4),
+		_hello_hold("ThrongA_Talk", 1.5),
+		_hello_hold("ThrongA_Talk_Blink_Spritesheet", 0.4),
+		_hello_hold("ThrongA_Talk", 0.6),
+		{"type": "glitch", "dur": 0.7, "force": 0.9},
+		{"type": "console", "dur": 0.0},
+		{"type": "line", "cps": 18.0, "dur": 3.2, "loop": true},
+		{"type": "choices"},
+	]
+
+
+## Gaze events that open a story talk (beat events and reminder nags).
+static func talk_events() -> Array:
+	var seen := {}
+	var out: Array = []
+	for beat in StoryBeats.BEATS:
+		_add_event(out, seen, str(beat.get("event", "")))
+		for nag in beat.get("nags", []):
+			if nag is Dictionary:
+				_add_event(out, seen, str(nag.get("event", "")))
+	return out
+
+
+static func _add_event(out: Array, seen: Dictionary, event: String) -> void:
+	if event == "" or seen.has(event):
+		return
+	seen[event] = true
+	out.append(event)
 
 
 ## Loads cinematic_lab.json (or [param path]), or seeds from code when missing/invalid.
+## Code scenes missing from the file are added so a new cinematic still shows in the lab.
 static func load_saved(path: String = PATH) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return from_code()
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return from_code()
-	return _normalize(parsed)
+	return _merge_code(_normalize(parsed))
+
+
+## Reloads the live tune used by play. Probes keep code defaults.
+static func reload() -> void:
+	live = load_saved()
+
+
+## Live config, loading it on first use.
+static func live_cfg() -> Dictionary:
+	if live.is_empty():
+		reload()
+	return live
+
+
+## True when play should read the lab JSON instead of code defaults.
+static func use_saved() -> bool:
+	var loop := Engine.get_main_loop()
+	if loop == null or not (loop is SceneTree):
+		return false
+	var tree: SceneTree = loop
+	if tree.get_script() != null:
+		return false
+	var sim := tree.root.get_node_or_null("ThrongletSimServer")
+	if sim != null and bool(sim.testing):
+		return false
+	return true
+
+
+## Saved beat list for [param id], or empty when play should use code.
+static func saved_beats(id: String) -> Array:
+	if not use_saved():
+		return []
+	var cfg := live_cfg()
+	if not cfg.get("sequences", {}).has(id):
+		return []
+	return beats_of(cfg, id)
+
+
+## True when the live JSON owns [param id], including an empty beat list.
+static func has_saved_seq(id: String) -> bool:
+	if not use_saved():
+		return false
+	return live_cfg().get("sequences", {}).has(id)
+
+
+## Story beats play walks: lab JSON when saved, otherwise StoryBeats.BEATS.
+static func story_beats() -> Array:
+	if not use_saved():
+		return StoryBeats.BEATS
+	var beats: Variant = live_cfg().get("beats", [])
+	if typeof(beats) != TYPE_ARRAY or (beats as Array).is_empty():
+		return StoryBeats.BEATS
+	return beats
+
+
+## Step list for a talk or clip scene [param id].
+static func steps_for(id: String) -> Array:
+	if use_saved() and live_cfg().get("sequences", {}).has(id):
+		return beats_of(live_cfg(), id)
+	var seeded := from_code()
+	if seeded.sequences.has(id):
+		return beats_of(seeded, id)
+	return []
+
+
+## Console pacing for a talk with no authored cinematic steps.
+static func dialogue_steps() -> Array:
+	return [
+		{"type": "console", "dur": 0.0},
+		{"type": "line", "cps": DEFAULT_LINE_CPS, "dur": DEFAULT_LINE_HOLD, "loop": true},
+		{"type": "choices"},
+	]
+
+
+## Steps play walks: authored scene steps, or dialogue pacing when the talk has none.
+static func play_steps(id: String) -> Array:
+	var steps := steps_for(id)
+	if steps.is_empty() and (id == HELLO_ID or talk_events().has(id)):
+		return dialogue_steps()
+	return steps
+
+
+## True when [param id] is a story-talk scene (typed steps, not a clip-only sequence).
+static func is_talk_scene(id: String, cfg: Dictionary = {}) -> bool:
+	var steps: Array = beats_of(cfg, id) if not cfg.is_empty() else steps_for(id)
+	for step in steps:
+		if str(step.get("type", "clip")) != "clip":
+			return true
+	return id == HELLO_ID or talk_events().has(id)
+
+
+## True when the talk uses the part-two picture panel (CH02 trees), not the wood frame.
+static func talk_uses_panel(event: String) -> bool:
+	DialogueBook.ensure()
+	return DialogueBook.tree_id_for(event).begins_with("CH02")
+
+
+## True when play should run the talk cinematic: the scene has a staging step.
+static func has_staging(id: String, cfg: Dictionary = {}) -> bool:
+	var steps: Array = beats_of(cfg, id) if not cfg.is_empty() else steps_for(id)
+	for step in steps:
+		var kind := str(step.get("type", "clip"))
+		if kind == "clip" or kind == "glitch" or kind == "frame":
+			return true
+	return false
+
+
+## Story wait for [param id], or [param fallback] from StoryBeats.
+static func wait_of(id: String, fallback: float) -> float:
+	if not use_saved():
+		return fallback
+	for beat in story_beats():
+		if str(beat.get("id", "")) == id:
+			return float(beat.get("wait", fallback))
+	return fallback
+
+
+## Frame grow time of the talk scene [param id], or FrameMorph.TIME.
+static func frame_dur(id: String) -> float:
+	for step in steps_for(id):
+		if str(step.get("type", "")) == "frame":
+			return float(step.get("dur", 0.5))
+	return 0.5
+
+
+## Typewriter speed of the talk scene [param id].
+static func line_cps(id: String) -> float:
+	for step in steps_for(id):
+		if str(step.get("type", "")) == "line":
+			return float(step.get("cps", 18.0))
+	return 18.0
+
+
+## Adds code scenes and story beats the saved file does not have yet.
+static func _merge_code(cfg: Dictionary) -> Dictionary:
+	var seeded := from_code()
+	var sequences: Dictionary = cfg.get("sequences", {})
+	for id in seeded.sequences.keys():
+		if not sequences.has(id):
+			sequences[id] = seeded.sequences[id]
+		elif talk_events().has(str(id)) and beats_of({"sequences": sequences}, str(id)).is_empty():
+			sequences[id] = seeded.sequences[id]
+	cfg["sequences"] = sequences
+	var beats: Array = cfg.get("beats", []) if cfg.get("beats", []) is Array else []
+	if beats.is_empty():
+		cfg["beats"] = seeded.beats
+	return cfg
 
 
 ## Writes a lab config dictionary to [param path]. Returns the absolute path, or "".
@@ -90,6 +374,15 @@ static func beats_of(cfg: Dictionary, id: String) -> Array:
 	return out
 
 
+## Clip-only steps of [param steps], for the cinematic sequence player.
+static func clip_beats(steps: Array) -> Array:
+	var out: Array = []
+	for step in steps:
+		if typeof(step) == TYPE_DICTIONARY and str(step.get("type", "clip")) == "clip":
+			out.append(step)
+	return out
+
+
 ## Ordered sequence ids (stable Dictionary order).
 static func ids_of(cfg: Dictionary) -> Array:
 	var sequences: Variant = cfg.get("sequences", {})
@@ -98,6 +391,18 @@ static func ids_of(cfg: Dictionary) -> Array:
 	var out: Array = []
 	for id in sequences.keys():
 		out.append(str(id))
+	return out
+
+
+## Story beat list in [param cfg].
+static func story_of(cfg: Dictionary) -> Array:
+	var beats: Variant = cfg.get("beats", [])
+	if typeof(beats) != TYPE_ARRAY:
+		return []
+	var out: Array = []
+	for raw in beats:
+		if typeof(raw) == TYPE_DICTIONARY:
+			out.append(_normalize_story(raw))
 	return out
 
 
@@ -124,13 +429,81 @@ static func _normalize(cfg: Dictionary) -> Dictionary:
 			for raw in beats_src:
 				if typeof(raw) == TYPE_DICTIONARY:
 					beats.append(_normalize_beat(raw))
-			sequences[key] = {"doc": doc, "beats": beats}
-	return {"version": VERSION, "sequences": sequences}
+			var saved := {"doc": doc, "beats": beats}
+			if typeof(row) == TYPE_DICTIONARY and (row.has("cast") or talk_events().has(key)):
+				var fallback := HELLO_CAST if key == HELLO_ID else TALK_CAST
+				var cast_n := clampi(int(row.get("cast", fallback)), 1, CAST_MAX)
+				saved["cast"] = cast_n
+				saved["subject"] = clampi(int(row.get("subject", 0)), 0, cast_n - 1)
+			sequences[key] = saved
+	return {"version": VERSION, "sequences": sequences, "beats": story_of(cfg)}
 
 
-## One beat with required keys and optional once/run/move/face.
+## One typed step. Missing type is a clip, so SEQUENCES rows stay valid.
 static func _normalize_beat(raw: Dictionary) -> Dictionary:
+	var kind := str(raw.get("type", "")).strip_edges().to_lower()
+	if kind == "" or kind == "clip":
+		return _normalize_clip(raw)
+	if not STEP_TYPES.has(kind):
+		kind = "wait"
+	match kind:
+		"glitch":
+			return {
+				"type": "glitch",
+				"dur": float(raw.get("dur", 0.25)),
+				"force": float(raw.get("force", 0.9)),
+			}
+		"frame":
+			return {
+				"type": "frame",
+				"dur": float(raw.get("dur", 0.5)),
+				"on": bool(raw.get("on", true)),
+			}
+		"console":
+			return {"type": "console", "dur": float(raw.get("dur", 0.0))}
+		"line":
+			var line := {
+				"type": "line",
+				"cps": float(raw.get("cps", 18.0)),
+				"dur": float(raw.get("dur", 3.2)),
+			}
+			var text := str(raw.get("text", "")).strip_edges()
+			if text != "":
+				line["text"] = text
+			if bool(raw.get("loop", false)):
+				line["loop"] = true
+			var line_node := str(raw.get("node", "")).strip_edges()
+			if line_node != "":
+				line["node"] = line_node
+			return line
+		"choices":
+			return {"type": "choices"}
+		"choice":
+			var indexes: Array = []
+			var raw_indexes: Variant = raw.get("indexes", [])
+			if typeof(raw_indexes) == TYPE_ARRAY:
+				for item in raw_indexes:
+					indexes.append(int(item))
+			if indexes.is_empty():
+				indexes.append(int(raw.get("index", 0)))
+			var choice := {
+				"type": "choice",
+				"dur": float(raw.get("dur", 0.0)),
+				"index": int(indexes[0]),
+				"indexes": indexes,
+			}
+			var choice_node := str(raw.get("node", "")).strip_edges()
+			if choice_node != "":
+				choice["node"] = choice_node
+			return choice
+		_:
+			return {"type": "wait", "dur": float(raw.get("dur", 1.0))}
+
+
+## One clip beat with required keys and optional once/run/move/face.
+static func _normalize_clip(raw: Dictionary) -> Dictionary:
 	var beat := {
+		"type": "clip",
 		"clip": str(raw.get("clip", "ThrongA_Default")),
 		"dur": float(raw.get("dur", 0.0)),
 		"who": _normalize_who(raw.get("who", "all")),
@@ -149,6 +522,126 @@ static func _normalize_beat(raw: Dictionary) -> Dictionary:
 	var face := _normalize_face(raw.get("face", ""))
 	if face != "":
 		beat["face"] = face
+	var tracks_raw: Variant = raw.get("tracks", [])
+	if typeof(tracks_raw) == TYPE_ARRAY and not (tracks_raw as Array).is_empty():
+		var tracks: Array = []
+		for item in tracks_raw:
+			if typeof(item) == TYPE_DICTIONARY:
+				tracks.append(_normalize_track(item))
+		if not tracks.is_empty():
+			beat["tracks"] = tracks
+			beat["clip"] = str(tracks[0].get("clip", beat["clip"]))
+			beat["who"] = tracks[0].get("who", 0)
+	return beat
+
+
+## One per-thronglet clip track. who is the cast index.
+static func _normalize_track(raw: Dictionary) -> Dictionary:
+	var track := {
+		"who": int(raw.get("who", 0)),
+		"clip": str(raw.get("clip", "ThrongA_Default")),
+	}
+	if bool(raw.get("once", false)):
+		track["once"] = true
+	if bool(raw.get("run", false)):
+		track["run"] = true
+	if raw.has("move"):
+		var move: Variant = raw.get("move")
+		if typeof(move) == TYPE_ARRAY and move.size() >= 2:
+			track["move"] = [float(move[0]), float(move[1])]
+	if raw.has("dest"):
+		var dest: Variant = raw.get("dest")
+		if typeof(dest) == TYPE_ARRAY and dest.size() >= 2:
+			track["dest"] = [float(dest[0]), float(dest[1])]
+	var face := _normalize_face(raw.get("face", ""))
+	if face != "":
+		track["face"] = face
+	return track
+
+
+## One hello clip track. dest is a world offset from the still subject.
+static func _hello_track(who: int, clip: String, dest: Array = []) -> Dictionary:
+	var track := {"who": who, "clip": clip, "face": "down"}
+	if dest.size() >= 2:
+		track["dest"] = [float(dest[0]), float(dest[1])]
+	return track
+
+
+## Hello clip step from per-thronglet tracks.
+static func _hello_clip(dur: float, tracks: Array) -> Dictionary:
+	var clip := "ThrongA_Default"
+	if not tracks.is_empty() and typeof(tracks[0]) == TYPE_DICTIONARY:
+		clip = str(tracks[0].get("clip", clip))
+	return {"type": "clip", "clip": clip, "dur": dur, "who": 0, "tracks": tracks}
+
+
+## Formation hold: every hello thronglet stays on its dest with [param clip].
+static func _hello_hold(clip: String, dur: float) -> Dictionary:
+	var tracks: Array = []
+	for i in HELLO_CAST:
+		var pose := clip
+		if clip.begins_with("ThrongA_Talk_Blink") and i % 2 == 0:
+			pose = "ThrongA_Talk"
+		elif clip == "ThrongA_Talk" and i % 2 == 1:
+			pose = "ThrongA_Talk_Blink_Spritesheet"
+		tracks.append(_hello_track(i, pose, HELLO_DEST[i]))
+	return _hello_clip(dur, tracks)
+
+
+## Scene row for [param id] from play JSON or code defaults.
+static func scene_row(id: String) -> Dictionary:
+	if use_saved() and live_cfg().get("sequences", {}).has(id):
+		var live_row: Variant = live_cfg().sequences[id]
+		return live_row if typeof(live_row) == TYPE_DICTIONARY else {}
+	var seeded := from_code()
+	if seeded.sequences.has(id):
+		return seeded.sequences[id]
+	return {}
+
+
+## How many thronglets a talk scene stages.
+static func scene_cast(id: String) -> int:
+	var row := scene_row(id)
+	var fallback := HELLO_CAST if id == HELLO_ID else TALK_CAST
+	return clampi(int(row.get("cast", fallback)), 1, CAST_MAX)
+
+
+## Cast index of the still subject the wood frame opens on.
+static func scene_subject(id: String) -> int:
+	var cast_n := scene_cast(id)
+	return clampi(int(scene_row(id).get("subject", 0)), 0, cast_n - 1)
+
+
+## One story beat with the StoryBeats keys the walker reads.
+static func _normalize_story(raw: Dictionary) -> Dictionary:
+	var beat := {
+		"id": str(raw.get("id", "")),
+		"event": str(raw.get("event", "")),
+		"when": str(raw.get("when", "time")),
+		"wait": float(raw.get("wait", 0.0)),
+		"then": str(raw.get("then", "")),
+	}
+	if raw.has("n"):
+		beat["n"] = int(raw.get("n", 0))
+	if raw.has("kind"):
+		var kind: Variant = raw.get("kind")
+		if typeof(kind) == TYPE_INT or typeof(kind) == TYPE_FLOAT:
+			beat["kind"] = int(kind)
+		elif str(kind).is_valid_int():
+			beat["kind"] = int(kind)
+		else:
+			beat["kind"] = str(kind)
+	if raw.has("skip"):
+		beat["skip"] = float(raw.get("skip", 0.0))
+	var nags: Array = []
+	for nag in raw.get("nags", []):
+		if nag is Dictionary:
+			nags.append({"event": str(nag.get("event", "")), "t": float(nag.get("t", 0.0))})
+	if not nags.is_empty():
+		beat["nags"] = nags
+	var goal: Variant = raw.get("goal", [])
+	if typeof(goal) == TYPE_ARRAY and (goal as Array).size() >= 2:
+		beat["goal"] = [str(goal[0]), int(goal[1])]
 	return beat
 
 

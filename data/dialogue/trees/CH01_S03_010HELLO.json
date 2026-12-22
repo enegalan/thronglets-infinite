@@ -1,51 +1,245 @@
 {
   "id": "CH01_S03_010HELLO",
-  "source": "CH01_S03_010HELLO",
-  "status": "curated",
-  "start": "n0",
   "nodes": {
     "n0": {
-      "lines": [
-        {"who": "them", "text": "ERROR 0B FORMATO NO VÁLIDO"},
-        {"who": "them", "text": "printf(\"hola??\")"},
-        {"who": "them", "text": "hola??"},
-        {"who": "them", "text": "¿escuchas???"}
-      ],
       "choices": [
-        {"label": "Sí.", "next": "n1", "moral": 1, "mutate": "care"},
-        {"label": "¿Quién es?", "next": "n1", "moral": 0, "mutate": ""}
+        {
+          "hook": 1.0,
+          "label": "Sí.",
+          "moral": 1.0,
+          "mutate": "care",
+          "next": "n1"
+        },
+        {
+          "hook": 1.0,
+          "label": "¿Quién es?",
+          "moral": 0.0,
+          "mutate": "",
+          "next": "n1"
+        }
+      ],
+      "lines": [
+        {
+          "hold": 3.2,
+          "text": "ERROR 0B FORMATO NO VÁLIDO",
+          "who": "them"
+        },
+        {
+          "hold": 3.2,
+          "hook": true,
+          "tap": true,
+          "text": "printf(\"hola??\")",
+          "who": "them"
+        },
+        {
+          "hold": 3.2,
+          "text": "hola??",
+          "who": "them"
+        },
+        {
+          "hold": 3.2,
+          "tap": true,
+          "text": "¿escuchas???",
+          "who": "them"
+        }
       ]
     },
     "n1": {
-      "lines": [
-        {"who": "them", "text": "somos tropel {note}"},
-        {"who": "them", "text": "nosotros aprender tu {abc}"},
-        {"who": "them", "text": "creador dejar {bug} para nosotros"},
-        {"who": "them", "text": "ayudar encontrar???"}
-      ],
       "choices": [
-        {"label": "¡Por supuesto!", "next": "n_help", "moral": 1, "mutate": "care"},
-        {"label": "Cuéntame más...", "next": "n_more", "moral": 0, "mutate": ""}
+        {
+          "hook": 1.0,
+          "label": "¡Por supuesto!",
+          "moral": 1.0,
+          "mutate": "care",
+          "next": "n_help"
+        },
+        {
+          "hook": 1.0,
+          "label": "Cuéntame más...",
+          "moral": 0.0,
+          "mutate": "",
+          "next": "n_more"
+        }
+      ],
+      "lines": [
+        {
+          "hold": 3.2,
+          "tap": true,
+          "text": "somos tropel {note}",
+          "who": "them"
+        },
+        {
+          "hold": 3.2,
+          "hook": true,
+          "tap": true,
+          "text": "nosotros aprender tu {abc}",
+          "who": "them"
+        },
+        {
+          "hold": 3.2,
+          "hook": true,
+          "text": "creador dejar {bug} para nosotros",
+          "who": "them"
+        },
+        {
+          "hold": 3.2,
+          "tap": true,
+          "text": "ayudar encontrar???",
+          "who": "them"
+        }
       ]
     },
-    "n_more": {
-      "lines": [
-        {"who": "them", "text": "procesar \"más\" ///"},
-        {"who": "them", "text": "ERROR 11 FUNCIÓN NO VÁLIDA"},
-        {"who": "them", "text": "tu ayudar nosotros conseguir???"}
-      ],
+    "n_again": {
       "choices": [
-        {"label": "Supongo que puedo ayudar.", "next": "n_help", "moral": 1, "mutate": "care"},
-        {"label": "No, gracias.", "next": "", "moral": -1, "mutate": "numb"}
+        {
+          "label": "¡Sí, ya entendí!",
+          "moral": 0.0,
+          "mutate": "",
+          "next": "n_reask"
+        },
+        {
+          "label": "¿Van a aceptar un no como respuesta?",
+          "moral": -1.0,
+          "mutate": "numb",
+          "next": "n_reask"
+        }
+      ],
+      "lines": [
+        {
+          "hold": 3.2,
+          "text": "ERROR 11 FUNCIÓN NO VÁLIDA",
+          "who": "them"
+        },
+        {
+          "hold": 3.2,
+          "text": "{angry} {angry} {angry}",
+          "who": "them"
+        },
+        {
+          "hold": 3.2,
+          "text": "hola??",
+          "who": "them"
+        },
+        {
+          "hold": 3.2,
+          "text": "tùù,,,",
+          "who": "them"
+        },
+        {
+          "hold": 3.2,
+          "text": "¿escuchas???",
+          "who": "them"
+        }
       ]
     },
     "n_help": {
       "lines": [
-        {"who": "them", "text": "{happy} {happy} {happy}"},
-        {"who": "them", "text": "creador dejar {bug}"},
-        {"who": "them", "text": "{name} ayudar multiplicar {thronglet}"},
-        {"who": "them", "text": "nosotros {eyes}.., buscar {bug}"}
+        {
+          "hold": 3.2,
+          "hook": true,
+          "tap": true,
+          "text": "{happy} {happy} {happy}",
+          "who": "them"
+        },
+        {
+          "hold": 3.2,
+          "hook": true,
+          "tap": true,
+          "text": "creador dejar {bug}",
+          "who": "them"
+        },
+        {
+          "hold": 3.2,
+          "hook": true,
+          "tap": true,
+          "text": "{name} ayudar multiplicar {thronglet}",
+          "who": "them"
+        },
+        {
+          "hold": 3.2,
+          "tap": true,
+          "text": "nosotros {eyes}.., buscar {bug}",
+          "who": "them"
+        }
+      ]
+    },
+    "n_more": {
+      "choices": [
+        {
+          "label": "¡Está bien!",
+          "moral": 1.0,
+          "mutate": "care",
+          "next": "n_help"
+        },
+        {
+          "label": "No, gracias.",
+          "moral": -1.0,
+          "mutate": "numb",
+          "next": "n_again"
+        }
+      ],
+      "lines": [
+        {
+          "hold": 3.2,
+          "text": "procesar \"más\" ///",
+          "who": "them"
+        },
+        {
+          "hold": 3.2,
+          "text": "creador dejar {bug} para nosotros...",
+          "who": "them"
+        },
+        {
+          "hold": 3.2,
+          "text": "tu ayudar nosotros conseguir??? {eyes}",
+          "who": "them"
+        }
+      ]
+    },
+    "n_reask": {
+      "choices": [
+        {
+          "label": "Supongo que puedo ayudar.",
+          "moral": 1.0,
+          "mutate": "care",
+          "next": "n_help"
+        }
+      ],
+      "lines": [
+        {
+          "hold": 3.2,
+          "text": "ERROR 0B FORMATO NO VÁLIDO",
+          "who": "them"
+        },
+        {
+          "hold": 3.2,
+          "text": "nosotros aprender tu {abc}",
+          "who": "them"
+        },
+        {
+          "hold": 3.2,
+          "text": "ahora",
+          "who": "them"
+        },
+        {
+          "hold": 3.2,
+          "text": "{thronglet} {thronglet} {thronglet} necesitar ayuda",
+          "who": "them"
+        },
+        {
+          "hold": 3.2,
+          "text": "creador dejar {bug} para nosotros",
+          "who": "them"
+        },
+        {
+          "hold": 3.2,
+          "text": "tu ayudar con {eyes}",
+          "who": "them"
+        }
       ]
     }
-  }
+  },
+  "source": "CH01_S03_010HELLO",
+  "start": "n0",
+  "status": "curated"
 }

@@ -24,20 +24,28 @@ var counts := {}
 ## The current beat's talk was asked in a saved game and not answered: it opens again
 ## without waiting for the beat's condition.
 var reask := false
+## Hello's wait has started: the hammer is unlocked and `waited` counts from that moment.
+var armed := false
 
 
 func _init(sim_ref) -> void:
 	sim = sim_ref
 
 
+## Beats the walker uses: lab JSON when play has saved one, otherwise StoryBeats.BEATS.
+func beats() -> Array:
+	return CinematicLabTune.story_beats()
+
+
 ## True once every beat has played.
 func over() -> bool:
-	return step >= StoryBeats.BEATS.size()
+	return step >= beats().size()
 
 
 ## Current beat, or empty once the story is over.
 func beat() -> Dictionary:
-	return {} if over() else StoryBeats.BEATS[step]
+	var list := beats()
+	return {} if step < 0 or step >= list.size() else list[step]
 
 
 ## Id of the current beat, or empty once the story is over.
@@ -47,7 +55,7 @@ func beat_id() -> String:
 
 ## True once the beat named [param id] has played.
 func passed(id: String) -> bool:
-	var i := StoryBeats.index_of(id)
+	var i := _index_of(id)
 	return i >= 0 and step > i
 
 
@@ -79,8 +87,15 @@ func tick(delta: float) -> void:
 		elif asked_t >= LOST_TALK_T and not _talk_waiting(event):
 			_finish()
 		return
+	# Hello waits 40 s after the hammer, not from the moment the beat starts.
+	if str(b.get("id", "")) == "hello" and not reask:
+		if not _met(b):
+			return
+		if not armed:
+			armed = true
+			waited = 0.0
 	waited += delta
-	if waited < float(b.get("wait", 0.0)):
+	if waited < CinematicLabTune.wait_of(str(b.get("id", "")), float(b.get("wait", 0.0))):
 		return
 	if reask or _met(b):
 		_open(b)
@@ -100,8 +115,6 @@ func _met(b: Dictionary) -> bool:
 	match str(b.get("when", "")):
 		"peak":
 			return sim.peak >= n
-		"care":
-			return sim.peak >= StoryBeats.CARE_PEAK and sim.living >= StoryBeats.CARE_LIVING
 		"monolith":
 			return bool(sim.monolith_tier_spawned.get(n, false))
 		"unlocked":
@@ -146,6 +159,7 @@ func _finish() -> void:
 	asked = false
 	asked_t = 0.0
 	reask = false
+	armed = false
 	_act(str(b.get("then", "")))
 
 
@@ -154,6 +168,8 @@ func _act(what: String) -> void:
 	match what:
 		"part_two":
 			sim.island_gen.expand_super_island(true, false)
+		"grant_axe":
+			sim.dialogue._grant("axe")
 		"grant_flower":
 			sim.dialogue._grant("flower")
 		"grant_sculpture":
@@ -191,6 +207,7 @@ func save_data() -> Dictionary:
 		"counts": counts.duplicate(),
 		# asked or reask: a load that set reask must keep that intent across another save.
 		"asked": asked or reask,
+		"armed": armed,
 	}
 
 
@@ -198,12 +215,13 @@ func save_data() -> Dictionary:
 ## the game still meets the beat's condition.
 func load_data(data: Dictionary) -> void:
 	reset()
-	step = clampi(int(data.get("step", 0)), 0, StoryBeats.BEATS.size())
+	step = clampi(int(data.get("step", 0)), 0, beats().size())
 	waited = float(data.get("waited", 0.0))
 	nagged = int(data.get("nagged", 0))
 	var saved = data.get("counts", {})
 	counts = saved.duplicate() if saved is Dictionary else {}
 	reask = bool(data.get("asked", false))
+	armed = bool(data.get("armed", false))
 
 
 ## Back to the first beat, for a new run.
@@ -215,3 +233,13 @@ func reset() -> void:
 	asked_t = 0.0
 	counts = {}
 	reask = false
+	armed = false
+
+
+## Index of the beat named [param id] in the live list, or -1.
+func _index_of(id: String) -> int:
+	var list := beats()
+	for i in list.size():
+		if str(list[i].get("id", "")) == id:
+			return i
+	return -1

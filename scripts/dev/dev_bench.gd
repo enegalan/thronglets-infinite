@@ -34,6 +34,8 @@ const StarterPenLabScript := preload("res://scripts/dev/starter_pen_lab.gd")
 const SculptureLabScript := preload("res://scripts/dev/sculpture_lab.gd")
 ## Responsive rail/bar chrome for all bench labs.
 const LabLayout := preload("res://scripts/dev/lab_layout.gd")
+## Show/hide toggle shared by every bench view.
+const LabChrome := preload("res://scripts/dev/lab_chrome.gd")
 const WorldBootstrap := preload("res://scripts/presentation/world/world_bootstrap.gd")
 
 # --- Stage and camera ---
@@ -368,6 +370,7 @@ var cinematic_lab = null
 var starter_pen_lab = null
 ## Sculpture build and progress bar lab.
 var sculpture_lab = null
+var lab_chrome = null
 ## Saved camera zoom before entering island lab (-1 = none).
 var _island_cam_zoom := -1.0
 ## Saved camera position before entering island lab.
@@ -560,6 +563,20 @@ func setup(host) -> void:
 	sculpture_lab = SculptureLabScript.new()
 	sculpture_lab.setup(main, self, _theme())
 	add_child(sculpture_lab)
+	_attach_chrome()
+
+
+## Builds the shared show/hide toggle and watches every rail and bar.
+func _attach_chrome() -> void:
+	lab_chrome = LabChrome.new()
+	lab_chrome.attach(main.ui.get_child(0), _theme())
+	for panel in [rail, bar, throng_rail, throng_bar, effect_rail, effect_bar, lab_rail, lab_bar]:
+		lab_chrome.watch(panel)
+	for lab in [path_lab, island_lab, dirt_lab, cinematic_lab, starter_pen_lab, sculpture_lab]:
+		if lab == null:
+			continue
+		lab_chrome.watch(lab.rail)
+		lab_chrome.watch(lab.bar)
 
 
 ## Resets modes, loads saved tunes, shows prop rail, and frames the pad.
@@ -594,6 +611,8 @@ func open() -> void:
 	_restore_island_camera()
 	rail.visible = true
 	bar.visible = true
+	if lab_chrome != null:
+		lab_chrome.show_toggle(true)
 	if throng_rail:
 		throng_rail.visible = false
 	if throng_bar:
@@ -690,6 +709,9 @@ func close() -> void:
 		sculpture_lab.dispose()
 		sculpture_lab.queue_free()
 		sculpture_lab = null
+	if lab_chrome != null:
+		lab_chrome.dispose()
+		lab_chrome = null
 
 
 ## Paints placed props or lab/effect previews and syncs playheads each frame.

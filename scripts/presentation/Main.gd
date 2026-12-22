@@ -343,6 +343,8 @@ var console_line := ""
 var console_reveal := 0
 ## Dialogue substring already committed to the gaze log.
 var console_shown := ""
+## Fractional characters waiting to be revealed by the hello typewriter.
+var console_type_acc := 0.0
 ## Monotonic dialogue sequence id to ignore stale console callbacks.
 var shown_seq := 0
 ## Full-screen dimmer ColorRect with shader punch-out around focus box.
@@ -363,6 +365,8 @@ var focus_cam_node: Camera2D
 var task_panel: Control
 ## Editor-owned wood frame rect (tutorial signs and talk gaze share it).
 var wood_frame_rect: Control
+## Editor-owned zoomed-camera rect inside the wood frame (FocusOverlay child).
+var focus_hole_rect: Control
 ## Live tutorial sign button laid out in FocusOverlay.tscn.
 var sign_rect: Button
 ## Editor-owned talk console rect (FocusOverlay child).
@@ -1122,6 +1126,7 @@ func _build_ui() -> void:
 	focus_cam_node = focus_port.get_node("FocusCam")
 	focus_frame = focus_overlay.get_node("FocusFrame")
 	wood_frame_rect = focus_overlay.get_node("WoodFrameRect")
+	focus_hole_rect = focus_overlay.get_node("WoodFrameRect/FocusHoleRect")
 	sign_rect = focus_overlay.get_node("SignRect")
 	talk_console_rect = focus_overlay.get_node("TalkConsoleRect")
 	talk_panel_rect = focus_overlay.get_node_or_null("TalkPanelRect")
@@ -1129,11 +1134,17 @@ func _build_ui() -> void:
 	letterbox_bottom = focus_overlay.get_node_or_null("LetterboxBottom") as ColorRect
 	# Layout guides are visible in FocusOverlay.tscn for editing; hide in play.
 	# SignRect is the live sign (same node you edit); start hidden until sync shows it.
-	for guide in [wood_frame_rect, talk_console_rect, talk_panel_rect]:
+	for guide in [wood_frame_rect, focus_hole_rect, talk_console_rect, talk_panel_rect]:
 		if guide != null:
 			guide.visible = false
 	if sign_rect != null:
 		sign_rect.visible = false
+	var editor_backdrop := focus_overlay.get_node_or_null("EditorBackdrop") as CanvasItem
+	if editor_backdrop != null:
+		editor_backdrop.visible = false
+	var console_preview := focus_overlay.get_node_or_null("ConsolePreview") as CanvasItem
+	if console_preview != null:
+		console_preview.visible = false
 
 	focus_viewport.build_bubble(
 		focus_overlay, func() -> void: ThrongletSimServer.tutorial.tap_bubble()

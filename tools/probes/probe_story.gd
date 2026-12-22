@@ -39,11 +39,18 @@ func _run() -> void:
 		sim.tutorial.finish()
 	_clear(sim)
 	sim.player_name = "Ana"
+	_check_hello_wait(sim)
+	_check_hello_cinematic(sim)
+	_check_subject_default_clip(sim)
 	_check_nags(sim)
 	_check_walk(sim)
 	_check_save(sim)
 	_check_last_reply(sim)
 	_check_line_talk(sim)
+	_check_line_tap(sim)
+	_check_choice_hook(sim)
+	_check_choice_holds_clips(sim)
+	_check_hello_refuse(sim)
 	if errors.is_empty():
 		print("PROBE OK story")
 		quit(0)
@@ -72,6 +79,159 @@ func _check_trees() -> void:
 		for nag in b.get("nags", []):
 			if not Catalog.GAZE.has(str(nag.event)):
 				errors.append("beat %s: reminder %s not in Catalog.GAZE" % [b.id, nag.event])
+
+
+## Hello stays closed until the hammer is in, then waits 40 s of play.
+func _check_hello_wait(sim) -> void:
+	_clear(sim)
+	sim.story.reset()
+	sim.ethics = []
+	sim.unlocks["hammer"] = false
+	sim.story.tick(5.0)
+	if sim.story.asked or not sim.modal.is_empty():
+		errors.append("hello opened before the hammer")
+	sim.unlocks["hammer"] = true
+	sim.story.tick(39.0)
+	if sim.story.asked or not sim.modal.is_empty():
+		errors.append("hello opened before 40 s after the hammer")
+	sim.story.tick(2.0)
+	if str(sim.modal.get("event", "")) != "story_hello":
+		errors.append("hello did not open 40 s after the hammer")
+	_answer(sim)
+	sim.story.tick(1.0)
+	sim.unlocks["hammer"] = false
+	sim.story.reset()
+
+
+## With testing off, hello opens on the glitch, holds the console, then types one line.
+func _check_hello_cinematic(sim) -> void:
+	_clear(sim)
+	var spots := [
+		Vector2(240.0, 240.0),
+		Vector2(200.0, 240.0),
+		Vector2(280.0, 240.0),
+		Vector2(228.0, 208.0),
+		Vector2(252.0, 208.0),
+	]
+	while sim.living < 5:
+		var at: Vector2 = spots[sim.living]
+		sim.world_entities._push_slot(at.x, at.y, 95.0, 95.0, 95.0, 0.0, sim.living)
+	sim.spatial._rebuild_hash()
+	sim.testing = false
+	sim.dialogue._open_talk_modal("story_hello", {})
+	if sim.living >= 5 and sim.gaze_home.size() != 5:
+		errors.append("hello cast was not in the scene at open (%d)" % sim.gaze_home.size())
+	var subject := int(sim.modal.get("frame_subject", -1))
+	if sim.living > 0 and (subject < 0 or not sim.gaze_home.has(subject)):
+		errors.append("hello frame did not open on the still subject")
+	if str(sim.modal.get("phase", "")) != "glitch":
+		errors.append("hello did not start on the glitch (%s)" % sim.modal.get("phase", ""))
+	elif not (sim.modal.get("log", []) as Array).is_empty():
+		errors.append("hello dumped the console before the frame")
+	sim.dialogue.tick(0.3)
+	if str(sim.modal.get("phase", "")) != "frame":
+		errors.append("hello did not grow the frame after the glitch")
+	sim.dialogue.tick(0.6)
+	if str(sim.modal.get("phase", "")) != "clip":
+		errors.append("hello did not hold the still subject after the frame")
+	elif sim.living >= 5 and sim.gaze_home.size() != 5:
+		errors.append(
+			"hello joiners left the scene before their dest clip (%d)" % sim.gaze_home.size()
+		)
+	else:
+		sim.cinematic_seq.tick(0.05)
+		subject = int(sim.modal.get("frame_subject", -1))
+		if subject >= 0 and sim.cinematic_seq.clip_for(subject) != "ThrongA_Talk":
+			errors.append("hello subject clip was %s" % sim.cinematic_seq.clip_for(subject))
+		elif subject >= 0 and sim.cinematic_seq.moving(subject):
+			errors.append("hello subject walked on a still dest")
+	var clip_t := 0.0
+	while str(sim.modal.get("phase", "")) == "clip" and clip_t < 20.0:
+		sim.cinematic_seq.tick(0.1)
+		sim.dialogue.tick(0.1)
+		clip_t += 0.1
+	if sim.living >= 5 and sim.gaze_home.size() != 5:
+		errors.append("hello dest clips dropped a cast member (%d)" % sim.gaze_home.size())
+	if str(sim.modal.get("phase", "")) != "console_glitch":
+		errors.append("hello did not glitch before the console")
+	sim.dialogue.tick(0.8)
+	var log: Array = sim.modal.get("log", [])
+	if str(sim.modal.get("phase", "")) != "lines" or log.size() != 1:
+		errors.append("hello did not type the first console line alone")
+	elif not str(log[0]).contains("ERROR 0B"):
+		errors.append("hello first line was %s" % log[0])
+	sim.dialogue.tick(0.2)
+	if (sim.modal.get("log", []) as Array).size() != 1:
+		errors.append("hello typed the next line before the wait")
+	sim.testing = true
+	_clear(sim)
+	sim.testing = false
+	sim.dialogue._open_talk_modal("story_monolith", {})
+	if not bool(sim.modal.get("scene", false)):
+		errors.append("story_monolith did not pace its dialogue")
+	elif (sim.modal.get("log", []) as Array).size() != 1:
+		errors.append("story_monolith dumped every line at once")
+	elif str(sim.modal.get("phase", "")) == "choices":
+		errors.append("story_monolith showed choices before the lines typed")
+	else:
+		var line_t := 0.0
+		while str(sim.modal.get("phase", "")) == "lines" and line_t < 20.0:
+			sim.dialogue.tick(0.1)
+			line_t += 0.1
+		if str(sim.modal.get("phase", "")) != "choices":
+			errors.append("story_monolith did not reach choices after the lines")
+		elif (sim.modal.get("log", []) as Array).size() < 2:
+			errors.append("story_monolith skipped the second console line")
+	sim.testing = true
+	_clear(sim)
+
+
+## A new talk clip with ThrongA_Default on the subject holds that pose, still.
+func _check_subject_default_clip(sim) -> void:
+	_clear(sim)
+	var spots := [
+		Vector2(240.0, 240.0),
+		Vector2(200.0, 240.0),
+		Vector2(280.0, 240.0),
+		Vector2(228.0, 208.0),
+		Vector2(252.0, 208.0),
+	]
+	while sim.living < 5:
+		var at: Vector2 = spots[sim.living]
+		sim.world_entities._push_slot(at.x, at.y, 95.0, 95.0, 95.0, 0.0, sim.living)
+	sim.spatial._rebuild_hash()
+	sim.testing = false
+	sim.dialogue._open_talk_modal("story_hello", {})
+	var subject_i := 0
+	var tracks: Array = []
+	for i in 5:
+		var clip := "ThrongA_Default" if i == subject_i else "ThrongA_Talk"
+		var track := {"who": i, "clip": clip, "dest": [0.0, 0.0]}
+		if i == subject_i:
+			track["face"] = "left"
+		tracks.append(track)
+	sim.modal["steps"] = [
+		{"type": "clip", "clip": "ThrongA_Talk", "dur": 1.0, "who": 0, "tracks": tracks}
+	]
+	sim.modal["step_i"] = 0
+	sim.dialogue._scene_enter()
+	sim.cinematic_seq.tick(0.05)
+	var subject := int(sim.modal.get("frame_subject", -1))
+	if subject < 0:
+		errors.append("default clip had no frame subject")
+	elif sim.cinematic_seq.clip_for(subject) != "ThrongA_Default":
+		errors.append("subject clip was %s" % sim.cinematic_seq.clip_for(subject))
+	elif sim.cinematic_seq.moving(subject):
+		errors.append("subject walked while holding ThrongA_Default")
+	elif (
+		not is_equal_approx(sim.dir_x[subject], -1.0)
+		or not is_equal_approx(sim.dir_y[subject], 0.0)
+	):
+		errors.append(
+			"subject face left was dir (%.1f, %.1f)" % [sim.dir_x[subject], sim.dir_y[subject]]
+		)
+	sim.testing = true
+	_clear(sim)
 
 
 ## A beat that waits plays its reminders in order, then still opens its own talk.
@@ -109,7 +269,7 @@ func _check_walk(sim) -> void:
 		guard += 1
 		var b: Dictionary = sim.story.beat()
 		var id := str(b.id)
-		if str(b.when) not in ["time", "part_two"]:
+		if str(b.when) not in ["time", "part_two"] and not sim.story._met(b):
 			_answer(sim)
 			sim.story.tick(1.0)
 			var early: bool = str(b.event) != "" and str(sim.modal.get("event", "")) == str(b.event)
@@ -134,7 +294,7 @@ func _check_walk(sim) -> void:
 		errors.append("story did not end (at %s)" % sim.story.beat_id())
 	if not sim.part_two:
 		errors.append("part two did not open")
-	for key in ["market", "flower", "sculpture_wood"]:
+	for key in ["axe", "market", "flower", "sculpture_wood"]:
 		if not bool(sim.unlocks.get(key, false)):
 			errors.append("%s not unlocked by the story" % key)
 
@@ -236,15 +396,197 @@ func _check_line_talk(sim) -> void:
 	_clear(sim)
 
 
+## A tree line with tap waits for choose instead of advancing on hold.
+func _check_line_tap(sim) -> void:
+	_clear(sim)
+	DialogueBook.ensure()
+	var tid := DialogueBook.tree_id_for("story_monolith")
+	if tid == "" or not DialogueBook.trees.has(tid):
+		errors.append("story_monolith tree missing for tap check")
+		return
+	var tree: Dictionary = (DialogueBook.trees[tid] as Dictionary).duplicate(true)
+	var nodes: Dictionary = tree.get("nodes", {}) if tree.get("nodes", {}) is Dictionary else {}
+	var n0: Dictionary = nodes.get("n0", {}) if nodes.get("n0", {}) is Dictionary else {}
+	var rows: Array = n0.get("lines", []) if n0.get("lines", []) is Array else []
+	if rows.is_empty() or typeof(rows[0]) != TYPE_DICTIONARY:
+		errors.append("story_monolith n0 has no lines for tap check")
+		return
+	var first: Dictionary = rows[0]
+	first["tap"] = true
+	rows[0] = first
+	n0["lines"] = rows
+	nodes["n0"] = n0
+	tree["nodes"] = nodes
+	DialogueBook.trees[tid] = tree
+	sim.testing = false
+	sim.dialogue._open_talk_modal("story_monolith", {})
+	var wait_t := 0.0
+	while not bool(sim.modal.get("waiting_tap", false)) and wait_t < 20.0:
+		sim.dialogue.tick(0.1)
+		wait_t += 0.1
+	if not bool(sim.modal.get("waiting_tap", false)):
+		errors.append("story_monolith tap line did not wait for input")
+	else:
+		var log_n := (sim.modal.get("log", []) as Array).size()
+		sim.dialogue.tick(2.0)
+		if (sim.modal.get("log", []) as Array).size() != log_n:
+			errors.append("story_monolith tap line advanced without a tap")
+		elif str(sim.modal.get("phase", "")) == "choices":
+			errors.append("story_monolith reached choices without a tap")
+		else:
+			sim.dialogue.choose(0)
+			if bool(sim.modal.get("waiting_tap", false)):
+				errors.append("story_monolith tap was not cleared by choose")
+			elif (sim.modal.get("log", []) as Array).size() <= log_n:
+				errors.append("story_monolith tap did not show the next line")
+	sim.testing = true
+	DialogueBook.reload()
+	_clear(sim)
+
+
+## A hooked option plays the steps after its choice marker before the next lines.
+func _check_choice_hook(sim) -> void:
+	_clear(sim)
+	sim.testing = false
+	sim.dialogue._open_talk_modal("story_monolith", {})
+	var line_t := 0.0
+	while str(sim.modal.get("phase", "")) == "lines" and line_t < 20.0:
+		sim.dialogue.tick(0.1)
+		line_t += 0.1
+	if str(sim.modal.get("phase", "")) != "choices":
+		errors.append("story_monolith did not reach choices for the hook check")
+		sim.testing = true
+		_clear(sim)
+		return
+	sim.modal["steps"] = [
+		{"type": "console", "dur": 0.0},
+		{"type": "line", "cps": 18.0, "dur": 0.1, "loop": true},
+		{"type": "choices"},
+		{"type": "choice", "index": 0, "indexes": [0, 1], "dur": 0.0},
+		{"type": "wait", "dur": 0.4},
+		{"type": "line", "cps": 18.0, "dur": 0.1, "loop": true, "node": "n_what"},
+		{"type": "choices"},
+	]
+	var before_n := (sim.modal.get("log", []) as Array).size()
+	sim.dialogue.choose(1)
+	if str(sim.modal.get("phase", "")) == "choices":
+		errors.append("shared choice hook returned to choices immediately")
+	elif str(sim.modal.get("phase", "")) != "wait":
+		errors.append(
+			"shared choice hook did not play its wait (%s)" % str(sim.modal.get("phase", ""))
+		)
+	elif (sim.modal.get("log", []) as Array).size() != before_n + 1:
+		errors.append("shared choice hook dumped the next node lines")
+	else:
+		sim.dialogue.tick(0.5)
+		if str(sim.modal.get("phase", "")) == "wait":
+			errors.append("shared choice hook stayed in wait after its steps")
+		elif str(sim.modal.get("phase", "")) != "lines":
+			errors.append(
+				(
+					"shared choice hook did not type the next line (%s)"
+					% str(sim.modal.get("phase", ""))
+				)
+			)
+		elif (sim.modal.get("log", []) as Array).size() != before_n + 2:
+			errors.append("shared choice hook typed more than the next line")
+	sim.testing = true
+	_clear(sim)
+
+
+## Later-node clips after the last line wait until that node’s options are picked.
+func _check_choice_holds_clips(sim) -> void:
+	_clear(sim)
+	sim.testing = false
+	sim.dialogue._open_talk_modal("story_monolith", {})
+	var line_t := 0.0
+	while str(sim.modal.get("phase", "")) == "lines" and line_t < 20.0:
+		sim.dialogue.tick(0.1)
+		line_t += 0.1
+	if str(sim.modal.get("phase", "")) != "choices":
+		errors.append("story_monolith did not reach choices before the later-node clip check")
+		sim.testing = true
+		_clear(sim)
+		return
+	sim.modal["steps"] = [
+		{"type": "console", "dur": 0.0},
+		{"type": "line", "cps": 18.0, "dur": 0.1, "loop": true},
+		{"type": "choices"},
+		{"type": "choice", "index": 0, "indexes": [0, 1], "dur": 0.0, "node": "n0"},
+		{"type": "wait", "dur": 0.2},
+		{"type": "line", "cps": 18.0, "dur": 0.1, "loop": true, "node": "n_what"},
+		{"type": "wait", "dur": 0.4},
+		{"type": "line", "cps": 18.0, "dur": 0.1, "loop": true, "node": "n_creator"},
+		{"type": "choices"},
+	]
+	sim.dialogue.choose(1)
+	var hook_t := 0.0
+	while str(sim.modal.get("phase", "")) != "lines" and hook_t < 5.0:
+		sim.dialogue.tick(0.1)
+		hook_t += 0.1
+	var later_t := 0.0
+	while str(sim.modal.get("phase", "")) == "lines" and later_t < 20.0:
+		sim.dialogue.tick(0.1)
+		later_t += 0.1
+	if str(sim.modal.get("node", "")) != "n_what":
+		errors.append("later-node clip check did not enter n_what")
+	elif str(sim.modal.get("phase", "")) == "wait":
+		errors.append("clip after the later-node last line played before the choice")
+	elif str(sim.modal.get("phase", "")) != "choices":
+		errors.append(
+			(
+				"later-node last line did not wait for the choice (%s)"
+				% str(sim.modal.get("phase", ""))
+			)
+		)
+	sim.testing = true
+	_clear(sim)
+
+
+## Refusing hello help restarts the ask and still reaches the help lines.
+func _check_hello_refuse(sim) -> void:
+	_clear(sim)
+	sim.testing = true
+	sim.dialogue._open_talk_modal("story_hello", {})
+	sim.dialogue.choose(0)
+	sim.dialogue.choose(1)
+	if str(sim.modal.get("node", "")) != "n_more":
+		errors.append("hello tell-me-more did not open n_more")
+		sim.testing = true
+		_clear(sim)
+		return
+	sim.dialogue.choose(1)
+	if str(sim.modal.get("node", "")) != "n_again":
+		errors.append("hello refusal did not reopen the ask")
+	elif not _log_has(sim, "ERROR 11"):
+		errors.append("hello refusal skipped ERROR 11")
+	sim.dialogue.choose(1)
+	if str(sim.modal.get("node", "")) != "n_reask":
+		errors.append("hello no-answer choice did not ask again")
+	sim.dialogue.choose(0)
+	if str(sim.modal.get("node", "")) != "n_help":
+		errors.append("hello re-ask did not reach the help lines")
+	sim.dialogue.choose(0)
+	if not sim.modal.is_empty():
+		errors.append("hello refuse path did not close")
+	sim.testing = true
+	_clear(sim)
+
+
+## True when the open talk log contains [param needle].
+func _log_has(sim, needle: String) -> bool:
+	for row in sim.modal.get("log", []):
+		if str(row).contains(needle):
+			return true
+	return false
+
+
 ## Makes the game reach what [param b] waits for.
 func _reach(sim, b: Dictionary) -> void:
 	var n := int(b.get("n", 0))
 	match str(b.when):
 		"peak":
 			sim.peak = maxi(sim.peak, n)
-		"care":
-			sim.peak = maxi(sim.peak, StoryBeats.CARE_PEAK)
-			sim.living = maxi(sim.living, StoryBeats.CARE_LIVING)
 		"monolith":
 			sim.monolith_tier_spawned[n] = true
 		"unlocked":
@@ -286,3 +628,4 @@ func _clear(sim) -> void:
 	sim.talk_pending = {}
 	sim.gaze_queue.clear()
 	sim.frozen = false
+	sim.cinematic_seq.clear()

@@ -8,10 +8,6 @@ const FrameMorph := preload("res://scripts/presentation/hud/frame_morph.gd")
 
 ## Seconds the egg focus stays up after the starter egg lands.
 const EGG_FOCUS_HOLD := 0.45
-## Inset from the focus frame to the see-through hole (px). Matches the wood stylebox margins.
-const FOCUS_FRAME_INSET := 22.0
-## Minimum hole height above the talk console (px).
-const FOCUS_HOLE_MIN_H := 64.0
 ## Minimum focus SubViewport edge (px).
 const FOCUS_PORT_MIN := 8
 ## Focus camera zoom while gaze talk is up.
@@ -178,8 +174,11 @@ func sync_focus(delta: float) -> void:
 	var event = str(sim.modal.get("event", "")) if not sim.modal.is_empty() else ""
 	var monolith_reveal = event == "monolith_appear"
 	var talk: bool = is_talk()
+	var scene_on := bool(sim.modal.get("scene", false)) if not sim.modal.is_empty() else false
+	var scene_intro: bool = scene_on and not bool(sim.modal.get("console_on", false))
+	var talk_console: bool = talk and not scene_intro
 	## Part-two talks use the picture panel; no wood frame or focus hole.
-	var part_two_talk: bool = talk and sim.part_two
+	var part_two_talk: bool = talk and sim.part_two and not scene_on
 	var egg = starter_egg()
 	var falling = not egg.is_empty() and float(egg.get("air", 0.0)) > 0.0
 	if falling:
@@ -187,11 +186,18 @@ func sync_focus(delta: float) -> void:
 	elif host.focus_hold > 0.0:
 		host.focus_hold = maxf(0.0, host.focus_hold - delta)
 	var show_egg: bool = not egg.is_empty() and (falling or host.focus_hold > 0.0)
-	var framed: bool = show_egg or (sim.tutorial.active() and sim.tutorial.shows_frame())
-	if framed and frame_k <= 0.0 and sim.glitch_t > 0.0:
+	var framed: bool = (
+		show_egg
+		or (sim.tutorial.active() and sim.tutorial.shows_frame())
+		or (scene_on and bool(sim.modal.get("frame_on", false)))
+	)
+	if framed and frame_k <= 0.0 and sim.glitch_t > 0.0 and not scene_on:
 		framed = false
-	frame_k = FrameMorph.step(frame_k, framed, delta)
-	var show: bool = talk or frame_k > 0.0
+	var grow_t := FrameMorph.TIME
+	if scene_on:
+		grow_t = CinematicLabTune.frame_dur(event)
+	frame_k = FrameMorph.step(frame_k, framed, delta, grow_t)
+	var show: bool = talk_console or frame_k > 0.0
 	var show_focus_overlay = show and not monolith_reveal and not part_two_talk
 	if show and not host.focus_on:
 		host.focus_on = true
@@ -228,16 +234,10 @@ func sync_focus(delta: float) -> void:
 		return
 	_set_letterbox(false)
 	var frame: Rect2 = _layout_rect(host.wood_frame_rect)
-	var inner = frame.grow(-FOCUS_FRAME_INSET)
-	var hole = inner
-	if talk:
-		var text: Rect2 = _layout_rect(host.talk_console_rect)
+	var hole: Rect2 = _layout_rect(host.focus_hole_rect)
+	if talk_console:
 		_apply_layout_rect(host.gaze_panel, host.talk_console_rect)
 		on_layout_console.call()
-		hole = Rect2(
-			inner.position,
-			Vector2(inner.size.x, maxf(FOCUS_HOLE_MIN_H, text.position.y - inner.position.y))
-		)
 	var zoom = FOCUS_ZOOM_TALK if talk else FOCUS_ZOOM_TUTORIAL
 	var subject = talk_iso()
 	var anchor = talk_world()
@@ -251,7 +251,7 @@ func sync_focus(delta: float) -> void:
 	var s := 1.0
 	var mid := frame.get_center()
 	var at := mid
-	if not talk and frame_k < 1.0:
+	if (not talk or scene_intro) and frame_k < 1.0:
 		var world_zoom: float = host.cam_rig.zoom_level
 		s = FrameMorph.scale(frame_k)
 		at = FrameMorph.center(
@@ -265,7 +265,7 @@ func sync_focus(delta: float) -> void:
 	var uv_pos = shown_hole.position / view_size
 	var uv_end = shown_hole.end / view_size
 	host.focus_shade.set_shader_parameter("hole", Vector4(uv_pos.x, uv_pos.y, uv_end.x, uv_end.y))
-	host.focus_shade.set_shader_parameter("dim", FOCUS_DIM * (1.0 if talk else frame_k))
+	host.focus_shade.set_shader_parameter("dim", FOCUS_DIM * (1.0 if talk_console else frame_k))
 	on_set_box.call(host.focus_box, hole)
 	_place(host.focus_box, hole, mid, at, s)
 	var pix = Vector2i(
@@ -517,6 +517,9 @@ func talk_iso() -> Vector2:
 ## Average world position of gaze-home thronglets.
 func talk_world() -> Vector2:
 	var sim: ThrongletSim = ThrongletSimServer
+	var subject := int(sim.modal.get("frame_subject", -1)) if not sim.modal.is_empty() else -1
+	if subject >= 0 and subject < sim.slot_count and sim.state[subject] == Catalog.ST_LIVING:
+		return Vector2(sim.pos_x[subject], sim.pos_y[subject])
 	var sum = Vector2.ZERO
 	var n = 0
 	for key in sim.gaze_home.keys():

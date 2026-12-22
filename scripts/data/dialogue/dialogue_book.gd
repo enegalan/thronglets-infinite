@@ -18,6 +18,34 @@ static var ready := false
 static var ambient_ids: Array = []
 
 
+## Reloads trees from disk after the lab writes a JSON file.
+static func reload() -> void:
+	ready = false
+	ensure()
+
+
+## Writes [param tree] to data/dialogue/trees/<id>.json and reloads the cache.
+static func save_tree(tree: Dictionary) -> bool:
+	ensure()
+	var tid := str(tree.get("id", "")).strip_edges()
+	if tid == "":
+		return false
+	var path := TREE_DIR + "/" + tid + ".json"
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		push_error("dialogue tree: " + error_string(FileAccess.get_open_error()))
+		return false
+	var ok := file.store_string(JSON.stringify(tree, "  ") + "\n")
+	file.close()
+	if not ok:
+		return false
+	if trees.has(tid):
+		trees[tid] = tree.duplicate(true)
+	else:
+		reload()
+	return true
+
+
 ## Scans tree JSON files and builds the in-memory dialogue cache.
 static func ensure() -> void:
 	if ready:
@@ -100,6 +128,48 @@ static func choices_of(session: Dictionary) -> Array:
 	var node: Dictionary = _node(tree, str(session.get("node", "")))
 	var raw = node.get("choices", [])
 	return raw if raw is Array else []
+
+
+## Hold after the line now on screen. [param pending_left] is how many node rows remain queued.
+static func line_hold(session: Dictionary, pending_left: int, fallback: float) -> float:
+	var row := _paced_row(session, pending_left)
+	if row.is_empty() or not row.has("hold"):
+		return fallback
+	return maxf(0.0, float(row.get("hold", fallback)))
+
+
+## True when the line now on screen waits for a player tap instead of a timed hold.
+static func line_waits_tap(session: Dictionary, pending_left: int) -> bool:
+	var row := _paced_row(session, pending_left)
+	return not row.is_empty() and bool(row.get("tap", false))
+
+
+## Paced tree row for the line on screen, or empty when the index is out of range.
+static func _paced_row(session: Dictionary, pending_left: int) -> Dictionary:
+	ensure()
+	var tree: Dictionary = trees.get(str(session.get("tree", "")), {})
+	var node: Dictionary = _node(tree, str(session.get("node", "")))
+	var paced: Array = _paced_rows(node)
+	var index := paced.size() - pending_left - 1
+	if index < 0 or index >= paced.size():
+		return {}
+	var row: Variant = paced[index]
+	return row if typeof(row) == TYPE_DICTIONARY else {}
+
+
+## Node lines that become console rows, in order.
+static func _paced_rows(node: Dictionary) -> Array:
+	var out: Array = []
+	var lines = node.get("lines", [])
+	if typeof(lines) != TYPE_ARRAY:
+		return out
+	for row in lines:
+		if typeof(row) != TYPE_DICTIONARY:
+			continue
+		if str(row.get("text", "")).strip_edges() == "":
+			continue
+		out.append(row)
+	return out
 
 
 ## Texts the colony says at the session's current node, in order.

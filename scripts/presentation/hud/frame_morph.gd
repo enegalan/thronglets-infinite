@@ -12,8 +12,8 @@ const SCALE_MIN := 0.06
 
 
 ## Progress [param k] moved [param delta] seconds toward shown ([param up]) or hidden.
-static func step(k: float, up: bool, delta: float) -> float:
-	return move_toward(k, 1.0 if up else 0.0, delta / TIME)
+static func step(k: float, up: bool, delta: float, time: float = TIME) -> float:
+	return move_toward(k, 1.0 if up else 0.0, delta / maxf(time, 0.01))
 
 
 ## Picture scale at progress [param k] (0 hidden, 1 full). Geometric, so the size changes evenly.

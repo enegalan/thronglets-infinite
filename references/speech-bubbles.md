@@ -145,9 +145,10 @@ What the frames show:
   - under a modal or while frozen;
   - in part two and in sandbox.
 - **Rate** (`SimDialogue._tick_passive`):
-  - one line every 1–2.5 s, on a free, visible thronglet with no bubble;
-  - each line lasts 2.5 s, and a line already on screen is never picked again;
-  - up to 3 bubbles at once (`BARKS_MAX`).
+  - before the hammer, one line every 28–52 s; before the axe, every 18–36 s; until part two, every 8–16 s;
+  - each line lasts 3.6 s, and a line already on screen is never picked again;
+  - at most 1 line at once early, 2 once the axe is unlocked; need bubbles still share the 3-bubble cap (`BARKS_MAX`).
+  - In the 6:00–25:00 stretch of the main playthrough, early lines land tens of seconds to a couple of minutes apart, usually one on screen, each ~3.5–4 s. `creador?` and `es difícil` show up around 12:27–13:04, not every few seconds.
 - **Drawing:**
   - `LineBook.glyph_parts` splits a line into words and `Catalog.BARK_GLYPH` glyphs;
   - `WorldMarks` draws them in one row;
@@ -162,10 +163,10 @@ What the frames show:
 
 ## Look and size
 
-- **Steady size on screen.** In the reference a one-glyph bubble fills ~72 px of a 720p screen, from the zoomed-in early game to the zoomed-out late colony. It neither grows nor shrinks with zoom.
+- **Steady size on screen.** In the 1280×720 playthrough a one-glyph bubble is ~80×57 px including the border, from the zoomed-in early game to the zoomed-out late colony. It neither grows nor shrinks with zoom. Lines sit in a squat pill ~160–170 px wide and ~50 px tall.
   - `panel.scale = hud_zoom_scale()` cancels the zoom.
-  - `WorldMarks.BUBBLE_SCREEN_SCALE` brings the bubble to the reference size; it was ~28 px before.
-  - Lines come out ~160–170 px wide.
+  - `WorldMarks.BUBBLE_SCREEN_SCALE` keeps the one-glyph width; tighter padding and 14 px type keep the body short.
+  - `--shot-bld-info` now lands a need bubble near 86×54 px and lines near 178–190×48–61 px.
 - **Tail.** The tail keeps its native shape on wide bubbles and sits right of centre, as in the reference.
   - The right 9-slice margin holds the whole tail (`UiAssets.bubble_margins`, `BUBBLE_TAIL_LEFT`).
   - The bubble is anchored on the tail tip (`UiAssets.bubble_tip_x`).

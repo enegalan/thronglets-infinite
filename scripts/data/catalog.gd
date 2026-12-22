@@ -393,8 +393,8 @@ const BARK_GLYPH := {
 
 ## Localization table holding the early-colony proto-language lines.
 const PASSIVE_TABLE := "SYS.PASSIVEDIALOGUE.CH1"
-## Rows of PASSIVE_TABLE spoken at each early-colony stage: before the axe, from the axe
-## until a roundabout stands, then until part two. Rows not listed are never spoken.
+## Rows of PASSIVE_TABLE spoken at each early-colony stage: before the hammer, from the
+## hammer until the axe, then until part two. Rows not listed are never spoken.
 const PASSIVE_ROWS := [
 	[10, 12, 8, 11, 22, 21, 20],
 	[18, 6, 4, 5, 3, 23, 7, 9],
@@ -510,12 +510,8 @@ const TINT_ADAPT := 6
 const TINT_NUMB := 7
 
 ## Unlock keys that open a collective gaze talk instead of a toast.
+## Early-colony bathtub, apple tree, roundabout, hammer and axe open only the card.
 const UNLOCK_TALK := {
-	"axe": "unlock_axe",
-	"hammer": "unlock_hammer",
-	"bathtub": "unlock_bathtub",
-	"apple_tree": "unlock_apple_tree",
-	"roundabout": "unlock_roundabout",
 	"market": "unlock_market",
 	"pickaxe": "unlock_pickaxe",
 	"mine": "unlock_mine",

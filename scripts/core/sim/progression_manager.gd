@@ -23,10 +23,8 @@ const THEATRE_BASE := 400
 const DECOR_GEM_COST := 10
 
 # --- Population milestone hooks ---
-## Peak population that grants the axe (tutorial gate).
-const AXE_UNLOCK_PEAK := 6
-## Peak population at which the tier-1 monolith is ensured.
-const MONOLITH_PEAK := 25
+## Peak population at which the tier-1 monolith is ensured, after the care talk.
+const MONOLITH_PEAK := 40
 ## Houses (dwellings + fancy) that trigger the "work_life" ethics talk.
 const WORK_LIFE_HOUSES := 3
 ## Peak population that enables ambient talks.
@@ -269,10 +267,7 @@ static func evaluate_unlocks(sim, announce: bool = true) -> Array[String]:
 ## World and narrative side effects tied to population milestones.
 static func apply_progression_hooks(sim, announce: bool = true) -> void:
 	# Narrative/world side effects not modeled in the progression catalog.
-	# Tutorial gate: axe unlocks once the colony has reached 6 (peak), even if pop later drops.
-	if sim.peak >= AXE_UNLOCK_PEAK and not bool(sim.unlocks.get("axe", false)):
-		sim.dialogue._grant("axe", "", announce, announce)
-	if sim.peak >= MONOLITH_PEAK:
+	if sim.peak >= MONOLITH_PEAK and sim.story.passed("care"):
 		var mono1 := false
 		for feat in sim.features:
 			if (

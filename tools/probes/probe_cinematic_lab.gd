@@ -29,13 +29,97 @@ func _run() -> void:
 	print("==== Cinematic lab tune ====")
 	var cfg: Dictionary = CinematicLabTune.from_code()
 	_check(cfg.has("sequences"), "from_code has sequences")
+	_check(cfg.has("beats"), "from_code has story beats")
 	_check(cfg.sequences.has("tutorial_ask"), "from_code has tutorial_ask")
+	_check(cfg.sequences.has(CinematicLabTune.HELLO_ID), "from_code has story_hello")
+	var hello: Array = CinematicLabTune.beats_of(cfg, CinematicLabTune.HELLO_ID)
+	_check(hello.size() >= 6, "story_hello has typed steps")
+	_check(str(hello[0].get("type", "")) == "glitch", "hello starts on glitch")
+	_check(CinematicLabTune.has_staging(CinematicLabTune.HELLO_ID), "hello has staging steps")
+	_check(
+		not CinematicLabTune.has_staging("story_monolith"),
+		"other story talks have no default cinematic"
+	)
+	_check(not CinematicLabTune.talk_uses_panel("what_is_care"), "care talk uses the wood frame")
+	_check(CinematicLabTune.talk_uses_panel("story_econ"), "econ talk uses the picture panel")
+	_check(
+		(
+			CinematicLabTune.beats_of(cfg, "tutorial_ask").size()
+			!= CinematicLabTune.beats_of(cfg, "story_hello").size()
+		),
+		"clip scenes and hello are not the same step list"
+	)
+	var clip_n := 0
+	var has_lineup := false
+	var dest_n := 0
+	for step in hello:
+		var kind := str(step.get("type", ""))
+		if kind == "lineup":
+			has_lineup = true
+		if kind != "clip":
+			continue
+		clip_n += 1
+		var tracks: Array = step.get("tracks", []) if step.get("tracks", []) is Array else []
+		for track in tracks:
+			if typeof(track) == TYPE_DICTIONARY and track.has("dest"):
+				dest_n += 1
+	_check(clip_n >= 1, "hello poses are clip steps")
+	_check(not has_lineup, "hello has no lineup step")
+	_check(dest_n >= 4, "hello joiners walk in on clip dests")
+	_check(int(cfg.sequences[CinematicLabTune.HELLO_ID].get("cast", 0)) == 5, "hello cast is 5")
+	var hello_clip: Dictionary = {}
+	for step in hello:
+		if str(step.get("type", "")) == "clip":
+			hello_clip = step
+			break
+	_check(
+		(
+			hello_clip.get("tracks", []) is Array
+			and (hello_clip.get("tracks", []) as Array).size() == 5
+		),
+		"hello clip step has one track per thronglet"
+	)
+	var first_tracks: Array = hello_clip.get("tracks", [])
+	var subject_still := false
+	if first_tracks.size() == 5:
+		var subject_track: Dictionary = first_tracks[0]
+		var joiner_track: Dictionary = first_tracks[1]
+		subject_still = subject_track.has("dest") and not joiner_track.has("dest")
+	_check(subject_still, "hello opens with the subject still and joiners waiting")
+	var pair_walk := false
+	for step in hello:
+		if str(step.get("type", "")) != "clip":
+			continue
+		var tracks: Array = step.get("tracks", []) if step.get("tracks", []) is Array else []
+		if tracks.size() < 3:
+			continue
+		var left: Dictionary = tracks[1] if typeof(tracks[1]) == TYPE_DICTIONARY else {}
+		var right: Dictionary = tracks[2] if typeof(tracks[2]) == TYPE_DICTIONARY else {}
+		if left.has("dest") and right.has("dest"):
+			pair_walk = true
+			break
+	_check(pair_walk, "one hello clip step dests two joiners together")
+	_check(
+		CinematicLabTune.story_of(cfg).size() == StoryBeats.BEATS.size(),
+		"story beat count matches code"
+	)
 	var beats: Array = CinematicLabTune.beats_of(cfg, "tutorial_ask")
 	_check(beats.size() == 2, "tutorial_ask has 2 beats")
 	_check(str(beats[1].get("clip", "")) == "ThrongA_PuppyDogEyes", "second beat is puppy eyes")
 	cfg.sequences[PROBE_SCENE] = {
 		"doc": "probe", "beats": [{"clip": "ThrongA_Happy", "dur": 1.25, "who": "speaker"}]
 	}
+	var hello_row: Dictionary = cfg.sequences[CinematicLabTune.HELLO_ID]
+	var hello_beats: Array = hello_row.get("beats", [])
+	hello_beats.append({"type": "wait", "dur": 1.25})
+	hello_row["beats"] = hello_beats
+	cfg.sequences[CinematicLabTune.HELLO_ID] = hello_row
+	var story: Array = cfg.get("beats", [])
+	if not story.is_empty():
+		var first: Dictionary = story[0]
+		first["wait"] = 12.5
+		story[0] = first
+		cfg["beats"] = story
 	var path := CinematicLabTune.save_file(cfg, PROBE_PATH)
 	_check(path != "", "save_file writes JSON")
 	var loaded: Dictionary = CinematicLabTune.load_saved(PROBE_PATH)
@@ -46,6 +130,24 @@ func _run() -> void:
 		"load_saved reads the saved file, not the code fallback"
 	)
 	_check(loaded.sequences.has("tutorial_ask"), "load_saved keeps tutorial_ask")
+	_check(loaded.sequences.has(CinematicLabTune.HELLO_ID), "load_saved keeps story_hello")
+	var loaded_hello: Array = CinematicLabTune.beats_of(loaded, CinematicLabTune.HELLO_ID)
+	_check(
+		(
+			loaded_hello.size() == hello.size() + 1
+			and str(loaded_hello[loaded_hello.size() - 1].get("type", "")) == "wait"
+			and is_equal_approx(float(loaded_hello[loaded_hello.size() - 1].get("dur", 0.0)), 1.25)
+		),
+		"a new hello step survives JSON round-trip"
+	)
+	var loaded_story: Array = CinematicLabTune.story_of(loaded)
+	_check(
+		(
+			not loaded_story.is_empty()
+			and is_equal_approx(float(loaded_story[0].get("wait", 0.0)), 12.5)
+		),
+		"an edited story beat survives JSON round-trip"
+	)
 	_check(
 		CinematicLabTune.beats_of(loaded, "_probe_move").size() == 2,
 		"_probe_move survives JSON round-trip"

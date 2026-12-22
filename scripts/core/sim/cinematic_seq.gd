@@ -14,8 +14,13 @@ var seq_id := ""
 var beat_i := 0
 ## Elapsed time on the current timed beat (seconds).
 var beat_t := 0.0
+## Sequence id used while a talk scene plays its clip steps.
+const SCENE_ID := "_scene_clip"
+
 ## Speaker thronglet index for who=speaker / who=swarm beats.
 var speaker := -1
+## Inline beats played by a talk scene. Empty when [member seq_id] owns the beats.
+var inline_beats: Array = []
 ## World position of each who thronglet at the start of the current beat (for move).
 var _beat_from: Dictionary = {}
 ## Slots that have reached their move target this beat.
@@ -36,14 +41,15 @@ func active() -> bool:
 func owns(i: int) -> bool:
 	if seq_id == "" or i < 0:
 		return false
-	return _who_matches(i, beat().get("who", "all"))
+	return not _track_for(i).is_empty()
 
 
 ## True when throng [param i] is mid-travel on the current beat move (keeps facing).
 func moving(i: int) -> bool:
 	if not owns(i):
 		return false
-	if _move_offset(beat()) == Vector2.INF:
+	var off := _move_offset(_track_for(i))
+	if off == Vector2.INF or off.length_squared() < 0.0001:
 		return false
 	return not bool(_arrived.get(i, false))
 
@@ -56,6 +62,7 @@ func start(id: String, speaker_id: int = -1, replace: bool = true) -> bool:
 		return false
 	if not replace and active():
 		return false
+	inline_beats.clear()
 	seq_id = id
 	beat_i = 0
 	beat_t = 0.0
@@ -66,11 +73,33 @@ func start(id: String, speaker_id: int = -1, replace: bool = true) -> bool:
 	return true
 
 
+## Plays [param beats] as the active sequence (talk-scene clip steps).
+func start_inline(beats: Array, speaker_id: int = -1) -> bool:
+	if beats.is_empty():
+		return false
+	inline_beats = beats.duplicate(true)
+	seq_id = SCENE_ID
+	beat_i = 0
+	beat_t = 0.0
+	speaker = speaker_id
+	_beat_from.clear()
+	_arrived.clear()
+	_cue_beat_sfx()
+	return true
+
+
+## Beat list of the active sequence.
+func _beats() -> Array:
+	if not inline_beats.is_empty():
+		return inline_beats
+	return ThrongCinematics.beats_for(seq_id)
+
+
 ## Jumps to the last beat (probes / smoke that must not wait out timed scenes).
 func skip_to_hold() -> void:
 	if seq_id == "":
 		return
-	var beats: Array = ThrongCinematics.beats_for(seq_id)
+	var beats: Array = _beats()
 	if beats.is_empty():
 		return
 	beat_i = beats.size() - 1
@@ -84,7 +113,7 @@ func skip_to_hold() -> void:
 func advance() -> bool:
 	if seq_id == "":
 		return false
-	var beats: Array = ThrongCinematics.beats_for(seq_id)
+	var beats: Array = _beats()
 	beat_i += 1
 	beat_t = 0.0
 	_beat_from.clear()
@@ -107,6 +136,7 @@ func clear() -> void:
 	beat_i = 0
 	beat_t = 0.0
 	speaker = -1
+	inline_beats.clear()
 	_beat_from.clear()
 	_arrived.clear()
 
@@ -115,7 +145,7 @@ func clear() -> void:
 func beat() -> Dictionary:
 	if seq_id == "":
 		return {}
-	var beats: Array = ThrongCinematics.beats_for(seq_id)
+	var beats: Array = _beats()
 	if beat_i < 0 or beat_i >= beats.size():
 		return {}
 	return beats[beat_i]
@@ -123,15 +153,39 @@ func beat() -> Dictionary:
 
 ## Active beat clip for throng [param i], or empty if this agent is not in who.
 func clip_for(i: int) -> String:
-	var current := beat()
-	if current.is_empty() or not _who_matches(i, current.get("who", "all")):
+	var track := _track_for(i)
+	if track.is_empty():
 		return ""
-	return str(current.get("clip", ""))
+	return str(track.get("clip", ""))
 
 
 ## True when the current beat plays its clip once and holds the last frame.
 func beat_once() -> bool:
 	return bool(beat().get("once", false))
+
+
+## True when throng [param i] plays its track once and holds the last frame.
+func beat_once_for(i: int) -> bool:
+	return bool(_track_for(i).get("once", false))
+
+
+## Tracks of [param current], or the beat itself when it has no track list.
+func _tracks(current: Dictionary) -> Array:
+	var raw: Variant = current.get("tracks", [])
+	if typeof(raw) == TYPE_ARRAY and not (raw as Array).is_empty():
+		return raw
+	if current.is_empty():
+		return []
+	return [current]
+
+
+## Track covering throng [param i], or empty.
+func _track_for(i: int) -> Dictionary:
+	var current := beat()
+	for item in _tracks(current):
+		if typeof(item) == TYPE_DICTIONARY and _who_matches(i, item.get("who", "all")):
+			return item
+	return {}
 
 
 ## Cardinal facing from beat face (left|right|up|down), or Vector2.ZERO if unset.
@@ -156,7 +210,7 @@ func face_vec(current: Dictionary = {}) -> Vector2:
 func sync_facing(i: int) -> void:
 	if not owns(i) or moving(i):
 		return
-	var face := face_vec()
+	var face := face_vec(_track_for(i))
 	sim.dir_x[i] = face.x
 	sim.dir_y[i] = face.y
 
@@ -195,7 +249,7 @@ func _move_offset(current: Dictionary) -> Vector2:
 func tick(delta: float) -> void:
 	if seq_id == "":
 		return
-	var beats: Array = ThrongCinematics.beats_for(seq_id)
+	var beats: Array = _beats()
 	if beats.is_empty() or beat_i < 0 or beat_i >= beats.size():
 		clear()
 		return
@@ -205,7 +259,7 @@ func tick(delta: float) -> void:
 	beat_t += delta
 	var arrived := _apply_move(move_dt)
 	_apply_standing_faces()
-	var has_move := _move_offset(beats[beat_i]) != Vector2.INF
+	var has_move := _beat_has_move(beats[beat_i])
 	if dur <= 0.0:
 		return
 	# Timed beat ends on arrival (if moving) or when dur elapses.
@@ -216,7 +270,7 @@ func tick(delta: float) -> void:
 		var overflow := maxf(0.0, beat_t - dur) if dur > 0.0 else 0.0
 		if not advance():
 			return
-		beats = ThrongCinematics.beats_for(seq_id)
+		beats = _beats()
 		if beats.is_empty() or beat_i >= beats.size():
 			clear()
 			return
@@ -224,7 +278,7 @@ func tick(delta: float) -> void:
 		beat_t = overflow if dur > 0.0 else 0.0
 		arrived = _apply_move(minf(beat_t, dur) if dur > 0.0 else 0.0)
 		_apply_standing_faces()
-		has_move = _move_offset(beats[beat_i]) != Vector2.INF
+		has_move = _beat_has_move(beats[beat_i])
 		if dur <= 0.0:
 			return
 		done = (has_move and arrived) or beat_t >= dur
@@ -233,15 +287,27 @@ func tick(delta: float) -> void:
 ## Applies beat face to who thronglets that are not mid-travel.
 func _apply_standing_faces() -> void:
 	var current := beat()
-	if current.is_empty() or face_vec(current) == Vector2.ZERO:
+	if current.is_empty():
 		return
-	var who: Variant = current.get("who", "all")
 	for i in range(sim.slot_count):
 		if sim.state[i] != Catalog.ST_LIVING:
 			continue
-		if not _who_matches(i, who):
+		if not owns(i) or moving(i):
+			continue
+		if face_vec(_track_for(i)) == Vector2.ZERO:
 			continue
 		sync_facing(i)
+
+
+## True when any track of [param current] walks.
+func _beat_has_move(current: Dictionary) -> bool:
+	for item in _tracks(current):
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		var off := _move_offset(item)
+		if off != Vector2.INF and off.length_squared() >= 0.0001:
+			return true
+	return false
 
 
 ## Steps who thronglets toward move offset at walk/run speed. Returns true when all arrived.
@@ -249,57 +315,60 @@ func _apply_move(delta: float) -> bool:
 	var current := beat()
 	if current.is_empty():
 		return true
-	var off := _move_offset(current)
-	if off == Vector2.INF:
-		return true
-	var speed: float = (
-		SimAgentTick.BUFF_SPEED if bool(current.get("run", false)) else sim.MOVE_SPEED
-	)
-	var face := face_vec(current)
-	var who: Variant = current.get("who", "all")
 	var any := false
 	var all_in := true
-	for i in range(sim.slot_count):
-		if sim.state[i] != Catalog.ST_LIVING:
+	for item in _tracks(current):
+		if typeof(item) != TYPE_DICTIONARY:
 			continue
-		if not _who_matches(i, who):
+		var off := _move_offset(item)
+		if off == Vector2.INF:
 			continue
-		any = true
-		if bool(_arrived.get(i, false)):
-			if face != Vector2.ZERO:
-				sim.dir_x[i] = face.x
-				sim.dir_y[i] = face.y
+		var speed: float = (
+			SimAgentTick.BUFF_SPEED if bool(item.get("run", false)) else sim.MOVE_SPEED
+		)
+		var face := face_vec(item)
+		var who: Variant = item.get("who", "all")
+		for i in range(sim.slot_count):
+			if sim.state[i] != Catalog.ST_LIVING:
+				continue
+			if not _who_matches(i, who):
+				continue
+			any = true
+			if bool(_arrived.get(i, false)):
+				if face != Vector2.ZERO:
+					sim.dir_x[i] = face.x
+					sim.dir_y[i] = face.y
+				else:
+					sim.dir_x[i] = 0.0
+					sim.dir_y[i] = 0.0
+				continue
+			if not _beat_from.has(i):
+				_beat_from[i] = Vector2(sim.pos_x[i], sim.pos_y[i])
+			var goal: Vector2 = (_beat_from[i] as Vector2) + off
+			var at := Vector2(sim.pos_x[i], sim.pos_y[i])
+			var to_goal := goal - at
+			var dist := to_goal.length()
+			var step := speed * delta
+			if dist <= 0.01 or dist <= step:
+				sim.pos_x[i] = goal.x
+				sim.pos_y[i] = goal.y
+				if face != Vector2.ZERO:
+					sim.dir_x[i] = face.x
+					sim.dir_y[i] = face.y
+				else:
+					sim.dir_x[i] = 0.0
+					sim.dir_y[i] = 0.0
+				_arrived[i] = true
+				continue
+			all_in = false
+			var dir := to_goal / dist
+			sim.pos_x[i] = at.x + dir.x * step
+			sim.pos_y[i] = at.y + dir.y * step
+			# Face travel direction (cardinal bias for walk sprites).
+			if absf(dir.x) >= absf(dir.y):
+				sim.dir_x[i] = 1.0 if dir.x >= 0.0 else -1.0
+				sim.dir_y[i] = 0.0
 			else:
 				sim.dir_x[i] = 0.0
-				sim.dir_y[i] = 0.0
-			continue
-		if not _beat_from.has(i):
-			_beat_from[i] = Vector2(sim.pos_x[i], sim.pos_y[i])
-		var goal: Vector2 = (_beat_from[i] as Vector2) + off
-		var at := Vector2(sim.pos_x[i], sim.pos_y[i])
-		var to_goal := goal - at
-		var dist := to_goal.length()
-		var step := speed * delta
-		if dist <= 0.01 or dist <= step:
-			sim.pos_x[i] = goal.x
-			sim.pos_y[i] = goal.y
-			if face != Vector2.ZERO:
-				sim.dir_x[i] = face.x
-				sim.dir_y[i] = face.y
-			else:
-				sim.dir_x[i] = 0.0
-				sim.dir_y[i] = 0.0
-			_arrived[i] = true
-			continue
-		all_in = false
-		var dir := to_goal / dist
-		sim.pos_x[i] = at.x + dir.x * step
-		sim.pos_y[i] = at.y + dir.y * step
-		# Face travel direction (cardinal bias for walk sprites).
-		if absf(dir.x) >= absf(dir.y):
-			sim.dir_x[i] = 1.0 if dir.x >= 0.0 else -1.0
-			sim.dir_y[i] = 0.0
-		else:
-			sim.dir_x[i] = 0.0
-			sim.dir_y[i] = 1.0 if dir.y >= 0.0 else -1.0
+				sim.dir_y[i] = 1.0 if dir.y >= 0.0 else -1.0
 	return not any or all_in

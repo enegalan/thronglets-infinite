@@ -1801,30 +1801,27 @@ func _run_checks() -> void:
 	sim.dialogue._refresh_pop_gates(false)
 	if not sim.modal.is_empty():
 		errors.append("quiet grant opened talk")
-	if not bool(sim.unlocks.axe):
+	if bool(sim.unlocks.axe):
 		errors.append("axe at 6")
-	if bool(sim.unlocks.hammer) or bool(sim.unlocks.bathtub):
-		errors.append("build before tools at 6")
-	sim.trees_chopped = 1
-	sim.dialogue._refresh_pop_gates(false)
-	if not bool(sim.unlocks.hammer):
-		errors.append("hammer after chop")
-	if bool(sim.unlocks.bathtub):
-		errors.append("bathtub before stump")
-	sim.stumps_cleared = 1
+	if bool(sim.unlocks.hammer):
+		errors.append("hammer at 6")
+	sim.living = 6
+	sim.peak = 6
 	sim.dialogue._refresh_pop_gates(false)
 	if not bool(sim.unlocks.bathtub):
-		errors.append("bathtub after stump")
+		errors.append("bathtub at 6")
 	if bool(sim.unlocks.apple_tree):
 		errors.append("apple before tub")
+	sim.living = 12
 	sim.peak = 12
 	sim.dialogue._refresh_pop_gates(false)
 	if bool(sim.unlocks.apple_tree) or bool(sim.unlocks.roundabout):
 		errors.append("care builds from peak")
 	if sim.island_gen.count_mine_nodes(0, 0) < 1:
 		errors.append("home mine nodes missing")
-	if not bool(sim.unlocks.axe):
-		errors.append("axe locked")
+	sim.world_entities._recount()
+	sim.unlocks.axe = true
+	sim.unlocks.hammer = true
 	var tree = {}
 	for feat in sim.features:
 		if not feat.dead and int(feat.kind) == Catalog.FEAT_TREE and int(feat.cx) == 0:
@@ -1922,6 +1919,9 @@ func _run_checks() -> void:
 	):
 		errors.append("tub place for solid")
 	else:
+		sim.living = 10
+		sim.peak = maxi(sim.peak, 10)
+		sim.dialogue._refresh_pop_gates(false)
 		if not bool(sim.unlocks.apple_tree):
 			errors.append("apple after tub")
 		if bool(sim.unlocks.roundabout):
@@ -1949,8 +1949,13 @@ func _run_checks() -> void:
 			or not sim.player_tools.place_building(Catalog.BLD_APPLE, apple_spot.x, apple_spot.y)
 		):
 			errors.append("apple place for unlock")
-		elif not bool(sim.unlocks.roundabout):
-			errors.append("round after apple")
+		else:
+			sim.living = 15
+			sim.peak = maxi(sim.peak, 15)
+			sim.dialogue._refresh_pop_gates(false)
+			if not bool(sim.unlocks.roundabout):
+				errors.append("round after apple")
+			sim.world_entities._recount()
 	var dug = {}
 	for b in sim.buildings:
 		if not b.dead and int(b.kind) == Catalog.BLD_MINE:

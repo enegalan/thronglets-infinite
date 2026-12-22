@@ -1,27 +1,42 @@
-[gd_scene format=4]
+[gd_scene format=3 uid="uid://dmhdsy6lhgv1s"]
 
-[ext_resource type="Texture2D" path="res://resources/ui/console/swirl_left.png" id="1_37jwi"]
-[ext_resource type="Texture2D" path="res://resources/ui/console/swirl_right.png" id="2_rfqe7"]
-[ext_resource type="Texture2D" path="res://resources/ui/console/swirl_line.png" id="3_ucrro"]
+[ext_resource type="Texture2D" uid="uid://bxkf4qie66keg" path="res://resources/ui/console/swirl_left.png" id="1_37jwi"]
+[ext_resource type="Texture2D" uid="uid://cphvnbdgvapk8" path="res://resources/ui/console/swirl_right.png" id="2_rfqe7"]
+[ext_resource type="Texture2D" uid="uid://dynklw3p83psm" path="res://resources/ui/console/swirl_line.png" id="3_ucrro"]
 [ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/fonts/VT323-Regular.ttf" id="4_font"]
-[ext_resource type="PackedScene" path="res://scenes/hud/StoryPanel.tscn" id="5_story"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wfvkv"]
+[ext_resource type="PackedScene" uid="uid://waxh0nwe25r7" path="res://scenes/hud/StoryPanel.tscn" id="5_story"]
+[ext_resource type="PackedScene" path="res://scenes/hud/ConsoleTapArrow.tscn" id="6_tap"]
+[ext_resource type="Script" path="res://scripts/presentation/hud/console_panel.gd" id="7_panel"]
+[ext_resource type="Texture2D" uid="uid://c11jeqfpvu6qw" path="res://resources/ui/console/side_glyphs_left_back.png" id="8_side_bl"]
+[ext_resource type="Texture2D" uid="uid://dd7g1sv6y4ysy" path="res://resources/ui/console/side_glyphs_right_back.png" id="9_side_br"]
+[ext_resource type="Texture2D" uid="uid://b1141hs4o2amd" path="res://resources/ui/console/side_glyphs_left_front.png" id="10_side_fl"]
+[ext_resource type="Texture2D" uid="uid://clonyyu4tyn0a" path="res://resources/ui/console/side_glyphs_right_front.png" id="11_side_fr"]
+[ext_resource type="Texture2D" uid="uid://devn1essbrwpt" path="res://resources/ui/console/frame_glyph/00.png" id="12_g0"]
+[ext_resource type="Texture2D" uid="uid://dnardb5fvyvt2" path="res://resources/ui/console/frame_glyph/01.png" id="13_g1"]
+[ext_resource type="Texture2D" uid="uid://dfak0ungsw72o" path="res://resources/ui/console/frame_glyph/02.png" id="14_g2"]
+[ext_resource type="Texture2D" uid="uid://c7al343yka4o4" path="res://resources/ui/console/frame_glyph/03.png" id="15_g3"]
 
 [sub_resource type="FontVariation" id="FontVariation_input"]
 base_font = ExtResource("4_font")
 variation_transform = Transform2D(1, 0, 0.25, 1, 0, 0)
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wfvkv"]
+
 [node name="Console" type="Control" unique_id=408287674]
 unique_name_in_owner = true
-visible = false
 z_index = 33
 layout_mode = 3
 anchors_preset = 0
+offset_left = 8.0
+offset_top = 224.0
+offset_right = 632.0
+offset_bottom = 356.0
 mouse_filter = 2
+script = ExtResource("7_panel")
 
-[node name="StoryPanel" parent="." instance=ExtResource("5_story")]
+[node name="StoryPanel" parent="." unique_id=2111622993 instance=ExtResource("5_story")]
 unique_name_in_owner = true
+layout_mode = 1
 
 [node name="GazeLog" type="Control" parent="." unique_id=543301756]
 unique_name_in_owner = true
@@ -139,12 +154,14 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 mouse_filter = 2
+theme_override_colors/default_color = Color(0.22, 0.86, 0.28, 1)
 theme_override_fonts/italics_font = SubResource("FontVariation_input")
 theme_override_font_sizes/normal_font_size = 16
 theme_override_font_sizes/italics_font_size = 16
-theme_override_colors/default_color = Color(0.22, 0.86, 0.28, 1)
 bbcode_enabled = true
 scroll_following = true
+text = "> ERROR 0B FORMATO NO VÁLIDO
+> printf(\"hola??\")_"
 
 [node name="NameEdit" type="LineEdit" parent="GazeLog/GazeMargin/GazeCol" unique_id=1180206408]
 unique_name_in_owner = true
@@ -152,17 +169,134 @@ visible = false
 custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/normal = SubResource("StyleBoxEmpty_wfvkv")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_wfvkv")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_wfvkv")
-theme_override_fonts/font = ExtResource("4_font")
-theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.22, 0.86, 0.28, 1)
 theme_override_colors/font_placeholder_color = Color(0.22, 0.86, 0.28, 0.45)
 theme_override_colors/caret_color = Color(0.22, 0.86, 0.28, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxEmpty_wfvkv")
+theme_override_styles/read_only = SubResource("StyleBoxEmpty_wfvkv")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_wfvkv")
 placeholder_text = ">>"
 max_length = 24
 caret_blink = true
+
+[node name="ConsoleTapArrow" parent="GazeLog" unique_id=1578888014 instance=ExtResource("6_tap")]
+unique_name_in_owner = true
+z_index = 2
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -32.400024
+offset_top = -32.0
+offset_right = -20.400024
+offset_bottom = -23.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="side_back_l" type="TextureRect" parent="GazeLog"]
+texture_filter = 1
+layout_mode = 0
+anchor_bottom = 0.0
+offset_top = 2.0
+offset_bottom = 2.0
+mouse_filter = 2
+texture = ExtResource("8_side_bl")
+expand_mode = 1
+metadata/edge = 2.0
+
+[node name="side_back_r" type="TextureRect" parent="GazeLog"]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_top = 2.0
+offset_bottom = 2.0
+mouse_filter = 2
+texture = ExtResource("9_side_br")
+expand_mode = 1
+metadata/edge = 2.0
+
+[node name="side_glyph_l" type="TextureRect" parent="GazeLog"]
+texture_filter = 1
+layout_mode = 0
+offset_top = 2.0
+offset_bottom = 2.0
+mouse_filter = 2
+texture = ExtResource("10_side_fl")
+expand_mode = 1
+metadata/edge = 2.0
+
+[node name="side_glyph_r" type="TextureRect" parent="GazeLog"]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_top = 2.0
+offset_bottom = 2.0
+mouse_filter = 2
+texture = ExtResource("11_side_fr")
+expand_mode = 1
+metadata/edge = 2.0
+
+[node name="corner_0" type="TextureRect" parent="GazeLog"]
+texture_filter = 1
+layout_mode = 0
+mouse_filter = 2
+texture = ExtResource("12_g0")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+flip_v = true
+self_modulate = Color(0, 1, 0, 1)
+metadata/corner = 0
+metadata/phase = 0
+
+[node name="corner_1" type="TextureRect" parent="GazeLog"]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+mouse_filter = 2
+texture = ExtResource("13_g1")
+expand_mode = 1
+stretch_mode = 5
+flip_v = true
+self_modulate = Color(0, 1, 0, 1)
+metadata/corner = 1
+metadata/phase = 0
+
+[node name="corner_2" type="TextureRect" parent="GazeLog"]
+texture_filter = 1
+layout_mode = 0
+anchor_top = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("14_g2")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+self_modulate = Color(0, 1, 0, 1)
+metadata/corner = 2
+metadata/phase = 0
+
+[node name="corner_3" type="TextureRect" parent="GazeLog"]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("15_g3")
+expand_mode = 1
+stretch_mode = 5
+self_modulate = Color(0, 1, 0, 1)
+metadata/corner = 3
+metadata/phase = 0
 
 [node name="GazeBox" type="VBoxContainer" parent="." unique_id=1359052427]
 unique_name_in_owner = true

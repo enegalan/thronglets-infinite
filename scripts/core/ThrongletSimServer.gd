@@ -645,6 +645,7 @@ func _ready() -> void:
 	hash_head.fill(-1)
 	world_entities._load_biomes()
 	dialogue._init_unlocks()
+	CinematicLabTune.reload()
 	if dev != null and dev.bootstraps_world():
 		world_entities._bootstrap_new()
 		dev.start(self)
@@ -683,6 +684,7 @@ func _step(delta: float) -> void:
 		if sponge_hold <= 0.0:
 			sponge_id = -1
 	dialogue._tick_talk_wait(delta)
+	dialogue.tick(delta)
 	if save_perf_mode:
 		var parts := {}
 		var mark := Time.get_ticks_usec()

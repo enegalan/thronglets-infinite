@@ -4,7 +4,6 @@ class_name ConsoleUI
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
 const DialogueBook := preload("res://scripts/data/dialogue/dialogue_book.gd")
-
 ## Console frame border thickness (px).
 const CONSOLE_EDGE := 2.0
 ## Near-black green backdrop inside console frames.
@@ -55,11 +54,17 @@ const CHOICE_FONT_MIN := 11
 const CHOICE_PAD_TIGHT := 2
 ## Characters revealed per sync by the console typewriter.
 const CONSOLE_CHARS_PER_TICK := 4
+## Half-period of the blinking tap underscore (seconds).
+const TAP_BLINK_HALF := 0.4
 
 ## Main host exposing gaze panels, console glyphs, UI assets, and media cues.
 var host: Node2D
 ## Camera rig reference for future world-anchored console layout.
 var cam_rig: CameraRig
+## Scene-authored tap arrow in the log's bottom-right corner while waiting for input.
+var tap_arrow: Control
+## True after ui_console_prompt played for the current waiting_tap.
+var tap_prompt_armed := false
 
 
 ## Attaches the presentation host that owns gaze widgets and console art.
@@ -73,6 +78,7 @@ func setup(p_host: Node2D, p_cam_rig: CameraRig) -> void:
 func capture_layout() -> void:
 	if host.gaze_log == null or host.gaze_box == null:
 		return
+	_ensure_tap_arrow()
 	_store_anchors(host.gaze_log, "split")
 	_store_anchors(host.gaze_box, "split")
 	# Part-two (matches reference): picture ~45% wide / 62% tall;
@@ -121,11 +127,6 @@ func _restore_anchors(node: Control, kind: String) -> void:
 	node.offset_top = float(node.get_meta("%s_offset_top" % kind, node.offset_top))
 	node.offset_right = float(node.get_meta("%s_offset_right" % kind, node.offset_right))
 	node.offset_bottom = float(node.get_meta("%s_offset_bottom" % kind, node.offset_bottom))
-
-
-## Expands GazeLog to fill the console panel (log-only state).
-func _apply_log_full() -> void:
-	host.gaze_log.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 ## Retro green frame, rules, and optional swirl art.
@@ -456,7 +457,8 @@ func on_console_input(event: InputEvent) -> void:
 		str(sim.modal.get("event", "")) == "player_name"
 		and str(sim.modal.get("step", "")) == "echo"
 	)
-	if not naming and not sim.modal.has("lines") and not sim.modal.has("ack"):
+	var waiting_tap := bool(sim.modal.get("waiting_tap", false))
+	if not naming and not waiting_tap and not sim.modal.has("lines") and not sim.modal.has("ack"):
 		return
 	host.media.play("console_select")
 	sim.dialogue.choose(0)
@@ -474,12 +476,19 @@ func sync_gaze() -> void:
 		host.shown_seq = 0
 		host.console_line = ""
 		host.console_reveal = 0
+		host.console_type_acc = 0.0
 		host.console_shown = ""
 		host.console_corner_glyphs.clear()
 		_restore_story_corner_glyphs()
 		_sync_story_panel(false, {})
+		_set_tap_prompt(false)
 		return
 	var event := str(sim.modal.event)
+	var scene_phase := str(sim.modal.get("phase", ""))
+	if bool(sim.modal.get("scene", false)) and not bool(sim.modal.get("console_on", false)):
+		host.gaze_panel.visible = false
+		_set_tap_prompt(false)
+		return
 	var seq := int(sim.modal.get("seq", 1))
 	if event != host.shown_event or seq != host.shown_seq:
 		if event != host.shown_event:
@@ -510,6 +519,7 @@ func sync_gaze() -> void:
 		host.shown_event = event
 		host.shown_seq = seq
 		for child in host.gaze_box.get_children():
+			host.gaze_box.remove_child(child)
 			child.queue_free()
 		host.console_corner_glyphs.clear()
 		_restore_story_corner_glyphs()
@@ -528,22 +538,12 @@ func sync_gaze() -> void:
 				):
 					face_key = "suspicious"
 				host.gaze_face.texture = host.ui_assets.tex(host.ui_assets.POP_FACES[face_key])
-		var choices: Array = [] if line_talk else DialogueBook.choices_of(session)
 		var naming := event == "player_name"
 		var name_step := str(sim.modal.get("step", ""))
 		if naming:
 			if host.gaze_face != null:
 				host.gaze_face.visible = false
 				host.gaze_face.custom_minimum_size = Vector2.ZERO
-			if name_step == "ask":
-				choices = [{"label": LineBook.row("SYS.PLAYERINPUT", 1)}]
-			elif name_step == "confirm":
-				choices = [
-					{"label": LineBook.row("SYS.PLAYERINPUT", 3)},
-					{"label": LineBook.row("SYS.PLAYERINPUT", 4)},
-				]
-			else:
-				choices = []
 			if host.name_edit != null:
 				host.name_edit.visible = name_step == "ask"
 				if name_step == "ask":
@@ -551,58 +551,34 @@ func sync_gaze() -> void:
 					host.name_edit.grab_focus()
 		elif host.name_edit != null:
 			host.name_edit.visible = false
-		var ink := CONSOLE_TEXT_INK
-		var flat := StyleBoxEmpty.new()
-		flat.content_margin_left = CHOICE_PAD_LEFT
-		flat.content_margin_right = CHOICE_PAD_RIGHT
-		flat.content_margin_top = CHOICE_PAD_TOP
-		flat.content_margin_bottom = CHOICE_PAD_BOTTOM
-		for i in choices.size():
-			var edge: Dictionary = choices[i] if choices[i] is Dictionary else {}
-			var slot := Control.new()
-			slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			slot.clip_contents = true
-			build_console_frame(slot, CONSOLE_EDGE, i + 1)
-			var button := Button.new()
-			button.set_anchors_preset(Control.PRESET_FULL_RECT)
-			button.text = sim.dialogue.address(str(edge.get("label", "")))
-			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			button.add_theme_font_size_override("font_size", CONSOLE_FONT_SIZE)
-			button.add_theme_color_override("font_color", ink)
-			button.add_theme_color_override("font_hover_color", CHOICE_HOVER_INK)
-			button.add_theme_color_override("font_focus_color", CHOICE_HOVER_INK)
-			button.add_theme_color_override("font_pressed_color", CHOICE_PRESSED_INK)
-			button.add_theme_color_override("font_hover_pressed_color", CHOICE_PRESSED_INK)
-			button.add_theme_stylebox_override("normal", flat)
-			button.add_theme_stylebox_override("hover", flat)
-			button.add_theme_stylebox_override("focus", flat)
-			button.add_theme_stylebox_override("pressed", flat)
-			button.add_theme_stylebox_override("hover_pressed", flat)
-			var index := i
-			button.pressed.connect(
-				func():
-					host.media.play("console_select")
-					if host.name_edit != null and host.name_edit.visible:
-						ThrongletSimServer.modal["draft"] = host.name_edit.text
-					ThrongletSimServer.dialogue.choose(index)
-			)
-			slot.add_child(button)
-			host.gaze_box.add_child(slot)
+	var waiting_tap := bool(sim.modal.get("waiting_tap", false))
+	var typed_full: bool = (
+		host.console_line == "" or host.console_reveal >= host.console_line.length()
+	)
 	if host.console_line != "":
 		if host.console_reveal < host.console_line.length():
-			host.console_reveal = mini(
-				host.console_line.length(), host.console_reveal + CONSOLE_CHARS_PER_TICK
-			)
+			var step := CONSOLE_CHARS_PER_TICK
+			if bool(sim.modal.get("scene", false)):
+				host.console_type_acc += (
+					CinematicLabTune.line_cps(event) * host.get_process_delta_time()
+				)
+				step = int(host.console_type_acc)
+				host.console_type_acc -= float(step)
+			host.console_reveal = mini(host.console_line.length(), host.console_reveal + step)
+			typed_full = host.console_reveal >= host.console_line.length()
 		var shown: String = host.console_line.substr(0, host.console_reveal)
+		var blink_on := (
+			waiting_tap and typed_full and int(floor(host.anim_time / TAP_BLINK_HALF)) % 2 == 0
+		)
+		if blink_on:
+			shown += "_"
 		if shown != host.console_shown:
 			host.console_shown = shown
 			host.gaze_text.clear()
 			host.gaze_text.add_theme_font_size_override("normal_font_size", CONSOLE_FONT_SIZE)
 			host.gaze_text.add_theme_color_override("default_color", CONSOLE_TEXT_INK)
 			_append_talk(shown)
+	_set_tap_prompt(waiting_tap and typed_full)
 	if not host.console_glyphs.is_empty():
 		var tick := int(host.anim_time * 1000.0 / GLYPH_FRAME_MS)
 		var alive: Array[TextureRect] = []
@@ -615,6 +591,7 @@ func sync_gaze() -> void:
 			glyph.texture = host.console_glyphs[(tick + i + phase) % host.console_glyphs.size()]
 			alive.append(glyph)
 		host.console_corner_glyphs = alive
+	_sync_gaze_choices()
 	host.gaze_panel.visible = true
 	layout_console()
 	var session_now := {
@@ -632,6 +609,84 @@ func sync_gaze() -> void:
 	_sync_story_panel(use_panel, panel_now)
 	if host.console_line != "" and host.gaze_text.get_line_count() > 0:
 		host.gaze_text.scroll_to_line(host.gaze_text.get_line_count() - 1)
+
+
+## Shows answers only after the current console text has finished typing.
+func _sync_gaze_choices() -> void:
+	var sim: ThrongletSim = ThrongletSimServer
+	var typed: bool = host.console_line == "" or host.console_reveal >= host.console_line.length()
+	var scene_phase := str(sim.modal.get("phase", ""))
+	var line_talk: bool = sim.modal.has("lines")
+	var ready: bool = typed and not line_talk
+	if bool(sim.modal.get("scene", false)) and scene_phase != "choices":
+		ready = false
+	if not ready:
+		if host.gaze_box.get_child_count() > 0:
+			for child in host.gaze_box.get_children():
+				host.gaze_box.remove_child(child)
+				child.queue_free()
+		return
+	if host.gaze_box.get_child_count() > 0:
+		return
+	var session := {
+		"tree": str(sim.modal.get("tree", "")),
+		"node": str(sim.modal.get("node", "")),
+		"log": sim.modal.get("log", []),
+		"seq": int(sim.modal.get("seq", 1)),
+	}
+	var choices: Array = DialogueBook.choices_of(session)
+	var event := str(sim.modal.event)
+	if event == "player_name":
+		var name_step := str(sim.modal.get("step", ""))
+		if name_step == "ask":
+			choices = [{"label": LineBook.row("SYS.PLAYERINPUT", 1)}]
+		elif name_step == "confirm":
+			choices = [
+				{"label": LineBook.row("SYS.PLAYERINPUT", 3)},
+				{"label": LineBook.row("SYS.PLAYERINPUT", 4)},
+			]
+		else:
+			choices = []
+	var ink := CONSOLE_TEXT_INK
+	var flat := StyleBoxEmpty.new()
+	flat.content_margin_left = CHOICE_PAD_LEFT
+	flat.content_margin_right = CHOICE_PAD_RIGHT
+	flat.content_margin_top = CHOICE_PAD_TOP
+	flat.content_margin_bottom = CHOICE_PAD_BOTTOM
+	for i in choices.size():
+		var edge: Dictionary = choices[i] if choices[i] is Dictionary else {}
+		var slot := Control.new()
+		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.clip_contents = true
+		build_console_frame(slot, CONSOLE_EDGE, i + 1)
+		var button := Button.new()
+		button.set_anchors_preset(Control.PRESET_FULL_RECT)
+		button.text = sim.dialogue.address(str(edge.get("label", "")))
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.add_theme_font_size_override("font_size", CONSOLE_FONT_SIZE)
+		button.add_theme_color_override("font_color", ink)
+		button.add_theme_color_override("font_hover_color", CHOICE_HOVER_INK)
+		button.add_theme_color_override("font_focus_color", CHOICE_HOVER_INK)
+		button.add_theme_color_override("font_pressed_color", CHOICE_PRESSED_INK)
+		button.add_theme_color_override("font_hover_pressed_color", CHOICE_PRESSED_INK)
+		button.add_theme_stylebox_override("normal", flat)
+		button.add_theme_stylebox_override("hover", flat)
+		button.add_theme_stylebox_override("focus", flat)
+		button.add_theme_stylebox_override("pressed", flat)
+		button.add_theme_stylebox_override("hover_pressed", flat)
+		var index := i
+		button.pressed.connect(
+			func():
+				host.media.play("console_select")
+				if host.name_edit != null and host.name_edit.visible:
+					ThrongletSimServer.modal["draft"] = host.name_edit.text
+				ThrongletSimServer.dialogue.choose(index)
+		)
+		slot.add_child(button)
+		host.gaze_box.add_child(slot)
 
 
 ## Drives the part-two picture panel (or hides it).
@@ -719,7 +774,31 @@ func _talk_glyph(token: String) -> Texture2D:
 	return host.kit_toolbar.icon_tex(icon)
 
 
-## Toggles choice column using scene-captured split; sizes art from live Control sizes.
+## Binds the tap arrow already placed in Console.tscn.
+func _ensure_tap_arrow() -> void:
+	if tap_arrow != null and is_instance_valid(tap_arrow):
+		return
+	if host.gaze_log == null:
+		return
+	tap_arrow = host.gaze_log.get_node_or_null("ConsoleTapArrow") as Control
+	if tap_arrow != null:
+		tap_arrow.visible = false
+
+
+## Shows or hides the tap arrow and plays the prompt cue once per wait.
+func _set_tap_prompt(on: bool) -> void:
+	_ensure_tap_arrow()
+	if tap_arrow != null:
+		tap_arrow.visible = on
+	if on:
+		if not tap_prompt_armed and host.media != null:
+			host.media.play("ui_console_prompt")
+			tap_prompt_armed = true
+	else:
+		tap_prompt_armed = false
+
+
+## Keeps GazeLog at the scene-captured split width; the choice column hides without stretching it.
 ## Part-two talks use the "panel" anchors (log under the picture panel).
 func layout_console() -> void:
 	if host.gaze_log == null or host.gaze_box == null:
@@ -738,11 +817,8 @@ func layout_console() -> void:
 		if not child.is_queued_for_deletion():
 			count += 1
 	if count <= 0:
-		if part_two:
-			# No answers: log keeps its wider-than-picture width from panel anchors.
-			_restore_anchors(host.gaze_log, "panel")
-		else:
-			_apply_log_full()
+		# Keep the split width: the log does not grow into the choice column.
+		_restore_anchors(host.gaze_log, kind)
 		host.gaze_box.visible = false
 		var log_h: float = maxf(host.gaze_log.size.y, 1.0)
 		fit_console_art(host.gaze_log, log_h, log_h)

@@ -331,6 +331,7 @@ autowrap_mode = 0
 mouse_filter = 2
 
 [node name="Console" parent="UI/Root" instance=ExtResource("8_console")]
+visible = false
 
 [node name="GlitchOverlay" parent="UI/Root" instance=ExtResource("9_glitch")]
 

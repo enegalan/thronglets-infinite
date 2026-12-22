@@ -33,9 +33,9 @@ const RING_COLOR := Color(1, 1, 1, 0.9)
 ## Bark glyph display size inside a bubble (px).
 const BUBBLE_GLYPH_SIZE := Vector2(16, 16)
 ## Font size of words inside a bubble line (px).
-const BUBBLE_FONT_SIZE := 16
+const BUBBLE_FONT_SIZE := 14
 ## On-screen size of bark bubbles relative to other zoom-steady marks; a one-glyph
-## bubble then fills ~70 px of a 720p screen at any zoom, as in the reference.
+## bubble then fills ~72 px wide of a 1280×720 screen at any zoom, as in the reference.
 const BUBBLE_SCREEN_SCALE := 2.5
 ## Ink of words inside a bubble line.
 const BUBBLE_INK := Color(0.12, 0.1, 0.22)
@@ -43,6 +43,10 @@ const BUBBLE_INK := Color(0.12, 0.1, 0.22)
 const BUBBLE_ROW_SEP := 2
 ## Extra room at both ends of a bubble line so its first glyph clears the border (px).
 const BUBBLE_LINE_PAD := 3
+## Content padding of a world bark bubble (px); tighter than the tutorial bubble.
+const BUBBLE_PAD := 4
+## Bottom content padding of a world bark bubble, clears the tail (px).
+const BUBBLE_PAD_BOTTOM := 12
 ## Screen lift from thronglet feet to the bubble tip (px).
 const BUBBLE_TIP_LIFT := 14.0
 ## Milliseconds per bubble frame variant.
@@ -51,7 +55,7 @@ const BUBBLE_FRAME_MS := 160.0
 const BUBBLE_FRAMES := 5
 ## Minimum bubble size near the native frame so the tail is not 9-slice-stretched (px).
 const BUBBLE_MIN_W := 38.0
-const BUBBLE_MIN_H := 40.0
+const BUBBLE_MIN_H := 35.0
 
 ## Milliseconds per pollution building smoke frame.
 const POLLUTION_BLD_FRAME_MS := 280.0
@@ -335,6 +339,7 @@ func sync_marks() -> void:
 		var frame_changed := int(panel.get_meta("bark_frame", -1)) != frame
 		if frame_changed:
 			host.ui_assets.apply_bubble_frame(panel, frame)
+			_apply_world_bubble_pad(panel)
 			panel.set_meta("bark_frame", frame)
 		var size: Vector2
 		if content_changed or frame_changed or not panel.has_meta("bark_size"):
@@ -826,6 +831,17 @@ func small_icon(icon: int) -> Texture2D:
 	if not Catalog.SMALL_ICON.has(icon):
 		return null
 	return host.ui_assets.tex(Catalog.SMALL_ICON[icon])
+
+
+## Tightens world-bark padding so the bubble stays squat, like the reference.
+func _apply_world_bubble_pad(panel: PanelContainer) -> void:
+	var style := panel.get_theme_stylebox("panel") as StyleBoxTexture
+	if style == null:
+		return
+	style.content_margin_left = BUBBLE_PAD
+	style.content_margin_right = BUBBLE_PAD
+	style.content_margin_top = BUBBLE_PAD
+	style.content_margin_bottom = BUBBLE_PAD_BOTTOM
 
 
 ## Rebuilds a bubble row: one glyph for an icon bark, or the parts of a passive line.

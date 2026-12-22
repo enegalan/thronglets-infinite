@@ -8,16 +8,12 @@ class_name StoryBeats
 ## - "event": the Catalog.GAZE talk it opens, or "" when the beat only waits and acts.
 ## - "when": what the game must reach before it opens (SimStory._met), with "n" or "kind".
 ## - "wait": seconds of play after the previous beat before it may open.
+##   The hello beat counts that wait only after the hammer is unlocked.
 ## - "nags": reminder talks [{"event", "t"}] opened while the beat waits, "t" seconds in.
 ## - "skip": seconds of waiting after which the beat passes without its talk.
 ## - "then": what happens once its talk is answered (SimStory._act).
 ## - "goal": the goal banner [table, row] while the beat waits.
 
-## Peak population that opens the first talk after the tutorial.
-const HELLO_PEAK := 8
-## Peak population (and living thronglets) for the talk about care and love.
-const CARE_PEAK := 12
-const CARE_LIVING := 3
 ## Peak population for the talk that ends the early colony and opens part two.
 const COLLECT_PEAK := 40
 ## Trees chopped before the colony notices how much the land has changed.
@@ -31,9 +27,16 @@ const SKIP_T := 600.0
 const PACE_T := 180.0
 
 const BEATS := [
-	# Early colony.
-	{"id": "hello", "event": "story_hello", "when": "peak", "n": HELLO_PEAK, "wait": 20.0},
-	{"id": "care", "event": "what_is_care", "when": "care"},
+	# Early colony. Talks wait until bathtub, apple tree, roundabout and hammer are in.
+	{
+		"id": "hello",
+		"event": "story_hello",
+		"when": "unlocked",
+		"kind": "hammer",
+		"wait": 40.0,
+		"then": "grant_axe",
+	},
+	{"id": "care", "event": "what_is_care", "when": "unlocked", "kind": "axe"},
 	{"id": "monolith", "event": "story_monolith", "when": "monolith", "n": 1},
 	{
 		"id": "bug",

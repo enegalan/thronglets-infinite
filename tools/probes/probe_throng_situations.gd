@@ -817,5 +817,12 @@ func _run_all() -> void:
 		_pass("beat face left sets dir")
 	else:
 		_fail("face left → dir=(%.1f,%.1f)" % [sim.dir_x[a], sim.dir_y[a]])
+	sim.frozen = true
+	var face_flip: float = float(main.anim_frames.throng_flip(a))
+	sim.frozen = false
+	if is_equal_approx(face_flip, -1.0):
+		_pass("frozen cinematic face left flips the sprite")
+	else:
+		_fail("frozen face left flip=%.0f expected -1" % face_flip)
 	ThrongCinematics.lab_override.erase("_probe_face")
 	sim.cinematic_seq.clear()

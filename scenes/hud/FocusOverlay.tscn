@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" uid="uid://drv1of4hv7mbh" path="res://resources/ui/tutorial/sign_plank.png" id="3_sign"]
 [ext_resource type="Texture2D" uid="uid://8itu35ehewr1" path="res://resources/ui/tutorial/sign_arrow.png" id="4_arrow"]
 [ext_resource type="FontFile" uid="uid://c3h8lokyktis" path="res://resources/fonts/PerfectDOSVGA437.ttf" id="5_font"]
+[ext_resource type="Script" path="res://scripts/presentation/hud/cinematic_preview.gd" id="6_preview"]
+[ext_resource type="PackedScene" path="res://scenes/hud/Console.tscn" id="7_console"]
 
 [sub_resource type="Shader" id="Shader_m0wa3"]
 code = "shader_type canvas_item;
@@ -53,6 +55,15 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("6_preview")
+
+[node name="EditorBackdrop" type="ColorRect" parent="."]
+visible = false
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.12, 0.22, 0.1, 1)
 
 [node name="LetterboxTop" type="ColorRect" parent="."]
 unique_name_in_owner = true
@@ -166,11 +177,29 @@ anchor_right = 1.0
 offset_bottom = 18.0
 theme_override_colors/font_color = Color(1, 1, 1, 0.9)
 theme_override_font_sizes/font_size = 12
+visible = false
 text = "WoodFrameRect"
 horizontal_alignment = 1
 
+[node name="FocusHoleRect" type="ColorRect" parent="WoodFrameRect"]
+unique_name_in_owner = true
+z_index = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = 22.0
+offset_right = -22.0
+offset_bottom = -22.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.15, 0.85, 0.95, 0.28)
+
 [node name="SignRect" type="Button" parent="." unique_id=1536446868]
 unique_name_in_owner = true
+visible = false
 z_index = 41
 texture_filter = 1
 layout_mode = 1
@@ -226,7 +255,7 @@ offset_top = -136.0
 offset_right = -8.0
 offset_bottom = -4.0
 mouse_filter = 2
-color = Color(0.7, 0.35, 0.9, 0.28)
+color = Color(0.7, 0.35, 0.9, 0)
 
 [node name="Label" type="Label" parent="TalkConsoleRect" unique_id=35988953]
 layout_mode = 0
@@ -234,11 +263,13 @@ anchor_right = 1.0
 offset_bottom = 18.0
 theme_override_colors/font_color = Color(1, 1, 1, 0.9)
 theme_override_font_sizes/font_size = 12
+visible = false
 text = "TalkConsoleRect"
 horizontal_alignment = 1
 
 [node name="TalkPanelRect" type="ColorRect" parent="."]
 unique_name_in_owner = true
+visible = false
 z_index = 40
 layout_mode = 0
 anchor_right = 1.0
@@ -248,7 +279,7 @@ offset_top = 28.0
 offset_right = -8.0
 offset_bottom = -28.0
 mouse_filter = 2
-color = Color(0.2, 0.55, 0.85, 0.22)
+color = Color(0.2, 0.55, 0.85, 0)
 
 [node name="Label" type="Label" parent="TalkPanelRect"]
 layout_mode = 0
@@ -256,5 +287,11 @@ anchor_right = 1.0
 offset_bottom = 18.0
 theme_override_colors/font_color = Color(1, 1, 1, 0.9)
 theme_override_font_sizes/font_size = 12
+visible = false
 text = "TalkPanelRect"
 horizontal_alignment = 1
+
+[node name="ConsolePreview" parent="." instance=ExtResource("7_console")]
+visible = false
+z_index = 41
+mouse_filter = 2

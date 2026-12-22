@@ -226,7 +226,7 @@ func frame(i: int, time: float) -> int:
 				return ThrongClips.frame_at(seq_clip, int(time * gait_fps + float(i)))
 			return walk_clip(i, time, sim)
 		var seq_tick := int(sim.cinematic_seq.beat_t * CLIP_FPS)
-		if sim.cinematic_seq.beat_once():
+		if sim.cinematic_seq.beat_once_for(i):
 			return ThrongClips.frame_at(
 				seq_clip, mini(seq_tick, ThrongClips.frame_count(seq_clip) - 1)
 			)
@@ -234,7 +234,7 @@ func frame(i: int, time: float) -> int:
 	if sim.frozen:
 		# 0–300 ms stagger by index (cinematic §2).
 		var stare_t := time + float(i) * STARE_STAGGER
-		if sim.glitch_t > POSSESSED_GLITCH:
+		if sim.glitch_t > POSSESSED_GLITCH and not bool(sim.modal.get("scene", false)):
 			return clip_pool(
 				ThrongClips.POSSESSED,
 				i,
@@ -453,7 +453,10 @@ func walk_clip(i: int, time: float, sim: ThrongletSim) -> int:
 ## Horizontal flip scale for throng [param i] sprite (-1 or 1).
 func throng_flip(i: int) -> float:
 	var sim: ThrongletSim = ThrongletSimServer
-	if sim.state[i] != Catalog.ST_LIVING or sim.frozen:
+	if sim.state[i] != Catalog.ST_LIVING:
+		return 1.0
+	# Talks freeze the colony; cinematic face/walk still needs the left flip.
+	if sim.frozen and not sim.cinematic_seq.owns(i):
 		return 1.0
 	if sim.mito_t[i] > 0.0 or sim.mito_charge[i] > 0.0:
 		return 1.0
