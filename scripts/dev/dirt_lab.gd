@@ -160,7 +160,7 @@ func tick(delta: float = 0.0) -> void:
 
 ## Builds left clip list and bottom inspector.
 func _build_ui() -> void:
-	var root: Control = main.ui.get_child(0)
+	var root: Control = main.ui.get_node("Root")
 
 	rail = PanelContainer.new()
 	rail.theme = theme

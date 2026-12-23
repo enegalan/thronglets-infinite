@@ -241,8 +241,8 @@ func _run() -> void:
 	var hole := Rect2(mid - Vector2(50, 40), Vector2(100, 80))
 	var small := FrameMorph.place(hole, mid, target, 0.25)
 	_check(small.get_center().is_equal_approx(target), "scaled hole stays centered on its point")
-	_check(is_equal_approx(FrameMorph.zoom(3.4, 1.0, 0.1), 10.0), "tiny frame keeps world scale")
-	_check(is_equal_approx(FrameMorph.zoom(3.4, 1.0, 0.8), 3.4), "big frame keeps focus zoom")
+	_check(is_equal_approx(FrameMorph.zoom(4.0, 1.0, 0.1), 10.0), "tiny frame keeps world scale")
+	_check(is_equal_approx(FrameMorph.zoom(4.0, 1.0, 0.8), 4.0), "big frame keeps focus zoom")
 	sim.tutorial.start()
 	_check(not sim.tutorial.hud_shown(), "egg step hides the HUD")
 	for key in SimTutorial.CARE_KEYS:

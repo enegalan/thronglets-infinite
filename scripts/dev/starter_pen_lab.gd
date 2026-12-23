@@ -134,7 +134,7 @@ func handle_click(right: bool) -> bool:
 
 
 func _build_ui() -> void:
-	var root: Control = main.ui.get_child(0)
+	var root: Control = main.ui.get_node("Root")
 	rail = PanelContainer.new()
 	rail.theme = theme
 	rail.visible = false

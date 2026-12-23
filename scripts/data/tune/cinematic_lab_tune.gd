@@ -1,6 +1,6 @@
 class_name CinematicLabTune
 
-## Cinematic and story lab. Saved to res://dev/cinematic_lab.json.
+## Cinematic and story steps. Play reads code; res://dev/cinematic_lab.json is the lab draft.
 
 const PATH := "res://dev/cinematic_lab.json"
 ## Preview id injected into ThrongCinematics.lab_override while the lab plays.
@@ -18,21 +18,16 @@ const STEP_TYPES := ["clip", "glitch", "frame", "console", "line", "choices", "c
 const DEFAULT_LINE_HOLD := 3.2
 ## Typewriter speed for talks that have no cinematic line step.
 const DEFAULT_LINE_CPS := 18.0
-## Hello formation offsets from the still subject (world units). 3 front + 2 back.
-const HELLO_DEST := [
-	[0.0, 0.0],
-	[-22.0, 0.0],
-	[22.0, 0.0],
-	[-11.0, -16.0],
-	[12.0, -16.0],
-]
-
-## Loaded cinematic_lab.json (or from_code). Empty until reload().
+## Code defaults, or the lab draft while LAB ESCENA is open. Empty until reload_live().
 static var live: Dictionary = {}
+## True while LAB ESCENA is open: preview reads the JSON draft, play still reads code.
+static var lab_draft := false
 ## Lab preview: run the talk step player even when the scene has no staging.
 static var force_scene := false
 ## Lab preview: last step index to play, or -1 to run the rest of the scene.
 static var preview_last := -1
+## Source file that holds hello_steps() and is rewritten by the lab → .gd action.
+const CODE_PATH := "res://scripts/data/tune/cinematic_lab_tune.gd"
 
 ## Doc lines for sequences seeded from the current SEQUENCES const.
 const SEED_DOCS := {
@@ -96,71 +91,422 @@ static func from_code() -> Dictionary:
 	return {"version": VERSION, "sequences": sequences, "beats": story}
 
 
-## Hello cinematic as typed steps (reference 11:19–11:44).
-## 10:30–11:18 is colony wander; the staged scene starts at the glitch.
+## Hello cinematic as typed steps. Play reads this list; the lab JSON is only a draft.
 static func hello_steps() -> Array:
 	return [
-		{"type": "glitch", "dur": 0.25, "force": 0.9},
+		{
+			"type": "clip",
+			"clip": "ThrongA_Talk",
+			"dur": 0.9,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "ThrongA_Talk"},
+				{"who": 1, "clip": "ThrongA_Talk"},
+				{"who": 2, "clip": "Throng_Idle_EarsUp", "dest": [25.0, -5.0], "face": "down"},
+				{"who": 3, "clip": "ThrongA_Default", "dest": [-16.0, -27.0], "face": "down"},
+				{"who": 4, "clip": "Throng_Idle_EarsUp", "dest": [20.0, -36.0], "face": "down"}
+			]
+		},
 		{"type": "frame", "dur": 0.5, "on": true},
-		_hello_clip(
-			0.8,
+		{
+			"type": "clip",
+			"clip": "ThrongA_Default",
+			"dur": 0.5,
+			"who": 0,
+			"tracks":
 			[
-				_hello_track(0, "ThrongA_Talk", HELLO_DEST[0]),
-				_hello_track(1, "ThrongA_Default"),
-				_hello_track(2, "ThrongA_Default"),
-				_hello_track(3, "ThrongA_Default"),
-				_hello_track(4, "ThrongA_Default"),
+				{"who": 0, "clip": "ThrongA_Default"},
+				{"who": 1, "clip": "ThrongA_Default"},
+				{"who": 2, "clip": "ThrongA_Default"},
+				{"who": 3, "clip": "ThrongA_Default", "face": "left"},
+				{"who": 4, "clip": "ThrongA_Default", "face": "left"}
 			]
-		),
-		_hello_clip(
-			1.0,
+		},
+		{
+			"type": "clip",
+			"clip": "ThrongA_Talk",
+			"dur": 0.8,
+			"who": 0,
+			"tracks":
 			[
-				_hello_track(0, "ThrongA_Talk", HELLO_DEST[0]),
-				_hello_track(1, "ThrongA_Default", HELLO_DEST[1]),
-				_hello_track(2, "ThrongA_Default", HELLO_DEST[2]),
-				_hello_track(3, "ThrongA_Default"),
-				_hello_track(4, "ThrongA_Default"),
+				{
+					"who": 0,
+					"clip": "ThrongA_Talk",
+					"once": true,
+					"dest": [0.0, 0.0],
+					"face": "down"
+				},
+				{"who": 1, "clip": "ThrongA_Default", "face": "down"},
+				{"who": 2, "clip": "ThrongA_Default", "face": "down"},
+				{"who": 3, "clip": "ThrongA_Default", "face": "down"},
+				{"who": 4, "clip": "ThrongA_Default", "face": "down"}
 			]
-		),
-		_hello_clip(
-			0.9,
+		},
+		{
+			"type": "clip",
+			"clip": "Throng_Idle_EarsUp",
+			"dur": 1.0,
+			"who": 0,
+			"tracks":
 			[
-				_hello_track(0, "ThrongA_Talk", HELLO_DEST[0]),
-				_hello_track(1, "ThrongA_Talk", HELLO_DEST[1]),
-				_hello_track(2, "ThrongA_Talk", HELLO_DEST[2]),
-				_hello_track(3, "ThrongA_Default", HELLO_DEST[3]),
-				_hello_track(4, "ThrongA_Default"),
+				{"who": 0, "clip": "Throng_Idle_EarsUp"},
+				{"who": 1, "clip": "ThrongA_Default"},
+				{"who": 2, "clip": "ThrongA_Default"},
+				{"who": 3, "clip": "ThrongA_Default", "face": "left"},
+				{"who": 4, "clip": "ThrongA_Default", "face": "left"}
 			]
-		),
-		_hello_clip(
-			0.4,
+		},
+		{
+			"type": "clip",
+			"clip": "Throng_Idle_EarsUp",
+			"dur": 1.5,
+			"who": 0,
+			"tracks":
 			[
-				_hello_track(0, "ThrongA_Talk", HELLO_DEST[0]),
-				_hello_track(1, "ThrongA_Talk", HELLO_DEST[1]),
-				_hello_track(2, "ThrongA_Talk_Blink_Spritesheet", HELLO_DEST[2]),
-				_hello_track(3, "ThrongA_Talk", HELLO_DEST[3]),
-				_hello_track(4, "ThrongA_Default"),
+				{"who": 0, "clip": "Throng_Idle_EarsUp", "dest": [0.0, 0.0], "face": "down"},
+				{"who": 1, "clip": "ThrongA_Default", "dest": [-22.0, 0.0], "face": "right"},
+				{"who": 2, "clip": "ThrongA_Default", "dest": [19.0, -22.0], "face": "left"},
+				{"who": 3, "clip": "ThrongA_Default", "face": "left"},
+				{"who": 4, "clip": "ThrongA_Default", "face": "left"}
 			]
-		),
-		_hello_clip(
-			0.9,
+		},
+		{
+			"type": "clip",
+			"clip": "Throng_Idle_EarsUp",
+			"dur": 0.9,
+			"who": 0,
+			"tracks":
 			[
-				_hello_track(0, "ThrongA_Talk", HELLO_DEST[0]),
-				_hello_track(1, "ThrongA_Talk", HELLO_DEST[1]),
-				_hello_track(2, "ThrongA_Talk", HELLO_DEST[2]),
-				_hello_track(3, "ThrongA_Talk", HELLO_DEST[3]),
-				_hello_track(4, "ThrongA_Default", HELLO_DEST[4]),
+				{"who": 0, "clip": "Throng_Idle_EarsUp", "dest": [0.0, 0.0], "face": "down"},
+				{
+					"who": 1,
+					"clip": "ThrongA_Talk",
+					"once": true,
+					"dest": [-22.0, 0.0],
+					"face": "down"
+				},
+				{
+					"who": 2,
+					"clip": "Throng_SingE_Spritesheet",
+					"once": true,
+					"dest": [20.0, -10.0],
+					"face": "down"
+				},
+				{"who": 3, "clip": "ThrongA_Default", "dest": [-16.0, -27.0], "face": "down"},
+				{"who": 4, "clip": "ThrongA_Default", "face": "down"}
 			]
-		),
-		_hello_hold("ThrongA_Talk", 1.5),
-		_hello_hold("ThrongA_Talk_Blink_Spritesheet", 0.4),
-		_hello_hold("ThrongA_Talk", 1.5),
-		_hello_hold("ThrongA_Talk_Blink_Spritesheet", 0.4),
-		_hello_hold("ThrongA_Talk", 0.6),
+		},
+		{
+			"type": "clip",
+			"clip": "Throng_Idle_EarsUp",
+			"dur": 1.0,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "Throng_Idle_EarsUp", "dest": [0.0, 0.0], "face": "down"},
+				{"who": 1, "clip": "Throng_Idle_EarsUp", "dest": [-22.0, 0.0], "face": "down"},
+				{"who": 2, "clip": "Throng_Idle_EarsUp", "dest": [19.0, -21.0], "face": "down"},
+				{"who": 3, "clip": "ThrongA_Talk", "once": true, "face": "down"},
+				{"who": 4, "clip": "ThrongA_Default", "face": "down"}
+			]
+		},
+		{
+			"type": "clip",
+			"clip": "Throng_Idle_EarsUp",
+			"dur": 0.9,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "Throng_Idle_EarsUp", "dest": [0.0, 0.0], "face": "down"},
+				{"who": 1, "clip": "Throng_Idle_EarsUp", "face": "down"},
+				{"who": 2, "clip": "Throng_Idle_EarsUp", "dest": [28.0, -32.0], "face": "down"},
+				{"who": 3, "clip": "Throng_Idle_EarsUp", "face": "down"},
+				{"who": 4, "clip": "ThrongA_Default", "dest": [4.0, -35.0], "face": "left"}
+			]
+		},
+		{
+			"type": "clip",
+			"clip": "Throng_Idle_EarsUp",
+			"dur": 1.0,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "Throng_Idle_EarsUp", "dest": [0.0, 0.0], "face": "down"},
+				{"who": 1, "clip": "Throng_Idle_EarsUp", "face": "down"},
+				{"who": 2, "clip": "Throng_Idle_EarsUp", "dest": [11.0, -25.0], "face": "down"},
+				{"who": 3, "clip": "Throng_Idle_EarsUp", "face": "down"},
+				{
+					"who": 4,
+					"clip": "ThrongA_Talk",
+					"once": true,
+					"dest": [-7.0, -41.0],
+					"face": "down"
+				}
+			]
+		},
+		{
+			"type": "clip",
+			"clip": "Throng_Idle_EarsUp",
+			"dur": 3.0,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "Throng_Idle_EarsUp", "face": "down"},
+				{"who": 1, "clip": "Throng_Idle_EarsUp", "face": "down"},
+				{"who": 2, "clip": "Throng_Idle_EarsUp", "dest": [4.0, -25.0], "face": "down"},
+				{"who": 3, "clip": "Throng_Idle_EarsUp", "face": "down"},
+				{"who": 4, "clip": "Throng_Idle_EarsUp", "dest": [-31.0, -18.0], "face": "down"}
+			]
+		},
 		{"type": "glitch", "dur": 0.7, "force": 0.9},
 		{"type": "console", "dur": 0.0},
-		{"type": "line", "cps": 18.0, "dur": 3.2, "loop": true},
+		{"type": "line", "cps": 18.0, "dur": 3.2, "node": "n0"},
+		{"type": "glitch", "dur": 0.7, "force": 0.9},
+		{"type": "line", "cps": 18.0, "dur": 3.2, "node": "n0"},
+		{
+			"type": "clip",
+			"clip": "Throng_SingD_Spritesheet",
+			"dur": 1.0,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "Throng_SingD_Spritesheet", "once": true},
+				{"who": 1, "clip": "ThrongA_Default", "dest": [-20.0, 0.0]},
+				{"who": 2, "clip": "ThrongA_Default", "dest": [20.0, 0.0], "face": "left"},
+				{"who": 3, "clip": "ThrongA_Default", "dest": [-24.0, -21.0], "face": "left"},
+				{"who": 4, "clip": "ThrongA_Default", "dest": [11.0, -15.0], "face": "left"}
+			]
+		},
+		{"type": "line", "cps": 18.0, "dur": 3.2, "node": "n0"},
+		{
+			"type": "clip",
+			"clip": "Throng_SingC_Spritesheet",
+			"dur": 1.0,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "Throng_SingC_Spritesheet", "once": true},
+				{"who": 1, "clip": "ThrongA_EarWiggleLow"},
+				{"who": 2, "clip": "ThrongA_EarWiggleLow", "face": "left"},
+				{"who": 3, "clip": "ThrongA_EarWiggleLow", "face": "left"},
+				{"who": 4, "clip": "ThrongA_EarWiggleLow", "face": "left"}
+			]
+		},
+		{"type": "line", "cps": 18.0, "dur": 3.2, "node": "n0"},
 		{"type": "choices"},
+		{"type": "choice", "dur": 0.0, "index": 0, "indexes": [0, 1], "node": "n1"},
+		{"type": "choice", "dur": 0.0, "index": 0, "indexes": [0, 1], "node": "n0"},
+		{
+			"type": "clip",
+			"clip": "Throng_SingB_Spritesheet",
+			"dur": 1.0,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "Throng_SingB_Spritesheet", "once": true},
+				{"who": 1, "clip": "ThrongA_Happy"},
+				{"who": 2, "clip": "ThrongA_Happy", "face": "left"},
+				{"who": 3, "clip": "ThrongA_Happy", "face": "left"},
+				{"who": 4, "clip": "ThrongA_Happy", "face": "left"}
+			]
+		},
+		{"type": "line", "cps": 18.0, "dur": 3.2, "node": "n1"},
+		{"type": "line", "cps": 18.0, "dur": 3.2, "node": "n1"},
+		{
+			"type": "clip",
+			"clip": "ThrongA_Default",
+			"dur": 0.1,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "ThrongA_Default"},
+				{"who": 1, "clip": "Throng_Sing_Spritesheet", "once": true},
+				{"who": 2, "clip": "Throng_Sing_Spritesheet", "once": true, "face": "left"},
+				{"who": 3, "clip": "Throng_Sing_Spritesheet", "once": true, "face": "left"},
+				{"who": 4, "clip": "Throng_Sing_Spritesheet", "once": true, "face": "left"}
+			]
+		},
+		{
+			"type": "clip",
+			"clip": "ThrongA_Default",
+			"dur": 1.0,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "ThrongA_Default"},
+				{"who": 1, "clip": "ThrongA_Default"},
+				{"who": 2, "clip": "ThrongA_Default", "face": "left"},
+				{"who": 3, "clip": "ThrongA_Default", "face": "left"},
+				{"who": 4, "clip": "ThrongA_Default", "face": "left"}
+			]
+		},
+		{"type": "line", "cps": 18.0, "dur": 3.2, "node": "n1"},
+		{
+			"type": "clip",
+			"clip": "ThrongA_PuppyDogEyes",
+			"dur": 1.0,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "ThrongA_PuppyDogEyes"},
+				{"who": 1, "clip": "ThrongA_PuppyDogEyes"},
+				{"who": 2, "clip": "ThrongA_PuppyDogEyes"},
+				{"who": 3, "clip": "ThrongA_PuppyDogEyes"},
+				{"who": 4, "clip": "ThrongA_PuppyDogEyes"}
+			]
+		},
+		{"type": "line", "cps": 18.0, "dur": 3.2, "node": "n1"},
+		{"type": "line", "cps": 18.0, "dur": 3.2, "node": "n_help"},
+		{
+			"type": "clip",
+			"clip": "ThrongA_Talk_Low_Spritesheet",
+			"dur": 1.0,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "ThrongA_Talk_Low_Spritesheet", "once": true},
+				{"who": 1, "clip": "Throng_SingE_Spritesheet", "once": true},
+				{"who": 2, "clip": "ThrongA_Default", "face": "left"},
+				{"who": 3, "clip": "ThrongA_PuppyDogEyes"},
+				{"who": 4, "clip": "ThrongA_PuppyDogEyes", "face": "left"}
+			]
+		},
+		{
+			"type": "clip",
+			"clip": "ThrongA_Default",
+			"dur": 1.0,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "ThrongA_Default"},
+				{"who": 1, "clip": "ThrongA_Default"},
+				{"who": 2, "clip": "Throng_SingB_Spritesheet", "once": true, "face": "left"},
+				{"who": 3, "clip": "Throng_Sing_Spritesheet", "once": true, "face": "left"},
+				{"who": 4, "clip": "Throng_SingD_Spritesheet", "once": true}
+			]
+		},
+		{
+			"type": "clip",
+			"clip": "ThrongA_Default",
+			"dur": 1.0,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "ThrongA_Default"},
+				{"who": 1, "clip": "ThrongA_Default", "dest": [-16.0, 5.0]},
+				{"who": 2, "clip": "ThrongA_Default", "dest": [17.0, -7.0], "face": "left"},
+				{"who": 3, "clip": "ThrongA_Default", "dest": [-24.0, -18.0], "face": "left"},
+				{"who": 4, "clip": "ThrongA_Default", "dest": [4.0, -26.0], "face": "left"}
+			]
+		},
+		{
+			"type": "clip",
+			"clip": "ThrongA_Celebrate_Spritesheet",
+			"dur": 1.0,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "ThrongA_Celebrate_Spritesheet", "once": true},
+				{"who": 1, "clip": "ThrongA_Default"},
+				{"who": 2, "clip": "ThrongA_Default", "face": "left"},
+				{"who": 3, "clip": "ThrongA_Default", "face": "left"},
+				{
+					"who": 4,
+					"clip": "ThrongA_Jump_VariantA_Spritesheet",
+					"once": true,
+					"face": "left"
+				}
+			]
+		},
+		{
+			"type": "clip",
+			"clip": "Throng_Idle_AntennaSpin_Spritesheet",
+			"dur": 1.0,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "Throng_Idle_AntennaSpin_Spritesheet"},
+				{"who": 1, "clip": "ThrongA_Happy"},
+				{"who": 2, "clip": "Throng_Idle_AntennaSpin_Spritesheet", "face": "left"},
+				{"who": 3, "clip": "ThrongA_Celebrate_Spritesheet", "once": true, "face": "left"},
+				{"who": 4, "clip": "ThrongA_Happy", "face": "left"}
+			]
+		},
+		{
+			"type": "clip",
+			"clip": "Throng_Idle_AntennaSpin_Spritesheet",
+			"dur": 1.0,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "Throng_Idle_AntennaSpin_Spritesheet"},
+				{"who": 1, "clip": "ThrongA_Happy"},
+				{"who": 2, "clip": "ThrongA_Happy", "face": "left"},
+				{"who": 3, "clip": "ThrongA_Happy", "face": "left"},
+				{"who": 4, "clip": "ThrongA_Happy", "face": "left"}
+			]
+		},
+		{"type": "line", "cps": 18.0, "dur": 3.2, "node": "n_help"},
+		{
+			"type": "clip",
+			"clip": "Throng_SingC_Spritesheet",
+			"dur": 1.0,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "Throng_SingC_Spritesheet", "once": true},
+				{"who": 1, "clip": "ThrongA_Happy"},
+				{"who": 2, "clip": "ThrongA_Happy", "face": "left"},
+				{"who": 3, "clip": "ThrongA_Happy", "face": "left"},
+				{"who": 4, "clip": "ThrongA_Happy", "face": "left"}
+			]
+		},
+		{
+			"type": "clip",
+			"clip": "Throng_Sing_Spritesheet",
+			"dur": 1.0,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "Throng_Sing_Spritesheet", "once": true},
+				{"who": 1, "clip": "ThrongA_Happy"},
+				{"who": 2, "clip": "ThrongA_Happy", "face": "left"},
+				{"who": 3, "clip": "ThrongA_Happy", "face": "left"},
+				{"who": 4, "clip": "ThrongA_Happy", "face": "left"}
+			]
+		},
+		{
+			"type": "clip",
+			"clip": "Throng_Idle_AntennaSpin_Spritesheet",
+			"dur": 1.0,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "Throng_Idle_AntennaSpin_Spritesheet"},
+				{"who": 1, "clip": "ThrongA_Happy"},
+				{"who": 2, "clip": "ThrongA_Happy", "face": "left"},
+				{"who": 3, "clip": "ThrongA_Happy", "face": "left"},
+				{"who": 4, "clip": "ThrongA_Happy", "face": "left"}
+			]
+		},
+		{"type": "line", "cps": 18.0, "dur": 3.2, "node": "n_help"},
+		{
+			"type": "clip",
+			"clip": "Throng_SingC_Spritesheet",
+			"dur": 1.0,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "Throng_SingC_Spritesheet", "once": true},
+				{"who": 1, "clip": "ThrongA_Happy"},
+				{"who": 2, "clip": "ThrongA_Happy", "face": "left"},
+				{"who": 3, "clip": "ThrongA_Happy", "face": "left"},
+				{"who": 4, "clip": "ThrongA_Happy", "face": "left"}
+			]
+		},
+		{"type": "line", "cps": 18.0, "dur": 3.2, "node": "n_help"},
+		{"type": "line", "cps": 18.0, "dur": 3.2, "loop": true, "node": "n_more"}
 	]
 
 
@@ -194,30 +540,22 @@ static func load_saved(path: String = PATH) -> Dictionary:
 	return _merge_code(_normalize(parsed))
 
 
-## Reloads the live tune used by play. Probes keep code defaults.
-static func reload() -> void:
-	live = load_saved()
+## Reloads play defaults from code, or the lab JSON draft while the lab is open.
+## Named reload_live: Script.reload() shadows a static func called reload().
+static func reload_live() -> void:
+	live = load_saved() if lab_draft else from_code()
 
 
 ## Live config, loading it on first use.
 static func live_cfg() -> Dictionary:
 	if live.is_empty():
-		reload()
+		reload_live()
 	return live
 
 
-## True when play should read the lab JSON instead of code defaults.
+## True when the lab draft should override code. Play always reads code.
 static func use_saved() -> bool:
-	var loop := Engine.get_main_loop()
-	if loop == null or not (loop is SceneTree):
-		return false
-	var tree: SceneTree = loop
-	if tree.get_script() != null:
-		return false
-	var sim := tree.root.get_node_or_null("ThrongletSimServer")
-	if sim != null and bool(sim.testing):
-		return false
-	return true
+	return lab_draft
 
 
 ## Saved beat list for [param id], or empty when play should use code.
@@ -354,6 +692,125 @@ static func save_file(cfg: Dictionary, path: String = PATH) -> String:
 		push_error("cinematic lab: write failed " + path)
 		return ""
 	return ProjectSettings.globalize_path(path)
+
+
+## Writes the draft hello steps into hello_steps() so play persists them in code.
+static func write_code(cfg: Dictionary) -> String:
+	var steps := beats_of(cfg, HELLO_ID)
+	if steps.is_empty():
+		push_error("cinematic lab: story_hello has no steps to write")
+		return ""
+	var text := FileAccess.get_file_as_string(CODE_PATH)
+	var start := text.find("## Hello cinematic as typed steps.")
+	var end := text.find("## Gaze events that open a story talk")
+	if start < 0 or end < 0 or end <= start:
+		push_error("cinematic lab: hello_steps() markers missing in " + CODE_PATH)
+		return ""
+	text = text.substr(0, start) + _hello_steps_source(steps) + "\n\n" + text.substr(end)
+	var file := FileAccess.open(CODE_PATH, FileAccess.WRITE)
+	if file == null:
+		push_error("cinematic lab: " + error_string(FileAccess.get_open_error()))
+		return ""
+	var ok := file.store_string(text)
+	file.close()
+	if not ok:
+		push_error("cinematic lab: write failed " + CODE_PATH)
+		return ""
+	return ProjectSettings.globalize_path(CODE_PATH)
+
+
+## GDScript source for hello_steps() from a normalized step list.
+static func _hello_steps_source(steps: Array) -> String:
+	var lines: PackedStringArray = [
+		"## Hello cinematic as typed steps. Play reads this list; the lab JSON is only a draft.",
+		"static func hello_steps() -> Array:",
+		"\treturn [",
+	]
+	for i in steps.size():
+		var step: Variant = steps[i]
+		if typeof(step) != TYPE_DICTIONARY:
+			continue
+		var chunk := _gd_literal(_normalize_beat(step), 2)
+		var parts := chunk.split("\n")
+		for p in parts.size():
+			var line := parts[p]
+			if p == 0:
+				line = "\t\t" + line
+			if p == parts.size() - 1 and i < steps.size() - 1:
+				line += ","
+			lines.append(line)
+	lines.append("\t]")
+	return "\n".join(lines)
+
+
+## GDScript literal for a lab value, indented with tabs.
+static func _gd_literal(value: Variant, indent: int) -> String:
+	var pad := "\t".repeat(indent)
+	match typeof(value):
+		TYPE_BOOL:
+			return "true" if bool(value) else "false"
+		TYPE_INT:
+			return str(int(value))
+		TYPE_FLOAT:
+			var number := float(value)
+			if is_equal_approx(number, roundf(number)):
+				return "%.1f" % number
+			return str(number)
+		TYPE_STRING:
+			return JSON.stringify(str(value))
+		TYPE_ARRAY:
+			var items: Array = value
+			if items.is_empty():
+				return "[]"
+			var flat := true
+			for item in items:
+				if typeof(item) != TYPE_INT and typeof(item) != TYPE_FLOAT:
+					flat = false
+					break
+			if flat and items.size() <= 4:
+				var bits: PackedStringArray = []
+				for item in items:
+					bits.append(_gd_literal(item, indent))
+				return "[" + ", ".join(bits) + "]"
+			var lines: PackedStringArray = ["["]
+			for i in items.size():
+				var chunk := _gd_literal(items[i], indent + 1)
+				var parts := chunk.split("\n")
+				for p in parts.size():
+					var line := parts[p]
+					if p == 0:
+						line = pad + "\t" + line
+					if p == parts.size() - 1 and i < items.size() - 1:
+						line += ","
+					lines.append(line)
+			lines.append(pad + "]")
+			return "\n".join(lines)
+		TYPE_DICTIONARY:
+			var row: Dictionary = value
+			if row.is_empty():
+				return "{}"
+			var keys: Array = row.keys()
+			var lines: PackedStringArray = ["{"]
+			for i in keys.size():
+				var key := str(keys[i])
+				var chunk := _gd_literal(row[keys[i]], indent + 1)
+				var parts := chunk.split("\n")
+				var first := pad + "\t" + JSON.stringify(key) + ": " + parts[0]
+				if parts.size() == 1:
+					if i < keys.size() - 1:
+						first += ","
+					lines.append(first)
+					continue
+				lines.append(first)
+				for p in range(1, parts.size()):
+					var line := parts[p]
+					if p == parts.size() - 1 and i < keys.size() - 1:
+						line += ","
+					lines.append(line)
+			lines.append(pad + "}")
+			return "\n".join(lines)
+		_:
+			return JSON.stringify(value)
 
 
 ## Flat beat list for a sequence id in [param cfg], or empty.
@@ -559,36 +1016,7 @@ static func _normalize_track(raw: Dictionary) -> Dictionary:
 	return track
 
 
-## One hello clip track. dest is a world offset from the still subject.
-static func _hello_track(who: int, clip: String, dest: Array = []) -> Dictionary:
-	var track := {"who": who, "clip": clip, "face": "down"}
-	if dest.size() >= 2:
-		track["dest"] = [float(dest[0]), float(dest[1])]
-	return track
-
-
-## Hello clip step from per-thronglet tracks.
-static func _hello_clip(dur: float, tracks: Array) -> Dictionary:
-	var clip := "ThrongA_Default"
-	if not tracks.is_empty() and typeof(tracks[0]) == TYPE_DICTIONARY:
-		clip = str(tracks[0].get("clip", clip))
-	return {"type": "clip", "clip": clip, "dur": dur, "who": 0, "tracks": tracks}
-
-
-## Formation hold: every hello thronglet stays on its dest with [param clip].
-static func _hello_hold(clip: String, dur: float) -> Dictionary:
-	var tracks: Array = []
-	for i in HELLO_CAST:
-		var pose := clip
-		if clip.begins_with("ThrongA_Talk_Blink") and i % 2 == 0:
-			pose = "ThrongA_Talk"
-		elif clip == "ThrongA_Talk" and i % 2 == 1:
-			pose = "ThrongA_Talk_Blink_Spritesheet"
-		tracks.append(_hello_track(i, pose, HELLO_DEST[i]))
-	return _hello_clip(dur, tracks)
-
-
-## Scene row for [param id] from play JSON or code defaults.
+## Scene row for [param id] from the lab draft or code defaults.
 static func scene_row(id: String) -> Dictionary:
 	if use_saved() and live_cfg().get("sequences", {}).has(id):
 		var live_row: Variant = live_cfg().sequences[id]

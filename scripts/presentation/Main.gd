@@ -1471,7 +1471,7 @@ func _blank_play_ui() -> void:
 	dev_hud_vis.clear()
 	if ui == null or ui.get_child_count() == 0:
 		return
-	var root := ui.get_child(0)
+	var root := ui.get_node("Root")
 	for child in root.get_children():
 		dev_hud_vis[child.get_instance_id()] = child.visible
 		child.visible = false
@@ -1481,7 +1481,7 @@ func _blank_play_ui() -> void:
 func _restore_play_ui() -> void:
 	if ui == null or ui.get_child_count() == 0:
 		return
-	var root := ui.get_child(0)
+	var root := ui.get_node("Root")
 	for child in root.get_children():
 		var id := child.get_instance_id()
 		if dev_hud_vis.has(id):

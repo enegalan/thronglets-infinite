@@ -33,8 +33,40 @@ func _run() -> void:
 	_check(cfg.sequences.has("tutorial_ask"), "from_code has tutorial_ask")
 	_check(cfg.sequences.has(CinematicLabTune.HELLO_ID), "from_code has story_hello")
 	var hello: Array = CinematicLabTune.beats_of(cfg, CinematicLabTune.HELLO_ID)
-	_check(hello.size() >= 6, "story_hello has typed steps")
-	_check(str(hello[0].get("type", "")) == "glitch", "hello starts on glitch")
+	_check(hello.size() == 46, "story_hello has the authored step list")
+	CinematicLabTune.lab_draft = false
+	CinematicLabTune.reload_live()
+	_check(
+		CinematicLabTune.play_steps(CinematicLabTune.HELLO_ID).size() == 46,
+		"play reads story_hello from code, not the lab JSON"
+	)
+	_check(
+		is_equal_approx(
+			float(CinematicLabTune.play_steps(CinematicLabTune.HELLO_ID)[0].get("dur", 0.0)),
+			float(CinematicLabTune.hello_steps()[0].get("dur", 0.0))
+		),
+		"play hello duration comes from hello_steps()"
+	)
+	CinematicLabTune.lab_draft = true
+	CinematicLabTune.reload_live()
+	var draft_hello: Array = CinematicLabTune.beats_of(
+		CinematicLabTune.load_saved(), CinematicLabTune.HELLO_ID
+	)
+	_check(CinematicLabTune.lab_draft, "reload_live keeps the lab draft flag")
+	_check(
+		(
+			not draft_hello.is_empty()
+			and is_equal_approx(
+				float(CinematicLabTune.play_steps(CinematicLabTune.HELLO_ID)[0].get("dur", 0.0)),
+				float(draft_hello[0].get("dur", 0.0))
+			)
+		),
+		"lab preview reads story_hello from the JSON draft"
+	)
+	CinematicLabTune.lab_draft = false
+	CinematicLabTune.reload_live()
+	_check(str(hello[0].get("type", "")) == "clip", "hello starts on a clip")
+	_check(is_equal_approx(float(hello[0].get("dur", 0.0)), 0.9), "hello opens on a 0.9s clip")
 	_check(CinematicLabTune.has_staging(CinematicLabTune.HELLO_ID), "hello has staging steps")
 	_check(
 		not CinematicLabTune.has_staging("story_monolith"),
@@ -83,9 +115,12 @@ func _run() -> void:
 	var subject_still := false
 	if first_tracks.size() == 5:
 		var subject_track: Dictionary = first_tracks[0]
-		var joiner_track: Dictionary = first_tracks[1]
-		subject_still = subject_track.has("dest") and not joiner_track.has("dest")
-	_check(subject_still, "hello opens with the subject still and joiners waiting")
+		var joiner_dest := false
+		for track in first_tracks:
+			if typeof(track) == TYPE_DICTIONARY and int(track.get("who", -1)) >= 2:
+				joiner_dest = joiner_dest or track.has("dest")
+		subject_still = not subject_track.has("dest") and joiner_dest
+	_check(subject_still, "hello opens with the subject still and joiners walking in")
 	var pair_walk := false
 	for step in hello:
 		if str(step.get("type", "")) != "clip":

@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[node name="LabPanelScroll" type="ScrollContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 1
+vertical_scroll_mode = 1
+metadata/lab_panel_scroll = true

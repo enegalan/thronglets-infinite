@@ -4,6 +4,7 @@ extends RefCounted
 ## Watches rail/bar panels so a lab can still open and close them while the UI stays hidden.
 
 const TOGGLE_SCENE := preload("res://scenes/dev/LabUiToggle.tscn")
+const LabFloat := preload("res://scripts/dev/lab_float.gd")
 
 var root: Control
 var toggle: Button
@@ -31,6 +32,7 @@ func watch(panel: Control) -> void:
 	panels.append(panel)
 	wanted[panel.get_instance_id()] = panel.visible
 	panel.visibility_changed.connect(_on_panel_visibility.bind(panel))
+	LabFloat.attach(panel)
 
 
 ## Shows the toggle. [param reveal] restores the panels.

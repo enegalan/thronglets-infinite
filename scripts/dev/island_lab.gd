@@ -186,7 +186,7 @@ func _rebuild_preview() -> void:
 
 ## Builds left param rail and bottom bar.
 func _build_ui() -> void:
-	var root: Control = main.ui.get_child(0)
+	var root: Control = main.ui.get_node("Root")
 
 	rail = PanelContainer.new()
 	rail.mouse_filter = Control.MOUSE_FILTER_STOP

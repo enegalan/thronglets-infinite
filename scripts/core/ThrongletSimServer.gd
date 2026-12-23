@@ -645,7 +645,7 @@ func _ready() -> void:
 	hash_head.fill(-1)
 	world_entities._load_biomes()
 	dialogue._init_unlocks()
-	CinematicLabTune.reload()
+	CinematicLabTune.reload_live()
 	if dev != null and dev.bootstraps_world():
 		world_entities._bootstrap_new()
 		dev.start(self)

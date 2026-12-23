@@ -103,7 +103,7 @@ func _check_hello_wait(sim) -> void:
 	sim.story.reset()
 
 
-## With testing off, hello opens on the glitch, holds the console, then types one line.
+## With testing off, hello opens on the authored clip, grows the frame, then types one line.
 func _check_hello_cinematic(sim) -> void:
 	_clear(sim)
 	var spots := [
@@ -124,20 +124,10 @@ func _check_hello_cinematic(sim) -> void:
 	var subject := int(sim.modal.get("frame_subject", -1))
 	if sim.living > 0 and (subject < 0 or not sim.gaze_home.has(subject)):
 		errors.append("hello frame did not open on the still subject")
-	if str(sim.modal.get("phase", "")) != "glitch":
-		errors.append("hello did not start on the glitch (%s)" % sim.modal.get("phase", ""))
+	if str(sim.modal.get("phase", "")) != "clip":
+		errors.append("hello did not start on the opening clip (%s)" % sim.modal.get("phase", ""))
 	elif not (sim.modal.get("log", []) as Array).is_empty():
 		errors.append("hello dumped the console before the frame")
-	sim.dialogue.tick(0.3)
-	if str(sim.modal.get("phase", "")) != "frame":
-		errors.append("hello did not grow the frame after the glitch")
-	sim.dialogue.tick(0.6)
-	if str(sim.modal.get("phase", "")) != "clip":
-		errors.append("hello did not hold the still subject after the frame")
-	elif sim.living >= 5 and sim.gaze_home.size() != 5:
-		errors.append(
-			"hello joiners left the scene before their dest clip (%d)" % sim.gaze_home.size()
-		)
 	else:
 		sim.cinematic_seq.tick(0.05)
 		subject = int(sim.modal.get("frame_subject", -1))
@@ -145,8 +135,25 @@ func _check_hello_cinematic(sim) -> void:
 			errors.append("hello subject clip was %s" % sim.cinematic_seq.clip_for(subject))
 		elif subject >= 0 and sim.cinematic_seq.moving(subject):
 			errors.append("hello subject walked on a still dest")
+	var open_t := 0.0
+	while str(sim.modal.get("phase", "")) == "clip" and open_t < 8.0:
+		sim.cinematic_seq.tick(0.1)
+		sim.dialogue.tick(0.1)
+		open_t += 0.1
+	if str(sim.modal.get("phase", "")) != "frame":
+		errors.append("hello did not grow the frame after the opening clip")
+	sim.dialogue.tick(0.6)
+	if str(sim.modal.get("phase", "")) != "clip":
+		errors.append("hello did not hold the still subject after the frame")
+	elif sim.living >= 5 and sim.gaze_home.size() != 5:
+		errors.append(
+			"hello joiners left the scene before their dest clip (%d)" % sim.gaze_home.size()
+		)
 	var clip_t := 0.0
-	while str(sim.modal.get("phase", "")) == "clip" and clip_t < 20.0:
+	while (
+		(str(sim.modal.get("phase", "")) == "clip" or str(sim.modal.get("phase", "")) == "frame")
+		and clip_t < 30.0
+	):
 		sim.cinematic_seq.tick(0.1)
 		sim.dialogue.tick(0.1)
 		clip_t += 0.1
@@ -440,7 +447,7 @@ func _check_line_tap(sim) -> void:
 			elif (sim.modal.get("log", []) as Array).size() <= log_n:
 				errors.append("story_monolith tap did not show the next line")
 	sim.testing = true
-	DialogueBook.reload()
+	DialogueBook.reload_trees()
 	_clear(sim)
 
 

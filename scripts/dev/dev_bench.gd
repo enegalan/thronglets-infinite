@@ -569,7 +569,7 @@ func setup(host) -> void:
 ## Builds the shared show/hide toggle and watches every rail and bar.
 func _attach_chrome() -> void:
 	lab_chrome = LabChrome.new()
-	lab_chrome.attach(main.ui.get_child(0), _theme())
+	lab_chrome.attach(main.ui.get_node("Root"), _theme())
 	for panel in [rail, bar, throng_rail, throng_bar, effect_rail, effect_bar, lab_rail, lab_bar]:
 		lab_chrome.watch(panel)
 	for lab in [path_lab, island_lab, dirt_lab, cinematic_lab, starter_pen_lab, sculpture_lab]:
@@ -1588,7 +1588,7 @@ func _cross(at: Vector2) -> void:
 ## Constructs prop-mode rails, palette, and inspector spin boxes.
 func _build_ui() -> void:
 	var theme := _theme()
-	var root: Control = main.ui.get_child(0)
+	var root: Control = main.ui.get_node("Root")
 	rail = PanelContainer.new()
 	rail.mouse_filter = Control.MOUSE_FILTER_STOP
 	rail.theme = theme
@@ -2371,7 +2371,7 @@ func _fill_effect() -> void:
 func _refit_effect_bar() -> void:
 	if effect_bar == null or effect_rail == null:
 		return
-	var root: Control = main.ui.get_child(0)
+	var root: Control = main.ui.get_node("Root")
 	LabLayout.fit_bar.call_deferred(root, effect_rail, effect_bar, EFFECT_LAYOUT)
 
 
@@ -2815,7 +2815,7 @@ func _paint_effect_fx(draws: Array, pos: Vector2, sort_y: float, tune: Dictionar
 
 ## Creates need-bar overlay beside the effect throng.
 func _build_effect_gauge() -> void:
-	var root: Control = main.ui.get_child(0)
+	var root: Control = main.ui.get_node("Root")
 	effect_gauge = Control.new()
 	effect_gauge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	effect_gauge.visible = false

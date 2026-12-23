@@ -277,7 +277,7 @@ func handle_click(_shift: bool) -> void:
 
 ## Builds left type list and bottom inspector.
 func _build_ui() -> void:
-	var root: Control = main.ui.get_child(0)
+	var root: Control = main.ui.get_node("Root")
 
 	rail = PanelContainer.new()
 	rail.mouse_filter = Control.MOUSE_FILTER_STOP

@@ -19,7 +19,8 @@ static var ambient_ids: Array = []
 
 
 ## Reloads trees from disk after the lab writes a JSON file.
-static func reload() -> void:
+## Named reload_trees: Script.reload() shadows a static func called reload().
+static func reload_trees() -> void:
 	ready = false
 	ensure()
 
@@ -42,7 +43,7 @@ static func save_tree(tree: Dictionary) -> bool:
 	if trees.has(tid):
 		trees[tid] = tree.duplicate(true)
 	else:
-		reload()
+		reload_trees()
 	return true
 
 

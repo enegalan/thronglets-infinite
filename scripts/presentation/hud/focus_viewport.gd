@@ -10,10 +10,8 @@ const FrameMorph := preload("res://scripts/presentation/hud/frame_morph.gd")
 const EGG_FOCUS_HOLD := 0.45
 ## Minimum focus SubViewport edge (px).
 const FOCUS_PORT_MIN := 8
-## Focus camera zoom while gaze talk is up.
-const FOCUS_ZOOM_TALK := 2.7
-## Focus camera zoom for tutorial wood-frame scenes (egg, signs, bubbles, mitosis, …).
-const FOCUS_ZOOM_TUTORIAL := 3.4
+## Focus camera zoom for wood-frame scenes (talks and tutorial).
+const FOCUS_ZOOM := 4.0
 ## Screen lift above the tutorial focus subject (egg or thronglet) (px).
 const TUTORIAL_FOCUS_LIFT := 8.0
 ## Screen lift above the gaze crowd center for the focus subject (px).
@@ -238,7 +236,7 @@ func sync_focus(delta: float) -> void:
 	if talk_console:
 		_apply_layout_rect(host.gaze_panel, host.talk_console_rect)
 		on_layout_console.call()
-	var zoom = FOCUS_ZOOM_TALK if talk else FOCUS_ZOOM_TUTORIAL
+	var zoom = FOCUS_ZOOM
 	var subject = talk_iso()
 	var anchor = talk_world()
 	if not talk and not egg.is_empty():

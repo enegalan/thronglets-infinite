@@ -2,10 +2,11 @@ extends Node2D
 
 ## Story and cinematic lab. Left rail = story beats, scenes, steps, dialogue.
 ## Bottom bar = edit the selected beat/step/node + preview.
-## Draft saved to res://dev/cinematic_lab.json; Guardar also writes dialogue trees.
+## Lab draft in res://dev/cinematic_lab.json. Play reads code; → .gd writes hello_steps().
 
 const CinematicLabTune := preload("res://scripts/data/tune/cinematic_lab_tune.gd")
 const LabLayout := preload("res://scripts/dev/lab_layout.gd")
+const CAST_TAG_SCENE := preload("res://scenes/dev/CinematicCastTag.tscn")
 
 const LAB_Z := 7
 const ROW_SEP := 4
@@ -171,6 +172,9 @@ var _move_ghost: Node2D
 var _move_lines: Array = []
 var _move_goals: Array = []
 var _move_starts: Array = []
+## Parent on world_layer for T# labels over the staged thronglets.
+var _cast_tags_root: Node2D
+var _cast_tags: Array = []
 
 
 func setup(host, owner_bench, ui_theme: Theme) -> void:
@@ -182,6 +186,7 @@ func setup(host, owner_bench, ui_theme: Theme) -> void:
 	_rebuild_clip_names()
 	_build_ui()
 	_ensure_move_ghost()
+	_ensure_cast_tags()
 	visible = false
 
 
@@ -191,6 +196,7 @@ func open() -> void:
 		_refuse_open()
 		return
 	visible = true
+	CinematicLabTune.lab_draft = true
 	if rail:
 		rail.visible = true
 	if bar:
@@ -284,8 +290,11 @@ func close() -> void:
 	if bar:
 		bar.visible = false
 	_stop_preview()
+	CinematicLabTune.lab_draft = false
+	CinematicLabTune.reload_live()
 	_clear_agents()
 	_hide_move_ghost()
+	_hide_cast_tags()
 	if main != null:
 		main.world_drawer.paint_props([])
 
@@ -293,6 +302,7 @@ func close() -> void:
 func dispose() -> void:
 	close()
 	_free_move_ghost()
+	_free_cast_tags()
 	if rail != null:
 		rail.queue_free()
 		rail = null
@@ -338,7 +348,7 @@ func tick(delta: float = 0.0) -> void:
 
 
 func _build_ui() -> void:
-	var root: Control = main.ui.get_child(0)
+	var root: Control = main.ui.get_node("Root")
 
 	rail = PanelContainer.new()
 	rail.theme = theme
@@ -481,7 +491,7 @@ func _build_ui() -> void:
 	cast_spin.value_changed.connect(_on_cast_changed)
 	head.add_child(_spin_row("elenco", cast_spin))
 	subject_spin = _make_spin(0, CinematicLabTune.CAST_MAX - 1, 1, 0)
-	subject_spin.tooltip_text = "Indice del thronglet quieto. El marco abre sobre el."
+	subject_spin.tooltip_text = "Indice T# del thronglet quieto. El marco abre sobre el; la etiqueta T# esta sobre cada uno en el escenario."
 	subject_spin.value_changed.connect(_on_cast_changed)
 	head.add_child(_spin_row("sujeto", subject_spin))
 	box.add_child(head)
@@ -575,7 +585,7 @@ func _build_ui() -> void:
 	track_opt = OptionButton.new()
 	track_opt.custom_minimum_size = Vector2(90, CONTROL_H)
 	track_opt.focus_mode = Control.FOCUS_NONE
-	track_opt.tooltip_text = "Thronglet de este paso. Mover y clip aplican a este T#; cambia T# para otro dest en el mismo paso."
+	track_opt.tooltip_text = "Thronglet de este paso. T# es la etiqueta sobre cada thronglet del escenario. Mover y clip aplican a este T#; cambia T# para otro dest en el mismo paso."
 	track_opt.item_selected.connect(_on_track_selected)
 	clip_row.add_child(track_opt)
 	who_int = _make_spin(0, 31, 1, 0)
@@ -712,9 +722,19 @@ func _build_ui() -> void:
 		actions
 		. add_child(
 			_text_button(
+				"→ .gd",
+				_save_code,
+				"Escribe story_hello del borrador en hello_steps() para que play lo lea.",
+			)
+		)
+	)
+	(
+		actions
+		. add_child(
+			_text_button(
 				"← .gd",
 				_load_code,
-				"Sustituye el borrador JSON por lo que hay ahora en throng_cinematics.gd (SEQUENCES).",
+				"Sustituye el borrador JSON por los pasos que hay ahora en codigo.",
 			)
 		)
 	)
@@ -1192,6 +1212,7 @@ func _fill_beat_ui() -> void:
 		_fill = false
 		_sync_step_fields()
 		_sync_move_ghost()
+		_sync_cast_tags()
 		return
 	var beat: Dictionary = beats[selected_beat]
 	var kind := str(beat.get("type", "clip"))
@@ -1230,6 +1251,7 @@ func _fill_beat_ui() -> void:
 	_fill = false
 	_sync_step_fields()
 	_sync_move_ghost()
+	_sync_cast_tags()
 
 
 func _select_clip_option(clip: String) -> void:
@@ -1390,6 +1412,7 @@ func _spawn_agents() -> void:
 		sim.dir_x[id] = 0.0
 		sim.dir_y[id] = 0.0
 	sim.spatial._rebuild_hash()
+	_sync_cast_tags()
 
 
 func _clear_agents() -> void:
@@ -1406,6 +1429,7 @@ func _clear_agents() -> void:
 	_agents.clear()
 	_homes.clear()
 	sim.spatial._rebuild_hash()
+	_hide_cast_tags()
 
 
 func _reset_agents() -> void:
@@ -1647,7 +1671,7 @@ func _sync_next_button(hold: bool) -> void:
 
 func _stop_preview() -> void:
 	_halt_preview()
-	CinematicLabTune.reload()
+	CinematicLabTune.reload_live()
 
 
 ## Stops the preview without reloading the saved lab JSON.
@@ -1718,6 +1742,93 @@ func _paint() -> void:
 	if main == null:
 		return
 	main.world_actor_sync.sync()
+	_sync_cast_tags()
+
+
+## Builds world_layer nodes that label each staged thronglet T0, T1, T2...
+func _ensure_cast_tags() -> void:
+	if _cast_tags_root != null or main == null or main.world_layer == null:
+		return
+	_cast_tags_root = Node2D.new()
+	_cast_tags_root.name = "CinematicCastTags"
+	_cast_tags_root.visible = false
+	main.world_layer.add_child(_cast_tags_root)
+
+
+func _free_cast_tags() -> void:
+	_hide_cast_tags()
+	if _cast_tags_root != null and is_instance_valid(_cast_tags_root):
+		_cast_tags_root.queue_free()
+	_cast_tags_root = null
+	_cast_tags.clear()
+
+
+func _hide_cast_tags() -> void:
+	if _cast_tags_root != null:
+		_cast_tags_root.visible = false
+	for tag in _cast_tags:
+		if tag != null:
+			tag.visible = false
+
+
+func _ensure_cast_tag_slots(n: int) -> void:
+	_ensure_cast_tags()
+	if _cast_tags_root == null:
+		return
+	while _cast_tags.size() < n:
+		var tag: Node2D = CAST_TAG_SCENE.instantiate()
+		tag.visible = false
+		_cast_tags_root.add_child(tag)
+		_cast_tags.append(tag)
+
+
+## Places T# tags on live thronglets and tints the selected / subject ones.
+func _sync_cast_tags() -> void:
+	if not visible or main == null:
+		_hide_cast_tags()
+		return
+	var sim = ThrongletSimServer
+	_ensure_cast_tag_slots(_agents.size())
+	if _cast_tags_root == null:
+		return
+	_cast_tags_root.visible = true
+	var talk := _is_talk_scene()
+	var subject_i := _talk_subject() if talk else 0
+	var selected_i := _cast_tag_selected()
+	for n in _cast_tags.size():
+		var tag: Node2D = _cast_tags[n]
+		if n >= _agents.size():
+			tag.visible = false
+			continue
+		var slot: int = int(_agents[n])
+		if slot < 0 or slot >= sim.slot_count or sim.state[slot] != Catalog.ST_LIVING:
+			tag.visible = false
+			continue
+		var at := Vector2(sim.pos_x[slot], sim.pos_y[slot])
+		tag.position = main.cam_rig.to_iso(at)
+		tag.visible = true
+		var label: Label = tag.get_node("Tag")
+		label.text = "T%d" % n
+		if n == selected_i:
+			tag.modulate = SELECTED_TINT
+		elif n == subject_i:
+			tag.modulate = HOLD_TINT
+		else:
+			tag.modulate = Color.WHITE
+
+
+## Cast index the current step is editing, or -1 when several share the clip.
+func _cast_tag_selected() -> int:
+	if _is_talk_scene():
+		return selected_track
+	if who_opt == null or not who_opt.visible:
+		return -1
+	var tag := who_opt.get_item_text(who_opt.selected)
+	if tag == "int" and who_int != null:
+		return int(who_int.value)
+	if tag == "speaker":
+		return 0
+	return -1
 
 
 ## Builds world_layer nodes used to draw selected-beat move destinations.
@@ -2069,7 +2180,7 @@ func _save_json() -> void:
 	var tree_ok := true
 	if not dlg_tree.is_empty():
 		tree_ok = DialogueBook.save_tree(dlg_tree)
-	CinematicLabTune.reload()
+	CinematicLabTune.reload_live()
 	if path == "" or not tree_ok:
 		_set_status("Error guardar")
 		return
@@ -2080,7 +2191,7 @@ func _load_json() -> void:
 	_stop_preview()
 	var keep := selected_id
 	cfg = CinematicLabTune.load_saved()
-	DialogueBook.reload()
+	DialogueBook.reload_trees()
 	_rebuild_story_list()
 	_rebuild_seq_list()
 	var ids := CinematicLabTune.ids_of(cfg)
@@ -2092,13 +2203,25 @@ func _load_json() -> void:
 	_set_status("JSON · %s · %d pasos" % [selected_id, _beats().size()])
 
 
+func _save_code() -> void:
+	_write_beat_from_ui()
+	_write_story_from_ui()
+	_write_dlg_from_ui()
+	var json_path := CinematicLabTune.save_file(cfg)
+	var code_path := CinematicLabTune.write_code(cfg)
+	if json_path == "" or code_path == "":
+		_set_status("Error .gd")
+		return
+	_set_status(".gd · %s · %d pasos" % [selected_id, _beats().size()])
+
+
 func _load_code() -> void:
 	_stop_preview()
 	var keep := selected_id
 	cfg = CinematicLabTune.from_code()
 	# Keep disk draft aligned with what the lab shows from code defaults.
 	CinematicLabTune.save_file(cfg)
-	DialogueBook.reload()
+	DialogueBook.reload_trees()
 	_rebuild_story_list()
 	_rebuild_seq_list()
 	var ids := CinematicLabTune.ids_of(cfg)
@@ -2258,7 +2381,7 @@ func _sync_lab_chrome() -> void:
 func _refit_bar() -> void:
 	if main == null or rail == null or bar == null:
 		return
-	var root: Control = main.ui.get_child(0)
+	var root: Control = main.ui.get_node("Root")
 	LabLayout.fit_bar.call_deferred(root, rail, bar, LAYOUT)
 
 
