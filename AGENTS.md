@@ -2,6 +2,8 @@
 
 Rules for AI coding agents working on **Thronglets: Infinite**. Architecture lives in [ARCHITECTURE.md](ARCHITECTURE.md); setup and checks in [DEVELOPMENT.md](DEVELOPMENT.md).
 
+Task workflows live in [`.agents/skills/`](.agents/skills/) ([`.claude/skills/`](.claude/skills/) points at the same files). Read the matching `SKILL.md` before changing that area: `verify-game`, `hud-scenes`, `world-art`, `story-dialogue`, `intro-tutorial`, `colony-voice`, `dev-labs`, `sim-code`.
+
 ## Visuals live in scenes, not code
 
 Build anything graphic (UI, HUD panels, popups, effects, sprites, layout) as a `.tscn` scene under `scenes/`, so it can be tuned visually in the Godot editor.
