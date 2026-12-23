@@ -657,7 +657,6 @@ func _process(delta: float) -> void:
 	_sync_tutorial()
 	kit_toolbar.sync_active_tool()
 	kit_toolbar.tick_cross(delta)
-	kit_toolbar.tick_idle(delta)
 	need_t += delta
 	# Shot passes drive the card themselves, tick by tick.
 	if not _shot_mode():
@@ -681,7 +680,7 @@ func _process(delta: float) -> void:
 	)
 	if dev_client != null and dev_client.process(delta):
 		return
-	media.sync_music(in_title, cam_rig.camera_biome(is_inside_tree()))
+	media.sync_music(in_title, "field")
 	media.tick_birds(delta)
 	if in_title:
 		title.tick(delta)

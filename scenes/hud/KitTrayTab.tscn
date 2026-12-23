@@ -1,0 +1,88 @@
+[gd_scene format=3 uid="uid://tdxsfun3xi5k"]
+
+[ext_resource type="Script" uid="uid://cbr5qdp14hpjc" path="res://scripts/presentation/hud/kit_tray_cell.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bsf74dcfjiw00" path="res://resources/ui/toolbar/tab_tray.png" id="2_slot"]
+[ext_resource type="Texture2D" uid="uid://c7i1drb336vq" path="res://resources/ui/toolbar/border.png" id="3_border"]
+[ext_resource type="Texture2D" uid="uid://buisd2a8bkhd4" path="res://resources/ui/toolbar/tab_care.png" id="4_icon"]
+[ext_resource type="Texture2D" uid="uid://bw13dartquevv" path="res://resources/ui/hud/new_item_badge.png" id="5_badge"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_cell"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_press"]
+
+[node name="KitTrayTab" type="Panel" unique_id=2034917643]
+texture_filter = 1
+custom_minimum_size = Vector2(44, 44)
+theme_override_styles/panel = SubResource("StyleBoxEmpty_cell")
+script = ExtResource("1_script")
+slotted = false
+slot_src_frame = 5.0
+idle_height = 40.0
+
+[node name="FrameSlot" type="NinePatchRect" parent="." unique_id=812980365]
+visible = false
+texture_filter = 1
+layout_mode = 0
+offset_right = 44.0
+offset_bottom = 44.0
+texture = ExtResource("2_slot")
+patch_margin_left = 5
+patch_margin_top = 5
+patch_margin_right = 5
+patch_margin_bottom = 5
+
+[node name="FrameBorder" type="NinePatchRect" parent="." unique_id=684508359]
+texture_filter = 1
+layout_mode = 0
+offset_right = 176.0
+offset_bottom = 176.0
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("3_border")
+patch_margin_left = 20
+patch_margin_top = 20
+patch_margin_right = 20
+patch_margin_bottom = 20
+
+[node name="Face" type="TextureRect" parent="." unique_id=1371879200]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Badge" type="TextureRect" parent="." unique_id=1061948549]
+visible = false
+texture_filter = 1
+layout_mode = 0
+offset_left = 30.0
+offset_top = -2.0
+offset_right = 44.0
+offset_bottom = 12.0
+mouse_filter = 2
+texture = ExtResource("5_badge")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Press" type="Button" parent="." unique_id=2077750218]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_press")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_press")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_press")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_press")
+flat = true

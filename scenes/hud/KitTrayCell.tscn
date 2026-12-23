@@ -1,0 +1,107 @@
+[gd_scene format=3 uid="uid://6fxjbifg8xy6"]
+
+[ext_resource type="Script" uid="uid://cbr5qdp14hpjc" path="res://scripts/presentation/hud/kit_tray_cell.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bfvxqxirtehkb" path="res://resources/ui/toolbar/slot_well.png" id="2_well"]
+[ext_resource type="Texture2D" uid="uid://b6qmci3rt6mq3" path="res://resources/ui/icons/apple.png" id="4_icon"]
+[ext_resource type="Texture2D" uid="uid://bw13dartquevv" path="res://resources/ui/hud/new_item_badge.png" id="5_badge"]
+[ext_resource type="Texture2D" uid="uid://bg5dcry3msu3f" path="res://resources/ui/icons/small/gem.png" id="6_gem"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_cell"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_press"]
+
+[node name="KitTrayCell" type="Panel" unique_id=2012512705]
+texture_filter = 1
+custom_minimum_size = Vector2(40, 34)
+theme_override_styles/panel = SubResource("StyleBoxEmpty_cell")
+script = ExtResource("1_script")
+
+[node name="Well" type="TextureRect" parent="." unique_id=2059594267]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_well")
+expand_mode = 1
+
+[node name="Face" type="TextureRect" parent="." unique_id=1055378880]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 3.0
+offset_right = -4.0
+offset_bottom = -3.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Badge" type="TextureRect" parent="." unique_id=476225952]
+visible = false
+texture_filter = 1
+layout_mode = 0
+offset_left = 33.0
+offset_top = -2.0
+offset_right = 47.0
+offset_bottom = 12.0
+mouse_filter = 2
+texture = ExtResource("5_badge")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Price" type="HBoxContainer" parent="." unique_id=2051236926]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = -16.0
+offset_right = -4.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Price" unique_id=1287680604]
+texture_filter = 1
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("6_gem")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Amount" type="Label" parent="Price" unique_id=1232878430]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 11
+text = "0"
+
+[node name="Press" type="Button" parent="." unique_id=1436240614]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_press")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_press")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_press")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_press")
+flat = true

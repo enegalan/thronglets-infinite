@@ -130,7 +130,7 @@ Copy into `resources/` only when needed. Never load `references/` at runtime.
 | Family | Ref | Copied / packed | Selected in play |
 | ------ | --: | --------------: | ---------------: |
 | Throng anim strips | 110 | 99 in `ThrongClips` | 72 (+ eggs) |
-| Audio | 372 | 340 in `resources/audio/` | all 340 banked (`_fill_loose_clips`); 32 ref-only |
+| Audio | 372 | 339 in `resources/audio/` | all 339 banked (`_fill_loose_clips`); 33 ref-only |
 | Video | 9 | 8 `.ogv` (+ logo) | SEQ 1–8 in video library; ConsoleText still ref-only |
 | FX sheets | 25 | cropped to `sprites/world/fx` | soap/splash/fire/glitch/shadow in; dust still open |
 | Buildings | — | PNGs in `structures/` | listed in assets inventory |

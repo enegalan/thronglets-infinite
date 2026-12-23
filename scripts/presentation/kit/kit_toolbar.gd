@@ -4,71 +4,24 @@ class_name KitToolbar
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
 const ProgressionManager := preload("res://scripts/core/sim/progression_manager.gd")
+const CELL_SCENE := preload("res://scenes/hud/KitTrayCell.tscn")
+const TAB_SCENE := preload("res://scenes/hud/KitTrayTab.tscn")
 
 ## Main scene node owning kit panels, drag state, and tool selection.
 var host: Node2D
 ## Camera used when kit drags release tools or buildings on the island.
 var cam_rig: CameraRig
-## Nine-slice border width in pixels for scaled toolbar frame art.
-const TRAY_FRAME := 5
-## Source border width (px) of toolbar_border.png before resizing to TRAY_FRAME.
-const BORDER_SRC_FRAME := 20
-## Source border width (px) of toolbar_slot.png before resizing to TRAY_FRAME.
-const SLOT_SRC_FRAME := 24
-## Default inset of an icon inside its tray cell (px).
-const FACE_PAD := 8.0
-## Inset of a tab glyph inside its tray cell (px).
-const TAB_FACE_PAD := 6.0
-## Tab cell width (px).
-const TAB_CELL_W := 44.0
-## Item cell width (px).
-const ITEM_CELL_W := 54.0
-## Height of tab and item cells (px).
-const CELL_H := 44.0
-## Kit panel right edge offset from the screen's right side (px).
-const KIT_RIGHT_EDGE := -60.0
-## Kit panel bottom edge offset from the screen bottom (px).
-const KIT_BOTTOM_EDGE := -8.0
-## Price row horizontal inset inside a cell (px).
-const PRICE_ROW_INSET_X := 4.0
-## Price row top/bottom offsets from the cell bottom (px).
-const PRICE_ROW_TOP := -16.0
-const PRICE_ROW_BOTTOM := -2.0
-## Gap between price icon and amount (px).
-const PRICE_ROW_SEP := 2
-## Price resource icon size (px).
-const PRICE_ICON_SIZE := 12
-## Price amount font size and outline width.
-const PRICE_FONT_SIZE := 11
-const PRICE_OUTLINE := 2
 ## Tool button tint when not being dragged.
 const TOOL_IDLE_TINT := Color(0.7, 0.7, 0.75)
 ## Build button tint while being dragged (warm highlight).
 const BUILD_ACTIVE_TINT := Color(1, 0.95, 0.6)
 ## Build button tint when not being dragged.
 const BUILD_IDLE_TINT := Color(0.75, 0.75, 0.8)
-## "!" badge on kit items the tutorial just unlocked (video 2:03).
-const NEW_BADGE := "res://resources/ui/hud/new_item_badge.png"
-## "!" badge size (px).
-const NEW_BADGE_SIZE := Vector2(14, 14)
-## "!" badge offset from the cell's top-right corner (px).
-const NEW_BADGE_OFF := Vector2(-11, -3)
-## Red cross shown where a kit item is released over the HUD (video 2:08.1).
-const DROP_CROSS := "res://resources/ui/toolbar/hide.png"
-## Red cross size (px).
-const DROP_CROSS_SIZE := Vector2(20, 20)
 ## Seconds the red cross stays up.
 const DROP_CROSS_T := 0.15
 ## Red cross scale when it appears; it settles to 1.
 const DROP_CROSS_POP := 1.4
-## Seconds the open kit waits unused on screen before it closes by itself (video 3:30
-## to 3:41).
-const KIT_IDLE_CLOSE := 8.0
-## Resized tray border textures keyed by asset path and source frame size.
-var _tray_tex_cache := {}
-## Seconds the open kit has been on screen without use.
-var kit_idle := 0.0
-## Red cross shown when a drop is cancelled over the HUD (built on first use).
+## Red cross shown when a drop is cancelled over the HUD.
 var drop_cross: TextureRect
 ## Seconds left on [member drop_cross].
 var drop_cross_t := 0.0
@@ -82,6 +35,14 @@ var on_drop_on_island: Callable
 var on_small_icon: Callable
 ## TextureRect faces for tool buttons, keyed by tool id (for use-anim swaps).
 var tool_faces := {}
+## Item cell size from KitTrayCell.tscn.
+var item_cell_size := Vector2.ZERO
+## Tab cell size from KitTrayTab.tscn.
+var tab_cell_size := Vector2.ZERO
+## Authored tab-row bottom minus kit-panel top, so the rows keep their overlap.
+var tab_overlap := 0.0
+## True after the first chrome read from KitTray.tscn.
+var chrome_ready := false
 
 
 ## Wires host and camera references used for kit drag placement.
@@ -208,6 +169,23 @@ func tool_entry(id: int) -> Dictionary:
 	return {}
 
 
+## True when a visible tool on this tab still has the new-item badge.
+func tab_has_fresh(tab: Dictionary) -> bool:
+	var sim: ThrongletSim = ThrongletSimServer
+	for id in tab.tools:
+		var entry := tool_entry(int(id))
+		if entry.is_empty():
+			continue
+		var ukey := str(entry.get("unlock", ""))
+		if ukey == "" or not bool(sim.unlocks.get(ukey, false)):
+			continue
+		if ProgressionManager.replaced_by_unlocked(sim, ukey):
+			continue
+		if sim.tutorial.is_fresh(ukey):
+			return true
+	return false
+
+
 ## Whether a tab has any unlocked visible entry.
 func tab_ready(tab: Dictionary) -> bool:
 	var sim: ThrongletSim = ThrongletSimServer
@@ -271,117 +249,47 @@ func icon_tex(icon: int) -> Texture2D:
 	return on_small_icon.call(icon)
 
 
-## Centered icon TextureRect padded inside a cell.
-func tray_face(icon: int, pad: float = FACE_PAD) -> TextureRect:
-	var glyph := TextureRect.new()
-	glyph.texture = icon_tex(icon)
-	glyph.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	glyph.set_anchors_preset(Control.PRESET_FULL_RECT)
-	glyph.offset_left = pad
-	glyph.offset_top = pad
-	glyph.offset_right = -pad
-	glyph.offset_bottom = -pad
-	glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return glyph
-
-
-## Flat full-rect button overlay for a tray cell.
-func tray_button() -> Button:
-	var button := Button.new()
-	button.set_anchors_preset(Control.PRESET_FULL_RECT)
-	button.flat = true
-	var empty := StyleBoxEmpty.new()
-	button.add_theme_stylebox_override("normal", empty)
-	button.add_theme_stylebox_override("hover", empty)
-	button.add_theme_stylebox_override("pressed", empty)
-	button.add_theme_stylebox_override("focus", empty)
-	return button
-
-
-## Nearest-scaled nine-slice source texture.
-func tray_tex(path: String, src_frame: int) -> Texture2D:
-	var key := "%s#%d" % [path, src_frame]
-	if _tray_tex_cache.has(key):
-		return _tray_tex_cache[key]
-	var img := Image.load_from_file(ProjectSettings.globalize_path(path))
-	if img == null or img.is_empty():
-		return host.ui_assets.tex(path)
-	var width := maxi(img.get_width() * TRAY_FRAME / src_frame, TRAY_FRAME * 2 + 1)
-	var height := maxi(img.get_height() * TRAY_FRAME / src_frame, TRAY_FRAME * 2 + 1)
-	img.resize(width, height, Image.INTERPOLATE_NEAREST)
-	var tex := ImageTexture.create_from_image(img)
-	_tray_tex_cache[key] = tex
-	return tex
-
-
-## Nine-patch stylebox from tray border assets.
-func tray_style(path: String, src_frame: int) -> StyleBoxTexture:
-	var style := StyleBoxTexture.new()
-	style.texture = tray_tex(path, src_frame)
-	style.texture_margin_left = TRAY_FRAME
-	style.texture_margin_top = TRAY_FRAME
-	style.texture_margin_right = TRAY_FRAME
-	style.texture_margin_bottom = TRAY_FRAME
-	return style
-
-
-## Panel plus icon and invisible press button.
-func tray_cell(
-	icon: int, wide: float, tall: float, kind: String, glyph: Texture2D = null
-) -> Button:
-	var cell := Panel.new()
-	cell.custom_minimum_size = Vector2(wide, tall)
-	cell.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var path := "res://resources/ui/toolbar/border.png"
-	var src_frame := BORDER_SRC_FRAME
-	if kind == "all" or kind == "on":
-		path = "res://resources/ui/toolbar/slot.png"
-		src_frame = SLOT_SRC_FRAME
-	cell.add_theme_stylebox_override("panel", tray_style(path, src_frame))
+## Item or tab cell from its scene, with the catalog or tab glyph.
+func tray_cell(icon: int, slotted: bool, glyph: Texture2D = null) -> KitTrayCell:
+	var packed: PackedScene = TAB_SCENE if glyph != null else CELL_SCENE
+	var cell: KitTrayCell = packed.instantiate()
+	cell.slotted = slotted
+	var face := cell.face()
 	if glyph != null:
-		var face := tray_face(0, TAB_FACE_PAD)
 		face.texture = glyph
-		cell.add_child(face)
 	elif icon >= 0:
-		cell.add_child(tray_face(icon))
-	var button := tray_button()
-	cell.add_child(button)
-	return button
+		face.texture = icon_tex(icon)
+	return cell
+
+
+## Reads cell sizes from the tray scenes once.
+func _cache_cell_sizes() -> void:
+	if item_cell_size != Vector2.ZERO:
+		return
+	var item: KitTrayCell = CELL_SCENE.instantiate()
+	item_cell_size = item.custom_minimum_size
+	item.free()
+	var tab: KitTrayCell = TAB_SCENE.instantiate()
+	tab_cell_size = tab.custom_minimum_size
+	tab.free()
+
+
+## Keeps authored right/bottom and the tab-to-panel overlap from KitTray.tscn.
+func _remember_chrome() -> void:
+	if chrome_ready:
+		return
+	tab_overlap = host.kit_tab_row.offset_bottom - host.kit_panel.offset_top
+	chrome_ready = true
 
 
 ## Gem or wood cost row on a build cell.
-func tray_price_row(cell: Panel, resource: String, amount: int) -> void:
-	var row := HBoxContainer.new()
-	row.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	row.offset_left = PRICE_ROW_INSET_X
-	row.offset_right = -PRICE_ROW_INSET_X
-	row.offset_top = PRICE_ROW_TOP
-	row.offset_bottom = PRICE_ROW_BOTTOM
-	row.add_theme_constant_override("separation", PRICE_ROW_SEP)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var icon := TextureRect.new()
+func tray_price_row(cell: KitTrayCell, resource: String, amount: int) -> void:
+	var icon: Texture2D
 	if resource == "wood":
-		icon.texture = on_small_icon.call(Catalog.ICON_WOOD)
+		icon = on_small_icon.call(Catalog.ICON_WOOD)
 	else:
-		icon.texture = on_small_icon.call(Catalog.ICON_GEM)
-	icon.custom_minimum_size = Vector2(PRICE_ICON_SIZE, PRICE_ICON_SIZE)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(icon)
-	var label := Label.new()
-	label.text = str(amount)
-	label.add_theme_font_size_override("font_size", PRICE_FONT_SIZE)
-	label.add_theme_color_override("font_color", Color.WHITE)
-	label.add_theme_color_override("font_outline_color", Color.BLACK)
-	label.add_theme_constant_override("outline_size", PRICE_OUTLINE)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(label)
-	cell.add_child(row)
+		icon = on_small_icon.call(Catalog.ICON_GEM)
+	cell.show_price(icon, amount)
 
 
 ## Rebuilds tab row and current page item tray.
@@ -443,42 +351,39 @@ func rebuild_bars() -> void:
 			continue
 		pending.append({"kind": "prop", "prop": str(prop), "icon": int(pinfo.icon)})
 		count += 1
+	_cache_cell_sizes()
+	_remember_chrome()
 	var tab_n := ready.size() if host.kit_tabs.visible else 0
-	var tab_w := row_span(tab_n, TAB_CELL_W)
-	var item_w := row_span(maxi(count, 1), ITEM_CELL_W)
-	var item_h := CELL_H
+	var tab_w := row_span(host.kit_tabs, tab_n, tab_cell_size.x)
+	var item_w := row_span(host.kit_icons, maxi(count, 1), item_cell_size.x)
+	var item_h := item_cell_size.y
 	if host.kit_tabs.visible:
 		for i in ready:
 			var tab: Dictionary = tabs[i]
 			var tab_i := int(i)
-			var tab_kind := "on" if tab_i == host.kit_tab else "border"
-			var tab_button := tray_cell(
-				0, TAB_CELL_W, CELL_H, tab_kind, host.ui_assets.tex(tab_icon(str(tab.label)))
+			var tab_cell := tray_cell(
+				0, tab_i == host.kit_tab, host.ui_assets.tex(tab_icon(str(tab.label)))
 			)
-			tab_button.pressed.connect(set_kit_tab.bind(tab_i))
-			host.kit_tabs.add_child(tab_button.get_parent())
-	if host.kit_tabs.visible and tab_w > item_w:
-		var gap := tab_w - item_w + float(TRAY_FRAME)
-		host.kit_icons.add_child(tray_cell(-1, gap, item_h, "border").get_parent())
-		item_w = tab_w
+			if tab_has_fresh(tab):
+				tab_cell.show_badge()
+			tab_cell.press().pressed.connect(set_kit_tab.bind(tab_i))
+			host.kit_tabs.add_child(tab_cell)
 	for item in pending:
-		var face := tray_cell(int(item.icon), ITEM_CELL_W, CELL_H, "all")
-		var cell: Panel = face.get_parent()
+		var cell := tray_cell(int(item.icon), true)
+		var press := cell.press()
 		if str(item.kind) == "prop":
-			face.button_down.connect(begin_kit_prop_drag.bind(str(item.prop)))
+			press.button_down.connect(begin_kit_prop_drag.bind(str(item.prop)))
 		else:
 			var item_id := int(item.id)
 			if str(item.kind) == "tool":
-				face.button_down.connect(begin_kit_drag.bind("tool", item_id))
-				host.tool_buttons[item_id] = face
-				var face_tex: TextureRect = cell.get_child(0) as TextureRect
-				if face_tex != null:
-					tool_faces[item_id] = face_tex
+				press.button_down.connect(begin_kit_drag.bind("tool", item_id))
+				host.tool_buttons[item_id] = press
+				tool_faces[item_id] = cell.face()
 				if sim.tutorial.is_fresh(str(item.get("unlock", ""))):
-					new_badge(cell)
+					cell.show_badge()
 			else:
-				face.button_down.connect(begin_kit_drag.bind("build", item_id))
-				host.build_buttons[item_id] = face
+				press.button_down.connect(begin_kit_drag.bind("build", item_id))
+				host.build_buttons[item_id] = press
 				var info: Dictionary = Catalog.BUILD_INFO.get(item_id, {})
 				var pid := str(info.get("unlock", ""))
 				if pid != "":
@@ -487,44 +392,43 @@ func rebuild_bars() -> void:
 					if resource == "gem" or resource == "wood":
 						tray_price_row(cell, resource, int(cost.get("amount", 0)))
 		host.kit_icons.add_child(cell)
-	var edge := KIT_RIGHT_EDGE
-	var tab_h := CELL_H
-	var bar_w := maxf(tab_w, item_w)
-	host.kit_panel.offset_right = edge
-	host.kit_panel.offset_bottom = KIT_BOTTOM_EDGE
-	host.kit_panel.offset_left = edge - bar_w
-	host.kit_panel.offset_top = KIT_BOTTOM_EDGE - item_h
-	host.kit_tab_row.offset_right = edge
-	host.kit_tab_row.offset_bottom = KIT_BOTTOM_EDGE - item_h + float(TRAY_FRAME)
-	host.kit_tab_row.offset_left = edge - tab_w
+	if host.kit_tabs.visible and tab_w > item_w:
+		var sep := float(host.kit_icons.get_theme_constant("separation"))
+		var gap := tab_w - item_w - sep
+		var spacer: KitTrayCell = CELL_SCENE.instantiate()
+		spacer.as_spacer(gap)
+		host.kit_icons.add_child(spacer)
+		item_w = tab_w
+	var item_pad := _panel_pad(host.kit_panel)
+	var tab_pad := _panel_pad(host.kit_tab_row)
+	var tab_h := tab_cell_size.y + tab_pad.y
+	var bar_w := maxf(tab_w, item_w) + item_pad.x
+	host.kit_panel.offset_left = host.kit_panel.offset_right - bar_w
+	host.kit_panel.offset_top = host.kit_panel.offset_bottom - (item_h + item_pad.y)
+	host.kit_tab_row.offset_bottom = host.kit_panel.offset_top + tab_overlap
+	host.kit_tab_row.offset_left = host.kit_tab_row.offset_right - (tab_w + tab_pad.x)
 	host.kit_tab_row.offset_top = host.kit_tab_row.offset_bottom - tab_h
 	set_kit_shown(host.kit_open)
 
 
-## Adds the "!" new-item badge to the top-right corner of [param cell].
-func new_badge(cell: Panel) -> void:
-	var badge := TextureRect.new()
-	badge.texture = host.ui_assets.tex(NEW_BADGE)
-	badge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge.size = NEW_BADGE_SIZE
-	badge.position = Vector2(ITEM_CELL_W - NEW_BADGE_SIZE.x, 0) + NEW_BADGE_OFF
-	cell.add_child(badge)
+## Content padding of a tray PanelContainer style.
+func _panel_pad(panel: Control) -> Vector2:
+	var style := panel.get_theme_stylebox("panel")
+	if style == null:
+		return Vector2.ZERO
+	return Vector2(
+		style.get_margin(SIDE_LEFT) + style.get_margin(SIDE_RIGHT),
+		style.get_margin(SIDE_TOP) + style.get_margin(SIDE_BOTTOM)
+	)
 
 
 ## Shows the red cross at the pointer: the drop over the HUD was cancelled.
 func cross_drop() -> void:
 	if drop_cross == null:
-		drop_cross = TextureRect.new()
-		drop_cross.texture = host.ui_assets.tex(DROP_CROSS)
-		drop_cross.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		drop_cross.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		drop_cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		drop_cross.size = DROP_CROSS_SIZE
-		drop_cross.pivot_offset = DROP_CROSS_SIZE * 0.5
-		host.kit_panel.get_parent().add_child(drop_cross)
-	drop_cross.position = host.get_viewport().get_mouse_position() - DROP_CROSS_SIZE * 0.5
+		drop_cross = host.kit_panel.get_parent().get_node("DropCross") as TextureRect
+	if drop_cross == null:
+		return
+	drop_cross.position = host.get_viewport().get_mouse_position() - drop_cross.size * 0.5
 	drop_cross_t = DROP_CROSS_T
 	drop_cross.visible = true
 	host.media.play("locked")
@@ -540,22 +444,8 @@ func tick_cross(delta: float) -> void:
 	drop_cross.visible = drop_cross_t > 0.0
 
 
-## Closes the open kit after KIT_IDLE_CLOSE seconds on screen without use. Tutorial steps
-## that work with the kit keep it open.
-func tick_idle(delta: float) -> void:
-	var step: Dictionary = ThrongletSimServer.tutorial.step()
-	var needed := bool(step.get("kit", false)) or str(step.get("hand", "")) != ""
-	if not host.kit_open or not host.kit_panel.visible or not host.kit_drag.is_empty() or needed:
-		kit_idle = 0.0
-		return
-	kit_idle += delta
-	if kit_idle >= KIT_IDLE_CLOSE:
-		set_open(false)
-
-
 ## Opens or closes the kit panel without the click sound.
 func set_open(open: bool) -> void:
-	kit_idle = 0.0
 	host.kit_open = open
 	if open:
 		rebuild_bars()
@@ -565,7 +455,6 @@ func set_open(open: bool) -> void:
 
 ## Switches kit page and refreshes the tray.
 func set_kit_tab(index: int) -> void:
-	kit_idle = 0.0
 	host.kit_tab = index
 	rebuild_bars()
 
@@ -751,7 +640,6 @@ func replacement_tool_for(tool_id: int) -> int:
 
 ## Opens or closes the kit toolbar panel.
 func toggle_kit() -> void:
-	kit_idle = 0.0
 	host.media.play("ui")
 	host.kit_open = not host.kit_open
 	if host.kit_open:
@@ -768,11 +656,12 @@ func set_kit_shown(shown: bool) -> void:
 		host.kit_tab_row.visible = shown and host.kit_tabs != null and host.kit_tabs.visible
 
 
-## Total width of N tray cells minus frame overlap.
-func row_span(count: int, cell: float) -> float:
+## Total width of N tray cells plus the row separation from the scene.
+func row_span(row: BoxContainer, count: int, cell: float) -> float:
 	if count <= 0:
 		return 0.0
-	return float(count) * cell - float(maxi(count - 1, 0)) * float(TRAY_FRAME)
+	var sep := float(row.get_theme_constant("separation"))
+	return float(count) * cell + float(maxi(count - 1, 0)) * sep
 
 
 ## Highlights dragged tool and build buttons.

@@ -141,13 +141,13 @@ Source strips: `references/thronglet-anims/`. Runtime pack: `ThrongClips.CLIPS` 
 
 ## Audio
 
-Ref dump: `372` · Copied to `resources/audio/`: `340` · In `sfx_bank` / beds: `340` · In resources but not banked: `0` · Ref-only (not copied): `32`
+Ref dump: `372` · Copied to `resources/audio/`: `339` · In `sfx_bank` / beds: `339` · In resources but not banked: `0` · Ref-only (not copied): `33`
 
 **Marks for audio:** `[x]` heard in play (has `play()` / `sfx_queue` / `_loop_bed` caller) · `[~]` banked only (in `sfx_bank` or loose basename, never triggered) · `[c]` ref-only / out of scope.
 
 Playback paths: sim `sfx_queue` → `Main` → `media.play(key)` · UI `media.play` · beds `_loop_bed` in `sync_music` / `_sync_spot_amb` (bypass bank keys).
 
-Heard files: **271** · Banked-only files: **69** · Heard bank keys: **81** (+ 8 beds).
+Heard files: **271** · Banked-only files: **68** · Heard bank keys: **81** (+ 8 beds).
 
 Audited 2026-12-14 against `media_controller` + `sfx_queue` / `media.play` call sites.
 
@@ -157,6 +157,7 @@ Audited 2026-12-14 against `media_controller` + `sfx_queue` / `media.play` call 
 - [c] `actIII_millions_oneshot_B`
 - [c] `actIII_millions_oneshot_C`
 - [c] `amb_spot_mountainVoidOpening_lp`
+- [c] `ambBed_act1n2_barrenWind` — waste amb; Infinite has no waste bed
 - [c] `artifact_finale_140bpm_44bar`
 - [c] `artifact_hum_loop`
 - [c] `artifact_reveal_140bpm_10bar`
@@ -180,10 +181,10 @@ Audited 2026-12-14 against `media_controller` + `sfx_queue` / `media.play` call 
 - [c] `sfx_device_notification_popUp`
 - [c] `sfx_mountain_explode_st`
 - [c] `thronglets_finale_76bpm_74bar`
-- [c] `thronglets_megafm_a_140bpm_72bar` — jump sting uses `thronglet_jump_megafm.wav` only
-- [c] `thronglets_megafm_b_140bpm_88bar`
 - [c] `thronglets_megafm_b_140bpm_88bar_0`
 - [c] `toward_the_artifact_140bpm_208bar`
+- [c] `wasteland_intro_oneshot` — waste enter sting; Infinite has no waste bed
+- [c] `wasteland_one_160bpm_134bar` — waste music; Infinite has no waste bed
 - [c] `wasteland_part_two_160bpm_156bar`
 
 ### Heard — play keys / beds (what runtime actually triggers)
@@ -191,10 +192,10 @@ Audited 2026-12-14 against `media_controller` + `sfx_queue` / `media.play` call 
 #### Beds (`_loop_bed`)
 
 - [x] `thronglets_title_theme_180bpm_24bar` — title music (`_play_biome_bed`)
-- [x] `fieldwork_140bpm_108bar` — field music (`_play_biome_bed`)
-- [x] `wasteland_one_160bpm_134bar` — waste music (`_play_biome_bed`)
+- [x] `fieldwork_140bpm_108bar` — field music (`_play_field_music`)
+- [x] `thronglets_megafm_a_140bpm_72bar` — field music (`_play_field_music`)
+- [x] `thronglets_megafm_b_140bpm_88bar` — field music (`_play_field_music`)
 - [x] `ambBed_act1n2_softWindBirds_lp` — field amb (`_play_biome_bed`)
-- [x] `ambBed_act1n2_barrenWind` — waste amb (`_play_biome_bed / spot fallback`)
 - [x] `amb_spot_mine_lp` — spot mine (`_sync_spot_amb`)
 - [x] `amb_spot_market_lp` — spot market (`_sync_spot_amb`)
 - [x] `amb_spot_pollution` — spot pollution (`_sync_spot_amb`)
@@ -307,7 +308,7 @@ For every `[~]` file below: pick one action. Proposed defaults:
 | **WIRE** | Hook now — gameplay/UI already exists; add short bank key + one call site |
 | **CANCEL** | Move to `[c]` — Infinite out of scope / superseded; keep file on disk or delete later |
 
-Counts: **WIRE 51** · **CANCEL 18** · total banked-only **69**.
+Counts: **WIRE 50** · **CANCEL 18** · total banked-only **68**.
 
 #### WIRE (hook into existing play)
 
@@ -359,7 +360,6 @@ Counts: **WIRE 51** · **CANCEL 18** · total banked-only **69**.
 
 ##### Music stingers / beds (empty `_play_biome_stinger` today)
 
-- [ ] `wasteland_intro_oneshot` — **WIRE**: fill `_play_biome_stinger` for waste enter (map is empty today)
 - [ ] `act_ii_intro_welcome_progress_nobpm_nobar` — **WIRE**: first Act II / progress gate sting
 - [ ] `tnt_multmel_108bbpm_88bar` — **WIRE**: music bed or sting after multi-TNT / meltdown moment
 - [ ] `code_layer_in_a` — **WIRE**: code-layer / DOS overlay enter (`code_layer` suite)
@@ -717,9 +717,8 @@ Each stem: `[x]` heard · `[~]` banked only (see decision plan: **WIRE** / **CAN
 - [~] `ui_slide_a` — **WIRE**: panel/sheet slide (settings, kit drawer)
 - [x] `ui_tool_unavailable` — via `locked`
 
-#### ambience (14; heard 13, banked-only 1)
+#### ambience (13; heard 12, banked-only 1)
 
-- [x] `ambBed_act1n2_barrenWind` — waste amb (`_play_biome_bed / spot fallback`)
 - [x] `ambBed_act1n2_softWindBirds_lp` — field amb (`_play_biome_bed`)
 - [~] `ambBed_act3_lp` — **CANCEL**: Act 3 amb bed — CAPTCHA/Maw/Act3 [c]
 - [x] `ambScatter_act1n2_bird_01` — via `bird`
@@ -734,21 +733,21 @@ Each stem: `[x]` heard · `[~]` banked only (see decision plan: **WIRE** / **CAN
 - [x] `amb_spot_mine_lp` — spot mine (`_sync_spot_amb`)
 - [x] `amb_spot_pollution` — spot pollution (`_sync_spot_amb`)
 
-#### music (13; heard 5, banked-only 8)
+#### music (13; heard 6, banked-only 7)
 
 - [~] `act_ii_intro_welcome_progress_nobpm_nobar` — **WIRE**: first Act II / progress gate sting
 - [~] `code_layer_in_a` — **WIRE**: code-layer / DOS overlay enter (`code_layer` suite)
 - [~] `code_layer_loop_120bpm_23bar` — **WIRE**: code-layer loop while overlay up
 - [~] `code_layer_out_a` — **WIRE**: code-layer exit
-- [x] `fieldwork_140bpm_108bar` — field music (`_play_biome_bed`)
+- [x] `fieldwork_140bpm_108bar` — field music (`_play_field_music`)
 - [x] `monolith_reveal_nobeat_nobar` — via `monolith_reveal`
+- [x] `thronglets_megafm_a_140bpm_72bar` — field music (`_play_field_music`)
+- [x] `thronglets_megafm_b_140bpm_88bar` — field music (`_play_field_music`)
 - [x] `thronglets_nuked_nobpm_nobar` — via `nuked`
 - [x] `thronglets_title_theme_180bpm_24bar` — title music (`_play_biome_bed`)
 - [~] `throngletville_amb_st` — **CANCEL**: Throngletville splash / endgame town sting
 - [~] `tnt_multmel_108bbpm_88bar` — **WIRE**: music bed or sting after multi-TNT / meltdown moment
 - [~] `venice_three_84dot5bpm_58bar` — **CANCEL**: Venice full track; boot already covered
-- [~] `wasteland_intro_oneshot` — **WIRE**: fill `_play_biome_stinger` for waste enter (map is empty today)
-- [x] `wasteland_one_160bpm_134bar` — waste music (`_play_biome_bed`)
 
 #### other (19; heard 12, banked-only 7)
 

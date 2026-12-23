@@ -7,6 +7,14 @@
 - Agreeing to help in the first talk teaches `>> data == {name} quiere ayudar`.
 - The discovery window shows over the talk wood frame, as in the reference.
 - The discovery window and its aug burst use the colour of the discovery's value code. The hello line `quiere ayudar` is pink.
+- The kit item row draws one wood rim around the whole tray. Each icon sits in an inner slot without that rim.
+- Kit tabs use the same wood rim: the open tab has a dark fill, the others a light fill. A tab with a new item shows the "!" badge.
+- Kit tabs sit apart, and the open tab is taller than the others.
+- Kit items line up from the start of the tray. The open tab uses the light frame and the others the dark frame.
+- When the kit tray is wider than its items, the empty space is a dark well, as in the original.
+- The kit tray stays open until the player closes it.
+- Field birds chirp during play.
+- Field music rotates at random among fieldwork and the two MegaFM beds.
 
 ### 2026-12-11
 

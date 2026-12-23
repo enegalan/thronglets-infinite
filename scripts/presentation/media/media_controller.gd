@@ -24,6 +24,12 @@ const SFX_THEN_DEFAULT_WAIT := 0.35
 const SFX_THEN_MIN_WAIT := 0.1
 ## Linear gain floor for world SFX/amb at the widest gameplay zoom.
 const ZOOM_FAR_GAIN := 0.28
+## Field music beds that rotate when a track ends.
+const FIELD_MUSIC := [
+	"fieldwork_140bpm_108bar.ogg",
+	"thronglets_megafm_a_140bpm_72bar.ogg",
+	"thronglets_megafm_b_140bpm_88bar.ogg",
+]
 
 ## Canvas layer used when the captions layer must be created at runtime.
 const CAPTIONS_LAYER := 1000
@@ -74,6 +80,8 @@ var amb: AudioStreamPlayer
 var sting: AudioStreamPlayer
 ## Active biome or title key driving sync_music bed selection.
 var music_mode := ""
+## Last field bed file name, skipped on the next random pick when possible.
+var field_music := ""
 ## Audio file name -> res:// path; filled once by _audio_paths.
 var _audio_path_cache := {}
 ## Nearest special spot amb ("mine", "market", "") under the camera.
@@ -136,6 +144,7 @@ func setup(p_host: Node2D) -> void:
 func build_audio() -> void:
 	music = AudioStreamPlayer.new()
 	music.bus = "Master"
+	music.finished.connect(_on_music_finished)
 	add_child(music)
 	amb = AudioStreamPlayer.new()
 	amb.bus = "Master"
@@ -268,9 +277,6 @@ func _fill_bank() -> void:
 	sfx_bank["amb_spot_market_lp"] = _clips(PackedStringArray(["amb_spot_market_lp.ogg"]))
 	sfx_bank["amb_spot_mine_lp"] = _clips(PackedStringArray(["amb_spot_mine_lp.wav"]))
 	sfx_bank["amb_spot_pollution"] = _clips(PackedStringArray(["amb_spot_pollution.ogg"]))
-	sfx_bank["ambBed_act1n2_barrenWind"] = _clips(
-		PackedStringArray(["ambBed_act1n2_barrenWind.ogg"])
-	)
 	sfx_bank["ambBed_act1n2_softWindBirds_lp"] = _clips(
 		PackedStringArray(["ambBed_act1n2_softWindBirds_lp.ogg"])
 	)
@@ -283,11 +289,11 @@ func _fill_bank() -> void:
 	# --- Music and stingers ---
 	sfx_bank["music_title"] = _clips(PackedStringArray(["thronglets_title_theme_180bpm_24bar.ogg"]))
 	sfx_bank["music_fieldwork"] = _clips(PackedStringArray(["fieldwork_140bpm_108bar.ogg"]))
-	sfx_bank["music_wasteland_one"] = _clips(PackedStringArray(["wasteland_one_160bpm_134bar.ogg"]))
+	sfx_bank["music_megafm_a"] = _clips(PackedStringArray(["thronglets_megafm_a_140bpm_72bar.ogg"]))
+	sfx_bank["music_megafm_b"] = _clips(PackedStringArray(["thronglets_megafm_b_140bpm_88bar.ogg"]))
 	sfx_bank["music_actii_intro"] = _clips(
 		PackedStringArray(["act_ii_intro_welcome_progress_nobpm_nobar.ogg"])
 	)
-	sfx_bank["music_wasteland_intro"] = _clips(PackedStringArray(["wasteland_intro_oneshot.ogg"]))
 	sfx_bank["music_code_layer_in"] = _clips(PackedStringArray(["code_layer_in_a.ogg"]))
 	sfx_bank["music_code_layer_loop"] = _clips(
 		PackedStringArray(["code_layer_loop_120bpm_23bar.ogg"])
@@ -881,15 +887,15 @@ func _free_sfx() -> AudioStreamPlayer:
 	return sfx_pool[0] as AudioStreamPlayer
 
 
-## Switches music bed for title or biome mode.
-func sync_music(in_title: bool, camera_biome: String) -> void:
+## Switches music bed for title or field mode.
+func sync_music(in_title: bool, camera_mode: String) -> void:
 	if logo_video_playing:
 		return
 	var mode := "title"
 	if not in_title:
-		mode = camera_biome
+		mode = camera_mode
 		if mode == "":
-			mode = "meadow"
+			mode = "field"
 	if mode == music_mode:
 		_sync_spot_amb(in_title)
 		return
@@ -906,12 +912,25 @@ func _play_biome_bed(mode: String) -> void:
 	if mode == "title":
 		_loop_bed(music, "thronglets_title_theme_180bpm_24bar.ogg")
 		amb.stop()
-	elif mode == "waste":
-		_loop_bed(music, "wasteland_one_160bpm_134bar.ogg")
-		_loop_bed(amb, "ambBed_act1n2_barrenWind.ogg")
 	else:
-		_loop_bed(music, "fieldwork_140bpm_108bar.ogg")
+		_play_field_music()
 		_loop_bed(amb, "ambBed_act1n2_softWindBirds_lp.ogg")
+
+
+## Picks a field bed at random, skipping the last one when possible.
+func _play_field_music() -> void:
+	var choices: Array = FIELD_MUSIC.duplicate()
+	if field_music != "" and choices.size() > 1:
+		choices.erase(field_music)
+	field_music = str(choices[randi() % choices.size()])
+	_set_bed(music, field_music, false)
+
+
+## Starts the next field bed when the current one ends.
+func _on_music_finished() -> void:
+	if music_mode != "field":
+		return
+	_play_field_music()
 
 
 ## One-shot sting when entering a biome mode.
@@ -941,8 +960,6 @@ func _sync_spot_amb(in_title: bool) -> void:
 		_loop_bed(amb, "amb_spot_market_lp.ogg")
 	elif spot == "pollution":
 		_loop_bed(amb, "amb_spot_pollution.ogg")
-	elif music_mode == "waste":
-		_loop_bed(amb, "ambBed_act1n2_barrenWind.ogg")
 	else:
 		_loop_bed(amb, "ambBed_act1n2_softWindBirds_lp.ogg")
 
@@ -966,6 +983,11 @@ func play_file(file_name: String, looped: bool) -> void:
 
 ## Sets looping stream on a bed player.
 func _loop_bed(player: AudioStreamPlayer, file_name: String) -> void:
+	_set_bed(player, file_name, true)
+
+
+## Sets a bed stream and starts playback.
+func _set_bed(player: AudioStreamPlayer, file_name: String, looped: bool) -> void:
 	var loaded := _load_stream(file_name)
 	if loaded == null:
 		return
@@ -973,7 +995,7 @@ func _loop_bed(player: AudioStreamPlayer, file_name: String) -> void:
 	if loaded is AudioStreamOggVorbis:
 		var ogg := loaded.duplicate() as AudioStreamOggVorbis
 		if ogg != null:
-			ogg.loop = true
+			ogg.loop = looped
 			stream = ogg
 	player.stream = stream
 	player.play()

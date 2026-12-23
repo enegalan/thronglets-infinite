@@ -1,56 +1,95 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dgi0mhqj6b1dq"]
 
-[ext_resource type="Texture2D" path="res://resources/ui/toolbar/button.png" id="1_b3efe"]
+[ext_resource type="Texture2D" uid="uid://c6klu1d11j4rr" path="res://resources/ui/toolbar/button.png" id="1_b3efe"]
+[ext_resource type="Script" uid="uid://b6dx2btx50bpf" path="res://scripts/presentation/hud/kit_tray.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://tdxsfun3xi5k" path="res://scenes/hud/KitTrayTab.tscn" id="2_tab"]
+[ext_resource type="PackedScene" uid="uid://6fxjbifg8xy6" path="res://scenes/hud/KitTrayCell.tscn" id="3_cell"]
+[ext_resource type="Texture2D" uid="uid://clnq1gllr76o2" path="res://resources/ui/toolbar/hide.png" id="9_hide"]
+[ext_resource type="Texture2D" uid="uid://dfy81wbfufoby" path="res://resources/ui/toolbar/tray.png" id="10_tray"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_40uhr"]
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tabs"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_23cmp"]
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
+content_margin_left = 5.0
+content_margin_top = 5.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+texture = ExtResource("10_tray")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
 
 [node name="KitTray" type="Control" unique_id=1862612407]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(640, 360)
 layout_mode = 3
-anchors_preset = 0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("1_script")
 
 [node name="KitTabRow" type="PanelContainer" parent="." unique_id=1197695125]
 unique_name_in_owner = true
-visible = false
-layout_mode = 0
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -150.0
+offset_top = -91.0
+offset_right = -60.0
+offset_bottom = -47.0
 grow_horizontal = 0
 grow_vertical = 0
-theme_override_styles/panel = SubResource("StyleBoxEmpty_40uhr")
+theme_override_styles/panel = SubResource("StyleBoxEmpty_tabs")
 
 [node name="KitTabs" type="HBoxContainer" parent="KitTabRow" unique_id=659777167]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = -8
+theme_override_constants/separation = 0
+
+[node name="TabCare" parent="KitTabRow/KitTabs" unique_id=1420647341 instance=ExtResource("2_tab")]
+layout_mode = 2
+slotted = true
+
+[node name="TabTools" parent="KitTabRow/KitTabs" unique_id=241739427 instance=ExtResource("2_tab")]
+layout_mode = 2
 
 [node name="KitPanel" type="PanelContainer" parent="." unique_id=167997957]
 unique_name_in_owner = true
-visible = false
+texture_filter = 1
 layout_mode = 0
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -180.0
-offset_top = -56.0
-offset_right = -68.0
+offset_left = -214.0
+offset_top = -52.0
+offset_right = -60.0
 offset_bottom = -8.0
 grow_horizontal = 0
 grow_vertical = 0
-theme_override_styles/panel = SubResource("StyleBoxEmpty_23cmp")
+theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
 
 [node name="KitIcons" type="HBoxContainer" parent="KitPanel" unique_id=2081645547]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = -8
+theme_override_constants/separation = 0
+
+[node name="Apple" parent="KitPanel/KitIcons" unique_id=709299878 instance=ExtResource("3_cell")]
+layout_mode = 2
+
+[node name="Ball" parent="KitPanel/KitIcons" unique_id=841443790 instance=ExtResource("3_cell")]
+layout_mode = 2
+
+[node name="Sponge" parent="KitPanel/KitIcons" unique_id=952022801 instance=ExtResource("3_cell")]
+layout_mode = 2
 
 [node name="KitButton" type="TextureButton" parent="." unique_id=349911765]
 unique_name_in_owner = true
@@ -67,4 +106,16 @@ grow_horizontal = 0
 grow_vertical = 0
 texture_normal = ExtResource("1_b3efe")
 ignore_texture_size = true
+stretch_mode = 5
+
+[node name="DropCross" type="TextureRect" parent="." unique_id=1412751426]
+visible = false
+texture_filter = 1
+layout_mode = 0
+offset_right = 20.0
+offset_bottom = 20.0
+pivot_offset = Vector2(10, 10)
+mouse_filter = 2
+texture = ExtResource("9_hide")
+expand_mode = 1
 stretch_mode = 5
