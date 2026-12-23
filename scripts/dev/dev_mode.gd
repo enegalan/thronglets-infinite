@@ -46,7 +46,7 @@ var shot_wash := false
 var shot_bld_goo := false
 ## Capture pass highlights selected-building i-tooltip and HUD zoom scale.
 var shot_bld_info := false
-## Capture pass shows the discovery window: a harm line, then a line with a glyph.
+## Capture pass shows the discovery window: a harm line, a glyph line, then hello.
 var shot_discovery := false
 ## Capture pass opens every node of every story talk in the console.
 var shot_story := false

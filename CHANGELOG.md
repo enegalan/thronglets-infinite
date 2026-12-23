@@ -2,6 +2,12 @@
 
 ## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v4.6.5...HEAD)
 
+### 2026-12-23
+
+- Agreeing to help in the first talk teaches `>> data == {name} quiere ayudar`.
+- The discovery window shows over the talk wood frame, as in the reference.
+- The discovery window and its aug burst use the colour of the discovery's value code. The hello line `quiere ayudar` is pink.
+
 ### 2026-12-11
 
 - New intro tutorial ([#4](https://github.com/enegalan/thronglets-infinite/issues/4)):

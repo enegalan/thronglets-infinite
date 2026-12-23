@@ -11,7 +11,7 @@ const SLOW_CHECK_EVERY := 4
 
 var sim
 
-## Discoveries learned and not yet shown: {"id", "text", "tint", "aug"}. An entry
+## Discoveries learned and not yet shown: {"id", "text", "aug"}. An entry
 ## stays until the HUD has shown it (see [method shown]), and is saved with the game.
 var queue: Array = []
 ## Milestone checks done, for spacing the slower scans.
@@ -166,7 +166,6 @@ func _entry(id: String) -> Dictionary:
 	return {
 		"id": id,
 		"text": text_of(id),
-		"tint": DiscoveryCatalog.tint(id),
 		"aug": DiscoveryCatalog.aug(id),
 	}
 

@@ -3319,7 +3319,7 @@
    "Artifact"
   ],
   "SYS.EMAUGS": [
-   "'>> data ==  [] quiere ayudar'",
+   ">> data == {name} quiere ayudar",
    ">> data == {name} no se decide",
    ">> data == la vida es valiosa",
    ">> data == el progreso es la prioridad",

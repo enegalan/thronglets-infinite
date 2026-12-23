@@ -6,6 +6,7 @@
 
 [node name="PauseMenu" type="Control" unique_id=1226876203]
 unique_name_in_owner = true
+z_index = 50
 layout_mode = 3
 anchors_preset = 0
 anchor_right = 1.0

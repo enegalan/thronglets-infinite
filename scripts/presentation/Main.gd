@@ -668,7 +668,8 @@ func _process(delta: float) -> void:
 		tutorial_hand.sync(delta, not tutorial_hid_hud)
 		# Pause menu (game_flow_ui) sets ThrongletSimServer.paused; hold discovery phase/timer.
 		if not ThrongletSimServer.paused:
-			discovery_window.sync(delta, not tutorial_hid_hud)
+			# Talk frames hide the play HUD; discoveries still show over them. Tutorial HUD hide holds them.
+			discovery_window.sync(delta, ThrongletSimServer.tutorial.hud_shown())
 		accept_panel.sync(delta)
 	# Tutorial play locks keyboard pan/zoom; the dev bench always keeps its camera free.
 	var on_bench: bool = dev_client != null and dev_client.dev_on

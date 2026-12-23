@@ -44,11 +44,13 @@ Crops are in [video-frames/discoveries/](video-frames/discoveries/), named by ti
   - bottom right: `dialogueUI_UI_border_H_sprite_white` (strip) and the same square.
   - One sprite pixel is half a screen pixel at 720p: the border is 2 px and the square about 11 px.
 - **Text:** the pixel font, in a lighter shade of the border colour. Up to three lines.
-- **Colour:**
-  - red when a thronglet dies of neglect: starving, pollution;
-  - cyan for counted milestones: `>=200 thronglets`, `>=50 Thronglets die`, `chop many trees`;
-  - yellow for most answers and acts: `♥ makes ♥`, `life is precious`, `is inquisitive`, `to churn corpses`;
-  - some late answers are cyan too (`space is for seeding`, `discovery trumps destruction`). The rule for those is not known.
+- **Colour:** the window and the aug burst take the colour of the value code:
+  - `VOL` red: starving, the deadly tools, pollution;
+  - `CRE` yellow: `♥ makes ♥`, `is inquisitive`, flowers, decorations;
+  - `INQ` cyan: `>=200 thronglets`, `>=50 Thronglets die`, `chop many trees`, rubbish into the void, death remembered, expansion, `space is for seeding`, `discovery trumps destruction`;
+  - `CAR` pink: `want to help`;
+  - `EFF` white: `accurate self image`;
+  - `PRO` purple on the personality card. A PRO discovery window was not captured in the main playthrough.
 - **Motion,** from 60 fps strips of the main playthrough:
 
 | Strip                                                             | Step |
@@ -59,7 +61,7 @@ Crops are in [video-frames/discoveries/](video-frames/discoveries/), named by ti
 | [rings](video-frames/discoveries/strip078-14_done_rings.jpg)      | ~0.6 s after the ping the line types at about 40 characters per second. ~0.1 s after the last one, several outlines ring out from the border, from its colour to red, over ~0.4 s; the bottom glyphs dim meanwhile.                                                                                                                                                                                    |
 | [close](video-frames/discoveries/strip063-54_close_slide.jpg)     | About 5 s after the last character, it slides back up off the top of the screen, slow at first and then fast, ~0.45 s. The text stays; it is not erased.                                                                                                                                                                                                                                               |
 
-- **Codes seen** before main-playthrough discoveries: `VOL` before starving (15:34), the deadly tools (54:49) and pollution (63:46); `CRE` before `♥ makes ♥` (16:55), `is inquisitive` (47:30) and `decorations are nice` (78:12); `INQ` before `>=200 thronglets` (24:33), `chop many trees` (27:05), `>=50 die` (25:52), `space is for seeding` (91:07) and `discovery trumps destruction` (93:27); `EFF` before `accurate self image` (72:06). The codes of the other entries are inferred from what the line is about.
+- **Codes seen** before main-playthrough discoveries: `CAR` before `want to help` (12:08); `VOL` before starving (15:34), the deadly tools (54:49) and pollution (63:46); `CRE` before `♥ makes ♥` (16:55), `is inquisitive` (47:30), flowers (59:50) and `decorations are nice` (78:12); `INQ` before `>=200 thronglets` (24:33), `chop many trees` (27:05), `>=50 die` (25:52), death remembered (43:13), rubbish into the void (50:51), expansion (65:14), `space is for seeding` (91:07) and `discovery trumps destruction` (93:27); `EFF` before `accurate self image` (72:06). The codes of the other entries are inferred from what the line is about.
 - **One at a time.** No two discovery windows were seen at once.
 - **The game keeps going:** the window shows over the world, and also while the console is open (93:30).
 
@@ -76,6 +78,7 @@ Times are the first sighting. `main` is the main playthrough; the others are the
 
 | Line (EN)                                                         | Row | Seen                                   | Cause                                                                  | In game                 | Why not                                                                                                                     |
 | ----------------------------------------------------------------- | --- | -------------------------------------- | ---------------------------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `>> data == [name] want to help`                                  | 0   | main 12:08                             | Agreeing to help in the hello talk (`CH01_S03_010HELLO`)               | ✅ `wants_help`         | –                                                                                                                           |
 | `>> data == ♥ makes ♥`                                            | 391 | main 16:57                             | Answer to the love talk (`CH01_S06_WHATISLOVE`)                        | ✅ `love_makes_love`    | –                                                                                                                           |
 | `>> data == ♥ is currency && calculation`                         | 396 | `9DMg` 14:28, `l7ms` 14:42             | Other answer to the love talk                                          | ✅ `love_transaction`   | –                                                                                                                           |
 | `>> data == Thronglet starve → death`                             | 247 | `l7ms` 17:18, `PsPE` 18:36, main 15:40 | A thronglet dies of hunger (sign `Oh no! A Thronglet died of hunger`)  | ✅ `starve`             | –                                                                                                                           |
@@ -153,8 +156,8 @@ What the frames show:
 
 **Data:**
 
-- `DiscoveryCatalog.ENTRIES` (`scripts/data/discovery_catalog.gd`): id → `SYS.EMAUGS` row and tint (`harm` red, `count` cyan, `plain` yellow).
-- The 44 rows used are cleaned in `lines.json`: no extraction quotes, glyphs as `{heart}`, the player's name as `{name}`.
+- `DiscoveryCatalog.ENTRIES` (`scripts/data/discovery_catalog.gd`): id → `SYS.EMAUGS` row and aug code. The window and the aug burst use that code's colour.
+- The 45 rows used are cleaned in `lines.json`: no extraction quotes, glyphs as `{heart}`, the player's name as `{name}`.
 - A talk choice names its discovery with a `"learn"` key next to `moral` and `mutate`. It is learned when the choice is taken, also mid-talk.
 
 **Causes:**
@@ -172,6 +175,7 @@ What the frames show:
 - **Talk answers we picked:** the reference shows the lines but not which answer gives them. Work and rest, "keep it the same" → `work_balance` (with `health_first` on the next step); apple tree, "¡Claro!" when they offer the tree → `trees_beautiful`; bones, "explore the haunted mine? sure!" → `strange_journey`.
 - **Void:** a rock thrown into the void (`rubbish_void`).
 - **Talks:**
+  - hello (`CH01_S03_010HELLO`): `{name} quiere ayudar` when they agree to help;
   - care and love (`CH01_S06_WHATISLOVE`): `♥ hace ♥`, `♥ es moneda && cálculos`, `la gente es ♥`, `siempre vale dar cuidados`;
   - after a tool kill (`CH01_S07_030CARELES`): `la vida es valiosa`, `el progreso es la prioridad`, `la vida de los tropeles es prescindible`;
   - death (`CH02_SEE_700DEATH`): remembered, complicated, expendable;
@@ -184,6 +188,7 @@ What the frames show:
 - learned once per run; saved in the slot (`learned`), cleared on a new run;
 - none in sandbox;
 - while the tutorial hides the HUD, the window waits and shows them afterwards;
+- a talk wood frame hides the play HUD, and the discovery window still shows over it;
 - `{name}` is the player's name, or `el sujeto` before the colony has one.
 
 **Window** (`DiscoveryWindow`, `scenes/hud/DiscoveryWindow.tscn` driven by `scripts/presentation/hud/discovery_window.gd`). Layout, sprites, fills and font sizes are in the scene; move `Dock` to move the window and its burst together. Each burst window keeps its code grid and opening delay as node metadata (`cols`, `rows`, `delay`). Inks and timings are exports on the scene root:
@@ -202,11 +207,10 @@ What the frames show:
   - a discovery is learned and queued once, with the name filled in, and never in sandbox;
   - starving, the death milestone and a care-talk choice each teach theirs;
   - learned discoveries survive a save and load.
-- `--shot-discovery` captures the window holding a red line and a yellow line with glyphs (`shots/discovery_harm.png`, `discovery_glyph.png`), then a sheet of one whole cyan discovery from drop-in to slide-out (`shots/discovery_strip.png`), to set beside the reference strips.
+- `--shot-discovery` captures the window holding a red line and a yellow line with glyphs (`shots/discovery_harm.png`, `discovery_glyph.png`), then a sheet of one whole cyan discovery from drop-in to slide-out (`shots/discovery_strip.png`), to set beside the reference strips. It then plays the hello cinematic, agrees to help, and captures the pink line `>> data == Ana quiere ayudar` over the wood frame (`shots/discovery_hello.png`).
 
 ## Open questions
 
-- **Cyan answers:** why some late answers are cyan and not yellow.
 - **More causes:** the lines that need a talk (flowers, self image, form or function, space, the bomb) wait for those talks to be wired ([story-panels.md](story-panels.md)). `{name} decidió dejar parte de la tierra sin construir` (row 201) needs an end-of-part moment to be judged at.
 - **Thresholds and answers:** every count, share and wait above, and the talk answers picked for `work_balance`, `trees_beautiful` and `strange_journey`, are guesses to tune in play.
 - **Aug codes:** only the codes listed above were seen; the rest are guesses.

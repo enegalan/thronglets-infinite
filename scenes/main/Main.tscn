@@ -304,8 +304,6 @@ mouse_filter = 2
 
 [node name="AgentTaskPanel" parent="UI/Root" instance=ExtResource("6_task")]
 
-[node name="DiscoveryWindow" parent="UI/Root" instance=ExtResource("6_discovery")]
-
 [node name="UnlockCard" parent="UI/Root" instance=ExtResource("6_unlock_card")]
 
 [node name="FocusOverlay" parent="UI/Root" instance=ExtResource("7_focus")]
@@ -332,6 +330,8 @@ mouse_filter = 2
 
 [node name="Console" parent="UI/Root" instance=ExtResource("8_console")]
 visible = false
+
+[node name="DiscoveryWindow" parent="UI/Root" instance=ExtResource("6_discovery")]
 
 [node name="GlitchOverlay" parent="UI/Root" instance=ExtResource("9_glitch")]
 

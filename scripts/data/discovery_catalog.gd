@@ -7,12 +7,6 @@ class_name DiscoveryCatalog
 ## Localization table holding every discovery line.
 const TABLE := "SYS.EMAUGS"
 
-## Window tints, as the reference shows them: red when a thronglet dies, cyan for a
-## counted milestone, yellow for what the player said or did.
-const TINT_HARM := "harm"
-const TINT_COUNT := "count"
-const TINT_PLAIN := "plain"
-
 ## Deaths, colony size and chopped trees that teach a milestone discovery.
 const DEATHS_MANY := 50
 const POPULATION_MANY := 200
@@ -56,58 +50,60 @@ const TOOL_KILL_IDS: Array[String] = ["rock_kill", "axe_kill", "deflesh"]
 ## Value codes the reference types in its aug burst before a discovery.
 const AUG_CODES: Array[String] = ["VOL", "EFF", "CAR", "INQ", "PRO", "CRE"]
 
-## id -> {"row": TABLE row, "tint": TINT_*, "aug": one of AUG_CODES}.
+## id -> {"row": TABLE row, "aug": one of AUG_CODES}. The window and the aug burst
+## take the colour of that code.
 const ENTRIES := {
 	# A thronglet dies, by cause.
-	"starve": {"row": 247, "tint": TINT_HARM, "aug": "VOL"},
-	"void": {"row": 250, "tint": TINT_HARM, "aug": "VOL"},
-	"rock_kill": {"row": 232, "tint": TINT_HARM, "aug": "VOL"},
-	"axe_kill": {"row": 226, "tint": TINT_HARM, "aug": "VOL"},
-	"deflesh": {"row": 235, "tint": TINT_HARM, "aug": "VOL"},
-	"pollution_death": {"row": 520, "tint": TINT_HARM, "aug": "VOL"},
-	"all_deaths": {"row": 198, "tint": TINT_HARM, "aug": "VOL"},
-	"trapped": {"row": 432, "tint": TINT_PLAIN, "aug": "VOL"},
-	"tools_deadly": {"row": 496, "tint": TINT_HARM, "aug": "VOL"},
-	"dirty_kills": {"row": 307, "tint": TINT_HARM, "aug": "VOL"},
+	"starve": {"row": 247, "aug": "VOL"},
+	"void": {"row": 250, "aug": "VOL"},
+	"rock_kill": {"row": 232, "aug": "VOL"},
+	"axe_kill": {"row": 226, "aug": "VOL"},
+	"deflesh": {"row": 235, "aug": "VOL"},
+	"pollution_death": {"row": 520, "aug": "VOL"},
+	"all_deaths": {"row": 198, "aug": "VOL"},
+	"trapped": {"row": 432, "aug": "VOL"},
+	"tools_deadly": {"row": 496, "aug": "VOL"},
+	"dirty_kills": {"row": 307, "aug": "VOL"},
 	# Milestones.
-	"deaths_many": {"row": 6, "tint": TINT_COUNT, "aug": "INQ"},
-	"population_many": {"row": 32, "tint": TINT_COUNT, "aug": "INQ"},
-	"trees_chopped_many": {"row": 220, "tint": TINT_COUNT, "aug": "INQ"},
-	"rubbish_void": {"row": 51, "tint": TINT_PLAIN, "aug": "INQ"},
-	"polluted_many": {"row": 11, "tint": TINT_COUNT, "aug": "EFF"},
-	"expansion": {"row": 14, "tint": TINT_COUNT, "aug": "PRO"},
-	"land_exploited": {"row": 436, "tint": TINT_COUNT, "aug": "PRO"},
-	"rocks_yield": {"row": 440, "tint": TINT_COUNT, "aug": "PRO"},
-	"env_repair": {"row": 468, "tint": TINT_PLAIN, "aug": "CAR"},
+	"deaths_many": {"row": 6, "aug": "INQ"},
+	"population_many": {"row": 32, "aug": "INQ"},
+	"trees_chopped_many": {"row": 220, "aug": "INQ"},
+	"rubbish_void": {"row": 51, "aug": "INQ"},
+	"polluted_many": {"row": 11, "aug": "EFF"},
+	"expansion": {"row": 14, "aug": "INQ"},
+	"land_exploited": {"row": 436, "aug": "PRO"},
+	"rocks_yield": {"row": 440, "aug": "PRO"},
+	"env_repair": {"row": 468, "aug": "CAR"},
 	# How the player answers.
-	"changes_course": {"row": 5, "tint": TINT_PLAIN, "aug": "INQ"},
-	"unsure": {"row": 1, "tint": TINT_PLAIN, "aug": "INQ"},
+	"wants_help": {"row": 0, "aug": "CAR"},
+	"changes_course": {"row": 5, "aug": "INQ"},
+	"unsure": {"row": 1, "aug": "INQ"},
 	# Player taste, counted.
-	"likes_apples": {"row": 7, "tint": TINT_PLAIN, "aug": "CAR"},
-	"likes_balls": {"row": 9, "tint": TINT_PLAIN, "aug": "CRE"},
-	"likes_hammer": {"row": 319, "tint": TINT_PLAIN, "aug": "PRO"},
-	"decorations_many": {"row": 202, "tint": TINT_PLAIN, "aug": "CRE"},
+	"likes_apples": {"row": 7, "aug": "CAR"},
+	"likes_balls": {"row": 9, "aug": "CRE"},
+	"likes_hammer": {"row": 319, "aug": "PRO"},
+	"decorations_many": {"row": 202, "aug": "CRE"},
 	# A finished sculpture, by its material.
-	"wood_elegant": {"row": 38, "tint": TINT_PLAIN, "aug": "CRE"},
-	"sculpt_ivory": {"row": 39, "tint": TINT_PLAIN, "aug": "VOL"},
+	"wood_elegant": {"row": 38, "aug": "CRE"},
+	"sculpt_ivory": {"row": 39, "aug": "VOL"},
 	# Dialogue choices.
-	"love_makes_love": {"row": 391, "tint": TINT_PLAIN, "aug": "CRE"},
-	"love_transaction": {"row": 396, "tint": TINT_PLAIN, "aug": "EFF"},
-	"people_are_love": {"row": 388, "tint": TINT_PLAIN, "aug": "CRE"},
-	"care_always": {"row": 19, "tint": TINT_PLAIN, "aug": "CAR"},
-	"life_precious": {"row": 2, "tint": TINT_PLAIN, "aug": "CAR"},
-	"progress_priority": {"row": 3, "tint": TINT_PLAIN, "aug": "PRO"},
-	"life_expendable": {"row": 31, "tint": TINT_PLAIN, "aug": "EFF"},
-	"death_remembered": {"row": 283, "tint": TINT_PLAIN, "aug": "CAR"},
-	"death_complicated": {"row": 289, "tint": TINT_PLAIN, "aug": "INQ"},
-	"rest_is_weak": {"row": 36, "tint": TINT_PLAIN, "aug": "EFF"},
-	"health_first": {"row": 280, "tint": TINT_PLAIN, "aug": "CAR"},
-	"player_curious": {"row": 199, "tint": TINT_PLAIN, "aug": "CRE"},
-	"player_rude": {"row": 200, "tint": TINT_PLAIN, "aug": "VOL"},
-	"churn_corpses": {"row": 37, "tint": TINT_PLAIN, "aug": "EFF"},
-	"work_balance": {"row": 488, "tint": TINT_PLAIN, "aug": "CAR"},
-	"trees_beautiful": {"row": 50, "tint": TINT_PLAIN, "aug": "CRE"},
-	"strange_journey": {"row": 222, "tint": TINT_PLAIN, "aug": "INQ"},
+	"love_makes_love": {"row": 391, "aug": "CRE"},
+	"love_transaction": {"row": 396, "aug": "EFF"},
+	"people_are_love": {"row": 388, "aug": "CRE"},
+	"care_always": {"row": 19, "aug": "CAR"},
+	"life_precious": {"row": 2, "aug": "CAR"},
+	"progress_priority": {"row": 3, "aug": "PRO"},
+	"life_expendable": {"row": 31, "aug": "EFF"},
+	"death_remembered": {"row": 283, "aug": "INQ"},
+	"death_complicated": {"row": 289, "aug": "INQ"},
+	"rest_is_weak": {"row": 36, "aug": "EFF"},
+	"health_first": {"row": 280, "aug": "CAR"},
+	"player_curious": {"row": 199, "aug": "CRE"},
+	"player_rude": {"row": 200, "aug": "VOL"},
+	"churn_corpses": {"row": 37, "aug": "EFF"},
+	"work_balance": {"row": 488, "aug": "CAR"},
+	"trees_beautiful": {"row": 50, "aug": "CRE"},
+	"strange_journey": {"row": 222, "aug": "INQ"},
 }
 
 
@@ -122,8 +118,3 @@ static func line(id: String) -> String:
 ## The aug burst code for [param id].
 static func aug(id: String) -> String:
 	return str(ENTRIES.get(id, {}).get("aug", AUG_CODES[0]))
-
-
-## The window tint for [param id].
-static func tint(id: String) -> String:
-	return str(ENTRIES.get(id, {}).get("tint", TINT_PLAIN))

@@ -29,7 +29,7 @@ After changing passive lines or glyphs:
 What the colony learns from the player. Reference notes: [references/learned-discovery.md](../../../references/learned-discovery.md).
 
 - Lines are rows of `SYS.EMAUGS` in `lines.json`.
-- Catalog: `DiscoveryCatalog.ENTRIES` — `id -> {row, tint, aug}`. Tints: `harm`, `count`, `plain`.
+- Catalog: `DiscoveryCatalog.ENTRIES` — `id -> {row, aug}`. The window and aug burst use the colour of that code: `VOL` red, `CRE` yellow, `INQ` cyan, `CAR` pink, `EFF` white, `PRO` purple.
 - A talk choice teaches one with `"learn": "<id>"`. World events call `sim.discoveries.learn(id)`. Counted acts go through `DiscoveryCatalog.COUNTED` and `SimDiscoveries.count`.
 - Each discovery is learned at most once per run. Sandbox mode does not learn.
 - The window is the typed line, not a title. Layout lives in `scenes/hud/DiscoveryWindow.tscn`.

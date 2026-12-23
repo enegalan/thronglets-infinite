@@ -34,6 +34,7 @@ border_width_right = 1
 border_width_bottom = 1
 
 [node name="DiscoveryWindow" type="Control"]
+z_index = 42
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

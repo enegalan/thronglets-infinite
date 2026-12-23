@@ -16,17 +16,23 @@ class_name DiscoveryWindow
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 
 @export_group("Inks")
-## Border colour per DiscoveryCatalog tint.
+## Border colour per DiscoveryCatalog aug code.
 @export var border_inks: Dictionary[String, Color] = {
-	"plain": Color(0.9, 0.84, 0.47),
-	"count": Color(0.47, 0.82, 0.82),
-	"harm": Color(0.88, 0.43, 0.43),
+	"VOL": Color(0.88, 0.43, 0.43),
+	"CRE": Color(0.9, 0.84, 0.47),
+	"INQ": Color(0.47, 0.82, 0.82),
+	"CAR": Color(0.9, 0.55, 0.64),
+	"EFF": Color(0.82, 0.84, 0.82),
+	"PRO": Color(0.72, 0.48, 0.86),
 }
-## Text colour per DiscoveryCatalog tint.
+## Text colour per DiscoveryCatalog aug code.
 @export var text_inks: Dictionary[String, Color] = {
-	"plain": Color(0.95, 0.9, 0.66),
-	"count": Color(0.68, 0.9, 0.88),
-	"harm": Color(0.95, 0.6, 0.6),
+	"VOL": Color(0.95, 0.6, 0.6),
+	"CRE": Color(0.95, 0.9, 0.66),
+	"INQ": Color(0.68, 0.9, 0.88),
+	"CAR": Color(0.95, 0.7, 0.78),
+	"EFF": Color(0.92, 0.93, 0.91),
+	"PRO": Color(0.84, 0.66, 0.93),
 }
 
 @export_group("Border")
@@ -207,9 +213,9 @@ func reset() -> void:
 ## Fills the window with one discovery and starts dropping it in.
 func _show(entry: Dictionary) -> void:
 	shown_id = str(entry.get("id", ""))
-	var tint := str(entry.get("tint", "plain"))
-	border_ink = border_inks.get(tint, border_inks.get("plain", Color.WHITE))
-	text_ink = text_inks.get(tint, text_inks.get("plain", Color.WHITE))
+	var code := str(entry.get("aug", DiscoveryCatalog.AUG_CODES[0]))
+	border_ink = border_inks.get(code, Color.WHITE)
+	text_ink = text_inks.get(code, Color.WHITE)
 	pieces.clear()
 	chars_total = 0
 	for part in LineBook.glyph_parts(str(entry.get("text", ""))):
@@ -225,7 +231,6 @@ func _show(entry: Dictionary) -> void:
 			pieces.append(str(part.text))
 			chars_total += str(part.text).length()
 	_render(0)
-	var code := str(entry.get("aug", DiscoveryCatalog.AUG_CODES[0]))
 	prompt_line = prompt_text + code
 	burst_style.border_color = border_ink
 	prompt_label.add_theme_color_override("font_color", text_ink)

@@ -51,6 +51,7 @@ func _run() -> void:
 	_check_answers(sim)
 	_check_resources(sim)
 	_check_choice(sim)
+	_check_hello_help(sim)
 	_check_save(sim)
 	if errors.is_empty():
 		print("PROBE OK discoveries")
@@ -117,6 +118,8 @@ func _check_learn_once(sim) -> void:
 		errors.append("queue holds %d entries, wanted 1" % shown.size())
 	elif str(shown[0].text).find("Ana") < 0:
 		errors.append("name not filled in: %s" % shown[0].text)
+	elif str(shown[0].get("aug", "")) != DiscoveryCatalog.aug("player_curious"):
+		errors.append("queued discovery missing its aug code")
 	if not sim.discoveries.take().is_empty():
 		errors.append("take did not empty the queue")
 	sim.sandbox_mode = true
@@ -252,6 +255,40 @@ func _check_resources(sim) -> void:
 	for feat in ore_rocks:
 		feat.dead = false
 	sim.trees_chopped = 0
+
+
+## Agreeing to help in the hello talk teaches "wants_help"; refusing first does not.
+func _check_hello_help(sim) -> void:
+	sim.discoveries.reset()
+	sim.dialogue._open_talk_modal("story_hello", {})
+	sim.dialogue.choose(0)
+	sim.dialogue.choose(0)
+	if not bool(sim.learned.get("wants_help", false)):
+		errors.append("hello of-course did not teach wants_help")
+	sim.modal = {}
+	sim.frozen = false
+	sim.discoveries.reset()
+	sim.dialogue._open_talk_modal("story_hello", {})
+	sim.dialogue.choose(0)
+	sim.dialogue.choose(1)
+	sim.dialogue.choose(0)
+	if not bool(sim.learned.get("wants_help", false)):
+		errors.append("hello alright after tell-me-more did not teach wants_help")
+	sim.modal = {}
+	sim.frozen = false
+	sim.discoveries.reset()
+	sim.dialogue._open_talk_modal("story_hello", {})
+	sim.dialogue.choose(0)
+	sim.dialogue.choose(1)
+	sim.dialogue.choose(1)
+	sim.dialogue.choose(1)
+	sim.dialogue.choose(0)
+	if bool(sim.learned.get("wants_help", false)):
+		errors.append("hello re-ask after a refusal taught wants_help")
+	sim.modal = {}
+	sim.talk_pending = {}
+	sim.gaze_queue.clear()
+	sim.frozen = false
 
 
 ## Answering the care talk teaches the line its choice names.

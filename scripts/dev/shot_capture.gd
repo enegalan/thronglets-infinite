@@ -40,6 +40,12 @@ const DISCOVERY_STRIP_AREA := Rect2i(860, 0, 420, 190)
 const DISCOVERY_STRIP_COLS := 6
 ## Frames a story talk node rests after its text is typed out, so the buttons lay out.
 const STORY_SETTLE_FRAMES := 6
+## Scene ticks per hello-discovery shot frame, so the cinematic reaches the help choice.
+const HELLO_DISCOVERY_TICKS := 12
+## Scene dt (s) for those ticks.
+const HELLO_DISCOVERY_DT := 0.08
+## Frames the hello-discovery shot may run before failing.
+const HELLO_DISCOVERY_TIMEOUT := 900
 
 ## Main scene driving viewport capture and camera framing.
 var main: Node2D
@@ -121,6 +127,8 @@ var _sculpture_wait := 0
 var bld_info_phase := 0
 ## Discovery window capture step (shot-discovery).
 var discovery_phase := 0
+## Frames spent driving the hello cinematic for the discovery shot.
+var discovery_hello_frames := 0
 ## Discovery strip samples (cropped images) and whether one hold sample was kept.
 var discovery_strip: Array[Image] = []
 var discovery_hold_kept := 0
@@ -568,7 +576,8 @@ func tick_shot() -> void:
 func _tick_shot_discovery() -> void:
 	if main.ui != null:
 		main.ui.visible = true
-	main._set_hud_shown(true)
+	if discovery_phase != 4:
+		main._set_hud_shown(true)
 	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 	main.cam_rig.set_zoom(2.0)
 	frames += 1
@@ -584,6 +593,9 @@ func _tick_shot_discovery() -> void:
 		return
 	if discovery_phase == shots.size() + 1:
 		_tick_discovery_strip()
+		return
+	if discovery_phase == shots.size() + 2:
+		_tick_shot_discovery_hello()
 		return
 	if discovery_phase > shots.size():
 		done = true
@@ -604,6 +616,114 @@ func _tick_shot_discovery() -> void:
 	frames = 0
 	if discovery_phase == shots.size() + 1:
 		sim.discoveries.learn("deaths_many")
+
+
+## Plays the hello cinematic, agrees to help, and captures the discovery over the wood frame.
+func _tick_shot_discovery_hello() -> void:
+	if discovery_hello_frames == 0:
+		_start_hello_discovery_shot()
+	discovery_hello_frames += 1
+	if discovery_hello_frames > HELLO_DISCOVERY_TIMEOUT:
+		print("SHOT DISCOVERY FAIL hello cinematic timeout")
+		save_shot(main.get_viewport(), "res://shots/discovery_hello_timeout.png")
+		main.get_tree().quit(1)
+		return
+	if not bool(sim.learned.get("wants_help", false)):
+		for _i in HELLO_DISCOVERY_TICKS:
+			_drive_hello_discovery()
+			if bool(sim.learned.get("wants_help", false)):
+				break
+		return
+	if not bool(sim.modal.get("scene", false)):
+		print("SHOT DISCOVERY FAIL hello cinematic closed before the discovery hold")
+		save_shot(main.get_viewport(), "res://shots/discovery_hello_fail.png")
+		main.get_tree().quit(1)
+		return
+	if (
+		main.discovery_window.phase != DiscoveryWindow.Phase.HOLD
+		or main.discovery_window.phase_t < DISCOVERY_SETTLE_T
+	):
+		return
+	RenderingServer.force_draw()
+	var frame_up: bool = main.focus_viewport.frame_up()
+	var scene_on := bool(sim.modal.get("scene", false))
+	var line := str(main.discovery_window.label.get_parsed_text())
+	var box: Rect2 = main.discovery_window.window.get_global_rect()
+	var view: Rect2 = main.get_viewport().get_visible_rect()
+	if not frame_up or not scene_on:
+		print(
+			(
+				"SHOT DISCOVERY FAIL hello window without cinematic frame=%s scene=%s"
+				% [frame_up, scene_on]
+			)
+		)
+		save_shot(main.get_viewport(), "res://shots/discovery_hello_fail.png")
+		main.get_tree().quit(1)
+		return
+	var ink: Color = main.discovery_window.border_ink
+	if (
+		not main.discovery_window.window.visible
+		or line.find("quiere ayudar") < 0
+		or not view.encloses(box)
+		or ink.r < 0.75
+		or ink.b < 0.5
+		or ink.g > ink.b
+	):
+		print(
+			(
+				"SHOT DISCOVERY FAIL hello discovery hidden visible=%s line=%s box=%s ink=%s"
+				% [main.discovery_window.window.visible, line, box, ink]
+			)
+		)
+		save_shot(main.get_viewport(), "res://shots/discovery_hello_fail.png")
+		main.get_tree().quit(1)
+		return
+	if not save_shot(main.get_viewport(), "res://shots/discovery_hello.png"):
+		main.get_tree().quit(1)
+		return
+	print("SHOT DISCOVERY HELLO OK")
+	discovery_phase += 1
+	frames = 0
+
+
+## Opens the hello cinematic with five thronglets and the play HUD rules.
+func _start_hello_discovery_shot() -> void:
+	sim.discoveries.reset()
+	sim.modal = {}
+	sim.talk_pending = {}
+	sim.gaze_queue.clear()
+	sim.frozen = false
+	if sim.tutorial.active():
+		sim.tutorial.finish()
+	sim.player_name = "Ana"
+	sim.testing = false
+	sim.smoke_hold = true
+	var spots := [
+		Vector2(240.0, 240.0),
+		Vector2(200.0, 240.0),
+		Vector2(280.0, 240.0),
+		Vector2(228.0, 208.0),
+		Vector2(252.0, 208.0),
+	]
+	while sim.living < 5:
+		var at: Vector2 = spots[sim.living]
+		sim.world_entities._push_slot(at.x, at.y, 95.0, 95.0, 95.0, 0.0, sim.living)
+	sim.spatial._rebuild_hash()
+	sim.peak = maxi(sim.peak, sim.living)
+	sim.dialogue._open_talk_modal("story_hello", {})
+
+
+## Advances the hello scene: taps waiting lines and takes the first choice.
+func _drive_hello_discovery() -> void:
+	if sim.modal.is_empty():
+		return
+	sim.cinematic_seq.tick(HELLO_DISCOVERY_DT)
+	sim.dialogue.tick(HELLO_DISCOVERY_DT)
+	if bool(sim.modal.get("waiting_tap", false)):
+		sim.dialogue.choose(0)
+		return
+	if str(sim.modal.get("phase", "")) == "choices":
+		sim.dialogue.choose(0)
 
 
 ## Opens every node of every story talk in the console, in story order, and saves one
