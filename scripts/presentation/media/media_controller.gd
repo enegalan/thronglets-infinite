@@ -35,14 +35,15 @@ const FIELD_MUSIC := [
 const CAPTIONS_LAYER := 1000
 ## Caption label z_index within its layer.
 const CAPTION_Z := 90
-## Caption label horizontal inset from screen edges (px).
+## Caption wrap width inset from each screen edge (px).
 const CAPTION_INSET_X := 80
-## Caption label top/bottom offsets from the screen bottom (px).
-const CAPTION_TOP := -160
-const CAPTION_BOTTOM := -48
 ## Caption font size and outline width.
-const CAPTION_FONT_SIZE := 28
-const CAPTION_OUTLINE := 6
+const CAPTION_FONT_SIZE := 16
+const CAPTION_OUTLINE := 0
+## Padding around caption text on the black plate (px).
+const CAPTION_PLATE_PAD := 4
+## Gap from the plate bottom to the screen bottom (px).
+const CAPTION_PLATE_BOTTOM := 26
 ## Minimum per-line timing weight so short captions stay readable (chars).
 const CAPTION_MIN_WEIGHT := 24.0
 ## Seconds per weight unit when the video length is unknown.
@@ -104,6 +105,8 @@ var video_library_from_pause := false
 
 ## Bottom-centered subtitle text during sequence videos.
 var captions_label: Label
+## Black plate behind the current caption line.
+var captions_plate: ColorRect
 ## High layer hosting video plate, player, and captions above gameplay.
 var captions_layer: CanvasLayer
 ## User pref: whether LineBook subtitles advance during videos.
@@ -556,25 +559,28 @@ func build_video() -> void:
 	video_player.set_meta("plate", plate)
 	if not video_player.finished.is_connected(_on_video_finished):
 		video_player.finished.connect(_on_video_finished)
-	captions_label = layer.get_node("CaptionsLabel")
+	captions_plate = layer.get_node("CaptionPlate")
+	captions_label = captions_plate.get_node("CaptionsLabel")
+	plate.visible = false
+	video_player.visible = false
+	captions_plate.visible = false
+	captions_label.visible = false
 
 
 ## Loads VT323 for caption text.
 func _ui_font() -> FontFile:
-	var font := FontFile.new()
-	font.load_dynamic_font("res://resources/fonts/VT323-Regular.ttf")
-	return font
+	return load("res://resources/fonts/VT323-Regular.ttf") as FontFile
 
 
 ## Builds bottom-centered caption label styling.
 func _make_captions_label() -> Label:
 	var label := Label.new()
 	label.z_index = CAPTION_Z
-	label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	label.offset_left = CAPTION_INSET_X
-	label.offset_right = -CAPTION_INSET_X
-	label.offset_top = CAPTION_TOP
-	label.offset_bottom = CAPTION_BOTTOM
+	label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	label.offset_left = CAPTION_PLATE_PAD
+	label.offset_top = CAPTION_PLATE_PAD
+	label.offset_right = -CAPTION_PLATE_PAD
+	label.offset_bottom = -CAPTION_PLATE_PAD
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_font_override("font", _ui_font())
 	label.add_theme_font_size_override("font_size", CAPTION_FONT_SIZE)
@@ -597,8 +603,14 @@ func _ensure_captions_label() -> void:
 		new_layer.layer = CAPTIONS_LAYER
 		add_child(new_layer)
 		captions_layer = new_layer
+	captions_plate = ColorRect.new()
+	captions_plate.visible = false
+	captions_plate.z_index = CAPTION_Z - 1
+	captions_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	captions_plate.color = Color(0, 0, 0, 1)
+	captions_layer.add_child(captions_plate)
 	captions_label = _make_captions_label()
-	captions_layer.add_child(captions_label)
+	captions_plate.add_child(captions_label)
 
 
 ## LineBook table id for a sequence video base name.
@@ -624,6 +636,8 @@ func clear_captions() -> void:
 	if captions_label != null:
 		captions_label.visible = false
 		captions_label.text = ""
+	if captions_plate != null:
+		captions_plate.visible = false
 
 
 ## Loads timed captions for a playing sequence.
@@ -678,7 +692,30 @@ func _apply_caption_at(pos: float) -> void:
 	captions_index = idx
 	captions_label.text = str(captions_lines[idx])
 	captions_label.visible = true
-	captions_label.move_to_front()
+	_sync_caption_plate()
+
+
+## Sizes the black caption plate to the current line.
+func _sync_caption_plate() -> void:
+	if captions_plate == null or captions_label == null:
+		return
+	if not captions_label.visible or captions_label.text == "":
+		captions_plate.visible = false
+		return
+	var font: Font = captions_label.get_theme_font("font")
+	var font_size: int = captions_label.get_theme_font_size("font_size")
+	var view: Vector2 = captions_label.get_viewport_rect().size
+	var wrap_w := maxf(1.0, view.x - float(CAPTION_INSET_X) * 2.0)
+	var text_size: Vector2 = font.get_multiline_string_size(
+		captions_label.text, HORIZONTAL_ALIGNMENT_CENTER, wrap_w, font_size
+	)
+	var plate_size := text_size + Vector2(CAPTION_PLATE_PAD, CAPTION_PLATE_PAD) * 2.0
+	captions_plate.size = plate_size
+	captions_plate.position = Vector2(
+		(view.x - plate_size.x) * 0.5, view.y - CAPTION_PLATE_BOTTOM - plate_size.y
+	)
+	captions_plate.visible = true
+	captions_plate.move_to_front()
 
 
 ## Updates captions while video plays.

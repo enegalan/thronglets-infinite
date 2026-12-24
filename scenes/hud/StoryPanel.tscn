@@ -8,6 +8,11 @@
 [ext_resource type="Texture2D" uid="uid://dd7g1sv6y4ysy" path="res://resources/ui/console/side_glyphs_right_back.png" id="6_side_br"]
 [ext_resource type="Texture2D" uid="uid://b1141hs4o2amd" path="res://resources/ui/console/side_glyphs_left_front.png" id="7_side_fl"]
 [ext_resource type="Texture2D" uid="uid://clonyyu4tyn0a" path="res://resources/ui/console/side_glyphs_right_front.png" id="8_side_fr"]
+[ext_resource type="Texture2D" uid="uid://devn1essbrwpt" path="res://resources/ui/console/frame_glyph/00.png" id="9_g0"]
+[ext_resource type="Texture2D" uid="uid://dnardb5fvyvt2" path="res://resources/ui/console/frame_glyph/01.png" id="10_g1"]
+[ext_resource type="Texture2D" uid="uid://dfak0ungsw72o" path="res://resources/ui/console/frame_glyph/02.png" id="11_g2"]
+[ext_resource type="Texture2D" uid="uid://c7al343yka4o4" path="res://resources/ui/console/frame_glyph/03.png" id="12_g3"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
 
 [sub_resource type="Gradient" id="GradEdge"]
 offsets = PackedFloat32Array(0, 0.15, 0.4, 0.7, 1)
@@ -21,6 +26,8 @@ fill_from = Vector2(0, 0.5)
 fill_to = Vector2(1, 0.5)
 
 [node name="StoryPanel" type="Control" unique_id=1895591449]
+theme = ExtResource("hud_theme")
+texture_filter = 1
 visible = false
 clip_contents = true
 layout_mode = 3
@@ -350,3 +357,59 @@ grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 color = Color(0.95, 0.95, 0.55, 1)
+
+[node name="corner_0" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 0
+mouse_filter = 2
+texture = ExtResource("9_g0")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+flip_v = true
+self_modulate = Color(0, 1, 0, 1)
+metadata/corner = 0
+metadata/phase = 0
+
+[node name="corner_1" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+mouse_filter = 2
+texture = ExtResource("10_g1")
+expand_mode = 1
+stretch_mode = 5
+flip_v = true
+self_modulate = Color(0, 1, 0, 1)
+metadata/corner = 1
+metadata/phase = 0
+
+[node name="corner_2" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 0
+anchor_top = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("11_g2")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+self_modulate = Color(0, 1, 0, 1)
+metadata/corner = 2
+metadata/phase = 0
+
+[node name="corner_3" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("12_g3")
+expand_mode = 1
+stretch_mode = 5
+self_modulate = Color(0, 1, 0, 1)
+metadata/corner = 3
+metadata/phase = 0

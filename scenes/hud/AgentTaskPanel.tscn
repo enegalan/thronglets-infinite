@@ -1,5 +1,9 @@
 [gd_scene format=3 uid="uid://dv0vdlyp03o8h"]
 
+[ext_resource type="PackedScene" path="res://scenes/hud/AgentTaskRow.tscn" id="1_row"]
+[ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/fonts/VT323-Regular.ttf" id="hud_font"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0alun"]
 content_margin_left = 10.0
 content_margin_top = 8.0
@@ -13,8 +17,9 @@ border_width_bottom = 2
 border_color = Color(0.35, 0.85, 1, 0.9)
 
 [node name="AgentTaskPanel" type="PanelContainer" unique_id=909211888]
+theme = ExtResource("hud_theme")
+texture_filter = 1
 unique_name_in_owner = true
-visible = false
 z_index = 18
 custom_minimum_size = Vector2(188, 0)
 mouse_filter = 2
@@ -27,10 +32,36 @@ mouse_filter = 2
 theme_override_constants/separation = 3
 
 [node name="AgentTaskTitle" type="Label" parent="body" unique_id=1798669267]
+theme_override_fonts/font = ExtResource("hud_font")
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.95, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 14
-text = "TAREAS"
+text = "TAREAS #0"
+
+[node name="TaskRowFood" parent="body" instance=ExtResource("1_row")]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.35, 1)
+text = "> COMER         18.0"
+
+[node name="TaskRowClean" parent="body" instance=ExtResource("1_row")]
+layout_mode = 2
+text = "  BANARSE        4.0"
+
+[node name="TaskRowFun" parent="body" instance=ExtResource("1_row")]
+layout_mode = 2
+text = "  DIVERTIRSE     0.0"
+
+[node name="TaskRowHaul" parent="body" instance=ExtResource("1_row")]
+layout_mode = 2
+text = "  ACARREAR       2.0"
+
+[node name="TaskRowMine" parent="body" instance=ExtResource("1_row")]
+layout_mode = 2
+text = "  MINAR          3.0"
+
+[node name="TaskRowWander" parent="body" instance=ExtResource("1_row")]
+layout_mode = 2
+text = "  VAGAR          1.0"

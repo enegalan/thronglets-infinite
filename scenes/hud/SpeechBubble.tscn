@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://canijtxio5dmd"]
+
+[ext_resource type="Texture2D" uid="uid://dbq05405ri1ls" path="res://resources/ui/hud/speech_bubble/00.png" id="1_bubble"]
+[ext_resource type="PackedScene" path="res://scenes/hud/SpeechBubbleGlyph.tscn" id="2_glyph"]
+[ext_resource type="Theme" uid="uid://1viqwsa47v0" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bubble"]
+resource_local_to_scene = true
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 12.0
+texture = ExtResource("1_bubble")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 12.0
+
+[node name="SpeechBubble" type="PanelContainer" unique_id=1085525486]
+z_index = 9
+texture_filter = 1
+clip_contents = true
+offset_right = 35.0
+offset_bottom = 32.0
+mouse_filter = 2
+theme = ExtResource("hud_theme")
+theme_override_styles/panel = SubResource("StyleBoxTexture_bubble")
+
+[node name="Hold" type="CenterContainer" parent="." unique_id=297131760]
+clip_contents = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="Hold" unique_id=662990844]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Glyph" parent="Hold/Row" unique_id=1995755124 instance=ExtResource("2_glyph")]
+layout_mode = 2

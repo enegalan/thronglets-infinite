@@ -1,6 +1,12 @@
 [gd_scene format=3]
 
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
+[ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/fonts/VT323-Regular.ttf" id="hud_font"]
+[ext_resource type="Texture2D" uid="uid://b2iue2cwcvnie" path="res://resources/ui/icons/small/hammer.png" id="1_hammer"]
+
 [node name="StoryPanelProp" type="Control"]
+theme = ExtResource("hud_theme")
+texture_filter = 1
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 3
 anchors_preset = 0
@@ -13,10 +19,12 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+texture = ExtResource("1_hammer")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Badge" type="Label" parent="."]
+theme_override_fonts/font = ExtResource("hud_font")
 visible = false
 layout_mode = 1
 anchors_preset = 1

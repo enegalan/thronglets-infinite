@@ -5,6 +5,7 @@ const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const DashArea := preload("res://scripts/presentation/overlays/dash_area.gd")
 const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
 const WorldDrawer := preload("res://scripts/presentation/world/world_drawer.gd")
+const TASK_ROW_SCENE := preload("res://scenes/hud/AgentTaskRow.tscn")
 
 # Layering
 ## z-index of placement footprint diamonds.
@@ -31,12 +32,6 @@ const HITBOX_EDGE_WIDTH := 1.5
 # Agent debug
 ## Color of the selected agent's debug path.
 const AGENT_PATH_COLOR := Color(0.15, 0.95, 1.0, 0.95)
-## Font size of agent task rows.
-const TASK_FONT_SIZE := 13
-## Default font color of agent task rows.
-const TASK_FONT_COLOR := Color(0.92, 0.94, 1.0)
-## Outline size of agent task row text.
-const TASK_OUTLINE_SIZE := 2
 ## Font color of the active agent task row.
 const TASK_ACTIVE_COLOR := Color(1.0, 0.92, 0.35)
 ## Font color of inactive agent task rows.
@@ -281,12 +276,7 @@ func hide_agent_debug() -> void:
 ## Ensures the task panel has [param n] label rows.
 func ensure_task_rows(n: int) -> void:
 	while agent_task_rows.size() < n:
-		var row := Label.new()
-		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_theme_font_size_override("font_size", TASK_FONT_SIZE)
-		row.add_theme_color_override("font_color", TASK_FONT_COLOR)
-		row.add_theme_color_override("font_outline_color", Color.BLACK)
-		row.add_theme_constant_override("outline_size", TASK_OUTLINE_SIZE)
+		var row: Label = TASK_ROW_SCENE.instantiate() as Label
 		agent_task_panel.get_node("body").add_child(row)
 		agent_task_rows.append(row)
 

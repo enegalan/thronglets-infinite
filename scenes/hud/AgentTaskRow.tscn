@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/fonts/VT323-Regular.ttf" id="hud_font"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
+
+[node name="AgentTaskRow" type="Label"]
+theme = ExtResource("hud_theme")
+texture_filter = 1
+theme_override_fonts/font = ExtResource("hud_font")
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.88, 0.95, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 13
+text = "  VAGAR          1.0"

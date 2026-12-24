@@ -1,18 +1,54 @@
 [gd_scene format=3]
 
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
+
 [node name="LabPanelTitle" type="ColorRect"]
-custom_minimum_size = Vector2(0, 14)
+theme = ExtResource("hud_theme")
+texture_filter = 1
+custom_minimum_size = Vector2(160, 14)
 mouse_default_cursor_shape = 13
 color = Color(0.16, 0.09, 0.06, 1)
 metadata/lab_panel_title = true
 
-[node name="Grip" type="Label" parent="."]
+[node name="Grip" type="Control" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-text = "≡"
-horizontal_alignment = 1
-vertical_alignment = 1
+
+[node name="A" type="ColorRect" parent="Grip"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -10.0
+offset_top = -4.0
+offset_right = 10.0
+offset_bottom = -3.0
+mouse_filter = 2
+color = Color(0.85, 0.62, 0.28, 1)
+
+[node name="B" type="ColorRect" parent="Grip"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -10.0
+offset_top = -1.0
+offset_right = 10.0
+mouse_filter = 2
+color = Color(0.85, 0.62, 0.28, 1)
+
+[node name="C" type="ColorRect" parent="Grip"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -10.0
+offset_top = 2.0
+offset_right = 10.0
+offset_bottom = 3.0
+mouse_filter = 2
+color = Color(0.85, 0.62, 0.28, 1)

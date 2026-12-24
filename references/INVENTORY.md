@@ -142,7 +142,7 @@ Copy into `resources/` only when needed. Never load `references/` at runtime.
 | FX soap/splash/fire/glitch/shadow | [x] — rock dust still [ ] |
 | CAPTCHA / Maw / Act3 / portal | [c] |
 | Venice splash → boot/title | [x] |
-| Fonts (VT323, aline, PerfectDOS, Calistoga) | [x] — UI uses aline + PerfectDOS; Calistoga (`resources/fonts/Calistoga-Regular.ttf`, OFL) is the unlock card title |
+| Fonts (VT323, Calistoga, Perfect DOS VGA 437) | [x] — VT323 is the original pixel face for goals, needs, counters, gems, market title/description/price, unlock body and Continue, signs, Yes/No, captions, game-over body, title buttons, kit prices, and console/speech. Perfect DOS VGA 437 is the original DOS face for boot, settings, and the video library. Calistoga stays on unlock title, market item names, game-over title, and building names, without antialiasing. Goal, needs, counters, gems, market title, Yes/No, boot, settings, captions, unlock card, market names and kit prices use the sizes measured on the original frames |
 | `SEQ_*` Unity timelines → simplified `cinematic_seq` | [~] — beats/holds ship; full Unity SEQ player [c] |
 | Theatre body masks / `Rotund` | [ ] packed, unwired — theatre guests hide indoors; Rotund open if post-feed wanted — [`ASSETS_INVENTORY.md`](ASSETS_INVENTORY.md) |
 

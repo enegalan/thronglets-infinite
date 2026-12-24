@@ -4,14 +4,9 @@ class_name ConsoleUI
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
 const DialogueBook := preload("res://scripts/data/dialogue/dialogue_book.gd")
+const CHOICE_SCENE := preload("res://scenes/hud/ConsoleChoice.tscn")
 ## Console frame border thickness (px).
 const CONSOLE_EDGE := 2.0
-## Near-black green backdrop inside console frames.
-const CONSOLE_FILL := Color(0.0, 0.02, 0.0, 0.94)
-## Bright green of the console border rules.
-const CONSOLE_RULE_INK := Color(0.0, 224.0 / 255.0, 0.0)
-## Pure green tint applied to animated corner glyphs.
-const CORNER_GLYPH_TINT := Color(0.0, 1.0, 0.0)
 ## Corner glyph size limits (px) and fraction of slot height (tuned visually).
 const CORNER_GLYPH_MAX := 36.0
 const CORNER_GLYPH_MIN := 14.0
@@ -24,8 +19,6 @@ const SIDE_GLYPH_EDGE_FALLBACK := 3.0
 const SWIRL_LINE_ALONG := 0.55
 ## Swirl line strip height (px).
 const SWIRL_LINE_H := 4.0
-## Glyph size from which pin_glyphs also adds mid-side glyphs (px).
-const PIN_SIDE_MIN_SIZE := 40.0
 ## Milliseconds per corner glyph animation frame.
 const GLYPH_FRAME_MS := 160.0
 
@@ -37,10 +30,6 @@ const CONSOLE_TEXT_INK := Color(0.22, 0.86, 0.28)
 const CONSOLE_INPUT_INK := Color(0.6, 0.6, 0.6)
 ## Start of a console row that echoes the player's answer (DialogueBook writes them).
 const PLAYER_INPUT_MARK := ">> input"
-## Choice text color on hover/focus.
-const CHOICE_HOVER_INK := Color(0.7, 1.0, 0.7)
-## Choice text color while pressed.
-const CHOICE_PRESSED_INK := Color(0.1, 0.45, 0.16)
 ## Choice button text padding (px), left side clears the corner glyphs.
 const CHOICE_PAD_LEFT := 32
 const CHOICE_PAD_RIGHT := 22
@@ -129,153 +118,15 @@ func _restore_anchors(node: Control, kind: String) -> void:
 	node.offset_bottom = float(node.get_meta("%s_offset_bottom" % kind, node.offset_bottom))
 
 
-## Retro green frame, rules, and optional swirl art.
-func build_console_frame(panel: Control, edge: float = CONSOLE_EDGE, pattern: int = -1) -> void:
-	var frame := Control.new()
-	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(frame)
-	var fill := ColorRect.new()
-	fill.color = CONSOLE_FILL
-	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fill.set_anchors_preset(Control.PRESET_FULL_RECT)
-	fill.offset_left = edge
-	fill.offset_top = edge
-	fill.offset_right = -edge
-	fill.offset_bottom = -edge
-	frame.add_child(fill)
-	var ink := CONSOLE_RULE_INK
-	console_rule(frame, true, false, edge, ink)
-	console_rule(frame, true, true, edge, ink)
-	console_rule(frame, false, false, edge, ink)
-	console_rule(frame, false, true, edge, ink)
-	if pattern >= 0:
-		panel.clip_contents = true
-		panel.set_meta("pattern", pattern)
-		add_swirls(panel, pattern)
-		add_side_glyphs(panel, edge)
-		add_corner_glyphs(panel, pattern)
-
-
-## Adds one console border bar to a frame.
-func console_rule(frame: Control, horizontal: bool, at_end: bool, thick: float, ink: Color) -> void:
-	var bar := ColorRect.new()
-	bar.color = ink
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if horizontal:
-		bar.anchor_right = 1.0
-		if at_end:
-			bar.anchor_top = 1.0
-			bar.anchor_bottom = 1.0
-			bar.offset_top = -thick
-		else:
-			bar.offset_bottom = thick
-	elif at_end:
-		bar.anchor_left = 1.0
-		bar.anchor_right = 1.0
-		bar.anchor_bottom = 1.0
-		bar.offset_left = -thick
-	else:
-		bar.anchor_bottom = 1.0
-		bar.offset_right = thick
-	frame.add_child(bar)
-
-
-## Attaches swirl background textures to a panel.
-func add_swirls(panel: Control, pattern: int) -> void:
-	var atlas := "res://resources/ui/console/"
-	if pattern == 0:
-		swirl_rect(panel, atlas + "swirl_left.png", "swirl_l")
-	swirl_rect(panel, atlas + "swirl_right.png", "swirl_r")
-	var line := swirl_rect(panel, atlas + "swirl_line.png", "swirl_line")
-	line.anchor_right = 1.0
-
-
-## Spawns a nearest-neighbor swirl strip anchored to a panel edge for console chrome.
-func swirl_rect(panel: Control, path: String, node_name: String) -> TextureRect:
-	var rect := TextureRect.new()
-	rect.name = node_name
-	rect.texture = host.ui_assets.tex(path)
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	rect.stretch_mode = TextureRect.STRETCH_SCALE
-	rect.anchor_top = 0.0
-	rect.anchor_bottom = 0.0
-	if node_name.ends_with("_r"):
-		rect.anchor_left = 1.0
-		rect.anchor_right = 1.0
-	panel.add_child(rect)
-	return rect
-
-
-## Adds side decorative glyph strips.
-func add_side_glyphs(panel: Control, edge: float) -> void:
-	var atlas := "res://resources/ui/console/"
-	side_glyph(panel, atlas + "side_glyphs_left_back.png", true, edge, "side_back_l")
-	side_glyph(panel, atlas + "side_glyphs_right_back.png", false, edge, "side_back_r")
-	side_glyph(panel, atlas + "side_glyphs_left_front.png", true, edge, "side_glyph_l")
-	side_glyph(panel, atlas + "side_glyphs_right_front.png", false, edge, "side_glyph_r")
-
-
-## One vertical side glyph strip on the panel edge.
-func side_glyph(panel: Control, path: String, left: bool, edge: float, node_name: String) -> void:
-	var strip := TextureRect.new()
-	strip.name = node_name
-	strip.texture = host.ui_assets.tex(path)
-	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	strip.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	strip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	strip.stretch_mode = TextureRect.STRETCH_SCALE
-	strip.anchor_top = 0.0
-	strip.anchor_bottom = 0.0
-	if left:
-		strip.anchor_left = 0.0
-		strip.anchor_right = 0.0
-	else:
-		strip.anchor_left = 1.0
-		strip.anchor_right = 1.0
-	strip.offset_top = edge
-	strip.offset_bottom = edge
-	strip.set_meta("edge", edge)
-	panel.add_child(strip)
-
-
-## Animated corner glyphs for dialogue slots. Reuses existing corner_* children.
+## Registers scene-authored corner glyphs and stamps their animation phase.
 func add_corner_glyphs(panel: Control, pattern: int) -> void:
-	var reused := false
 	for child in panel.get_children():
 		var existing := child as TextureRect
 		if existing == null or not str(existing.name).begins_with("corner_"):
 			continue
+		existing.set_meta("phase", pattern * 2)
 		if not host.console_corner_glyphs.has(existing):
 			host.console_corner_glyphs.append(existing)
-		reused = true
-	if reused:
-		return
-	var presets: Array[int] = [
-		Control.PRESET_TOP_LEFT,
-		Control.PRESET_TOP_RIGHT,
-		Control.PRESET_BOTTOM_LEFT,
-		Control.PRESET_BOTTOM_RIGHT,
-	]
-	for i in presets.size():
-		var glyph := TextureRect.new()
-		glyph.name = "corner_%d" % i
-		glyph.set_anchors_preset(presets[i])
-		glyph.flip_h = i == 0 or i == 2
-		glyph.flip_v = i <= 1
-		glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		glyph.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		glyph.self_modulate = CORNER_GLYPH_TINT
-		glyph.set_meta("corner", i)
-		glyph.set_meta("phase", pattern * 2)
-		if not host.console_glyphs.is_empty():
-			glyph.texture = host.console_glyphs[i % host.console_glyphs.size()]
-		host.console_corner_glyphs.append(glyph)
-		panel.add_child(glyph)
 
 
 ## Re-registers StoryPanel corner glyphs after console_corner_glyphs is cleared.
@@ -394,54 +245,6 @@ func fit_side_glyphs(
 		else:
 			strip.offset_right = -edge
 			strip.offset_left = -(edge + width)
-
-
-## Adds corner and optional mid-side console glyphs.
-func pin_glyphs(panel: Control, size: float) -> void:
-	var corners: Array[int] = [
-		Control.PRESET_TOP_LEFT,
-		Control.PRESET_TOP_RIGHT,
-		Control.PRESET_BOTTOM_LEFT,
-		Control.PRESET_BOTTOM_RIGHT,
-	]
-	for i in corners.size():
-		var glyph := TextureRect.new()
-		glyph.set_anchors_preset(corners[i])
-		glyph.flip_h = i == 1 or i == 3
-		glyph.flip_v = i >= 2
-		glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		glyph.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		glyph.offset_left = -size if glyph.flip_h else 0.0
-		glyph.offset_right = 0.0 if glyph.flip_h else size
-		glyph.offset_top = -size if glyph.flip_v else 0.0
-		glyph.offset_bottom = 0.0 if glyph.flip_v else size
-		if not host.console_glyphs.is_empty():
-			glyph.texture = host.console_glyphs[i % host.console_glyphs.size()]
-		panel.add_child(glyph)
-		host.console_corner_glyphs.append(glyph)
-	if size < PIN_SIDE_MIN_SIZE:
-		return
-	for side in 2:
-		var glyph := TextureRect.new()
-		glyph.anchor_top = 0.5
-		glyph.anchor_bottom = 0.5
-		glyph.anchor_left = 0.0 if side == 0 else 1.0
-		glyph.anchor_right = glyph.anchor_left
-		glyph.flip_h = side == 1
-		glyph.offset_left = -size if side == 1 else 0.0
-		glyph.offset_right = 0.0 if side == 1 else size
-		glyph.offset_top = -size * 0.5
-		glyph.offset_bottom = size * 0.5
-		glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		glyph.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		if not host.console_glyphs.is_empty():
-			glyph.texture = host.console_glyphs[side % host.console_glyphs.size()]
-		panel.add_child(glyph)
-		host.console_corner_glyphs.append(glyph)
 
 
 ## Advances gaze dialogue on console click.
@@ -647,36 +450,13 @@ func _sync_gaze_choices() -> void:
 			]
 		else:
 			choices = []
-	var ink := CONSOLE_TEXT_INK
-	var flat := StyleBoxEmpty.new()
-	flat.content_margin_left = CHOICE_PAD_LEFT
-	flat.content_margin_right = CHOICE_PAD_RIGHT
-	flat.content_margin_top = CHOICE_PAD_TOP
-	flat.content_margin_bottom = CHOICE_PAD_BOTTOM
 	for i in choices.size():
 		var edge: Dictionary = choices[i] if choices[i] is Dictionary else {}
-		var slot := Control.new()
-		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		slot.clip_contents = true
-		build_console_frame(slot, CONSOLE_EDGE, i + 1)
-		var button := Button.new()
-		button.set_anchors_preset(Control.PRESET_FULL_RECT)
+		var slot: Control = CHOICE_SCENE.instantiate() as Control
+		slot.set_meta("pattern", i + 1)
+		add_corner_glyphs(slot, i + 1)
+		var button: Button = slot.get_node("Button")
 		button.text = sim.dialogue.address(str(edge.get("label", "")))
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.add_theme_font_size_override("font_size", CONSOLE_FONT_SIZE)
-		button.add_theme_color_override("font_color", ink)
-		button.add_theme_color_override("font_hover_color", CHOICE_HOVER_INK)
-		button.add_theme_color_override("font_focus_color", CHOICE_HOVER_INK)
-		button.add_theme_color_override("font_pressed_color", CHOICE_PRESSED_INK)
-		button.add_theme_color_override("font_hover_pressed_color", CHOICE_PRESSED_INK)
-		button.add_theme_stylebox_override("normal", flat)
-		button.add_theme_stylebox_override("hover", flat)
-		button.add_theme_stylebox_override("focus", flat)
-		button.add_theme_stylebox_override("pressed", flat)
-		button.add_theme_stylebox_override("hover_pressed", flat)
 		var index := i
 		button.pressed.connect(
 			func():
@@ -685,7 +465,6 @@ func _sync_gaze_choices() -> void:
 					ThrongletSimServer.modal["draft"] = host.name_edit.text
 				ThrongletSimServer.dialogue.choose(index)
 		)
-		slot.add_child(button)
 		host.gaze_box.add_child(slot)
 
 
@@ -820,12 +599,14 @@ func layout_console() -> void:
 		# Keep the split width: the log does not grow into the choice column.
 		_restore_anchors(host.gaze_log, kind)
 		host.gaze_box.visible = false
+		add_corner_glyphs(host.gaze_log, int(host.gaze_log.get_meta("pattern", 0)))
 		var log_h: float = maxf(host.gaze_log.size.y, 1.0)
 		fit_console_art(host.gaze_log, log_h, log_h)
 		return
 	_restore_anchors(host.gaze_log, kind)
 	_restore_anchors(host.gaze_box, kind)
 	host.gaze_box.visible = true
+	add_corner_glyphs(host.gaze_log, int(host.gaze_log.get_meta("pattern", 0)))
 	var panel_h: float = maxf(host.gaze_log.size.y, 1.0)
 	fit_console_art(host.gaze_log, panel_h, panel_h)
 	for child in host.gaze_box.get_children():

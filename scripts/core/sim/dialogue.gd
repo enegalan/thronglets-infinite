@@ -968,6 +968,15 @@ func _enter_game_over() -> void:
 	sim.notes.append("EL ULTIMO MULTI HA MUERTO.")
 
 
+## Clears the wipe lock and drops a recover egg; the island stays as it is.
+func _recover_from_game_over() -> void:
+	if not sim.game_over:
+		return
+	sim.game_over = false
+	sim.paused = false
+	sim.world_entities._spawn_recover_egg()
+
+
 ## Ethics confirm path: sandbox runs tools immediately; campaign may open gaze dialogue first.
 func _confirm(event: String, action: Dictionary) -> void:
 	# Sandbox has no ethics dialogue; apply destructive tools immediately.

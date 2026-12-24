@@ -1664,6 +1664,47 @@ func _finish_hatch(egg: Dictionary) -> void:
 		guard += 1
 
 
+## After a wipe, ¡Ups! keeps the island and a recover egg can hatch.
+func _check_wipe_recover(errors: Array) -> void:
+	var feats := 0
+	for feat in sim.features:
+		if not feat.dead:
+			feats += 1
+	var blds := 0
+	for bld in sim.buildings:
+		if not bld.dead:
+			blds += 1
+	sim.dialogue._recover_from_game_over()
+	if sim.game_over or sim.paused:
+		errors.append("wipe recover stuck")
+	if sim.living != 0:
+		errors.append("wipe recover living %s" % sim.living)
+	var feats_now := 0
+	for feat in sim.features:
+		if not feat.dead:
+			feats_now += 1
+	var blds_now := 0
+	for bld in sim.buildings:
+		if not bld.dead:
+			blds_now += 1
+	if feats_now != feats or blds_now != blds:
+		errors.append("wipe recover reset island")
+	var egg = sim.world_entities._nearest_item(256.0, 256.0, Catalog.ITEM_EGG, 40.0)
+	if egg.is_empty():
+		errors.append("wipe recover no egg")
+		return
+	egg.air = 0.0
+	egg.fall = 0.0
+	egg.wait = 0.0
+	for _n in sim.EGG_NEED:
+		sim.egg_hatch.tap(egg)
+	_finish_hatch(egg)
+	if sim.living != 1:
+		errors.append("wipe recover hatch living %s" % sim.living)
+	if not egg.dead:
+		errors.append("wipe recover egg remains")
+
+
 ## Smoke assertion for name modal validation, confirm flow, and persistence.
 func _check_player_name(errors: Array) -> void:
 	if str(sim.modal.get("event", "")) != "player_name":
@@ -2429,6 +2470,8 @@ func _run_checks() -> void:
 		sim.world_entities._deflesh(last_one, false)
 	if not sim.game_over:
 		errors.append("no game over")
+	else:
+		_check_wipe_recover(errors)
 	_check_factory_fill(errors)
 	_check_pad_items(errors)
 	_check_opening(errors)

@@ -2,7 +2,7 @@ extends RefCounted
 class_name SettingsWidgets
 
 ## Font size for settings labels and blue buttons.
-const SETTINGS_FONT_SIZE := 14
+const SETTINGS_FONT_SIZE := 10
 ## Minimum height of blue settings buttons (px).
 const SETTINGS_BUTTON_H := 28
 ## Button text tint while pressed (pale blue-white).
@@ -14,7 +14,7 @@ const CHECKBOX_SIZE := 24
 ## Gap between widgets in a volume slider row (px).
 const SLIDER_ROW_SEP := 8
 ## Fixed width of a slider row's label column (px).
-const SLIDER_LABEL_W := 150
+const SLIDER_LABEL_W := 176
 ## Edge length of the slider's minus/plus buttons (px).
 const SLIDER_STEP_BUTTON_SIZE := 14
 ## Volume change applied by the minus/plus buttons.

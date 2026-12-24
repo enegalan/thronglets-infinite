@@ -1,9 +1,27 @@
 [gd_scene format=3]
 
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_scroll"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.1, 0.06, 0.04, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.85, 0.62, 0.28, 0.7)
+
 [node name="LabPanelScroll" type="ScrollContainer"]
+theme = ExtResource("hud_theme")
+texture_filter = 1
+custom_minimum_size = Vector2(160, 80)
 size_flags_horizontal = 3
 size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_scroll")
 follow_focus = true
 horizontal_scroll_mode = 1
-vertical_scroll_mode = 1
+vertical_scroll_mode = 2
 metadata/lab_panel_scroll = true

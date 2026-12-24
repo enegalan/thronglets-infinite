@@ -6,6 +6,14 @@ const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
 const CapacityBarScene := preload("res://scenes/hud/CapacityBar.tscn")
 const SculptureBarScene := preload("res://scenes/hud/SculptureBar.tscn")
 const PrizeBadgeScene := preload("res://scenes/hud/PrizeBadge.tscn")
+const SpeechBubbleScene := preload("res://scenes/hud/SpeechBubble.tscn")
+const SpeechBubbleGlyphScene := preload("res://scenes/hud/SpeechBubbleGlyph.tscn")
+const SpeechBubbleWordScene := preload("res://scenes/hud/SpeechBubbleWord.tscn")
+const SpeechBubblePadScene := preload("res://scenes/hud/SpeechBubblePad.tscn")
+const BuildingCardScene := preload("res://scenes/hud/BuildingCard.tscn")
+const MarketSignScene := preload("res://scenes/hud/MarketSign.tscn")
+const FactoryMarkScene := preload("res://scenes/hud/FactoryMark.tscn")
+const FactoryMark := preload("res://scripts/presentation/hud/factory_mark.gd")
 
 ## Draw layers for world marks (higher draws on top).
 const Z_RING := 5
@@ -30,19 +38,11 @@ const RING_WIDTH := 1.5
 ## Reach ring dash color.
 const RING_COLOR := Color(1, 1, 1, 0.9)
 
-## Bark glyph display size inside a bubble (px).
+## Bark glyph longest side (px); matches SpeechBubbleGlyph.tscn custom_minimum_size.
 const BUBBLE_GLYPH_SIZE := Vector2(16, 16)
-## Font size of words inside a bubble line (px).
-const BUBBLE_FONT_SIZE := 14
 ## On-screen size of bark bubbles relative to other zoom-steady marks; a one-glyph
 ## bubble then fills ~72 px wide of a 1280×720 screen at any zoom, as in the reference.
 const BUBBLE_SCREEN_SCALE := 2.5
-## Ink of words inside a bubble line.
-const BUBBLE_INK := Color(0.12, 0.1, 0.22)
-## Gap between the words and glyphs of a bubble line (px).
-const BUBBLE_ROW_SEP := 2
-## Extra room at both ends of a bubble line so its first glyph clears the border (px).
-const BUBBLE_LINE_PAD := 3
 ## Content padding of a world bark bubble (px); tighter than the tutorial bubble.
 const BUBBLE_PAD := 4
 ## Bottom content padding of a world bark bubble, clears the tail (px).
@@ -61,8 +61,6 @@ const BUBBLE_MIN_H := 35.0
 const POLLUTION_BLD_FRAME_MS := 280.0
 ## pollution_building_1..2 frames.
 const POLLUTION_BLD_FRAMES := 2
-## "New item" sign scale above markets.
-const MARKET_SIGN_SCALE := Vector2(0.45, 0.45)
 ## "New item" sign offset above market buildings (px).
 const MARKET_SIGN_OFFSET := Vector2(8, -46)
 
@@ -89,36 +87,13 @@ const NEED_SLIDE_T := 0.13
 ## Need level below which its gauge turns red (video 68:00).
 const NEED_LOW_RED := 35.0
 
-## Factory frame sprite scale.
-const FACTORY_FRAME_SCALE := 0.55
-## Factory wedge scale (frame scale corrected for wedge vs frame art size).
-const FACTORY_FILL_SCALE := FACTORY_FRAME_SCALE * (19.0 / 16.87)
 ## Factory mark offset above the building origin (px).
 const FACTORY_MARK_OFFSET := Vector2(0, -28)
-## Pixel alpha at or below which factory_slice.png texels are skipped.
-const SLICE_ALPHA_MIN := 0.05
-
 ## Seconds of glitch_t that map to full shader intensity.
 const GLITCH_FULL_T := 1.4
 ## Minimum glitch shader intensity while active.
 const GLITCH_MIN_INTENSITY := 0.35
 
-## Building card nine-patch slice (px).
-const CARD_TEX_MARGIN := 18
-## Building card text padding (px).
-const CARD_PAD_X := 16
-const CARD_PAD_TOP := 22
-const CARD_PAD_BOTTOM := 14
-## Gap between card title and body (px).
-const CARD_SEP := 6
-## Building card font sizes.
-const CARD_TITLE_FONT_SIZE := 30
-const CARD_BODY_FONT_SIZE := 18
-## Building card title (brown) and body (charcoal) ink.
-const CARD_TITLE_INK := Color(0.55, 0.32, 0.08)
-const CARD_BODY_INK := Color(0.18, 0.18, 0.2)
-## Fraction of the info icon that overhangs the card top.
-const CARD_ICON_OVERHANG := 0.55
 ## Card tip offset above the building sprite anchor (px).
 const CARD_OFFSET := Vector2(0, -64.0)
 
@@ -128,12 +103,8 @@ var host: Node2D
 var cam_rig: CameraRig
 ## Speech bubble PanelContainers pooled for simultaneous throng barks.
 var bubble_panels: Array = []
-## Reserved tail TextureRects (tips baked into bubble frames).
-var bubble_tails: Array = []
 ## Row inside each bubble holding the bark's glyphs and words.
 var bubble_rows: Array = []
-## Pixel font for words inside bubble lines.
-var _bubble_font: Font
 ## Pooled CapacityBar.tscn instances (frame + segments + LLENO).
 var cap_bars: Array = []
 ## Pooled SculptureBar.tscn instances.
@@ -142,8 +113,8 @@ var sculpture_bars: Array = []
 var prize_badges: Array = []
 ## Dashed Line2D segments outlining selected building reach ellipses.
 var ring_lines: Array = []
-## Fullscreen HUD ColorRect toggled during sim glitch events.
-var glitch_overlay: ColorRect
+## Fullscreen HUD Control toggled during sim glitch events.
+var glitch_overlay: Control
 ## Shader material driving glitch intensity from sim.glitch_t.
 var glitch_mat: ShaderMaterial
 ## Pooled factory progress overlays (frame Sprite2D plus wedge slices).
@@ -221,32 +192,11 @@ func bind_pollution_hud(card: Control, p_ui_assets) -> void:
 ## Creates speech bubbles, capacity labels, and ring dashes.
 func build_marks() -> void:
 	for _i in BUBBLE_POOL:
-		var panel := PanelContainer.new()
+		var panel: PanelContainer = SpeechBubbleScene.instantiate() as PanelContainer
 		panel.visible = false
-		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		panel.z_index = Z_BUBBLE
-		panel.clip_contents = true
-		panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		panel.add_theme_stylebox_override("panel", host.ui_assets.speech_bubble_style())
-
-		var hold := CenterContainer.new()
-		hold.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		hold.clip_contents = true
-		panel.add_child(hold)
-
-		var row := HBoxContainer.new()
-		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.alignment = BoxContainer.ALIGNMENT_CENTER
-		row.add_theme_constant_override("separation", BUBBLE_ROW_SEP)
-		hold.add_child(row)
-
 		host.add_child(panel)
 		bubble_panels.append(panel)
-		bubble_rows.append(row)
-
-		var tail := TextureRect.new()
-		tail.visible = false
-		bubble_tails.append(tail)
+		bubble_rows.append(panel.get_node("Hold/Row"))
 	build_capacity_bars(CAP_MARK_POOL)
 	build_sculpture_bars(SCULPTURE_BAR_POOL)
 	for _i in PRIZE_BADGE_POOL:
@@ -263,17 +213,20 @@ func build_marks() -> void:
 
 
 ## Binds glitch overlay from GlitchOverlay.tscn.
-func bind_glitch(node: ColorRect) -> void:
+func bind_glitch(node: Control) -> void:
 	host.glitch_overlay = node
-	host.glitch_mat = node.material as ShaderMaterial
+	var rect := node.get_node("Rect") as ColorRect
+	host.glitch_mat = rect.material as ShaderMaterial
+	var preview := node.get_node_or_null("Preview") as CanvasItem
+	if preview != null:
+		preview.visible = false
+	node.visible = false
 
 
 ## Turns off all world overlay widgets.
 func hide_marks() -> void:
 	for panel in bubble_panels:
 		panel.visible = false
-	for tail in bubble_tails:
-		tail.visible = false
 	for bar in cap_bars:
 		(bar as CapacityBar).clear()
 	for bar in sculpture_bars:
@@ -296,10 +249,8 @@ func sync_marks() -> void:
 	for i in bubble_panels.size():
 		var panel: PanelContainer = bubble_panels[i]
 		var row: HBoxContainer = bubble_rows[i]
-		var tail: TextureRect = bubble_tails[i]
 		if i >= sim.barks.size():
 			panel.visible = false
-			tail.visible = false
 			continue
 		var bark: Dictionary = sim.barks[i]
 		var throng_id := int(bark.get("id", -1))
@@ -313,20 +264,16 @@ func sync_marks() -> void:
 		):
 			if on_throng_hidden_indoors.call(sim, throng_id):
 				panel.visible = false
-				tail.visible = false
 				continue
 			at = Vector2(sim.pos_x[throng_id], sim.pos_y[throng_id])
 		if not view.has_point(at):
 			panel.visible = false
-			tail.visible = false
 			continue
 		var icon := int(bark.get("icon", -1))
 		var line := str(bark.get("text", ""))
 		if icon < 0 and line == "":
 			panel.visible = false
-			tail.visible = false
 			continue
-		tail.visible = false
 		# Rebuild the row only when the bark content changes: its line, else its icon.
 		var key := line if line != "" else "#%d" % icon
 		var content_changed := str(row.get_meta("bark_key", "")) != key
@@ -503,57 +450,25 @@ func ensure_factory_slice_texs() -> void:
 	if not _factory_slice_texs.is_empty():
 		return
 	var src: Texture2D = host.ui_assets.tex("res://resources/ui/hud/factory_slice.png")
-	if src == null:
-		return
-	var img: Image = src.get_image()
-	if img == null:
-		return
-	img = img.duplicate()
-	var w: int = img.get_width()
-	var h: int = img.get_height()
-	var count: int = ThrongletSimServer.FACTORY_WEDGES
-	var parts: Array[Image] = []
-	for _i in count:
-		parts.append(Image.create(w, h, false, Image.FORMAT_RGBA8))
-	var cx := (float(w) - 1.0) * 0.5
-	var cy := (float(h) - 1.0) * 0.5
-	var step := 360.0 / float(count)
-	for y in h:
-		for x in w:
-			var px: Color = img.get_pixel(x, y)
-			if px.a <= SLICE_ALPHA_MIN:
-				continue
-			var deg := rad_to_deg(atan2(float(x) - cx, -(float(y) - cy)))
-			if deg < 0.0:
-				deg += 360.0
-			var sector := int((deg + step * 0.5) / step) % count
-			parts[sector].set_pixel(x, y, px)
-	for part in parts:
-		_factory_slice_texs.append(ImageTexture.create_from_image(part))
+	_factory_slice_texs = FactoryMark.slice_textures(src)
 
 
-## Spawns one factory frame and wedge sprite set.
+## Spawns one FactoryMark.tscn frame and wedge sprite set.
 func make_factory_mark() -> Dictionary:
 	ensure_factory_slice_texs()
-	var fill_scale := FACTORY_FILL_SCALE
-	var frame := Sprite2D.new()
-	frame.texture = host.ui_assets.tex("res://resources/ui/hud/factory_frame.png")
-	frame.visible = false
-	frame.z_index = Z_FACTORY
-	frame.scale = Vector2(FACTORY_FRAME_SCALE, FACTORY_FRAME_SCALE)
-	frame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	host.add_child(frame)
+	var mark: Node2D = FactoryMarkScene.instantiate() as Node2D
+	host.add_child(mark)
+	var frame: Sprite2D = mark.get_node("Frame")
+	var slices_root: Node2D = mark.get_node("Slices")
+	var template: Sprite2D = slices_root.get_node("SliceTemplate")
 	var slices: Array[Sprite2D] = []
 	for tex in _factory_slice_texs:
-		var slice := Sprite2D.new()
+		var slice: Sprite2D = template.duplicate() as Sprite2D
 		slice.texture = tex
 		slice.visible = false
-		slice.z_index = Z_FACTORY
-		slice.scale = Vector2(fill_scale, fill_scale)
-		slice.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		host.add_child(slice)
+		slices_root.add_child(slice)
 		slices.append(slice)
-	return {"frame": frame, "slices": slices, "id": -1}
+	return {"node": mark, "frame": frame, "slices": slices, "id": -1}
 
 
 ## Hides all factory progress overlays.
@@ -600,12 +515,11 @@ func sync_factory_mark(sim: ThrongletSim) -> void:
 			ThrongletSimServer.FACTORY_WEDGES
 		)
 		var at: Vector2 = host.cam_rig.to_iso(at_world) + FACTORY_MARK_OFFSET
-		frame.position = at
+		(mark.node as Node2D).position = at
 		frame.visible = true
 		mark.id = int(b.id)
 		for i in slices.size():
 			var slice: Sprite2D = slices[i]
-			slice.position = at
 			slice.visible = i < filled
 		if factory_slices.is_empty():
 			factory_slices = slices
@@ -660,76 +574,21 @@ func sync_glitch(delta: float) -> void:
 func bind_task_panel(panel: PanelContainer) -> void:
 	agent_task_rows.clear()
 	agent_task_panel = panel
+	agent_task_panel.visible = false
 	agent_task_title = panel.get_node("body/AgentTaskTitle")
+	var body: Node = panel.get_node("body")
+	for child in body.get_children():
+		if child != agent_task_title and child is Label:
+			agent_task_rows.append(child as Label)
 
 
-## White i-tooltip card shown above a selected building.
+## Instantiates BuildingCard.tscn above the selected building.
 func build_building_card() -> void:
-	const CARD_W := 165.0
-	const CARD_H := 115.0
-	const ICON := 44.0
-	bld_card = Control.new()
+	bld_card = BuildingCardScene.instantiate() as Control
 	bld_card.visible = false
-	bld_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bld_card.z_index = Z_CARD
-	bld_card.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	bld_card.clip_contents = false
-	bld_card.size = Vector2(CARD_W, CARD_H)
-	bld_card.custom_minimum_size = Vector2(CARD_W, CARD_H)
 	host.add_child(bld_card)
-	var panel := PanelContainer.new()
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	panel.clip_contents = false
-	panel.position = Vector2.ZERO
-	panel.size = Vector2(CARD_W, CARD_H)
-	var style := StyleBoxTexture.new()
-	style.texture = host.ui_assets.tex("res://resources/ui/tooltip/building_card.png")
-	style.texture_margin_left = CARD_TEX_MARGIN
-	style.texture_margin_right = CARD_TEX_MARGIN
-	style.texture_margin_top = CARD_TEX_MARGIN
-	style.texture_margin_bottom = CARD_TEX_MARGIN
-	style.content_margin_left = CARD_PAD_X
-	style.content_margin_right = CARD_PAD_X
-	style.content_margin_top = CARD_PAD_TOP
-	style.content_margin_bottom = CARD_PAD_BOTTOM
-	panel.add_theme_stylebox_override("panel", style)
-	bld_card.add_child(panel)
-	var col := VBoxContainer.new()
-	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_theme_constant_override("separation", CARD_SEP)
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_child(col)
-	bld_card_title = Label.new()
-	bld_card_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	bld_card_title.autowrap_mode = TextServer.AUTOWRAP_OFF
-	bld_card_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var font: Font = host.ui_assets.ui_font()
-	if font != null:
-		bld_card_title.add_theme_font_override("font", font)
-	bld_card_title.add_theme_font_size_override("font_size", CARD_TITLE_FONT_SIZE)
-	bld_card_title.add_theme_color_override("font_color", CARD_TITLE_INK)
-	col.add_child(bld_card_title)
-	bld_card_body = Label.new()
-	bld_card_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	bld_card_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	bld_card_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bld_card_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if font != null:
-		bld_card_body.add_theme_font_override("font", font)
-	bld_card_body.add_theme_font_size_override("font_size", CARD_BODY_FONT_SIZE)
-	bld_card_body.add_theme_color_override("font_color", CARD_BODY_INK)
-	col.add_child(bld_card_body)
-	var icon := TextureRect.new()
-	icon.texture = host.ui_assets.tex("res://resources/ui/tooltip/info_icon.png")
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.size = Vector2(ICON, ICON)
-	icon.position = Vector2((CARD_W - ICON) * 0.5, -ICON * CARD_ICON_OVERHANG)
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	icon.z_index = 1
-	bld_card.add_child(icon)
+	bld_card_title = bld_card.get_node("Panel/Col/Title")
+	bld_card_body = bld_card.get_node("Panel/Col/Body")
 
 
 ## Positions the i-tooltip over the selected building, scaled by camera zoom.
@@ -851,34 +710,26 @@ func _fill_bubble_row(row: HBoxContainer, line: String, icon: int) -> void:
 		child.queue_free()
 	var parts: Array = [{"glyph": icon}] if line == "" else LineBook.glyph_parts(line)
 	if line != "":
-		parts.push_front({"pad": BUBBLE_LINE_PAD})
-		parts.push_back({"pad": BUBBLE_LINE_PAD})
+		parts.push_front({"pad": true})
+		parts.push_back({"pad": true})
 	for part in parts:
 		if part.has("pad"):
-			var gap := Control.new()
-			gap.custom_minimum_size = Vector2(float(part.pad), 0.0)
-			gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			row.add_child(gap)
+			var pad: Control = SpeechBubblePadScene.instantiate() as Control
+			var preview := pad.get_node_or_null("Preview") as CanvasItem
+			if preview != null:
+				preview.visible = false
+			row.add_child(pad)
 			continue
 		if part.has("glyph"):
-			var glyph := TextureRect.new()
-			glyph.custom_minimum_size = BUBBLE_GLYPH_SIZE
-			glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			glyph.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			var glyph: TextureRect = SpeechBubbleGlyphScene.instantiate() as TextureRect
 			glyph.texture = bark_icon(int(part.glyph))
 			row.add_child(glyph)
 		else:
-			if _bubble_font == null:
-				_bubble_font = host.ui_assets.ui_font()
-			var said := Label.new()
+			var said: Label = SpeechBubbleWordScene.instantiate() as Label
 			said.text = str(part.text)
-			said.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			said.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			said.add_theme_font_override("font", _bubble_font)
-			said.add_theme_font_size_override("font_size", BUBBLE_FONT_SIZE)
-			said.add_theme_color_override("font_color", BUBBLE_INK)
+			var word_preview := said.get_node_or_null("Preview") as CanvasItem
+			if word_preview != null:
+				word_preview.visible = false
 			row.add_child(said)
 
 
@@ -920,11 +771,7 @@ func sync_market_sign(sim: ThrongletSim) -> void:
 			if n < market_signs.get_child_count():
 				sprite = market_signs.get_child(n)
 			else:
-				sprite = Sprite2D.new()
-				sprite.centered = true
-				sprite.texture = host.ui_assets.tex("res://resources/ui/hud/new_item.png")
-				sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-				sprite.scale = MARKET_SIGN_SCALE
+				sprite = MarketSignScene.instantiate() as Sprite2D
 				market_signs.add_child(sprite)
 			sprite.position = (
 				host.cam_rig.to_iso(Vector2(float(b.x), float(b.y))) + MARKET_SIGN_OFFSET

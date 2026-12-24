@@ -20,7 +20,7 @@ const VIDEO_CELL_BUTTON_SIZE := Vector2(96, 64)
 ## Gap between a cell's button and its filename label (px).
 const VIDEO_CELL_SEP := 2
 ## Font size for filename labels (and the invisible spacer under EXIT).
-const VIDEO_LABEL_FONT_SIZE := 10
+const VIDEO_LABEL_FONT_SIZE := 14
 ## Font size of the EXIT button text.
 const VIDEO_EXIT_FONT_SIZE := 18
 

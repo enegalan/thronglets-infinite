@@ -1062,6 +1062,14 @@ func _spawn_starter_egg() -> void:
 	sim.sfx_queue.append("egg_fall")
 
 
+## Drops a recover egg in the clearing after a colony wipe. The island is kept.
+func _spawn_recover_egg() -> void:
+	var it = _add_item(Catalog.ITEM_EGG, IslandGen.ISLAND_MID, IslandGen.ISLAND_MID, 0)
+	sim.egg_hatch.prime(it, false)
+	sim.notes.append("UN HUEVO CAE DEL CIELO.")
+	sim.sfx_queue.append("egg_fall")
+
+
 ## Hard reset of all simulation containers, agent arrays, progression flags, and spatial indexes.
 func _reset_world() -> void:
 	sim.revealed.clear()

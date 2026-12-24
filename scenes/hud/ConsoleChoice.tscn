@@ -1,0 +1,271 @@
+[gd_scene format=3 uid="uid://do7g1qn2tija"]
+
+[ext_resource type="Texture2D" uid="uid://cphvnbdgvapk8" path="res://resources/ui/console/swirl_right.png" id="1_swirl_r"]
+[ext_resource type="Texture2D" uid="uid://dynklw3p83psm" path="res://resources/ui/console/swirl_line.png" id="2_swirl_line"]
+[ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/fonts/VT323-Regular.ttf" id="3_font"]
+[ext_resource type="Texture2D" uid="uid://c11jeqfpvu6qw" path="res://resources/ui/console/side_glyphs_left_back.png" id="4_side_bl"]
+[ext_resource type="Texture2D" uid="uid://dd7g1sv6y4ysy" path="res://resources/ui/console/side_glyphs_right_back.png" id="5_side_br"]
+[ext_resource type="Texture2D" uid="uid://b1141hs4o2amd" path="res://resources/ui/console/side_glyphs_left_front.png" id="6_side_fl"]
+[ext_resource type="Texture2D" uid="uid://clonyyu4tyn0a" path="res://resources/ui/console/side_glyphs_right_front.png" id="7_side_fr"]
+[ext_resource type="Texture2D" uid="uid://devn1essbrwpt" path="res://resources/ui/console/frame_glyph/00.png" id="8_g0"]
+[ext_resource type="Texture2D" uid="uid://dnardb5fvyvt2" path="res://resources/ui/console/frame_glyph/01.png" id="9_g1"]
+[ext_resource type="Texture2D" uid="uid://dfak0ungsw72o" path="res://resources/ui/console/frame_glyph/02.png" id="10_g2"]
+[ext_resource type="Texture2D" uid="uid://c7al343yka4o4" path="res://resources/ui/console/frame_glyph/03.png" id="11_g3"]
+[ext_resource type="Script" uid="uid://boabet6katgpo" path="res://scripts/presentation/hud/console_choice.gd" id="12_choice"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_choice"]
+content_margin_left = 32.0
+content_margin_top = 10.0
+content_margin_right = 22.0
+content_margin_bottom = 8.0
+
+[node name="ConsoleChoice" type="Control" unique_id=355614906]
+theme = ExtResource("hud_theme")
+texture_filter = 1
+clip_contents = true
+layout_mode = 3
+anchors_preset = 0
+offset_right = 248.0
+offset_bottom = 64.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+script = ExtResource("12_choice")
+metadata/pattern = 1
+
+[node name="ConsoleFrame" type="Control" parent="." unique_id=962254498]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Fill" type="ColorRect" parent="ConsoleFrame" unique_id=93031551]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0.02, 0, 0.94)
+
+[node name="RuleTop" type="ColorRect" parent="ConsoleFrame" unique_id=1861354838]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 2.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0, 0.8784314, 0, 1)
+
+[node name="RuleBottom" type="ColorRect" parent="ConsoleFrame" unique_id=1345760947]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0, 0.8784314, 0, 1)
+
+[node name="RuleLeft" type="ColorRect" parent="ConsoleFrame" unique_id=382670712]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 2.0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0.8784314, 0, 1)
+
+[node name="RuleRight" type="ColorRect" parent="ConsoleFrame" unique_id=224801524]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -2.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0.8784314, 0, 1)
+
+[node name="swirl_r" type="TextureRect" parent="." unique_id=1702229022]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -64.382675
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = 62.0
+mouse_filter = 2
+texture = ExtResource("1_swirl_r")
+expand_mode = 1
+
+[node name="swirl_line" type="TextureRect" parent="." unique_id=1775847872]
+texture_filter = 1
+layout_mode = 0
+anchor_right = 1.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = 6.0
+mouse_filter = 2
+texture = ExtResource("2_swirl_line")
+expand_mode = 1
+
+[node name="side_back_l" type="TextureRect" parent="." unique_id=1582139478]
+texture_filter = 1
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 12.0
+offset_bottom = 62.0
+mouse_filter = 2
+texture = ExtResource("4_side_bl")
+expand_mode = 1
+metadata/edge = 2.0
+
+[node name="side_back_r" type="TextureRect" parent="." unique_id=1294141158]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -16.0
+offset_top = 2.0
+offset_right = -2.2650604
+offset_bottom = 62.0
+mouse_filter = 2
+texture = ExtResource("5_side_br")
+expand_mode = 1
+metadata/edge = 2.0
+
+[node name="side_glyph_l" type="TextureRect" parent="." unique_id=1583238874]
+texture_filter = 1
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 11.972752
+offset_bottom = 62.0
+mouse_filter = 2
+texture = ExtResource("6_side_fl")
+expand_mode = 1
+metadata/edge = 2.0
+
+[node name="side_glyph_r" type="TextureRect" parent="." unique_id=1919605769]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -14.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = 62.0
+mouse_filter = 2
+texture = ExtResource("7_side_fr")
+expand_mode = 1
+metadata/edge = 2.0
+
+[node name="corner_0" type="TextureRect" parent="." unique_id=1951172329]
+self_modulate = Color(0, 1, 0, 1)
+texture_filter = 1
+layout_mode = 0
+offset_left = 2.0
+offset_top = 1.0
+offset_right = 28.88
+offset_bottom = 27.88
+mouse_filter = 2
+texture = ExtResource("8_g0")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+flip_v = true
+metadata/corner = 0
+metadata/phase = 2
+
+[node name="corner_1" type="TextureRect" parent="." unique_id=88985518]
+self_modulate = Color(0, 1, 0, 1)
+texture_filter = 1
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -28.880005
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = 28.88
+mouse_filter = 2
+texture = ExtResource("9_g1")
+expand_mode = 1
+stretch_mode = 5
+flip_v = true
+metadata/corner = 1
+metadata/phase = 2
+
+[node name="corner_2" type="TextureRect" parent="." unique_id=944898799]
+self_modulate = Color(0, 1, 0, 1)
+texture_filter = 1
+layout_mode = 0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 1.0
+offset_top = -26.0
+offset_right = 27.88
+offset_bottom = 0.8800049
+mouse_filter = 2
+texture = ExtResource("10_g2")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+metadata/corner = 2
+metadata/phase = 2
+
+[node name="corner_3" type="TextureRect" parent="." unique_id=422610592]
+self_modulate = Color(0, 1, 0, 1)
+texture_filter = 1
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -28.880005
+offset_top = -21.880001
+offset_right = -2.0
+offset_bottom = 5.0
+mouse_filter = 2
+texture = ExtResource("11_g3")
+expand_mode = 1
+stretch_mode = 5
+metadata/corner = 3
+metadata/phase = 2
+
+[node name="Button" type="Button" parent="." unique_id=1269608582]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.22, 0.86, 0.28, 1)
+theme_override_colors/font_focus_color = Color(0.7, 1, 0.7, 1)
+theme_override_colors/font_pressed_color = Color(0.1, 0.45, 0.16, 1)
+theme_override_colors/font_hover_color = Color(0.7, 1, 0.7, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.1, 0.45, 0.16, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxEmpty_choice")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_choice")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_choice")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_choice")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_choice")
+text = "Sí."
+alignment = 0
+autowrap_mode = 3

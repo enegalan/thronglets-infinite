@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://ky8558xuhqia" path="res://resources/ui/menu/thronglet_side.png" id="8_thronglet_side"]
 [ext_resource type="Texture2D" uid="uid://c6sv1qpy32ywa" path="res://resources/ui/menu/egg.png" id="9_egg"]
 [ext_resource type="Texture2D" uid="uid://desa6886o1e8j" path="res://resources/ui/menu/logo.png" id="10_logo"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
 
 [sub_resource type="Gradient" id="Gradient_sidefade"]
 colors = PackedColorArray(0.03, 0.035, 0.06, 1, 0.03, 0.035, 0.06, 0)
@@ -19,6 +20,8 @@ gradient = SubResource("Gradient_sidefade")
 height = 1
 
 [node name="TitleBackdrop" type="Control" unique_id=177610736]
+theme = ExtResource("hud_theme")
+texture_filter = 1
 unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 15

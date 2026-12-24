@@ -1,11 +1,14 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
-[ext_resource type="FontFile" uid="uid://cus5ee42v10g7" path="res://resources/fonts/aline_font.ttf" id="1_font"]
+[ext_resource type="FontFile" uid="uid://7g7n2foleg3o" path="res://resources/fonts/Calistoga-Regular.ttf" id="1_font"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
 
 [node name="CinematicCastTag" type="Node2D"]
+texture_filter = 1
 z_index = 8
 
 [node name="Tag" type="Label" parent="."]
+theme = ExtResource("hud_theme")
 offset_left = -22.0
 offset_top = -26.0
 offset_right = 22.0

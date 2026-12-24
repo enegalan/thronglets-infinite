@@ -9,6 +9,7 @@ class_name TutorialHand
 ## lifts it.
 
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
+const CARRY_SCENE := preload("res://scenes/hud/TutorialCarry.tscn")
 
 const HAND_POINT_A := "res://resources/ui/tutorial/hand_point_a.png"
 const HAND_POINT_B := "res://resources/ui/tutorial/hand_point_b.png"
@@ -63,9 +64,6 @@ const SCRUB_STROKE := 0.2
 const DROP_OFF := Vector2(36, -8)
 ## Carry glyph offset from the fingertip, in fractions of the world-cell side.
 const CARRY_OFF := Vector2(-0.25, -0.25)
-## Same translucent tint as WorldActorSync.KIT_GHOST_TINT on player kit-drag.
-const CARRY_TINT := Color(1, 1, 1, 0.85)
-
 ## Main host: kit button, tool buttons, kit state and drag.
 var host: Node2D
 ## Kit toolbar, for item icons and tool entries.
@@ -80,26 +78,18 @@ var t := 0.0
 var mode := ""
 
 
-## Builds the hand under [param parent] (HUD) and the carry glyph under the world layer.
+## Binds TutorialHand.tscn under [param parent] (HUD) and the carry glyph in the world.
 func build(p_host: Node2D, p_kit: KitToolbar, parent: Control) -> void:
 	host = p_host
 	kit = p_kit
-	hand = TextureRect.new()
-	hand.visible = false
-	hand.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hand.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	hand.z_index = 40
-	parent.add_child(hand)
-	icon = Sprite2D.new()
-	icon.visible = false
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	icon.centered = true
-	icon.z_index = 200
-	icon.modulate = CARRY_TINT
+	hand = parent.get_node("TutorialHand") as TextureRect
+	icon = CARRY_SCENE.instantiate() as Sprite2D
 	if host.world_layer != null:
 		host.world_layer.add_child(icon)
 	else:
 		host.add_child(icon)
+	hand.visible = false
+	icon.visible = false
 
 
 ## Shows the hand for the current tutorial step, or hides it.

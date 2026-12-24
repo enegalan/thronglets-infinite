@@ -62,8 +62,11 @@ func bind_opening(boot_chrome: Control, crt_parent: Node, sign: Button) -> void:
 	)
 	crt_parent.add_child(crt_layer)
 	crt_overlay = crt_layer.get_node("CrtRect")
+	crt_layer.visible = false
+	crt_overlay.visible = false
 	dos_root = boot_chrome.get_node("DosRoot")
 	dos_label = dos_root.get_node("DosLabel")
+	dos_root.visible = false
 	sign_button = sign
 	if on_advance_sign.is_valid() and not sign_button.pressed.is_connected(on_advance_sign):
 		sign_button.pressed.connect(on_advance_sign)
@@ -76,6 +79,7 @@ func begin_logo() -> void:
 	logo_wait = 0.0
 	media.logo_video_playing = true
 	host.in_title = true
+	host._set_hud_shown(false)
 	ThrongletSimServer.paused = true
 	var title_root: Control = host.title.title_root
 	if title_root != null:
@@ -124,6 +128,7 @@ func begin_dos() -> void:
 ## Pauses sim and opens the DOS screen.
 func show_dos() -> void:
 	host.in_title = true
+	host._set_hud_shown(false)
 	ThrongletSimServer.paused = true
 	open_dos()
 

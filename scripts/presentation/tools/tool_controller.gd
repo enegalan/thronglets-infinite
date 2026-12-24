@@ -597,13 +597,7 @@ func want_place_grid() -> bool:
 ## False when pointer is over blocking UI panels.
 func drop_on_island() -> bool:
 	var mouse = host.get_viewport().get_mouse_position()
-	for panel in [
-		host.kit_panel,
-		host.kit_tab_row,
-		host.market_panel,
-		host.gaze_panel,
-		host.game_flow.menu_dim
-	]:
+	for panel in [host.kit_panel, host.kit_tab_row, host.market_panel, host.gaze_panel]:
 		if panel != null and panel.visible and panel.get_global_rect().has_point(mouse):
 			return false
 	return true

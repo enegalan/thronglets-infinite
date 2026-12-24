@@ -4,8 +4,11 @@
 [ext_resource type="PackedScene" uid="uid://duv6ksj18uip6" path="res://scenes/hud/MarketOfferRow.tscn" id="3_offer"]
 [ext_resource type="PackedScene" path="res://scenes/hud/MarketEmptyRow.tscn" id="4_empty"]
 [ext_resource type="Texture2D" uid="uid://7ydld35m7ecd" path="res://resources/ui/market/title_plank.png" id="2_plank"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
+[ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/fonts/VT323-Regular.ttf" id="hud_font"]
 
 [node name="MarketPanel" type="Control" unique_id=4106668]
+theme = ExtResource("hud_theme")
 unique_name_in_owner = true
 z_index = 20
 texture_filter = 1
@@ -95,6 +98,7 @@ grow_vertical = 2
 texture = ExtResource("2_plank")
 
 [node name="TitleLabel" type="Label" parent="MarketStack/MarketTitle" unique_id=1282985583]
+theme_override_fonts/font = ExtResource("hud_font")
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -104,8 +108,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.12, 0.06, 0.02, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 18
 text = "Mercado"
 horizontal_alignment = 1
 vertical_alignment = 1

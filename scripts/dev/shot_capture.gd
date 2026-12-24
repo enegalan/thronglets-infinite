@@ -275,6 +275,7 @@ func tick_shot() -> void:
 		if not dos_saved:
 			if main.ui != null:
 				main.ui.visible = true
+			main._set_hud_shown(false)
 			main.boot_seq.open_dos()
 			main.boot_seq.dos_shown = main.boot_seq.dos_full.length()
 			main.boot_seq.dos_label.text = main.boot_seq.dos_full
@@ -343,10 +344,11 @@ func tick_shot() -> void:
 			]
 			var shot_i := mini(frames / 4, settings_shots.size() - 1)
 			var spec: Dictionary = settings_shots[shot_i]
-			main.settings_menu.settings_tab = int(spec.tab)
 			main.prefs.crt_on = true
 			main.prefs.apply_crt()
-			main.settings_menu.fill()
+			if frames % 4 == 1:
+				main.settings_menu.settings_tab = int(spec.tab)
+				main.settings_menu.fill()
 			if frames % 4 != 3:
 				return
 			if not save_shot(main.get_viewport(), str(spec.path)):
@@ -483,6 +485,8 @@ func tick_shot() -> void:
 			sim.part_two = true
 			sim.gems = 642
 			main._sync_hud(0.0)
+			if frames < 16:
+				return
 			if not save_shot(main.get_viewport(), "res://shots/hud_gem.png"):
 				main.get_tree().quit(1)
 				return

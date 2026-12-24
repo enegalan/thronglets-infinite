@@ -125,6 +125,7 @@ func show_title() -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	sim.player_tools.cancel_hold()
 	host.in_title = true
+	host._set_hud_shown(false)
 	sim.paused = true
 	host.market_open = false
 	if on_cancel_kit_drag.is_valid():
@@ -133,8 +134,6 @@ func show_title() -> void:
 	if host.kit_panel:
 		if on_set_kit_shown.is_valid():
 			on_set_kit_shown.call(false)
-	if host.game_flow != null and host.game_flow.menu_dim:
-		host.game_flow.menu_dim.visible = false
 	if host.settings_menu != null:
 		host.settings_menu.hide_pause_shell()
 	if host.video_lib != null and host.video_lib.video_library != null:

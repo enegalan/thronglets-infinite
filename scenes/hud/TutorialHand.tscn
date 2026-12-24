@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" uid="uid://1adh0i8hvtwd" path="res://resources/ui/tutorial/hand_point_a.png" id="1_hand"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
+
+[node name="TutorialHand" type="TextureRect"]
+theme = ExtResource("hud_theme")
+z_index = 40
+texture_filter = 1
+offset_right = 32.0
+offset_bottom = 27.0
+mouse_filter = 2
+texture = ExtResource("1_hand")

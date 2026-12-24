@@ -15,6 +15,7 @@
 [ext_resource type="Texture2D" uid="uid://dnardb5fvyvt2" path="res://resources/ui/console/frame_glyph/01.png" id="13_g1"]
 [ext_resource type="Texture2D" uid="uid://dfak0ungsw72o" path="res://resources/ui/console/frame_glyph/02.png" id="14_g2"]
 [ext_resource type="Texture2D" uid="uid://c7al343yka4o4" path="res://resources/ui/console/frame_glyph/03.png" id="15_g3"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
 
 [sub_resource type="FontVariation" id="FontVariation_input"]
 base_font = ExtResource("4_font")
@@ -23,6 +24,8 @@ variation_transform = Transform2D(1, 0, 0.25, 1, 0, 0)
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wfvkv"]
 
 [node name="Console" type="Control" unique_id=408287674]
+theme = ExtResource("hud_theme")
+texture_filter = 1
 unique_name_in_owner = true
 z_index = 33
 layout_mode = 3
@@ -149,6 +152,7 @@ mouse_filter = 2
 theme_override_constants/separation = 4
 
 [node name="GazeText" type="RichTextLabel" parent="GazeLog/GazeMargin/GazeCol" unique_id=717526469]
+theme_override_fonts/normal_font = ExtResource("4_font")
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3

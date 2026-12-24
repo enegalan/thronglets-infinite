@@ -2,7 +2,8 @@
 
 [ext_resource type="Texture2D" uid="uid://drv1of4hv7mbh" path="res://resources/ui/tutorial/sign_plank.png" id="1_plank"]
 [ext_resource type="Texture2D" uid="uid://bm4mb4bib1xgh" path="res://resources/ui/tutorial/wood_button.png" id="2_btn"]
-[ext_resource type="FontFile" uid="uid://c3h8lokyktis" path="res://resources/fonts/PerfectDOSVGA437.ttf" id="3_font"]
+[ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/fonts/VT323-Regular.ttf" id="3_font"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
 content_margin_left = 6.0
@@ -23,6 +24,7 @@ content_margin_bottom = 4.0
 texture = ExtResource("2_btn")
 
 [node name="AcceptPanel" type="Panel" unique_id=1065155602]
+theme = ExtResource("hud_theme")
 texture_filter = 1
 offset_right = 272.0
 offset_bottom = 112.0
@@ -36,7 +38,7 @@ offset_right = 256.0
 offset_bottom = 84.0
 theme_override_colors/font_color = Color(0.1, 0.07, 0.04, 1)
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "Question"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -54,7 +56,7 @@ theme_override_colors/font_focus_color = Color(0.1, 0.07, 0.04, 1)
 theme_override_colors/font_pressed_color = Color(0.1, 0.07, 0.04, 1)
 theme_override_colors/font_hover_color = Color(0.1, 0.07, 0.04, 1)
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")
@@ -73,7 +75,7 @@ theme_override_colors/font_focus_color = Color(0.1, 0.07, 0.04, 1)
 theme_override_colors/font_pressed_color = Color(0.1, 0.07, 0.04, 1)
 theme_override_colors/font_hover_color = Color(0.1, 0.07, 0.04, 1)
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxTexture_button")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_button")
 theme_override_styles/hover = SubResource("StyleBoxTexture_button")

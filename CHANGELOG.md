@@ -2,6 +2,15 @@
 
 ## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v4.6.5...HEAD)
 
+### 2026-12-24
+
+- Story panel chains use a white triangle sprite between props, matching the original picture.
+- The in-game menu icon stays hidden during the boot animation and the title screen.
+- Video captions stay inside the black contrast plate, including lines that break in two.
+- DOS boot text uses Perfect DOS VGA 437 at its native 16 px size, so the letters stay even and sharp.
+- Player-facing letters now use: VT323 for goals, needs, counters, gems, market title, descriptions and prices, unlock body and Continue, tutorial signs, Yes/No, captions, game-over body, title buttons, kit prices, pollution, prize badges, and building descriptions. Boot, settings, and the video library use Perfect DOS VGA 437. Calistoga stays on the unlock title, market item names, game-over title, and building names, rasterized without antialiasing like the original bitmap.
+- Goal, needs, counter, gem, market title, Yes/No, boot, settings, caption, unlock title, unlock body, Continue, market item names and kit prices sizes have been tuned. Captions sit on a tight black plate, without the thick outline. The prize badge digits have no black shadow now.
+
 ### 2026-12-23
 
 - Agreeing to help in the first talk teaches `>> data == {name} quiere ayudar`.
@@ -15,6 +24,8 @@
 - The kit tray stays open until the player closes it.
 - Field birds chirp during play.
 - Field music rotates at random among fieldwork and the two MegaFM beds.
+- HUD text uses the same pixel font and nearest textures in the editor as in play.
+- When every thronglet dies, a wipe card appears. ¡Ups! keeps the island and drops a new egg.
 
 ### 2026-12-11
 

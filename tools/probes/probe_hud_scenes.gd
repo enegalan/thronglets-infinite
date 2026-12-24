@@ -31,6 +31,17 @@ func _run() -> void:
 		"video_player": main.media.video_player if main.media else null,
 		"need_card": main.get("need_card"),
 		"menu_button": main.game_flow.menu_button if main.game_flow else null,
+		"play_hud_top": main.get_node_or_null("UI/Root/HudTop/HudCluster/TopRow/Badge"),
+		"save_icon": main.get("save_icon"),
+		"toast": main.get("toast"),
+		"focus_overlay": main.get_node_or_null("UI/Root/FocusOverlay"),
+		"focus_bubble": main.get_node_or_null("UI/Root/FocusOverlay/FocusBubble"),
+		"tutorial_hand": main.get_node_or_null("UI/Root/KitTray/TutorialHand"),
+		"story_dim": main.get_node_or_null("UI/StoryPanelWorldDim"),
+		"building_card": main.world_marks_ui.bld_card if main.world_marks_ui else null,
+		"agent_task_row": main.get_node_or_null("UI/Root/AgentTaskPanel/body/TaskRowFood"),
+		"game_over_panel": main.get_node_or_null("UI/Root/PauseMenu/GameOverPanel"),
+		"game_over_oops": main.get_node_or_null("UI/Root/PauseMenu/GameOverPanel/Center/Card/Oops"),
 	}
 	var failed: Array = []
 	for key in checks:
@@ -38,6 +49,9 @@ func _run() -> void:
 			failed.append(key)
 	if main.get_node_or_null("PlayHudRoot") != null:
 		failed.append("PlayHudRoot_still_present")
+	var focus_overlay: CanvasItem = checks["focus_overlay"] as CanvasItem
+	if focus_overlay != null and not focus_overlay.visible:
+		failed.append("focus_overlay_hidden")
 	if not failed.is_empty():
 		push_error("probe_hud_scenes FAIL missing=%s" % ",".join(failed))
 		quit(1)

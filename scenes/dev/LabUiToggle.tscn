@@ -1,6 +1,12 @@
 [gd_scene format=3]
 
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
+[ext_resource type="FontFile" uid="uid://7g7n2foleg3o" path="res://resources/fonts/Calistoga-Regular.ttf" id="hud_font"]
+
 [node name="LabUiToggle" type="Button"]
+theme = ExtResource("hud_theme")
+texture_filter = 1
+theme_override_fonts/font = ExtResource("hud_font")
 z_index = 62
 anchors_preset = 1
 anchor_left = 1.0

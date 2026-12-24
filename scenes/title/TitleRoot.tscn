@@ -4,8 +4,11 @@
 [ext_resource type="PackedScene" path="res://scenes/title/TitleHud.tscn" id="2_dra2p"]
 [ext_resource type="PackedScene" path="res://scenes/title/SettingsMenu.tscn" id="3_pykvc"]
 [ext_resource type="PackedScene" path="res://scenes/title/VideoLibrary.tscn" id="4_mb3ws"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
 
 [node name="TitleRoot" type="Control" unique_id=2136263884]
+theme = ExtResource("hud_theme")
+texture_filter = 1
 unique_name_in_owner = true
 visible = false
 z_index = 70

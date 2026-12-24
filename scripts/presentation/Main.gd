@@ -49,12 +49,6 @@ const SAVE_FLASH_TIME := 1.6
 const TOAST_TIME := 2.8
 ## Tint for the price badge of an unaffordable market offer.
 const UNAFFORDABLE_BADGE_TINT := Color(1.35, 0.35, 0.32, 1.0)
-## Default UI font size for the HUD theme.
-const UI_FONT_SIZE := 16
-## Font color for disabled buttons in the HUD theme.
-const BUTTON_DISABLED_FONT_COLOR := Color(0.55, 0.45, 0.35)
-## Edge inset passed to the console side glyphs.
-const CONSOLE_GLYPH_EDGE := 2.0
 ## Frames of the console frame glyph animation (ui/console/frame_glyph/00.png ...).
 const CONSOLE_FRAME_GLYPHS := 7
 
@@ -266,8 +260,8 @@ var need_card: Control
 var need_fills: Array = []
 ## Need type icon TextureRect on the need card.
 var need_icon: TextureRect
-## Full-screen ColorRect for narrative glitch effects.
-var glitch_overlay: ColorRect
+## Full-screen Control for narrative glitch effects.
+var glitch_overlay: Control
 ## ShaderMaterial driving glitch overlay distortion.
 var glitch_mat: ShaderMaterial
 ## Shared Theme applied to HUD root controls and buttons.
@@ -704,6 +698,12 @@ func _process(delta: float) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	game_flow.sync_game_over()
 	if sim.game_over:
+		sim.view_rect = cam_rig.world_view()
+		sim.spatial.take_notes()
+		if dev_client != null:
+			dev_client.tick_shot()
+		world_boot.sync_world(self, cam_rig)
+		world_actor_sync.sync()
 		media.sync_zoom_audio(cam_rig.zoom_level)
 		return
 	if not sim.paused:
@@ -1044,21 +1044,7 @@ func _market_empty_row() -> Control:
 func _build_ui() -> void:
 	ui = get_node("UI") as CanvasLayer
 	var root: Control = ui.get_node("Root")
-	var theme := Theme.new()
-	var font := ui_assets.ui_font()
-	if font != null:
-		theme.default_font = font
-		theme.default_font_size = UI_FONT_SIZE
-	var panel := ui_assets.panel_style()
-	var slot := ui_assets.slot_style()
-	theme.set_stylebox("panel", "PanelContainer", panel)
-	theme.set_stylebox("normal", "Button", slot)
-	theme.set_stylebox("hover", "Button", slot)
-	theme.set_stylebox("pressed", "Button", slot)
-	theme.set_stylebox("disabled", "Button", slot)
-	theme.set_color("font_color", "Label", Color.WHITE)
-	theme.set_color("font_color", "Button", Color.WHITE)
-	theme.set_color("font_disabled_color", "Button", BUTTON_DISABLED_FONT_COLOR)
+	var theme: Theme = load("res://resources/ui/hud_theme.tres")
 	root.theme = theme
 	ui_theme = theme
 
@@ -1170,15 +1156,13 @@ func _build_ui() -> void:
 		story_panel.setup(self)
 	console_ui.capture_layout()
 	gaze_log.gui_input.connect(console_ui.on_console_input)
-	if gaze_log.get_node_or_null("side_glyph_l") == null:
-		console_ui.add_side_glyphs(gaze_log, CONSOLE_GLYPH_EDGE)
-		console_ui.add_corner_glyphs(gaze_log, 0)
+	console_ui.add_corner_glyphs(gaze_log, 0)
 	var gaze_scroll := gaze_text.get_v_scroll_bar()
 	gaze_scroll.modulate.a = 0.0
 	gaze_scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	world_marks_ui.build_marks()
-	world_marks_ui.bind_glitch(root.get_node("GlitchOverlay"))
+	world_marks_ui.bind_glitch(root.get_node("GlitchOverlay") as Control)
 
 	boot_seq = BootSequence.new()
 	boot_seq.setup(self, media, ui_assets)
@@ -1237,16 +1221,10 @@ func _build_ui() -> void:
 	game_flow.setup(
 		self,
 		media,
-		ui_assets,
-		_sandbox_resize,
-		_enter_loaded_game,
-		_start_new_game,
 		title.show_title,
-		_quit_game,
 		kit_toolbar.cancel_kit_drag,
 		kit_toolbar.set_kit_shown,
 		tool_controller.clear_tool_charge,
-		func(): return tool,
 		func(v: int): tool = v,
 	)
 	game_flow.bind_pause(root.get_node("PauseMenu"))
@@ -1283,7 +1261,10 @@ func _build_ui() -> void:
 ## and brings it back once the frame has shrunk away.
 func _sync_tutorial() -> void:
 	var live := dev_client != null and dev_client.live_shot()
-	if in_title or (ThrongletSimServer.testing and not live):
+	if in_title:
+		_set_hud_shown(false)
+		return
+	if ThrongletSimServer.testing and not live:
 		return
 	var tutorial: SimTutorial = ThrongletSimServer.tutorial
 	var hide: bool = focus_viewport.frame_up() or not tutorial.hud_shown()
@@ -1339,12 +1320,7 @@ func _enter_game() -> void:
 	title.title_root.visible = false
 	ThrongletSimServer.paused = false
 	prefs.apply_show_fps()
-
-
-## Enters a session loaded over the current one (checkpoint after game over).
-func _enter_loaded_game() -> void:
-	_reset_tutorial_marks()
-	_enter_game()
+	_set_hud_shown(true)
 
 
 ## Forgets which tutorial steps already panned the camera or opened the kit, so a

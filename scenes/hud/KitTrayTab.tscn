@@ -5,12 +5,15 @@
 [ext_resource type="Texture2D" uid="uid://c7i1drb336vq" path="res://resources/ui/toolbar/border.png" id="3_border"]
 [ext_resource type="Texture2D" uid="uid://buisd2a8bkhd4" path="res://resources/ui/toolbar/tab_care.png" id="4_icon"]
 [ext_resource type="Texture2D" uid="uid://bw13dartquevv" path="res://resources/ui/hud/new_item_badge.png" id="5_badge"]
+[ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/fonts/VT323-Regular.ttf" id="hud_font"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_cell"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_press"]
 
 [node name="KitTrayTab" type="Panel" unique_id=2034917643]
+theme = ExtResource("hud_theme")
 texture_filter = 1
 custom_minimum_size = Vector2(44, 44)
 theme_override_styles/panel = SubResource("StyleBoxEmpty_cell")
@@ -74,6 +77,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Press" type="Button" parent="." unique_id=2077750218]
+theme_override_fonts/font = ExtResource("hud_font")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

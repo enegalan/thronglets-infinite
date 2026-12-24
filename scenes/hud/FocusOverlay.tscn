@@ -4,9 +4,12 @@
 [ext_resource type="Texture2D" uid="uid://bmuqjppmaufmu" path="res://resources/ui/tutorial/wood_frame.png" id="2_woodfrm"]
 [ext_resource type="Texture2D" uid="uid://drv1of4hv7mbh" path="res://resources/ui/tutorial/sign_plank.png" id="3_sign"]
 [ext_resource type="Texture2D" uid="uid://8itu35ehewr1" path="res://resources/ui/tutorial/sign_arrow.png" id="4_arrow"]
-[ext_resource type="FontFile" uid="uid://c3h8lokyktis" path="res://resources/fonts/PerfectDOSVGA437.ttf" id="5_font"]
+[ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/fonts/VT323-Regular.ttf" id="5_font"]
 [ext_resource type="Script" path="res://scripts/presentation/hud/cinematic_preview.gd" id="6_preview"]
 [ext_resource type="PackedScene" path="res://scenes/hud/Console.tscn" id="7_console"]
+[ext_resource type="PackedScene" path="res://scenes/hud/FocusBubble.tscn" id="8_bubble"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
+[ext_resource type="FontFile" uid="uid://7g7n2foleg3o" path="res://resources/fonts/Calistoga-Regular.ttf" id="hud_font"]
 
 [sub_resource type="Shader" id="Shader_m0wa3"]
 code = "shader_type canvas_item;
@@ -47,6 +50,8 @@ texture_margin_right = 20.0
 texture_margin_bottom = 39.0
 
 [node name="FocusOverlay" type="Control" unique_id=2130795026]
+theme = ExtResource("hud_theme")
+texture_filter = 1
 unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 15
@@ -119,6 +124,7 @@ unique_name_in_owner = true
 layer = -1
 
 [node name="FocusStars" type="TextureRect" parent="FocusBox/FocusPort/FocusSky" unique_id=231820094]
+theme = ExtResource("hud_theme")
 unique_name_in_owner = true
 anchors_preset = 15
 anchor_right = 1.0
@@ -172,6 +178,7 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_a6xwh")
 
 [node name="Label" type="Label" parent="WoodFrameRect" unique_id=1212433418]
+theme_override_fonts/font = ExtResource("hud_font")
 layout_mode = 0
 anchor_right = 1.0
 offset_bottom = 18.0
@@ -219,7 +226,7 @@ theme_override_colors/font_focus_color = Color(0.1, 0.07, 0.04, 1)
 theme_override_colors/font_pressed_color = Color(0.1, 0.07, 0.04, 1)
 theme_override_colors/font_hover_color = Color(0.1, 0.07, 0.04, 1)
 theme_override_fonts/font = ExtResource("5_font")
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxTexture_sign")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_sign")
 theme_override_styles/hover = SubResource("StyleBoxTexture_sign")
@@ -258,6 +265,7 @@ mouse_filter = 2
 color = Color(0.7, 0.35, 0.9, 0)
 
 [node name="Label" type="Label" parent="TalkConsoleRect" unique_id=35988953]
+theme_override_fonts/font = ExtResource("hud_font")
 layout_mode = 0
 anchor_right = 1.0
 offset_bottom = 18.0
@@ -282,6 +290,7 @@ mouse_filter = 2
 color = Color(0.2, 0.55, 0.85, 0)
 
 [node name="Label" type="Label" parent="TalkPanelRect"]
+theme_override_fonts/font = ExtResource("hud_font")
 layout_mode = 0
 anchor_right = 1.0
 offset_bottom = 18.0
@@ -295,3 +304,6 @@ horizontal_alignment = 1
 visible = false
 z_index = 41
 mouse_filter = 2
+
+[node name="FocusBubble" parent="." instance=ExtResource("8_bubble")]
+layout_mode = 0

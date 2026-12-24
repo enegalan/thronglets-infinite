@@ -504,26 +504,17 @@ func _draw_log_bone() -> void:
 
 
 func _place_prop_scene(name: String, at: Vector2) -> void:
-	var icon := TextureRect.new()
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.size = Vector2(48, 48)
-	icon.texture = _prop_tex(name)
-	icon.position = Vector2(_stage.size.x * at.x - 24.0, _stage.size.y * at.y - 24.0)
-	_scene_root.add_child(icon)
+	var prop: Control = PROP_SCENE.instantiate()
+	(prop.get_node("Icon") as TextureRect).texture = _prop_tex(name)
+	prop.size = Vector2(48, 48)
+	prop.position = Vector2(_stage.size.x * at.x - 24.0, _stage.size.y * at.y - 24.0)
+	_scene_root.add_child(prop)
 
 
 func _set_world_dim(on: bool) -> void:
 	if host == null or host.ui == null:
 		return
 	if _world_dim == null:
-		_world_dim = ColorRect.new()
-		_world_dim.name = "StoryPanelWorldDim"
-		_world_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_world_dim.color = Color(0, 0, 0, 1)
-		_world_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-		_world_dim.z_index = 28
-		host.ui.add_child(_world_dim)
-		host.ui.move_child(_world_dim, 0)
-	_world_dim.visible = on
+		_world_dim = host.ui.get_node_or_null("StoryPanelWorldDim") as ColorRect
+	if _world_dim != null:
+		_world_dim.visible = on

@@ -12,9 +12,6 @@ const POP_FACES := {
 	"trance": "res://resources/ui/faces/trance.png",
 }
 
-## Default menu text ink (dark brown).
-const MENU_INK := Color(0.28, 0.14, 0.05)
-
 ## Speech bubble nine-patch slice on left/right/top edges (px).
 const BUBBLE_TEX_MARGIN := 8
 ## Speech bubble bottom slice, taller to keep the tail intact (px).
@@ -60,44 +57,20 @@ func tex_rgba(path: String) -> Texture2D:
 	return t
 
 
-## Primary pixel UI font with fallbacks.
+## Primary UI font with fallbacks.
 func ui_font() -> FontFile:
-	var font := FontFile.new()
-	font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
-	font.hinting = TextServer.HINTING_NONE
-	font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
-	font.oversampling = 1.0
-	font.allow_system_fallback = false
-	if font.load_dynamic_font("res://resources/fonts/VT323-Regular.ttf") == OK:
+	var font := load("res://resources/fonts/VT323-Regular.ttf") as FontFile
+	if font != null:
 		return font
-	font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
-	font.allow_system_fallback = true
-	if font.load_dynamic_font("res://resources/fonts/aline_font.ttf") == OK:
-		return font
-	return null
+	return load("res://resources/fonts/Calistoga-Regular.ttf") as FontFile
 
 
-## DOS-style boot screen font, else [method ui_font].
+## Boot, settings, and video-library font, else [method ui_font].
 func dos_font() -> FontFile:
-	var font := FontFile.new()
-	font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
-	font.hinting = TextServer.HINTING_NONE
-	font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
-	if font.load_dynamic_font("res://resources/fonts/PerfectDOSVGA437.ttf") == OK:
+	var font := load("res://resources/fonts/PerfectDOSVGA437.ttf") as FontFile
+	if font != null:
 		return font
 	return ui_font()
-
-
-## Large framed panel style for dialogs.
-func panel_style() -> StyleBoxTexture:
-	var style := box_style("res://resources/ui/common/frame_9patch.png", 8, 8)
-	style.content_margin_top = 14
-	return style
-
-
-## Inventory slot frame style.
-func slot_style() -> StyleBoxTexture:
-	return box_style("res://resources/ui/common/slot.png", 4, 3)
 
 
 ## Nine-patch box from [param path] with edge and padding.
@@ -109,13 +82,6 @@ func box_style(path: String, edge: int, pad: int) -> StyleBoxTexture:
 	style.texture_margin_top = edge
 	style.texture_margin_bottom = edge
 	style.set_content_margin_all(pad)
-	return style
-
-
-## Speech bubble panel style (frame 0).
-func speech_bubble_style() -> StyleBoxTexture:
-	var style := box_style("res://resources/ui/hud/speech_bubble/00.png", BUBBLE_PAD, BUBBLE_PAD)
-	bubble_margins(style, 0)
 	return style
 
 

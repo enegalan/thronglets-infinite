@@ -1,9 +1,13 @@
 [gd_scene format=4 uid="uid://d1wjpbshis3l6"]
 
 [ext_resource type="FontFile" uid="uid://c3h8lokyktis" path="res://resources/fonts/PerfectDOSVGA437.ttf" id="1_font"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
 
 [node name="BootChrome" type="Control" unique_id=1662013987]
+theme = ExtResource("hud_theme")
+texture_filter = 1
 unique_name_in_owner = true
+custom_minimum_size = Vector2(640, 360)
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,7 +16,6 @@ mouse_filter = 2
 
 [node name="DosRoot" type="Control" parent="." unique_id=2053399794]
 unique_name_in_owner = true
-visible = false
 z_index = 72
 anchors_preset = 0
 anchor_right = 1.0
@@ -32,9 +35,26 @@ layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 16.0
-offset_top = 12.0
-offset_right = -72.0
-offset_bottom = -28.0
+offset_top = 4.0
+offset_right = -16.0
+offset_bottom = -4.0
 theme_override_colors/font_color = Color(0.35, 1, 0.4, 1)
 theme_override_fonts/font = ExtResource("1_font")
+theme_override_constants/line_spacing = 0
 theme_override_font_sizes/font_size = 16
+text = "> imgmount c TUCK96.IMG
+> Se montó la unidad C en la ruta de acceso c:\\usuarios\\tuck\\escritorio\\herramientas\\tuck96.img
+
+> boot -l c
+ Iniciando desde unidad C...
+> Inicializando TS-DOZ
+
+> HIMEM está haciendo una prueba de la memoria extendida...
+
+> dir
+> TROPELES      COM     2826     08-01-96
+> NOHZDYVE        COM     1312     08-01-96
+> TSOFT_EDITOR    COM     8897     08-01-96
+
+> run ./TROPELES"
+autowrap_mode = 1

@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" uid="uid://6fxjbifg8xy6" path="res://scenes/hud/KitTrayCell.tscn" id="3_cell"]
 [ext_resource type="Texture2D" uid="uid://clnq1gllr76o2" path="res://resources/ui/toolbar/hide.png" id="9_hide"]
 [ext_resource type="Texture2D" uid="uid://dfy81wbfufoby" path="res://resources/ui/toolbar/tray.png" id="10_tray"]
+[ext_resource type="PackedScene" path="res://scenes/hud/TutorialHand.tscn" id="11_hand"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tabs"]
 
@@ -21,6 +23,8 @@ texture_margin_right = 5.0
 texture_margin_bottom = 5.0
 
 [node name="KitTray" type="Control" unique_id=1862612407]
+theme = ExtResource("hud_theme")
+texture_filter = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(640, 360)
 layout_mode = 3
@@ -41,7 +45,7 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -150.0
+offset_left = -148.0
 offset_top = -91.0
 offset_right = -60.0
 offset_bottom = -47.0
@@ -59,7 +63,9 @@ layout_mode = 2
 slotted = true
 
 [node name="TabTools" parent="KitTabRow/KitTabs" unique_id=241739427 instance=ExtResource("2_tab")]
+custom_minimum_size = Vector2(44, 40)
 layout_mode = 2
+size_flags_vertical = 8
 
 [node name="KitPanel" type="PanelContainer" parent="." unique_id=167997957]
 unique_name_in_owner = true
@@ -69,7 +75,7 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -214.0
+offset_left = -190.0
 offset_top = -52.0
 offset_right = -60.0
 offset_bottom = -8.0
@@ -119,3 +125,7 @@ mouse_filter = 2
 texture = ExtResource("9_hide")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="TutorialHand" parent="." unique_id=740585597 instance=ExtResource("11_hand")]
+visible = true
+layout_mode = 0

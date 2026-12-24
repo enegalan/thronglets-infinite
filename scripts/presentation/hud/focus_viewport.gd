@@ -32,8 +32,6 @@ const BUBBLE_FLAT_T := 0.13
 const BUBBLE_FLAT := 0.15
 ## Tutorial bubble tip height above the subject's feet (iso px, scaled by the focus zoom).
 const BUBBLE_TIP_LIFT := 16.0
-## Tutorial bubble glyph size (screen px).
-const BUBBLE_GLYPH := Vector2(20, 20)
 ## Tutorial bubble minimum size (screen px).
 const BUBBLE_MIN := Vector2(46, 38)
 ## Tutorial bubble frame animation step (ms), as world bubbles.
@@ -282,14 +280,10 @@ func sync_focus(delta: float) -> void:
 		_hide_bubble()
 
 
-## Builds the tappable tutorial bubble under [param parent]; taps go to [param on_tap].
+## Binds FocusBubble.tscn under [param parent]; taps go to [param on_tap].
 func build_bubble(parent: Control, on_tap: Callable) -> void:
-	bubble = PanelContainer.new()
-	bubble.visible = false
-	# Over the framed world (FocusBox 31, added before it) but under the frame (32).
-	bubble.z_index = 31
-	bubble.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	bubble.add_theme_stylebox_override("panel", host.ui_assets.speech_bubble_style())
+	bubble = parent.get_node("FocusBubble") as PanelContainer
+	bubble_glyph = bubble.get_node("Row/Glyph") as TextureRect
 	bubble.gui_input.connect(
 		func(event: InputEvent) -> void:
 			var mouse := event as InputEventMouseButton
@@ -301,22 +295,6 @@ func build_bubble(parent: Control, on_tap: Callable) -> void:
 				bubble.accept_event()
 				on_tap.call()
 	)
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	bubble.add_child(row)
-	bubble_glyph = TextureRect.new()
-	bubble_glyph.custom_minimum_size = BUBBLE_GLYPH
-	bubble_glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bubble_glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	bubble_glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(bubble_glyph)
-	var arrow := TextureRect.new()
-	arrow.texture = host.ui_assets.tex("res://resources/ui/tutorial/sign_arrow.png")
-	arrow.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(arrow)
-	parent.add_child(bubble)
 
 
 ## Pops the tutorial bubble in over the subject and keeps it on the subject's head.

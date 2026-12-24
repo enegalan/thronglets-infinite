@@ -45,7 +45,8 @@ func _init(sim_ref) -> void:
 
 
 ## Sets up a freshly spawned starter egg [param it] in the sky.
-func prime(it: Dictionary) -> void:
+## [param intro] plays the first-run glitch; a wipe egg skips it.
+func prime(it: Dictionary, intro: bool = true) -> void:
 	it.fixed = true
 	it.air = sim.EGG_FALL
 	it.fall = 0.0
@@ -57,7 +58,8 @@ func prime(it: Dictionary) -> void:
 	it.inside = 0.0
 	it.shell = 0.0
 	it.hop = -1
-	sim.glitch_t = maxf(sim.glitch_t, INTRO_GLITCH_T)
+	if intro:
+		sim.glitch_t = maxf(sim.glitch_t, INTRO_GLITCH_T)
 
 
 ## True while egg [param it] still takes taps.
@@ -84,14 +86,14 @@ func tap(it: Dictionary) -> void:
 
 
 ## Starts hatching egg [param it]: the thronglet peeks out first, then hops out.
-## A colony that already has thronglets only gets the empty shell.
+## A colony that still has living thronglets only gets the empty shell.
 func hatch(it: Dictionary) -> void:
 	if it.is_empty() or it.dead:
 		return
 	it.hatch = maxi(int(it.get("hatch", 0)), int(it.get("need", sim.EGG_NEED)))
 	if sim.hand_id == int(it.id):
 		sim.hand_id = -1
-	if sim.peak > 0 or sim.living > 0:
+	if sim.living > 0:
 		it.shell = SHELL_T
 		return
 	it.inside = INSIDE_T
@@ -148,7 +150,7 @@ func _tick_fall(it: Dictionary, dt: float) -> void:
 ## The thronglet leaves the shell: spawn it and start the hop.
 func _born(it: Dictionary) -> void:
 	it.shell = SHELL_T
-	if sim.peak > 0 or sim.living > 0:
+	if sim.living > 0:
 		return
 	var x = float(it.x)
 	var y = float(it.y)

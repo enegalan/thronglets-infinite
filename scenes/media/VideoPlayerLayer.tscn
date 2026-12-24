@@ -1,14 +1,16 @@
 [gd_scene format=4]
 
 [ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/fonts/VT323-Regular.ttf" id="1_font"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
 
 [node name="VideoPlayerLayer" type="CanvasLayer" unique_id=1616850687]
 unique_name_in_owner = true
 layer = 1000
 
 [node name="Plate" type="ColorRect" parent="." unique_id=601473727]
+theme = ExtResource("hud_theme")
 unique_name_in_owner = true
-visible = false
+custom_minimum_size = Vector2(640, 360)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -17,30 +19,41 @@ color = Color(0, 0, 0, 1)
 
 [node name="VideoPlayer" type="VideoStreamPlayer" parent="." unique_id=2023076402]
 unique_name_in_owner = true
-visible = false
 z_index = 80
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 expand = true
 
-[node name="CaptionsLabel" type="Label" parent="." unique_id=35275742]
+[node name="CaptionPlate" type="ColorRect" parent="." unique_id=601473728]
 unique_name_in_owner = true
-visible = false
+z_index = 89
+offset_left = 200.0
+offset_top = 318.0
+offset_right = 440.0
+offset_bottom = 346.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="CaptionsLabel" type="Label" parent="CaptionPlate" unique_id=35275742]
+theme = ExtResource("hud_theme")
+unique_name_in_owner = true
 z_index = 90
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 80.0
-offset_top = -160.0
-offset_right = -80.0
-offset_bottom = -48.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 6
+theme_override_constants/outline_size = 0
+text = "Subtítulo de ejemplo"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3

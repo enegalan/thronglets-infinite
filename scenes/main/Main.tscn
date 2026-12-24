@@ -14,61 +14,33 @@
 [ext_resource type="PackedScene" path="res://scenes/hud/PauseMenu.tscn" id="10_pause"]
 [ext_resource type="PackedScene" path="res://scenes/title/TitleRoot.tscn" id="11_title"]
 [ext_resource type="PackedScene" uid="uid://d1wjpbshis3l6" path="res://scenes/boot/BootOpening.tscn" id="12_boot"]
-[ext_resource type="Texture2D" uid="uid://bdgs6oyqo8vyn" path="res://resources/ui/hud/save_disk.png" id="13_save"]
-[ext_resource type="Texture2D" uid="uid://bkw0j3vkimp48" path="res://resources/ui/hud/thronglet_counter.png" id="14_ring"]
-[ext_resource type="Texture2D" uid="uid://bfskw2al77t20" path="res://resources/ui/faces/base.png" id="15_face"]
-[ext_resource type="Texture2D" uid="uid://c1vwx7dmaoxhm" path="res://resources/ui/hud/gem_frame.png" id="16_gemf"]
-[ext_resource type="Texture2D" uid="uid://oiv2t6l46dxg" path="res://resources/ui/hud/gem_icon.png" id="17_gemi"]
-[ext_resource type="Texture2D" uid="uid://dxfbt7n83io82" path="res://resources/ui/hud/goal_tag.png" id="18_tag"]
-[ext_resource type="Texture2D" uid="uid://gmwpivr42hqc" path="res://resources/ui/hud/goal_body.png" id="19_body"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_goal_outer"]
-content_margin_left = 3.0
-content_margin_top = 3.0
-content_margin_right = 3.0
-content_margin_bottom = 3.0
-bg_color = Color(0, 0, 0, 0)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 1, 1, 1)
-shadow_color = Color(0.22, 0.22, 0.2, 0.7)
-shadow_size = 2
-shadow_offset = Vector2(3, 3)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_goal_cyan"]
-content_margin_left = 2.0
-content_margin_top = 2.0
-content_margin_right = 2.0
-content_margin_bottom = 2.0
-bg_color = Color(0, 0, 0, 0)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.34509805, 0.7529412, 0.84705883, 1)
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_goal_tag"]
-content_margin_left = 3.0
-content_margin_top = 3.0
-content_margin_right = 3.0
-content_margin_bottom = 3.0
-texture = ExtResource("18_tag")
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_goal_body"]
-content_margin_left = 3.0
-content_margin_top = 3.0
-content_margin_right = 3.0
-content_margin_bottom = 3.0
-texture = ExtResource("19_body")
+[ext_resource type="PackedScene" path="res://scenes/hud/PlayHudTop.tscn" id="13_hudtop"]
+[ext_resource type="PackedScene" path="res://scenes/hud/SaveIcon.tscn" id="14_saveicon"]
+[ext_resource type="PackedScene" path="res://scenes/hud/Toast.tscn" id="15_toast"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
+[ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/fonts/VT323-Regular.ttf" id="hud_font"]
 
 [node name="Main" type="Node2D" unique_id=428007747]
+texture_filter = 1
 script = ExtResource("1_main")
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=1401685623]
 
+[node name="StoryPanelWorldDim" type="ColorRect" parent="UI"]
+theme = ExtResource("hud_theme")
+visible = false
+z_index = 28
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
 [node name="Root" type="Control" parent="UI" unique_id=245753439]
+theme = ExtResource("hud_theme")
+texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -77,180 +49,11 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="HudTop" type="Control" parent="UI/Root" unique_id=687293282]
-anchors_preset = 0
-mouse_filter = 2
-
-[node name="HudCluster" type="HBoxContainer" parent="UI/Root/HudTop" unique_id=1517382564]
+[node name="HudTop" parent="UI/Root" instance=ExtResource("13_hudtop")]
 layout_mode = 0
-offset_left = 6.0
-offset_top = 6.0
-offset_right = 6.0
-offset_bottom = 6.0
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="TopRow" type="HBoxContainer" parent="UI/Root/HudTop/HudCluster" unique_id=1100215873]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
-alignment = 1
-
-[node name="Badge" type="Control" parent="UI/Root/HudTop/HudCluster/TopRow" unique_id=387783363]
-custom_minimum_size = Vector2(60, 60)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Ring" type="TextureRect" parent="UI/Root/HudTop/HudCluster/TopRow/Badge" unique_id=1316237498]
-texture_filter = 2
-custom_minimum_size = Vector2(60, 60)
-layout_mode = 0
-offset_right = 60.0
-offset_bottom = 60.0
-mouse_filter = 2
-texture = ExtResource("14_ring")
-expand_mode = 1
-stretch_mode = 2
-
-[node name="PopFace" type="TextureRect" parent="UI/Root/HudTop/HudCluster/TopRow/Badge" unique_id=1403208004]
-texture_filter = 2
-layout_mode = 0
-offset_left = 22.0
-offset_top = 17.0
-offset_right = 38.0
-offset_bottom = 30.0
-mouse_filter = 2
-texture = ExtResource("15_face")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="PopLabel" type="Label" parent="UI/Root/HudTop/HudCluster/TopRow/Badge" unique_id=627331036]
-layout_mode = 0
-offset_top = 29.0
-offset_right = 60.0
-offset_bottom = 52.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 14
-horizontal_alignment = 1
-
-[node name="GemPanel" type="Control" parent="UI/Root/HudTop/HudCluster/TopRow" unique_id=964638895]
-visible = false
-texture_filter = 1
-custom_minimum_size = Vector2(96, 36)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-
-[node name="GemBg" type="NinePatchRect" parent="UI/Root/HudTop/HudCluster/TopRow/GemPanel" unique_id=523595072]
-texture_filter = 1
-layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-texture = ExtResource("16_gemf")
-patch_margin_left = 17
-patch_margin_top = 5
-patch_margin_right = 19
-patch_margin_bottom = 5
-
-[node name="GemRow" type="HBoxContainer" parent="UI/Root/HudTop/HudCluster/TopRow/GemPanel" unique_id=352014990]
-layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 10.0
-offset_right = -14.0
-mouse_filter = 2
-theme_override_constants/separation = 10
-alignment = 1
-
-[node name="GemIconSlot" type="CenterContainer" parent="UI/Root/HudTop/HudCluster/TopRow/GemPanel/GemRow" unique_id=158901101]
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-
-[node name="GemIcon" type="TextureRect" parent="UI/Root/HudTop/HudCluster/TopRow/GemPanel/GemRow/GemIconSlot" unique_id=668714041]
-texture_filter = 1
-custom_minimum_size = Vector2(17, 18)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("17_gemi")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="GemLabelSlot" type="CenterContainer" parent="UI/Root/HudTop/HudCluster/TopRow/GemPanel/GemRow" unique_id=1735970397]
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-
-[node name="GemLabel" type="Label" parent="UI/Root/HudTop/HudCluster/TopRow/GemPanel/GemRow/GemLabelSlot" unique_id=362107432]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/line_spacing = -2
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 18
-text = "0"
-vertical_alignment = 1
-
-[node name="TaskPanel" type="Control" parent="UI/Root/HudTop/HudCluster" unique_id=1337457647]
-custom_minimum_size = Vector2(380, 34)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-
-[node name="GoalPanel" type="PanelContainer" parent="UI/Root/HudTop/HudCluster/TaskPanel" unique_id=1085171846]
-layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = -34.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_goal_outer")
-
-[node name="CyanPanel" type="PanelContainer" parent="UI/Root/HudTop/HudCluster/TaskPanel/GoalPanel" unique_id=1617412214]
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_goal_cyan")
-
-[node name="GoalRow" type="HBoxContainer" parent="UI/Root/HudTop/HudCluster/TaskPanel/GoalPanel/CyanPanel" unique_id=1090657205]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 0
-
-[node name="TagPanel" type="PanelContainer" parent="UI/Root/HudTop/HudCluster/TaskPanel/GoalPanel/CyanPanel/GoalRow" unique_id=1075446813]
-custom_minimum_size = Vector2(56, 0)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_goal_tag")
-
-[node name="TagLabel" type="Label" parent="UI/Root/HudTop/HudCluster/TaskPanel/GoalPanel/CyanPanel/GoalRow/TagPanel" unique_id=1198919364]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.188, 0.322, 0.416, 1)
-theme_override_font_sizes/font_size = 13
-text = "TAREA"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="BodyPanel" type="PanelContainer" parent="UI/Root/HudTop/HudCluster/TaskPanel/GoalPanel/CyanPanel/GoalRow" unique_id=125730281]
-custom_minimum_size = Vector2(280, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_goal_body")
-
-[node name="GoalLabel" type="Label" parent="UI/Root/HudTop/HudCluster/TaskPanel/GoalPanel/CyanPanel/GoalRow/BodyPanel" unique_id=1868233268]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.188, 0.322, 0.416, 1)
-theme_override_font_sizes/font_size = 13
-vertical_alignment = 1
 
 [node name="FpsLabel" type="Label" parent="UI/Root" unique_id=1803708720]
+theme_override_fonts/font = ExtResource("hud_font")
 visible = false
 z_index = 5
 layout_mode = 0
@@ -266,25 +69,19 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 14
 
-[node name="Toast" type="Label" parent="UI/Root" unique_id=651119653]
-visible = false
+[node name="Toast" parent="UI/Root" instance=ExtResource("15_toast")]
 layout_mode = 0
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -160.0
-offset_top = 44.0
-offset_right = 160.0
-grow_horizontal = 2
-horizontal_alignment = 1
 
 [node name="KitTray" parent="UI/Root" unique_id=564212880 instance=ExtResource("3_kit")]
 layout_mode = 1
 
 [node name="Hint" type="Label" parent="UI/Root" unique_id=155708848]
+theme_override_fonts/font = ExtResource("hud_font")
 visible = false
 layout_mode = 0
 
 [node name="ResLabel" type="Label" parent="UI/Root" unique_id=410665497]
+theme_override_fonts/font = ExtResource("hud_font")
 visible = false
 layout_mode = 0
 
@@ -307,10 +104,10 @@ layout_mode = 0
 layout_mode = 1
 
 [node name="FocusOverlay" parent="UI/Root" unique_id=1872614889 instance=ExtResource("7_focus")]
-visible = false
 layout_mode = 1
 
 [node name="CinematicDebugLabel" type="Label" parent="UI/Root" unique_id=561525266]
+theme_override_fonts/font = ExtResource("hud_font")
 visible = false
 z_index = 50
 layout_mode = 0
@@ -335,28 +132,20 @@ layout_mode = 0
 layout_mode = 1
 
 [node name="GlitchOverlay" parent="UI/Root" unique_id=1162308652 instance=ExtResource("9_glitch")]
-layout_mode = 0
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="PauseMenu" parent="UI/Root" unique_id=1214493143 instance=ExtResource("10_pause")]
 layout_mode = 1
 anchors_preset = 15
 
-[node name="SaveIcon" type="TextureRect" parent="UI/Root" unique_id=143256329]
-visible = false
-z_index = 42
-texture_filter = 1
+[node name="SaveIcon" parent="UI/Root" instance=ExtResource("14_saveicon")]
 layout_mode = 0
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -54.0
-offset_top = 4.0
-offset_right = -32.0
-offset_bottom = 28.0
-grow_horizontal = 0
-mouse_filter = 2
-texture = ExtResource("13_save")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="TitleRoot" parent="UI/Root" unique_id=528966631 instance=ExtResource("11_title")]
 layout_mode = 1
@@ -366,3 +155,6 @@ anchors_preset = 15
 layout_mode = 1
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="DosRoot" parent="UI/Root/BootChrome"]
+visible = false

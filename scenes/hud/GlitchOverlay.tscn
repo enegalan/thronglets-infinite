@@ -1,16 +1,53 @@
 [gd_scene format=3]
 
 [ext_resource type="Shader" path="res://resources/shaders/fullscreen_glitch.gdshader" id="1_s45ji"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_xmunv"]
 shader = ExtResource("1_s45ji")
-shader_parameter/intensity = null
+shader_parameter/intensity = 1.0
 
-[node name="GlitchOverlay" type="ColorRect" unique_id=374473402]
+[sub_resource type="Gradient" id="Gradient_preview"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.12, 0.55, 0.22, 1, 0.08, 0.12, 0.18, 1, 0.72, 0.18, 0.42, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_preview"]
+gradient = SubResource("Gradient_preview")
+width = 160
+height = 90
+fill_from = Vector2(0, 0)
+fill_to = Vector2(1, 1)
+
+[node name="GlitchOverlay" type="Control" unique_id=374473402]
+theme = ExtResource("hud_theme")
+texture_filter = 1
 unique_name_in_owner = true
-visible = false
 z_index = 31
-material = SubResource("ShaderMaterial_xmunv")
+custom_minimum_size = Vector2(640, 360)
 anchor_right = 1.0
 anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Preview" type="TextureRect" parent="."]
+texture_filter = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_preview")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BackBufferCopy" type="BackBufferCopy" parent="."]
+copy_mode = 2
+
+[node name="Rect" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_xmunv")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2

@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" uid="uid://bij6pumlskmpq" path="res://resources/ui/console/border_corner.png" id="4_corner"]
 [ext_resource type="Texture2D" uid="uid://bbkxrg8cqdfdt" path="res://resources/ui/console/border_left.png" id="5_left"]
 [ext_resource type="Texture2D" uid="uid://ds16axeospq0o" path="res://resources/ui/console/border_right.png" id="6_right"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
+[ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/fonts/VT323-Regular.ttf" id="hud_font"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_border"]
 texture = ExtResource("2_border")
@@ -34,6 +36,8 @@ border_width_right = 1
 border_width_bottom = 1
 
 [node name="DiscoveryWindow" type="Control"]
+theme = ExtResource("hud_theme")
+texture_filter = 1
 z_index = 42
 layout_mode = 3
 anchors_preset = 15
@@ -78,6 +82,7 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_aug")
 
 [node name="Text" type="Label" parent="Dock/Burst/Prompt"]
+theme_override_fonts/font = ExtResource("hud_font")
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 
@@ -94,6 +99,7 @@ metadata/rows = 4
 metadata/delay = 0.0
 
 [node name="Text" type="Label" parent="Dock/Burst/Aug1"]
+theme_override_fonts/font = ExtResource("hud_font")
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 
@@ -110,6 +116,7 @@ metadata/rows = 1
 metadata/delay = 0.13
 
 [node name="Text" type="Label" parent="Dock/Burst/Aug2"]
+theme_override_fonts/font = ExtResource("hud_font")
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 
@@ -126,6 +133,7 @@ metadata/rows = 6
 metadata/delay = 0.23
 
 [node name="Text" type="Label" parent="Dock/Burst/Aug3"]
+theme_override_fonts/font = ExtResource("hud_font")
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 
@@ -142,6 +150,7 @@ metadata/rows = 3
 metadata/delay = 0.4
 
 [node name="Text" type="Label" parent="Dock/Burst/Aug4"]
+theme_override_fonts/font = ExtResource("hud_font")
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 
@@ -159,6 +168,7 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_noise")
 
 [node name="Line" type="RichTextLabel" parent="Dock/Window/Panel"]
+theme_override_fonts/normal_font = ExtResource("hud_font")
 custom_minimum_size = Vector2(152, 0)
 layout_mode = 2
 mouse_filter = 2
