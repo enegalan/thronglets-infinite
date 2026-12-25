@@ -61,11 +61,10 @@ const FACTORY_PROCESS_TIME := 8.0
 ## Duration of one Mk II factory smelt cycle.
 const FACTORY_PROCESS_TIME2 := 4.0
 ## Gems a Mk I factory pays per ore unit, indexed by ore grade (Catalog.ORE_GRADE_*).
-## The original pays +50 for green ore on a Mk I and +1500 for gold ore on a Mark II.
 const FACTORY_ORE_PAY := [0, 10, 50, 150, 500]
-## Mark II pay over Mk I for the same ore (+50 → +500 for green ore in the original).
+## Mark II pay over Mk I for the same ore.
 const FACTORY2_PAY_MULT := 10
-## Chance that a finished factory cycle spills goo (was always on; too aggressive).
+## Chance that a finished factory cycle spills goo.
 const FACTORY_GOO_CHANCE := 0.025
 ## Ore units stored on one factory. Caps the pile array and the drawn stack.
 const FACTORY_QUEUE_CAP := 120
@@ -150,8 +149,6 @@ var unlock_serial := 0
 var ethics: Array = []
 ## Helper that owns slots, autosave, and sandbox files.
 var save_system: SaveSystem
-## Transient Spanish toast strings shown in the HUD.
-var notes: Array = []
 ## Sound ids to play on the next audio pump.
 var sfx_queue: Array = []
 ## Remaining cooldown before another voice line may start.
@@ -333,8 +330,6 @@ var _mood_freak := 0
 var frame_i := 0
 ## World rectangle currently visible to the client camera.
 var view_rect := Rect2()
-## Population cap warning has already been shown to the player.
-var cap_told := false
 
 ## World X coordinates per thronglet slot.
 var pos_x := PackedFloat32Array()
@@ -425,7 +420,7 @@ var paused := false
 ## Colony wipe state blocking normal play.
 var game_over := false
 ## Radius to pair thronglets for talk or sing peer beats.
-const PEER_R := 40.0
+const PEER_R := 25.0
 ## Radius within which agents react to a violent death.
 const REACT_KILL_R := 72.0
 ## Length of the death-shock reaction animation.

@@ -167,7 +167,7 @@ func _finish() -> void:
 func _act(what: String) -> void:
 	match what:
 		"part_two":
-			sim.island_gen.expand_super_island(true, false)
+			sim.island_gen.expand_super_island(false)
 		"grant_axe":
 			sim.dialogue._grant("axe")
 		"grant_flower":

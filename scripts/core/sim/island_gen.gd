@@ -310,15 +310,13 @@ func clear_spawn() -> void:
 
 ## Raises land tier, rebuilds shape, and may trigger part-two narrative. With
 ## [param talk_market] false the market opens without its talk (SimStory opens it).
-func expand_super_island(announce: bool = true, talk_market: bool = true) -> void:
+func expand_super_island(talk_market: bool = true) -> void:
 	var first: bool = not sim.part_two
 	# Grow the main island.
 	sim.land_tier = maxi(sim.land_tier, SUPER_ISLAND_TIER)
-	var added: int = shape_island()
+	shape_island()
 	if first:
-		sim.dialogue._enter_part_two("LA ISLA CRECE Y SE ABRE UN NUEVO CAMINO.", talk_market)
-	elif announce and added > 0:
-		sim.notes.append("LA ISLA CRECE.")
+		sim.dialogue._enter_part_two(talk_market)
 
 
 ## Counts ore features already placed on a chunk.

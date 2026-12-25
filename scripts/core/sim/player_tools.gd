@@ -152,10 +152,6 @@ func use_tool(tool: int, x: float, y: float) -> void:
 	if Catalog.TOOL_DROPS.has(tool):
 		sim.dialogue._know_count()
 		_drop_loose(int(Catalog.TOOL_DROPS[tool]), x, y, 1)
-	elif tool == Catalog.TOOL_SPONGE:
-		sim.notes.append("MANTEN LA ESPONJA Y FROTA PARA LAVAR.")
-	elif tool == Catalog.TOOL_MOP:
-		sim.notes.append("MANTEN LA FREGONA Y FROTA PARA LIMPIAR.")
 	elif tool == Catalog.TOOL_AXE:
 		_tool_axe(x, y)
 	elif tool == Catalog.TOOL_HAMMER:
@@ -200,7 +196,6 @@ func _drop_loose(kind: int, x: float, y: float, value: int) -> void:
 			and (not _can_drop(at.x, at.y) or sim.item_physics.obstacle_blocked(at.x, at.y))
 		)
 	):
-		sim.notes.append("AHI NO.")
 		sim.sfx_queue.append("error")
 		return
 	var it = sim.world_entities._add_item(kind, at.x, at.y, value)
@@ -212,7 +207,6 @@ func _drop_loose(kind: int, x: float, y: float, value: int) -> void:
 	if kind == Catalog.ITEM_BALL:
 		it.life = sim.BALL_LIFE
 		it.rest = 0.0
-		sim.notes.append("LOS MULTIS JUEGAN SI LES FALTA DIVERSION.")
 	sim.sfx_queue.append("ball" if kind == Catalog.ITEM_BALL else "place")
 
 
@@ -254,10 +248,9 @@ func _chop(feat: Dictionary) -> void:
 	)
 	sim.dialogue._pop(float(feat.x), float(feat.y), Catalog.ICON_FX_CHOP)
 	sim.trees_chopped += 1
-	sim.cap_told = false
 	sim.dialogue._refresh_pop_gates()
 	if sim.trees_chopped >= TREES_FOR_GRABBER:
-		sim.dialogue._grant("grabber", "DOCE ARBOLES. LA MANO JUNTA LO SUELTO.")
+		sim.dialogue._grant("grabber")
 
 
 ## Hammer loose ore patches, world features, or demolish buildings.
@@ -299,10 +292,6 @@ func _smash_ore_near(x: float, y: float) -> int:
 		return 0
 	sim.gems += gained
 	sim.total_gems_earned += gained
-	if smashed == 1:
-		sim.notes.append("EL MINERAL SUELTA ENERGIA.")
-	else:
-		sim.notes.append("%d MINERAL → +%d ENERGIA." % [smashed, gained])
 	return smashed
 
 
@@ -310,10 +299,8 @@ func _smash_ore_near(x: float, y: float) -> int:
 func _hammer_feature(feat: Dictionary) -> void:
 	var kind = int(feat.kind)
 	if kind == Catalog.FEAT_MONOLITH:
-		sim.notes.append("NO CEDE.")
 		return
 	if kind == Catalog.FEAT_TREE:
-		sim.notes.append("ESO QUIERE EL HACHA.")
 		return
 	if (
 		kind == Catalog.FEAT_STUMP
@@ -337,7 +324,6 @@ func _hammer_feature(feat: Dictionary) -> void:
 		sim.world_entities._kill_feature(feat)
 		return
 	if sim.building_sim._ore_tier(kind) > 0:
-		sim.notes.append("AHI VA UNA MINA.")
 		return
 	if sim.building_sim._is_rock(kind):
 		sim.dialogue._pop(float(feat.x), float(feat.y), Catalog.ICON_FX_HAMMER)
@@ -1088,51 +1074,14 @@ func eye_use(x: float, y: float) -> Dictionary:
 		if kind == Catalog.BLD_FACTORY or kind == Catalog.BLD_FACTORY2:
 			if not bool(b.get("incinerate", false)):
 				sim.dialogue._confirm("burn", {"op": "burn", "id": int(b.id)})
-			else:
-				sim.notes.append("LA FABRICA INCINERA CADAVERES.")
 			return {"type": "factory", "id": int(b.id)}
 		if kind == Catalog.BLD_MARKET:
 			return {"type": "market", "id": int(b.id)}
-		_describe_building(b)
 		return {"type": "building", "id": int(b.id), "kind": kind}
 	var id = sim.spatial.find_thronglet(x, y, EYE_THRONG_PICK_R, true)
 	if id >= 0:
 		return {"type": "thronglet", "id": id}
 	return {"type": "empty"}
-
-
-## Push flavor notes describing what a building does when inspected.
-func _describe_building(b: Dictionary) -> void:
-	var kind = int(b.kind)
-	match kind:
-		Catalog.BLD_APPLE:
-			sim.notes.append("EL MANZANO CRIA MANZANAS. CRECEN Y CAEN.")
-		Catalog.BLD_TUB:
-			sim.notes.append("LA BANERA LIMPIA A QUIÉN SE METE.")
-		Catalog.BLD_ROUND:
-			sim.notes.append("EL TIOVIVO SUBE LA DIVERSION. LOS MULTIS GIRAN ALREDEDOR.")
-		Catalog.BLD_DWELL:
-			sim.notes.append("VIVIENDA. CUPO 4. COMEN, SE LAVAN Y DESCANSAN UN RATO.")
-		Catalog.BLD_FANCY:
-			sim.notes.append("VIVIENDA DE LUJO. CABEN MÁS; COMEN Y SE LAVAN MEJOR.")
-		Catalog.BLD_MINE, Catalog.BLD_MINE2:
-			sim.notes.append(
-				"LA MINA SE LLENA SOLA. CON FABRICA, LOS MULTIS ENTRAN Y SACAN MINERAL."
-			)
-		Catalog.BLD_THEATRE:
-			sim.notes.append("EL TEATRO TIENE CUPO. LA FUNCION ACABA Y SALEN.")
-		Catalog.BLD_FLOWER:
-			sim.notes.append("LA FLOR ES BONITA. SOLO DECORA.")
-		Catalog.BLD_STATUE, Catalog.BLD_WOOD:
-			if SimSculpture.is_done(b):
-				sim.notes.append("LA ESCULTURA ES UNA OBRA DE ARTE DE LOS MULTIS. SOLO DECORA.")
-			elif int(b.kind) == Catalog.BLD_STATUE:
-				sim.notes.append("LOS MULTIS TRAEN HUESOS HASTA TERMINAR LA ESCULTURA.")
-			else:
-				sim.notes.append("LOS MULTIS TRAEN MADERA HASTA TERMINAR LA ESCULTURA.")
-		_:
-			if Catalog.BUILD_INFO.has(kind):
-				sim.notes.append(str(Catalog.BUILD_INFO[kind].label))
 
 
 ## Pick up a ground item into the hand slot (blocks fixed and eggs).
@@ -1481,11 +1430,9 @@ func place_building(kind: int, x: float, y: float) -> bool:
 	var at = Catalog.snap_world(x, y)
 	var info: Dictionary = Catalog.BUILD_INFO[kind]
 	if not bool(sim.unlocks.get(str(info.unlock), false)):
-		sim.notes.append("AUN NO ESTA DESBLOQUEADO.")
 		sim.sfx_queue.append("error")
 		return false
 	if kind == Catalog.BLD_MARKET and sim.building_sim._has_building(Catalog.BLD_MARKET):
-		sim.notes.append("SOLO PUEDE HABER UN MERCADO.")
 		return false
 	var node = 0
 	var grade = Catalog.ORE_GRADE_BASIC
@@ -1496,7 +1443,6 @@ func place_building(kind: int, x: float, y: float) -> bool:
 		else:
 			ore_feat = sim.world_entities._feature_at(at.x, at.y, ORE_NODE_PICK_R)
 			if ore_feat.is_empty() or sim.building_sim._ore_tier(int(ore_feat.kind)) == 0:
-				sim.notes.append("LA MINA SOLO VA SOBRE UN NODO.")
 				sim.sfx_queue.append("error")
 				return false
 			node = sim.building_sim._ore_tier(int(ore_feat.kind))
@@ -1507,18 +1453,15 @@ func place_building(kind: int, x: float, y: float) -> bool:
 		not _can_drop(at.x, at.y, allow_ore)
 		or not sim.building_sim._building_spot_free(-1, at.x, at.y, kind)
 	):
-		sim.notes.append("AHI NO SE PUEDE CONSTRUIR.")
 		sim.sfx_queue.append("error")
 		return false
 	var costs = sim.dialogue._building_costs(kind)
 	var gem_cost = int(costs.gem)
 	var wood_cost = int(costs.wood)
 	if gem_cost > 0 and sim.gems < gem_cost:
-		sim.notes.append("FALTAN GEMAS (%d)." % gem_cost)
 		sim.sfx_queue.append("error")
 		return false
 	if not sim.world_entities._consume_kind(Catalog.ITEM_WOOD, wood_cost, at.x, at.y):
-		sim.notes.append("FALTA MADERA.")
 		sim.sfx_queue.append("error")
 		return false
 	if gem_cost > 0:
@@ -1529,7 +1472,6 @@ func place_building(kind: int, x: float, y: float) -> bool:
 	if b.is_empty():
 		if gem_cost > 0:
 			sim.gems += gem_cost
-		sim.notes.append("AHI NO SE PUEDE CONSTRUIR.")
 		sim.sfx_queue.append("error")
 		return false
 	b.node = node
@@ -1599,7 +1541,6 @@ func can_place_building(kind: int, x: float, y: float) -> bool:
 ## Market purchase: spend gems, grant unlock, refresh progression gates.
 func buy(key: String) -> bool:
 	if not sim.building_sim._has_building(Catalog.BLD_MARKET):
-		sim.notes.append("COLOCA EL MERCADO PRIMERO.")
 		return false
 	if not Catalog.MARKET.has(key):
 		return false
@@ -1610,10 +1551,9 @@ func buy(key: String) -> bool:
 	if not pc.is_empty():
 		cost = maxi(cost, int(pc.get("baseGemCost", cost)))
 	if sim.gems < cost:
-		sim.notes.append("FALTAN GEMAS.")
 		return false
 	sim.gems -= cost
-	sim.dialogue._grant(key, "COMPRADO: " + Catalog.market_title(key))
+	sim.dialogue._grant(key)
 	ProgressionManager.evaluate_unlocks(sim, true)
 	return true
 
@@ -1627,7 +1567,7 @@ func _swarm(x: float, y: float) -> void:
 	if sim.part_two:
 		sim.bug_uses += 1
 		if sim.bug_uses >= SWARM_UNLOCK_USES:
-			sim.dialogue._grant("swarm", "EL BICHO, TRES VECES. EL ENJAMBRE ABRE UN RADIO.")
+			sim.dialogue._grant("swarm")
 
 
 ## Violent area kill that marks corpses bloody and may trigger tool ethics reflection.

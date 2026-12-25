@@ -33,7 +33,6 @@ func _run() -> void:
 		"menu_button": main.game_flow.menu_button if main.game_flow else null,
 		"play_hud_top": main.get_node_or_null("UI/Root/HudTop/HudCluster/TopRow/Badge"),
 		"save_icon": main.get("save_icon"),
-		"toast": main.get("toast"),
 		"focus_overlay": main.get_node_or_null("UI/Root/FocusOverlay"),
 		"focus_bubble": main.get_node_or_null("UI/Root/FocusOverlay/FocusBubble"),
 		"tutorial_hand": main.get_node_or_null("UI/Root/KitTray/TutorialHand"),

@@ -12,7 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://dnardb5fvyvt2" path="res://resources/ui/console/frame_glyph/01.png" id="10_g1"]
 [ext_resource type="Texture2D" uid="uid://dfak0ungsw72o" path="res://resources/ui/console/frame_glyph/02.png" id="11_g2"]
 [ext_resource type="Texture2D" uid="uid://c7al343yka4o4" path="res://resources/ui/console/frame_glyph/03.png" id="12_g3"]
-[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
+[ext_resource type="Theme" uid="uid://1viqwsa47v0" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
 
 [sub_resource type="Gradient" id="GradEdge"]
 offsets = PackedFloat32Array(0, 0.15, 0.4, 0.7, 1)
@@ -26,9 +26,8 @@ fill_from = Vector2(0, 0.5)
 fill_to = Vector2(1, 0.5)
 
 [node name="StoryPanel" type="Control" unique_id=1895591449]
-theme = ExtResource("hud_theme")
-texture_filter = 1
 visible = false
+texture_filter = 1
 clip_contents = true
 layout_mode = 3
 anchor_right = 0.45
@@ -36,6 +35,7 @@ anchor_bottom = 0.62
 offset_right = -2.0
 offset_bottom = -2.0
 mouse_filter = 2
+theme = ExtResource("hud_theme")
 script = ExtResource("1_script")
 metadata/pattern = 0
 
@@ -295,15 +295,17 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Layouts" type="Control" parent="Stage"]
+[node name="Layouts" type="Control" parent="Stage" unique_id=1266823575]
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
-[node name="PropsSide" type="Control" parent="Stage/Layouts"]
+[node name="PropsSide" type="Control" parent="Stage/Layouts" unique_id=1785802946]
 layout_mode = 1
 anchor_left = 0.2
 anchor_top = 0.4
@@ -311,7 +313,7 @@ anchor_right = 0.66
 anchor_bottom = 0.58
 mouse_filter = 2
 
-[node name="ThrongSide" type="Control" parent="Stage/Layouts"]
+[node name="ThrongSide" type="Control" parent="Stage/Layouts" unique_id=261315022]
 layout_mode = 1
 anchor_left = 0.83
 anchor_top = 0.49
@@ -319,7 +321,7 @@ anchor_right = 0.83
 anchor_bottom = 0.49
 mouse_filter = 2
 
-[node name="PropsBelow" type="Control" parent="Stage/Layouts"]
+[node name="PropsBelow" type="Control" parent="Stage/Layouts" unique_id=1495447514]
 layout_mode = 1
 anchor_left = 0.1
 anchor_top = 0.76
@@ -327,7 +329,7 @@ anchor_right = 0.9
 anchor_bottom = 0.9
 mouse_filter = 2
 
-[node name="ThrongBelow" type="Control" parent="Stage/Layouts"]
+[node name="ThrongBelow" type="Control" parent="Stage/Layouts" unique_id=108050221]
 layout_mode = 1
 anchor_left = 0.5
 anchor_top = 0.58
@@ -340,6 +342,8 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
 [node name="OpenLine" type="ColorRect" parent="." unique_id=355500459]
@@ -358,7 +362,8 @@ grow_vertical = 0
 mouse_filter = 2
 color = Color(0.95, 0.95, 0.55, 1)
 
-[node name="corner_0" type="TextureRect" parent="."]
+[node name="corner_0" type="TextureRect" parent="." unique_id=315830941]
+self_modulate = Color(0, 1, 0, 1)
 texture_filter = 1
 layout_mode = 0
 mouse_filter = 2
@@ -367,11 +372,11 @@ expand_mode = 1
 stretch_mode = 5
 flip_h = true
 flip_v = true
-self_modulate = Color(0, 1, 0, 1)
 metadata/corner = 0
 metadata/phase = 0
 
-[node name="corner_1" type="TextureRect" parent="."]
+[node name="corner_1" type="TextureRect" parent="." unique_id=164159488]
+self_modulate = Color(0, 1, 0, 1)
 texture_filter = 1
 layout_mode = 0
 anchor_left = 1.0
@@ -381,11 +386,11 @@ texture = ExtResource("10_g1")
 expand_mode = 1
 stretch_mode = 5
 flip_v = true
-self_modulate = Color(0, 1, 0, 1)
 metadata/corner = 1
 metadata/phase = 0
 
-[node name="corner_2" type="TextureRect" parent="."]
+[node name="corner_2" type="TextureRect" parent="." unique_id=1029755280]
+self_modulate = Color(0, 1, 0, 1)
 texture_filter = 1
 layout_mode = 0
 anchor_top = 1.0
@@ -395,11 +400,11 @@ texture = ExtResource("11_g2")
 expand_mode = 1
 stretch_mode = 5
 flip_h = true
-self_modulate = Color(0, 1, 0, 1)
 metadata/corner = 2
 metadata/phase = 0
 
-[node name="corner_3" type="TextureRect" parent="."]
+[node name="corner_3" type="TextureRect" parent="." unique_id=778281916]
+self_modulate = Color(0, 1, 0, 1)
 texture_filter = 1
 layout_mode = 0
 anchor_left = 1.0
@@ -410,6 +415,5 @@ mouse_filter = 2
 texture = ExtResource("12_g3")
 expand_mode = 1
 stretch_mode = 5
-self_modulate = Color(0, 1, 0, 1)
 metadata/corner = 3
 metadata/phase = 0

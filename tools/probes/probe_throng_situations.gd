@@ -372,7 +372,7 @@ func _run_all() -> void:
 	print("==== 6 Unlock celebrate seq + post-eat calm ====")
 	_reset()
 	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
-	var granted: bool = bool(sim.dialogue._grant("probe_unlock_key", "", false))
+	var granted: bool = bool(sim.dialogue._grant("probe_unlock_key", false))
 	if not granted and not sim.cinematic_seq.active():
 		sim.cinematic_seq.start("unlock_celebrate")
 	if not sim.cinematic_seq.active():
@@ -746,7 +746,7 @@ func _run_all() -> void:
 		_fail("start(replace=false) interrupted _probe_hold")
 	else:
 		_pass("start(replace=false) keeps the active sequence")
-	sim.dialogue._grant("probe_unlock_during_seq", "", false)
+	sim.dialogue._grant("probe_unlock_during_seq", false)
 	if str(sim.cinematic_seq.seq_id) == "_probe_hold":
 		_pass("unlock grant does not interrupt an active sequence")
 	else:

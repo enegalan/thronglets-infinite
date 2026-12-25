@@ -65,7 +65,6 @@ func debug_spawn(amount: int, around: Vector2) -> void:
 			y = around.y + randf_range(-ry * 0.3, ry * 0.3)
 		sim.world_entities._push_slot(x, y, 80.0, 80.0, 80.0, 8.0, randi() % Catalog.TINTS.size())
 	sim.spatial._rebuild_hash()
-	sim.notes.append("ENJAMBRE DE PRUEBA: %d" % sim.living)
 
 
 ## Fills the island with buildings, loot, and worn paths to benchmark rendering and pathfinding load.
@@ -151,9 +150,6 @@ func debug_perf_busy(around: Vector2, scale: int = 1) -> Dictionary:
 	sim.world_entities._rebuild_kind_indexes()
 	sim.spatial._rebuild_hash()
 	sim.paint_epoch += 1
-	sim.notes.append(
-		"PERF BUSY x%d: bld=%d item=%d path=%d" % [scale, placed_bld, placed_item, placed_path]
-	)
 	return {"scale": scale, "buildings": placed_bld, "items": placed_item, "paths": placed_path}
 
 
@@ -1158,7 +1154,6 @@ func _prep_shot_world() -> void:
 	sim.unlocks.bug = true
 	sim.gems = 20
 	sim.unlock_serial += 1
-	sim.notes.clear()
 	sim.sfx_queue.clear()
 	sim.pops.clear()
 	sim.barks.clear()
@@ -1888,7 +1883,7 @@ func _run_checks() -> void:
 		sim.player_tools._hammer_feature(tree)
 		if not tree.dead:
 			errors.append("stump remains")
-	sim.world_entities._expand_super_island(false)
+	sim.island_gen.expand_super_island()
 	if not sim.part_two:
 		errors.append("part two not reached")
 	sim.island_gen.shape_island()

@@ -148,13 +148,6 @@ func find_thronglet(x: float, y: float, radius: float, living_only: bool) -> int
 	return best_dead
 
 
-## Drains the one-shot narrative note queue to the HUD and clears it for the next frame.
-func take_notes() -> Array:
-	var copy = sim.notes.duplicate()
-	sim.notes.clear()
-	return copy
-
-
 ## Drains pending sound cue ids accumulated during the sim step for the audio layer.
 func take_sfx() -> Array:
 	var copy = sim.sfx_queue.duplicate()

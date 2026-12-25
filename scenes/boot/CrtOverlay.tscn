@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://clpw0eg61fr0x"]
 
 [ext_resource type="Shader" uid="uid://coieb5hkyvcwr" path="res://resources/shaders/crt_overlay.gdshader" id="1_wjt0n"]
-[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
+[ext_resource type="Theme" uid="uid://1viqwsa47v0" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_l8y8v"]
 shader = ExtResource("1_wjt0n")
-shader_parameter/intensity = 1.70
+shader_parameter/intensity = 1.7
 shader_parameter/color_cheat = 1.0
 shader_parameter/brightness_cheat = 0.9
 shader_parameter/brightness_lift = 0.1
@@ -15,11 +15,10 @@ shader_parameter/resolution = 300.0
 unique_name_in_owner = true
 layer = 128
 
-[node name="BackBufferCopy" type="BackBufferCopy" parent="."]
+[node name="BackBufferCopy" type="BackBufferCopy" parent="." unique_id=557159291]
 copy_mode = 2
 
 [node name="CrtRect" type="ColorRect" parent="." unique_id=815510964]
-theme = ExtResource("hud_theme")
 unique_name_in_owner = true
 material = SubResource("ShaderMaterial_l8y8v")
 custom_minimum_size = Vector2(640, 360)
@@ -29,4 +28,5 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme = ExtResource("hud_theme")
 color = Color(0.12, 0.14, 0.12, 1)

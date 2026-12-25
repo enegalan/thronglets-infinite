@@ -62,7 +62,7 @@ const DEFLESH_FPS := 8.0
 
 # --- Social / proximity ---
 ## Default radius for has_living_peer (px).
-const PEER_NEAR_R := 40.0
+const PEER_NEAR_R := 30.0
 ## Default radius for near_fire (px).
 const NEAR_FIRE_R := 48.0
 ## A living agent within this radius of a home counts as approaching it (px).
@@ -182,23 +182,13 @@ func _walk_cells() -> int:
 ## Blocks reproduction when at slot cap, colony cap, or local crowding around the parent.
 func _space_blocks_mitosis(i: int) -> bool:
 	if sim.slot_count >= Catalog.MAX_SLOTS or sim.living >= colony_cap():
-		_tell_space_cap()
 		return true
 	if (
 		_count_living_near(sim.pos_x[i], sim.pos_y[i], Catalog.LOCAL_CROWD_R)
 		>= Catalog.LOCAL_CROWD_N
 	):
-		_tell_space_cap()
 		return true
 	return false
-
-
-## One-shot UI note when mitosis fails for lack of buildable space.
-func _tell_space_cap() -> void:
-	if sim.cap_told:
-		return
-	sim.cap_told = true
-	sim.notes.append("NO HAY SITIO: AMPLIA O DESPEJA TERRENO.")
 
 
 ## Grow per-agent timer arrays when loading older saves missing fields.
@@ -498,7 +488,6 @@ func new_game() -> void:
 	_bootstrap_new()
 	sim.tutorial.start()
 	sim.count_unknown = true
-	sim.notes.append("PARTIDA NUEVA.")
 
 
 ## Starts sandbox mode with full unlocks, chosen island tier, and stripped campaign props.
@@ -511,7 +500,6 @@ func new_sandbox_game(tier: int = SANDBOX_DEFAULT_TIER) -> void:
 	if sim.world_seed == 0:
 		sim.world_seed = 1
 	_bootstrap_sandbox(clampi(tier, sim.SANDBOX_TIER_MIN, sim.SANDBOX_TIER_MAX))
-	sim.notes.append("SANDBOX.")
 
 
 ## Resizes the playable island in sandbox without wiping player-placed structures.
@@ -524,7 +512,6 @@ func set_sandbox_land_tier(tier: int) -> void:
 	sim.land_tier = next
 	# Shape removes props that lost land; do not strip player-placed features on resize.
 	sim.island_gen.shape_island()
-	sim.notes.append("ISLA %d" % sim.land_tier)
 
 
 ## Sandbox UI hook to expand land tier by one step.
@@ -548,7 +535,6 @@ func _apply_action(action: Dictionary) -> void:
 		var b = sim.building_by_id.get(int(action.get("id", -1)), {})
 		if not b.is_empty():
 			b.incinerate = true
-			sim.notes.append("LA FABRICA ACEPTA CADAVERES.")
 
 
 ## Clears the haul. With [param animate], DropProp plays and the item lands when it ends.
@@ -674,7 +660,7 @@ func _deflesh(id: int, count_use: bool) -> void:
 	if count_use and sim.part_two:
 		sim.bug_uses += 1
 		if sim.bug_uses >= SWARM_BUG_USES:
-			sim.dialogue._grant("swarm", "EL BICHO, TRES VECES. EL ENJAMBRE ABRE UN RADIO.")
+			sim.dialogue._grant("swarm")
 	sim.sfx_queue.append("deflesh")
 	if was_living and sim.living <= 0:
 		sim.dialogue._enter_game_over()
@@ -965,11 +951,6 @@ func _birth_tint(fallback: int) -> int:
 	return fallback % Catalog.TINTS.size()
 
 
-## Delegates late-game super-island expansion to island_gen when milestones demand it.
-func _expand_super_island(announce: bool = true) -> void:
-	sim.island_gen.expand_super_island(announce)
-
-
 ## Scatters rooted rock nodes with ore on the home chunk after market unlock for mining tutorial.
 func _seed_early_ore(want: int = EARLY_ORE_WANT) -> void:
 	# Starter island stays ore-free until expansion (part-two seeds after tier grows).
@@ -1058,7 +1039,6 @@ func _sandbox_strip_props() -> void:
 func _spawn_starter_egg() -> void:
 	var it = _add_item(Catalog.ITEM_EGG, IslandGen.ISLAND_MID, IslandGen.ISLAND_MID, 0)
 	sim.egg_hatch.prime(it)
-	sim.notes.append("UN HUEVO CAE DEL CIELO.")
 	sim.sfx_queue.append("egg_fall")
 
 
@@ -1066,7 +1046,6 @@ func _spawn_starter_egg() -> void:
 func _spawn_recover_egg() -> void:
 	var it = _add_item(Catalog.ITEM_EGG, IslandGen.ISLAND_MID, IslandGen.ISLAND_MID, 0)
 	sim.egg_hatch.prime(it, false)
-	sim.notes.append("UN HUEVO CAE DEL CIELO.")
 	sim.sfx_queue.append("egg_fall")
 
 
@@ -1135,7 +1114,6 @@ func _reset_world() -> void:
 	sim.bug_uses = 0
 	sim.goo_count = 0
 	sim.part_two = false
-	sim.cap_told = false
 	sim.frozen = false
 	sim.game_over = false
 	sim.paused = false
@@ -1319,7 +1297,6 @@ func _reveal(cx: int, cy: int) -> void:
 	_ensure(cx, cy)
 	if not fresh:
 		return
-	sim.cap_told = false
 	# Fog→land changes cliff margins on this chunk and its borders.
 	sim.inland_cache.clear()
 	_invalidate_walk_cells()
@@ -1419,7 +1396,6 @@ func _near_mine_node(x: float, y: float) -> bool:
 
 ## Feedback when something steps off the island into void tiles without ending the run.
 func _fall_void(_x: float, _y: float) -> void:
-	sim.notes.append("SE CAE AL VACIO. LA PARTIDA SIGUE.")
 	sim.sfx_queue.append("crush")
 
 
@@ -1582,7 +1558,6 @@ func _kill_feature(feat: Dictionary) -> void:
 		sim.fires.erase(feat)
 	_unbind_feature(feat)
 	sim.feature_by_id.erase(int(feat.id))
-	sim.cap_told = false
 	_invalidate_walk_cells()
 
 
@@ -1705,7 +1680,6 @@ func _remove_building(b: Dictionary) -> void:
 	b.dead = true
 	sim.building_sim._unbind_building(b)
 	sim.building_by_id.erase(int(b.id))
-	sim.cap_told = false
 	var occ = int(b.occupant)
 	if occ >= 0 and occ < sim.claim.size():
 		sim.claim[occ] = -1

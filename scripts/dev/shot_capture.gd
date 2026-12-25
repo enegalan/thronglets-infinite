@@ -2065,7 +2065,7 @@ func _cinematic_pose(i: int, phase: int) -> bool:
 			if not cinematic_granted:
 				sim.unlocks.erase("shot_cinematic_unlock")
 				sim.cinematic_seq.clear()
-				var ok: bool = bool(sim.dialogue._grant("shot_cinematic_unlock", "", false))
+				var ok: bool = bool(sim.dialogue._grant("shot_cinematic_unlock", false))
 				cinematic_granted = true
 				if not ok or sim.cinematic_seq.seq_id != "unlock_celebrate":
 					print(

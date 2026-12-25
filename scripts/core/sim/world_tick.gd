@@ -127,8 +127,7 @@ func _tick_corpses(dt: float) -> void:
 func _spill_goo(x: float, y: float, amount: int) -> void:
 	# Goo must not grow before the mop, or the player cannot clean it.
 	if not bool(sim.unlocks.get("mop", false)):
-		if sim.dialogue._grant("mop", "", false):
-			sim.notes.append("LLEGA LA FREGONA. APROVECHA PARA LIMPIAR EN ÁREAS SUCIAS.")
+		if sim.dialogue._grant("mop", false):
 			sim.dialogue._reflect("goo")
 		return
 	for _n in amount:

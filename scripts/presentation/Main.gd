@@ -45,8 +45,6 @@ const HAND_VEL_SMOOTH := 0.45
 # HUD
 ## Seconds the save icon stays visible after a save.
 const SAVE_FLASH_TIME := 1.6
-## Seconds each toast message stays on screen.
-const TOAST_TIME := 2.8
 ## Tint for the price badge of an unaffordable market offer.
 const UNAFFORDABLE_BADGE_TINT := Color(1.35, 0.35, 0.32, 1.0)
 ## Frames of the console frame glyph animation (ui/console/frame_glyph/00.png ...).
@@ -215,12 +213,6 @@ var market_open := false
 var market_sig := ""
 ## Last narrative event id shown in console or focus dialogue.
 var shown_event := ""
-## Pending HUD toast messages drained one at a time.
-var toast_queue: Array = []
-## Text of the toast currently on screen.
-var toast_msg := ""
-## Seconds remaining before the active toast hides.
-var toast_t := 0.0
 ## Seconds remaining for the save-disk icon pulse after autosave.
 var save_flash_t := 0.0
 ## Last sim save_pulse value consumed for the save icon flash.
@@ -248,8 +240,6 @@ var gem_icon_rect: TextureRect
 var goal_label: Label
 ## Bottom context hint describing the active tool or drag operation.
 var hint: Label
-## Center-top transient message label for sim notes and events.
-var toast: Label
 ## Whether the selected throng need card should stay visible.
 var need_show := false
 ## Seconds since the player last tapped a thronglet (need card slide and fade).
@@ -699,7 +689,6 @@ func _process(delta: float) -> void:
 	game_flow.sync_game_over()
 	if sim.game_over:
 		sim.view_rect = cam_rig.world_view()
-		sim.spatial.take_notes()
 		if dev_client != null:
 			dev_client.tick_shot()
 		world_boot.sync_world(self, cam_rig)
@@ -831,7 +820,7 @@ func _clear_world_sprite_registry() -> void:
 	_building_active_sprites.clear()
 
 
-## Refresh population, gems, goals, hints, toasts, kit bars, and save flash.
+## Refresh population, gems, goals, hints, kit bars, and save flash.
 func _sync_hud(delta: float) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	if fps_label != null:
@@ -904,19 +893,6 @@ func _sync_hud(delta: float) -> void:
 		save_icon.visible = (
 			save_flash_t > 0.0 and game_flow.menu_button != null and game_flow.menu_button.visible
 		)
-	for note in sim.spatial.take_notes():
-		# Notes raised while the tutorial hides the HUD are dropped, not shown later.
-		if tutorial_hid_hud:
-			continue
-		toast_queue.append(str(note))
-		media.play("console")
-	if toast_t <= 0.0 and not toast_queue.is_empty():
-		toast_msg = str(toast_queue.pop_front())
-		toast_t = TOAST_TIME
-	if toast_t > 0.0:
-		toast_t -= delta
-	toast.visible = toast_t > 0.0
-	toast.text = toast_msg
 	var kit_sig := hash(ProgressionManager.kit_cost_signature(sim))
 	if bar_serial != kit_sig:
 		bar_serial = kit_sig
@@ -1060,7 +1036,6 @@ func _build_ui() -> void:
 
 	fps_label = root.get_node("FpsLabel")
 	cinematic_debug_label = root.get_node("CinematicDebugLabel")
-	toast = root.get_node("Toast")
 	hint = root.get_node("Hint")
 	res_label = root.get_node("ResLabel")
 	save_icon = root.get_node("SaveIcon")

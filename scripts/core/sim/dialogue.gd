@@ -965,7 +965,6 @@ func _enter_game_over() -> void:
 	sim.gaze_queue.clear()
 	sim.unlock_cards.clear()
 	sim.player_tools.cancel_hold()
-	sim.notes.append("EL ULTIMO MULTI HA MUERTO.")
 
 
 ## Clears the wipe lock and drops a recover egg; the island stays as it is.
@@ -990,7 +989,6 @@ func _confirm(event: String, action: Dictionary) -> void:
 	var allow: Array = Catalog.GAZE[event].allow
 	if prev != -1 and allow.has(prev):
 		sim.world_entities._apply_action(action)
-		sim.notes.append("EL THRONG LO HA NOTADO.")
 		return
 	_queue_talk(event, action)
 
@@ -2005,40 +2003,27 @@ func _set_ethics(event: String, index: int, text: String) -> void:
 	sim.ethics.append({"event": event, "choice": index, "text": text})
 
 
-## Applies dialogue edge moral delta and unlocks narrative mutations with HUD notes.
+## Applies dialogue edge moral delta and unlocks narrative mutations.
 func _apply_moral_edge(edge: Dictionary) -> void:
 	if edge.has("moral"):
 		sim.moral = clampi(sim.moral + int(edge.moral), -MORAL_MAX, MORAL_MAX)
 	var flag = str(edge.get("mutate", ""))
 	if flag != "":
 		sim.mutations[flag] = true
-		if flag == "adapt":
-			sim.notes.append("ALGUNOS NACEN CON TONO MORADO.")
-		elif flag == "numb":
-			sim.notes.append("SUS OJOS SE VUELVEN FRIOS.")
-		elif flag == "hard":
-			sim.notes.append("LA COLONIA SE ENDURECE.")
-		elif flag == "fuel":
-			sim.notes.append("APRENDEN A VER ENERGIA EN TODO.")
-		elif flag == "care":
-			sim.notes.append("RECUERDAN QUE LOS CUIDAS.")
-		elif flag == "short_rest":
-			sim.notes.append("PASAN MENOS TIEMPO EN LAS VIVIENDAS.")
 
 
-## First-time unlock: sets flag, celebrates, may queue unlock talk or append a note.
-func _grant(key: String, message: String = "", talk: bool = true, card: bool = true) -> bool:
+## First-time unlock: sets flag, celebrates, and may queue the unlock talk or card.
+func _grant(key: String, talk: bool = true, card: bool = true) -> bool:
 	if bool(sim.unlocks.get(key, false)):
 		return false
 	sim.unlocks[key] = true
 	sim.unlock_serial += 1
 	sim.cinematic_seq.start("unlock_celebrate", -1, false)
 	sim.sfx_queue.append("unlock_" + key)
-	var carded := card and queue_unlock_card(key)
+	if card:
+		queue_unlock_card(key)
 	if talk and Catalog.UNLOCK_TALK.has(key):
 		_queue_talk(str(Catalog.UNLOCK_TALK[key]), {})
-	elif message != "" and not carded:
-		sim.notes.append(message)
 	return true
 
 
@@ -2146,9 +2131,7 @@ func _check_milestones(announce: bool = true) -> void:
 	ProgressionManager.evaluate_unlocks(sim, announce)
 	if not grew:
 		return
-	var added = sim.island_gen.shape_island()
-	if announce and added > 0:
-		sim.notes.append("LA ISLA CRECE.")
+	sim.island_gen.shape_island()
 
 
 ## Single HUD goal string for tutorial beats, milestones, or sandbox build checklist.
@@ -2279,15 +2262,12 @@ func _can_afford_building(kind: int) -> bool:
 
 
 ## Flips campaign to expansion phase, grants market-related unlocks, and seeds surface ore.
-func _enter_part_two(reason: String, talk_market: bool = true) -> void:
+func _enter_part_two(talk_market: bool = true) -> void:
 	var first = not sim.part_two
 	sim.part_two = true
-	_grant("market", "", talk_market)
+	_grant("market", talk_market)
 	if first:
 		sim.world_entities._seed_early_ore(PART_TWO_EARLY_ORE)
-		sim.notes.append("EL MERCADO ESTA LISTO. COMPRA EL PICO ALLI.")
-		if reason != "":
-			sim.notes.append(reason)
 	_check_milestones()
 
 
@@ -2311,7 +2291,6 @@ func _ensure_monolith(tier: int) -> void:
 	feat.age = 0.0
 	feat.triggered = false
 	feat.particle_t = 0.0
-	sim.notes.append("UN MONOLITO HA APARECIDO.")
 	sim.sfx_queue.append("monolith_in")
 	sim.sfx_queue.append("monolith_reveal")
 	# Cinematic reveal so the player doesn't miss it.
@@ -2348,7 +2327,7 @@ func _touch_monolith(feat: Dictionary) -> void:
 	sim.glitch_t = maxf(sim.glitch_t, MONOLITH_GLITCH_T)
 	var tier = int(feat.ore)
 	if tier == 1:
-		_grant("bug", "EL MONOLITO ENTREGA EL BICHO. ABRE UN CUERPO Y DEJA HUESO.")
+		_grant("bug")
 	sim.world_entities._kill_feature(feat)
 	sim.sfx_queue.append("monolith")
 

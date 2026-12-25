@@ -349,7 +349,7 @@ Counts: **WIRE 50** · **CANCEL 18** · total banked-only **68**.
 - [ ] `sfx_thronglet_eyeGlow` — **WIRE**: possessed / eye-glow throng beat
 - [ ] `thronglet_jump_megafm` — **WIRE**: unlock celebrate jump / mitosis pop accent
 - [ ] `sfx_item_unlock_glitch_layer` — **WIRE**: layer on unlock celebrate / `unlock_*` grant
-- [ ] `sfx_quietPopUp_musicGlitch` — **WIRE**: when `sim.notes` toast / quiet popup shows
+- [ ] `sfx_quietPopUp_musicGlitch` — **WIRE**: when the discovery window / quiet popup shows
 
 ##### Bubbles / camera / nuke aftermath
 
@@ -533,7 +533,7 @@ Each stem: `[x]` heard · `[~]` banked only (see decision plan: **WIRE** / **CAN
 - [x] `sfx_pickaxe_hit_05` — via `pick`
 - [x] `sfx_pickaxe_hit_06` — via `pick`
 - [x] `sfx_pickaxe_unlock` — via `unlock_pickaxe`
-- [~] `sfx_quietPopUp_musicGlitch` — **WIRE**: when `sim.notes` toast / quiet popup shows
+- [~] `sfx_quietPopUp_musicGlitch` — **WIRE**: when the discovery window / quiet popup shows
 - [x] `sfx_rock_break_01` — via `rock_break`
 - [x] `sfx_rock_break_02` — via `rock_break`
 - [x] `sfx_rock_break_04` — via `rock_break`

@@ -81,8 +81,6 @@ func tap(it: Dictionary) -> void:
 	sim.sfx_queue.append("egg_crack")
 	if int(it.hatch) >= int(it.get("need", sim.EGG_NEED)):
 		hatch(it)
-	elif int(it.hatch) == 1:
-		sim.notes.append("SIGUE TOCANDOLO. QUIERE NACER.")
 
 
 ## Starts hatching egg [param it]: the thronglet peeks out first, then hops out.
@@ -143,7 +141,6 @@ func _tick_fall(it: Dictionary, dt: float) -> void:
 	it.air = 0.0
 	it.fall = 0.0
 	it.shine = SHINE_T
-	sim.notes.append("TOCA EL HUEVO CON LA MANO PARA AYUDAR.")
 	sim.sfx_queue.append("egg_land")
 
 

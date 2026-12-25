@@ -267,7 +267,6 @@ func save_game() -> bool:
 		"stumps_cleared": sim.stumps_cleared,
 		"bug_uses": sim.bug_uses,
 		"goo_count": sim.goo_count,
-		"cap_told": sim.cap_told,
 		"monoliths": sim.monolith_tier_spawned.duplicate(true),
 		"pos_x": sim.pos_x,
 		"pos_y": sim.pos_y,
@@ -321,7 +320,6 @@ func save_game() -> bool:
 	data["modal"] = sim.dialogue.save_data()
 	var file := FileAccess.open(sim.save_path, FileAccess.WRITE)
 	if file == null:
-		sim.notes.append("NO SE PUDO GUARDAR.")
 		if gazing:
 			sim.dialogue._line_up_gaze()
 		return false
@@ -336,7 +334,6 @@ func save_game() -> bool:
 func load_game() -> bool:
 	var sim = _sim
 	if not FileAccess.file_exists(sim.save_path):
-		sim.notes.append("NO HAY PARTIDA.")
 		return false
 	var file := FileAccess.open(sim.save_path, FileAccess.READ)
 	if file == null:
@@ -347,7 +344,6 @@ func load_game() -> bool:
 		or int(data.get("v", 0)) != SAVE_VERSION
 		or not data.has("pos_x")
 	):
-		sim.notes.append("PARTIDA ILEGIBLE.")
 		return false
 	sim.world_entities._reset_world()
 	sim.world_seed = int(data.get("seed", 1))
@@ -379,7 +375,6 @@ func load_game() -> bool:
 	sim.stumps_cleared = int(data.get("stumps_cleared", 0))
 	sim.bug_uses = int(data.get("bug_uses", 0))
 	sim.goo_count = int(data.get("goo_count", 0))
-	sim.cap_told = bool(data.get("cap_told", false))
 	sim.monolith_tier_spawned = data.get("monoliths", {})
 	sim.talk_pending = {}
 	sim.gaze_queue.clear()
@@ -540,7 +535,6 @@ func load_game() -> bool:
 		sim.story.reask = false
 	elif sim.modal.is_empty():
 		sim.frozen = false
-	sim.notes.append("PARTIDA CARGADA.")
 	sim.session_live = true
 	if sim.living <= 0 and sim.peak > 0:
 		sim.dialogue._enter_game_over()

@@ -509,7 +509,7 @@ const TINT_ADAPT := 6
 ## Tint index used for numb or shocked emotional states.
 const TINT_NUMB := 7
 
-## Unlock keys that open a collective gaze talk instead of a toast.
+## Unlock keys that open a collective gaze talk.
 ## Early-colony bathtub, apple tree, roundabout, hammer and axe open only the card.
 const UNLOCK_TALK := {
 	"market": "unlock_market",
@@ -660,7 +660,7 @@ const TOOL_INFO := [
 ## Placement and UI:
 ##   unlock      String   Key in sim.unlocks that makes the building placeable.
 ##   wood        int      Wood cost to place it.
-##   label       String   Uppercase name for the toolbar and notes.
+##   label       String   Uppercase name for the toolbar.
 ##   icon        int      ICON_* id for toolbar and world sprite. [ICON_MARKET]
 ##   title       String   Name on the selected-building info card. [label]
 ##   blurb       String   Description on the info card. [""]

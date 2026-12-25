@@ -16,7 +16,6 @@
 [ext_resource type="PackedScene" uid="uid://d1wjpbshis3l6" path="res://scenes/boot/BootOpening.tscn" id="12_boot"]
 [ext_resource type="PackedScene" path="res://scenes/hud/PlayHudTop.tscn" id="13_hudtop"]
 [ext_resource type="PackedScene" path="res://scenes/hud/SaveIcon.tscn" id="14_saveicon"]
-[ext_resource type="PackedScene" path="res://scenes/hud/Toast.tscn" id="15_toast"]
 [ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
 [ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/fonts/VT323-Regular.ttf" id="hud_font"]
 
@@ -68,9 +67,6 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 14
-
-[node name="Toast" parent="UI/Root" instance=ExtResource("15_toast")]
-layout_mode = 0
 
 [node name="KitTray" parent="UI/Root" unique_id=564212880 instance=ExtResource("3_kit")]
 layout_mode = 1

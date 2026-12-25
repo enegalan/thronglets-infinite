@@ -2,6 +2,11 @@
 
 ## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v4.6.5...HEAD)
 
+### 2026-12-25
+
+- The white HUD lines for game events are gone: no toast for a new game, a failed place, an unlock, or a save.
+- Settings uses the previous Perfect DOS face again.
+
 ### 2026-12-24
 
 - Story panel chains use a white triangle sprite between props, matching the original picture.
