@@ -43,7 +43,7 @@ const LOOT_LAUNCH_VZ_MAX := 115.0
 const LOOT_LAUNCH_SPREAD := 34.0
 ## Trees chopped that unlock the grabber tool.
 const TREES_FOR_GRABBER := 12
-## Minimum ore dropped by a broken small rock (big rocks drop their exact ore).
+## Minimum ore dropped by a broken rock.
 const ROCK_ORE_MIN := 3
 ## Hit points of a mountain ore node planted by the pick.
 const MNODE_HP := 3
@@ -344,7 +344,7 @@ func _hammer_feature(feat: Dictionary) -> void:
 					Catalog.ITEM_ORE,
 					float(feat.x),
 					float(feat.y),
-					ore_n if kind == Catalog.FEAT_BIGROCK else maxi(ROCK_ORE_MIN, ore_n)
+					maxi(ROCK_ORE_MIN, ore_n)
 				)
 				sim.item_physics.launch_item(
 					ore_it,

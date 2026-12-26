@@ -378,7 +378,6 @@ static func _build() -> void:
 	_feature(Catalog.FEAT_SUPER, "SUPER", Catalog.ICON_SUPER)
 	_feature(Catalog.FEAT_FLOWER, "FLOR", Catalog.ICON_FLOWER)
 	_feature(Catalog.FEAT_MONOLITH, "MONOLITO", Catalog.ICON_MONOLITH, 0, true)
-	_feature(Catalog.FEAT_BIGROCK, "ROCA GRANDE", Catalog.ICON_BIGROCK)
 	_feature(Catalog.FEAT_ORE_MEGA, "MINERAL MEGA", Catalog.ICON_ORE_MEGA)
 	_feature(Catalog.FEAT_ORE_SUPER, "MINERAL SUPER", Catalog.ICON_ORE_SUPER)
 	_feature(Catalog.FEAT_ORE_ULTRA, "MINERAL ULTRA", Catalog.ICON_ORE_ULTRA)

@@ -362,7 +362,7 @@ func sync_hitboxes() -> void:
 		var edge_c := HITBOX_TREE_EDGE
 		if kind == Catalog.FEAT_TREE:
 			pass
-		elif kind == Catalog.FEAT_ROCK or kind == Catalog.FEAT_BIGROCK:
+		elif kind == Catalog.FEAT_ROCK:
 			fill_c = HITBOX_ROCK_FILL
 			edge_c = HITBOX_ROCK_EDGE
 		else:

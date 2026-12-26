@@ -15,8 +15,6 @@ const MIN_COLONY_CAP := 2
 # --- Feature footing (sprite span checks in _stands) ---
 ## Half-width / height (px) sampled for rocks, flowers, and stumps.
 const SMALL_FEATURE_SPAN := Vector2(8.0, 14.0)
-## Half-width / height (px) sampled for big rocks.
-const BIGROCK_SPAN := Vector2(12.0, 22.0)
 ## Half-width / height (px) sampled for trees and other tall features.
 const TALL_FEATURE_SPAN := Vector2(16.0, 52.0)
 ## Vertical step between footing sample rows (px, one tile).
@@ -220,8 +218,6 @@ func _span_for_feature(kind: int) -> Vector2:
 		or kind == Catalog.FEAT_MSTUMP
 	):
 		return SMALL_FEATURE_SPAN
-	if kind == Catalog.FEAT_BIGROCK:
-		return BIGROCK_SPAN
 	return TALL_FEATURE_SPAN
 
 

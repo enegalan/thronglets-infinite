@@ -116,8 +116,6 @@ const FEAT_SUPER := 5
 const FEAT_FLOWER := 6
 ## World feature kind id for story monolith landmarks.
 const FEAT_MONOLITH := 7
-## World feature kind id for oversized blocking boulders.
-const FEAT_BIGROCK := 8
 ## World feature kind id for mega ore clusters.
 const FEAT_ORE_MEGA := 11
 ## World feature kind id for super ore clusters.
@@ -290,8 +288,6 @@ const ICON_EGG := 40
 const ICON_FX_CHOP := 41
 ## Icon id for hammer strike effect badges.
 const ICON_FX_HAMMER := 42
-## Icon id for oversized blocking boulders.
-const ICON_BIGROCK := 47
 ## Icon id for mega ore cluster features.
 const ICON_ORE_MEGA := 50
 ## Icon id for super ore cluster features.
@@ -442,7 +438,6 @@ const SMALL_ICON := {
 	ICON_EGG: "res://resources/ui/icons/small/egg.png",
 	ICON_FX_CHOP: "res://resources/ui/icons/small/fx_chop.png",
 	ICON_FX_HAMMER: "res://resources/ui/icons/small/fx_hammer.png",
-	ICON_BIGROCK: "res://resources/ui/icons/small/bigrock.png",
 	ICON_ORE_MEGA: "res://resources/ui/icons/small/ore_mega.png",
 	ICON_ORE_SUPER: "res://resources/ui/icons/small/ore_super.png",
 	ICON_ORE_ULTRA: "res://resources/ui/icons/small/ore_ultra.png",
@@ -830,7 +825,6 @@ const FEATURE_INFO := {
 	FEAT_SUPER: {"icon": ICON_SUPER, "blocks": true},
 	FEAT_FLOWER: {"icon": ICON_FLOWER},
 	FEAT_MONOLITH: {"icon": ICON_MONOLITH, "blocks": true},
-	FEAT_BIGROCK: {"icon": ICON_BIGROCK, "blocks": true},
 	FEAT_ORE_MEGA: {"icon": ICON_ORE_MEGA, "blocks": true},
 	FEAT_ORE_SUPER: {"icon": ICON_ORE_SUPER, "blocks": true},
 	FEAT_ORE_ULTRA: {"icon": ICON_ORE_ULTRA, "blocks": true},

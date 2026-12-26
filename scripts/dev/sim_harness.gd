@@ -1100,7 +1100,6 @@ func _prep_shot_world() -> void:
 		{"kind": Catalog.FEAT_SUPER, "ore": 2},
 		{"kind": Catalog.FEAT_NODE, "ore": 1},
 		{"kind": Catalog.FEAT_MNODE, "ore": 1},
-		{"kind": Catalog.FEAT_BIGROCK, "ore": 1},
 		{"kind": Catalog.FEAT_TREE, "ore": 0},
 		{"kind": Catalog.FEAT_STUMP, "ore": 0},
 		{"kind": Catalog.FEAT_MSTUMP, "ore": 0},
@@ -2118,12 +2117,7 @@ func _run_checks() -> void:
 									factory_free,
 									sim.features.size(),
 									sim.world_entities._count_kind_on(0, 0, Catalog.FEAT_TREE),
-									(
-										sim.world_entities._count_kind_on(0, 0, Catalog.FEAT_ROCK)
-										+ sim.world_entities._count_kind_on(
-											0, 0, Catalog.FEAT_BIGROCK
-										)
-									),
+									sim.world_entities._count_kind_on(0, 0, Catalog.FEAT_ROCK),
 								]
 							)
 						)

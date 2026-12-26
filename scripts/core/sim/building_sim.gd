@@ -276,7 +276,7 @@ func factory_ore_pay(kind: int, grade: int) -> int:
 
 ## Boulder feature kinds that respond to hammer/pick, not ore nodes.
 func _is_rock(kind: int) -> bool:
-	return kind == Catalog.FEAT_ROCK or kind == Catalog.FEAT_BIGROCK
+	return kind == Catalog.FEAT_ROCK
 
 
 ## Whether agent id is listed on a building guest roster.

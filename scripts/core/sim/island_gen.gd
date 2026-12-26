@@ -699,7 +699,7 @@ func count_ore_rocks_on(cx: int, cy: int) -> int:
 		if feat.dead or int(feat.cx) != cx or int(feat.cy) != cy:
 			continue
 		var kind := int(feat.kind)
-		if (kind == Catalog.FEAT_ROCK or kind == Catalog.FEAT_BIGROCK) and int(feat.ore) > 0:
+		if kind == Catalog.FEAT_ROCK and int(feat.ore) > 0:
 			n += 1
 		elif sim.building_sim._ore_tier(kind) > 0:
 			n += 1
@@ -768,9 +768,7 @@ func top_up_island(cx: int, cy: int, groves: Array[Vector2], rocks: Array[Vector
 	# Quotas from prop_targets (clamp inland/cells_per into min..max) are hard targets.
 	var want: Dictionary = prop_targets(cx, cy)
 	var trees := count_kind_on(cx, cy, Catalog.FEAT_TREE)
-	var stones := (
-		count_kind_on(cx, cy, Catalog.FEAT_ROCK) + count_kind_on(cx, cy, Catalog.FEAT_BIGROCK)
-	)
+	var stones := count_kind_on(cx, cy, Catalog.FEAT_ROCK)
 	var ore_rocks := count_ore_rocks_on(cx, cy)
 	var stones_cap := int(want.stones)
 	var ore_cap := mini(int(want.ore), stones_cap) if int(sim.land_tier) >= 1 else 0
@@ -924,11 +922,7 @@ func decorate_fresh(spots: Array[Vector2]) -> void:
 			var want: Dictionary = prop_targets(c.x, c.y)
 			tallies[ck] = {
 				"trees": count_kind_on(c.x, c.y, Catalog.FEAT_TREE),
-				"stones":
-				(
-					count_kind_on(c.x, c.y, Catalog.FEAT_ROCK)
-					+ count_kind_on(c.x, c.y, Catalog.FEAT_BIGROCK)
-				),
+				"stones": count_kind_on(c.x, c.y, Catalog.FEAT_ROCK),
 				"ore": count_ore_rocks_on(c.x, c.y),
 				"want": want,
 			}

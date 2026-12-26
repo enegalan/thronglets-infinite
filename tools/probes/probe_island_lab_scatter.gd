@@ -166,7 +166,7 @@ func _count(sim) -> Dictionary:
 		var kind := int(feat.kind)
 		if kind == Catalog.FEAT_TREE:
 			trees += 1
-		elif kind == Catalog.FEAT_ROCK or kind == Catalog.FEAT_BIGROCK:
+		elif kind == Catalog.FEAT_ROCK:
 			rocks += 1
 			if int(feat.ore) > 0:
 				ore += 1

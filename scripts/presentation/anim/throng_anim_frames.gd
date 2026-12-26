@@ -128,7 +128,6 @@ const _BIG := {
 	Catalog.ICON_MONOLITH: 16,
 	Catalog.ICON_STATUE: 17,
 	Catalog.ICON_GOO: 18,
-	Catalog.ICON_BIGROCK: 19,
 	Catalog.ICON_ORE_MEGA: 22,
 	Catalog.ICON_ORE_SUPER: 23,
 	Catalog.ICON_ORE_ULTRA: 24,
