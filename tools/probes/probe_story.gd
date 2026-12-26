@@ -264,6 +264,15 @@ func _check_hello_cinematic(sim) -> void:
 			errors.append("story_monolith skipped the second console line")
 	sim.testing = true
 	_clear(sim)
+	for cancelled in ["story_collect", "story_bones", "story_econ", "story_power"]:
+		if Constants.GAZE.has(cancelled):
+			errors.append("%s is still wired" % cancelled)
+		for b in Constants.BEATS:
+			if str(b.get("event", "")) == cancelled:
+				errors.append("beat %s still opens %s" % [b.id, cancelled])
+			for nag in b.get("nags", []):
+				if str(nag.get("event", "")) == cancelled:
+					errors.append("beat %s still nags %s" % [b.id, cancelled])
 
 
 ## A new talk clip with ThrongA_Default on the subject holds that pose, still.
@@ -326,10 +335,10 @@ func _check_nags(sim) -> void:
 	_answer(sim)
 	sim.story.note("bug")
 	sim.story.tick(1.0)
-	if str(sim.modal.get("event", "")) != "story_bones":
-		errors.append("bones talk did not open after the bug was used")
-	_answer(sim)
-	sim.story.tick(1.0)
+	if not sim.modal.is_empty():
+		errors.append(
+			"bones opened a talk after the bug was used (%s)" % sim.modal.get("event", "")
+		)
 	if sim.story.beat_id() != "collect":
 		errors.append("bones did not pass (at %s)" % sim.story.beat_id())
 

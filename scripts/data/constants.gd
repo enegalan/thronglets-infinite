@@ -3614,7 +3614,7 @@ const DIRTY_KILLS_MANY := 10
 ## Seconds a talk choice waits on screen before the answer counts as hesitating.
 const HESITATE_T := 25.0
 
-## Peak population for the talk that ends the early colony and opens part two.
+## Peak population that ends the early colony and opens part two.
 const COLLECT_PEAK := 40
 
 ## Trees chopped before the colony notices how much the land has changed.
@@ -3678,7 +3678,7 @@ const BEATS := [
 	},
 	{
 		"id": "bones",
-		"event": "story_bones",
+		"event": "",
 		"when": "noted",
 		"kind": "bug",
 		"nags":
@@ -3691,14 +3691,13 @@ const BEATS := [
 	},
 	{
 		"id": "collect",
-		"event": "story_collect",
+		"event": "",
 		"when": "peak",
 		"n": Constants.COLLECT_PEAK,
 		"wait": 60.0,
 		"then": "part_two",
 	},
 	# Part two.
-	{"id": "econ", "event": "story_econ", "when": "part_two"},
 	{"id": "market", "event": "unlock_market", "when": "part_two"},
 	{
 		"id": "questions",
@@ -3738,7 +3737,7 @@ const BEATS := [
 	},
 	{"id": "assess", "event": "story_assess", "when": "time", "wait": Constants.PACE_T},
 	{"id": "process", "event": "story_process", "when": "corpse", "wait": 60.0},
-	{"id": "power", "event": "story_power", "when": "time", "wait": Constants.PACE_T},
+	{"id": "power", "event": "", "when": "time", "wait": Constants.PACE_T},
 	{"id": "playstyle", "event": "story_playstyle", "when": "time", "wait": Constants.PACE_T},
 ]
 
@@ -6269,11 +6268,8 @@ const GAZE := {
 	"story_hello": {"kind": "reflect", "tree": "CH01_S03_010HELLO", "allow": [0, 1, 2]},
 	"story_monolith": {"kind": "reflect", "tree": "CH01_S06_010MLTH1", "allow": [0, 1, 2]},
 	"story_bug_hint": {"kind": "reflect", "tree": "CH01_S06_015HINT", "allow": [0, 1, 2]},
-	"story_bones": {"kind": "reflect", "tree": "CH01_S07_010BONES", "allow": [0, 1, 2]},
 	"story_no_lumber": {"kind": "reflect", "tree": "CH01_S07_020NOLUMBE", "allow": [0, 1, 2]},
 	"story_careful": {"kind": "reflect", "tree": "CH01_S07_040CAREFUL", "allow": [0, 1, 2]},
-	"story_collect": {"kind": "reflect", "tree": "CH01_S08_020COLLECT", "allow": [0, 1, 2]},
-	"story_econ": {"kind": "reflect", "tree": "CH02_SEE_100ECON__p0", "allow": [0, 1, 2]},
 	"story_mine_placed": {"kind": "reflect", "tree": "CH02_SEE_120MINE2", "allow": [0, 1, 2]},
 	"story_factory_placed": {"kind": "reflect", "tree": "CH02_SEE_108FACTORY", "allow": [0, 1, 2]},
 	"story_dwelling_placed": {"kind": "reflect", "tree": "CH02_SEE_102DWELL", "allow": [0, 1, 2]},
@@ -6284,7 +6280,6 @@ const GAZE := {
 	"story_statue_done": {"kind": "reflect", "tree": "CH02_SEE_501COMPLET", "allow": [0, 1, 2]},
 	"story_assess": {"kind": "reflect", "tree": "CH02_S03_020INT2", "allow": [0, 1, 2]},
 	"story_process": {"kind": "reflect", "tree": "CH02_SEE_400PROCESS", "allow": [0, 1, 2]},
-	"story_power": {"kind": "reflect", "tree": "CH02_S02_010MINE", "allow": [0, 1, 2]},
 	"story_playstyle": {"kind": "reflect", "tree": "CH02_020PLAYSTY", "allow": [0, 1, 2]},
 }
 

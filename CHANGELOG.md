@@ -4,6 +4,7 @@
 
 ### 2026-12-26
 
+- The first bug use no longer opens the bones talk. Part two starts with the market talk. The bones and econ talks stay cancelled.
 - The care talk waits until the first tree is chopped, then 40 s of play. It no longer opens as soon as the hello talk ends.
 - Answering the last care question closes the wood-frame cinematic. The talk no longer stays open after the final reply.
 - `>> data == {name} no se decide` waits until the answers have been on screen for 25 s. Time spent on the talk cinematic or its lines no longer counts.

@@ -992,8 +992,8 @@ func _open_story_panel_shot() -> void:
 	sim.frozen = true
 	var log_lines: Array = shot.get("log", ["> %s" % str(shot.id)])
 	sim.modal = {
-		"event": "story_econ",
-		"tree": "CH02_SEE_100ECON__p0",
+		"event": "learn_self",
+		"tree": "CH02_S03_010INT1",
 		"node": "n0",
 		"log": log_lines,
 		"seq": story_panel_at + 1,
