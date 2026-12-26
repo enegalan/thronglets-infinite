@@ -23,20 +23,17 @@
     {
      "label": "No expresas desacuerdo.",
      "next": "n1",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¿De qué están hablando?",
      "next": "n1",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¿\"Tener cuidado al matar\"?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -51,20 +48,17 @@
     {
      "label": "No te importa.",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "Sí, así me desenvuelvo en la mayoría de los juegos.",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¿Es así como me ven? ¿Como una persona que favorece la experimentación y la eficiencia?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }

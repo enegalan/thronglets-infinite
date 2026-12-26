@@ -137,7 +137,7 @@ func _force_feed() -> void:
 	sim.tutorial.start_at("feed")
 	if sim.tutorial.subject_slot() < 0:
 		var id: int = sim.world_entities._push_slot(
-			sim.island_gen.island_mid(), sim.island_gen.island_mid(), 30.0, 95.0, 95.0, 0.0, 0
+			sim.island_gen.island_mid(), sim.island_gen.island_mid(), 30.0, 95.0, 95.0, 0.0
 		)
 		sim.tutorial.subject = id
 		sim.tutorial.spot = Vector2(sim.pos_x[id], sim.pos_y[id])

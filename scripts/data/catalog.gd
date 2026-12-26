@@ -492,23 +492,6 @@ static func menu_icon_path(icon: int) -> String:
 	return str(MENU_ICON.get(icon, ""))
 
 
-## Cosmetic body tint palette colors for thronglet variants.
-const TINTS := [
-	Color(1.0, 0.86, 0.28),
-	Color(0.98, 0.78, 0.2),
-	Color(1.0, 0.92, 0.45),
-	Color(0.72, 0.88, 0.38),
-	Color(0.55, 0.74, 0.95),
-	Color(0.95, 0.7, 0.32),
-	Color(0.72, 0.42, 0.92),
-	Color(0.42, 0.48, 0.58),
-]
-
-## Tint index assigned when a thronglet adapts to the environment.
-const TINT_ADAPT := 6
-## Tint index used for numb or shocked emotional states.
-const TINT_NUMB := 7
-
 ## Unlock keys that open a collective gaze talk.
 ## Early-colony bathtub, apple tree, roundabout, hammer and axe open only the card.
 const UNLOCK_TALK := {

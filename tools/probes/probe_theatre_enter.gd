@@ -81,7 +81,7 @@ func _run() -> void:
 			]
 		)
 	)
-	var seeker = sim.world_entities._push_slot(door_stuck.x, door_stuck.y, 95.0, 20.0, 95.0, 0.0, 0)
+	var seeker = sim.world_entities._push_slot(door_stuck.x, door_stuck.y, 95.0, 20.0, 95.0, 0.0)
 	if seeker < 0:
 		print("PROBE FAIL spawn")
 		quit(1)

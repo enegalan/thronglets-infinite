@@ -23,20 +23,17 @@
     {
      "label": "¿Cuándo les mentí?",
      "next": "n1",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "Ey, ¿de qué rayos hablan?",
      "next": "n1",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¡No es tan sencillo como creen!",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -51,20 +48,17 @@
     {
      "label": "Entonces, ¿compartes nuestra opinión negativa sobre tu especie?",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "Vamos, tienen que haber visto algo positivo en la internet, ¿no?",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "No sé qué decir...",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }

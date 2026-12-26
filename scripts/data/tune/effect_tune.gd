@@ -13,7 +13,7 @@ const SNAP_STEP := 0.01
 
 ## Rate defaults match ThrongletSimServer / Catalog literals.
 const DEFAULTS := {
-	"goo": {"fed": 0.35, "clean": 0.9, "clean_adapt": 0.35},
+	"goo": {"fed": 0.35, "clean": 0.9},
 	"need": {"ok": 85.0, "hungry": 75.0, "seek": 40.0, "fun": 82.0},
 	"visit:dwell": {"cap": 4.0, "stay": 18.0, "cool": 14.0, "fed": 6.0, "clean": 8.0, "fun": 0.0},
 	"visit:fancy": {"cap": 10.0, "stay": 24.0, "cool": 12.0, "fed": 7.0, "clean": 12.0, "fun": 0.0},
@@ -229,7 +229,7 @@ static func field_meta(id: String, key: String) -> Dictionary:
 			lo = 0.0
 			hi = 100.0
 			step = 1.0
-		"fed", "fun", "clean", "clean_adapt":
+		"fed", "fun", "clean":
 			if id == "goo":
 				lo = 0.0
 				hi = 5.0
@@ -324,7 +324,7 @@ static func save_file() -> String:
 
 ## Internal helper for effect tune tune serialization or bench rows.
 static func _build() -> void:
-	_push("GLOBAL", "goo", "GOO", ["fed", "clean", "clean_adapt"])
+	_push("GLOBAL", "goo", "GOO", ["fed", "clean"])
 	_push("GLOBAL", "need", "NEED", ["ok", "hungry", "seek", "fun"])
 	_push("VISIT", "visit:dwell", "CASA", ["cap", "stay", "cool", "fed", "clean", "fun"])
 	_push("VISIT", "visit:fancy", "CASA FANCY", ["cap", "stay", "cool", "fed", "clean", "fun"])
@@ -528,9 +528,7 @@ static func _apply_in(id: String, key: String) -> String:
 				"fed":
 					return "ThrongletSimServer.agent_tick._tick_one TILE_GOO block: fed -= 0.35 * dt."
 				"clean":
-					return "ThrongletSimServer.agent_tick._tick_one TILE_GOO block: clean_hit when mutations.adapt is false (currently 0.9)."
-				"clean_adapt":
-					return "ThrongletSimServer.agent_tick._tick_one TILE_GOO block: clean_hit when mutations.adapt is true (currently 0.35)."
+					return "ThrongletSimServer.agent_tick._tick_one TILE_GOO block: clean_hit (currently 0.9)."
 		"need":
 			match key:
 				"ok":

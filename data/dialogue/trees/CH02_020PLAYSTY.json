@@ -14,8 +14,8 @@
         {"who": "them", "text": "Nos acomete una duda... ¿Qué motiva tus decisiones?"}
       ],
       "choices": [
-        {"label": "Me pidieron que construyera cosas.", "next": "n1", "moral": 0, "mutate": ""},
-        {"label": "¿Qué motiva qué?", "next": "n1", "moral": 0, "mutate": ""}
+        {"label": "Me pidieron que construyera cosas.", "next": "n1", "moral": 0},
+        {"label": "¿Qué motiva qué?", "next": "n1", "moral": 0}
       ]
     },
     "n1": {
@@ -27,8 +27,8 @@
         {"who": "them", "text": "Necesitamos que nos enseñes estos temas."}
       ],
       "choices": [
-        {"label": "Importa más que las cosas se vean y se sientan bien.", "next": "n_form", "moral": 1, "mutate": "care"},
-        {"label": "La función y la eficiencia por sobre todo.", "next": "n_func", "moral": 0, "mutate": ""}
+        {"label": "Importa más que las cosas se vean y se sientan bien.", "next": "n_form", "moral": 1},
+        {"label": "La función y la eficiencia por sobre todo.", "next": "n_func", "moral": 0}
       ]
     },
     "n_form": {

@@ -23,20 +23,17 @@
     {
      "label": "¡Este no es el momento para eso!",
      "next": "n1",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¡Oigan, no se apresuren tanto!",
      "next": "n1",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¿Es broma?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -59,20 +56,17 @@
     {
      "label": "Pero ¿y si quieren hacernos daño?",
      "next": "n2",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "Emm...",
      "next": "n2",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¡No, escucha!",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -95,20 +89,17 @@
     {
      "label": "¿Están comunicándose con... palabras?",
      "next": "n3",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¿Eh? Ah, esa es nuestra lengua materna.",
      "next": "n3",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¿Qué está diciendo?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -131,20 +122,17 @@
     {
      "label": "¿Y qué se supone que está diciendo?",
      "next": "n4",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¡No podemos explicártelo si sigues interrumpiendo!",
      "next": "n4",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "Y ¿adónde conduce esa puerta trasera?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -159,8 +147,7 @@
     {
      "label": "Nos pasamos todo ese tiempo intentando aprender de ti...",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     }
    ]
   }

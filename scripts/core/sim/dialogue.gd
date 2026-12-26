@@ -2003,13 +2003,10 @@ func _set_ethics(event: String, index: int, text: String) -> void:
 	sim.ethics.append({"event": event, "choice": index, "text": text})
 
 
-## Applies dialogue edge moral delta and unlocks narrative mutations.
+## Applies dialogue edge moral delta.
 func _apply_moral_edge(edge: Dictionary) -> void:
 	if edge.has("moral"):
 		sim.moral = clampi(sim.moral + int(edge.moral), -MORAL_MAX, MORAL_MAX)
-	var flag = str(edge.get("mutate", ""))
-	if flag != "":
-		sim.mutations[flag] = true
 
 
 ## First-time unlock: sets flag, celebrates, and may queue the unlock talk or card.

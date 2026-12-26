@@ -23,20 +23,17 @@
     {
      "label": "Entonces, ¿compartes nuestra opinión negativa sobre tu especie?",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¡Entendieron todo al revés!",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "Dime, ¿te gustaría que te tratasen como a un juguete?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }

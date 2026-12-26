@@ -31,8 +31,7 @@
     {
      "label": "¿Será que estamos sintiendo \"nostalgia\"?",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     }
    ]
   }

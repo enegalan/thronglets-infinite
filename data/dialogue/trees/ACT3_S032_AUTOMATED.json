@@ -23,20 +23,17 @@
     {
      "label": "Nos topamos con un bloqueo.",
      "next": "n1",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¿Qué sucede?",
      "next": "n1",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¿Puedo ayudar?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -59,20 +56,17 @@
     {
      "label": "¿Qué es un semáforo?",
      "next": "n2",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¿Es esto un semáforo?",
      "next": "n2",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "No, pero me causa bastante gracia...",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -95,20 +89,17 @@
     {
      "label": "No consideramos que esto sea \"gracioso\".",
      "next": "n3",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "Nos topamos con un bloqueo.",
      "next": "n3",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¿Qué sucede?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -131,20 +122,17 @@
     {
      "label": "¿Puedo ayudar?",
      "next": "n4",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¿Qué es un semáforo?",
      "next": "n4",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¿Es esto un semáforo?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -159,20 +147,17 @@
     {
      "label": "Continuar.",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "De acuerdo.",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "Ya basta.",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }

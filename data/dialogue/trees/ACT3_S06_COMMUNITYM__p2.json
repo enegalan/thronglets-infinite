@@ -23,20 +23,17 @@
     {
      "label": "Nos iremos. Avanzaremos. Creceremos.",
      "next": "n1",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "Un momento... ¿No son solo millones?",
      "next": "n1",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "Bueno, así es el cuento...",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -55,20 +52,17 @@
     {
      "label": "No nos malinterpretes. De verdad fuiste nuestro mundo entero.",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¡No podemos creer que le teníamos miedo a esto!",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¡Uno de ellos nos está hablando!",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }

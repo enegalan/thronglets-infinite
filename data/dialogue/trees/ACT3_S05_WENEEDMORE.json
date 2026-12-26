@@ -15,20 +15,17 @@
     {
      "label": "¿Qué?",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¿Se encuentran bien? Quizás esto es demasiado...",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¿Cuál de estos deberíamos explotar?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }

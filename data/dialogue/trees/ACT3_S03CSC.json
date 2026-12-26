@@ -23,20 +23,17 @@
     {
      "label": "No nos estábamos, eh... ¿conectando a internet?",
      "next": "n1",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¿Es idea mía o se están poniendo un poco malcriados?",
      "next": "n1",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¿Comienza a ofenderte nuestra curiosidad?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -51,20 +48,17 @@
     {
      "label": "¿Qué esperan?",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "No sabemos con qué nos encontraremos allí.",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "Oye, , si encontramos algo extraño... ¿podemos hacerte preguntas al respecto?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }

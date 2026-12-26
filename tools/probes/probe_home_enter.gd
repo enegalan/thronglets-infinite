@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Hungry+bored guests must honor _stay_for (care / short_rest / hard) instead of
+## Hungry+bored guests must honor stay instead of
 ## enter → early NEED_FUN leave → _push_out bounce loops.
 
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
@@ -58,19 +58,13 @@ func _run() -> void:
 		quit(1)
 		return
 
-	# Care lengthens home stays; short_rest shortens them (moral dialogue flags).
-	sim.mutations.care = true
-	var want_stay = float(
-		sim.building_sim._stay_for(
-			Catalog.BLD_DWELL, float(sim.building_sim._visit_rule(Catalog.BLD_DWELL).stay)
-		)
-	)
-	if want_stay < SimBuildingSim.VISIT_DWELL_STAY:
-		errors.append("care stay too short=%.2f" % want_stay)
+	var want_stay = float(sim.building_sim._visit_rule(Catalog.BLD_DWELL).stay)
+	if absf(want_stay - SimBuildingSim.VISIT_DWELL_STAY) > 0.05:
+		errors.append("stay=%.2f want=%.2f" % [want_stay, SimBuildingSim.VISIT_DWELL_STAY])
 
 	var rim = sim.collision._approach_building(home, -1)
 	var id = sim.world_entities._push_slot(
-		float(rim.x), float(rim.y), FED_LOW, FUN_LOW, CLEAN_OK, 0.0, 0
+		float(rim.x), float(rim.y), FED_LOW, FUN_LOW, CLEAN_OK, 0.0
 	)
 	if id < 0:
 		print("PROBE FAIL spawn")
@@ -122,23 +116,12 @@ func _run() -> void:
 	if jumps > 0:
 		errors.append("push_out jumps=%d" % jumps)
 
-	# short_rest must shrink scheduled home stay below the care-only length.
-	sim.mutations.short_rest = true
-	var short_stay = float(
-		sim.building_sim._stay_for(
-			Catalog.BLD_DWELL, float(sim.building_sim._visit_rule(Catalog.BLD_DWELL).stay)
-		)
-	)
-	if short_stay >= want_stay:
-		errors.append("short_rest stay=%.2f not below care=%.2f" % [short_stay, want_stay])
-
 	var ok = errors.is_empty()
 	print(
 		(
-			"PROBE home enter stay=%.2f short=%.2f held=%.2f jumps=%d result=%s%s"
+			"PROBE home enter stay=%.2f held=%.2f jumps=%d result=%s%s"
 			% [
 				want_stay,
-				short_stay,
 				held,
 				jumps,
 				"PASS" if ok else "FAIL",

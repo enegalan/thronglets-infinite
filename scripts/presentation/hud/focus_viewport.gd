@@ -710,9 +710,7 @@ func focus_draws() -> Array:
 		var pos = Vector2(sim.pos_x[i], sim.pos_y[i])
 		if not focus_sees(pos, 0.0):
 			continue
-		var tint: Color = Catalog.TINTS[int(sim.tint[i]) % Catalog.TINTS.size()]
-		if sim.state[i] == Catalog.ST_DEAD:
-			tint = Color.WHITE
+		var tint := Color.WHITE
 		var throng_frame = on_throng_frame.call(i, time)
 		var throng_look = on_throng_sprite_look.call(throng_frame)
 		var throng_sort_y = host.cam_rig.to_iso(pos).y + WorldActorSync.THRONG_OVER_HAUL

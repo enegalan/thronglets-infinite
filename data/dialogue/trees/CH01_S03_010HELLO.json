@@ -7,14 +7,12 @@
           "hook": 1.0,
           "label": "Sí.",
           "moral": 1.0,
-          "mutate": "care",
           "next": "n1"
         },
         {
           "hook": 1.0,
           "label": "¿Quién es?",
           "moral": 0.0,
-          "mutate": "",
           "next": "n1"
         }
       ],
@@ -51,14 +49,12 @@
           "label": "¡Por supuesto!",
           "learn": "wants_help",
           "moral": 1.0,
-          "mutate": "care",
           "next": "n_help"
         },
         {
           "hook": 1.0,
           "label": "Cuéntame más...",
           "moral": 0.0,
-          "mutate": "",
           "next": "n_more"
         }
       ],
@@ -95,13 +91,11 @@
         {
           "label": "¡Sí, ya entendí!",
           "moral": 0.0,
-          "mutate": "",
           "next": "n_reask"
         },
         {
           "label": "¿Van a aceptar un no como respuesta?",
           "moral": -1.0,
-          "mutate": "numb",
           "next": "n_reask"
         }
       ],
@@ -170,13 +164,11 @@
           "label": "¡Está bien!",
           "learn": "wants_help",
           "moral": 1.0,
-          "mutate": "care",
           "next": "n_help"
         },
         {
           "label": "No, gracias.",
           "moral": -1.0,
-          "mutate": "numb",
           "next": "n_again"
         }
       ],
@@ -203,7 +195,6 @@
         {
           "label": "Supongo que puedo ayudar.",
           "moral": 1.0,
-          "mutate": "care",
           "next": "n_help"
         }
       ],

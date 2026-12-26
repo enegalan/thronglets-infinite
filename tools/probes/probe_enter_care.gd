@@ -56,10 +56,10 @@ func _run() -> void:
 		quit(1)
 		return
 	var dirty_id = sim.world_entities._push_slot(
-		float(tub.x) + 40.0, float(tub.y) + 8.0, 95.0, 95.0, 20.0, 0.0, 0
+		float(tub.x) + 40.0, float(tub.y) + 8.0, 95.0, 95.0, 20.0, 0.0
 	)
 	var fun_id = sim.world_entities._push_slot(
-		float(round_b.x) + 40.0, float(round_b.y) + 8.0, 95.0, 25.0, 95.0, 0.0, 1
+		float(round_b.x) + 40.0, float(round_b.y) + 8.0, 95.0, 25.0, 95.0, 0.0
 	)
 	if dirty_id < 0 or fun_id < 0:
 		print("PROBE FAIL spawn")

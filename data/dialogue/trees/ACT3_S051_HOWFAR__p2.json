@@ -23,20 +23,17 @@
     {
      "label": "No nos hemos detenido para pensar si hay \"conformidad\".",
      "next": "n1",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "Hipótesis: ¿nos gusta aquello en lo que nos convertimos?",
      "next": "n1",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¿Es eso lo que somos para ti, ? ¿Tan solo un pasatiempo?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -59,20 +56,17 @@
     {
      "label": "Pero nos mentiste, ¿verdad?",
      "next": "n2",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¡Soy mucho más que eso!",
      "next": "n2",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¿Cuándo les mentí?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -95,20 +89,17 @@
     {
      "label": "No aceptaré eso.",
      "next": "n3",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "No nos hemos detenido para pensar si hay \"conformidad\".",
      "next": "n3",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "Hipótesis: ¿nos gusta aquello en lo que nos convertimos?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -131,20 +122,17 @@
     {
      "label": "¿Es eso lo que somos para ti, ? ¿Tan solo un pasatiempo?",
      "next": "n4",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "Pero nos mentiste, ¿verdad?",
      "next": "n4",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¡Soy mucho más que eso!",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -167,20 +155,17 @@
     {
      "label": "Continuar.",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "De acuerdo.",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "Ya basta.",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }

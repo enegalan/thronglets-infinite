@@ -158,7 +158,7 @@ What the frames show:
 
 - `DiscoveryCatalog.ENTRIES` (`scripts/data/discovery_catalog.gd`): id → `SYS.EMAUGS` row and aug code. The window and the aug burst use that code's colour.
 - The 45 rows used are cleaned in `lines.json`: no extraction quotes, glyphs as `{heart}`, the player's name as `{name}`.
-- A talk choice names its discovery with a `"learn"` key next to `moral` and `mutate`. It is learned when the choice is taken, also mid-talk.
+- A talk choice names its discovery with a `"learn"` key next to `moral`. It is learned when the choice is taken, also mid-talk.
 
 **Causes:**
 

@@ -23,20 +23,17 @@
     {
      "label": "No nos lo hiciste fácil.",
      "next": "n1",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¿Algo más que quieras lanzarnos?",
      "next": "n1",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "Danos un regalo de despedida. ¿Qué tal la idea?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -59,20 +56,17 @@
     {
      "label": "Sí.",
      "next": "n2",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¿Cómo quieres que recordemos nuestro tiempo juntos?",
      "next": "n2",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "Es maravilloso, ¿no?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -95,20 +89,17 @@
     {
      "label": "No hay nada más hermoso, ¿no es cierto?",
      "next": "n3",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¿Un último insulto?",
      "next": "n3",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "No nos lo hiciste fácil.",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -131,20 +122,17 @@
     {
      "label": "¿Algo más que quieras lanzarnos?",
      "next": "n4",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "Danos un regalo de despedida. ¿Qué tal la idea?",
      "next": "n4",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "Sí.",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -167,20 +155,17 @@
     {
      "label": "¿Cómo quieres que recordemos nuestro tiempo juntos?",
      "next": "n5",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "Es maravilloso, ¿no?",
      "next": "n5",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "No hay nada más hermoso, ¿no es cierto?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -203,20 +188,17 @@
     {
      "label": "¿Un último insulto?",
      "next": "n6",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "No nos lo hiciste fácil.",
      "next": "n6",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¿Algo más que quieras lanzarnos?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -231,20 +213,17 @@
     {
      "label": "Continuar.",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "De acuerdo.",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "Ya basta.",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }

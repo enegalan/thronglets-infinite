@@ -15,8 +15,7 @@
     {
      "label": "No puedes deshacer una acción como esta.",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     }
    ]
   }

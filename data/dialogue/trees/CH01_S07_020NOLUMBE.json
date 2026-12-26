@@ -12,8 +12,8 @@
         {"who": "them", "text": "debes usar {bug} que creador dejó para nosotros"}
       ],
       "choices": [
-        {"label": "¿Para qué inventó esto su creador?", "next": "n1", "moral": 1, "mutate": "care"},
-        {"label": "¡No confío en esa cosa!", "next": "n1", "moral": 0, "mutate": ""}
+        {"label": "¿Para qué inventó esto su creador?", "next": "n1", "moral": 1},
+        {"label": "¡No confío en esa cosa!", "next": "n1", "moral": 0}
       ]
     },
     "n1": {

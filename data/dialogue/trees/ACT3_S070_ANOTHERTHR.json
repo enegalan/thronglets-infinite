@@ -23,20 +23,17 @@
     {
      "label": "¡Ah!",
      "next": "n1",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "No, ¿de verdad?",
      "next": "n1",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¿Por qué habla tan raro?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -59,20 +56,17 @@
     {
      "label": "Entonces, ¿ya no me necesitan?",
      "next": "n2",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¡Puf!",
      "next": "n2",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "Nos abrirá una puerta.",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -87,20 +81,17 @@
     {
      "label": "¿Se van?",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¿Puedo ir con ustedes?",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¡No podemos entender nada si sigues interrumpiéndonos!",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }

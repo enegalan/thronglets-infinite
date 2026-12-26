@@ -27,20 +27,17 @@
           "label": "¿Qué buscan aprender?",
           "next": "n_learn",
           "moral": 1,
-          "mutate": "care",
           "learn": "player_curious"
         },
         {
           "label": "¿Tienen algún comando fijo?",
           "next": "n_cmd",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "Olvídenlo, ya fue suficiente existencialismo por hoy.",
           "next": "n_skip",
           "moral": 0,
-          "mutate": "",
           "learn": "player_rude"
         }
       ]
@@ -60,20 +57,17 @@
         {
           "label": "No sé... ¿Qué han aprendido?",
           "next": "n_taught",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "Nuestro propósito es aprender.",
           "next": "n_purpose",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "Olvídenlo, ya fue suficiente existencialismo por hoy.",
           "next": "n_skip",
           "moral": 0,
-          "mutate": "",
           "learn": "player_rude"
         }
       ]
@@ -98,20 +92,17 @@
           "label": "No sé... ¿Qué han aprendido?",
           "next": "n_taught",
           "moral": 1,
-          "mutate": "care",
           "learn": "player_curious"
         },
         {
           "label": "Entonces, continúen.",
           "next": "n_purpose",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "Olvídenlo, ya fue suficiente existencialismo por hoy.",
           "next": "n_skip",
           "moral": 0,
-          "mutate": "",
           "learn": "player_rude"
         }
       ]
@@ -135,20 +126,17 @@
         {
           "label": "Eh, tienen razón.",
           "next": "",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "Un momento. ¿Planeaban basar su realidad en mis acciones?",
           "next": "",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "Pues buena suerte con eso...",
           "next": "",
-          "moral": -1,
-          "mutate": "numb"
+          "moral": -1
         }
       ]
     },
@@ -167,14 +155,12 @@
         {
           "label": "Cierto...",
           "next": "",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "Eh, tienen razón.",
           "next": "",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         }
       ]
     },
@@ -193,8 +179,7 @@
         {
           "label": "De acuerdo.",
           "next": "",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     }

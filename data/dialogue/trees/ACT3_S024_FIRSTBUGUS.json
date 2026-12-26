@@ -31,14 +31,12 @@
     {
      "label": "Nos parece extraño que intentes utilizarla en este momento.",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "Nos habría ahorrado bastante tiempo, eso sí.",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     }
    ]
   }

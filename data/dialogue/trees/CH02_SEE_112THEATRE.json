@@ -22,8 +22,7 @@
         {
           "label": "No, eso no bastará.",
           "next": "",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         }
       ]
     }

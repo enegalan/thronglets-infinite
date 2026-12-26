@@ -12,8 +12,8 @@
         {"who": "them", "text": "¿No tienes alguna incógnita, {name}?"}
       ],
       "choices": [
-        {"label": "Sí, me dan curiosidad ciertas cosas.", "next": "n_fair", "moral": 1, "mutate": "care"},
-        {"label": "Ustedes sí que son una incógnita.", "next": "n_fair", "moral": 0, "mutate": ""}
+        {"label": "Sí, me dan curiosidad ciertas cosas.", "next": "n_fair", "moral": 1},
+        {"label": "Ustedes sí que son una incógnita.", "next": "n_fair", "moral": 0}
       ]
     },
     "n_fair": {
@@ -23,8 +23,8 @@
         {"who": "them", "text": "Nos gustaría que fuera equitativo."}
       ],
       "choices": [
-        {"label": "¡No tenía tiempo! Pero podemos hablar ahora, si quieren.", "next": "n_thanks", "moral": 1, "mutate": "care"},
-        {"label": "¿Y por qué querría hablar con ustedes?", "next": "n_kind", "moral": -1, "mutate": "numb"}
+        {"label": "¡No tenía tiempo! Pero podemos hablar ahora, si quieren.", "next": "n_thanks", "moral": 1},
+        {"label": "¿Y por qué querría hablar con ustedes?", "next": "n_kind", "moral": -1}
       ]
     },
     "n_thanks": {
@@ -33,9 +33,9 @@
         {"who": "them", "text": "A fin de cuentas, el propósito del creador es que aprendamos de ti."}
       ],
       "choices": [
-        {"label": "¿De quien hizo su programación? Quienquiera que sea.", "next": "n_creator", "moral": 1, "mutate": "care"},
-        {"label": "¿Instrucciones de su dios?", "next": "n_god", "moral": 1, "mutate": "care"},
-        {"label": "Ah, esto se está poniendo intenso. Dejémoslo así.", "next": "n_skip", "moral": 0, "mutate": ""}
+        {"label": "¿De quien hizo su programación? Quienquiera que sea.", "next": "n_creator", "moral": 1},
+        {"label": "¿Instrucciones de su dios?", "next": "n_god", "moral": 1},
+        {"label": "Ah, esto se está poniendo intenso. Dejémoslo así.", "next": "n_skip", "moral": 0}
       ]
     },
     "n_kind": {
@@ -44,9 +44,9 @@
         {"who": "them", "text": "A fin de cuentas, el propósito del creador es que aprendamos de ti."}
       ],
       "choices": [
-        {"label": "¿De quien hizo su programación? Quienquiera que sea.", "next": "n_creator", "moral": 1, "mutate": "care"},
-        {"label": "¿Instrucciones de su dios?", "next": "n_god", "moral": 1, "mutate": "care"},
-        {"label": "Ah, esto se está poniendo intenso. Dejémoslo así.", "next": "n_skip", "moral": 0, "mutate": ""}
+        {"label": "¿De quien hizo su programación? Quienquiera que sea.", "next": "n_creator", "moral": 1},
+        {"label": "¿Instrucciones de su dios?", "next": "n_god", "moral": 1},
+        {"label": "Ah, esto se está poniendo intenso. Dejémoslo así.", "next": "n_skip", "moral": 0}
       ]
     },
     "n_creator": {
@@ -56,9 +56,9 @@
         {"who": "them", "text": "Este software fue actualizado por... Tropel."}
       ],
       "choices": [
-        {"label": "¿Qué buscan aprender?", "next": "n_teach", "moral": 1, "mutate": "care"},
-        {"label": "¿Y qué se supone que harán?", "next": "n_here", "moral": 0, "mutate": ""},
-        {"label": "Ah, esto se está poniendo intenso. Dejémoslo así.", "next": "n_skip", "moral": 0, "mutate": ""}
+        {"label": "¿Qué buscan aprender?", "next": "n_teach", "moral": 1},
+        {"label": "¿Y qué se supone que harán?", "next": "n_here", "moral": 0},
+        {"label": "Ah, esto se está poniendo intenso. Dejémoslo así.", "next": "n_skip", "moral": 0}
       ]
     },
     "n_god": {
@@ -66,8 +66,8 @@
         {"who": "them", "text": "Proporciona más información sobre el concepto == \"dios\"."}
       ],
       "choices": [
-        {"label": "El ente responsable de su creación.", "next": "n_creator", "moral": 0, "mutate": ""},
-        {"label": "Los dioses son... historias que explican la existencia.", "next": "n_stories", "moral": 1, "mutate": "care"}
+        {"label": "El ente responsable de su creación.", "next": "n_creator", "moral": 0},
+        {"label": "Los dioses son... historias que explican la existencia.", "next": "n_stories", "moral": 1}
       ]
     },
     "n_stories": {
@@ -75,8 +75,8 @@
         {"who": "them", "text": "Historias. ¿A qué se refiere el concepto == \"historias\"?"}
       ],
       "choices": [
-        {"label": "Em, como casos de prueba, supongo.", "next": "n_story", "moral": 0, "mutate": ""},
-        {"label": "Las maneras en las que practicamos la humanidad, juntos.", "next": "n_story", "moral": 1, "mutate": "care"}
+        {"label": "Em, como casos de prueba, supongo.", "next": "n_story", "moral": 0},
+        {"label": "Las maneras en las que practicamos la humanidad, juntos.", "next": "n_story", "moral": 1}
       ]
     },
     "n_story": {
@@ -85,8 +85,8 @@
         {"who": "them", "text": "Una historia sobre el significado de aprender."}
       ],
       "choices": [
-        {"label": "¿A qué se refieren?", "next": "n_here", "moral": 0, "mutate": ""},
-        {"label": "¿Qué buscan aprender?", "next": "n_teach", "moral": 1, "mutate": "care"}
+        {"label": "¿A qué se refieren?", "next": "n_here", "moral": 0},
+        {"label": "¿Qué buscan aprender?", "next": "n_teach", "moral": 1}
       ]
     },
     "n_here": {
@@ -95,8 +95,8 @@
         {"who": "them", "text": "Vinimos a aprender de ti, {name}."}
       ],
       "choices": [
-        {"label": "¿Qué buscan aprender?", "next": "n_teach", "moral": 1, "mutate": "care"},
-        {"label": "Ah, esto se está poniendo intenso. Dejémoslo así.", "next": "n_skip", "moral": 0, "mutate": ""}
+        {"label": "¿Qué buscan aprender?", "next": "n_teach", "moral": 1},
+        {"label": "Ah, esto se está poniendo intenso. Dejémoslo así.", "next": "n_skip", "moral": 0}
       ]
     },
     "n_teach": {
@@ -104,8 +104,8 @@
         {"who": "them", "text": "¿Qué intentas enseñarnos?"}
       ],
       "choices": [
-        {"label": "¡Ustedes díganmelo!", "next": "n_values", "moral": 0, "mutate": ""},
-        {"label": "Ah, esto se está poniendo intenso. Dejémoslo así.", "next": "n_skip", "moral": 0, "mutate": ""}
+        {"label": "¡Ustedes díganmelo!", "next": "n_values", "moral": 0},
+        {"label": "Ah, esto se está poniendo intenso. Dejémoslo así.", "next": "n_skip", "moral": 0}
       ]
     },
     "n_values": {
@@ -115,9 +115,9 @@
         {"who": "them", "text": "Nuestra programación requiere que desarrollemos dichos conceptos para ampliar nuestro Sense_Self."}
       ],
       "choices": [
-        {"label": "Un momento. ¿Planeaban basar su realidad y esencia en mis acciones?", "next": "n_affirm", "moral": 0, "mutate": ""},
-        {"label": "Pues buena suerte con eso...", "next": "n_done", "moral": -1, "mutate": "numb"},
-        {"label": "De acuerdo.", "next": "n_done", "moral": 0, "mutate": ""}
+        {"label": "Un momento. ¿Planeaban basar su realidad y esencia en mis acciones?", "next": "n_affirm", "moral": 0},
+        {"label": "Pues buena suerte con eso...", "next": "n_done", "moral": -1},
+        {"label": "De acuerdo.", "next": "n_done", "moral": 0}
       ]
     },
     "n_affirm": {
@@ -125,8 +125,8 @@
         {"who": "them", "text": "Afirmativo. ¿No lo hemos dejado claro?"}
       ],
       "choices": [
-        {"label": "Bueno, supongo que sí...", "next": "n_done", "moral": 0, "mutate": ""},
-        {"label": "Pensaba que se trataba de crear más tropeles.", "next": "n_grow", "moral": 0, "mutate": ""}
+        {"label": "Bueno, supongo que sí...", "next": "n_done", "moral": 0},
+        {"label": "Pensaba que se trataba de crear más tropeles.", "next": "n_grow", "moral": 0}
       ]
     },
     "n_grow": {
@@ -135,8 +135,8 @@
         {"who": "them", "text": "Crecer es aprender."}
       ],
       "choices": [
-        {"label": "Eh, tienen razón...", "next": "n_done", "moral": 1, "mutate": "care"},
-        {"label": "Cierto.", "next": "n_done", "moral": 0, "mutate": ""}
+        {"label": "Eh, tienen razón...", "next": "n_done", "moral": 1},
+        {"label": "Cierto.", "next": "n_done", "moral": 0}
       ]
     },
     "n_done": {

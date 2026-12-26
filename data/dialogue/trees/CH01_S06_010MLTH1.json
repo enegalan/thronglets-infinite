@@ -10,8 +10,8 @@
         {"who": "them", "text": "tú {eyes}??"}
       ],
       "choices": [
-        {"label": "¿Su creador les dejó eso también?", "next": "n_creator", "moral": 0, "mutate": ""},
-        {"label": "¿Qué pasa?", "next": "n_what", "moral": 0, "mutate": ""}
+        {"label": "¿Su creador les dejó eso también?", "next": "n_creator", "moral": 0},
+        {"label": "¿Qué pasa?", "next": "n_what", "moral": 0}
       ]
     },
     "n_creator": {
@@ -22,8 +22,8 @@
         {"who": "them", "text": "herramienta nueva == ayuda"}
       ],
       "choices": [
-        {"label": "¿Cómo lo encontraron?", "next": "n_how", "moral": 1, "mutate": "care"},
-        {"label": "¿Y si hubo una buena razón para ocultarla?", "next": "n_bug", "moral": 1, "mutate": "care"}
+        {"label": "¿Cómo lo encontraron?", "next": "n_how", "moral": 1},
+        {"label": "¿Y si hubo una buena razón para ocultarla?", "next": "n_bug", "moral": 1}
       ]
     },
     "n_what": {
@@ -32,8 +32,8 @@
         {"who": "them", "text": "interactuar == descubrir herramienta nueva"}
       ],
       "choices": [
-        {"label": "¿Cómo lo encontraron?", "next": "n_how", "moral": 1, "mutate": "care"},
-        {"label": "¿Y si hubo una buena razón para ocultarla?", "next": "n_bug", "moral": 1, "mutate": "care"}
+        {"label": "¿Cómo lo encontraron?", "next": "n_how", "moral": 1},
+        {"label": "¿Y si hubo una buena razón para ocultarla?", "next": "n_bug", "moral": 1}
       ]
     },
     "n_how": {
@@ -42,8 +42,8 @@
         {"who": "them", "text": "consulta resultado,,, en BASE_DE_DATOS"}
       ],
       "choices": [
-        {"label": "¿Qué son esas consultas que hacen?", "next": "n_bug", "moral": 0, "mutate": ""},
-        {"label": "¿Quién les responde esas consultas?", "next": "n_bug", "moral": 0, "mutate": ""}
+        {"label": "¿Qué son esas consultas que hacen?", "next": "n_bug", "moral": 0},
+        {"label": "¿Quién les responde esas consultas?", "next": "n_bug", "moral": 0}
       ]
     },
     "n_bug": {

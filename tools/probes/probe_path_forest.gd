@@ -139,7 +139,7 @@ func _spawn_at(sim, cell: Vector2i) -> int:
 	var at: Vector2 = Catalog.cell_world(cell)
 	if sim.collision._move_blocked(at.x, at.y):
 		return -1
-	var id: int = int(sim.world_entities._push_slot(at.x, at.y, 95.0, 95.0, 95.0, 999.0, 0))
+	var id: int = int(sim.world_entities._push_slot(at.x, at.y, 95.0, 95.0, 95.0, 999.0))
 	sim.pos_x[id] = at.x
 	sim.pos_y[id] = at.y
 	sim.dir_x[id] = 0.0

@@ -23,20 +23,17 @@
     {
      "label": "¿Hola?",
      "next": "n1",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¿Dónde están?",
      "next": "n1",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¿Dónde está todo?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -55,14 +52,12 @@
     {
      "label": "Y qué hacemos ahora, ¿seguimos viviendo a oscuras?",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¿Consiguieron al menos lo que querían?",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     }
    ]
   }

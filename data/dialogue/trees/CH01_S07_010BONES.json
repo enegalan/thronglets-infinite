@@ -11,8 +11,8 @@
         {"who": "them", "text": "usa {skull}"}
       ],
       "choices": [
-        {"label": "¡Pero no quiero matarlos!", "next": "n1", "moral": 1, "mutate": "care"},
-        {"label": "¿Están seguros de que quieren hacer esto?", "next": "n1", "moral": 0, "mutate": ""}
+        {"label": "¡Pero no quiero matarlos!", "next": "n1", "moral": 1},
+        {"label": "¿Están seguros de que quieren hacer esto?", "next": "n1", "moral": 0}
       ]
     },
     "n1": {

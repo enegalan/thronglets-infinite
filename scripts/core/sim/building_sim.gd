@@ -6,7 +6,7 @@ extends RefCounted
 # --- Visit rules (per building kind): guest cap, stay seconds, exit cooldown, need/sec ---
 ## Dwelling guest cap.
 const VISIT_DWELL_CAP := 4
-## Dwelling base stay in seconds (scaled by mutations in _stay_for).
+## Dwelling base stay in seconds.
 const VISIT_DWELL_STAY := 18.0
 ## Seconds before a guest may re-enter the same dwelling.
 const VISIT_DWELL_COOL := 14.0
@@ -26,7 +26,7 @@ const VISIT_FANCY_FED := 10.0
 const VISIT_FANCY_CLEAN := 12.0
 ## Theatre audience cap.
 const VISIT_THEATRE_CAP := 18
-## Theatre show length in seconds (not scaled by mutations).
+## Theatre show length in seconds.
 const VISIT_THEATRE_STAY := 30.0
 ## Seconds before a guest may re-enter the same theatre.
 const VISIT_THEATRE_COOL := 10.0
@@ -47,21 +47,9 @@ const VISIT_COOL_DEFAULT := 8.0
 ## Buff timer kept topped up while a guest gains fun inside a visit building.
 const VISIT_FUN_BUFF := 1.2
 
-# --- Mutation stay multipliers ---
-## Stay multiplier with the "care" mutation (longer visits).
-const STAY_MUL_CARE := 1.35
-## Home stay multiplier with the "short_rest" mutation.
-const STAY_MUL_SHORT_REST := 0.55
-## Stay multiplier with the "hard" mutation (when short_rest does not apply).
-const STAY_MUL_HARD := 0.6
-
 # --- Needs ---
 ## Upper bound of the fed / clean / amused need meters.
 const NEED_MAX := 100.0
-## Work need threshold with the "hard" mutation (lower than WORK_NEED).
-const WORK_NEED_HARD := 32.0
-## Work need threshold with the "care" mutation (higher than WORK_NEED).
-const WORK_NEED_CARE := 65.0
 ## Default fed / fun / clean threshold before an agent may start ACT_WORK.
 const WORK_NEED := 50.0
 
@@ -106,8 +94,6 @@ const INCINERATE_BURN_T := 3.0
 const INCINERATE_R := 90.0
 ## Gems per incinerated corpse.
 const INCINERATE_GEMS := 3
-## Gems per incinerated corpse with the "fuel" mutation.
-const INCINERATE_GEMS_FUEL := 5
 ## Ore value from an upgraded mine on a tier-2 node.
 const MINE2_SUPER_VALUE := 3
 ## Ore value for mine/node combinations without a specific rule.
@@ -293,21 +279,6 @@ func _is_rock(kind: int) -> bool:
 	return kind == Catalog.FEAT_ROCK or kind == Catalog.FEAT_BIGROCK
 
 
-## Guest visit duration scaled by active colony mutations.
-func _stay_for(kind: int, base: float) -> float:
-	if _is_show(kind):
-		return base
-	var stay = base
-	var home = kind == Catalog.BLD_DWELL or kind == Catalog.BLD_FANCY
-	if bool(sim.mutations.get("care", false)):
-		stay *= STAY_MUL_CARE
-	if home and bool(sim.mutations.get("short_rest", false)):
-		stay *= STAY_MUL_SHORT_REST
-	elif bool(sim.mutations.get("hard", false)):
-		stay *= STAY_MUL_HARD
-	return stay
-
-
 ## Whether agent id is listed on a building guest roster.
 func _is_guest(b: Dictionary, i: int) -> bool:
 	for guest in b.get("guests", []):
@@ -408,7 +379,7 @@ func _enter_visit(i: int, b: Dictionary) -> bool:
 	# Haul (and any pending DropProp) lands at the entrance before the guest goes indoors.
 	sim.world_entities._drop_carried(i, false)
 	var guests: Array = b.get("guests", [])
-	guests.append({"id": i, "left": _stay_for(kind, float(rule.stay))})
+	guests.append({"id": i, "left": float(rule.stay)})
 	b.guests = guests
 	if i >= 0 and i < sim.link_guest.size():
 		sim.link_guest[i] = int(b.id)
@@ -657,13 +628,8 @@ func _tick_buildings(dt: float) -> void:
 					if corpse >= 0:
 						b.burn = 0.0
 						sim.world_entities._vacate(corpse)
-						var _gg = (
-							INCINERATE_GEMS_FUEL
-							if bool(sim.mutations.get("fuel", false))
-							else INCINERATE_GEMS
-						)
-						sim.gems += _gg
-						sim.total_gems_earned += _gg
+						sim.gems += INCINERATE_GEMS
+						sim.total_gems_earned += INCINERATE_GEMS
 						sim.sfx_queue.append("bones")
 		elif kind == Catalog.BLD_TUB:
 			var occ = int(b.occupant)
@@ -984,21 +950,11 @@ func _nearest_building_kinds(
 	return best
 
 
-## Fed, fun, and clean threshold required before an agent may start ACT_WORK.
-func _work_need() -> float:
-	if bool(sim.mutations.get("hard", false)):
-		return WORK_NEED_HARD
-	if bool(sim.mutations.get("care", false)):
-		return WORK_NEED_CARE
-	return WORK_NEED
-
-
 ## Whether a living agent meets work_need and may mine or haul for a building.
 func _work_ready(i: int) -> bool:
 	if i < 0 or i >= sim.slot_count or sim.state[i] != Catalog.ST_LIVING:
 		return false
-	var need = _work_need()
-	return sim.fed[i] >= need and sim.amused[i] >= need and sim.clean[i] >= need
+	return sim.fed[i] >= WORK_NEED and sim.amused[i] >= WORK_NEED and sim.clean[i] >= WORK_NEED
 
 
 ## Ore units one dig carries out of mine [param b]. Graded ore pays per unit in the

@@ -256,7 +256,6 @@ func save_game() -> bool:
 		"unlocks": sim.unlocks.duplicate(true),
 		"ethics": sim.ethics.duplicate(true),
 		"moral": sim.moral,
-		"mutations": sim.mutations.duplicate(true),
 		"talked_trees": sim.talked_trees.duplicate(true),
 		"learned": sim.learned.duplicate(),
 		"discovery_counts": sim.discovery_counts.duplicate(),
@@ -301,7 +300,6 @@ func save_game() -> bool:
 		"carry": sim.carry,
 		"carry_value": sim.carry_value,
 		"carry_grade": sim.carry_grade,
-		"tint": sim.tint,
 		"claim": sim.claim,
 		"act": sim.act,
 		"act_t": sim.act_t,
@@ -357,9 +355,6 @@ func load_game() -> bool:
 	sim.unlocks = data.get("unlocks", sim.unlocks)
 	sim.ethics = data.get("ethics", [])
 	sim.moral = int(data.get("moral", 0))
-	sim.mutations = data.get("mutations", {})
-	if typeof(sim.mutations) != TYPE_DICTIONARY:
-		sim.mutations = {}
 	sim.talked_trees = data.get("talked_trees", {})
 	if typeof(sim.talked_trees) != TYPE_DICTIONARY:
 		sim.talked_trees = {}
@@ -420,7 +415,6 @@ func load_game() -> bool:
 	sim.carry_grade = PackedByteArray()
 	for raw_grade in data.get("carry_grade", []):
 		sim.carry_grade.append(int(raw_grade))
-	sim.tint = sim.spatial._as_i32(data.tint)
 	sim.claim = sim.spatial._as_i32(data.claim)
 	sim.slot_count = sim.pos_x.size()
 	sim.mine_job = PackedInt32Array()

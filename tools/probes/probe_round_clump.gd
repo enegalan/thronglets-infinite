@@ -69,8 +69,7 @@ func _run() -> void:
 			95.0,
 			30.0 + float(n),
 			95.0,
-			0.0,
-			n
+			0.0
 		)
 		if id >= 0:
 			ids.append(id)

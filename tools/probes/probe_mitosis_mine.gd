@@ -93,8 +93,7 @@ func _run() -> void:
 		NEED_WORK_LOW,
 		NEED_WORK_LOW,
 		NEED_WORK_LOW,
-		Catalog.MITOSIS_WAIT,
-		0
+		Catalog.MITOSIS_WAIT
 	)
 	sim.spatial._rebuild_hash()
 	sim.world_entities._rebuild_kind_indexes()

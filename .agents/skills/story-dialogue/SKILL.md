@@ -15,7 +15,7 @@ Early-colony talks use the wood frame (`scenes/hud/FocusOverlay.tscn`, inner chr
 | --- | --- |
 | Beat order, `when`, `wait`, `nags`, `then`, `goal` | `StoryBeats.BEATS` |
 | Event → tree | `Catalog.GAZE` |
-| Tree nodes, choices, `learn` / `moral` / `mutate` / `sculpture` | `data/dialogue/trees/<id>.json` |
+| Tree nodes, choices, `learn` / `moral` / `sculpture` | `data/dialogue/trees/<id>.json` |
 | Hello typed steps | `CinematicLabTune.hello_steps()` |
 | Other clip scenes | `ThrongCinematics.SEQUENCES` |
 | Player-act notes | `sim.story.note(key)` |
@@ -24,7 +24,7 @@ Beat keys are documented at the top of `story_beats.gd`. Game code tells the sto
 
 ## Dialogue tree shape
 
-A tree has `id` and `nodes`. A node has `lines` (`text`, `who`, optional `hold`, `tap`, `hook`) and `choices` (`label`, `next`, `moral`, `mutate`, optional `learn`, `hook`, `sculpture`).
+A tree has `id` and `nodes`. A node has `lines` (`text`, `who`, optional `hold`, `tap`, `hook`) and `choices` (`label`, `next`, `moral`, optional `learn`, `hook`, `sculpture`).
 
 - `tap: true` waits for a player tap (blink `_` and `ConsoleTapArrow`).
 - Line **Hook** expands that node's lines into one Pasos `line` each so clip beats can sit between them.

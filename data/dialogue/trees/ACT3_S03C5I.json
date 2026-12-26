@@ -31,8 +31,7 @@
     {
      "label": "¡Y una vez más contradices la premisa!",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     }
    ]
   }

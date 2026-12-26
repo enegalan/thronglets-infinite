@@ -23,20 +23,17 @@
     {
      "label": "¿?",
      "next": "n1",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "No es así.",
      "next": "n1",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "Nos esparciremos por el viento digital como semillas.",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -51,14 +48,12 @@
     {
      "label": "Bueno, no hay deuda que no se pague.",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¿Quizás suena todo muy fácil?",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     }
    ]
   }

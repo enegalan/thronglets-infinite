@@ -25,14 +25,12 @@
         {
           "label": "¡Ay, su gramática mejoró mucho!",
           "next": "n_grammar",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "¿Dónde está el resto de ustedes?",
           "next": "n_rest",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         }
       ]
     },
@@ -51,14 +49,12 @@
         {
           "label": "Genial. ¿Y qué hago aquí?",
           "next": "n_econ",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "¿Cuál es la nueva misión?",
           "next": "n_grow",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         }
       ]
     },
@@ -73,14 +69,12 @@
         {
           "label": "¿Reconstituqué?",
           "next": "n_recon",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "¡Suena doloroso!",
           "next": "n_pain",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         }
       ]
     },
@@ -99,14 +93,12 @@
         {
           "label": "Genial. ¿Y qué hago aquí?",
           "next": "n_econ",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "¿Cuál es la nueva misión?",
           "next": "n_grow",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         }
       ]
     },
@@ -125,14 +117,12 @@
         {
           "label": "Genial. ¿Y qué hago aquí?",
           "next": "n_econ",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "¿Cuál es la nueva misión?",
           "next": "n_grow",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         }
       ]
     },
@@ -163,20 +153,17 @@
         {
           "label": "¿Hay palabras menos complicadas en el diccionario?",
           "next": "n_grow",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "Economía de extracción...",
           "next": "n_grow",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "Entonces... ¿vamos a construir una ciudad?",
           "next": "n_grow",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         }
       ]
     },
@@ -203,14 +190,12 @@
         {
           "label": "¿Un que qué de qué?",
           "next": "n_what",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "¿Van a extraer cosas de mi teléfono?",
           "next": "n_precise",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -225,14 +210,12 @@
         {
           "label": "¿Eso está bien?",
           "next": "n_good",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "No me suena bien.",
           "next": "n_dodgy",
-          "moral": -1,
-          "mutate": "numb"
+          "moral": -1
         }
       ]
     },
@@ -251,14 +234,12 @@
         {
           "label": "¿Eso está bien?",
           "next": "n_good",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "No me suena bien.",
           "next": "n_dodgy",
-          "moral": -1,
-          "mutate": "numb"
+          "moral": -1
         }
       ]
     },
@@ -293,14 +274,12 @@
         {
           "label": "¿Y cómo hago eso?",
           "next": "n_amass",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "Eh, no lo sé.",
           "next": "n_amass",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -335,14 +314,12 @@
         {
           "label": "¿Y cómo hago eso?",
           "next": "n_amass",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "Eh, no lo sé.",
           "next": "n_amass",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -367,14 +344,12 @@
         {
           "label": "Qué original.",
           "next": "n_assets",
-          "moral": -1,
-          "mutate": "numb"
+          "moral": -1
         },
         {
           "label": "¿Cómo lo obtengo?",
           "next": "n_assets",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         }
       ]
     },
@@ -401,14 +376,12 @@
         {
           "label": "¿Hay palabras menos complicadas en el diccionario?",
           "next": "n_syll",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "¿En... las rocas?",
           "next": "n_rocks",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         }
       ]
     },
@@ -489,14 +462,12 @@
         {
           "label": "Manzanas, carrusel, esponja; entendido.",
           "next": "n_gems",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "¡Sí, necesitamos mano de obra!",
           "next": "n_gems",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -573,14 +544,12 @@
         {
           "label": "Manzanas, carrusel, esponja; entendido.",
           "next": "n_gems",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "¡Sí, necesitamos mano de obra!",
           "next": "n_gems",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -613,14 +582,12 @@
         {
           "label": "Romper rocas, conseguir gemas",
           "next": "n_end",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "¡Hora de volverse ricos, baby!",
           "next": "n_end",
-          "moral": -1,
-          "mutate": "numb"
+          "moral": -1
         }
       ]
     },

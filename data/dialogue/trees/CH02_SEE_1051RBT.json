@@ -23,8 +23,7 @@
     {
      "label": "¿Se te olvida que requerimos entretenimiento para prosperar?",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     }
    ]
   }

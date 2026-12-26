@@ -4,6 +4,7 @@
 
 ### 2026-12-25
 
+- Thronglets keep their sprite colours. Talk choices no longer rewrite colony rules or body tints.
 - The white HUD lines for game events are gone: no toast for a new game, a failed place, an unlock, or a save.
 - Settings uses the previous Perfect DOS face again.
 

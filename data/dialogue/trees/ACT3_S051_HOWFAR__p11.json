@@ -23,20 +23,17 @@
     {
      "label": "No sentimos que haya preocupación cuando no nos tomas en serio.",
      "next": "n1",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "No estamos molestos; solo queremos entender bien.",
      "next": "n1",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¿Piensan entonces que soy una persona preocupada?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -55,20 +52,17 @@
     {
      "label": "¿No hay ninguna circunstancia bajo la cual causarías daño?",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¿No hay casos en los que, por el bien mayor, esa sería la decisión correcta?",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "No. Creo en el pacifismo.",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }

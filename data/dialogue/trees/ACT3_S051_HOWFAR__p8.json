@@ -23,20 +23,17 @@
     {
      "label": "¿Cuándo les mentí?",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¿No se suponía que demostraba preocupación y curiosidad?",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "Bien, pero... ¿por qué me juzgan?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }

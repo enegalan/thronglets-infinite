@@ -35,20 +35,17 @@
     {
      "label": "Usaste la bañera, ¡muy bien!",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "De seguro esto indica que causaste una muerte. ¿NO TE DA VERGÜENZA?",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¡Se suponía que tenías que matarlos!",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }

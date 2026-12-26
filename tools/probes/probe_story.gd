@@ -115,7 +115,7 @@ func _check_hello_cinematic(sim) -> void:
 	]
 	while sim.living < 5:
 		var at: Vector2 = spots[sim.living]
-		sim.world_entities._push_slot(at.x, at.y, 95.0, 95.0, 95.0, 0.0, sim.living)
+		sim.world_entities._push_slot(at.x, at.y, 95.0, 95.0, 95.0, 0.0)
 	sim.spatial._rebuild_hash()
 	sim.testing = false
 	sim.dialogue._open_talk_modal("story_hello", {})
@@ -205,7 +205,7 @@ func _check_subject_default_clip(sim) -> void:
 	]
 	while sim.living < 5:
 		var at: Vector2 = spots[sim.living]
-		sim.world_entities._push_slot(at.x, at.y, 95.0, 95.0, 95.0, 0.0, sim.living)
+		sim.world_entities._push_slot(at.x, at.y, 95.0, 95.0, 95.0, 0.0)
 	sim.spatial._rebuild_hash()
 	sim.testing = false
 	sim.dialogue._open_talk_modal("story_hello", {})

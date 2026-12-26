@@ -86,7 +86,7 @@ func _fail(msg: String) -> void:
 
 ## Quiet-spawns one content thronglet at needs and returns slot id.
 func _spawn(x: float, y: float, fed_v: float, fun_v: float, clean_v: float) -> int:
-	var id: int = int(sim.world_entities._push_slot_quiet(x, y, fed_v, fun_v, clean_v, 0.0, 0))
+	var id: int = int(sim.world_entities._push_slot_quiet(x, y, fed_v, fun_v, clean_v, 0.0))
 	if id < 0:
 		_fail("spawn failed at %.0f,%.0f" % [x, y])
 		return -1

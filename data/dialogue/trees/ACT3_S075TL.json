@@ -23,20 +23,17 @@
     {
      "label": "Bueno, entonces, esto sería todo, ¿no?",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "Nos pasamos todo ese tiempo intentando aprender de ti...",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¿Sabes? Sentíamos mucho respeto por ti entonces.",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }

@@ -15,20 +15,17 @@
     {
      "label": "No nos parece que te importe.",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¿Quieres saber cuál es nuestra conclusión?",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "No hay juego si no hay un lugar donde jugarlo.",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }

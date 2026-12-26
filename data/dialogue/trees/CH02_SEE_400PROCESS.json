@@ -22,14 +22,12 @@
         {
           "label": "¡Felicidades!",
           "next": "n_idea",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "¿Me gustará?",
           "next": "n_unknown",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -60,14 +58,12 @@
         {
           "label": "¿No les incomoda eso?",
           "next": "n_code",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "¿Moler restos de tropeles?",
           "next": "n_code",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -94,14 +90,12 @@
         {
           "label": "¿No les incomoda eso?",
           "next": "n_code",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "¿Moler restos de tropeles?",
           "next": "n_code",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -124,14 +118,12 @@
         {
           "label": "¡Sí, claro!",
           "next": "n_yes",
-          "moral": -1,
-          "mutate": "numb"
+          "moral": -1
         },
         {
           "label": "No, gracias.",
           "next": "",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         }
       ]
     },

@@ -123,7 +123,7 @@ func _clear_around(sim, mid: Vector2) -> void:
 
 
 func _spawn(sim, at: Vector2) -> int:
-	var id = sim.world_entities._push_slot(at.x, at.y, NEED_OK, NEED_OK, NEED_OK, 0.0, 0)
+	var id = sim.world_entities._push_slot(at.x, at.y, NEED_OK, NEED_OK, NEED_OK, 0.0)
 	sim.spatial._rebuild_hash()
 	return id
 

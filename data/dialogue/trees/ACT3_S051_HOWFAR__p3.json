@@ -23,20 +23,17 @@
     {
      "label": "¡No es tan sencillo como creen!",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¿Acaso no vieron nada positivo en la internet?",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¡Es que es más fácil escribir sobre lo malo!",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }

@@ -12,8 +12,8 @@
         {"who": "them", "text": "permitir a {thronglet} servir al creador"}
       ],
       "choices": [
-        {"label": "¡Ya, ya, lo usaré!", "next": "", "moral": 0, "mutate": ""},
-        {"label": "¿Y si el creador tenía sus motivos para esconderla?", "next": "n1", "moral": 1, "mutate": "care"}
+        {"label": "¡Ya, ya, lo usaré!", "next": "", "moral": 0},
+        {"label": "¿Y si el creador tenía sus motivos para esconderla?", "next": "n1", "moral": 1}
       ]
     },
     "n1": {

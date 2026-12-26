@@ -135,7 +135,7 @@ func _check_spawn(sim) -> void:
 	var mid := Vector2(256.0, 256.0)
 	for k in SPEAKERS:
 		var i: int = sim.world_entities._push_slot(
-			mid.x + 12.0 * k, mid.y, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT, 0.0, 0
+			mid.x + 12.0 * k, mid.y, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT, 0.0
 		)
 		if i >= 0:
 			sim.dir_x[i] = 0.0
@@ -189,7 +189,7 @@ func _check_spawn(sim) -> void:
 ## Dwelling and theatre replace the early need glyphs once unlocked.
 func _check_need_glyphs(sim) -> void:
 	var i: int = sim.world_entities._push_slot(
-		200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_LOW, 0.0, 0
+		200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_LOW, 0.0
 	)
 	if i < 0:
 		errors.append("could not push a thronglet")

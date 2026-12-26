@@ -15,14 +15,12 @@
     {
      "label": "en filo tierra",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "tù deber",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     }
    ]
   }

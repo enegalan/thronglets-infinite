@@ -22,14 +22,12 @@
         {
           "label": "¡Es porque la estamos llenando de edificios!",
           "next": "n_apt",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "Menos verde, supongo.",
           "next": "n_apt",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -58,14 +56,12 @@
         {
           "label": "¡Claro!",
           "next": "n_add",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "Solo quiero cosas útiles.",
           "next": "n_sure",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -80,14 +76,12 @@
         {
           "label": "Sí.",
           "next": "n_ok",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "Bueno, está bien. Solo uno.",
           "next": "n_add",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },

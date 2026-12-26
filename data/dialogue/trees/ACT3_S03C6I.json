@@ -31,14 +31,12 @@
     {
      "label": "¡Actúas con negligencia otra vez!",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "Sí, eso es.",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     }
    ]
   }

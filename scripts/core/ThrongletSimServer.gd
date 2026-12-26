@@ -168,8 +168,6 @@ var unlock_cards: Array = []
 var frozen := false
 ## Aggregate ethics score influencing rare outcomes.
 var moral := 0
-## Per-agent cosmetic mutation flags keyed by slot.
-var mutations := {}
 ## Tree features already used for learn-to-talk milestones.
 var talked_trees := {}
 ## Discovery ids the colony has learned from the player (DiscoveryCatalog).
@@ -399,8 +397,6 @@ var carry := PackedInt32Array()
 var carry_value := PackedInt32Array()
 ## Ore grade (Catalog.ORE_GRADE_*) of the ore haul per slot.
 var carry_grade := PackedByteArray()
-## Cosmetic palette index per slot.
-var tint := PackedInt32Array()
 ## World item id reserved for this agent's current job.
 var claim := PackedInt32Array()
 ## Mine building id assigned to this digger, or -1.

@@ -15,14 +15,12 @@
     {
      "label": "¿Por qué se necesita tanto espacio?",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¿Qué es eso?",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     }
    ]
   }

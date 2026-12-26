@@ -19,8 +19,7 @@
     {
      "label": "¿Será que solo ves respeto en un reflejo?",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     }
    ]
   }

@@ -31,14 +31,12 @@
     {
      "label": "Mas ¿esta vez sí leíste las instrucciones?",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "No nos gusta.",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     }
    ]
   }

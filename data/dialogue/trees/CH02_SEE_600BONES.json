@@ -32,14 +32,12 @@
         {
           "label": "¿Un cementerio de tropeles?",
           "next": "n_bones",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "¿Como... dinosaurios?",
           "next": "n_bones",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         }
       ]
     },
@@ -58,14 +56,12 @@
         {
           "label": "¿Hubo tropeles aquí antes?",
           "next": "n_ask",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "¿Qué quieren hacer con ellos?",
           "next": "n_ask",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -81,14 +77,12 @@
           "label": "¿Explorar la mina embrujada? ¡Claro!",
           "next": "n_explore",
           "moral": 1,
-          "mutate": "care",
           "learn": "strange_journey"
         },
         {
           "label": "No, gracias.",
           "next": "n_no",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -119,14 +113,12 @@
         {
           "label": "De acuerdo...",
           "next": "n_tunnel",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "Solo no abusen de las palabras complejas, ¿bien?",
           "next": "n_tunnel",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -145,14 +137,12 @@
         {
           "label": "Hay que tocarlo.",
           "next": "n_touch",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "¡Salgan de ahí ya!",
           "next": "n_back",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         }
       ]
     },
@@ -175,14 +165,12 @@
         {
           "label": "¡Resuenen más!",
           "next": "n_eden",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "¡Salgan de ahí!",
           "next": "n_back",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         }
       ]
     },
@@ -221,14 +209,12 @@
         {
           "label": "¡Deben hablarles!",
           "next": "n_shade",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "¡Atrás, no se acerquen!",
           "next": "n_back",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -251,14 +237,12 @@
         {
           "label": "¡Díganles lo que necesitan saber!",
           "next": "n_try",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "¡Conserven su energía! ¡Vuelvan!",
           "next": "n_back",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         }
       ]
     },
@@ -289,14 +273,12 @@
         {
           "label": "Eh... ¿qué?",
           "next": "n_back",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "¡Vamos! ¡Salgan de ahí!",
           "next": "n_back",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         }
       ]
     },
@@ -311,14 +293,12 @@
         {
           "label": "¿Se encuentran bien?",
           "next": "n_err",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "¿Acaban de... entrar en una paradoja temporal?",
           "next": "n_dots",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },

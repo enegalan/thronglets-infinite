@@ -152,7 +152,7 @@ func _born(it: Dictionary) -> void:
 	var x = float(it.x)
 	var y = float(it.y)
 	var id = sim.world_entities._push_slot(
-		x, y, FIRST_BORN_NEED, FIRST_BORN_NEED, FIRST_BORN_CLEAN, FIRST_BORN_COOL, 0
+		x, y, FIRST_BORN_NEED, FIRST_BORN_NEED, FIRST_BORN_CLEAN, FIRST_BORN_COOL
 	)
 	sim.dialogue._know_count()
 	sim.sfx_queue.append("hatch")

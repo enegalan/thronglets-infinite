@@ -27,8 +27,7 @@
     {
      "label": "No que las lanzaras fuera de nuestro alcance.",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     }
    ]
   }

@@ -13,8 +13,8 @@
         {"who": "them", "text": "entendemos qué hacer {think}"}
       ],
       "choices": [
-        {"label": "Y ¿qué es esa cosa rara, entonces?", "next": "n_weird", "moral": 0, "mutate": ""},
-        {"label": "¿Qué deben hacer?", "next": "n_grow", "moral": 0, "mutate": ""}
+        {"label": "Y ¿qué es esa cosa rara, entonces?", "next": "n_weird", "moral": 0},
+        {"label": "¿Qué deben hacer?", "next": "n_grow", "moral": 0}
       ]
     },
     "n_weird": {

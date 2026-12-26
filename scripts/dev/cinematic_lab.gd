@@ -1404,7 +1404,7 @@ func _spawn_agents() -> void:
 		elif n > 0:
 			cell = STAGE_CELL + SWARM_OFFSETS[mini(n - 1, SWARM_OFFSETS.size() - 1)]
 		var at: Vector2 = Catalog.cell_world(cell)
-		var id: int = int(sim.world_entities._push_slot(at.x, at.y, NEED, NEED, NEED, 0.0, n))
+		var id: int = int(sim.world_entities._push_slot(at.x, at.y, NEED, NEED, NEED, 0.0))
 		if id < 0:
 			continue
 		_agents.append(id)
@@ -3456,7 +3456,7 @@ func _add_dlg_choice() -> void:
 	_write_dlg_from_ui()
 	node = _dlg_node()
 	var choices: Array = node.get("choices", []) if node.get("choices", []) is Array else []
-	choices.append({"label": "", "next": "", "moral": 0, "mutate": ""})
+	choices.append({"label": "", "next": "", "moral": 0})
 	node["choices"] = choices
 	var nodes := _dlg_nodes()
 	nodes[selected_node] = node

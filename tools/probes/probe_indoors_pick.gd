@@ -53,7 +53,7 @@ func _run() -> void:
 
 	var rim = sim.collision._approach_building(home, -1)
 	var id = sim.world_entities._push_slot(
-		float(rim.x), float(rim.y), FED_LOW, FUN_LOW, CLEAN_OK, 0.0, 0
+		float(rim.x), float(rim.y), FED_LOW, FUN_LOW, CLEAN_OK, 0.0
 	)
 	if id < 0:
 		print("PROBE FAIL spawn")

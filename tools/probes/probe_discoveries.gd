@@ -131,8 +131,8 @@ func _check_learn_once(sim) -> void:
 ## A thronglet starving teaches "starve".
 func _check_starve(sim) -> void:
 	sim.discoveries.reset()
-	sim.world_entities._push_slot(250.0, 250.0, 50.0, 50.0, 50.0, 0.0, 0)
-	var id: int = sim.world_entities._push_slot(256.0, 256.0, 0.0, 50.0, 50.0, 0.0, 0)
+	sim.world_entities._push_slot(250.0, 250.0, 50.0, 50.0, 50.0, 0.0)
+	var id: int = sim.world_entities._push_slot(256.0, 256.0, 0.0, 50.0, 50.0, 0.0)
 	if id < 0:
 		errors.append("could not add a thronglet to starve")
 		return

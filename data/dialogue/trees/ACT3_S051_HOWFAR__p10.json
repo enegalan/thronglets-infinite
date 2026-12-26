@@ -23,20 +23,17 @@
     {
      "label": "¿Cuándo les mentí?",
      "next": "n1",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "Creatividad y curiosidad... ¡Gracias!",
      "next": "n1",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "Y ¿por qué me juzgan?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -55,20 +52,17 @@
     {
      "label": "¡Creo que nos malentiendes!",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¡Pero son cuentos al fin y al cabo! Bueno, algunos...",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "Y ¿cómo se metieron allí?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }

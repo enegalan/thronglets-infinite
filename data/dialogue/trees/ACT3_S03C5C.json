@@ -27,8 +27,7 @@
     {
      "label": "Pero ¿esta regla sí la sigues?",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     }
    ]
   }

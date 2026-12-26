@@ -81,7 +81,7 @@ func _run() -> void:
 		var ang = float(n) * TAU / 3.0
 		var sx = mid.x + cos(ang) * 36.0
 		var sy = mid.y + sin(ang) * 36.0
-		var id = sim.world_entities._push_slot(sx, sy, 95.0, 40.0 + float(n) * 8.0, 95.0, 0.0, n)
+		var id = sim.world_entities._push_slot(sx, sy, 95.0, 40.0 + float(n) * 8.0, 95.0, 0.0)
 		if id >= 0:
 			riders.append(id)
 	sim.spatial._rebuild_hash()

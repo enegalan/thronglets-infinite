@@ -78,14 +78,6 @@ const INITIAL_WANDER_MIN := 0.2
 ## Maximum initial wander timer for a new agent (s).
 const INITIAL_WANDER_MAX := 1.2
 
-# --- Birth tints ---
-## Chance a newborn gets the adapt tint when the adapt mutation is active.
-const TINT_ADAPT_P := 0.55
-## Chance a newborn gets the numb tint when the numb mutation is active.
-const TINT_NUMB_P := 0.45
-## Chance a newborn gets the numb tint when the hard mutation is active.
-const TINT_HARD_P := 0.35
-
 # --- Session setup ---
 ## Default sandbox island tier when none is given.
 const SANDBOX_DEFAULT_TIER := 2
@@ -940,17 +932,6 @@ func _vacate(i: int) -> void:
 		sim.dialogue._enter_game_over()
 
 
-## Rolls newborn color variant when adapt/numb/hard mutations are active.
-func _birth_tint(fallback: int) -> int:
-	if bool(sim.mutations.get("adapt", false)) and randf() < TINT_ADAPT_P:
-		return Catalog.TINT_ADAPT
-	if bool(sim.mutations.get("numb", false)) and randf() < TINT_NUMB_P:
-		return Catalog.TINT_NUMB
-	if bool(sim.mutations.get("hard", false)) and randf() < TINT_HARD_P:
-		return Catalog.TINT_NUMB
-	return fallback % Catalog.TINTS.size()
-
-
 ## Scatters rooted rock nodes with ore on the home chunk after market unlock for mining tutorial.
 func _seed_early_ore(want: int = EARLY_ORE_WANT) -> void:
 	# Starter island stays ore-free until expansion (part-two seeds after tier grows).
@@ -1129,7 +1110,6 @@ func _reset_world() -> void:
 	sim.discoveries.reset()
 	sim.story.reset()
 	sim.moral = 0
-	sim.mutations.clear()
 	sim.monolith_tier_spawned.clear()
 	sim.pos_x = PackedFloat32Array()
 	sim.pos_y = PackedFloat32Array()
@@ -1165,7 +1145,6 @@ func _reset_world() -> void:
 	sim.carry = PackedInt32Array()
 	sim.carry_value = PackedInt32Array()
 	sim.carry_grade = PackedByteArray()
-	sim.tint = PackedInt32Array()
 	sim.claim = PackedInt32Array()
 	sim.mine_job = PackedInt32Array()
 	sim.act = PackedInt32Array()
@@ -1210,9 +1189,9 @@ func _reset_world() -> void:
 
 ## Spawns a living agent and updates peak population gates when a new high is reached.
 func _push_slot(
-	x: float, y: float, fed_v: float, fun_v: float, clean_v: float, cool_v: float, tint_i: int
+	x: float, y: float, fed_v: float, fun_v: float, clean_v: float, cool_v: float
 ) -> int:
-	var id = _push_slot_quiet(x, y, fed_v, fun_v, clean_v, cool_v, tint_i)
+	var id = _push_slot_quiet(x, y, fed_v, fun_v, clean_v, cool_v)
 	if id < 0:
 		return -1
 	if sim.living > sim.peak:
@@ -1223,7 +1202,7 @@ func _push_slot(
 
 ## Allocates parallel agent arrays and spatial hash link without milestone side effects.
 func _push_slot_quiet(
-	x: float, y: float, fed_v: float, fun_v: float, clean_v: float, cool_v: float, tint_i: int
+	x: float, y: float, fed_v: float, fun_v: float, clean_v: float, cool_v: float
 ) -> int:
 	if sim.slot_count >= Catalog.MAX_SLOTS:
 		return -1
@@ -1262,7 +1241,6 @@ func _push_slot_quiet(
 	sim.carry.append(Catalog.CARRY_NONE)
 	sim.carry_value.append(0)
 	sim.carry_grade.append(Catalog.ORE_GRADE_BASIC)
-	sim.tint.append(_birth_tint(tint_i))
 	sim.claim.append(-1)
 	sim.mine_job.append(-1)
 	sim.act.append(0)

@@ -1658,7 +1658,6 @@ func sandbox_place_prop(prop: String, x: float, y: float) -> bool:
 		"thronglet":
 			if Catalog.tile_blocks(sim.collision._tile_at(at.x, at.y)):
 				return false
-			var tint = randi() % Catalog.TINTS.size()
 			return (
 				sim.world_entities._push_slot(
 					at.x,
@@ -1666,8 +1665,7 @@ func sandbox_place_prop(prop: String, x: float, y: float) -> bool:
 					SANDBOX_THRONG_NEED,
 					SANDBOX_THRONG_NEED,
 					SANDBOX_THRONG_NEED,
-					SANDBOX_THRONG_COOL,
-					tint
+					SANDBOX_THRONG_COOL
 				)
 				>= 0
 			)

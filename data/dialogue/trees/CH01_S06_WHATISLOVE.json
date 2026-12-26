@@ -10,9 +10,9 @@
         {"who": "them", "text": "qué es == amor??"}
       ],
       "choices": [
-        {"label": "Preocuparse es cuidar a quien te importa.", "next": "n_care", "moral": 1, "mutate": "care"},
-        {"label": "El amor es complicado, pero vale la pena.", "next": "n_love", "moral": 1, "mutate": "care"},
-        {"label": "Es un mecanismo de supervivencia en equipo.", "next": "n_surv", "moral": 0, "mutate": ""}
+        {"label": "Preocuparse es cuidar a quien te importa.", "next": "n_care", "moral": 1},
+        {"label": "El amor es complicado, pero vale la pena.", "next": "n_love", "moral": 1},
+        {"label": "Es un mecanismo de supervivencia en equipo.", "next": "n_surv", "moral": 0}
       ]
     },
     "n_care": {
@@ -22,9 +22,9 @@
         {"who": "them", "text": "consulta: mejorar ¿cómo??"}
       ],
       "choices": [
-        {"label": "Mejorarlas. Apoyar. Estar pendiente.", "next": "", "moral": 1, "mutate": "care", "learn": "care_always"},
-        {"label": "Sí, están relacionados.", "next": "", "moral": 0, "mutate": ""},
-        {"label": "No lleves la cuenta.", "next": "", "moral": 1, "mutate": "care", "learn": "love_makes_love"}
+        {"label": "Mejorarlas. Apoyar. Estar pendiente.", "next": "", "moral": 1, "learn": "care_always"},
+        {"label": "Sí, están relacionados.", "next": "", "moral": 0},
+        {"label": "No lleves la cuenta.", "next": "", "moral": 1, "learn": "love_makes_love"}
       ]
     },
     "n_love": {
@@ -34,8 +34,8 @@
         {"who": "them", "text": "== mucho"}
       ],
       "choices": [
-        {"label": "Por lo general se representa con un corazón.", "next": "", "moral": 0, "mutate": "", "learn": "people_are_love"},
-        {"label": "Sirve para saber preocuparse mejor.", "next": "", "moral": 1, "mutate": "care", "learn": "love_makes_love"}
+        {"label": "Por lo general se representa con un corazón.", "next": "", "moral": 0, "learn": "people_are_love"},
+        {"label": "Sirve para saber preocuparse mejor.", "next": "", "moral": 1, "learn": "love_makes_love"}
       ]
     },
     "n_surv": {
@@ -45,8 +45,8 @@
         {"who": "them", "text": "es poder"}
       ],
       "choices": [
-        {"label": "No es solo economía.", "next": "", "moral": 1, "mutate": "care", "learn": "love_makes_love"},
-        {"label": "A veces. No siempre.", "next": "", "moral": 0, "mutate": "numb", "learn": "love_transaction"}
+        {"label": "No es solo economía.", "next": "", "moral": 1, "learn": "love_makes_love"},
+        {"label": "A veces. No siempre.", "next": "", "moral": 0, "learn": "love_transaction"}
       ]
     }
   }

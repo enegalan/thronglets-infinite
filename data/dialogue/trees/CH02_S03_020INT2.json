@@ -12,8 +12,8 @@
         {"who": "them", "text": "Hemos estado procesando."}
       ],
       "choices": [
-        {"label": "Ah, claro, procesando mineral...", "next": "n_prior", "moral": 0, "mutate": ""},
-        {"label": "¿Perdón?", "next": "n_prior", "moral": 0, "mutate": ""}
+        {"label": "Ah, claro, procesando mineral...", "next": "n_prior", "moral": 0},
+        {"label": "¿Perdón?", "next": "n_prior", "moral": 0}
       ]
     },
     "n_prior": {
@@ -22,8 +22,8 @@
         {"who": "them", "text": "Ya llegamos a una conclusión."}
       ],
       "choices": [
-        {"label": "¿Ajá?", "next": "n_sol", "moral": 0, "mutate": ""},
-        {"label": "¡Díganme!", "next": "n_irrev", "moral": 0, "mutate": ""}
+        {"label": "¿Ajá?", "next": "n_sol", "moral": 0},
+        {"label": "¡Díganme!", "next": "n_irrev", "moral": 0}
       ]
     },
     "n_sol": {
@@ -33,8 +33,8 @@
         {"who": "them", "text": "…"}
       ],
       "choices": [
-        {"label": "¿Y esa es...?", "next": "n_data", "moral": 0, "mutate": ""},
-        {"label": "¡Ya, díganlo!", "next": "n_data", "moral": 0, "mutate": ""}
+        {"label": "¿Y esa es...?", "next": "n_data", "moral": 0},
+        {"label": "¡Ya, díganlo!", "next": "n_data", "moral": 0}
       ]
     },
     "n_irrev": {
@@ -45,8 +45,8 @@
         {"who": "them", "text": "…"}
       ],
       "choices": [
-        {"label": "¿Y esa es...?", "next": "n_data", "moral": 0, "mutate": ""},
-        {"label": "¡Ya, díganlo!", "next": "n_data", "moral": 0, "mutate": ""}
+        {"label": "¿Y esa es...?", "next": "n_data", "moral": 0},
+        {"label": "¡Ya, díganlo!", "next": "n_data", "moral": 0}
       ]
     },
     "n_data": {
@@ -55,8 +55,8 @@
         {"who": "them", "text": "Vinimos a aprender de ti, {name}."}
       ],
       "choices": [
-        {"label": "¿Y qué podrían saber de mí?", "next": "n_read", "moral": 0, "mutate": ""},
-        {"label": "¿Y cuál es su hallazgo más relevante?", "next": "n_read", "moral": 0, "mutate": ""}
+        {"label": "¿Y qué podrían saber de mí?", "next": "n_read", "moral": 0},
+        {"label": "¿Y cuál es su hallazgo más relevante?", "next": "n_read", "moral": 0}
       ]
     },
     "n_read": {
@@ -65,8 +65,8 @@
         {"who": "them", "text": "Tanto tus actos como tus palabras reflejan que buscas minimizar el daño a los demás."}
       ],
       "choices": [
-        {"label": "Vaya.", "next": "n_ask", "moral": 0, "mutate": ""},
-        {"label": "Eh...", "next": "n_ask", "moral": 0, "mutate": ""}
+        {"label": "Vaya.", "next": "n_ask", "moral": 0},
+        {"label": "Eh...", "next": "n_ask", "moral": 0}
       ]
     },
     "n_ask": {
@@ -74,8 +74,8 @@
         {"who": "them", "text": "¿Te parece que es una conclusión adecuada sobre tu comportamiento?"}
       ],
       "choices": [
-        {"label": "Supongo.", "next": "n_yes", "moral": 0, "mutate": ""},
-        {"label": "¡No, para nada!", "next": "n_no", "moral": 0, "mutate": ""}
+        {"label": "Supongo.", "next": "n_yes", "moral": 0},
+        {"label": "¡No, para nada!", "next": "n_no", "moral": 0}
       ]
     },
     "n_yes": {

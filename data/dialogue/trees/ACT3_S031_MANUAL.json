@@ -15,20 +15,17 @@
     {
      "label": "Em, ¿quizás? ¿Cuántos debo lanzar?",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "Nah. ¿No pueden automatizar el proceso?",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¿Te estás divirtiendo, ?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }

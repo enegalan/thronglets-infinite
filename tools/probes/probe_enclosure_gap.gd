@@ -161,7 +161,7 @@ func _case_enclosure(sim, origin: Vector2i) -> Array[String]:
 			errors.append("enclosure: bfs steps east into wall (%s)" % str(cells[1]))
 
 	var id: int = int(
-		sim.world_entities._push_slot(start_at.x, start_at.y, 40.0, 40.0, 95.0, 999.0, 0)
+		sim.world_entities._push_slot(start_at.x, start_at.y, 40.0, 40.0, 95.0, 999.0)
 	)
 	sim.pos_x[id] = start_at.x
 	sim.pos_y[id] = start_at.y

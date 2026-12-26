@@ -15,8 +15,7 @@
     {
      "label": "(algo para cuando se colocan las fauces)",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     }
    ]
   }

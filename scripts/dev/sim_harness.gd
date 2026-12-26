@@ -63,7 +63,7 @@ func debug_spawn(amount: int, around: Vector2) -> void:
 		if sim.collision._blocked(x, y):
 			x = around.x + randf_range(-rx * 0.3, rx * 0.3)
 			y = around.y + randf_range(-ry * 0.3, ry * 0.3)
-		sim.world_entities._push_slot(x, y, 80.0, 80.0, 80.0, 8.0, randi() % Catalog.TINTS.size())
+		sim.world_entities._push_slot(x, y, 80.0, 80.0, 80.0, 8.0)
 	sim.spatial._rebuild_hash()
 
 
@@ -198,7 +198,7 @@ func _shot_activate_building(b: Dictionary) -> void:
 	var kind = int(b.kind)
 	if kind == Catalog.BLD_DWELL or kind == Catalog.BLD_FANCY or kind == Catalog.BLD_THEATRE:
 		var tid = sim.world_entities._push_slot_quiet(
-			float(b.x) + 400.0, float(b.y) + 400.0, 90.0, 90.0, 90.0, 90.0, 0
+			float(b.x) + 400.0, float(b.y) + 400.0, 90.0, 90.0, 90.0, 90.0
 		)
 		if tid < 0:
 			b.active = true
@@ -282,7 +282,7 @@ func _prep_shot_bld_info() -> void:
 	sim.dev.shot_factory = int(theatre.id)
 	var throng_at := at + Vector2(60.0, 64.0)
 	sim.dev.shot_throng = sim.world_entities._push_slot(
-		throng_at.x, throng_at.y, 90.0, 90.0, 90.0, 0.0, 0
+		throng_at.x, throng_at.y, 90.0, 90.0, 90.0, 0.0
 	)
 	if sim.dev.shot_throng >= 0:
 		sim.dir_x[sim.dev.shot_throng] = 0.0
@@ -294,7 +294,7 @@ func _prep_shot_bld_info() -> void:
 	for offset in [Vector2(80.0, -20.0), Vector2(90.0, 40.0)]:
 		var talker_at: Vector2 = at + offset
 		var talker: int = sim.world_entities._push_slot(
-			talker_at.x, talker_at.y, 90.0, 90.0, 90.0, 0.0, 0
+			talker_at.x, talker_at.y, 90.0, 90.0, 90.0, 0.0
 		)
 		if talker >= 0:
 			sim.dir_x[talker] = 0.0
@@ -328,7 +328,7 @@ func _prep_shot_outline() -> void:
 	var taken := {}
 	var focus := Vector2(256.0, 256.0)
 	var throng_id: int = sim.world_entities._push_slot(
-		focus.x - 36.0, focus.y + 8.0, 90.0, 90.0, 90.0, 0.0, 0
+		focus.x - 36.0, focus.y + 8.0, 90.0, 90.0, 90.0, 0.0
 	)
 	if throng_id >= 0:
 		sim.dir_x[throng_id] = 1.0
@@ -467,7 +467,7 @@ func _shot_stage_capacity(kind: int, filled: int) -> Dictionary:
 		for _i in n:
 			var tid: int = int(
 				sim.world_entities._push_slot_quiet(
-					float(b.x) + 400.0, float(b.y) + 400.0, 90.0, 90.0, 90.0, 90.0, 0
+					float(b.x) + 400.0, float(b.y) + 400.0, 90.0, 90.0, 90.0, 90.0
 				)
 			)
 			if tid < 0:
@@ -586,8 +586,7 @@ func stage_sculpture_build(kind: int, at: Vector2) -> Dictionary:
 			95.0,
 			95.0,
 			95.0,
-			5.0,
-			0
+			5.0
 		)
 	sim.modal = {}
 	sim.talk_pending = {}
@@ -608,9 +607,9 @@ func _prep_shot_ghost() -> void:
 	sim.frozen = false
 	var ax = 256.0
 	var ay = 256.0
-	var starve_id = sim.world_entities._push_slot(ax - 48.0, ay, 90.0, 90.0, 90.0, 90.0, 0)
-	var living_id = sim.world_entities._push_slot(ax, ay, 90.0, 90.0, 90.0, 90.0, 1)
-	var crush_id = sim.world_entities._push_slot(ax + 48.0, ay, 90.0, 90.0, 90.0, 90.0, 2)
+	var starve_id = sim.world_entities._push_slot(ax - 48.0, ay, 90.0, 90.0, 90.0, 90.0)
+	var living_id = sim.world_entities._push_slot(ax, ay, 90.0, 90.0, 90.0, 90.0)
+	var crush_id = sim.world_entities._push_slot(ax + 48.0, ay, 90.0, 90.0, 90.0, 90.0)
 	if starve_id >= 0:
 		sim.dir_x[starve_id] = 1.0
 		sim.dir_y[starve_id] = 0.0
@@ -664,9 +663,9 @@ func _prep_shot_blood() -> void:
 	# Left: neglect corpse (no blood). Mid: living. Right: splash-kill corpse + Throng_Prop_Blood_A.
 	var ax = 256.0
 	var ay = 256.0
-	var neglect_id = sim.world_entities._push_slot(ax - 48.0, ay, 90.0, 90.0, 90.0, 90.0, 0)
-	var living_id = sim.world_entities._push_slot(ax, ay, 90.0, 90.0, 90.0, 90.0, 1)
-	var splash_id = sim.world_entities._push_slot(ax + 48.0, ay, 90.0, 90.0, 90.0, 90.0, 2)
+	var neglect_id = sim.world_entities._push_slot(ax - 48.0, ay, 90.0, 90.0, 90.0, 90.0)
+	var living_id = sim.world_entities._push_slot(ax, ay, 90.0, 90.0, 90.0, 90.0)
+	var splash_id = sim.world_entities._push_slot(ax + 48.0, ay, 90.0, 90.0, 90.0, 90.0)
 	if neglect_id >= 0:
 		sim.dir_x[neglect_id] = 1.0
 		sim.dir_y[neglect_id] = 0.0
@@ -711,8 +710,8 @@ func _prep_shot_wash() -> void:
 	# Left: ACT_WASH + bubbles on body. Right: post-wash Happy stand + one CLEAN burst.
 	var ax = 256.0
 	var ay = 256.0
-	var scrub_id = sim.world_entities._push_slot(ax - 36.0, ay, 90.0, 90.0, 20.0, 90.0, 0)
-	var done_id = sim.world_entities._push_slot(ax + 36.0, ay, 90.0, 90.0, 100.0, 90.0, 1)
+	var scrub_id = sim.world_entities._push_slot(ax - 36.0, ay, 90.0, 90.0, 20.0, 90.0)
+	var done_id = sim.world_entities._push_slot(ax + 36.0, ay, 90.0, 90.0, 100.0, 90.0)
 	if scrub_id >= 0:
 		sim.dir_x[scrub_id] = 0.0
 		sim.dir_y[scrub_id] = 0.0
@@ -751,9 +750,9 @@ func _prep_shot_ball() -> void:
 	# Right: kick pop of ICON_BALL beside still Happy.
 	var ax = 256.0
 	var ay = 256.0
-	var stand_id = sim.world_entities._push_slot(ax - 48.0, ay, 95.0, 95.0, 95.0, 95.0, 0)
-	var walk_id = sim.world_entities._push_slot(ax, ay, 95.0, 95.0, 95.0, 95.0, 1)
-	var kick_id = sim.world_entities._push_slot(ax + 48.0, ay, 95.0, 95.0, 95.0, 95.0, 2)
+	var stand_id = sim.world_entities._push_slot(ax - 48.0, ay, 95.0, 95.0, 95.0, 95.0)
+	var walk_id = sim.world_entities._push_slot(ax, ay, 95.0, 95.0, 95.0, 95.0)
+	var kick_id = sim.world_entities._push_slot(ax + 48.0, ay, 95.0, 95.0, 95.0, 95.0)
 	var ball = sim.world_entities._add_item(Catalog.ITEM_BALL, ax + 10.0, ay - 8.0, 1)
 	if stand_id >= 0:
 		sim.dir_x[stand_id] = 0.0
@@ -810,8 +809,8 @@ func _prep_shot_dirt() -> void:
 	# Two filthy thronglets at default zoom: left walks, right is held (Default body).
 	var ax = 256.0
 	var ay = 256.0
-	var walk_id = sim.world_entities._push_slot(ax - 28.0, ay, 90.0, 90.0, 0.0, 0.0, 0)
-	var held_id = sim.world_entities._push_slot(ax + 28.0, ay, 90.0, 90.0, 0.0, 0.0, 1)
+	var walk_id = sim.world_entities._push_slot(ax - 28.0, ay, 90.0, 90.0, 0.0, 0.0)
+	var held_id = sim.world_entities._push_slot(ax + 28.0, ay, 90.0, 90.0, 0.0, 0.0)
 	if walk_id >= 0:
 		sim.fed[walk_id] = 90.0
 		sim.amused[walk_id] = 90.0
@@ -861,7 +860,7 @@ func _prep_shot_needs() -> void:
 	# One thronglet with mixed needs so the HUD card matches the video card.
 	var ax = 256.0
 	var ay = 256.0
-	sim.dev.shot_throng = sim.world_entities._push_slot(ax, ay, 18.0, 62.0, 12.0, 0.0, 0)
+	sim.dev.shot_throng = sim.world_entities._push_slot(ax, ay, 18.0, 62.0, 12.0, 0.0)
 	if sim.dev.shot_throng >= 0:
 		# First capture (needs_low) matches video 68:00; second bumps to full cyan.
 		sim.fed[sim.dev.shot_throng] = 18.0
@@ -911,8 +910,8 @@ func _prep_shot_apple() -> void:
 	apple.fixed = false
 	apple.bites_left = 3
 	apple.bite = 0.0
-	var a = sim.world_entities._push_slot(ax - 10.0, ay, 20.0, 80.0, 80.0, 0.0, 0)
-	var b = sim.world_entities._push_slot(ax + 64.0, ay + 8.0, 95.0, 80.0, 80.0, 0.0, 1)
+	var a = sim.world_entities._push_slot(ax - 10.0, ay, 20.0, 80.0, 80.0, 0.0)
+	var b = sim.world_entities._push_slot(ax + 64.0, ay + 8.0, 95.0, 80.0, 80.0, 0.0)
 	# a is very hungry and close -> eats first bite. b is satisfied for now.
 	if a >= 0:
 		sim.fed[a] = 20.0
@@ -953,8 +952,8 @@ func _prep_shot_tutorial() -> void:
 func _prep_shot_cinematic() -> void:
 	_clear_shot_props()
 	var focus = Vector2(256.0, 256.0)
-	var a = sim.world_entities._push_slot(focus.x - 18.0, focus.y, 95.0, 95.0, 95.0, 0.0, 0)
-	var b = sim.world_entities._push_slot(focus.x + 18.0, focus.y, 95.0, 95.0, 95.0, 0.0, 0)
+	var a = sim.world_entities._push_slot(focus.x - 18.0, focus.y, 95.0, 95.0, 95.0, 0.0)
+	var b = sim.world_entities._push_slot(focus.x + 18.0, focus.y, 95.0, 95.0, 95.0, 0.0)
 	for id in [a, b]:
 		if id < 0:
 			continue
@@ -989,7 +988,7 @@ func _prep_shot_carry() -> void:
 	var focus = Vector2(256.0, 256.0)
 	# Ore on the ground in front; thronglet starts empty-handed (idle).
 	sim.world_entities._add_item(Catalog.ITEM_ORE, focus.x + 14.0, focus.y - 6.0, 1)
-	var id = sim.world_entities._push_slot(focus.x, focus.y, 95.0, 95.0, 95.0, 0.0, 0)
+	var id = sim.world_entities._push_slot(focus.x, focus.y, 95.0, 95.0, 95.0, 0.0)
 	if id >= 0:
 		sim.dir_x[id] = 0.0
 		sim.dir_y[id] = 0.0
@@ -1121,7 +1120,7 @@ func _prep_shot_world() -> void:
 		var at = _shot_spot(taken, size, halo, 40.0, 1)
 		if at.x < 0.0 or _shot_add_feature(kind, at.x, at.y, int(spec.ore)).is_empty():
 			missed.append("feature %s" % kind)
-	sim.dev.shot_throng = sim.world_entities._push_slot(200.0, 300.0, 55.0, 70.0, 8.0, 0.0, 0)
+	sim.dev.shot_throng = sim.world_entities._push_slot(200.0, 300.0, 55.0, 70.0, 8.0, 0.0)
 	if sim.dev.shot_throng >= 0:
 		sim.peak = maxi(sim.peak, 1)
 	for b in sim.buildings:

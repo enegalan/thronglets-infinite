@@ -23,21 +23,18 @@
           "label": "Estar pendiente de cada uno.",
           "next": "",
           "moral": 1,
-          "mutate": "care",
           "learn": "death_remembered"
         },
         {
           "label": "No puedo con tantos.",
           "next": "",
           "moral": 0,
-          "mutate": "",
           "learn": "death_complicated"
         },
         {
           "label": "Era solo un número.",
           "next": "",
           "moral": -1,
-          "mutate": "numb",
           "learn": "life_expendable"
         }
       ]

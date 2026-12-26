@@ -15,20 +15,17 @@
     {
      "label": "¿Te pedimos en algún momento que nos enseñaras a ser hipócritas?",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¿Qué tan a menudo encuentras cosas positivas en internet?",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¡Así es!, y es lo que más me gusta de los juegos.",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }

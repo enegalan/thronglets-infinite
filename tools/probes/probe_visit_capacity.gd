@@ -63,7 +63,7 @@ func _run() -> void:
 	var ids: Array = []
 	for i in home_cap:
 		var rim: Vector2 = sim.collision._approach_building(home, -1)
-		var id = sim.world_entities._push_slot(rim.x, rim.y, 40.0, 40.0, 40.0, 0.0, 0)
+		var id = sim.world_entities._push_slot(rim.x, rim.y, 40.0, 40.0, 40.0, 0.0)
 		if id < 0:
 			errors.append("spawn guest %d failed" % i)
 			continue
@@ -87,7 +87,7 @@ func _run() -> void:
 		)
 	# Theatre partial: gauge only, no "n/cap" text.
 	var t_rim: Vector2 = sim.collision._approach_building(show_b, -1)
-	var tid = sim.world_entities._push_slot(t_rim.x, t_rim.y, 90.0, 90.0, 20.0, 0.0, 0)
+	var tid = sim.world_entities._push_slot(t_rim.x, t_rim.y, 90.0, 90.0, 20.0, 0.0)
 	if tid < 0 or not sim.building_sim._enter_visit(tid, show_b):
 		errors.append("theatre guest enter failed")
 	else:

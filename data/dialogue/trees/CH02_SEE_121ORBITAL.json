@@ -23,8 +23,7 @@
     {
      "label": "¡A fin de cuentas, los recursos naturales son infinitos!",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     }
    ]
   }

@@ -15,20 +15,17 @@
     {
      "label": "¿Desearías poder extender tu alcance más allá de la tumba?",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "Eres un ser increíble, ¿eh?",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¿De verdad deseas ser así?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }

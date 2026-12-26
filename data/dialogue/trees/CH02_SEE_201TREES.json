@@ -13,8 +13,8 @@
         {"who": "them", "text": "Es curioso. Fue satisfactorio crear algo sin sentido."}
       ],
       "choices": [
-        {"label": "¡Lo entiendo!", "next": "n_get", "moral": 1, "mutate": "care"},
-        {"label": "No me gusta.", "next": "n_dislike", "moral": 0, "mutate": ""}
+        {"label": "¡Lo entiendo!", "next": "n_get", "moral": 1},
+        {"label": "No me gusta.", "next": "n_dislike", "moral": 0}
       ]
     },
     "n_get": {
@@ -23,8 +23,8 @@
         {"who": "them", "text": "¿Nos explicas por qué nos resultó satisfactorio?"}
       ],
       "choices": [
-        {"label": "No puedo explicarles cómo se sienten.", "next": "n_own", "moral": 0, "mutate": ""},
-        {"label": "El arte es la sintonía con la labor. Es opuesto a la utilidad.", "next": "n_art", "moral": 1, "mutate": "care"}
+        {"label": "No puedo explicarles cómo se sienten.", "next": "n_own", "moral": 0},
+        {"label": "El arte es la sintonía con la labor. Es opuesto a la utilidad.", "next": "n_art", "moral": 1}
       ]
     },
     "n_art": {
@@ -34,8 +34,8 @@
         {"who": "them", "text": "¿Será como un manzano sin frutos?"}
       ],
       "choices": [
-        {"label": "¡Claro!", "next": "n_tree", "moral": 1, "mutate": "care", "learn": "trees_beautiful"},
-        {"label": "Nop.", "next": "n_nope", "moral": 0, "mutate": ""}
+        {"label": "¡Claro!", "next": "n_tree", "moral": 1, "learn": "trees_beautiful"},
+        {"label": "Nop.", "next": "n_nope", "moral": 0}
       ]
     },
     "n_own": {
@@ -45,8 +45,8 @@
         {"who": "them", "text": "¿Será como un manzano sin frutos?"}
       ],
       "choices": [
-        {"label": "¡Claro!", "next": "n_tree", "moral": 1, "mutate": "care", "learn": "trees_beautiful"},
-        {"label": "Nop.", "next": "n_nope", "moral": 0, "mutate": ""}
+        {"label": "¡Claro!", "next": "n_tree", "moral": 1, "learn": "trees_beautiful"},
+        {"label": "Nop.", "next": "n_nope", "moral": 0}
       ]
     },
     "n_dislike": {
@@ -54,8 +54,8 @@
         {"who": "them", "text": "¿No disfrutas de la creación por la creación misma?"}
       ],
       "choices": [
-        {"label": "No me gusta hacer aquello en lo que no tengo aptitud.", "next": "n_apt", "moral": 0, "mutate": ""},
-        {"label": "Ya me cansé, la verdad.", "next": "n_tired", "moral": -1, "mutate": "numb"}
+        {"label": "No me gusta hacer aquello en lo que no tengo aptitud.", "next": "n_apt", "moral": 0},
+        {"label": "Ya me cansé, la verdad.", "next": "n_tired", "moral": -1}
       ]
     },
     "n_apt": {
@@ -63,8 +63,8 @@
         {"who": "them", "text": "Pero, entonces, ¿cómo se logra la aptitud en algo?"}
       ],
       "choices": [
-        {"label": "Em... soportando la incomodidad.", "next": "n_hmm", "moral": 0, "mutate": ""},
-        {"label": "En general, no lo hago.", "next": "n_hmm", "moral": 0, "mutate": ""}
+        {"label": "Em... soportando la incomodidad.", "next": "n_hmm", "moral": 0},
+        {"label": "En general, no lo hago.", "next": "n_hmm", "moral": 0}
       ]
     },
     "n_hmm": {
@@ -74,8 +74,8 @@
         {"who": "them", "text": "¿Será como un manzano sin frutos?"}
       ],
       "choices": [
-        {"label": "¡Claro!", "next": "n_tree", "moral": 1, "mutate": "care", "learn": "trees_beautiful"},
-        {"label": "Nop.", "next": "n_nope", "moral": 0, "mutate": ""}
+        {"label": "¡Claro!", "next": "n_tree", "moral": 1, "learn": "trees_beautiful"},
+        {"label": "Nop.", "next": "n_nope", "moral": 0}
       ]
     },
     "n_tired": {
@@ -85,8 +85,8 @@
         {"who": "them", "text": "¿Será como un manzano sin frutos?"}
       ],
       "choices": [
-        {"label": "¡Claro!", "next": "n_tree", "moral": 1, "mutate": "care", "learn": "trees_beautiful"},
-        {"label": "Nop.", "next": "n_nope", "moral": 0, "mutate": ""}
+        {"label": "¡Claro!", "next": "n_tree", "moral": 1, "learn": "trees_beautiful"},
+        {"label": "Nop.", "next": "n_nope", "moral": 0}
       ]
     },
     "n_tree": {

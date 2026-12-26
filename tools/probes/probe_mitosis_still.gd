@@ -39,7 +39,7 @@ func _run() -> void:
 	for feat in sim.features:
 		if not feat.dead and Vector2(float(feat.x), float(feat.y)).distance_to(mid) < 140.0:
 			feat.dead = true
-	var id = sim.world_entities._push_slot(mid.x, mid.y, 100.0, 100.0, 100.0, 0.0, 0)
+	var id = sim.world_entities._push_slot(mid.x, mid.y, 100.0, 100.0, 100.0, 0.0)
 	sim.spatial._rebuild_hash()
 	sim.view_rect = Rect2(mid - Vector2(220, 220), Vector2(440, 440))
 	sim.modal = {}

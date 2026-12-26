@@ -10,9 +10,9 @@
         {"who": "them", "text": "Este martillo quita lo que estorba."}
       ],
       "choices": [
-        {"label": "Limpio para darles sitio.", "next": "", "moral": 1, "mutate": ""},
-        {"label": "Hay que abrir camino.", "next": "", "moral": 0, "mutate": ""},
-        {"label": "Si sobra, se quita.", "next": "", "moral": -1, "mutate": "hard"}
+        {"label": "Limpio para darles sitio.", "next": "", "moral": 1},
+        {"label": "Hay que abrir camino.", "next": "", "moral": 0},
+        {"label": "Si sobra, se quita.", "next": "", "moral": -1}
       ]
     }
   }

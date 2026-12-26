@@ -711,7 +711,7 @@ func _start_hello_discovery_shot() -> void:
 	]
 	while sim.living < 5:
 		var at: Vector2 = spots[sim.living]
-		sim.world_entities._push_slot(at.x, at.y, 95.0, 95.0, 95.0, 0.0, sim.living)
+		sim.world_entities._push_slot(at.x, at.y, 95.0, 95.0, 95.0, 0.0)
 	sim.spatial._rebuild_hash()
 	sim.peak = maxi(sim.peak, sim.living)
 	sim.dialogue._open_talk_modal("story_hello", {})
@@ -2502,7 +2502,7 @@ func _tick_shot_round() -> void:
 		for slot_i in 8:
 			var id: int = int(
 				sim.world_entities._push_slot(
-					float(round_b.x) + 24.0, float(round_b.y) + 24.0, 80.0, 20.0, 80.0, 80.0, -1
+					float(round_b.x) + 24.0, float(round_b.y) + 24.0, 80.0, 20.0, 80.0, 80.0
 				)
 			)
 			if id < 0:

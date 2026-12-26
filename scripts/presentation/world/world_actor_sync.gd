@@ -745,9 +745,7 @@ func sync() -> void:
 			if throng_hidden_indoors(sim, i):
 				continue
 			var pos = Vector2(sim.pos_x[i], sim.pos_y[i])
-			var tint: Color = Catalog.TINTS[int(sim.tint[i]) % Catalog.TINTS.size()]
-			if sim.state[i] == Catalog.ST_DEAD:
-				tint = Color.WHITE
+			var tint := Color.WHITE
 			var lift = maxf(0.0, sim.egg_hatch.hop_arc(i)) * HATCH_HOP_LIFT
 			var doing = int(sim.act[i])
 			var riding = false
@@ -873,7 +871,7 @@ func sync() -> void:
 				)
 	if sim.held_kind == "thronglet" and sim.held_ref >= 0 and sim.held_ref < sim.slot_count:
 		var hi: int = sim.held_ref
-		var htint: Color = Catalog.TINTS[int(sim.tint[hi]) % Catalog.TINTS.size()]
+		var htint := Color.WHITE
 		var held_frame: int = host.anim_frames.frame(hi, time)
 		(
 			draws
@@ -1015,7 +1013,6 @@ func push_throng_crowd_draws(
 	# Riders keep seat pos / lift / sort / no-flip so the carousel still reads in crowd mode.
 	ensure_crowd_frames()
 	var sim: ThrongletSim = ThrongletSimServer
-	var tint_n = Catalog.TINTS.size()
 	var walk_tick = int(time * CROWD_WALK_FPS)
 	for raw in ids:
 		var i = int(raw)
@@ -1056,11 +1053,7 @@ func push_throng_crowd_draws(
 		else:
 			# Standing crowd: same idle/mood pools as detail (frame_lod), not frozen Default.
 			frame = host.anim_frames.frame_lod(i, time, far_view)
-		var tint: Color = (
-			Color.WHITE
-			if sim.state[i] == Catalog.ST_DEAD
-			else Catalog.TINTS[int(sim.tint[i]) % tint_n]
-		)
+		var tint := Color.WHITE
 		var flip = 1.0
 		if (
 			not riding

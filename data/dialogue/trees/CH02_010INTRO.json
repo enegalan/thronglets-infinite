@@ -23,20 +23,17 @@
     {
      "label": "Ah, {name}, ¿también te atrae la anomalía?",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "Pero ¿por qué está en una montaña?",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "Está brillando. ¿Se supone que deba brillar así?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }

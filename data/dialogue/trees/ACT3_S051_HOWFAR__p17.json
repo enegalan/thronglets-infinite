@@ -23,20 +23,17 @@
     {
      "label": "Entonces, ¿en qué evidencia nos basamos?",
      "next": "n1",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "Sí, por eso juego. Es por la creatividad.",
      "next": "n1",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¿Me ven como una persona que demuestra preocupación y creatividad? ¿Es eso?",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   },
@@ -55,20 +52,17 @@
     {
      "label": "¡Me gusta pasar tiempo con ustedes!",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¿Quieres saber nuestra conclusión final?",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "¡Oigan, la internet no es un buen ejemplo de moral y buenas costumbres!",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }

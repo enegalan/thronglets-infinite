@@ -27,8 +27,7 @@
     {
      "label": "¿Te remuerde la conciencia?",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     }
    ]
   }

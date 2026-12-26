@@ -113,7 +113,7 @@ tools/perf_bench.sh 500 3 --busy --busy-scale=3
 
 The passive lines thronglets speak early in the colony are rows of `SYS.PASSIVEDIALOGUE.CH1` in `lines.json` with glyph tokens such as `{skull} es mejor`. Token names are `Catalog.BARK_GLYPH`, and `Catalog.PASSIVE_ROWS` says which rows each stage speaks (before the axe, until a roundabout stands, until part two). After changing them, run `probe_passive_lines.gd`, and `--shot-bld-info` to see the bubbles at three zoom levels.
 
-What the colony learns from the player are rows of `SYS.EMAUGS`, listed in `DiscoveryCatalog.ENTRIES` with their aug code. The discovery window takes that code's colour. A talk choice teaches one with a `"learn"` key next to `moral` and `mutate`; world events call `sim.discoveries.learn(id)`. After changing them, run `probe_discoveries.gd`, and `--shot-discovery` to see the window. See [references/learned-discovery.md](references/learned-discovery.md).
+What the colony learns from the player are rows of `SYS.EMAUGS`, listed in `DiscoveryCatalog.ENTRIES` with their aug code. The discovery window takes that code's colour. A talk choice teaches one with a `"learn"` key next to `moral`; world events call `sim.discoveries.learn(id)`. After changing them, run `probe_discoveries.gd`, and `--shot-discovery` to see the window. See [references/learned-discovery.md](references/learned-discovery.md).
 
 Print `PROBE PASS` / `PROBE FAIL` (or similar) and exit non-zero on failure.
 

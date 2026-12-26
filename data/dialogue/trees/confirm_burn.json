@@ -10,9 +10,9 @@
         {"who": "them", "text": "consulta: qué es == cuerpo??"}
       ],
       "choices": [
-        {"label": "Energía. Que no se desperdicie.", "next": "", "moral": -1, "mutate": "fuel", "learn": "churn_corpses"},
-        {"label": "Un entierro industrial.", "next": "", "moral": -1, "mutate": "fuel", "learn": "churn_corpses"},
-        {"label": "No se queman.", "next": "", "moral": 1, "mutate": "care"}
+        {"label": "Energía. Que no se desperdicie.", "next": "", "moral": -1, "learn": "churn_corpses"},
+        {"label": "Un entierro industrial.", "next": "", "moral": -1, "learn": "churn_corpses"},
+        {"label": "No se queman.", "next": "", "moral": 1}
       ]
     }
   }

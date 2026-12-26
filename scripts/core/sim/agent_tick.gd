@@ -8,9 +8,9 @@ extends RefCounted
 const NEED_MAX := 100.0
 ## Mitosis charge drain multiplier (x dt) while needs are not all met.
 const MITOSIS_CHARGE_DRAIN := 1.5
-## Need-decay multiplier for the care mutation or positive moral.
+## Need-decay multiplier for positive moral.
 const DECAY_CARE_MUL := 0.9
-## Need-decay multiplier for hard/numb mutations or negative moral.
+## Need-decay multiplier for negative moral.
 const DECAY_HARD_MUL := 1.12
 
 # --- Mood histogram ---
@@ -27,8 +27,7 @@ const MOOD_SUS_FUN := 25.0
 const GOO_CHECK_MASK := 7
 ## Damage multiplier compensating for the sparse goo check (= GOO_CHECK_MASK + 1).
 const GOO_CHECK_STRIDE := 8.0
-## Clean lost per second on goo, with and without the adapt mutation.
-const GOO_CLEAN_HIT_ADAPT := 0.35
+## Clean lost per second on goo.
 const GOO_CLEAN_HIT := 0.9
 ## Fed lost per second on goo.
 const GOO_FED_HIT := 0.35
@@ -486,10 +485,7 @@ func _tick_life(i: int, dt: float, decay: float) -> bool:
 	if ((sim.frame_i + i) & GOO_CHECK_MASK) == 0:
 		var tile = sim.collision._tile_at(sim.pos_x[i], sim.pos_y[i])
 		if tile == Catalog.TILE_GOO:
-			var goo_hit = (
-				GOO_CLEAN_HIT_ADAPT if bool(sim.mutations.get("adapt", false)) else GOO_CLEAN_HIT
-			)
-			sim.clean[i] = maxf(0.0, sim.clean[i] - goo_hit * dt * GOO_CHECK_STRIDE)
+			sim.clean[i] = maxf(0.0, sim.clean[i] - GOO_CLEAN_HIT * dt * GOO_CHECK_STRIDE)
 			sim.fed[i] = maxf(0.0, sim.fed[i] - GOO_FED_HIT * dt * GOO_CHECK_STRIDE)
 	if sim.fed[i] <= 0.0:
 		sim.starve[i] += dt
@@ -910,8 +906,7 @@ func _finish_mitosis(i: int) -> void:
 		Catalog.NEED_OK,
 		Catalog.NEED_OK,
 		Catalog.NEED_OK,
-		Catalog.MITOSIS_WAIT,
-		int(sim.tint[i])
+		Catalog.MITOSIS_WAIT
 	)
 	sim.sfx_queue.append("mitosis")
 	sim.sfx_queue.append("uplink")
@@ -2236,18 +2231,14 @@ func debug_agent_tasks(i: int) -> Array:
 	return out
 
 
-## Per-frame cache of need decay multiplier from care/hard ethics mutations and moral tone.
+## Per-frame cache of need decay multiplier from moral tone.
 func _decay_scale() -> float:
 	if sim._decay_scale_frame == sim.frame_i:
 		return sim._decay_scale_cached
 	var scale = 1.0
-	if bool(sim.mutations.get("care", false)) or sim.moral > 0:
+	if sim.moral > 0:
 		scale *= DECAY_CARE_MUL
-	if (
-		bool(sim.mutations.get("hard", false))
-		or bool(sim.mutations.get("numb", false))
-		or sim.moral < 0
-	):
+	if sim.moral < 0:
 		scale *= DECAY_HARD_MUL
 	sim._decay_scale_frame = sim.frame_i
 	sim._decay_scale_cached = scale

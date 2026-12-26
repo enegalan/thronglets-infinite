@@ -23,20 +23,17 @@
     {
      "label": "No tienen derecho a juzgarme.",
      "next": "",
-     "moral": 1,
-     "mutate": "care"
+     "moral": 1
     },
     {
      "label": "¡Me dijeron que eran un colectivo y que tenían que crecer!",
      "next": "",
-     "moral": 0,
-     "mutate": ""
+     "moral": 0
     },
     {
      "label": "No recuerdo que me pidieran que me preocupara por ustedes.",
      "next": "",
-     "moral": -1,
-     "mutate": "numb"
+     "moral": -1
     }
    ]
   }
