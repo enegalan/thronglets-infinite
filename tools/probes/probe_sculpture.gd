@@ -155,7 +155,7 @@ func _check_build(sim) -> void:
 		errors.append(
 			"bones lost: %d left of %d after using %d" % [left, bones0, Constants.SCULPTURE_NEED]
 		)
-	var b: Dictionary = Constants.BEATS[StoryBeats.index_of("statue_done")]
+	var b: Dictionary = Constants.BEATS[sim.story.index_of("statue_done")]
 	if not sim.story._met(b):
 		errors.append("statue_done beat does not see the finished sculpture")
 

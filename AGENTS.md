@@ -42,6 +42,21 @@ const FIRST_PLACED_TALK := {
 }
 ```
 
+## Generic helpers live in Catalog
+
+Shared lookup and table helpers go in `scripts/data/catalog.gd` (`class_name Catalog`). Callers read `Catalog.NAME(...)`. Do not put functions on `Constants`.
+
+- Generic table helpers: `Catalog.index_of(rows, id)`, `Catalog.kind_val(table, kind, key, fallback)`
+- Do not add a per-table `index_of`
+- Domain rules stay in the owning sim, presentation, or lab file
+- `Catalog` still owns identity ids (see Static values live in Constants)
+
+```gdscript
+# belongs in Catalog
+static func index_of(rows: Array, id: String) -> int:
+	...
+```
+
 ## No legacy support
 
 The game is in active development and has no players, so no old files exist anywhere that need to keep working. Every format (saves, `res://dev/*.json` lab tunes, configs, data tables) starts fresh with each change.

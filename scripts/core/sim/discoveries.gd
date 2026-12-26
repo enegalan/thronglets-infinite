@@ -172,10 +172,9 @@ func peek() -> Dictionary:
 
 ## The HUD has shown the discovery [param id]: it leaves the queue.
 func shown(id: String) -> void:
-	for i in queue.size():
-		if str(queue[i].id) == id:
-			queue.remove_at(i)
-			return
+	var at := Catalog.index_of(queue, id)
+	if at >= 0:
+		queue.remove_at(at)
 
 
 ## Ids of the discoveries not shown yet, for the save file.

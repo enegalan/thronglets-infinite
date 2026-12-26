@@ -52,7 +52,7 @@ func beat_id() -> String:
 
 ## True once the beat named [param id] has played.
 func passed(id: String) -> bool:
-	var i := _index_of(id)
+	var i := index_of(id)
 	return i >= 0 and step > i
 
 
@@ -234,9 +234,5 @@ func reset() -> void:
 
 
 ## Index of the beat named [param id] in the live list, or -1.
-func _index_of(id: String) -> int:
-	var list := beats()
-	for i in list.size():
-		if str(list[i].get("id", "")) == id:
-			return i
-	return -1
+func index_of(id: String) -> int:
+	return Catalog.index_of(beats(), id)

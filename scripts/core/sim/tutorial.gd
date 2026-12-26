@@ -4,7 +4,6 @@ extends RefCounted
 ## Guided introduction state machine. Steps live in Constants.STEPS;
 ## each one ends on a player tap, a bubble tap, a timer or a sim event sent through notify().
 
-const TutorialSteps := preload("res://scripts/data/tutorial_steps.gd")
 const ThrongCinematics := preload("res://scripts/data/throng_cinematics.gd")
 
 ## Care tools the tutorial unlocks one by one; locked when it starts, all open when it ends.
@@ -75,7 +74,7 @@ func start() -> void:
 
 ## Jumps to step [param id] (dev shots and probes). Returns false when unknown.
 func start_at(id: String) -> bool:
-	var at := TutorialSteps.index_of(id)
+	var at := Catalog.index_of(Constants.STEPS, id)
 	if at < 0:
 		return false
 	step_i = at
@@ -226,8 +225,8 @@ func allows_mitosis() -> bool:
 	if not active():
 		return true
 	return (
-		step_i >= TutorialSteps.index_of(FIRST_SPLIT_STEP)
-		and step_i <= TutorialSteps.index_of(LAST_SPLIT_STEP)
+		step_i >= Catalog.index_of(Constants.STEPS, FIRST_SPLIT_STEP)
+		and step_i <= Catalog.index_of(Constants.STEPS, LAST_SPLIT_STEP)
 	)
 
 
@@ -236,7 +235,7 @@ func allows_mitosis() -> bool:
 func colony_full() -> bool:
 	if not active():
 		return false
-	var at := TutorialSteps.index_of(LAST_SPLIT_STEP)
+	var at := Catalog.index_of(Constants.STEPS, LAST_SPLIT_STEP)
 	var cap := int(Constants.STEPS[at].get("count", 0)) if at >= 0 else 0
 	return cap > 0 and sim.living >= cap
 
@@ -482,7 +481,7 @@ func load_data(data: Dictionary) -> void:
 	for key in data.get("tutorial_fresh", []):
 		fresh[str(key)] = true
 	if data.has("tutorial_step"):
-		step_i = TutorialSteps.index_of(str(data.tutorial_step))
+		step_i = Catalog.index_of(Constants.STEPS, str(data.tutorial_step))
 		pen.load_data(data.get("tutorial_pen", {}), step_i >= 0)
 		_enter_step(false)
 		return

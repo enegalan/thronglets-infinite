@@ -1126,13 +1126,13 @@ func _story_shot_list() -> Array:
 	for event in others:
 		if not events.has(event):
 			events.append(event)
-	var early_end := StoryBeats.index_of("collect")
 	var early: Array = ["unlock_bug"]
-	for i in early_end + 1:
-		var b: Dictionary = Constants.BEATS[i]
+	for b in Constants.BEATS:
 		early.append(str(b.event))
 		for nag in b.get("nags", []):
 			early.append(str(nag.event))
+		if str(b.id) == "collect":
+			break
 	var out: Array = []
 	for i in events.size():
 		var event := str(events[i])

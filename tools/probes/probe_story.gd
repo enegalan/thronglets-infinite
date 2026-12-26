@@ -240,7 +240,7 @@ func _check_subject_default_clip(sim) -> void:
 func _check_nags(sim) -> void:
 	sim.story.reset()
 	sim.ethics = []
-	sim.story.step = StoryBeats.index_of("bones")
+	sim.story.step = sim.story.index_of("bones")
 	sim.unlocks["bug"] = true
 	sim.story.tick(Constants.NAG_T + 1.0)
 	if str(sim.modal.get("event", "")) != "story_no_lumber":

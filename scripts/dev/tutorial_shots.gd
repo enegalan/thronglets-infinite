@@ -251,7 +251,7 @@ func _save(name: String) -> void:
 		print("TUTORIAL SHOT FAIL no viewport image for %s" % name)
 		write_failed = true
 		return
-	var at := TutorialSteps.index_of(step_id)
+	var at := Catalog.index_of(Constants.STEPS, step_id)
 	if at < 0:
 		at = Constants.STEPS.size()
 	var path := ProjectSettings.globalize_path("%s/%02d_%s.png" % [OUT, at, name])

@@ -5,7 +5,7 @@ description: Change the Thronglets intro tutorial — Constants.STEPS, SimTutori
 
 # Intro tutorial
 
-A new game runs `Constants.STEPS` (`scripts/data/constants.gd`), played by `SimTutorial` (`scripts/core/sim/tutorial.gd`). Step lookup is `TutorialSteps.index_of(id)`. The current step is saved with the game.
+A new game runs `Constants.STEPS` (`scripts/data/constants.gd`), played by `SimTutorial` (`scripts/core/sim/tutorial.gd`). Step lookup is `Catalog.index_of(Constants.STEPS, id)`. The current step is saved with the game.
 
 ## Pieces
 

@@ -267,6 +267,14 @@ static func menu_icon_path(icon: int) -> String:
 	return str(Constants.MENU_ICON.get(icon, ""))
 
 
+## Index of the first row in [param rows] whose "id" is [param id], or -1.
+static func index_of(rows: Array, id: String) -> int:
+	for i in rows.size():
+		if str(rows[i].get("id", "")) == id:
+			return i
+	return -1
+
+
 ## Line table of the unlock card texts.
 const UNLOCK_CARD_TABLE := "SYS.ITEMS"
 

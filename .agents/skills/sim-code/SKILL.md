@@ -19,7 +19,7 @@ Existing modules: `agent_tick`, `agent_move`, `building_sim`, `player_tools`, `p
 | HUD / camera / drawing | `scripts/presentation/` |
 | Debug / CLI / benches | `scripts/dev/` |
 
-Shared static game values live in `scripts/data/constants.gd`. Identity ids, strings, paths and preloads stay in the owning file. See [AGENTS.md](../../../AGENTS.md).
+Shared static game values live in `scripts/data/constants.gd`. Generic table helpers live in `scripts/data/catalog.gd`. Identity ids, strings, paths and preloads stay in the owning file. See [AGENTS.md](../../../AGENTS.md).
 
 If a domain module already exists, extend it. Extract from the monoliths when touching those areas.
 
