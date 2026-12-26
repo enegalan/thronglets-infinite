@@ -217,7 +217,9 @@ func _begin_start_transition() -> void:
 	if media != null:
 		if media.music != null:
 			var duck: Tween = host.create_tween()
-			duck.tween_property(media.music, "volume_db", media.SILENT_DB, media.DUCK_FADE_T)
+			duck.tween_property(
+				media.music, "volume_db", Constants.SILENT_DB, Constants.DUCK_FADE_T
+			)
 		media.play("ui_game_continue" if media.has_clip("ui_game_continue") else "ui")
 	if title_cover == null:
 		_title_press_start()
