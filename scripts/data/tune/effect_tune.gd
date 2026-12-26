@@ -19,7 +19,6 @@ const DEFAULTS := {
 	"visit:fancy": {"cap": 10.0, "stay": 24.0, "cool": 12.0, "fed": 7.0, "clean": 12.0, "fun": 0.0},
 	"visit:theatre":
 	{"cap": 18.0, "stay": 30.0, "cool": 10.0, "fed": 0.0, "clean": 0.0, "fun": 9.0},
-	"feat:totem": {"radius": 32.0, "limit": 4.0, "fun": 4.0, "buff": 0.0},
 	"feat:curer": {"radius": 28.0, "limit": 3.0, "fed": 1.5, "clean": 5.0, "fun": 0.0, "buff": 0.0},
 	"feat:fire": {"radius": 28.0, "clean": 8.0},
 	"aura:ball": {"radius": 28.0, "limit": 2.0, "fun": 20.0},
@@ -44,14 +43,6 @@ const LOOK := {
 	"visit:dwell": {"clip": "ThrongA_Default", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
 	"visit:fancy": {"clip": "ThrongA_Default", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
 	"visit:theatre":
-	{
-		"clip": "ThrongA_Jump_VariantA_Spritesheet",
-		"fx": "none",
-		"lift": 0.0,
-		"bob": 0.0,
-		"orbit": 0.0
-	},
-	"feat:totem":
 	{
 		"clip": "ThrongA_Jump_VariantA_Spritesheet",
 		"fx": "none",
@@ -329,7 +320,6 @@ static func _build() -> void:
 	_push("VISIT", "visit:dwell", "CASA", ["cap", "stay", "cool", "fed", "clean", "fun"])
 	_push("VISIT", "visit:fancy", "CASA FANCY", ["cap", "stay", "cool", "fed", "clean", "fun"])
 	_push("VISIT", "visit:theatre", "TEATRO", ["cap", "stay", "cool", "fed", "clean", "fun"])
-	_push("AURA", "feat:totem", "TOTEM", ["radius", "limit", "fun", "buff"])
 	_push("AURA", "feat:curer", "CURACION", ["radius", "limit", "fed", "clean", "fun", "buff"])
 	_push("AURA", "feat:fire", "FUEGO", ["radius", "clean"])
 	_push("AURA", "aura:ball", "BALON AURA", ["radius", "limit", "fun"])
@@ -545,10 +535,6 @@ static func _apply_in(id: String, key: String) -> String:
 			return "ThrongletSimServer.building_sim._visit_rule BLD_FANCY key '%s'." % key
 		"visit:theatre":
 			return "ThrongletSimServer.building_sim._visit_rule BLD_THEATRE key '%s'." % key
-		"feat:totem":
-			return (
-				"ThrongletSimServer._tick_props FEAT_TOTEM _boost args (%s). fun is rate/sec." % key
-			)
 		"feat:curer":
 			return (
 				"ThrongletSimServer._tick_props FEAT_CURER _boost args (%s). fed/clean are rate/sec."

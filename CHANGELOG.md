@@ -2,6 +2,10 @@
 
 ## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v4.6.5...HEAD)
 
+### 2026-12-26
+
+- Totems and flowers are decoration only. A totem no longer raises fun.
+
 ### 2026-12-25
 
 - Thronglets keep their sprite colours. Talk choices no longer rewrite colony rules or body tints.

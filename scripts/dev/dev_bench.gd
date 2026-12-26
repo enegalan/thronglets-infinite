@@ -2547,7 +2547,7 @@ func _effect_clip_for(id: String) -> String:
 			return BATH_CLIP
 		"act:round":
 			return RIDE_CLIP
-		"act:play", "act:ball", "aura:ball", "feat:totem":
+		"act:play", "act:ball", "aura:ball":
 			return "ThrongA_Jump_VariantA_Spritesheet"
 		"act:sponge", "feat:curer":
 			return "ThrongA_Happy"
@@ -2578,7 +2578,7 @@ func _effect_reset_needs() -> void:
 			effect_fed = NEED_HIGH
 			effect_fun = NEED_HIGH
 			effect_clean = NEED_LOW
-		"act:play", "act:ball", "act:round", "visit:theatre", "aura:ball", "feat:totem":
+		"act:play", "act:ball", "act:round", "visit:theatre", "aura:ball":
 			effect_fed = NEED_HIGH
 			effect_fun = NEED_LOW
 			effect_clean = NEED_HIGH
@@ -2612,8 +2612,6 @@ func _effect_partner_kind() -> int:
 ## World feature kind staged beside certain effects.
 func _effect_partner_feature() -> int:
 	match effect_id:
-		"feat:totem":
-			return Catalog.FEAT_TOTEM
 		"feat:curer":
 			return Catalog.FEAT_CURER
 		"feat:fire":
@@ -2676,7 +2674,7 @@ func _tick_effect(dt: float) -> void:
 			effect_fed = minf(NEED_MAX, effect_fed + float(tune.fed) * step)
 			effect_clean = minf(NEED_MAX, effect_clean + float(tune.clean) * step)
 			effect_fun = minf(NEED_MAX, effect_fun + float(tune.fun) * step)
-		"feat:totem", "aura:ball":
+		"aura:ball":
 			effect_fun = minf(NEED_MAX, effect_fun + float(tune.fun) * step)
 		"feat:curer":
 			effect_fed = minf(NEED_MAX, effect_fed + float(tune.fed) * step)

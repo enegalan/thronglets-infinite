@@ -20,12 +20,6 @@ const GOO_SPILL_MAX := 54.0
 const FIRE_RADIUS := 28.0
 ## Cleanliness lost per second while inside a campfire's radius.
 const FIRE_SOIL_RATE := 8.0
-## Radius of the totem's fun aura (px).
-const TOTEM_RADIUS := 32.0
-## Max throngs boosted by one totem per tick.
-const TOTEM_LIMIT := 4
-## Fun gained per second from a totem.
-const TOTEM_FUN_RATE := 4.0
 ## Radius of the curer's heal aura; also the range that triggers its heal SFX (px).
 const CURER_RADIUS := 28.0
 ## Max throngs boosted by one curer per tick.
@@ -128,7 +122,7 @@ func _spill_goo(x: float, y: float, amount: int) -> void:
 			sim.goo_count += 1
 
 
-## Per-frame aura on fire, totem, and curer features: soiling, fun boost, heal SFX.
+## Per-frame aura on fire and curer features: soiling and heal SFX.
 func _tick_props(dt: float) -> void:
 	for feat in sim.features:
 		if feat.dead:
@@ -141,18 +135,6 @@ func _tick_props(dt: float) -> void:
 				var id = int(raw)
 				if sim.state[id] == Catalog.ST_LIVING:
 					sim.clean[id] = maxf(0.0, sim.clean[id] - FIRE_SOIL_RATE * dt)
-		elif kind == Catalog.FEAT_TOTEM:
-			sim.building_sim._boost(
-				float(feat.x),
-				float(feat.y),
-				TOTEM_RADIUS,
-				TOTEM_LIMIT,
-				0.0,
-				0.0,
-				TOTEM_FUN_RATE * dt,
-				0.0,
-				sim.ACT_PLAY
-			)
 		elif kind == Catalog.FEAT_CURER:
 			sim.building_sim._boost(
 				float(feat.x),
