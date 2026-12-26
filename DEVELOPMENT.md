@@ -2,7 +2,7 @@
 
 Local setup, run modes, art pipeline, and checks for **Thronglets: Infinite**.
 
-Architecture and folder layout live in [ARCHITECTURE.md](ARCHITECTURE.md). Design goals live in [docs/spec.md](docs/spec.md).
+Architecture and folder layout live in [ARCHITECTURE.md](ARCHITECTURE.md). Design goals live in [docs/spec.md](docs/spec.md). Dialogue trees, HUD goals, and `lines.json` templates live in [docs/dialogue.md](docs/dialogue.md).
 
 ## Requirements
 

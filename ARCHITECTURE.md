@@ -19,7 +19,7 @@
 - `resources/` — importable game assets loaded as resources (audio, fonts, shaders, models, video, tiles, structures, world sprites and UI by screen). Its layout and naming rules are in [resources/README.md](resources/README.md).
 - `tools/` — dev utilities (GDScript style and perf scripts).
   - `tools/probes/` — simulation probe/test scripts.
-- `docs/` — documentation (`spec.md`, `CHANGELOG.md`, architecture).
+- `docs/` — documentation (`spec.md`, `dialogue.md`, `CHANGELOG.md`, architecture).
 - `shots/`, `references/` — screenshots and reference material (non-runtime).
 
 ### Data vs. resources

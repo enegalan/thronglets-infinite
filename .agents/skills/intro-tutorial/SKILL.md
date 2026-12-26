@@ -20,7 +20,7 @@ A new game runs `TutorialSteps.STEPS` (`scripts/data/tutorial_steps.gd`), played
 | Yes/No panel | `scenes/hud/AcceptPanel.tscn` + `accept_panel.gd` |
 | Held poses | `tutorial_*` sequences in `scripts/data/throng_cinematics.gd` |
 
-Texts come from `data/dialogue/lines.json` via `LineBook`. Visual chrome stays in scenes ([hud-scenes](../hud-scenes/SKILL.md)).
+Texts come from `data/dialogue/lines.json` via `LineBook`. Template keys are in [docs/dialogue.md](../../../docs/dialogue.md). Visual chrome stays in scenes ([hud-scenes](../hud-scenes/SKILL.md)).
 
 ## Behaviour to keep
 

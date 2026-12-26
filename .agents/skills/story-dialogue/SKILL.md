@@ -5,7 +5,7 @@ description: Edit Thronglets story beats, gaze talks, dialogue trees, cinematic 
 
 # Story, talks, and cinematics
 
-After the tutorial, `SimStory` walks `StoryBeats.BEATS` (`scripts/data/story_beats.gd`). Each beat can open a `Catalog.GAZE` event. Trees live in `data/dialogue/trees/`. Campaign HUD goals live in `data/dialogue/goals/`. Lines come from `data/dialogue/lines.json` through `LineBook`.
+After the tutorial, `SimStory` walks `StoryBeats.BEATS` (`scripts/data/story_beats.gd`). Each beat can open a `Catalog.GAZE` event. Trees live in `data/dialogue/trees/`. Campaign HUD goals live in `data/dialogue/goals/`. Lines come from `data/dialogue/lines.json` through `LineBook`. Template keys are in [docs/dialogue.md](../../../docs/dialogue.md).
 
 Early-colony talks use the wood frame (`scenes/hud/FocusOverlay.tscn`, inner chrome in `scenes/hud/Console.tscn`). Part two (`sim.part_two`) uses the picture panel (`scenes/hud/StoryPanel.tscn`). See [references/story-panels.md](../../../references/story-panels.md).
 

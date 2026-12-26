@@ -11,7 +11,7 @@ Two systems. Do not mix their tables.
 
 What a thronglet says in the world. Reference notes: [references/speech-bubbles.md](../../../references/speech-bubbles.md).
 
-- Early-colony proto-language is `SYS.PASSIVEDIALOGUE.CH1` in `data/dialogue/lines.json`.
+- Early-colony proto-language is `SYS.PASSIVEDIALOGUE.CH1` in `data/dialogue/lines.json`. Table and token rules: [docs/dialogue.md](../../../docs/dialogue.md).
 - Rows that actually speak are `Catalog.PASSIVE_ROWS` (before the hammer, hammer-until-axe, until part two). Rows not listed are never spoken.
 - Glyphs are `{name}` tokens. Names live in `Catalog.BARK_GLYPH`. Talks may also use `Catalog.TALK_GLYPH`. Unknown tokens are dropped.
 - Glyph art: `resources/ui/hud/glyphs/`.
