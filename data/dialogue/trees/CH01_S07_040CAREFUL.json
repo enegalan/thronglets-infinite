@@ -6,9 +6,26 @@
   "nodes": {
     "n0": {
       "lines": [
-        {"who": "them", "text": "{name} dice {skull}"},
-        {"who": "them", "text": "pero despuès rechaza {bug}??"},
-        {"who": "them", "text": "usa solo {log}"}
+        {
+          "who": "them",
+          "text": "{name} dice {skull}",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "pero despuès rechaza {bug}??",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "usa solo {log}",
+          "hold": 3.2,
+          "tap": true
+        }
       ]
     }
   },

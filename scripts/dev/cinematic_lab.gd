@@ -2,9 +2,10 @@ extends Node2D
 
 ## Story and cinematic lab. Left rail = story beats, scenes, steps, dialogue.
 ## Bottom bar = edit the selected beat/step/node + preview.
-## Lab draft in res://dev/cinematic_lab.json. Play reads code; → .gd writes hello_steps().
+## Lab draft in res://dev/cinematic_lab.json. Play reads code; → .gd writes the selected talk steps.
 
 const CinematicLabTune := preload("res://scripts/data/tune/cinematic_lab_tune.gd")
+const CinematicTalkSteps := preload("res://scripts/data/tune/cinematic_talk_steps.gd")
 const LabLayout := preload("res://scripts/dev/lab_layout.gd")
 const CAST_TAG_SCENE := preload("res://scenes/dev/CinematicCastTag.tscn")
 
@@ -31,6 +32,8 @@ const STEP_LABELS := {
 	"choices": "opciones",
 	"choice": "opción",
 	"wait": "espera",
+	"sign": "cartel",
+	"panel": "panel",
 }
 
 var main = null
@@ -441,7 +444,7 @@ func _build_ui() -> void:
 	doc_edit.tooltip_text = "Nota libre."
 	doc_edit.text_changed.connect(_on_doc_changed)
 	head.add_child(doc_edit)
-	cast_spin = _make_spin(1, Constants.CAST_MAX, 1, Constants.TALK_CAST)
+	cast_spin = _make_spin(0, Constants.CAST_MAX, 1, Constants.TALK_CAST)
 	cast_spin.tooltip_text = "Thronglets de la cinemática."
 	cast_spin.value_changed.connect(_on_cast_changed)
 	head.add_child(_spin_row("elenco", cast_spin))
@@ -679,7 +682,7 @@ func _build_ui() -> void:
 			_text_button(
 				"→ .gd",
 				_save_code,
-				"Escribe story_hello del borrador en hello_steps() para que play lo lea.",
+				"Escribe el talk seleccionado del borrador en su función de pasos para que play lo lea.",
 			)
 		)
 	)
@@ -793,8 +796,10 @@ func _beat_row_label(index: int, beat: Dictionary) -> String:
 			extra = _choice_step_mark(beat)
 		elif kind == "glitch":
 			extra = "  %.2f" % float(beat.get("force", 0.9))
-		elif kind == "frame":
+		elif kind == "frame" or kind == "panel":
 			extra = "  on" if bool(beat.get("on", true)) else "  off"
+		elif kind == "sign":
+			extra = "  " + str(beat.get("text", "")).substr(0, 18)
 		if kind == "choices":
 			return "%d  %s%s" % [index + 1, str(STEP_LABELS.get(kind, kind)), extra]
 		return "%d  %s  %s%s" % [index + 1, timing, str(STEP_LABELS.get(kind, kind)), extra]
@@ -1037,14 +1042,15 @@ func _select_beat(index: int) -> void:
 
 func _talk_cast() -> int:
 	var row := _seq_row()
-	var fallback := (
-		Constants.HELLO_CAST if selected_id == CinematicLabTune.HELLO_ID else Constants.TALK_CAST
-	)
-	return clampi(int(row.get("cast", fallback)), 1, Constants.CAST_MAX)
+	var fallback := CinematicTalkSteps.cast_for(selected_id)
+	return clampi(int(row.get("cast", fallback)), 0, Constants.CAST_MAX)
 
 
 func _talk_subject() -> int:
-	return clampi(int(_seq_row().get("subject", 0)), 0, _talk_cast() - 1)
+	var cast_n := _talk_cast()
+	if cast_n <= 0:
+		return 0
+	return clampi(int(_seq_row().get("subject", 0)), 0, cast_n - 1)
 
 
 func _fill_cast_ui(row: Dictionary) -> void:
@@ -1248,8 +1254,8 @@ func _sync_step_fields() -> void:
 	move_y.get_parent().visible = clip
 	force_spin.get_parent().visible = kind == "glitch"
 	cps_spin.get_parent().visible = kind == "line"
-	frame_on.visible = kind == "frame"
-	line_edit.visible = kind == "line"
+	frame_on.visible = kind == "frame" or kind == "panel"
+	line_edit.visible = kind == "line" or kind == "sign"
 	dur_spin.get_parent().visible = kind != "choices"
 	_sync_move_enabled()
 	var talk := _is_talk_scene()
@@ -1295,8 +1301,11 @@ func _write_beat_from_ui() -> void:
 				beat["move"] = [float(move_x.value), float(move_y.value)]
 	elif kind == "glitch":
 		beat["force"] = float(force_spin.value)
-	elif kind == "frame":
+	elif kind == "frame" or kind == "panel":
 		beat["on"] = frame_on.button_pressed
+	elif kind == "sign":
+		if line_edit.text.strip_edges() != "":
+			beat["text"] = line_edit.text.strip_edges()
 	elif kind == "line":
 		beat["cps"] = float(cps_spin.value)
 		if line_edit.text.strip_edges() != "":
@@ -1459,7 +1468,7 @@ func _start_talk_preview(from_beat: int = 0, only_step: bool = false) -> void:
 	if not Constants.GAZE.has(event):
 		event = CinematicLabTune.HELLO_ID
 	# Early talks use the wood frame; part-two talks use the picture panel.
-	sim.part_two = CinematicLabTune.talk_uses_panel(event)
+	sim.part_two = CinematicLabTune.talk_is_part_two(event)
 	var beats := _beats()
 	var target := clampi(from_beat, 0, maxi(beats.size() - 1, 0))
 	preview_one = only_step
@@ -2182,7 +2191,7 @@ func _save_code() -> void:
 	_write_story_from_ui()
 	_write_dlg_from_ui()
 	var json_path := CinematicLabTune.save_file(cfg)
-	var code_path := CinematicLabTune.write_code(cfg)
+	var code_path := CinematicLabTune.write_code(cfg, selected_id)
 	if json_path == "" or code_path == "":
 		_set_status("Error .gd")
 		return
@@ -2279,7 +2288,7 @@ func _on_cast_changed(_value: float = 0.0) -> void:
 	if not sequences.has(selected_id):
 		return
 	var row: Dictionary = sequences[selected_id]
-	var cast_n := clampi(int(cast_spin.value), 1, Constants.CAST_MAX)
+	var cast_n := clampi(int(cast_spin.value), 0, Constants.CAST_MAX)
 	row["cast"] = cast_n
 	row["subject"] = clampi(int(subject_spin.value), 0, cast_n - 1)
 	sequences[selected_id] = row

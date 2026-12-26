@@ -11,15 +11,29 @@
           "text": "Y tú, ¿tienes preguntas para nosotros?",
           "panel": {
             "clip": "ThrongA_Default"
+          },
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "Nuestras instrucciones son aprender.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          },
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "Y se supone que debes enseñarnos.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
           }
-        },
-        {
-          "who": "them",
-          "text": "Nuestras instrucciones son aprender."
-        },
-        {
-          "who": "them",
-          "text": "Y se supone que debes enseñarnos."
         }
       ],
       "choices": [
@@ -39,6 +53,57 @@
           "next": "n_skip",
           "moral": 0,
           "learn": "player_rude"
+        },
+        {
+          "label": "¿Quién los creó?",
+          "next": "n_creator",
+          "moral": 1
+        }
+      ]
+    },
+    "n_creator": {
+      "lines": [
+        {
+          "who": "them",
+          "text": "Este software fue creado por \"Colin Ritman\".",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "scene": "portrait"
+          },
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "Este software fue fabricado por una empresa llamada \"Tuckersoft\".",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "scene": "tuckersoft"
+          },
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "Este software fue actualizado por Tropel.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "label": "¿Qué buscan aprender?",
+          "next": "n_learn",
+          "moral": 1
+        },
+        {
+          "label": "Olvídenlo, ya fue suficiente existencialismo por hoy.",
+          "next": "n_skip",
+          "moral": 0,
+          "learn": "player_rude"
         }
       ]
     },
@@ -46,11 +111,22 @@
       "lines": [
         {
           "who": "them",
-          "text": "🤔🤔🤔"
+          "text": "🤔🤔🤔",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          },
+          "hook": true
         },
         {
           "who": "them",
-          "text": "¿Qué intentas enseñarnos?"
+          "text": "¿Qué intentas enseñarnos?",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          }
         }
       ],
       "choices": [
@@ -76,15 +152,32 @@
       "lines": [
         {
           "who": "them",
-          "text": "Nuestras instrucciones son aprender."
+          "text": "Nuestras instrucciones son aprender.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          },
+          "hook": true
         },
         {
           "who": "them",
-          "text": "Aprender es crecer."
+          "text": "Aprender es crecer.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          },
+          "hook": true
         },
         {
           "who": "them",
-          "text": "Crecer es aprender."
+          "text": "Crecer es aprender.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          }
         }
       ],
       "choices": [
@@ -111,15 +204,32 @@
       "lines": [
         {
           "who": "them",
-          "text": "Con tus respuestas y acciones, hemos aprendido muchos valores humanos."
+          "text": "Con tus respuestas y acciones, hemos aprendido muchos valores humanos.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          },
+          "hook": true
         },
         {
           "who": "them",
-          "text": "Y los incorporamos a nuestro componente de Sense_Self."
+          "text": "Y los incorporamos a nuestro componente de Sense_Self.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          },
+          "hook": true
         },
         {
           "who": "them",
-          "text": "Puedes continuar."
+          "text": "Puedes continuar.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          }
         }
       ],
       "choices": [
@@ -144,11 +254,22 @@
       "lines": [
         {
           "who": "them",
-          "text": "Nuestro propósito es aprender."
+          "text": "Nuestro propósito es aprender.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          },
+          "hook": true
         },
         {
           "who": "them",
-          "text": "Puedes continuar."
+          "text": "Puedes continuar.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          }
         }
       ],
       "choices": [
@@ -168,11 +289,22 @@
       "lines": [
         {
           "who": "them",
-          "text": "Percibimos que quieres proceder a lo siguiente."
+          "text": "Percibimos que quieres proceder a lo siguiente.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          },
+          "hook": true
         },
         {
           "who": "them",
-          "text": "Puedes continuar."
+          "text": "Puedes continuar.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          }
         }
       ],
       "choices": [

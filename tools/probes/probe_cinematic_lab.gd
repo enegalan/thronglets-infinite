@@ -4,6 +4,7 @@ extends SceneTree
 ## Run: godot --headless --path . -s res://tools/probes/probe_cinematic_lab.gd
 
 const CinematicLabTune := preload("res://scripts/data/tune/cinematic_lab_tune.gd")
+const CinematicTalkSteps := preload("res://scripts/data/tune/cinematic_talk_steps.gd")
 
 ## Disposable draft so the probe never touches res://dev/cinematic_lab.json.
 const PROBE_PATH := "user://probe_cinematic_lab.json"
@@ -33,17 +34,18 @@ func _run() -> void:
 	_check(cfg.sequences.has("tutorial_ask"), "from_code has tutorial_ask")
 	_check(cfg.sequences.has(CinematicLabTune.HELLO_ID), "from_code has story_hello")
 	var hello: Array = CinematicLabTune.beats_of(cfg, CinematicLabTune.HELLO_ID)
-	_check(hello.size() == 46, "story_hello has the authored step list")
+	var hello_n := CinematicTalkSteps.hello_steps().size()
+	_check(hello.size() == hello_n, "story_hello has the authored step list")
 	CinematicLabTune.lab_draft = false
 	CinematicLabTune.reload_live()
 	_check(
-		CinematicLabTune.play_steps(CinematicLabTune.HELLO_ID).size() == 46,
+		CinematicLabTune.play_steps(CinematicLabTune.HELLO_ID).size() == hello_n,
 		"play reads story_hello from code, not the lab JSON"
 	)
 	_check(
 		is_equal_approx(
 			float(CinematicLabTune.play_steps(CinematicLabTune.HELLO_ID)[0].get("dur", 0.0)),
-			float(CinematicLabTune.hello_steps()[0].get("dur", 0.0))
+			float(CinematicTalkSteps.hello_steps()[0].get("dur", 0.0))
 		),
 		"play hello duration comes from hello_steps()"
 	)
@@ -65,15 +67,43 @@ func _run() -> void:
 	)
 	CinematicLabTune.lab_draft = false
 	CinematicLabTune.reload_live()
-	_check(str(hello[0].get("type", "")) == "clip", "hello starts on a clip")
-	_check(is_equal_approx(float(hello[0].get("dur", 0.0)), 0.9), "hello opens on a 0.9s clip")
+	_check(str(hello[0].get("type", "")) == "glitch", "hello starts on a glitch")
+	_check(str(hello[1].get("type", "")) == "frame", "hello grows the frame after the glitch")
 	_check(CinematicLabTune.has_staging(CinematicLabTune.HELLO_ID), "hello has staging steps")
+	_check(CinematicLabTune.has_staging("story_monolith"), "monolith talk has default cinematic")
+	_check(CinematicLabTune.has_staging("what_is_care"), "care talk has default cinematic")
+	_check(int(cfg.sequences["what_is_care"].get("cast", 0)) == 1, "care cast is 1")
+	_check(int(cfg.sequences["story_monolith"].get("cast", 0)) == 5, "monolith cast is 5")
+	_check(int(cfg.sequences["unlock_market"].get("cast", 0)) == 0, "market wood cast is 0")
 	_check(
-		not CinematicLabTune.has_staging("story_monolith"),
-		"other story talks have no default cinematic"
+		not CinematicTalkSteps.talk_uses_panel_id("what_is_care"), "care talk uses the wood frame"
 	)
-	_check(not CinematicLabTune.talk_uses_panel("what_is_care"), "care talk uses the wood frame")
-	_check(CinematicLabTune.talk_uses_panel("story_econ"), "econ talk uses the picture panel")
+	_check(
+		not CinematicTalkSteps.talk_uses_panel_id("unlock_market"),
+		"market talk uses the wood frame"
+	)
+	_check(CinematicTalkSteps.talk_uses_panel_id("learn_self"), "learn_self uses the picture panel")
+	var talk_ids: Array = CinematicLabTune.talk_events()
+	var unique_steps := true
+	for i in talk_ids.size():
+		for j in range(i + 1, talk_ids.size()):
+			if (
+				CinematicTalkSteps.steps_for(str(talk_ids[i]))
+				== CinematicTalkSteps.steps_for(str(talk_ids[j]))
+			):
+				unique_steps = false
+	_check(unique_steps, "every story talk has its own step list")
+	_check(
+		(
+			CinematicTalkSteps.steps_for("what_is_care")
+			!= CinematicTalkSteps.steps_for("story_monolith")
+		),
+		"care and monolith do not share a step list"
+	)
+	_check(
+		CinematicTalkSteps.steps_for("learn_self") != CinematicTalkSteps.steps_for("story_flower"),
+		"panel talks do not share a step list"
+	)
 	_check(
 		(
 			CinematicLabTune.beats_of(cfg, "tutorial_ask").size()

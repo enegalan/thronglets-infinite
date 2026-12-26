@@ -15,7 +15,9 @@
           "panel": {
             "clip": "ThrongA_Sad",
             "scene": "stumps"
-          }
+          },
+          "hold": 3.2,
+          "tap": true
         }
       ],
       "choices": [
@@ -35,7 +37,13 @@
       "lines": [
         {
           "who": "them",
-          "text": "Una observación astuta."
+          "text": "Una observación astuta.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          },
+          "hook": true
         },
         {
           "who": "them",
@@ -45,11 +53,19 @@
             "props": [
               "flower"
             ]
-          }
+          },
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
         },
         {
           "who": "them",
-          "text": "No servirá de nada."
+          "text": "No servirá de nada.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          }
         }
       ],
       "choices": [
@@ -69,7 +85,12 @@
       "lines": [
         {
           "who": "them",
-          "text": "¿En verdad?"
+          "text": "¿En verdad?",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          }
         }
       ],
       "choices": [
@@ -89,7 +110,12 @@
       "lines": [
         {
           "who": "them",
-          "text": "De acuerdo."
+          "text": "De acuerdo.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          }
         }
       ]
     },
@@ -103,7 +129,9 @@
             "props": [
               "flower"
             ]
-          }
+          },
+          "hold": 3.2,
+          "tap": true
         }
       ]
     }

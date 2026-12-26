@@ -4,6 +4,7 @@
 
 ### 2026-12-26
 
+- Each story talk plays its own cinematic steps from the playthrough strips. The market talk boxes the market in a wood frame with no thronglet. The care talk walks one thronglet in, types the player name, and shows the wood sign. The questions talk shows the creator portrait and the Tuckersoft logo.
 - The first bug use no longer opens the bones talk. Part two starts with the market talk. The bones and econ talks stay cancelled.
 - The care talk waits until the first tree is chopped, then 40 s of play. It no longer opens as soon as the hello talk ends.
 - Answering the last care question closes the wood-frame cinematic. The talk no longer stays open after the final reply.

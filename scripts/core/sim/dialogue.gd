@@ -28,8 +28,11 @@ func tick(delta: float) -> void:
 	var step := _scene_step()
 	var kind := str(step.get("type", ""))
 	match kind:
-		"glitch", "frame", "console", "wait":
+		"glitch", "frame", "console", "wait", "panel", "sign":
 			if held >= float(step.get("dur", 0.0)):
+				if kind == "sign":
+					sim.modal.erase("sign")
+					sim.modal["console_on"] = true
 				_scene_advance()
 		"clip":
 			var clip_dur := float(step.get("dur", 0.0))
@@ -923,6 +926,9 @@ func _open_talk_modal(event: String, action: Dictionary, tree_override: String =
 	if not opened.is_empty() and not DialogueBook.choices_of(opened).is_empty():
 		_open_tree_modal(event, action, opened)
 		return
+	if not opened.is_empty() and not sim.testing and CinematicLabTune.is_talk_scene(event):
+		_open_tree_modal(event, action, opened)
+		return
 	if not confirm:
 		# A talk with no choices plays its tree's lines; the table rows are the fallback.
 		var lines: Array = DialogueBook.lines_of(opened) if not opened.is_empty() else []
@@ -1012,6 +1018,13 @@ func _begin_scene(event: String, rows: Array) -> void:
 	if subject_i >= 0 and subject_i < cast_ids.size():
 		subject = int(cast_ids[subject_i])
 	sim.modal["frame_subject"] = subject
+	var frame_at := _talk_frame_at(event)
+	if frame_at != Vector2.INF:
+		sim.modal["frame_at"] = frame_at
+		var span := float(Constants.TILE * 16)
+		sim.spatial.explore_rect(
+			Rect2(frame_at - Vector2(span, span), Vector2(span * 2.0, span * 2.0))
+		)
 	sim.sfx_queue.append("talk")
 	_scene_enter()
 
@@ -1051,6 +1064,14 @@ func _scene_enter() -> void:
 		"frame":
 			sim.modal["frame_on"] = bool(step.get("on", true))
 			sim.modal["phase"] = "frame"
+		"panel":
+			sim.modal["panel_on"] = bool(step.get("on", true))
+			sim.modal["frame_on"] = false
+			sim.modal["phase"] = "panel"
+		"sign":
+			sim.modal["console_on"] = true
+			sim.modal["sign"] = str(step.get("text", "")).strip_edges()
+			sim.modal["phase"] = "sign"
 		"console":
 			sim.modal["console_on"] = true
 			sim.modal["phase"] = "console"
@@ -1519,6 +1540,13 @@ func _scene_finish_lines() -> void:
 	sim.modal["phase_t"] = 0.0
 	sim.modal["console_on"] = true
 	_scene_jump("choices")
+	var session := {
+		"tree": str(sim.modal.get("tree", "")),
+		"node": str(sim.modal.get("node", "")),
+	}
+	if DialogueBook.choices_of(session).is_empty():
+		sim.modal["ack"] = 0
+		sim.modal["ack_label"] = ""
 	_mark_asked()
 
 
@@ -1558,7 +1586,7 @@ func _begin_gaze() -> void:
 ## Picks up to [param limit] living agents for a talk scene and records their homes. Does not move them.
 func _stage_cast(limit: int = Constants.GAZE_MAX) -> Array:
 	_restore_gaze()
-	var focus = _gaze_clearing()
+	var focus = _talk_focus()
 	var ids: Array = []
 	for i in sim.slot_count:
 		if sim.state[i] == Catalog.ST_LIVING:
@@ -1570,6 +1598,9 @@ func _stage_cast(limit: int = Constants.GAZE_MAX) -> Array:
 			return da < db
 	)
 	var cast_ids: Array = []
+	if limit <= 0:
+		_tick_barks(0.0, false)
+		return cast_ids
 	var cap := clampi(limit, 1, Constants.GAZE_MAX)
 	for raw in ids:
 		if cast_ids.size() >= cap:
@@ -1625,6 +1656,40 @@ func _line_up_gaze(limit: int = Constants.GAZE_MAX) -> Array:
 
 
 ## Searches near the view center for open ground that fits the gaze grid without canopy cover.
+## Scene focus: the monolith talk opens on the monolith when it stands.
+func _talk_focus() -> Vector2:
+	var event := str(sim.modal.get("event", ""))
+	var framed := _talk_frame_at(event)
+	if framed != Vector2.INF:
+		return framed
+	var mono := _live_monolith()
+	if event == "story_monolith" and mono != Vector2.INF:
+		return mono
+	return _gaze_clearing()
+
+
+## World point the wood frame boxes, or INF when the talk follows the cast.
+func _talk_frame_at(event: String) -> Vector2:
+	if event == "unlock_market":
+		for b in sim.buildings:
+			if not b.dead and int(b.kind) == Catalog.BLD_MARKET:
+				var at := Vector2(float(b.x), float(b.y))
+				at += Catalog.footprint_center(Catalog.footprint_for_building(Catalog.BLD_MARKET))
+				at += Catalog.building_draw_off(Catalog.BLD_MARKET)
+				return at
+		return Vector2.INF
+	return Vector2.INF
+
+
+## Living monolith world point, or INF when none stands.
+func _live_monolith() -> Vector2:
+	for feat in sim.features:
+		if feat.dead or int(feat.kind) != Catalog.FEAT_MONOLITH:
+			continue
+		return Vector2(float(feat.x), float(feat.y))
+	return Vector2.INF
+
+
 func _gaze_clearing() -> Vector2:
 	var seed = sim.view_rect.get_center()
 	if sim.view_rect.size == Vector2.ZERO:

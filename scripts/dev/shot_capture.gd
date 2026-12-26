@@ -92,6 +92,11 @@ var discovery_hold_kept := 0
 ## Story shot queue: one {event, tree, node, dir} per capture, and the next one to take.
 var story_shots: Array = []
 var story_at := -1
+## Authored cinematic opens captured with testing off, one per talk event.
+var story_cine: Array = []
+var story_cine_at := -1
+## True once the current cinematic shot has typed its first console line.
+var story_cine_ready := false
 ## Part-two picture panel strip suite: kinds to capture and current index.
 var story_panel_shots: Array = []
 var story_panel_at := -1
@@ -702,6 +707,14 @@ func _tick_shot_story() -> void:
 		if sim.tutorial.active():
 			sim.tutorial.finish()
 		sim.player_name = "Ana"
+		if story_cine_at < 0:
+			story_cine = CinematicLabTune.talk_events()
+			story_cine_at = 0
+			_open_story_cine()
+			return
+		if story_cine_at < story_cine.size():
+			_tick_story_cine()
+			return
 		story_shots = _story_shot_list()
 		story_at = 0
 		_open_story_shot()
@@ -1192,6 +1205,123 @@ func _story_path(via: Dictionary, node: String) -> Array:
 		path.push_front({"label": str(via[node][1]), "node": node})
 		node = str(via[node][0])
 	return path
+
+
+## True when [param at] sits on inland ground with no water or void in [param ring] tiles.
+func _cine_inland(at: Vector2, ring: int) -> bool:
+	if not sim.collision._tile_holds(at.x, at.y):
+		return false
+	for oy in range(-ring, ring + 1):
+		for ox in range(-ring, ring + 1):
+			var tile: int = sim.collision._tile_at(
+				at.x + float(ox * Constants.TILE), at.y + float(oy * Constants.TILE)
+			)
+			if tile == Catalog.TILE_WATER or tile == Catalog.TILE_VOID:
+				return false
+	return true
+
+
+## Places a monolith for the monolith cine shot when the test world has none.
+func _ensure_cine_monolith() -> void:
+	for ring in [6, 3, 1, 0]:
+		for gy in range(6, 30):
+			for gx in range(6, 30):
+				var at := Vector2(
+					float(gx * Constants.TILE + Constants.HALF_TILE),
+					float(gy * Constants.TILE + Constants.HALF_TILE)
+				)
+				if not _cine_inland(at, ring):
+					continue
+				var feat: Dictionary = sim.world_entities._add_feature(
+					Catalog.FEAT_MONOLITH, at.x, at.y, Constants.MONOLITH_HP, 1
+				)
+				if not feat.is_empty():
+					return
+
+
+## Opens the next story talk cinematic with testing off so the authored steps play.
+func _open_story_cine() -> void:
+	var event := str(story_cine[story_cine_at])
+	frames = 0
+	sim.modal = {}
+	sim.talk_pending = {}
+	sim.gaze_queue.clear()
+	sim.testing = false
+	sim.part_two = CinematicLabTune.talk_is_part_two(event)
+	sim.glitch_t = 0.0
+	var need := CinematicLabTune.scene_cast(event)
+	var spots := [
+		Vector2(240.0, 240.0),
+		Vector2(200.0, 240.0),
+		Vector2(280.0, 240.0),
+		Vector2(228.0, 208.0),
+		Vector2(252.0, 208.0),
+	]
+	while sim.living < need:
+		var at: Vector2 = spots[mini(sim.living, spots.size() - 1)]
+		sim.world_entities._push_slot(at.x, at.y, 95.0, 95.0, 95.0, 0.0)
+	sim.spatial._rebuild_hash()
+	if event == "unlock_market" and not sim.building_sim.has_building(Catalog.BLD_MARKET):
+		sim.world_entities._add_building(Catalog.BLD_MARKET, 240.0, 200.0)
+	if event == "story_monolith":
+		var has_mono := false
+		for feat in sim.features:
+			if not feat.dead and int(feat.kind) == Catalog.FEAT_MONOLITH:
+				has_mono = true
+				break
+		if not has_mono:
+			_ensure_cine_monolith()
+	sim.dialogue._open_talk_modal(event, {})
+	story_cine_ready = false
+
+
+## Ticks the open talk until the first console line is up, then saves the cinematic still.
+func _tick_story_cine() -> void:
+	sim.cinematic_seq.tick(1.0 / 30.0)
+	sim.dialogue.tick(1.0 / 30.0)
+	var event := str(story_cine[story_cine_at])
+	if float(sim.glitch_t) > 0.0:
+		sim.glitch_t = maxf(0.0, float(sim.glitch_t) - 1.0 / 30.0)
+	main.console_ui.sync_gaze()
+	main.world_actor_sync.sync()
+	main.focus_viewport.sync_focus(1.0 / 30.0)
+	var phase := str(sim.modal.get("phase", ""))
+	var log_rows: Array = sim.modal.get("log", []) if sim.modal.get("log", []) is Array else []
+	var typed: bool = (
+		not log_rows.is_empty()
+		and main.console_line.length() > 2
+		and main.console_reveal >= main.console_line.length()
+	)
+	var glitch_ok: bool = float(sim.glitch_t) < 0.15
+	var console_up: bool = (
+		phase == "lines"
+		or phase == "choices"
+		or sim.modal.has("ack")
+		or bool(sim.modal.get("console_on", false))
+	)
+	if not story_cine_ready:
+		if (not console_up or not typed or not glitch_ok) and frames < 1200:
+			return
+		story_cine_ready = true
+		frames = 0
+		return
+	if frames < Constants.STORY_SETTLE_FRAMES:
+		return
+	main.console_ui.sync_gaze()
+	main.world_actor_sync.sync()
+	main.focus_viewport.sync_focus(0.0)
+	RenderingServer.force_draw()
+	var dir := "res://shots/story/_cine"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	if not save_shot(main.get_viewport(), "%s/%02d_%s.png" % [dir, story_cine_at, event]):
+		main.get_tree().quit(1)
+		return
+	story_cine_at += 1
+	sim.testing = true
+	sim.modal = {}
+	sim.frozen = false
+	if story_cine_at < story_cine.size():
+		_open_story_cine()
 
 
 ## Shows the next story shot's node in the console with the log a player sees on the

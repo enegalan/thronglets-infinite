@@ -4165,6 +4165,21 @@ const HELLO_CAST := 5
 ## Default thronglet count for cinematic talks other than hello.
 const TALK_CAST := 3
 
+## Care talk stages the one thronglet inside the wood frame.
+const CARE_CAST := 1
+
+## Early-colony story talks other than care stage five thronglets.
+const WOOD_TALK_CAST := 5
+
+## Part-two picture-panel talks stage one thronglet.
+const PANEL_TALK_CAST := 1
+
+## Market wood-frame open stages no thronglet.
+const MARKET_TALK_CAST := 0
+
+## Seconds the care wood sign stays up (reference 15:52–15:56).
+const CARE_SIGN_HOLD := 4.5
+
 ## Largest cinematic cast the lab accepts.
 const CAST_MAX := 8
 
@@ -5471,11 +5486,17 @@ const FOCUS_PORT_MIN := 8
 ## Focus camera zoom for wood-frame scenes (talks and tutorial).
 const FOCUS_ZOOM := 4.0
 
+## Focus zoom that fits the market stall in the wood frame.
+const MARKET_FOCUS_ZOOM := 2.2
+
 ## Screen lift above the tutorial focus subject (egg or thronglet) (px).
 const TUTORIAL_FOCUS_LIFT := 8.0
 
 ## Screen lift above the gaze crowd center for the focus subject (px).
 const TALK_FOCUS_LIFT := 14.0
+
+## Screen lift that keeps the market roof inside the wood-frame hole (px).
+const MARKET_FOCUS_LIFT := 18.0
 
 ## World point used when no gaze-home thronglets exist.
 const TALK_FALLBACK_WORLD := ISLAND_POS

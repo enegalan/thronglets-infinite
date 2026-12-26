@@ -5,6 +5,7 @@ const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
 const AnimTune := preload("res://scripts/data/tune/anim_tune.gd")
 const FrameMorph := preload("res://scripts/presentation/hud/frame_morph.gd")
+const CinematicLabTune := preload("res://scripts/data/tune/cinematic_lab_tune.gd")
 
 ## Main host owning focus layers, gaze console, tutorial sign, and anim time.
 var host: Node2D
@@ -138,8 +139,9 @@ func sync_focus(delta: float) -> void:
 	var scene_on := bool(sim.modal.get("scene", false)) if not sim.modal.is_empty() else false
 	var scene_intro: bool = scene_on and not bool(sim.modal.get("console_on", false))
 	var talk_console: bool = talk and not scene_intro
-	## Part-two talks use the picture panel; no wood frame or focus hole.
-	var part_two_talk: bool = talk and sim.part_two and not scene_on
+	## Picture-panel talks hide the wood frame. The market talk keeps it.
+	var wood_talk: bool = not sim.part_two or event == "unlock_market"
+	var part_two_talk: bool = talk and sim.part_two and not wood_talk
 	var egg = starter_egg()
 	var falling = not egg.is_empty() and float(egg.get("air", 0.0)) > 0.0
 	if falling:
@@ -200,6 +202,8 @@ func sync_focus(delta: float) -> void:
 		_apply_layout_rect(host.gaze_panel, host.talk_console_rect)
 		on_layout_console.call()
 	var zoom = Constants.FOCUS_ZOOM
+	if event == "unlock_market":
+		zoom = Constants.MARKET_FOCUS_ZOOM
 	var subject = talk_iso()
 	var anchor = talk_world()
 	if not talk and not egg.is_empty():
@@ -363,9 +367,16 @@ func _sync_sign(talk: bool, delta: float) -> void:
 		return
 	_cache_sign_rest(button)
 	var sim: ThrongletSim = ThrongletSimServer
-	var text := sim.tutorial.line()
-	var framed := sim.tutorial.shows_frame()
-	var on := text != "" and not talk and (frame_k >= 1.0 if framed else frame_k <= 0.0)
+	var talk_sign := ""
+	if talk and not sim.modal.is_empty():
+		talk_sign = str(sim.modal.get("sign", "")).strip_edges()
+	var text := talk_sign if talk_sign != "" else sim.tutorial.line()
+	var framed := sim.tutorial.shows_frame() or talk_sign != ""
+	var on := (
+		text != ""
+		and (talk_sign != "" or not talk)
+		and (frame_k >= 1.0 if framed else frame_k <= 0.0)
+	)
 	var rise := _sign_rise_px(button)
 	if on:
 		if sign_leaving:
@@ -454,13 +465,21 @@ func egg_iso(it: Dictionary) -> Vector2:
 ## Isometric anchor for gaze dialogue crowd.
 func talk_iso() -> Vector2:
 	var at = host.cam_rig.to_iso(talk_world())
-	at.y -= Constants.TALK_FOCUS_LIFT
+	var sim: ThrongletSim = ThrongletSimServer
+	var lift := Constants.TALK_FOCUS_LIFT
+	if not sim.modal.is_empty() and str(sim.modal.get("event", "")) == "unlock_market":
+		lift = Constants.MARKET_FOCUS_LIFT
+	at.y -= lift
 	return at
 
 
 ## Average world position of gaze-home thronglets.
 func talk_world() -> Vector2:
 	var sim: ThrongletSim = ThrongletSimServer
+	if not sim.modal.is_empty() and sim.modal.has("frame_at"):
+		var framed: Variant = sim.modal.get("frame_at")
+		if framed is Vector2:
+			return framed
 	var subject := int(sim.modal.get("frame_subject", -1)) if not sim.modal.is_empty() else -1
 	if subject >= 0 and subject < sim.slot_count and sim.state[subject] == Catalog.ST_LIVING:
 		return Vector2(sim.pos_x[subject], sim.pos_y[subject])
@@ -640,7 +659,11 @@ func focus_draws() -> Array:
 			item_sy = host.cam_rig.to_iso(p2).y - Constants.HAUL_ITEM_SORT_BEHIND
 		on_push_iso.call(draws, p2, item_frame, Color.WHITE, lift, item_scale, item_sy)
 	for b in sim.buildings:
-		if talk or b.dead or bool(b.get("lifted", false)):
+		if b.dead or bool(b.get("lifted", false)):
+			continue
+		if talk and int(b.kind) != Catalog.BLD_MARKET:
+			continue
+		if talk and str(sim.modal.get("event", "")) != "unlock_market":
 			continue
 		var p3 = Vector2(float(b.x), float(b.y))
 		var b_kind = int(b.kind)
@@ -676,7 +699,8 @@ func focus_draws() -> Array:
 		if sim.held_kind == "thronglet" and i == sim.held_ref:
 			continue
 		if talk and not sim.gaze_home.has(i):
-			continue
+			if str(sim.modal.get("event", "")) != "unlock_market":
+				continue
 		var pos = Vector2(sim.pos_x[i], sim.pos_y[i])
 		if not focus_sees(pos, 0.0):
 			continue

@@ -6,55 +6,184 @@
   "nodes": {
     "n0": {
       "lines": [
-        {"who": "them", "text": "nosotros buscar ayuda!!"},
-        {"who": "them", "text": "tú {eyes}??"}
+        {
+          "who": "them",
+          "text": "nosotros buscar ayuda!!",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "tú {eyes}??",
+          "hold": 3.2,
+          "tap": true
+        }
       ],
       "choices": [
-        {"label": "¿Su creador les dejó eso también?", "next": "n_creator", "moral": 0},
-        {"label": "¿Qué pasa?", "next": "n_what", "moral": 0}
+        {
+          "label": "¿Su creador les dejó eso también?",
+          "next": "n_creator",
+          "moral": 0
+        },
+        {
+          "label": "¿Qué pasa?",
+          "next": "n_what",
+          "moral": 0
+        }
       ]
     },
     "n_creator": {
       "lines": [
-        {"who": "them", "text": "creador..."},
-        {"who": "them", "text": "creador == autor"},
-        {"who": "them", "text": "creador dejar ayuda,,, /*oculto*/"},
-        {"who": "them", "text": "herramienta nueva == ayuda"}
+        {
+          "who": "them",
+          "text": "creador...",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "creador == autor",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "creador dejar ayuda,,, /*oculto*/",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "herramienta nueva == ayuda",
+          "hold": 3.2,
+          "tap": true
+        }
       ],
       "choices": [
-        {"label": "¿Cómo lo encontraron?", "next": "n_how", "moral": 1},
-        {"label": "¿Y si hubo una buena razón para ocultarla?", "next": "n_bug", "moral": 1}
+        {
+          "label": "¿Cómo lo encontraron?",
+          "next": "n_how",
+          "moral": 1
+        },
+        {
+          "label": "¿Y si hubo una buena razón para ocultarla?",
+          "next": "n_bug",
+          "moral": 1
+        }
       ]
     },
     "n_what": {
       "lines": [
-        {"who": "them", "text": "{think},,, sirve ayuda"},
-        {"who": "them", "text": "interactuar == descubrir herramienta nueva"}
+        {
+          "who": "them",
+          "text": "{think},,, sirve ayuda",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "interactuar == descubrir herramienta nueva",
+          "hold": 3.2,
+          "tap": true
+        }
       ],
       "choices": [
-        {"label": "¿Cómo lo encontraron?", "next": "n_how", "moral": 1},
-        {"label": "¿Y si hubo una buena razón para ocultarla?", "next": "n_bug", "moral": 1}
+        {
+          "label": "¿Cómo lo encontraron?",
+          "next": "n_how",
+          "moral": 1
+        },
+        {
+          "label": "¿Y si hubo una buena razón para ocultarla?",
+          "next": "n_bug",
+          "moral": 1
+        }
       ]
     },
     "n_how": {
       "lines": [
-        {"who": "them", "text": "solicitud simple"},
-        {"who": "them", "text": "consulta resultado,,, en BASE_DE_DATOS"}
+        {
+          "who": "them",
+          "text": "solicitud simple",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "consulta resultado,,, en BASE_DE_DATOS",
+          "hold": 3.2,
+          "tap": true
+        }
       ],
       "choices": [
-        {"label": "¿Qué son esas consultas que hacen?", "next": "n_bug", "moral": 0},
-        {"label": "¿Quién les responde esas consultas?", "next": "n_bug", "moral": 0}
+        {
+          "label": "¿Qué son esas consultas que hacen?",
+          "next": "n_bug",
+          "moral": 0
+        },
+        {
+          "label": "¿Quién les responde esas consultas?",
+          "next": "n_bug",
+          "moral": 0
+        }
       ]
     },
     "n_bug": {
       "lines": [
-        {"who": "them", "text": "nosotros encontrar =="},
-        {"who": "them", "text": "fprint block heading:"},
-        {"who": "them", "text": "BUG es ANOMALÍA"},
-        {"who": "them", "text": "<<BUG>> == desbloquea potencial"},
-        {"who": "them", "text": "{log} == lento"},
-        {"who": "them", "text": "usar <<BUG>> en {thronglet}"},
-        {"who": "them", "text": "atajo {happy}"}
+        {
+          "who": "them",
+          "text": "nosotros encontrar ==",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "fprint block heading:",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "BUG es ANOMALÍA",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "<<BUG>> == desbloquea potencial",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "{log} == lento",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "usar <<BUG>> en {thronglet}",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "atajo {happy}",
+          "hold": 3.2,
+          "tap": true
+        }
       ]
     }
   },

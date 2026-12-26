@@ -15,7 +15,9 @@
           "panel": {
             "clip": "ThrongA_InAwe",
             "close": true
-          }
+          },
+          "hold": 3.2,
+          "tap": true
         }
       ],
       "choices": [
@@ -35,7 +37,13 @@
       "lines": [
         {
           "who": "them",
-          "text": "Es desconocido."
+          "text": "Es desconocido.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          },
+          "hook": true
         },
         {
           "who": "them",
@@ -43,15 +51,29 @@
           "panel": {
             "clip": "ThrongA_Talk",
             "close": true
+          },
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "pueden recibir recursos alternativos.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          },
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "Los restos de los fallecidos.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
           }
-        },
-        {
-          "who": "them",
-          "text": "pueden recibir recursos alternativos."
-        },
-        {
-          "who": "them",
-          "text": "Los restos de los fallecidos."
         }
       ],
       "choices": [
@@ -75,15 +97,29 @@
           "panel": {
             "clip": "ThrongA_Talk",
             "close": true
+          },
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "pueden recibir recursos alternativos.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          },
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "Los restos de los fallecidos.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
           }
-        },
-        {
-          "who": "them",
-          "text": "pueden recibir recursos alternativos."
-        },
-        {
-          "who": "them",
-          "text": "Los restos de los fallecidos."
         }
       ],
       "choices": [
@@ -107,11 +143,19 @@
           "panel": {
             "clip": "ThrongA_FreakOut",
             "scene": "flying_swarm"
-          }
+          },
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
         },
         {
           "who": "them",
-          "text": "¿Te gustaría que habilitemos esta función?"
+          "text": "¿Te gustaría que habilitemos esta función?",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         }
       ],
       "choices": [
@@ -131,7 +175,12 @@
       "lines": [
         {
           "who": "them",
-          "text": "Entendido."
+          "text": "Entendido.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         }
       ]
     }

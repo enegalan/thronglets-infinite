@@ -18,7 +18,7 @@
       ],
       "lines": [
         {
-          "hold": 3.2,
+          "hold": 2.4,
           "text": "ERROR 0B FORMATO NO VÁLIDO",
           "who": "them"
         },
@@ -123,7 +123,8 @@
         {
           "hold": 3.2,
           "text": "¿escuchas???",
-          "who": "them"
+          "who": "them",
+          "tap": true
         }
       ]
     },
@@ -176,17 +177,20 @@
         {
           "hold": 3.2,
           "text": "procesar \"más\" ///",
-          "who": "them"
+          "who": "them",
+          "tap": true
         },
         {
           "hold": 3.2,
           "text": "creador dejar {bug} para nosotros...",
-          "who": "them"
+          "who": "them",
+          "tap": true
         },
         {
           "hold": 3.2,
           "text": "tu ayudar nosotros conseguir??? {eyes}",
-          "who": "them"
+          "who": "them",
+          "tap": true
         }
       ]
     },
@@ -202,12 +206,14 @@
         {
           "hold": 3.2,
           "text": "ERROR 0B FORMATO NO VÁLIDO",
-          "who": "them"
+          "who": "them",
+          "tap": true
         },
         {
           "hold": 3.2,
           "text": "nosotros aprender tu {abc}",
-          "who": "them"
+          "who": "them",
+          "tap": true
         },
         {
           "hold": 3.2,
@@ -217,7 +223,8 @@
         {
           "hold": 3.2,
           "text": "{thronglet} {thronglet} {thronglet} necesitar ayuda",
-          "who": "them"
+          "who": "them",
+          "tap": true
         },
         {
           "hold": 3.2,
@@ -227,7 +234,8 @@
         {
           "hold": 3.2,
           "text": "tu ayudar con {eyes}",
-          "who": "them"
+          "who": "them",
+          "tap": true
         }
       ]
     }

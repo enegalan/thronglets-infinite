@@ -4,6 +4,8 @@ class_name ConsoleUI
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
 const DialogueBook := preload("res://scripts/data/dialogue/dialogue_book.gd")
+const CinematicLabTune := preload("res://scripts/data/tune/cinematic_lab_tune.gd")
+const CinematicTalkSteps := preload("res://scripts/data/tune/cinematic_talk_steps.gd")
 const CHOICE_SCENE := preload("res://scenes/hud/ConsoleChoice.tscn")
 
 ## Start of a console row that echoes the player's answer (DialogueBook writes them).
@@ -371,7 +373,10 @@ func sync_gaze() -> void:
 		"log": sim.modal.get("log", []),
 		"seq": int(sim.modal.get("seq", 1)),
 	}
-	var use_panel: bool = sim.part_two and _wants_story_panel(sim.modal)
+	var event_now := str(sim.modal.get("event", ""))
+	var panel_on := bool(sim.modal.get("panel_on", false))
+	var panel_talk: bool = panel_on or CinematicTalkSteps.talk_uses_panel_id(event_now)
+	var use_panel: bool = sim.part_two and panel_talk and _wants_story_panel(sim.modal)
 	var panel_now: Dictionary = {}
 	if sim.modal.has("panel") and sim.modal.panel is Dictionary:
 		panel_now = (sim.modal.panel as Dictionary).duplicate(true)
@@ -551,10 +556,14 @@ func layout_console() -> void:
 	if host.gaze_log == null or host.gaze_box == null:
 		return
 	var sim: ThrongletSim = ThrongletSimServer
-	var part_two: bool = sim.part_two and _wants_story_panel(sim.modal)
+	var event_now := str(sim.modal.get("event", ""))
+	var panel_on := bool(sim.modal.get("panel_on", false))
+	var wood_talk: bool = not sim.part_two or event_now == "unlock_market"
+	var panel_talk: bool = panel_on or CinematicTalkSteps.talk_uses_panel_id(event_now)
+	var part_two: bool = sim.part_two and not wood_talk and _wants_story_panel(sim.modal)
 	var kind := "panel" if part_two else "split"
 	if host.story_panel != null:
-		host.story_panel.visible = part_two and host.gaze_panel.visible
+		host.story_panel.visible = panel_talk and host.gaze_panel.visible
 		if host.story_panel.visible:
 			var story_h: float = maxf(host.story_panel.size.y, 1.0)
 			# Stage swirls/glyphs/fade stay scene-authored (StoryPanel.tscn); corners still animate.
