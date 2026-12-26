@@ -1,0 +1,24 @@
+{
+  "id": "place_market_wood",
+  "when": {
+    "part_two": true,
+    "building_missing": "market",
+    "wood_lt": {
+      "wood": "market"
+    }
+  },
+  "line": [
+    "GOALS",
+    17
+  ],
+  "fill": {
+    "have": "wood",
+    "need": {
+      "wood": "market"
+    },
+    "label": [
+      "GOALS",
+      6
+    ]
+  }
+}

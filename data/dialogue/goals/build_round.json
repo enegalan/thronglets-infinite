@@ -1,0 +1,11 @@
+{
+  "id": "build_round",
+  "when": {
+    "unlock": "roundabout",
+    "building_missing": "roundabout"
+  },
+  "line": [
+    "GOALS",
+    3
+  ]
+}

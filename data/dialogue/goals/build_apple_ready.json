@@ -1,0 +1,23 @@
+{
+  "id": "build_apple_ready",
+  "when": {
+    "unlock": "apple_tree",
+    "building_missing": "apple_tree",
+    "wood_ge": {
+      "wood": "apple_tree"
+    }
+  },
+  "line": [
+    "GOALS",
+    18
+  ],
+  "fill": {
+    "need": {
+      "wood": "apple_tree"
+    },
+    "label": [
+      "GOALS",
+      2
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "factory_free",
+  "when": {
+    "part_two": true,
+    "factory_missing": true,
+    "place_free": "factory"
+  },
+  "line": [
+    "GOALS",
+    9
+  ]
+}

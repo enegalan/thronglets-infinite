@@ -972,11 +972,6 @@ func _mine_value(b: Dictionary) -> int:
 	return MINE_VALUE_DEFAULT
 
 
-## Public probe whether the colony currently owns a building of this kind.
-func has_building_kind(kind: int) -> bool:
-	return _has_building(kind)
-
-
 ## Whether a market stands and can sell something new right now (cached per frame and gem count).
 func market_has_stock() -> bool:
 	if _market_stock_frame == sim.frame_i and _market_stock_gems == sim.gems:
@@ -984,7 +979,7 @@ func market_has_stock() -> bool:
 	_market_stock_frame = sim.frame_i
 	_market_stock_gems = sim.gems
 	_market_stock = false
-	if _has_building(Catalog.BLD_MARKET):
+	if has_building(Catalog.BLD_MARKET):
 		for key in Catalog.MARKET.keys():
 			var row: Dictionary = Catalog.MARKET[key]
 			if not bool(sim.unlocks.get(str(key), false)) and sim.gems >= int(row.cost):
@@ -994,7 +989,7 @@ func market_has_stock() -> bool:
 
 
 ## Scans live buildings for a catalog kind (unlocks and milestone checks).
-func _has_building(kind: int) -> bool:
+func has_building(kind: int) -> bool:
 	for b in sim.buildings:
 		if not b.dead and int(b.kind) == kind:
 			return true

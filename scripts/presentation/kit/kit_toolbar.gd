@@ -340,7 +340,7 @@ func rebuild_bars() -> void:
 		var build_id := int(id)
 		if (
 			build_id == Catalog.BLD_MARKET
-			and sim.building_sim.has_building_kind(Catalog.BLD_MARKET)
+			and sim.building_sim.has_building(Catalog.BLD_MARKET)
 		):
 			continue
 		pending.append({"kind": "build", "id": build_id, "icon": int(info.icon)})

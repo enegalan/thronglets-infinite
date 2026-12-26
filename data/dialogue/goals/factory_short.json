@@ -1,0 +1,22 @@
+{
+  "id": "factory_short",
+  "when": {
+    "part_two": true,
+    "factory_missing": true,
+    "place_gem_short": "factory"
+  },
+  "line": [
+    "GOALS",
+    7
+  ],
+  "fill": {
+    "have": "gems",
+    "need": {
+      "place": "factory"
+    },
+    "label": [
+      "GOALS",
+      9
+    ]
+  }
+}

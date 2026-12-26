@@ -15,7 +15,7 @@
   - `scripts/data/tune/` — tuning parameters (animation, effects, props, throng, carousel/tiovivo).
   - `scripts/data/dialogue/` — dialogue data.
 - `scripts/dev/` — development-only tooling, never referenced by core rules (see [Development layer](#development-layer)).
-- `data/` — runtime data files read with `FileAccess` (JSON/TXT), e.g. `biomes.json` and `data/dialogue/` (`trees/`, `lines.json`, `profanity.txt`, `name_chars.txt`).
+- `data/` — runtime data files read with `FileAccess` (JSON/TXT), e.g. `biomes.json` and `data/dialogue/` (`trees/`, `goals/`, `lines.json`, `profanity.txt`, `name_chars.txt`).
 - `resources/` — importable game assets loaded as resources (audio, fonts, shaders, models, video, tiles, structures, world sprites and UI by screen). Its layout and naming rules are in [resources/README.md](resources/README.md).
 - `tools/` — dev utilities (GDScript style and perf scripts).
   - `tools/probes/` — simulation probe/test scripts.

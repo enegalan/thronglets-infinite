@@ -5,7 +5,7 @@ description: Edit Thronglets story beats, gaze talks, dialogue trees, cinematic 
 
 # Story, talks, and cinematics
 
-After the tutorial, `SimStory` walks `StoryBeats.BEATS` (`scripts/data/story_beats.gd`). Each beat can open a `Catalog.GAZE` event. Trees live in `data/dialogue/trees/`. Lines come from `data/dialogue/lines.json` through `LineBook`.
+After the tutorial, `SimStory` walks `StoryBeats.BEATS` (`scripts/data/story_beats.gd`). Each beat can open a `Catalog.GAZE` event. Trees live in `data/dialogue/trees/`. Campaign HUD goals live in `data/dialogue/goals/`. Lines come from `data/dialogue/lines.json` through `LineBook`.
 
 Early-colony talks use the wood frame (`scenes/hud/FocusOverlay.tscn`, inner chrome in `scenes/hud/Console.tscn`). Part two (`sim.part_two`) uses the picture panel (`scenes/hud/StoryPanel.tscn`). See [references/story-panels.md](../../../references/story-panels.md).
 
@@ -16,6 +16,7 @@ Early-colony talks use the wood frame (`scenes/hud/FocusOverlay.tscn`, inner chr
 | Beat order, `when`, `wait`, `nags`, `then`, `goal` | `StoryBeats.BEATS` |
 | Event → tree | `Catalog.GAZE` |
 | Tree nodes, choices, `learn` / `moral` / `sculpture` | `data/dialogue/trees/<id>.json` |
+| HUD goal order, `when`, `line`, `fill` | `data/dialogue/goals/<id>.json` |
 | Hello typed steps | `CinematicLabTune.hello_steps()` |
 | Other clip scenes | `ThrongCinematics.SEQUENCES` |
 | Player-act notes | `sim.story.note(key)` |
@@ -34,6 +35,10 @@ A tree has `id` and `nodes`. A node has `lines` (`text`, `who`, optional `hold`,
 
 Keep `_index.json` in sync when adding a tree id.
 
+## HUD goals
+
+`sim.dialogue.goal_line()` still prefers the tutorial, sandbox, then a story beat. After that, `GoalBook` walks `data/dialogue/goals/_index.json` and returns the first goal whose `when` matches. Prefer an existing `GOALS.ACT1` / `GOALS.ACT2` row when the banner is the same beat; otherwise use the `GOALS` table. Keep `_index.json` in sync when adding a goal id.
+
 ## Cinematic lab vs play
 
 - **Play always reads code.** `CinematicLabTune.lab_draft` is true only while LAB ESCENA is open.
@@ -50,6 +55,7 @@ Do not make play load `dev/cinematic_lab.json`. Do not add a second source of tr
 ```bash
 "$GODOT_BIN" --headless --path . -s res://tools/probes/probe_cinematic_lab.gd
 "$GODOT_BIN" --headless --path . -s res://tools/probes/probe_story.gd
+"$GODOT_BIN" --headless --path . -s res://tools/probes/probe_goals.gd
 "$GODOT_BIN" --path . -- --shot-cinematic
 "$GODOT_BIN" --path . -- --shot-story
 "$GODOT_BIN" --path . -- --shot-story-panel

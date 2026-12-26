@@ -1,0 +1,11 @@
+{
+  "id": "build_tub",
+  "when": {
+    "unlock": "bathtub",
+    "building_missing": "bathtub"
+  },
+  "line": [
+    "GOALS",
+    1
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "build_round_ready",
+  "when": {
+    "unlock": "roundabout",
+    "building_missing": "roundabout",
+    "wood_ge": {
+      "wood": "roundabout"
+    }
+  },
+  "line": [
+    "GOALS",
+    18
+  ],
+  "fill": {
+    "need": {
+      "wood": "roundabout"
+    },
+    "label": [
+      "GOALS",
+      3
+    ]
+  }
+}

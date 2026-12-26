@@ -1,0 +1,12 @@
+{
+  "id": "theatre_free",
+  "when": {
+    "part_two": true,
+    "building_missing": "theatre",
+    "place_free": "theatre"
+  },
+  "line": [
+    "GOALS",
+    11
+  ]
+}

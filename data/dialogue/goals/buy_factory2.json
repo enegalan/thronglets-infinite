@@ -1,0 +1,18 @@
+{
+  "id": "buy_factory2",
+  "when": {
+    "part_two": true,
+    "unlock_missing": "factory2"
+  },
+  "line": [
+    "GOALS",
+    12
+  ],
+  "fill": {
+    "have": "gems",
+    "need": {
+      "market": "factory2"
+    },
+    "cap": true
+  }
+}

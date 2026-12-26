@@ -124,7 +124,7 @@ func _met(b: Dictionary) -> bool:
 		"part_two":
 			return sim.part_two
 		"built":
-			return sim.building_sim._has_building(int(b.kind))
+			return sim.building_sim.has_building(int(b.kind))
 		"sculpted":
 			return sim.sculpture.any_done()
 		"trees":

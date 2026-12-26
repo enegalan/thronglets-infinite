@@ -1,0 +1,21 @@
+{
+  "id": "theatre_ready",
+  "when": {
+    "part_two": true,
+    "building_missing": "theatre",
+    "place_gem_ready": "theatre"
+  },
+  "line": [
+    "GOALS",
+    8
+  ],
+  "fill": {
+    "need": {
+      "place": "theatre"
+    },
+    "label": [
+      "GOALS",
+      11
+    ]
+  }
+}

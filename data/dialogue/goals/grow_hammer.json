@@ -1,0 +1,11 @@
+{
+  "id": "grow_hammer",
+  "when": {
+    "unlock_missing": "hammer"
+  },
+  "line": [
+    "GOALS.ACT1",
+    5
+  ],
+  "upper": true
+}

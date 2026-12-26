@@ -1432,7 +1432,7 @@ func place_building(kind: int, x: float, y: float) -> bool:
 	if not bool(sim.unlocks.get(str(info.unlock), false)):
 		sim.sfx_queue.append("error")
 		return false
-	if kind == Catalog.BLD_MARKET and sim.building_sim._has_building(Catalog.BLD_MARKET):
+	if kind == Catalog.BLD_MARKET and sim.building_sim.has_building(Catalog.BLD_MARKET):
 		return false
 	var node = 0
 	var grade = Catalog.ORE_GRADE_BASIC
@@ -1522,7 +1522,7 @@ func spot_ok(
 
 ## Affordable building placement including campaign mine-node rules.
 func can_place_building(kind: int, x: float, y: float) -> bool:
-	if kind == Catalog.BLD_MARKET and sim.building_sim._has_building(Catalog.BLD_MARKET):
+	if kind == Catalog.BLD_MARKET and sim.building_sim.has_building(Catalog.BLD_MARKET):
 		return false
 	if not sim.dialogue._can_afford_building(kind):
 		return false
@@ -1538,7 +1538,7 @@ func can_place_building(kind: int, x: float, y: float) -> bool:
 
 ## Market purchase: spend gems, grant unlock, refresh progression gates.
 func buy(key: String) -> bool:
-	if not sim.building_sim._has_building(Catalog.BLD_MARKET):
+	if not sim.building_sim.has_building(Catalog.BLD_MARKET):
 		return false
 	if not Catalog.MARKET.has(key):
 		return false

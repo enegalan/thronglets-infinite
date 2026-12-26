@@ -3,6 +3,8 @@ extends RefCounted
 
 ## Talks, gaze, ethics, voice, barks, milestones, and narrative boot hooks.
 
+const GoalBook := preload("res://scripts/data/dialogue/goal_book.gd")
+
 # --- Thought icons ---
 ## Agents within this distance of a fire think about fire (3 tiles).
 const FIRE_FEAR_R := 48.0
@@ -166,14 +168,6 @@ const MILESTONE_GUARD := 64
 const MONOLITH1_PEAK := 40
 ## Peak population before the first mitosis goal is considered done.
 const GOAL_FIRST_MITOSIS_PEAK := 2
-## Population goal shown before the bathtub unlock.
-const GOAL_POP_BATHTUB := 6
-## Population goal shown before the apple tree unlock.
-const GOAL_POP_APPLE := 10
-## Population goal shown before the roundabout unlock.
-const GOAL_POP_ROUND := 15
-## Population goal shown before the hammer unlock.
-const GOAL_POP_HAMMER := 20
 ## Early ore deposits seeded on entering part two.
 const PART_TWO_EARLY_ORE := 6
 
@@ -2137,97 +2131,11 @@ func goal_line() -> String:
 	if forced != "":
 		return forced
 	if sim.sandbox_mode:
-		return "SANDBOX  ISLA %d" % sim.land_tier
+		return LineBook.row("GOALS", 16).replace("{tier}", str(sim.land_tier))
 	var told: String = sim.story.goal_text()
 	if told != "":
 		return told
-	if sim.living <= 0 and sim.world_entities._has_egg():
-		return "AYUDA AL HUEVO A ECLOSIONAR"
-	if sim.peak < GOAL_FIRST_MITOSIS_PEAK:
-		return LineBook.row("GOALS.ACT1", 3).trim_suffix(".").to_upper()
-	if not bool(sim.unlocks.get("bathtub", false)):
-		return "CRECE LA COLONIA  %d/%d" % [mini(sim.living, GOAL_POP_BATHTUB), GOAL_POP_BATHTUB]
-	if not sim.building_sim._has_building(Catalog.BLD_TUB):
-		return _goal_build("CONSTRUYE UNA BANERA", int(Catalog.BUILD_INFO[Catalog.BLD_TUB].wood))
-	if not bool(sim.unlocks.get("apple_tree", false)):
-		return "CRECE LA COLONIA  %d/%d" % [mini(sim.living, GOAL_POP_APPLE), GOAL_POP_APPLE]
-	if not sim.building_sim._has_building(Catalog.BLD_APPLE):
-		return _goal_build("PLANTA UN MANZANO", int(Catalog.BUILD_INFO[Catalog.BLD_APPLE].wood))
-	if not bool(sim.unlocks.get("roundabout", false)):
-		return "CRECE LA COLONIA  %d/%d" % [mini(sim.living, GOAL_POP_ROUND), GOAL_POP_ROUND]
-	if not sim.building_sim._has_building(Catalog.BLD_ROUND):
-		return _goal_build("COLOCA UN TIOVIVO", int(Catalog.BUILD_INFO[Catalog.BLD_ROUND].wood))
-	if not bool(sim.unlocks.get("hammer", false)):
-		return "CRECE LA COLONIA  %d/%d" % [mini(sim.living, GOAL_POP_HAMMER), GOAL_POP_HAMMER]
-	if bool(sim.unlocks.get("axe", false)):
-		if sim.trees_chopped <= 0:
-			return "TALA UN ARBOL CON EL HACHA"
-		if sim.stumps_cleared <= 0:
-			return "QUITA EL TOCON CON EL MARTILLO"
-	if not sim.part_two:
-		var want: int = StoryBeats.COLLECT_PEAK
-		if not bool(sim.monolith_tier_spawned.get(1, false)):
-			want = MONOLITH1_PEAK
-		return "CRECE LA COLONIA  %d/%d" % [mini(sim.peak, want), want]
-	var sand = _sandbox_goal()
-	if sand != "":
-		return sand
-	var step: Dictionary = _milestone_at(sim.land_tier)
-	var kind = str(step.kind)
-	var n = int(step.n)
-	if kind == "pop":
-		return "EXPANDE  %d/%d MULTIS" % [mini(sim.peak, n), n]
-	if kind == "gem":
-		if sim.world_entities.count_item(Catalog.ITEM_ORE) > 0:
-			return "JUNTA ENERGIA  %d/%d  (MARTILLO EN EL MINERAL)" % [mini(sim.gems_peak, n), n]
-		return "JUNTA ENERGIA  %d/%d  (MARTILLO: ROCA → MINERAL)" % [mini(sim.gems_peak, n), n]
-	if kind == "escape":
-		return LineBook.row("GOALS.ACT1", 4)
-	return "EXPANSION LIBRE  %d MULTIS · %d ENERGIA" % [sim.living, sim.gems]
-
-
-## Post-market sandbox build order hints (market, factories, theatre) when milestones are done.
-func _sandbox_goal() -> String:
-	# Building goals only; land growth keeps using milestones forever.
-	if not sim.building_sim._has_building(Catalog.BLD_MARKET):
-		return _goal_build("COLOCA EL MERCADO", int(Catalog.BUILD_INFO[Catalog.BLD_MARKET].wood))
-	if not sim.building_sim._has_factory():
-		return _goal_place("CONSTRUYE UNA FABRICA", "factory")
-	if not bool(sim.unlocks.get("theatre", false)):
-		var need_t = int(Catalog.MARKET.theatre.cost)
-		return "COMPRA EL TEATRO  %d/%d ENERGIA" % [mini(sim.gems, need_t), need_t]
-	if not sim.building_sim._has_building(Catalog.BLD_THEATRE):
-		return _goal_place("CONSTRUYE EL TEATRO", "theatre")
-	if not bool(sim.unlocks.get("factory2", false)):
-		var need_f2 = int(Catalog.MARKET.factory2.cost)
-		return "COMPRA FABRICA II  %d/%d ENERGIA" % [mini(sim.gems, need_f2), need_f2]
-	return ""
-
-
-## Formats a wood-gathering sub-goal before a named construction step.
-func _goal_build(label: String, cost: int) -> String:
-	if cost <= 0:
-		return label
-	var have = sim.world_entities.count_item(Catalog.ITEM_WOOD)
-	if have < cost:
-		return "TALA MADERA  %d/%d  LUEGO %s" % [have, cost, label]
-	return "%s  (%d MADERA)" % [label, cost]
-
-
-## Formats gem or wood placement goals using ProgressionManager costs for an unlock id.
-func _goal_place(label: String, unlock_id: String) -> String:
-	var cost = ProgressionManager.placement_cost(sim, unlock_id)
-	var resource = str(cost.get("resource", ""))
-	var amount = int(cost.get("amount", 0))
-	if amount <= 0 or resource == "":
-		return label
-	if resource == "gem":
-		if sim.gems < amount:
-			return "JUNTA ENERGIA  %d/%d  LUEGO %s" % [sim.gems, amount, label]
-		return "%s  (%d ENERGIA)" % [label, amount]
-	if resource == "wood":
-		return _goal_build(label, amount)
-	return label
+	return GoalBook.line(sim)
 
 
 ## Resolves wood and gem price for placing a building kind in the current mode and unlock state.

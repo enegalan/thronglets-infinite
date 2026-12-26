@@ -1,0 +1,18 @@
+{
+  "id": "milestone_gem_ore",
+  "when": {
+    "milestone": "gem",
+    "ore": true
+  },
+  "line": [
+    "GOALS",
+    13
+  ],
+  "fill": {
+    "have": "gems_peak",
+    "need": {
+      "milestone": "n"
+    },
+    "cap": true
+  }
+}

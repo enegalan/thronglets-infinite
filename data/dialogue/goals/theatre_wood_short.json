@@ -1,0 +1,22 @@
+{
+  "id": "theatre_wood_short",
+  "when": {
+    "part_two": true,
+    "building_missing": "theatre",
+    "place_wood_short": "theatre"
+  },
+  "line": [
+    "GOALS",
+    17
+  ],
+  "fill": {
+    "have": "wood",
+    "need": {
+      "place": "theatre"
+    },
+    "label": [
+      "GOALS",
+      11
+    ]
+  }
+}

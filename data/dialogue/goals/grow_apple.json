@@ -1,0 +1,11 @@
+{
+  "id": "grow_apple",
+  "when": {
+    "unlock_missing": "apple_tree"
+  },
+  "line": [
+    "GOALS.ACT1",
+    5
+  ],
+  "upper": true
+}

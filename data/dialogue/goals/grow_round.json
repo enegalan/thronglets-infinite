@@ -1,0 +1,11 @@
+{
+  "id": "grow_round",
+  "when": {
+    "unlock_missing": "roundabout"
+  },
+  "line": [
+    "GOALS.ACT1",
+    5
+  ],
+  "upper": true
+}

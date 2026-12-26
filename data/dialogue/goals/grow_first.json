@@ -1,0 +1,11 @@
+{
+  "id": "grow_first",
+  "when": {
+    "before_first_mitosis": true
+  },
+  "line": [
+    "GOALS.ACT1",
+    3
+  ],
+  "upper": true
+}

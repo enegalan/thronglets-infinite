@@ -1,0 +1,22 @@
+{
+  "id": "theatre_short",
+  "when": {
+    "part_two": true,
+    "building_missing": "theatre",
+    "place_gem_short": "theatre"
+  },
+  "line": [
+    "GOALS",
+    7
+  ],
+  "fill": {
+    "have": "gems",
+    "need": {
+      "place": "theatre"
+    },
+    "label": [
+      "GOALS",
+      11
+    ]
+  }
+}

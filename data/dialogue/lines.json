@@ -2975,6 +2975,27 @@
    "Really into Fallout",
    "Not much more than a banana really"
   ],
+  "GOALS": [
+   "AYUDA AL HUEVO A ECLOSIONAR",
+   "CONSTRUYE UNA BANERA",
+   "PLANTA UN MANZANO",
+   "COLOCA UN TIOVIVO",
+   "TALA UN ARBOL CON EL HACHA",
+   "QUITA EL TOCON CON EL MARTILLO",
+   "COLOCA EL MERCADO",
+   "JUNTA ENERGIA  {have}/{need}  LUEGO {label}",
+   "{label}  ({need} ENERGIA)",
+   "CONSTRUYE UNA FABRICA",
+   "COMPRA EL TEATRO  {have}/{need} ENERGIA",
+   "CONSTRUYE EL TEATRO",
+   "COMPRA FABRICA II  {have}/{need} ENERGIA",
+   "JUNTA ENERGIA  {have}/{need}  (MARTILLO EN EL MINERAL)",
+   "JUNTA ENERGIA  {have}/{need}  (MARTILLO: ROCA → MINERAL)",
+   "EXPANSION LIBRE  {living} MULTIS · {gems} ENERGIA",
+   "SANDBOX  ISLA {tier}",
+   "TALA MADERA  {have}/{need}  LUEGO {label}",
+   "{label}  ({need} MADERA)"
+  ],
   "GOALS.ACT1": [
    "Alimenta al tropel.",
    "Dale una pelota al tropel.",

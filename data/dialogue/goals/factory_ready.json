@@ -1,0 +1,21 @@
+{
+  "id": "factory_ready",
+  "when": {
+    "part_two": true,
+    "factory_missing": true,
+    "place_gem_ready": "factory"
+  },
+  "line": [
+    "GOALS",
+    8
+  ],
+  "fill": {
+    "need": {
+      "place": "factory"
+    },
+    "label": [
+      "GOALS",
+      9
+    ]
+  }
+}

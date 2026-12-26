@@ -1,0 +1,11 @@
+{
+  "id": "clear_stump",
+  "when": {
+    "unlock": "axe",
+    "stumps_cleared": 0
+  },
+  "line": [
+    "GOALS",
+    5
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "place_market",
+  "when": {
+    "part_two": true,
+    "building_missing": "market"
+  },
+  "line": [
+    "GOALS",
+    6
+  ]
+}

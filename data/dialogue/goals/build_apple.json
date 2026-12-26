@@ -1,0 +1,11 @@
+{
+  "id": "build_apple",
+  "when": {
+    "unlock": "apple_tree",
+    "building_missing": "apple_tree"
+  },
+  "line": [
+    "GOALS",
+    2
+  ]
+}

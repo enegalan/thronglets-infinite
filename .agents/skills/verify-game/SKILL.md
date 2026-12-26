@@ -37,6 +37,7 @@ Run the smallest set that covers the change. Add `--smoke` when a gameplay loop,
 | Intro tutorial | `probe_intro_tutorial.gd` | `--shot-tutorial` |
 | Tutorial hand drag | `probe_tutorial_hand_drag.gd` | `--shot-tutorial` |
 | Story beats / talks | `probe_story.gd` | `--shot-story`, `--shot-story-panel` |
+| HUD goals | `probe_goals.gd` | — |
 | Cinematic lab / hello | `probe_cinematic_lab.gd` | `--shot-cinematic` |
 | Passive barks | `probe_passive_lines.gd` | `--shot-bld-info` |
 | Discoveries | `probe_discoveries.gd` | `--shot-discovery` |

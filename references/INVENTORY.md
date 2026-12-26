@@ -62,7 +62,7 @@ Refs: [`video-frames/intro-tutorial/`](video-frames/intro-tutorial/). Code: `tut
 - [x] Glitch bursts, kit/HUD hide, trapped / fear / help-them-out signs (~5:17)
 - [x] Goal `HELP THEM ESCAPE`, camera reveal, rock pinch, escape (~5:38)
 - [x] Wider world / zoom-pan signs (~5:50)
-- [x] Post-tutorial grow goal — `goal_line()` → `CRECE LA COLONIA n/6` (Spanish stand-in for `GROW THRONGLET NUMBERS` / `GOALS.ACT1` “Multiplica…”)
+- [x] Post-tutorial grow goal — `goal_line()` → `GOALS.ACT1` “Multiplica a los tropeles.” (`GROW THRONGLET NUMBERS`)
 
 ### Visual / timing polish
 

@@ -1,0 +1,22 @@
+{
+  "id": "factory_wood_short",
+  "when": {
+    "part_two": true,
+    "factory_missing": true,
+    "place_wood_short": "factory"
+  },
+  "line": [
+    "GOALS",
+    17
+  ],
+  "fill": {
+    "have": "wood",
+    "need": {
+      "place": "factory"
+    },
+    "label": [
+      "GOALS",
+      9
+    ]
+  }
+}

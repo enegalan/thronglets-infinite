@@ -613,7 +613,7 @@ func _reach(sim, b: Dictionary) -> void:
 
 
 func _build(sim, kind: int) -> void:
-	if sim.building_sim._has_building(kind):
+	if sim.building_sim.has_building(kind):
 		return
 	sim.buildings.append({"id": 900000 + kind, "kind": kind, "dead": false, "x": 0.0, "y": 0.0})
 	sim.building_sim._invalidate_factory_cache()

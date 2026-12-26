@@ -949,7 +949,7 @@ func _sync_cinematic_debug(sim: ThrongletSim) -> void:
 ## Rebuild gem market offer list when panel is open and sim economy changed.
 func _sync_market() -> void:
 	var sim: ThrongletSim = ThrongletSimServer
-	market_panel.visible = market_open and sim.building_sim.has_building_kind(Catalog.BLD_MARKET)
+	market_panel.visible = market_open and sim.building_sim.has_building(Catalog.BLD_MARKET)
 	if not market_panel.visible:
 		return
 	var stock: Array = Catalog.market_stock(sim.unlocks)
