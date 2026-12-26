@@ -181,7 +181,7 @@ Audited 2026-12-14 against `media_controller` + `sfx_queue` / `media.play` call 
 - [c] `sfx_device_notification_popUp`
 - [c] `sfx_mountain_explode_st`
 - [c] `thronglets_finale_76bpm_74bar`
-- [c] `thronglets_megafm_b_140bpm_88bar_0`
+- [c] `thronglets_megafm_b_140bpm_88bar_0` – same as `thronglets_megafm_b_140bpm_88bar`
 - [c] `toward_the_artifact_140bpm_208bar`
 - [c] `wasteland_intro_oneshot` — waste enter sting; Infinite has no waste bed
 - [c] `wasteland_one_160bpm_134bar` — waste music; Infinite has no waste bed
@@ -317,10 +317,10 @@ Counts: **WIRE 50** · **CANCEL 18** · total banked-only **68**.
 - [ ] `sfx_general_tool_grab` — **WIRE**: kit tool pickup / drag start → replace or layer on `ui`
 - [ ] `sfx_mop_grab_01` — **WIRE**: select mop tool → `mop_grab`
 - [ ] `sfx_ladybug_grab` — **WIRE**: select bug tool → `bug_grab`
-- [ ] `sfx_dynamite_select` — **WIRE**: select TNT tool in kit → `tnt_select`
-- [ ] `sfx_nuke_select` — **WIRE**: select nuke tool → `nuke_select`
-- [ ] `sfx_nuke_place` — **WIRE**: place nuke before arm/explode → with place path
-- [ ] `sfx_nuke_countdown_lp` — **WIRE**: loop between nuke place and explode
+- [c] `sfx_dynamite_select` — We are not implementing nuke
+- [c] `sfx_nuke_select` — We are not implementing nuke
+- [c] `sfx_nuke_place` — We are not implementing nuke
+- [c] `sfx_nuke_countdown_lp` — We are not implementing nuke
 - [ ] `sfx_sculpture_select` — **WIRE**: select statue / sculpture tool → `statue_select`
 - [ ] `sfx_healerHeart_grab` — **WIRE**: pick up heal heart item → `heal_grab`
 - [ ] `sfx_healerHeart_place` — **WIRE**: drop/place heal heart → `heal_place`
@@ -329,12 +329,12 @@ Counts: **WIRE 50** · **CANCEL 18** · total banked-only **68**.
 
 ##### Uplink (beyond current `uplink` negatives)
 
-- [ ] `sfx_uplink_grab` — **WIRE**: grab uplink device
-- [ ] `sfx_uplink_place` — **WIRE**: place uplink device
-- [ ] `sfx_uplink_unlock` — **WIRE**: unlock uplink → `unlock_uplink`
-- [ ] `sfx_uplink_add_bomb` — **WIRE**: uplink bomb gift path if kept in Infinite
-- [ ] `sfx_uplink_googlyEyes_appear` — **WIRE**: uplink googly-eyes beat
-- [ ] `sfx_uplink_add_thronglet_multiple_lp_noHearts` — **WIRE**: multi-thronglet uplink spawn loop (mitosis already uses `uplink` negatives)
+- [c] `sfx_uplink_grab` — Don't know what it is this uplink
+- [c] `sfx_uplink_place` — Don't know what it is this uplink
+- [c] `sfx_uplink_unlock` — Don't know what it is this uplink
+- [c] `sfx_uplink_add_bomb` — Don't know what it is this uplink
+- [c] `sfx_uplink_googlyEyes_appear` — Don't know what it is this uplink
+- [c] `sfx_uplink_add_thronglet_multiple_lp_noHearts` — Don't know what it is this uplink
 
 ##### Fire / glitch / throng accents
 
@@ -356,12 +356,12 @@ Counts: **WIRE 50** · **CANCEL 18** · total banked-only **68**.
 - [ ] `sfx_text_bubble_close` — **WIRE**: bark/console bubble dismiss → with `talk` close path
 - [ ] `sfx_text_bubble_next` — **WIRE**: multi-line bark advance → console / dialogue next
 - [ ] `sfx_camera_move_lp` — **WIRE**: loop while camera pan/drag active
-- [ ] `sfx_cutscene_nuke_result_lp_st` — **WIRE**: post-nuke bed under `nuked` sting / cutscene
+- [c] `sfx_cutscene_nuke_result_lp_st` — We are not implementing nuke
 
 ##### Music stingers / beds (empty `_play_biome_stinger` today)
 
-- [ ] `act_ii_intro_welcome_progress_nobpm_nobar` — **WIRE**: first Act II / progress gate sting
-- [ ] `tnt_multmel_108bbpm_88bar` — **WIRE**: music bed or sting after multi-TNT / meltdown moment
+- [c] `act_ii_intro_welcome_progress_nobpm_nobar`
+- [c] `tnt_multmel_108bbpm_88bar` — We are not implementing TNT
 - [ ] `code_layer_in_a` — **WIRE**: code-layer / DOS overlay enter (`code_layer` suite)
 - [ ] `code_layer_loop_120bpm_23bar` — **WIRE**: code-layer loop while overlay up
 - [ ] `code_layer_out_a` — **WIRE**: code-layer exit
