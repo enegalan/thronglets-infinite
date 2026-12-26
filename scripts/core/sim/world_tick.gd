@@ -9,10 +9,6 @@ const PLANT_FEATURE_CLEAR := 6.0
 ## A queued tree seed is dropped if any building lies within this radius (px).
 const PLANT_BUILDING_CLEAR := 10.0
 
-# --- Building loot ---
-## Padding past a building's south edge when its loot spot is blocked (px, half a tile).
-const LOOT_APPROACH_PAD := 8.0
-
 # --- Goo spill ---
 ## Minimum scatter distance of a spilled goo tile from the factory (px, one tile).
 const GOO_SPILL_MIN := 16.0
@@ -94,16 +90,6 @@ func _try_plant_tree(x: float, y: float) -> void:
 	if not sim.world_entities._building_at(x, y, PLANT_BUILDING_CLEAR).is_empty():
 		return
 	sim.world_entities._add_feature(Catalog.FEAT_TREE, x, y, 1, 0, true)
-
-
-## South footprint edge used as haul loot approach point for a building.
-func _loot_spot(b: Dictionary) -> Vector2:
-	var size = Catalog.footprint_for_building(int(b.kind))
-	var south = float(size.y) * float(Catalog.TILE)
-	var spot = Vector2(float(b.x), float(b.y) + south)
-	if not sim.collision._blocked(spot.x, spot.y):
-		return spot
-	return sim.collision._approach_spot(float(b.x), float(b.y), south + LOOT_APPROACH_PAD)
 
 
 ## Decays corpse timers and vacates slots when bodies expire from neglect.

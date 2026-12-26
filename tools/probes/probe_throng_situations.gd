@@ -466,7 +466,7 @@ func _run_all() -> void:
 	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
 	sim.dir_x[a] = 1.0
 	sim.dir_y[a] = 0.0
-	sim.blds_home = [{"dead": false, "x": 230.0, "y": 200.0, "kind": Catalog.BLD_DWELL}]
+	sim.blds_home = [{"dead": false, "x": 200.0, "y": 200.0, "kind": Catalog.BLD_DWELL}]
 	if not bool(sim.world_entities.approaching_home(a)):
 		_fail("approaching_home false with home nearby")
 	else:

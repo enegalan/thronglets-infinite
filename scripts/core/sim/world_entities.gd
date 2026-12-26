@@ -27,12 +27,6 @@ const ISO_DIV_X := 32.0
 const ISO_DIV_Y := 16.0
 
 # --- Item / building placement ---
-## An item spot counts as taken when another item is within this radius (px).
-const ITEM_SPOT_CLEAR := 10.0
-## Outward search rings (exclusive bound; ring step is one tile) when a building does not fit.
-const BUILD_NEAR_RINGS := 8
-## Initial countdown on a new building's periodic timer (s); tuned empirically.
-const BUILDING_START_TIMER := 1.5
 ## Bites an apple item has when spawned.
 const APPLE_BITES := 3
 
@@ -65,8 +59,6 @@ const DEFLESH_FPS := 8.0
 const PEER_NEAR_R := 30.0
 ## Default radius for near_fire (px).
 const NEAR_FIRE_R := 48.0
-## A living agent within this radius of a home counts as approaching it (px).
-const HOME_APPROACH_R := 88.0
 ## Peer social is attempted once every this many frames per agent (staggered by id).
 const PEER_TRY_EVERY := 75
 ## Chance an eligible peer-social attempt proceeds.
@@ -253,12 +245,6 @@ func _stands(x: float, y: float, span: Vector2) -> bool:
 	return true
 
 
-## Whether another item occupies a point, optionally ignoring one id.
-func _item_spot_free(x: float, y: float, ignore_id: int = -1) -> bool:
-	var other = _item_at(x, y, ITEM_SPOT_CLEAR)
-	return other.is_empty() or int(other.id) == ignore_id
-
-
 ## World center position for a grid cell (catalog helper).
 func _cell_world(cell: Vector2i) -> Vector2:
 	return Catalog.cell_world(cell)
@@ -442,27 +428,6 @@ func _ensure_item_counts() -> void:
 	sim._item_count_wood = wood + sim.carry_wood_n
 	sim._item_count_bone = bone + sim.carry_bone_n
 	sim._item_count_ore = ore + sim.carry_ore_n
-
-
-## Places a building at a snapped point or searches outward rings until footprint fits.
-func _try_add_building_near(kind: int, x: float, y: float) -> bool:
-	if not _add_building(kind, x, y).is_empty():
-		return true
-	for ring in range(1, BUILD_NEAR_RINGS):
-		for d in [
-			Vector2(ring * Catalog.TILE, 0),
-			Vector2(-ring * Catalog.TILE, 0),
-			Vector2(0, ring * Catalog.TILE),
-			Vector2(0, -ring * Catalog.TILE),
-			Vector2(ring * Catalog.TILE, ring * Catalog.TILE),
-			Vector2(-ring * Catalog.TILE, ring * Catalog.TILE),
-			Vector2(ring * Catalog.TILE, -ring * Catalog.TILE),
-			Vector2(-ring * Catalog.TILE, -ring * Catalog.TILE),
-		]:
-			var try_at = Catalog.snap_world(x + d.x, y + d.y)
-			if not _add_building(kind, try_at.x, try_at.y).is_empty():
-				return true
-	return false
 
 
 ## Wipes saves and seeds a new campaign run with starter egg and default progression.
@@ -871,7 +836,7 @@ func near_fire(i: int, radius: float = NEAR_FIRE_R) -> bool:
 	return false
 
 
-## True when a living agent is wandering toward a dwelling without being a building guest.
+## True when a living agent is inside a dwelling's lab reach ellipse and not a guest.
 func approaching_home(i: int) -> bool:
 	if i < 0 or i >= sim.slot_count or sim.state[i] != Catalog.ST_LIVING:
 		return false
@@ -880,7 +845,7 @@ func approaching_home(i: int) -> bool:
 	for b in sim.blds_home:
 		if b.dead:
 			continue
-		if sim.spatial._dist_i(i, float(b.x), float(b.y)) < HOME_APPROACH_R:
+		if sim.collision._inside_building_reach(sim.pos_x[i], sim.pos_y[i], b):
 			return true
 	return false
 
@@ -1571,6 +1536,17 @@ func _add_item(kind: int, x: float, y: float, value: int) -> Dictionary:
 	return it
 
 
+## Initial periodic timer for a newly placed building of [param kind].
+func _building_start_timer(kind: int) -> float:
+	if kind == Catalog.BLD_APPLE:
+		return SimBuildingSim.APPLE_DROP_INTERVAL
+	if kind == Catalog.BLD_MINE or kind == Catalog.BLD_MINE2:
+		return sim.MINE_FILL_TIME
+	if kind == Catalog.BLD_FACTORY or kind == Catalog.BLD_FACTORY2:
+		return SimBuildingSim.FACTORY_IDLE_TIMER
+	return 0.0
+
+
 ## Places a building when the footprint binds, then indexes it and refreshes factory and walk caches.
 func _add_building(kind: int, x: float, y: float) -> Dictionary:
 	var id = sim.next_building_id
@@ -1580,7 +1556,7 @@ func _add_building(kind: int, x: float, y: float) -> Dictionary:
 		"kind": kind,
 		"x": x,
 		"y": y,
-		"timer": BUILDING_START_TIMER,
+		"timer": _building_start_timer(kind),
 		"occupant": -1,
 		"bath_t": -1.0,
 		"node": 0,

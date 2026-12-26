@@ -1517,8 +1517,6 @@ func spot_ok(
 				if sim.collision._pad_item_blocks(mid.x, mid.y, ignore_item_id):
 					return false
 		return true
-	if not sim.world_entities._item_spot_free(at.x, at.y, ignore_item_id):
-		return false
 	return int(sim.building_cell.get(sim.spatial._cell_vec(at.x, at.y), -1)) < 0
 
 

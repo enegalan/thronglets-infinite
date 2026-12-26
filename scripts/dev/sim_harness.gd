@@ -107,7 +107,7 @@ func debug_perf_busy(around: Vector2, scale: int = 1) -> Dictionary:
 		var kind = int(row[0])
 		var off2: Vector2 = row[1]
 		var at = Catalog.snap_world(around.x + off2.x, around.y + off2.y)
-		if sim.world_entities._try_add_building_near(kind, at.x, at.y):
+		if not sim.world_entities._add_building(kind, at.x, at.y).is_empty():
 			placed_bld += 1
 	var loot: Array = [
 		[Catalog.ITEM_APPLE, 18 * scale],
@@ -1905,7 +1905,7 @@ func _run_checks() -> void:
 		errors.append("no ore node for mine")
 	else:
 		sim.unlocks["mine"] = true
-		# Keep wood outside the 6x5 mine footprint so _item_spot_free passes.
+		# Keep wood outside the 6x5 mine footprint.
 		sim.world_entities._add_item(
 			Catalog.ITEM_WOOD, float(ore_node.x) + 112.0, float(ore_node.y) + 96.0, 1
 		)
@@ -1999,7 +1999,7 @@ func _run_checks() -> void:
 	if dug.is_empty():
 		errors.append("mine missing for ore drop")
 	else:
-		var drop = sim.world_tick._loot_spot(dug)
+		var drop = sim.collision._approach_building(dug, 0)
 		if sim.collision._blocked(drop.x, drop.y):
 			errors.append("ore drop blocked")
 		if int(sim.building_cell.get(sim.spatial._cell_vec(drop.x, drop.y), -1)) == int(dug.id):
