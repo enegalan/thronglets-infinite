@@ -141,7 +141,7 @@ layout_mode = 1
 anchors_preset = 15
 
 [node name="SaveIcon" parent="UI/Root" instance=ExtResource("14_saveicon")]
-layout_mode = 0
+layout_mode = 1
 
 [node name="TitleRoot" parent="UI/Root" unique_id=528966631 instance=ExtResource("11_title")]
 layout_mode = 1

@@ -62,7 +62,7 @@ func _thought_icon(i: int) -> int:
 				continue
 			if sim.spatial._dist_i(i, float(feat.x), float(feat.y)) < Constants.NEAR_FIRE_R:
 				return Catalog.ICON_FIRE
-	# Penned check is expensive (8 blocked probes); sample infrequently.
+	# Penned check walks 8 clear-run rays; sample infrequently.
 	sim.world_entities._ensure_agent_timers(i)
 	if posmod(sim.frame_i + i, Constants.PENNED_CHECK_EVERY) == 0:
 		sim.penned_flag[i] = 1 if _is_penned(i) else 0
@@ -119,24 +119,16 @@ func _thought_icon(i: int) -> int:
 	return -1
 
 
-## Whether an agent is boxed in by blockers (drives trapped thought icon).
+## Whether an agent cannot walk a full clear run in any direction (drives trapped thought icon).
 func _is_penned(i: int) -> bool:
-	var blocked_n = 0
-	for d in [
-		Vector2(1, 0),
-		Vector2(-1, 0),
-		Vector2(0, 1),
-		Vector2(0, -1),
-		Vector2(1, 1),
-		Vector2(1, -1),
-		Vector2(-1, 1),
-		Vector2(-1, -1),
-	]:
-		if sim.collision._move_blocked(
-			sim.pos_x[i] + d.x * Constants.PENNED_PROBE, sim.pos_y[i] + d.y * Constants.PENNED_PROBE
+	for n in 8:
+		var a := float(n) * TAU * 0.125
+		if (
+			sim.collision._clear_run_at(sim.pos_x[i], sim.pos_y[i], cos(a), sin(a))
+			>= Constants.CLEAR_RUN_MAX
 		):
-			blocked_n += 1
-	return blocked_n >= Constants.PENNED_MIN_BLOCKED
+			return false
+	return true
 
 
 ## Rare world bark when urgent thought icons pass caps, cooldown, and visibility.
@@ -615,21 +607,26 @@ func choose(index: int) -> void:
 	if learn_id != "":
 		sim.discoveries.learn(learn_id)
 	var now := Time.get_ticks_msec()
-	var waited := float(now - int(sim.modal.get("asked_ms", now))) / 1000.0
+	var waited := 0.0
+	if sim.modal.has("asked_ms"):
+		waited = float(now - int(sim.modal.asked_ms)) / 1000.0
 	sim.discoveries.answered(int(edge.get("moral", 0)), waited)
-	sim.modal["asked_ms"] = now
+	sim.modal.erase("asked_ms")
 	_apply_moral_edge(edge)
 	var material := str(edge.get("sculpture", ""))
 	if material != "":
 		sim.sculpture_material = material
 	if pace_scene:
-		_scene_pace_log(prev_log, index, prev_node)
+		# Set scene_end before pacing: a last choice with no new lines finishes in
+		# _scene_pace_log, and that finish must see the end flag or the talk stays open.
 		if bool(step.done):
 			sim.modal["scene_end"] = index
 			sim.modal["scene_end_label"] = str(edge.get("label", ""))
 			sim.modal["scene_end_node"] = str(step.session.node)
+		_scene_pace_log(prev_log, index, prev_node)
 		return
 	if not bool(step.done):
+		_mark_asked()
 		return
 	var label = str(edge.get("label", ""))
 	if str(step.session.node) != "":
@@ -662,6 +659,8 @@ func load_data(data: Dictionary) -> void:
 		if phase != "" and phase != "lines" and phase != "choices":
 			_scene_jump_node_line()
 			_scene_show_next_line()
+	if _talk_choices_ready():
+		_mark_asked()
 
 
 ## Ends a tree talk answered with choice [param index]: records the answer, closes the
@@ -964,12 +963,30 @@ func _open_tree_modal(event: String, action: Dictionary, opened: Dictionary) -> 
 		"node": opened.node,
 		"log": opened.log,
 		"seq": opened.seq,
-		"asked_ms": Time.get_ticks_msec(),
 	}
 	if not sim.testing and (CinematicLabTune.is_talk_scene(event) or CinematicLabTune.force_scene):
 		_begin_scene(event, opened.log if opened.log is Array else [])
 		return
 	_begin_gaze()
+	_mark_asked()
+
+
+## Starts the hesitate clock now that the current choices can be picked.
+func _mark_asked() -> void:
+	if sim.modal.is_empty():
+		return
+	sim.modal["asked_ms"] = Time.get_ticks_msec()
+
+
+## True when the open talk is waiting on a player choice.
+func _talk_choices_ready() -> bool:
+	if sim.modal.is_empty() or sim.modal.has("ack") or sim.modal.has("lines"):
+		return false
+	if str(sim.modal.get("tree", "")) == "":
+		return false
+	if bool(sim.modal.get("scene", false)):
+		return str(sim.modal.get("phase", "")) == "choices"
+	return true
 
 
 ## Starts a story talk cinematic from the scene's typed steps.
@@ -1502,6 +1519,7 @@ func _scene_finish_lines() -> void:
 	sim.modal["phase_t"] = 0.0
 	sim.modal["console_on"] = true
 	_scene_jump("choices")
+	_mark_asked()
 
 
 ## Increments ambient talk counter when the world can accept background colony chatter.

@@ -27,9 +27,9 @@ const STEP_LABELS := {
 	"glitch": "glitch",
 	"frame": "marco",
 	"console": "consola",
-	"line": "linea",
+	"line": "línea",
 	"choices": "opciones",
-	"choice": "opcion",
+	"choice": "opción",
 	"wait": "espera",
 }
 
@@ -315,7 +315,7 @@ func _build_ui() -> void:
 
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 2)
-	for tab in [["story", "Historia"], ["scene", "Escena"], ["steps", "Pasos"], ["dlg", "Dialogo"]]:
+	for tab in [["story", "Historia"], ["scene", "Escena"], ["steps", "Pasos"], ["dlg", "Diálogo"]]:
 		var button := _text_button(str(tab[1]), _set_rail_tab.bind(str(tab[0])), str(tab[1]))
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tabs.add_child(button)
@@ -335,7 +335,7 @@ func _build_ui() -> void:
 	story_box.add_child(story_scroll)
 	var story_actions := HBoxContainer.new()
 	story_actions.add_theme_constant_override("separation", Constants.ROW_SEP)
-	story_actions.add_child(_text_button("+", _add_story, "Anade un beat."))
+	story_actions.add_child(_text_button("+", _add_story, "Añade un beat."))
 	story_actions.add_child(_text_button("−", _del_story, "Quita el beat."))
 	story_actions.add_child(_text_button("↑", func(): _move_story(-1), "Sube el beat."))
 	story_actions.add_child(_text_button("↓", func(): _move_story(1), "Baja el beat."))
@@ -378,7 +378,7 @@ func _build_ui() -> void:
 	steps_box.add_child(beat_scroll)
 	var beat_actions := HBoxContainer.new()
 	beat_actions.add_theme_constant_override("separation", Constants.ROW_SEP)
-	beat_actions.add_child(_text_button("+", _add_beat, "Anade un paso."))
+	beat_actions.add_child(_text_button("+", _add_beat, "Añade un paso."))
 	beat_actions.add_child(_text_button("−", _del_beat, "Quita el paso."))
 	beat_actions.add_child(_text_button("↑", func(): _move_beat(-1), "Sube el paso."))
 	beat_actions.add_child(_text_button("↓", func(): _move_beat(1), "Baja el paso."))
@@ -406,10 +406,10 @@ func _build_ui() -> void:
 	dlg_box.add_child(line_scroll)
 	var dlg_actions := HBoxContainer.new()
 	dlg_actions.add_theme_constant_override("separation", Constants.ROW_SEP)
-	dlg_actions.add_child(_text_button("Nodo", _add_dlg_node, "Anade un nodo."))
+	dlg_actions.add_child(_text_button("Nodo", _add_dlg_node, "Añade un nodo."))
 	dlg_actions.add_child(_text_button("Borra", _del_dlg_node, "Borra el nodo."))
-	dlg_actions.add_child(_text_button("Linea", _add_dlg_line, "Anade una linea."))
-	dlg_actions.add_child(_text_button("Opcion", _add_dlg_choice, "Anade una opcion."))
+	dlg_actions.add_child(_text_button("Línea", _add_dlg_line, "Añade una línea."))
+	dlg_actions.add_child(_text_button("Opción", _add_dlg_choice, "Añade una opción."))
 	dlg_box.add_child(dlg_actions)
 	rail_box.add_child(dlg_box)
 
@@ -442,11 +442,11 @@ func _build_ui() -> void:
 	doc_edit.text_changed.connect(_on_doc_changed)
 	head.add_child(doc_edit)
 	cast_spin = _make_spin(1, Constants.CAST_MAX, 1, Constants.TALK_CAST)
-	cast_spin.tooltip_text = "Thronglets de la cinematica."
+	cast_spin.tooltip_text = "Thronglets de la cinemática."
 	cast_spin.value_changed.connect(_on_cast_changed)
 	head.add_child(_spin_row("elenco", cast_spin))
 	subject_spin = _make_spin(0, Constants.CAST_MAX - 1, 1, 0)
-	subject_spin.tooltip_text = "Indice T# del thronglet quieto. El marco abre sobre el; la etiqueta T# esta sobre cada uno en el escenario."
+	subject_spin.tooltip_text = "Índice T# del thronglet quieto. El marco abre sobre él; la etiqueta T# está sobre cada uno en el escenario."
 	subject_spin.value_changed.connect(_on_cast_changed)
 	head.add_child(_spin_row("sujeto", subject_spin))
 	box.add_child(head)
@@ -526,13 +526,13 @@ func _build_ui() -> void:
 	clip_opt.item_selected.connect(_on_clip_selected)
 	clip_row.add_child(clip_opt)
 	dur_spin = _make_spin(0.0, 30.0, 0.05, 0.0)
-	dur_spin.tooltip_text = "Duracion del paso (s). Clip 0 = HOLD."
+	dur_spin.tooltip_text = "Duración del paso (s). Clip 0 = HOLD."
 	dur_spin.value_changed.connect(_on_beat_field)
 	clip_row.add_child(_spin_row("seg", dur_spin))
 	who_opt = OptionButton.new()
 	who_opt.custom_minimum_size = Vector2(90, Constants.CONTROL_H)
 	who_opt.focus_mode = Control.FOCUS_NONE
-	who_opt.tooltip_text = "Quien: all / speaker / swarm / int."
+	who_opt.tooltip_text = "Quién: all / speaker / swarm / int."
 	for tag in WHO_TAGS:
 		who_opt.add_item(str(tag))
 	who_opt.item_selected.connect(_on_who_tag)
@@ -597,7 +597,7 @@ func _build_ui() -> void:
 	dlg_row = HFlowContainer.new()
 	dlg_row.add_theme_constant_override("h_separation", Constants.ROW_SEP)
 	dlg_row.add_theme_constant_override("v_separation", Constants.ROW_SEP)
-	dlg_row.add_child(_tag("NODO", "Lineas y opciones del nodo."))
+	dlg_row.add_child(_tag("NODO", "Líneas y opciones del nodo."))
 	dlg_node_edit = LineEdit.new()
 	dlg_node_edit.custom_minimum_size = Vector2(70, Constants.CONTROL_H)
 	dlg_node_edit.placeholder_text = "nodo"
@@ -611,11 +611,11 @@ func _build_ui() -> void:
 	dlg_text = LineEdit.new()
 	dlg_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	dlg_text.custom_minimum_size = Vector2(180, Constants.CONTROL_H)
-	dlg_text.placeholder_text = "linea"
+	dlg_text.placeholder_text = "línea"
 	dlg_text.text_changed.connect(_on_dlg_text)
 	dlg_row.add_child(dlg_text)
 	dlg_hold = _make_spin(0.0, 30.0, 0.1, Constants.DEFAULT_LINE_HOLD)
-	dlg_hold.tooltip_text = "Espera tras escribir esta linea, antes de la siguiente."
+	dlg_hold.tooltip_text = "Espera tras escribir esta línea, antes de la siguiente."
 	dlg_hold.value_changed.connect(_on_dlg_hold)
 	dlg_row.add_child(_spin_row("espera", dlg_hold))
 	dlg_tap = CheckBox.new()
@@ -626,7 +626,7 @@ func _build_ui() -> void:
 	dlg_row.add_child(dlg_tap)
 	dlg_hook = CheckBox.new()
 	dlg_hook.text = "Hook"
-	dlg_hook.tooltip_text = ("Linea: la parte en su propio paso en Pasos. Opcion: crea un paso choice; el mismo H comparte ese paso.")
+	dlg_hook.tooltip_text = ("Línea: la parte en su propio paso en Pasos. Opción: crea un paso choice; el mismo H comparte ese paso.")
 	dlg_hook.focus_mode = Control.FOCUS_NONE
 	dlg_hook.toggled.connect(_on_dlg_hook)
 	dlg_row.add_child(dlg_hook)
@@ -637,7 +637,7 @@ func _build_ui() -> void:
 	_set_choice_hook_spin(false)
 	dlg_label = LineEdit.new()
 	dlg_label.custom_minimum_size = Vector2(140, Constants.CONTROL_H)
-	dlg_label.placeholder_text = "opcion"
+	dlg_label.placeholder_text = "opción"
 	dlg_label.text_changed.connect(_on_dlg_label)
 	dlg_row.add_child(dlg_label)
 	dlg_next = LineEdit.new()
@@ -645,10 +645,10 @@ func _build_ui() -> void:
 	dlg_next.placeholder_text = "next"
 	dlg_next.text_changed.connect(_on_dlg_next)
 	dlg_row.add_child(dlg_next)
-	dlg_row.add_child(_text_button("↑L", func(): _move_dlg_line(-1), "Sube la linea."))
-	dlg_row.add_child(_text_button("↓L", func(): _move_dlg_line(1), "Baja la linea."))
-	dlg_row.add_child(_text_button("Borra L", _del_dlg_line, "Borra la linea."))
-	dlg_row.add_child(_text_button("Borra O", _del_dlg_choice, "Borra la opcion."))
+	dlg_row.add_child(_text_button("↑L", func(): _move_dlg_line(-1), "Sube la línea."))
+	dlg_row.add_child(_text_button("↓L", func(): _move_dlg_line(1), "Baja la línea."))
+	dlg_row.add_child(_text_button("Borra L", _del_dlg_line, "Borra la línea."))
+	dlg_row.add_child(_text_button("Borra O", _del_dlg_choice, "Borra la opción."))
 	box.add_child(dlg_row)
 
 	var actions := HFlowContainer.new()
@@ -670,7 +670,7 @@ func _build_ui() -> void:
 	actions.add_child(_text_button("Parar", _stop_preview, "Para el preview."))
 	actions.add_child(_text_button("Reset", _reset_agents, "Posiciones iniciales."))
 	actions.add_child(
-		_text_button("Guardar", _save_json, "Guarda cinematic_lab.json y el arbol de dialogo.")
+		_text_button("Guardar", _save_json, "Guarda cinematic_lab.json y el árbol de diálogo.")
 	)
 	actions.add_child(_text_button("Cargar", _load_json, "Carga el JSON."))
 	(
@@ -689,7 +689,7 @@ func _build_ui() -> void:
 			_text_button(
 				"← .gd",
 				_load_code,
-				"Sustituye el borrador JSON por los pasos que hay ahora en codigo.",
+				"Sustituye el borrador JSON por los pasos que hay ahora en código.",
 			)
 		)
 	)
@@ -2584,7 +2584,7 @@ func _rebuild_dlg_list() -> void:
 		var nchoices := (
 			(node.get("choices", []) as Array).size() if node.get("choices", []) is Array else 0
 		)
-		button.text = "%s  %d lineas  %d opc" % [str(id), nlines, nchoices]
+		button.text = "%s  %d líneas  %d opc" % [str(id), nlines, nchoices]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.custom_minimum_size = Vector2(0, Constants.CINEMATIC_LAB_LIST_ROW_H)
 		button.focus_mode = Control.FOCUS_NONE

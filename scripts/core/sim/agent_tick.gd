@@ -2094,7 +2094,7 @@ func debug_agent_tasks(i: int) -> Array:
 			active = "fun"
 	var rows: Array = [
 		{"id": "food", "label": "COMER", "priority": food_p, "active": active == "food"},
-		{"id": "clean", "label": "BANARSE", "priority": clean_p, "active": active == "clean"},
+		{"id": "clean", "label": "BAÑARSE", "priority": clean_p, "active": active == "clean"},
 		{"id": "fun", "label": "DIVERTIRSE", "priority": fun_p, "active": active == "fun"},
 		{"id": "haul", "label": "ACARREAR", "priority": haul_p, "active": active == "haul"},
 		{"id": "mine", "label": "MINAR", "priority": mine_p, "active": active == "mine"},

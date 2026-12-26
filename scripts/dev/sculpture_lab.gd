@@ -233,7 +233,7 @@ func _build_ui() -> void:
 	built_slider.ticks_on_borders = true
 	built_slider.value_changed.connect(_set_built)
 	rail_box.add_child(built_slider)
-	rail_box.add_child(_label("Barra y linea"))
+	rail_box.add_child(_label("Barra y línea"))
 	var grid := GridContainer.new()
 	grid.columns = 2
 	for row in Constants.SPIN_ROWS:
@@ -277,7 +277,7 @@ func _build_ui() -> void:
 		_text_button(
 			"Guardar",
 			func(): _save(),
-			"Escribe la posicion y el tamano de la barra y la linea en SculptureBar.tscn."
+			"Escribe la posición y el tamaño de la barra y la línea en SculptureBar.tscn."
 		)
 	)
 	actions.add_child(

@@ -167,7 +167,7 @@ What the frames show:
 - **Counted acts** (`SimDiscoveries.count`, `Constants.COUNTED`, saved as `discovery_counts`): 50 apples dropped (`likes_apples`), 25 balls (`likes_balls`), 80 hammer swings (`likes_hammer`), 10 flowers or sculptures placed (`decorations_many`). The reference shows these lines but not the counts; the numbers are ours.
 - **Neglect next to goo:** a thronglet dying of neglect within 24 px of goo also teaches `pollution_death` (goo drains fed, so a pollution death is a neglect death).
 - **Every way to die:** learning all six death discoveries teaches `all_deaths`.
-- **Penned:** the penned check behind the rock thought bubble teaches `trapped` the first time it finds a penned thronglet.
+- **Penned:** the penned check behind the rock thought bubble teaches `trapped` the first time it finds a thronglet that cannot walk a full clear run in any direction.
 - **More counted acts:** 20 washes (`env_repair`), 10 dirty (clean below the seek level) or dead thronglets defleshed (`dirty_kills`).
 - **Resources** (with the slower scan): breaking every standing ore rock, after at least one (`rocks_yield`); trees chopped plus ore rocks broken reaching 80% of those plus the ones standing, from 30 taken (`land_exploited`).
 - **First tool kill:** a rock, axe or deflesh kill also teaches `tools_deadly`.

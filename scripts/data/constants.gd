@@ -797,12 +797,6 @@ const SANDBOX_THRONG_COOL := 8.0
 ## Penned check runs once every this many frames per agent (staggered by slot).
 const PENNED_CHECK_EVERY := 45
 
-## Probe distance in each of the 8 directions for the penned check (< one tile).
-const PENNED_PROBE := 14.0
-
-## Blocked probes (of 8) that count an agent as penned.
-const PENNED_MIN_BLOCKED := 6
-
 ## Max bark bubbles on screen at once (need glyphs plus passive lines).
 const BARKS_MAX := 3
 
@@ -2996,9 +2990,9 @@ const SHOT_HALF_FRAMES := 30
 
 ## Spin rows of the bar panel: layout key, label, min, max, step.
 const SPIN_ROWS := [
-	["line_x", "Linea X", -200.0, 200.0, 0.5],
-	["line_y", "Linea Y", -200.0, 200.0, 0.5],
-	["line_size", "Linea tam.", 1.0, 100.0, 0.5],
+	["line_x", "Línea X", -200.0, 200.0, 0.5],
+	["line_y", "Línea Y", -200.0, 200.0, 0.5],
+	["line_size", "Línea tam.", 1.0, 100.0, 0.5],
 	["bar_x", "Barra X", -200.0, 200.0, 0.5],
 	["bar_y", "Barra Y", -200.0, 200.0, 0.5],
 	["bar_w", "Barra ancho", 4.0, 300.0, 0.5],
@@ -3651,6 +3645,7 @@ const FIRST_PLACED_TALK := {
 ## - "when": what the game must reach before it opens (SimStory._met), with "n" or "kind".
 ## - "wait": seconds of play after the previous beat before it may open.
 ##   The hello beat counts that wait only after the hammer is unlocked.
+##   The care beat counts that wait only after the first tree is chopped.
 ## - "nags": reminder talks [{"event", "t"}] opened while the beat waits, "t" seconds in.
 ## - "skip": seconds of waiting after which the beat passes without its talk.
 ## - "then": what happens once its talk is answered (SimStory._act).
@@ -3665,7 +3660,13 @@ const BEATS := [
 		"wait": 40.0,
 		"then": "grant_axe",
 	},
-	{"id": "care", "event": "what_is_care", "when": "unlocked", "kind": "axe"},
+	{
+		"id": "care",
+		"event": "what_is_care",
+		"when": "trees",
+		"n": 1,
+		"wait": 40.0,
+	},
 	{"id": "monolith", "event": "story_monolith", "when": "monolith", "n": 1},
 	{
 		"id": "bug",
@@ -4093,7 +4094,7 @@ const MASK_LABELS := [
 
 ## Human labels for each fill type id in FILL_IDS.
 const FILL_LABELS := {
-	"fill_solid": "RELLENO SOLIDO",
+	"fill_solid": "RELLENO SÓLIDO",
 	"fill_outer_se": "RELLENO ESQ SE",
 	"fill_outer_sw": "RELLENO ESQ SW",
 	"fill_outer_nw": "RELLENO ESQ NW",
@@ -5910,9 +5911,9 @@ const TOOL_INFO := [
 	{
 		"tool": Catalog.TOOL_BALL,
 		"unlock": "ball",
-		"label": "BALON",
+		"label": "BALÓN",
 		"icon": Catalog.ICON_BALL,
-		"hint": "EL BALON ENTRETIENE A POCOS A LA VEZ."
+		"hint": "EL BALÓN ENTRETIENE A POCOS A LA VEZ."
 	},
 	{
 		"tool": Catalog.TOOL_SPONGE,
@@ -5926,14 +5927,14 @@ const TOOL_INFO := [
 		"unlock": "axe",
 		"label": "HACHA",
 		"icon": Catalog.ICON_AXE,
-		"hint": "MANTEN SOBRE UN ARBOL. CARGA Y TALA. MATA MULTIS CERCA."
+		"hint": "MANTÉN SOBRE UN ÁRBOL. CARGA Y TALA. MATA MULTIS CERCA."
 	},
 	{
 		"tool": Catalog.TOOL_HAMMER,
 		"unlock": "hammer",
 		"label": "MARTILLO",
 		"icon": Catalog.ICON_HAMMER,
-		"hint": "MANTEN SOBRE TOCON, ROCA O ESTRUCTURA. CARGA Y PICA."
+		"hint": "MANTÉN SOBRE TOCÓN, ROCA O ESTRUCTURA. CARGA Y PICA."
 	},
 	{
 		"tool": Catalog.TOOL_BUG,
@@ -5947,21 +5948,21 @@ const TOOL_INFO := [
 		"unlock": "pickaxe",
 		"label": "PICO",
 		"icon": Catalog.ICON_PICK,
-		"hint": "MANTEN: CARGA Y ROMPE ROCAS Y TOCONES DEL ÁREA. NO MATA MULTIS."
+		"hint": "MANTÉN: CARGA Y ROMPE ROCAS Y TOCONES DEL ÁREA. NO MATA MULTIS."
 	},
 	{
 		"tool": Catalog.TOOL_SAW,
 		"unlock": "chainsaw",
 		"label": "MOTOSIERRA",
 		"icon": Catalog.ICON_SAW,
-		"hint": "MANTEN: VE EL ÁREA, CARGA Y TALA TODO. MATA MULTIS."
+		"hint": "MANTÉN: VE EL ÁREA, CARGA Y TALA TODO. MATA MULTIS."
 	},
 	{
 		"tool": Catalog.TOOL_GRAB,
 		"unlock": "grabber",
 		"label": "MANO",
 		"icon": Catalog.ICON_GRAB,
-		"hint": "MANTEN: CARGA, JUNTA LO DEL SUELO Y MUEVELO. AL SOLTAR SE ESPARCE."
+		"hint": "MANTÉN: CARGA, JUNTA LO DEL SUELO Y MUÉVELO. AL SOLTAR SE ESPARCE."
 	},
 	{
 		"tool": Catalog.TOOL_MOP,
@@ -6011,9 +6012,9 @@ const BUILD_INFO := {
 	{
 		"unlock": "bathtub",
 		"wood": 0,
-		"label": "BANERA",
+		"label": "BAÑERA",
 		"icon": Catalog.ICON_TUB,
-		"title": "Banera",
+		"title": "Bañera",
 		"blurb": "Limpia a quien se mete",
 		"blocks": true
 	},
@@ -6081,9 +6082,9 @@ const BUILD_INFO := {
 	{
 		"unlock": "factory",
 		"wood": 0,
-		"label": "FABRICA",
+		"label": "FÁBRICA",
 		"icon": Catalog.ICON_FACTORY,
-		"title": "Fabrica",
+		"title": "Fábrica",
 		"blurb": "Convierte el mineral en gemas",
 		"active": true,
 		"goo": true,
@@ -6094,9 +6095,9 @@ const BUILD_INFO := {
 	{
 		"unlock": "factory2",
 		"wood": 4,
-		"label": "FABRICA II",
+		"label": "FÁBRICA II",
 		"icon": Catalog.ICON_FACTORY2,
-		"title": "Fabrica II",
+		"title": "Fábrica II",
 		"blurb": "Convierte el mineral en gemas a mayor velocidad",
 		"active": true,
 		"goo": true,

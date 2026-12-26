@@ -68,7 +68,7 @@ func open() -> void:
 	_paint()
 	_set_status(
 		(
-			"PEN · arboles %d · rocas %d · puerta %d"
+			"PEN · árboles %d · rocas %d · puerta %d"
 			% [
 				StarterPenTune.points_of(cfg, KIND_TREE).size(),
 				StarterPenTune.points_of(cfg, KIND_ROCK).size(),
@@ -143,10 +143,10 @@ func _build_ui() -> void:
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.text = (
 		"Click = poner uno, derecho = quitar. "
-		+ "GUARDAR → starter_pen.json. Vacio en juego = anillo procedural."
+		+ "GUARDAR → starter_pen.json. Vacío en juego = anillo procedural."
 	)
 	rail_box.add_child(hint)
-	for row in [[KIND_TREE, "Arbol"], [KIND_ROCK, "Roca"], [KIND_GATE, "Puerta"]]:
+	for row in [[KIND_TREE, "Árbol"], [KIND_ROCK, "Roca"], [KIND_GATE, "Puerta"]]:
 		var button := Button.new()
 		button.text = str(row[1])
 		button.focus_mode = Control.FOCUS_NONE
@@ -175,7 +175,7 @@ func _build_ui() -> void:
 	actions.add_child(_text_button("Guardar", _save, "Escribe starter_pen.json."))
 	actions.add_child(_text_button("Cargar", _load, "Lee starter_pen.json."))
 	actions.add_child(_text_button("Vaciar", _clear_kind, "Borra el tipo activo."))
-	actions.add_child(_text_button("Vaciar todo", _clear_all, "Borra arboles, rocas y puerta."))
+	actions.add_child(_text_button("Vaciar todo", _clear_all, "Borra árboles, rocas y puerta."))
 	actions.add_child(
 		_text_button("Reiniciar mapa", _reset_lab_island_ui, "Isla inicial limpia (sin props).")
 	)
@@ -291,13 +291,13 @@ func _remove_near(local: Vector2) -> void:
 func _clear_kind() -> void:
 	cfg[kind] = []
 	_paint()
-	_set_status("%s vacio" % kind)
+	_set_status("%s vacío" % kind)
 
 
 func _clear_all() -> void:
 	cfg = StarterPenTune.defaults()
 	_paint()
-	_set_status("Vacio · click para poner")
+	_set_status("Vacío · click para poner")
 
 
 func _capture_procedural() -> void:
@@ -309,7 +309,7 @@ func _capture_procedural() -> void:
 		"gate": _pack_points(layout.gate),
 	}
 	_paint()
-	_set_status("Capturado · arboles %d · puerta %d" % [layout.trees.size(), layout.gate.size()])
+	_set_status("Capturado · árboles %d · puerta %d" % [layout.trees.size(), layout.gate.size()])
 
 
 func _save() -> void:
@@ -322,7 +322,7 @@ func _load() -> void:
 	_paint()
 	_set_status(
 		(
-			"Cargado · arboles %d · rocas %d · puerta %d"
+			"Cargado · árboles %d · rocas %d · puerta %d"
 			% [
 				StarterPenTune.points_of(cfg, KIND_TREE).size(),
 				StarterPenTune.points_of(cfg, KIND_ROCK).size(),

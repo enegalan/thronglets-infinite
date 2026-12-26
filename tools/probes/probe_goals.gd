@@ -70,7 +70,7 @@ func _check_ladder(sim) -> void:
 	if sim.building_sim.has_building(Catalog.BLD_TUB):
 		errors.append("starter world already has a bathtub")
 	var tub: String = sim.dialogue.goal_line()
-	if tub != "CONSTRUYE UNA BANERA":
+	if tub != "CONSTRUYE UNA BAÑERA":
 		errors.append("build tub is '%s'" % tub)
 	sim.world_entities._add_building(Catalog.BLD_TUB, 256.0, 256.0)
 	sim.unlocks["apple_tree"] = true
@@ -81,12 +81,12 @@ func _check_ladder(sim) -> void:
 	sim.unlocks["axe"] = true
 	sim.trees_chopped = 0
 	var chop: String = sim.dialogue.goal_line()
-	if chop != "TALA UN ARBOL CON EL HACHA":
+	if chop != "TALA UN ÁRBOL CON EL HACHA":
 		errors.append("chop tree is '%s'" % chop)
 	sim.trees_chopped = 1
 	sim.stumps_cleared = 0
 	var stump: String = sim.dialogue.goal_line()
-	if stump != "QUITA EL TOCON CON EL MARTILLO":
+	if stump != "QUITA EL TOCÓN CON EL MARTILLO":
 		errors.append("clear stump is '%s'" % stump)
 	sim.stumps_cleared = 1
 	sim.sandbox_mode = true

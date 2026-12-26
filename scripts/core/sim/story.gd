@@ -84,8 +84,10 @@ func tick(delta: float) -> void:
 		elif asked_t >= Constants.LOST_TALK_T and not _talk_waiting(event):
 			_finish()
 		return
-	# Hello waits 40 s after the hammer, not from the moment the beat starts.
-	if str(b.get("id", "")) == "hello" and not reask:
+	# Hello waits 40 s after the hammer, care 40 s after the first tree,
+	# not from the moment the beat starts.
+	var beat_id := str(b.get("id", ""))
+	if (beat_id == "hello" or beat_id == "care") and not reask:
 		if not _met(b):
 			return
 		if not armed:

@@ -33,7 +33,7 @@
         {"who": "them", "text": "A fin de cuentas, el propósito del creador es que aprendamos de ti."}
       ],
       "choices": [
-        {"label": "¿De quien hizo su programación? Quienquiera que sea.", "next": "n_creator", "moral": 1},
+        {"label": "¿De quién hizo su programación? Quienquiera que sea.", "next": "n_creator", "moral": 1},
         {"label": "¿Instrucciones de su dios?", "next": "n_god", "moral": 1},
         {"label": "Ah, esto se está poniendo intenso. Dejémoslo así.", "next": "n_skip", "moral": 0}
       ]
@@ -44,7 +44,7 @@
         {"who": "them", "text": "A fin de cuentas, el propósito del creador es que aprendamos de ti."}
       ],
       "choices": [
-        {"label": "¿De quien hizo su programación? Quienquiera que sea.", "next": "n_creator", "moral": 1},
+        {"label": "¿De quién hizo su programación? Quienquiera que sea.", "next": "n_creator", "moral": 1},
         {"label": "¿Instrucciones de su dios?", "next": "n_god", "moral": 1},
         {"label": "Ah, esto se está poniendo intenso. Dejémoslo así.", "next": "n_skip", "moral": 0}
       ]

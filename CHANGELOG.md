@@ -4,6 +4,11 @@
 
 ### 2026-12-26
 
+- The care talk waits until the first tree is chopped, then 40 s of play. It no longer opens as soon as the hello talk ends.
+- Answering the last care question closes the wood-frame cinematic. The talk no longer stays open after the final reply.
+- `>> data == {name} no se decide` waits until the answers have been on screen for 25 s. Time spent on the talk cinematic or its lines no longer counts.
+- The trapped discovery waits until a thronglet cannot walk out. A gap by trees, rocks or the shore no longer teaches it.
+- The save icon appears next to the menu button when the game saves.
 - Totems and flowers are decoration only. A totem no longer raises fun.
 
 ### 2026-12-25

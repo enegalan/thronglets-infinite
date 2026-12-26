@@ -3835,7 +3835,7 @@ func build_asset_shot() -> void:
 	quote.custom_minimum_size = Vector2(540, 70)
 	quote.add_theme_font_size_override("font_size", 16)
 	var line := LineBook.line_for("shot_check")
-	quote.text = line if line != "" else "SIN LINEA"
+	quote.text = line if line != "" else "SIN LÍNEA"
 	margin.add_child(quote)
 	root.add_child(panel)
 	var faces := ["base", "happy", "cry", "suspicious", "freak", "trance"]

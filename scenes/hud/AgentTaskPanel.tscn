@@ -48,7 +48,7 @@ text = "> COMER         18.0"
 
 [node name="TaskRowClean" parent="body" instance=ExtResource("1_row")]
 layout_mode = 2
-text = "  BANARSE        4.0"
+text = "  BAÑARSE        4.0"
 
 [node name="TaskRowFun" parent="body" instance=ExtResource("1_row")]
 layout_mode = 2

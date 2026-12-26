@@ -35,7 +35,7 @@
           "moral": 0
         },
         {
-          "label": "¿Como... dinosaurios?",
+          "label": "¿Cómo... dinosaurios?",
           "next": "n_bones",
           "moral": 1
         }

@@ -1,7 +1,8 @@
 extends SceneTree
 
 ## Headless check of discoveries: catalog rows, tree learn keys, learning once, the
-## death, milestone and counted-act hooks, dialogue choices, and save round trip.
+## death, milestone and counted-act hooks, penned thronglets, dialogue choices, and
+## save round trip.
 
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
@@ -50,6 +51,8 @@ func _run() -> void:
 	_check_resources(sim)
 	_check_choice(sim)
 	_check_hello_help(sim)
+	_check_hesitate_clock(sim)
+	_check_trapped(sim)
 	_check_save(sim)
 	if errors.is_empty():
 		print("PROBE OK discoveries")
@@ -299,6 +302,119 @@ func _check_choice(sim) -> void:
 		errors.append("care talk choice did not teach love_makes_love")
 	sim.modal = {}
 	sim.frozen = false
+
+
+## The hesitate clock starts when choices appear, not when the talk cinematic opens.
+func _check_hesitate_clock(sim) -> void:
+	sim.discoveries.reset()
+	sim.modal = {}
+	sim.talk_pending = {}
+	sim.gaze_queue.clear()
+	sim.frozen = false
+	sim.testing = false
+	sim.dialogue._open_talk_modal("story_hello", {})
+	if str(sim.modal.get("phase", "")) == "choices":
+		errors.append("hello cinematic opened on its choices")
+	if sim.modal.has("asked_ms"):
+		errors.append("the hesitate clock started before the hello choices")
+	sim.dialogue._scene_finish_lines()
+	if str(sim.modal.get("phase", "")) != "choices":
+		errors.append("hello cinematic did not reach its choices")
+	sim.dialogue.choose(0)
+	if bool(sim.learned.get("unsure", false)):
+		errors.append("a prompt hello answer taught unsure")
+	sim.dialogue._scene_finish_lines()
+	sim.modal["asked_ms"] = Time.get_ticks_msec() - int(Constants.HESITATE_T * 1000.0) - 100
+	sim.dialogue.choose(0)
+	if not bool(sim.learned.get("unsure", false)):
+		errors.append("waiting on the hello choices did not teach unsure")
+	sim.modal = {}
+	sim.talk_pending = {}
+	sim.gaze_queue.clear()
+	sim.frozen = false
+	sim.testing = true
+	sim.discoveries.reset()
+	sim.dialogue._open_talk_modal("what_is_care", {})
+	sim.modal["asked_ms"] = Time.get_ticks_msec() - int(Constants.HESITATE_T * 1000.0) - 100
+	sim.dialogue.choose(0)
+	if not bool(sim.learned.get("unsure", false)):
+		errors.append("waiting on a talk choice did not teach unsure")
+	sim.modal = {}
+	sim.frozen = false
+
+
+## A boxed-in thronglet teaches trapped; a corridor or shore gap that still walks does not.
+func _check_trapped(sim) -> void:
+	sim.discoveries.reset()
+	sim.learned.erase("trapped")
+	var origin := Vector2i(14, 14)
+	_clear_pad(sim, origin, 4)
+	var mid: Vector2 = Catalog.cell_world(origin)
+	var id: int = sim.world_entities._push_slot(mid.x, mid.y, 80.0, 80.0, 80.0, 0.0)
+	if id < 0:
+		errors.append("could not add a thronglet for the trapped check")
+		return
+	var lane: Array = []
+	for ox in range(-3, 4):
+		for oy in [-1, 1]:
+			var spot: Vector2 = Catalog.cell_world(origin + Vector2i(ox, oy))
+			lane.append(sim.world_entities._add_pen_feature(Catalog.FEAT_TREE, spot.x, spot.y))
+	_sample_penned(sim, id)
+	if sim.dialogue._is_penned(id):
+		errors.append("a thronglet in a walkable corridor counted as penned")
+	if bool(sim.learned.get("trapped", false)):
+		errors.append("a walkable corridor taught trapped")
+	_kill_feats(lane)
+	_clear_pad(sim, origin, 4)
+	sim.pos_x[id] = mid.x
+	sim.pos_y[id] = mid.y
+	var trees: Array = []
+	for ox in range(-1, 2):
+		for oy in range(-1, 2):
+			if ox == 0 and oy == 0:
+				continue
+			var tree_at: Vector2 = Catalog.cell_world(origin + Vector2i(ox, oy))
+			trees.append(
+				sim.world_entities._add_pen_feature(Catalog.FEAT_TREE, tree_at.x, tree_at.y)
+			)
+	_sample_penned(sim, id)
+	if not sim.dialogue._is_penned(id):
+		errors.append("a thronglet boxed in by trees was not penned")
+	if not bool(sim.learned.get("trapped", false)):
+		errors.append("a boxed-in thronglet did not teach trapped")
+	_kill_feats(trees)
+	_clear_pad(sim, origin, 4)
+
+
+## Forces the staggered penned sample and the thought-icon learn path.
+func _sample_penned(sim, i: int) -> void:
+	sim.world_entities._ensure_agent_timers(i)
+	sim.penned_flag[i] = 0
+	sim.frame_i = 0
+	while posmod(sim.frame_i + i, Constants.PENNED_CHECK_EVERY) != 0:
+		sim.frame_i += 1
+	sim.dialogue._thought_icon(i)
+
+
+## Clears features on a square pad and paints grass so enclosure trees can plant.
+func _clear_pad(sim, origin: Vector2i, half: int) -> void:
+	for oy in range(-half, half + 1):
+		for ox in range(-half, half + 1):
+			var key := Vector2i(origin.x + ox, origin.y + oy)
+			if sim.feature_cell.has(key):
+				var fid: int = int(sim.feature_cell[key])
+				var feat: Dictionary = sim.feature_by_id.get(fid, {})
+				if not feat.is_empty():
+					feat.dead = true
+				sim.feature_cell.erase(key)
+			sim.collision._set_world_cell(key.x, key.y, Catalog.TILE_GRASS, true)
+
+
+## Marks planted test features dead.
+func _kill_feats(feats: Array) -> void:
+	for feat in feats:
+		if feat is Dictionary and not feat.is_empty():
+			feat.dead = true
 
 
 ## Learned discoveries survive a save and load.

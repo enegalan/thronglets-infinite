@@ -205,7 +205,7 @@ func _build_ui() -> void:
 	edit.add_child(iso_preview)
 
 	tile_spin = _spin(0, Constants.PATH_TILE_COUNT - 1, 1, true)
-	tile_spin.tooltip_text = "Indice del tile en tiles/path (0..14)"
+	tile_spin.tooltip_text = "Índice del tile en tiles/path (0..14)"
 	flip_h = CheckBox.new()
 	flip_h.text = "H"
 	flip_h.focus_mode = Control.FOCUS_NONE
@@ -238,7 +238,7 @@ func _build_ui() -> void:
 	actions.add_child(_btn("EFFECTS", func(): bench._show_effects()))
 	actions.add_child(_btn("LAB TIOVIVO", func(): bench._show_lab()))
 	actions.add_child(_btn("LAB ISLA", func(): bench._show_island_lab()))
-	actions.add_child(_btn("MENU", main.dev_client.leave_bench))
+	actions.add_child(_btn("MENÚ", main.dev_client.leave_bench))
 	status_label = Label.new()
 	status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

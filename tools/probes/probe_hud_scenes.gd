@@ -51,6 +51,11 @@ func _run() -> void:
 	var focus_overlay: CanvasItem = checks["focus_overlay"] as CanvasItem
 	if focus_overlay != null and not focus_overlay.visible:
 		failed.append("focus_overlay_hidden")
+	var save_icon: Control = checks["save_icon"] as Control
+	var ui_root: Control = main.get_node_or_null("UI/Root") as Control
+	if save_icon != null and ui_root != null:
+		if save_icon.anchor_left < 0.99 or save_icon.position.x < ui_root.size.x * 0.5:
+			failed.append("save_icon_not_right")
 	if not failed.is_empty():
 		push_error("probe_hud_scenes FAIL missing=%s" % ",".join(failed))
 		quit(1)

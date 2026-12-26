@@ -1368,7 +1368,7 @@ func _build_ui() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 2)
 	var hint := Label.new()
-	hint.text = "SHIFT+CLICK MULTI. SHIFT+CMD+CLICK RANGO. LOS CAMBIOS VAN A TODOS. SAVE ESCRIBE prop_tune, throng_tune, anim_tune Y effect_tune. RX/RY ES LA ELIPSE DE INTERACCION. AX/AY MUEVE EL SPRITE ACTIVE (CASA/TEATRO). ACTIVE PREVISUALIZA ESA VERSION."
+	hint.text = "SHIFT+CLICK MULTI. SHIFT+CMD+CLICK RANGO. LOS CAMBIOS VAN A TODOS. SAVE ESCRIBE prop_tune, throng_tune, anim_tune Y effect_tune. RX/RY ES LA ELIPSE DE INTERACCIÓN. AX/AY MUEVE EL SPRITE ACTIVE (CASA/TEATRO). ACTIVE PREVISUALIZA ESA VERSIÓN."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.max_lines_visible = 3
 	hint.tooltip_text = hint.text
@@ -1394,15 +1394,15 @@ func _build_ui() -> void:
 	rot_box = _spin(-Constants.ROT_MAX, Constants.ROT_MAX, 1)
 	grid_x.tooltip_text = "Celdas que ocupa en X"
 	grid_y.tooltip_text = "Celdas que ocupa en Y"
-	reach_x.tooltip_text = "Eje X de la elipse de interaccion (pixeles de mundo). Los thronglets se acercan por este anillo."
-	reach_y.tooltip_text = "Eje Y de la elipse de interaccion (pixeles de mundo). Los thronglets se acercan por este anillo."
+	reach_x.tooltip_text = "Eje X de la elipse de interacción (píxeles de mundo). Los thronglets se acercan por este anillo."
+	reach_y.tooltip_text = "Eje Y de la elipse de interacción (píxeles de mundo). Los thronglets se acercan por este anillo."
 	scale_box.tooltip_text = "Escala del sprite"
 	off_x.tooltip_text = "Offset X. Con ACTIVE OFF: sprite idle. Con ACTIVE ON: solo el sprite occupied."
 	off_y.tooltip_text = "Offset Y. Con ACTIVE OFF: sprite idle. Con ACTIVE ON: solo el sprite occupied."
 	active_x.tooltip_text = "Offset X solo del sprite active/ocupado (mismo valor que X con ACTIVE ON)."
 	active_y.tooltip_text = "Offset Y solo del sprite active/ocupado (mismo valor que Y con ACTIVE ON)."
-	z_box.tooltip_text = "Orden. Mas alto queda delante. En el monolito es el z_index."
-	rot_box.tooltip_text = "Rotacion en grados. Positivo gira a la derecha, alrededor del ancla."
+	z_box.tooltip_text = "Orden. Más alto queda delante. En el monolito es el z_index."
+	rot_box.tooltip_text = "Rotación en grados. Positivo gira a la derecha, alrededor del ancla."
 	_pair(metrics, "GX", grid_x)
 	_pair(metrics, "GY", grid_y)
 	_pair(metrics, "RX", reach_x)
@@ -1422,7 +1422,7 @@ func _build_ui() -> void:
 	quit_button = _text_button("QUITAR", _remove_selected)
 	actions.add_child(quit_button)
 	active_button = _text_button("ACTIVE", _toggle_active_preview)
-	active_button.tooltip_text = "Mostrar la version occupied/active del edificio (casa, lujo, teatro)"
+	active_button.tooltip_text = "Mostrar la versión occupied/active del edificio (casa, lujo, teatro)"
 	actions.add_child(active_button)
 	actions.add_child(_text_button("SAVE & RESTART", _save_restart))
 	actions.add_child(_text_button("ANIM", _show_throng))
@@ -1434,7 +1434,7 @@ func _build_ui() -> void:
 	actions.add_child(_text_button("LAB ESCENA", _show_cinematic_lab))
 	actions.add_child(_text_button("LAB PEN", _show_starter_pen_lab))
 	actions.add_child(_text_button("LAB ESCULTURA", _show_sculpture_lab))
-	actions.add_child(_text_button("MENU", main.dev_client.leave_bench))
+	actions.add_child(_text_button("MENÚ", main.dev_client.leave_bench))
 	status = Label.new()
 	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -1916,11 +1916,11 @@ func _build_throng_ui(theme: Theme, root: Control) -> void:
 	throng_x = _spin(-Constants.TUNE_OFFSET_MAX, Constants.TUNE_OFFSET_MAX, 1)
 	throng_y = _spin(-Constants.TUNE_OFFSET_MAX, Constants.TUNE_OFFSET_MAX, 1)
 	throng_rot = _spin(-Constants.ROT_MAX, Constants.ROT_MAX, 1)
-	fps_box.tooltip_text = "Fotogramas por segundo. Un frame, mitosis y el bano no guardan fps."
+	fps_box.tooltip_text = "Fotogramas por segundo. Un frame, mitosis y el baño no guardan fps."
 	throng_scale.tooltip_text = "Escala. Aplica a frames/clips seleccionados."
 	throng_x.tooltip_text = "Offset X. Aplica a frames/clips seleccionados."
 	throng_y.tooltip_text = "Offset Y. Aplica a frames/clips seleccionados."
-	throng_rot.tooltip_text = "Rotacion. Aplica a frames/clips seleccionados. Positivo gira a la derecha."
+	throng_rot.tooltip_text = "Rotación. Aplica a frames/clips seleccionados. Positivo gira a la derecha."
 	_pair(metrics, "FPS", fps_box)
 	_pair(metrics, "SC", throng_scale)
 	_pair(metrics, "X", throng_x)
@@ -1945,7 +1945,7 @@ func _build_throng_ui(theme: Theme, root: Control) -> void:
 	mirror_button = _text_button("ESPEJO", _toggle_mirror)
 	actions.add_child(mirror_button)
 	all_button = _text_button("TODOS", _toggle_all)
-	all_button.tooltip_text = "Copia escala, posicion y rotacion a cada fotograma del clip activo. Con varios clips, a todos."
+	all_button.tooltip_text = "Copia escala, posición y rotación a cada fotograma del clip activo. Con varios clips, a todos."
 	actions.add_child(all_button)
 	actions.add_child(_text_button("RESET", _reset_clip))
 	actions.add_child(_text_button("SAVE & RESTART", _save_restart))
@@ -1958,7 +1958,7 @@ func _build_throng_ui(theme: Theme, root: Control) -> void:
 	actions.add_child(_text_button("LAB ESCENA", _show_cinematic_lab))
 	actions.add_child(_text_button("LAB PEN", _show_starter_pen_lab))
 	actions.add_child(_text_button("LAB ESCULTURA", _show_sculpture_lab))
-	actions.add_child(_text_button("MENU", main.dev_client.leave_bench))
+	actions.add_child(_text_button("MENÚ", main.dev_client.leave_bench))
 	throng_status = Label.new()
 	throng_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	throng_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -2016,7 +2016,7 @@ func _build_effect_ui(theme: Theme, root: Control) -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 2)
 	var hint := Label.new()
-	hint.text = "PREVIEW EN VIVO. CLIP/FX/MOTION AQUI. FRAMES FINOS EN ANIM. SPACE PAUSA. SAVE ESCRIBE effect_tune.json."
+	hint.text = "PREVIEW EN VIVO. CLIP/FX/MOTION AQUÍ. FRAMES FINOS EN ANIM. SPACE PAUSA. SAVE ESCRIBE effect_tune.json."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(hint)
 	effect_name = Label.new()
@@ -2051,7 +2051,7 @@ func _build_effect_ui(theme: Theme, root: Control) -> void:
 	actions.add_child(_text_button("LAB ESCENA", _show_cinematic_lab))
 	actions.add_child(_text_button("LAB PEN", _show_starter_pen_lab))
 	actions.add_child(_text_button("LAB ESCULTURA", _show_sculpture_lab))
-	actions.add_child(_text_button("MENU", main.dev_client.leave_bench))
+	actions.add_child(_text_button("MENÚ", main.dev_client.leave_bench))
 	effect_status = Label.new()
 	effect_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	effect_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -3334,7 +3334,7 @@ func _clip_title() -> String:
 	elif selected_frames.size() > 1:
 		title += "  +%d FRAMES" % (selected_frames.size() - 1)
 	if clip_name == BATH_CLIP:
-		return title + "  + BANERA"
+		return title + "  + BAÑERA"
 	if clip_name == RIDE_CLIP:
 		return title + "  + TIOVIVO"
 	return title
@@ -4039,7 +4039,7 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 	root.add_child(lab_rail)
 
 	var hint := Label.new()
-	hint.text = "CLICK: selecciona/mueve thronglet o tiovivo. CLICK vacio: mueve tiovivo. SHIFT+CLICK: añade thronglet. DEL: borra. SPACE: pausa. Config guarda en dev/tiovivo_lab.json."
+	hint.text = "CLICK: selecciona/mueve thronglet o tiovivo. CLICK vacío: mueve tiovivo. SHIFT+CLICK: añade thronglet. DEL: borra. SPACE: pausa. Config guarda en dev/tiovivo_lab.json."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(hint)
 
@@ -4072,10 +4072,10 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 		0.0,
 		80.0,
 		0.5,
-		"Distancia entre plazas montadas (separacion entre thronglets)"
+		"Distancia entre plazas montadas (separación entre thronglets)"
 	)
 	_lab_add_spin(
-		v, "SLOTS", "carousel", "slots", 1, Constants.LAB_COUNT_MAX, 1, "Numero de plazas", true
+		v, "SLOTS", "carousel", "slots", 1, Constants.LAB_COUNT_MAX, 1, "Número de plazas", true
 	)
 	_lab_add_spin(
 		v, "GIRO", "carousel", "spin_speed", -12.0, 12.0, 0.1, "Velocidad de giro (rad/s)"
@@ -4088,7 +4088,7 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 		-Constants.ROT_MAX,
 		Constants.ROT_MAX,
 		5,
-		"Angulo base de las plazas (puntos concretos sobre el carrusel)"
+		"Ángulo base de las plazas (puntos concretos sobre el carrusel)"
 	)
 	_lab_add_option(
 		v,
@@ -4106,7 +4106,7 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 		-8,
 		8,
 		1,
-		"Ajuste de frame direccional del thronglet (0-7) segun su posicion en el carrusel",
+		"Ajuste de frame direccional del thronglet (0-7) según su posición en el carrusel",
 		true
 	)
 	_lab_add_toggle(
@@ -4114,13 +4114,13 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 		"DIR GIRO",
 		"carousel",
 		"sprite_dir_follow",
-		"Cambiar sprite segun gira en el carrusel (si no, sprite fijo por plaza)"
+		"Cambiar sprite según gira en el carrusel (si no, sprite fijo por plaza)"
 	)
 	_lab_add_spin(
-		v, "STAY", "carousel", "min_stay", 0.0, 60.0, 0.5, "Permanencia minima montado (s)"
+		v, "STAY", "carousel", "min_stay", 0.0, 60.0, 0.5, "Permanencia mínima montado (s)"
 	)
 	_lab_add_spin(
-		v, "FUN/s", "carousel", "ride_fun_rate", 0.0, 20.0, 0.25, "Diversion por segundo montado"
+		v, "FUN/s", "carousel", "ride_fun_rate", 0.0, 20.0, 0.25, "Diversión por segundo montado"
 	)
 	_lab_add_spin(
 		v,
@@ -4130,10 +4130,10 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 		0.0,
 		Constants.NEED_MAX,
 		1.0,
-		"Diversion objetivo para bajar"
+		"Diversión objetivo para bajar"
 	)
 
-	v.add_child(_lab_section("SINCRONIZACION"))
+	v.add_child(_lab_section("SINCRONIZACIÓN"))
 	_lab_add_option(
 		v,
 		"MODO",
@@ -4150,7 +4150,7 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 		0.0,
 		Constants.LAB_TIME_MAX,
 		Constants.LAB_TIME_STEP,
-		"Intervalo minimo entre entradas (s)"
+		"Intervalo mínimo entre entradas (s)"
 	)
 	_lab_add_spin(
 		v, "OLEADA", "sync", "wave_size", 1, Constants.LAB_COUNT_MAX, 1, "Entradas por oleada", true
@@ -4173,7 +4173,7 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 		1,
 		Constants.LAB_COUNT_MAX,
 		1,
-		"Maximo abordando a la vez",
+		"Máximo abordando a la vez",
 		true
 	)
 	_lab_add_spin(
@@ -4199,10 +4199,10 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 		20.0,
 		240.0,
 		5.0,
-		"Radio de aparicion alrededor del tiovivo"
+		"Radio de aparición alrededor del tiovivo"
 	)
 	_lab_add_spin(
-		v, "FUN0", "spawn", "initial_fun", 0.0, Constants.NEED_MAX, 5.0, "Diversion inicial"
+		v, "FUN0", "spawn", "initial_fun", 0.0, Constants.NEED_MAX, 5.0, "Diversión inicial"
 	)
 
 	var spawn_row := HBoxContainer.new()
@@ -4240,7 +4240,7 @@ func _build_lab_ui(theme: Theme, root: Control) -> void:
 	actions.add_child(_text_button("LAB ESCENA", _show_cinematic_lab))
 	actions.add_child(_text_button("LAB PEN", _show_starter_pen_lab))
 	actions.add_child(_text_button("LAB ESCULTURA", _show_sculpture_lab))
-	actions.add_child(_text_button("MENU", main.dev_client.leave_bench))
+	actions.add_child(_text_button("MENÚ", main.dev_client.leave_bench))
 	lab_status = Label.new()
 	lab_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lab_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

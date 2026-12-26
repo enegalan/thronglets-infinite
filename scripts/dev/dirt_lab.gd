@@ -203,7 +203,7 @@ func _build_ui() -> void:
 	actions.add_child(_text_button("LAB ISLA", bench._show_island_lab))
 	actions.add_child(_text_button("LAB ESCENA", bench._show_cinematic_lab))
 	actions.add_child(_text_button("LAB PEN", bench._show_starter_pen_lab))
-	actions.add_child(_text_button("MENU", main.dev_client.leave_bench))
+	actions.add_child(_text_button("MENÚ", main.dev_client.leave_bench))
 	status_label = Label.new()
 	status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

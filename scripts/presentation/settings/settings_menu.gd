@@ -509,7 +509,7 @@ func settings_achievements() -> void:
 ## Credits text page.
 func settings_credits() -> void:
 	clear_body(settings_body)
-	settings_body.add_child(SettingsWidgets.settings_label("CREDITOS", ui_assets))
+	settings_body.add_child(SettingsWidgets.settings_label("CRÉDITOS", ui_assets))
 	settings_body.add_child(SettingsWidgets.settings_label("Night School Studio", ui_assets))
 	settings_body.add_child(SettingsWidgets.settings_label("Thronglets: Infinite", ui_assets))
 	settings_body.add_child(

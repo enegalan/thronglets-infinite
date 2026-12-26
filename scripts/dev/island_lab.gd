@@ -156,7 +156,7 @@ func _build_ui() -> void:
 		400.0,
 		-1,
 		false,
-		"Radio base de la costa en px (tier 0). Mayor = isla mas grande."
+		"Radio base de la costa en px (tier 0). Mayor = isla más grande."
 	)
 	_add_spin(
 		list,
@@ -180,7 +180,7 @@ func _build_ui() -> void:
 		120.0,
 		-1,
 		false,
-		"Margen en px alrededor del disco para decidir que chunks reciben reglas de isla."
+		"Margen en px alrededor del disco para decidir qué chunks reciben reglas de isla."
 	)
 
 	_section(list, "WOBBLE")
@@ -196,7 +196,7 @@ func _build_ui() -> void:
 			20.0,
 			i,
 			false,
-			"Frecuencia del lobulo %d de costa (mas alto = mas lobulos / irregularidad)." % lobe
+			"Frecuencia del lóbulo %d de costa (más alto = más lóbulos / irregularidad)." % lobe
 		)
 		_add_spin(
 			list,
@@ -208,7 +208,7 @@ func _build_ui() -> void:
 			80.0,
 			i,
 			false,
-			"Amplitud en px del lobulo %d (cuanto se deforma la orilla)." % lobe
+			"Amplitud en px del lóbulo %d (cuánto se deforma la orilla)." % lobe
 		)
 		if i < 2:
 			_add_spin(
@@ -222,7 +222,7 @@ func _build_ui() -> void:
 				i,
 				false,
 				(
-					"Multiplicador de fase del seed para el lobulo %d (descorrelaciona con el 1)."
+					"Multiplicador de fase del seed para el lóbulo %d (descorrelaciona con el 1)."
 					% lobe
 				)
 			)
@@ -237,7 +237,7 @@ func _build_ui() -> void:
 				6.28,
 				i,
 				false,
-				"Fase fija (radianes) del lobulo 3 de alta frecuencia."
+				"Fase fija (radianes) del lóbulo 3 de alta frecuencia."
 			)
 
 	_section(list, "AGUA")
@@ -275,7 +275,7 @@ func _build_ui() -> void:
 		200.0,
 		-1,
 		false,
-		"Radio minimo desde el centro: no pinta agua del lago mas cerca (px)."
+		"Radio mínimo desde el centro: no pinta agua del lago más cerca (px)."
 	)
 	_add_spin(
 		list,
@@ -287,7 +287,7 @@ func _build_ui() -> void:
 		120.0,
 		-1,
 		false,
-		"Semi-eje del elipse del lago en la direccion away (px)."
+		"Semi-eje del elipse del lago en la dirección away (px)."
 	)
 	_add_spin(
 		list,
@@ -299,7 +299,7 @@ func _build_ui() -> void:
 		120.0,
 		-1,
 		false,
-		"Semi-eje del elipse del lago en la direccion lateral (px)."
+		"Semi-eje del elipse del lago en la dirección lateral (px)."
 	)
 	_add_spin(
 		list,
@@ -323,7 +323,7 @@ func _build_ui() -> void:
 		200.0,
 		-1,
 		false,
-		"Radio minimo desde el centro: no pinta agua del charco mas cerca (px)."
+		"Radio mínimo desde el centro: no pinta agua del charco más cerca (px)."
 	)
 	_add_spin(
 		list,
@@ -335,10 +335,10 @@ func _build_ui() -> void:
 		120.0,
 		-1,
 		false,
-		"Radio del charco fallback si el lago no llega al minimo de celdas (px)."
+		"Radio del charco fallback si el lago no llega al mínimo de celdas (px)."
 	)
 
-	_section(list, "ARBOLES")
+	_section(list, "ÁRBOLES")
 	_add_spin(
 		list,
 		"trees",
@@ -349,7 +349,7 @@ func _build_ui() -> void:
 		20.0,
 		-1,
 		true,
-		"Numero de anclas de bosque por chunk (centros de densidad de arboles)."
+		"Número de anclas de bosque por chunk (centros de densidad de árboles)."
 	)
 	_add_spin(
 		list,
@@ -361,7 +361,7 @@ func _build_ui() -> void:
 		200.0,
 		-1,
 		false,
-		"Distancia minima entre anclas de bosque (px)."
+		"Distancia mínima entre anclas de bosque (px)."
 	)
 	_add_spin(
 		list,
@@ -397,7 +397,7 @@ func _build_ui() -> void:
 		1.0,
 		-1,
 		false,
-		"Probabilidad de arbol en el anillo interno (x jitter). 0..1."
+		"Probabilidad de árbol en el anillo interno (x jitter). 0..1."
 	)
 	_add_spin(
 		list,
@@ -409,7 +409,7 @@ func _build_ui() -> void:
 		1.0,
 		-1,
 		false,
-		"Probabilidad de arbol en el anillo externo (x jitter). 0..1."
+		"Probabilidad de árbol en el anillo externo (x jitter). 0..1."
 	)
 	_add_spin(
 		list,
@@ -433,7 +433,7 @@ func _build_ui() -> void:
 		80.0,
 		-1,
 		true,
-		"Cuota dura de arboles: el scatter no pasa de MAX y el top-up rellena hasta el objetivo (>= MIN)."
+		"Cuota dura de árboles: el scatter no pasa de MAX y el top-up rellena hasta el objetivo (>= MIN)."
 	)
 	_add_spin(
 		list,
@@ -445,7 +445,7 @@ func _build_ui() -> void:
 		120.0,
 		-1,
 		true,
-		"Tope duro de arboles por chunk. Sube MAX (y MIN) para ver mas arboles."
+		"Tope duro de árboles por chunk. Sube MAX (y MIN) para ver más árboles."
 	)
 
 	_section(list, "ROCAS")
@@ -459,7 +459,7 @@ func _build_ui() -> void:
 		20.0,
 		-1,
 		true,
-		"Numero de anclas de cluster de rocas (centros de densidad ore/piedra)."
+		"Número de anclas de cluster de rocas (centros de densidad ore/piedra)."
 	)
 	_add_spin(
 		list,
@@ -471,7 +471,7 @@ func _build_ui() -> void:
 		200.0,
 		-1,
 		false,
-		"Distancia minima entre anclas de cluster de rocas (px)."
+		"Distancia mínima entre anclas de cluster de rocas (px)."
 	)
 	_add_spin(
 		list,
@@ -495,7 +495,7 @@ func _build_ui() -> void:
 		1.0,
 		-1,
 		false,
-		"Probabilidad de colocar una roca-con-ore en cada celda dentro de ORE R. Sube esto para mas ore cerca de las rocas. 0..1."
+		"Probabilidad de colocar una roca-con-ore en cada celda dentro de ORE R. Sube esto para más ore cerca de las rocas. 0..1."
 	)
 	_add_spin(
 		list,
@@ -507,7 +507,7 @@ func _build_ui() -> void:
 		240.0,
 		-1,
 		false,
-		"Radio exterior del cluster para rocas normales (mas alla de ORE R) (px)."
+		"Radio exterior del cluster para rocas normales (más allá de ORE R) (px)."
 	)
 	_add_spin(
 		list,
@@ -531,7 +531,7 @@ func _build_ui() -> void:
 		1.0,
 		-1,
 		false,
-		"Si sale una roca en RING, probabilidad de que lleve mineral. Sube para mas ore en el anillo exterior. 0..1."
+		"Si sale una roca en RING, probabilidad de que lleve mineral. Sube para más ore en el anillo exterior. 0..1."
 	)
 	_add_spin(
 		list,
@@ -582,7 +582,7 @@ func _build_ui() -> void:
 		80.0,
 		-1,
 		true,
-		"Cuota dura de rocas con mineral. Sube esto para forzar mas ore."
+		"Cuota dura de rocas con mineral. Sube esto para forzar más ore."
 	)
 	_add_spin(
 		list,
@@ -620,7 +620,7 @@ func _build_ui() -> void:
 		200.0,
 		-1,
 		false,
-		"Distancia minima desde el centro del chunk para colocar minas (px)."
+		"Distancia mínima desde el centro del chunk para colocar minas (px)."
 	)
 	_add_spin(
 		list,
@@ -665,7 +665,7 @@ func _build_ui() -> void:
 		_btn(
 			"REGENERAR",
 			_regenerate,
-			"Incrementa SEED y regenera silueta + arboles/rocas del preview."
+			"Incrementa SEED y regenera silueta + árboles/rocas del preview."
 		)
 	)
 	actions.add_child(
@@ -684,7 +684,7 @@ func _build_ui() -> void:
 	actions.add_child(_btn("EFFECTS", func(): bench._show_effects(), "Abre el lab de effects."))
 	actions.add_child(_btn("LAB PATH", func(): bench._show_path_lab(), "Abre el lab de paths."))
 	actions.add_child(_btn("LAB TIOVIVO", func(): bench._show_lab(), "Abre el lab del tiovivo."))
-	actions.add_child(_btn("MENU", main.dev_client.leave_bench, "Sale del DevBench al titulo."))
+	actions.add_child(_btn("MENÚ", main.dev_client.leave_bench, "Sale del DevBench al título."))
 	status_label = Label.new()
 	status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -779,7 +779,7 @@ func _add_biome_spin(parent: VBoxContainer, biome_id: String, field: String) -> 
 ## Tooltip for a biome density spin.
 func _biome_tip(biome_id: String, field: String) -> String:
 	var labels := {
-		"tree": "Probabilidad por celda de arbol",
+		"tree": "Probabilidad por celda de árbol",
 		"rock": "Probabilidad por celda de roca sin ore",
 		"ore": "Probabilidad por celda de roca con mineral",
 		"flower": "Probabilidad por celda de flor / cosmetic",

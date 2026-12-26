@@ -838,10 +838,10 @@ func _sync_hud(delta: float) -> void:
 		var drag_id := int(kit_drag.get("id", -1))
 		var drag_is_tool := str(kit_drag.get("type", "")) == "tool"
 		if drag_is_tool and drag_id == Catalog.TOOL_MOP:
-			info = "MANTEN Y FROTA PARA LIMPIAR  " + kit_toolbar.kit_drag_label()
+			info = "MANTÉN Y FROTA PARA LIMPIAR  " + kit_toolbar.kit_drag_label()
 		elif drag_is_tool and tool_controller.is_charge_tool(drag_id):
 			if drag_id == Catalog.TOOL_GRAB:
-				info = "MANO  MANTEN SOBRE OBJETOS DEL SUELO"
+				info = "MANO  MANTÉN SOBRE OBJETOS DEL SUELO"
 				if tool_charge > 0.0:
 					info = "MANO  %.0f%%  x%d" % [tool_charge * 100.0, maxi(tool_charge_n, 1)]
 			elif tool_charge > 0.0:
@@ -849,7 +849,7 @@ func _sync_hud(delta: float) -> void:
 				if tool_charge_n > 1:
 					info += "  x%d" % tool_charge_n
 			else:
-				info = "MANTEN SOBRE EL OBJETIVO  " + kit_toolbar.kit_drag_label()
+				info = "MANTÉN SOBRE EL OBJETIVO  " + kit_toolbar.kit_drag_label()
 		else:
 			info = "SUELTA EN LA REJILLA  " + kit_toolbar.kit_drag_label()
 	elif tool_controller.is_charge_tool(tool) and tool_charge > 0.0:

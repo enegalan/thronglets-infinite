@@ -61,7 +61,7 @@ func kit_tabs() -> Array:
 			"props": []
 		},
 		{
-			"label": "UTIL",
+			"label": "ÚTIL",
 			"title": "HERRAMIENTAS",
 			"tools":
 			[
@@ -84,7 +84,7 @@ func kit_tabs() -> Array:
 		},
 		{
 			"label": "OBRA",
-			"title": "CONSTRUCCION",
+			"title": "CONSTRUCCIÓN",
 			"tools": [],
 			"builds":
 			[
@@ -101,7 +101,7 @@ func kit_tabs() -> Array:
 		},
 		{
 			"label": "DECOR",
-			"title": "DECORACION",
+			"title": "DECORACIÓN",
 			"tools": [],
 			"builds": [Catalog.BLD_FLOWER, Catalog.BLD_WOOD, Catalog.BLD_STATUE],
 			"props": []
@@ -134,7 +134,7 @@ func kit_tabs() -> Array:
 func sandbox_prop_info(prop: String) -> Dictionary:
 	match prop:
 		"tree":
-			return {"label": "ARBOL", "icon": Catalog.ICON_TREE}
+			return {"label": "ÁRBOL", "icon": Catalog.ICON_TREE}
 		"rock":
 			return {"label": "ROCA", "icon": Catalog.ICON_ROCK}
 		"ore":
@@ -219,7 +219,7 @@ func tab_icon(label: String) -> String:
 			return "res://resources/ui/toolbar/tab_build.png"
 		"CUIDA":
 			return "res://resources/ui/toolbar/tab_care.png"
-		"UTIL":
+		"ÚTIL":
 			return "res://resources/ui/toolbar/tab_tools.png"
 		"OBRA":
 			return "res://resources/ui/toolbar/tab_build.png"

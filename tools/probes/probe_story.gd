@@ -35,6 +35,8 @@ func _run() -> void:
 	_clear(sim)
 	sim.player_name = "Ana"
 	_check_hello_wait(sim)
+	_check_care_wait(sim)
+	_check_care_cinematic_close(sim)
 	_check_hello_cinematic(sim)
 	_check_subject_default_clip(sim)
 	_check_nags(sim)
@@ -96,6 +98,82 @@ func _check_hello_wait(sim) -> void:
 	sim.story.tick(1.0)
 	sim.unlocks["hammer"] = false
 	sim.story.reset()
+
+
+## Care stays closed after the axe, then waits 40 s of play after the first tree.
+func _check_care_wait(sim) -> void:
+	_clear(sim)
+	sim.story.reset()
+	sim.ethics = []
+	sim.trees_chopped = 0
+	sim.story.step = sim.story.index_of("care")
+	sim.unlocks["axe"] = true
+	sim.story.tick(5.0)
+	if sim.story.asked or not sim.modal.is_empty():
+		errors.append("care opened before the first tree")
+	sim.trees_chopped = 1
+	sim.story.tick(39.0)
+	if sim.story.asked or not sim.modal.is_empty():
+		errors.append("care opened before 40 s after the first tree")
+	sim.story.tick(2.0)
+	if str(sim.modal.get("event", "")) != "what_is_care":
+		errors.append("care did not open 40 s after the first tree")
+	_answer(sim)
+	sim.story.tick(1.0)
+	sim.trees_chopped = 0
+	sim.unlocks["axe"] = false
+	sim.story.reset()
+
+
+## Last care choice has no next lines: the wood-frame cinematic must close on that answer.
+func _check_care_cinematic_close(sim) -> void:
+	_clear(sim)
+	var spots := [
+		Vector2(240.0, 240.0),
+		Vector2(200.0, 240.0),
+		Vector2(280.0, 240.0),
+		Vector2(228.0, 208.0),
+		Vector2(252.0, 208.0),
+	]
+	while sim.living < 5:
+		var at: Vector2 = spots[sim.living]
+		sim.world_entities._push_slot(at.x, at.y, 95.0, 95.0, 95.0, 0.0)
+	sim.spatial._rebuild_hash()
+	sim.testing = false
+	sim.dialogue._open_talk_modal("what_is_care", {})
+	var line_t := 0.0
+	while str(sim.modal.get("phase", "")) == "lines" and line_t < 20.0:
+		sim.cinematic_seq.tick(0.1)
+		sim.dialogue.tick(0.1)
+		line_t += 0.1
+	if str(sim.modal.get("phase", "")) != "choices":
+		errors.append("care cinematic did not reach the first choices")
+		sim.testing = true
+		_clear(sim)
+		return
+	sim.dialogue.choose(0)
+	line_t = 0.0
+	while str(sim.modal.get("phase", "")) == "lines" and line_t < 20.0:
+		sim.cinematic_seq.tick(0.1)
+		sim.dialogue.tick(0.1)
+		line_t += 0.1
+	if str(sim.modal.get("phase", "")) != "choices" or str(sim.modal.get("node", "")) != "n_care":
+		errors.append("care cinematic did not reach the last choices")
+		sim.testing = true
+		_clear(sim)
+		return
+	sim.dialogue.choose(0)
+	if not sim.modal.is_empty():
+		errors.append(
+			(
+				"care cinematic stayed open after the last answer (%s, node %s)"
+				% [str(sim.modal.get("phase", "")), str(sim.modal.get("node", ""))]
+			)
+		)
+	elif sim.dialogue._ethics_choice("what_is_care") != 0:
+		errors.append("the care talk's last answer was not recorded")
+	sim.testing = true
+	_clear(sim)
 
 
 ## With testing off, hello opens on the authored clip, grows the frame, then types one line.

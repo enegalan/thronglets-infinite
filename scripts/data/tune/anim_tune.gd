@@ -159,7 +159,7 @@ const META := {
 	},
 	"AURA": {"id": "aura", "label": "AURA", "group": "EFECTOS"},
 	"SPARK": {"id": "spark", "label": "CHISPA FX", "group": "EFECTOS"},
-	"SUDS": {"id": "suds", "label": "JABON", "group": "EFECTOS"},
+	"SUDS": {"id": "suds", "label": "JABÓN", "group": "EFECTOS"},
 	"SHADOW":
 	{
 		"id": "shadow",
