@@ -10,86 +10,6 @@ const DrawContext := preload("res://scripts/presentation/world/draw_context.gd")
 const IsoDraw := preload("res://scripts/presentation/world/iso_draw.gd")
 const WorldDrawer := preload("res://scripts/presentation/world/world_drawer.gd")
 
-# View / LOD
-## World-space margin around the camera view kept for culling.
-const VIEW_CULL_MARGIN := 64.0
-## Zoom below which the frame counts as far view (throng anim LOD).
-const FAR_PROPS_ZOOM := 2.5
-## Squared distance from ride center under which a rider snaps to the center.
-const RIDE_RING_MIN_SQ := 0.25
-
-# Sorting
-## Sort-Y bias so items falling into the void draw in front of nearby props.
-const VOID_FALL_SORT_BIAS := 120.0
-## Sort-Y bias so tree fruit draws in front of the apple tree.
-const FRUIT_SORT_BIAS := 10.0
-## Sort Y that keeps the held thronglet above every world prop.
-const SORT_Y_HELD := 1000000.0
-## Sort Y for the grab hand, one above the held thronglet.
-const SORT_Y_HELD_HAND := 1000001.0
-## Sort-Y step that puts a blood pool just behind its corpse.
-const BLOOD_SORT_BEHIND := 0.5
-## Tiny sort-Y bias so ground wood/bone/ore lose depth ties to thronglets at the same feet.
-const HAUL_ITEM_SORT_BEHIND := 0.5
-## Tiny sort-Y bias so thronglet bodies win depth ties over ground haul props.
-const THRONG_OVER_HAUL := 0.5
-# Lifts
-## Apple lift above which it draws in the airborne front pass.
-const APPLE_FRONT_LIFT := 14.0
-## Lift for held items, rocks, buildings, and kit ghosts previewed on the island.
-const HELD_DROP_LIFT := 10.0
-## Lift for items gathered by the scoop tool.
-const SCOOP_LIFT := 12.0
-## Lift for the item a thronglet is carrying.
-const CARRY_LIFT := 12.0
-## Smallest growth scale drawn for tree fruit.
-const FRUIT_MIN_GROWN := 0.15
-
-# Jitter / bob
-## Peak height of the first thronglet's hop out of the egg (screen px).
-const HATCH_HOP_LIFT := 16.0
-## Shake amplitude for a shaking thronglet.
-const THRONG_SHAKE := 1.5
-## Bob rate of an active building without a dedicated active sprite.
-const BUILDING_BOB_RATE := 8.0
-## Bob amplitude of an active building without a dedicated active sprite.
-const BUILDING_BOB_AMP := 2.2
-## Bob rate of a bathing thronglet that has no tub seat.
-const BATH_BOB_RATE := 9.0
-## Bob amplitude of a bathing thronglet that has no tub seat.
-const BATH_BOB_AMP := 2.2
-## Bob rate for generic timed actions.
-const ACT_BOB_RATE := 16.0
-## Bob amplitude for generic timed actions.
-const ACT_BOB_AMP := 3.5
-
-# Animation
-## Flower bed animation speed in frames per second.
-const FLOWER_ANIM_FPS := 6.0
-## Crowd-LOD walk cycle speed in frames per second.
-const CROWD_WALK_FPS := 8.0
-## Direction magnitude (|x|+|y|) at or above which a crowd thronglet counts as walking.
-const CROWD_MOVE_EPS := 0.01
-## Pop lifetime used when a pop has no explicit life.
-const POP_LIFE_DEFAULT := 0.55
-## Floor on pop lifetime to avoid dividing by zero.
-const POP_LIFE_MIN := 0.01
-## Last seconds of a death-ghost pop: full opacity until then, then fade to 0.
-const GHOST_FADE_T := 0.6
-
-# Tints / offsets
-## Tint applied to an active bath tub.
-const TUB_ACTIVE_TINT := Color(0.85, 0.95, 1.0)
-## Ghost tint for held items, rocks, and buildings previewed on the island.
-const HELD_GHOST_TINT := Color(1, 1, 1, 0.9)
-## Tint for items gathered by the scoop tool.
-const SCOOP_TINT := Color(1, 1, 1, 0.92)
-## Ghost tint for kit-toolbar drag previews.
-const KIT_GHOST_TINT := Color(1, 1, 1, 0.85)
-## Iso offset of the grab hand from the cursor while holding a thronglet.
-const HELD_HAND_OFFSET := Vector2(10, 6)
-## Floor on sprite scale when converting outline offsets to screen pixels.
-const MIN_SPRITE_SCALE := 0.001
 ## Items that keep a shadow while resting on the ground. Every other item casts one only
 ## while airborne (a log flying out of a chop, a dropped bone).
 const RESTING_SHADOW_ITEMS := [Catalog.ITEM_APPLE, Catalog.ITEM_BALL, Catalog.ITEM_EGG]
@@ -138,8 +58,8 @@ func setup(
 ## Builds sorted draw lists for everything in view.
 func sync() -> void:
 	var sim: ThrongletSim = ThrongletSimServer
-	var view = cam_rig.world_view().grow(VIEW_CULL_MARGIN)
-	var far_props = cam_rig.zoom_level < FAR_PROPS_ZOOM
+	var view = cam_rig.world_view().grow(Constants.VIEW_CULL_MARGIN)
+	var far_props = cam_rig.zoom_level < Constants.FAR_PROPS_ZOOM
 	var ctx = DrawContext.make(host, cam_rig, host.anim_time, view, far_props)
 	var draws: Array = ctx.draws
 	var egg_front: Array = ctx.egg_front
@@ -171,14 +91,14 @@ func sync() -> void:
 		if view.has_point(p) or view.has_point(feat_at):
 			var feat_outline = Color.TRANSPARENT
 			if host.outlined_feat_ids.has(fid):
-				feat_outline = WorldDrawer.TARGET_OUTLINE_COLOR
+				feat_outline = Constants.TARGET_OUTLINE_COLOR
 			elif (
-				host.tool_charge > WorldDrawer.TOOL_CHARGE_VISIBLE
+				host.tool_charge > Constants.TOOL_CHARGE_VISIBLE
 				and str(host.tool_charge_key).begins_with("feat:")
 				and int(str(host.tool_charge_key).substr(5)) == fid
 			):
 				# Axe and hammer both charge on a single feature (tree / stump).
-				feat_outline = WorldDrawer.TARGET_OUTLINE_COLOR
+				feat_outline = Constants.TARGET_OUTLINE_COLOR
 			var feat_anim = host.anim_frames.feature_anim(feat_kind, time_pre, int(feat.ore))
 			var feat_frame = int(feat_anim.get("frame", -1))
 			var feat_scale = Catalog.feature_sprite_scale(feat_kind, int(feat.ore))
@@ -197,7 +117,7 @@ func sync() -> void:
 			var feat_sort_y = NAN
 			if sim.building_sim._ore_tier(feat_kind) > 0:
 				# Mine zones (ore nodes) are ground zones: above ground, below sprites on top.
-				feat_sort_y = WorldDrawer.SORT_Y_BACK
+				feat_sort_y = Constants.SORT_Y_BACK
 			iso.push_iso(
 				draws,
 				feat_at,
@@ -238,7 +158,7 @@ func sync() -> void:
 			var item_frame = host.anim_frames.prop_frame(Catalog.icon_for_item_entry(it))
 			var item_scale = Catalog.item_sprite_scale(int(it.kind))
 			var item_outline = (
-				WorldDrawer.TARGET_OUTLINE_COLOR
+				Constants.TARGET_OUTLINE_COLOR
 				if host.outlined_item_ids.has(int(it.id))
 				else Color.TRANSPARENT
 			)
@@ -289,13 +209,13 @@ func sync() -> void:
 							Color.WHITE,
 							lift,
 							item_scale,
-							cam_rig.to_iso(world_pos).y + VOID_FALL_SORT_BIAS,
+							cam_rig.to_iso(world_pos).y + Constants.VOID_FALL_SORT_BIAS,
 							item_outline,
 							item_off,
 							item_rot
 						)
 					continue
-				if lift > APPLE_FRONT_LIFT:
+				if lift > Constants.APPLE_FRONT_LIFT:
 					iso.push_iso(
 						egg_front,
 						p2,
@@ -344,7 +264,7 @@ func sync() -> void:
 						Color.WHITE,
 						lift,
 						item_scale,
-						cam_rig.to_iso(world_pos).y + VOID_FALL_SORT_BIAS,
+						cam_rig.to_iso(world_pos).y + Constants.VOID_FALL_SORT_BIAS,
 						item_outline,
 						item_off,
 						item_rot
@@ -358,7 +278,7 @@ func sync() -> void:
 				or item_kind == Catalog.ITEM_ORE
 			):
 				# Match draw feet (p2), then lose ties to thronglets — do not invent a fake depth.
-				item_sy = cam_rig.to_iso(p2).y - HAUL_ITEM_SORT_BEHIND
+				item_sy = cam_rig.to_iso(p2).y - Constants.HAUL_ITEM_SORT_BEHIND
 			iso.push_iso(
 				draws,
 				p2,
@@ -387,15 +307,17 @@ func sync() -> void:
 			var b_rot = 0.0
 			var anim_idx = -1
 			if b_kind == Catalog.BLD_FLOWER:
-				anim_idx = posmod(int(time_pre * FLOWER_ANIM_FPS), StructureTextures.FLOWER_ANIM_N)
+				anim_idx = posmod(
+					int(time_pre * Constants.FLOWER_ANIM_FPS), Constants.FLOWER_ANIM_N
+				)
 				b_off = AnimTune.frame_offset("flower", anim_idx)
 			elif b_kind == Catalog.BLD_ROUND:
 				# Disk wedges follow the same spin the riders orbit on.
 				if bool(b.get("active", false)):
 					var spin = float(b.get("spin", 0.0))
 					anim_idx = posmod(
-						int(floor(spin / (TAU / float(StructureTextures.ROUND_ANIM_N)))),
-						StructureTextures.ROUND_ANIM_N
+						int(floor(spin / (TAU / float(Constants.ROUND_ANIM_N)))),
+						Constants.ROUND_ANIM_N
 					)
 				else:
 					anim_idx = 0
@@ -405,10 +327,11 @@ func sync() -> void:
 				anim_idx = SimSculpture.stage(b)
 			if bool(b.get("active", false)) and b_kind != Catalog.BLD_APPLE:
 				if b_kind == Catalog.BLD_TUB:
-					b_tint = TUB_ACTIVE_TINT
+					b_tint = Constants.TUB_ACTIVE_TINT
 				elif b_kind != Catalog.BLD_ROUND and not Catalog.building_has_active(b_kind):
 					b_lift = (
-						absf(sin(time_pre * BUILDING_BOB_RATE + float(b.id))) * BUILDING_BOB_AMP
+						absf(sin(time_pre * Constants.BUILDING_BOB_RATE + float(b.id)))
+						* Constants.BUILDING_BOB_AMP
 					)
 			var b_scale = Catalog.building_sprite_scale(b_kind)
 			if b_kind == Catalog.BLD_ROUND and anim_idx >= 0:
@@ -416,7 +339,7 @@ func sync() -> void:
 			var b_sort_y = NAN
 			if b_kind == Catalog.BLD_MINE or b_kind == Catalog.BLD_MINE2:
 				# Mines are walkable ground pads: render above ground but below entities on top.
-				b_sort_y = WorldDrawer.SORT_Y_BACK
+				b_sort_y = Constants.SORT_Y_BACK
 			var polluted = (
 				sim.building_sim.has_method("building_is_polluted")
 				and bool(sim.building_sim.building_is_polluted(b))
@@ -479,16 +402,18 @@ func sync() -> void:
 			if b_kind == Catalog.BLD_FACTORY or b_kind == Catalog.BLD_FACTORY2:
 				iso.push_factory_pile(draws, b, draw_at)
 			if b_kind == Catalog.BLD_APPLE:
-				var fruit_sort = cam_rig.to_iso(Vector2(float(b.x), float(b.y))).y + FRUIT_SORT_BIAS
+				var fruit_sort = (
+					cam_rig.to_iso(Vector2(float(b.x), float(b.y))).y + Constants.FRUIT_SORT_BIAS
+				)
 				for fruit in b.get("fruits", []):
 					var slot = clampi(int(fruit.slot), 0, 2)
-					var grown = clampf(float(fruit.s), FRUIT_MIN_GROWN, 1.0)
+					var grown = clampf(float(fruit.s), Constants.FRUIT_MIN_GROWN, 1.0)
 					iso.push_iso(
 						draws,
-						Vector2(float(b.x), float(b.y)) + Catalog.APPLE_SPOTS[slot],
+						Vector2(float(b.x), float(b.y)) + Constants.APPLE_SPOTS[slot],
 						host.anim_frames.prop_frame(Catalog.ICON_APPLE),
 						Color.WHITE,
-						Catalog.APPLE_LIFTS[slot],
+						Constants.APPLE_LIFTS[slot],
 						Catalog.item_sprite_scale(Catalog.ITEM_APPLE) * grown,
 						fruit_sort
 					)
@@ -521,8 +446,8 @@ func sync() -> void:
 				draws,
 				iso.item_draw_at(int(hand.kind), hand_at),
 				hand_frame,
-				HELD_GHOST_TINT,
-				HELD_DROP_LIFT,
+				Constants.HELD_GHOST_TINT,
+				Constants.HELD_DROP_LIFT,
 				hand_scale,
 				NAN,
 				Color.TRANSPARENT,
@@ -565,8 +490,8 @@ func sync() -> void:
 				draws,
 				iso.item_draw_at(int(scooped.kind), Vector2(float(scooped.x), float(scooped.y))),
 				scooped_frame,
-				SCOOP_TINT,
-				SCOOP_LIFT,
+				Constants.SCOOP_TINT,
+				Constants.SCOOP_LIFT,
 				scooped_scale,
 				NAN,
 				Color.TRANSPARENT,
@@ -590,8 +515,8 @@ func sync() -> void:
 					host.anim_frames.prop_frame(
 						Catalog.icon_for_feature(int(rock.kind), int(rock.ore))
 					),
-					HELD_GHOST_TINT,
-					SimPlayerTools.ROCK_DROP_AIR,
+					Constants.HELD_GHOST_TINT,
+					Constants.ROCK_DROP_AIR,
 					Catalog.feature_sprite_scale(int(rock.kind), int(rock.ore))
 				)
 			else:
@@ -617,13 +542,13 @@ func sync() -> void:
 			if host.tool_controller.drop_on_island():
 				var carried_sort_y = NAN
 				if carried_kind == Catalog.BLD_MINE or carried_kind == Catalog.BLD_MINE2:
-					carried_sort_y = WorldDrawer.SORT_Y_BACK
+					carried_sort_y = Constants.SORT_Y_BACK
 				iso.push_iso(
 					draws,
 					iso.building_draw_at(carried_kind, grid_at),
 					host.anim_frames.prop_frame(Catalog.icon_for_building(carried_kind)),
-					HELD_GHOST_TINT,
-					HELD_DROP_LIFT,
+					Constants.HELD_GHOST_TINT,
+					Constants.HELD_DROP_LIFT,
 					carried_scale,
 					carried_sort_y
 				)
@@ -643,7 +568,7 @@ func sync() -> void:
 	drag_front.clear()
 	hide_place_ghost_sprite()
 	if not host.kit_drag.is_empty():
-		var ghost = KIT_GHOST_TINT
+		var ghost = Constants.KIT_GHOST_TINT
 		var drag_icon = host.kit_toolbar.kit_drag_icon()
 		var drag_tool_id = (
 			int(host.kit_drag.get("id", -1)) if str(host.kit_drag.get("type", "")) == "tool" else -1
@@ -662,7 +587,7 @@ func sync() -> void:
 				var ghost_scale = Catalog.building_sprite_scale(ghost_kind)
 				var ghost_sort_y = NAN
 				if ghost_kind == Catalog.BLD_MINE or ghost_kind == Catalog.BLD_MINE2:
-					ghost_sort_y = WorldDrawer.SORT_Y_BACK
+					ghost_sort_y = Constants.SORT_Y_BACK
 				# Buildings with loose PNGs preview as Sprite2D — same path as after place.
 				if (
 					ghost_kind >= 0
@@ -675,7 +600,7 @@ func sync() -> void:
 						iso.building_draw_at(ghost_kind, grid_at),
 						host.anim_frames.prop_frame(drag_icon),
 						ghost,
-						HELD_DROP_LIFT,
+						Constants.HELD_DROP_LIFT,
 						ghost_scale,
 						ghost_sort_y
 					)
@@ -730,8 +655,8 @@ func sync() -> void:
 					drag_front.append(drag_draw)
 	var time = time_pre
 	# Crowd LOD only when the viewport is actually dense — not merely zoomed out.
-	var visible_ids: Array = sim.spatial.query_rect(view, Catalog.DRAW_THRONG_DETAIL + 1)
-	var crowd_mode = visible_ids.size() > Catalog.DRAW_THRONG_DETAIL
+	var visible_ids: Array = sim.spatial.query_rect(view, Constants.DRAW_THRONG_DETAIL + 1)
+	var crowd_mode = visible_ids.size() > Constants.DRAW_THRONG_DETAIL
 	clear_throng_crowd()
 	push_corpse_blood_in_view(draws, sim, view)
 	if crowd_mode:
@@ -746,7 +671,7 @@ func sync() -> void:
 				continue
 			var pos = Vector2(sim.pos_x[i], sim.pos_y[i])
 			var tint := Color.WHITE
-			var lift = maxf(0.0, sim.egg_hatch.hop_arc(i)) * HATCH_HOP_LIFT
+			var lift = maxf(0.0, sim.egg_hatch.hop_arc(i)) * Constants.HATCH_HOP_LIFT
 			var doing = int(sim.act[i])
 			var riding = false
 			var prop_anchor = Vector2.INF
@@ -755,8 +680,8 @@ func sync() -> void:
 			if not sim.frozen:
 				if not far_view and sim.shake_t[i] > 0.0:
 					pos += Vector2(
-						randf_range(-THRONG_SHAKE, THRONG_SHAKE),
-						randf_range(-THRONG_SHAKE, THRONG_SHAKE)
+						randf_range(-Constants.THRONG_SHAKE, Constants.THRONG_SHAKE),
+						randf_range(-Constants.THRONG_SHAKE, Constants.THRONG_SHAKE)
 					)
 				if doing == ThrongletSim.ACT_EAT:
 					lift = iso.effect_look_lift(EffectTune.get_tune("act:eat"), time, float(i))
@@ -778,7 +703,7 @@ func sync() -> void:
 							var mid = sim.agent_tick._ride_center_of(ride)
 							var ring = pos - mid
 							var rr = sim.agent_tick._ride_radius(ride)
-							if ring.length_squared() >= RIDE_RING_MIN_SQ and rr > 0.0:
+							if ring.length_squared() >= Constants.RIDE_RING_MIN_SQ and rr > 0.0:
 								pos = mid + ring.normalized() * rr
 							else:
 								pos = mid
@@ -788,28 +713,31 @@ func sync() -> void:
 				elif doing == ThrongletSimServer.ACT_BATH:
 					var tub: Dictionary = sim.building_sim.seat_of(i)
 					if tub.is_empty():
-						lift = absf(sin(time * BATH_BOB_RATE + float(i))) * BATH_BOB_AMP
+						lift = (
+							absf(sin(time * Constants.BATH_BOB_RATE + float(i)))
+							* Constants.BATH_BOB_AMP
+						)
 					else:
 						var tub_origin = Vector2(float(tub.x), float(tub.y))
-						pos = tub_origin + Catalog.TUB_SEAT_OFF
+						pos = tub_origin + Constants.TUB_SEAT_OFF
 						var age = float(tub.get("bath_t", 0.0))
 						if age < 0.0:
-							lift = Catalog.TUB_ENTER_LIFT
-						elif age < ThrongletSimServer.BATH_ENTER_T:
+							lift = Constants.TUB_ENTER_LIFT
+						elif age < Constants.BATH_ENTER_T:
 							lift = lerpf(
-								Catalog.TUB_ENTER_LIFT,
-								Catalog.TUB_SOAK_LIFT,
-								age / ThrongletSimServer.BATH_ENTER_T
+								Constants.TUB_ENTER_LIFT,
+								Constants.TUB_SOAK_LIFT,
+								age / Constants.BATH_ENTER_T
 							)
 						else:
-							lift = Catalog.TUB_SOAK_LIFT
+							lift = Constants.TUB_SOAK_LIFT
 						prop_anchor = iso.building_draw_at(Catalog.BLD_TUB, tub_origin)
 				elif doing == ThrongletSimServer.ACT_WASH:
 					lift = iso.effect_look_lift(EffectTune.get_tune("act:sponge"), time, float(i))
 				elif doing == ThrongletSimServer.ACT_WORK:
 					lift = 0.0
 				elif sim.act_t[i] > 0.0:
-					lift = sin(time * ACT_BOB_RATE + float(i)) * ACT_BOB_AMP
+					lift = sin(time * Constants.ACT_BOB_RATE + float(i)) * Constants.ACT_BOB_AMP
 			if prop_anchor.x == INF:
 				prop_anchor = iso.use_prop_anchor(pos)
 			if is_nan(sort_y):
@@ -820,10 +748,10 @@ func sync() -> void:
 			var throng_off: Vector2 = throng_look.off
 			var throng_at = pos if riding else pos + throng_off
 			var throng_sort_y = sort_y if not is_nan(sort_y) else cam_rig.to_iso(pos).y
-			throng_sort_y += THRONG_OVER_HAUL
+			throng_sort_y += Constants.THRONG_OVER_HAUL
 			var throng_outline = Color.TRANSPARENT
 			if host.outlined_throng_ids.has(i):
-				throng_outline = WorldDrawer.TARGET_OUTLINE_COLOR
+				throng_outline = Constants.TARGET_OUTLINE_COLOR
 			iso.push_iso(
 				draws,
 				throng_at,
@@ -848,7 +776,7 @@ func sync() -> void:
 			):
 				iso.paint_sponge_suds(draws, throng_at, throng_sort_y + 1.0, time)
 			var haul_kind: int = int(host.anim_frames.carry_draw_kind(i))
-			var haul_lift: float = float(host.anim_frames.carry_prop_lift(i, CARRY_LIFT))
+			var haul_lift: float = float(host.anim_frames.carry_prop_lift(i, Constants.CARRY_LIFT))
 			if (
 				sim.state[i] == Catalog.ST_LIVING
 				and haul_kind != Catalog.CARRY_NONE
@@ -858,7 +786,9 @@ func sync() -> void:
 				var carry_scale = Catalog.item_sprite_scale(host.anim_frames.carry_item(haul_kind))
 				# High lift: prop in front of the body. Low lift / DropProp: body stays readable.
 				var haul_sort: float = (
-					throng_sort_y + 0.5 if haul_lift >= CARRY_LIFT * 0.55 else throng_sort_y - 1.0
+					throng_sort_y + 0.5
+					if haul_lift >= Constants.CARRY_LIFT * 0.55
+					else throng_sort_y - 1.0
 				)
 				iso.push_iso(
 					draws,
@@ -878,7 +808,7 @@ func sync() -> void:
 			. append(
 				{
 					"p": host.get_global_mouse_position(),
-					"sy": SORT_Y_HELD,
+					"sy": Constants.SORT_Y_HELD,
 					"icon": held_frame,
 					"tint": htint,
 					"flip": host.anim_frames.throng_flip(hi),
@@ -900,10 +830,10 @@ func sync() -> void:
 						"p":
 						(
 							host.get_global_mouse_position()
-							+ HELD_HAND_OFFSET
+							+ Constants.HELD_HAND_OFFSET
 							+ (cam_rig.to_iso(hand_off_h) - cam_rig.to_iso(Vector2.ZERO))
 						),
-						"sy": SORT_Y_HELD_HAND,
+						"sy": Constants.SORT_Y_HELD_HAND,
 						"icon": hand_frame,
 						"tint": Color.WHITE,
 						"flip": 1.0,
@@ -919,8 +849,8 @@ func sync() -> void:
 		# Prize badges are PrizeBadge.tscn nodes placed by WorldMarks.
 		if str(pop.get("kind", "")) == "prize":
 			continue
-		var pop_life = float(pop.get("life", POP_LIFE_DEFAULT))
-		var fade = clampf(float(pop.t) / maxf(pop_life, POP_LIFE_MIN), 0.0, 1.0)
+		var pop_life = float(pop.get("life", Constants.POP_LIFE_DEFAULT))
+		var fade = clampf(float(pop.t) / maxf(pop_life, Constants.POP_LIFE_MIN), 0.0, 1.0)
 		var picon = int(pop.icon)
 		var frame = host.anim_frames.pop_frame(picon)
 		var pop_scale = float(pop.get("scale", 1.0))
@@ -940,10 +870,10 @@ func sync() -> void:
 		elif str(pop.get("kind", "")) == "ghost":
 			pop_scale = host.anim_frames.throng_sprite_scale(frame)
 			pop_off = host.anim_frames.throng_sprite_off(frame)
-			fade = clampf(float(pop.t) / GHOST_FADE_T, 0.0, 1.0)
+			fade = clampf(float(pop.t) / Constants.GHOST_FADE_T, 0.0, 1.0)
 		elif str(pop.get("kind", "")) == "deflesh":
 			frame = ThrongClips.frame_along(
-				"ThrongA_Deflesh", pop_elapsed / maxf(pop_life, POP_LIFE_MIN)
+				"ThrongA_Deflesh", pop_elapsed / maxf(pop_life, Constants.POP_LIFE_MIN)
 			)
 			pop_scale = host.anim_frames.throng_sprite_scale(frame)
 			pop_off = host.anim_frames.throng_sprite_off(frame)
@@ -963,7 +893,12 @@ func sync() -> void:
 					)
 				)
 			iso.paint_clean_sparkle(
-				draws, pop_at, NAN, sparkle_tune, fade, pop_elapsed / maxf(pop_life, POP_LIFE_MIN)
+				draws,
+				pop_at,
+				NAN,
+				sparkle_tune,
+				fade,
+				pop_elapsed / maxf(pop_life, Constants.POP_LIFE_MIN)
 			)
 			continue
 		iso.push_iso(
@@ -1013,7 +948,7 @@ func push_throng_crowd_draws(
 	# Riders keep seat pos / lift / sort / no-flip so the carousel still reads in crowd mode.
 	ensure_crowd_frames()
 	var sim: ThrongletSim = ThrongletSimServer
-	var walk_tick = int(time * CROWD_WALK_FPS)
+	var walk_tick = int(time * Constants.CLIP_FPS)
 	for raw in ids:
 		var i = int(raw)
 		if sim.held_kind == "thronglet" and i == sim.held_ref:
@@ -1021,7 +956,7 @@ func push_throng_crowd_draws(
 		if throng_hidden_indoors(sim, i):
 			continue
 		var pos = Vector2(sim.pos_x[i], sim.pos_y[i])
-		var lift := maxf(0.0, sim.egg_hatch.hop_arc(i)) * HATCH_HOP_LIFT
+		var lift := maxf(0.0, sim.egg_hatch.hop_arc(i)) * Constants.HATCH_HOP_LIFT
 		var sort_y := NAN
 		var riding := false
 		var frame = host._crowd_default_frame
@@ -1044,7 +979,7 @@ func push_throng_crowd_draws(
 							Catalog.BLD_ROUND, Vector2(float(ride.x), float(ride.y))
 						)
 					)
-		elif absf(sim.dir_x[i]) + absf(sim.dir_y[i]) >= CROWD_MOVE_EPS:
+		elif absf(sim.dir_x[i]) + absf(sim.dir_y[i]) >= Constants.CROWD_MOVE_EPS:
 			frame = (
 				ThrongClips.frame_at("Throng_Walk_Anim_Spritesheet", walk_tick + i)
 				if not far_view
@@ -1066,14 +1001,12 @@ func push_throng_crowd_draws(
 		var throng_scale = float(throng_look.scale)
 		var throng_at: Vector2 = pos if riding else pos + throng_look.off
 		var throng_outline = (
-			WorldDrawer.TARGET_OUTLINE_COLOR
-			if host.outlined_throng_ids.has(i)
-			else Color.TRANSPARENT
+			Constants.TARGET_OUTLINE_COLOR if host.outlined_throng_ids.has(i) else Color.TRANSPARENT
 		)
 		if is_nan(sort_y):
-			sort_y = host.cam_rig.to_iso(pos).y + THRONG_OVER_HAUL
+			sort_y = host.cam_rig.to_iso(pos).y + Constants.THRONG_OVER_HAUL
 		else:
-			sort_y += THRONG_OVER_HAUL
+			sort_y += Constants.THRONG_OVER_HAUL
 		iso.push_iso(draws, throng_at, frame, tint, lift, throng_scale, sort_y, throng_outline)
 		draws[draws.size() - 1]["flip"] = flip
 		draws[draws.size() - 1]["dirty"] = host.anim_frames.throng_dirty(sim.clean[i])
@@ -1082,12 +1015,12 @@ func push_throng_crowd_draws(
 		# Carry must stay readable at any zoom — haul feedback is core gameplay.
 		if sim.state[i] == Catalog.ST_LIVING:
 			var haul_kind: int = int(host.anim_frames.carry_draw_kind(i))
-			var haul_lift: float = float(host.anim_frames.carry_prop_lift(i, CARRY_LIFT))
+			var haul_lift: float = float(host.anim_frames.carry_prop_lift(i, Constants.CARRY_LIFT))
 			if haul_kind != Catalog.CARRY_NONE and haul_lift >= 0.0:
 				var carry_icon = host.anim_frames.carry_icon(haul_kind, i)
 				var carry_scale = Catalog.item_sprite_scale(host.anim_frames.carry_item(haul_kind))
 				var haul_sort: float = (
-					sort_y + 0.5 if haul_lift >= CARRY_LIFT * 0.55 else sort_y - 1.0
+					sort_y + 0.5 if haul_lift >= Constants.CARRY_LIFT * 0.55 else sort_y - 1.0
 				)
 				iso.push_iso(
 					draws,
@@ -1181,7 +1114,7 @@ func push_corpse_blood(
 		Color.WHITE,
 		0.0,
 		float(blood_look.scale),
-		cam_rig.to_iso(blood_at).y - BLOOD_SORT_BEHIND
+		cam_rig.to_iso(blood_at).y - Constants.BLOOD_SORT_BEHIND
 	)
 
 
@@ -1202,15 +1135,15 @@ func sync_monolith(id: int, world_pos: Vector2, feat: Dictionary, t: float) -> v
 ## Orange for selected buildings, green for tool-target outlines.
 func _building_outline_color(bid: int) -> Color:
 	if int(host.selected_bld) == bid:
-		return WorldDrawer.SELECTED_OUTLINE_COLOR
+		return Constants.SELECTED_OUTLINE_COLOR
 	if host.outlined_bld_ids.has(bid):
-		return WorldDrawer.TARGET_OUTLINE_COLOR
+		return Constants.TARGET_OUTLINE_COLOR
 	if (
-		host.tool_charge > WorldDrawer.TOOL_CHARGE_VISIBLE
+		host.tool_charge > Constants.TOOL_CHARGE_VISIBLE
 		and str(host.tool_charge_key).begins_with("bld:")
 		and int(str(host.tool_charge_key).substr(4)) == bid
 	):
-		return WorldDrawer.TARGET_OUTLINE_COLOR
+		return Constants.TARGET_OUTLINE_COLOR
 	return Color.TRANSPARENT
 
 
@@ -1279,7 +1212,7 @@ func _apply_building_outline(id: int, body: Sprite2D, outline: Color, sprite_sca
 	# Width is in local sprite px; parent scale maps 1 local px → 1 world px.
 	mat.set_shader_parameter("enable_outline", true)
 	mat.set_shader_parameter("outline_color", outline)
-	mat.set_shader_parameter("outline_width", 1.0 / maxf(sprite_scale, MIN_SPRITE_SCALE))
+	mat.set_shader_parameter("outline_width", 1.0 / maxf(sprite_scale, Constants.MIN_SPRITE_SCALE))
 	body.material = mat
 
 

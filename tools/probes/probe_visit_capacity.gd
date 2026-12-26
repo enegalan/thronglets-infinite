@@ -5,9 +5,6 @@ extends SceneTree
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
-## Fixed world / RNG seed so the probe is reproducible.
-const SEED := 4242
-
 
 ## Defers probe execution until the SceneTree root is ready.
 func _init() -> void:
@@ -19,8 +16,8 @@ func _run() -> void:
 	var sim = SimScript.new()
 	sim.testing = true
 	sim.smoke_hold = true
-	sim.world_seed = SEED
-	seed(SEED)
+	sim.world_seed = Constants.PROBE_VISIT_CAPACITY_SEED
+	seed(Constants.PROBE_VISIT_CAPACITY_SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -39,7 +36,7 @@ func _run() -> void:
 	for feat in sim.features:
 		if feat.dead:
 			continue
-		if _dist(float(feat.x), float(feat.y), mid.x, mid.y) < Catalog.NEAR_BUILDING:
+		if _dist(float(feat.x), float(feat.y), mid.x, mid.y) < Constants.NEAR_BUILDING:
 			feat.dead = true
 	var errors: Array = []
 	var home = _place(sim, Catalog.BLD_DWELL, mid)
@@ -134,8 +131,8 @@ func _run() -> void:
 ## Places a building kind near a world point and returns the slot dict.
 func _place(sim, kind: int, around: Vector2) -> Dictionary:
 	for attempt in 64:
-		var px = around.x + float((attempt % 8) - 4) * float(Catalog.TILE)
-		var py = around.y + float(int(attempt / 8) - 3) * float(Catalog.TILE)
+		var px = around.x + float((attempt % 8) - 4) * float(Constants.TILE)
+		var py = around.y + float(int(attempt / 8) - 3) * float(Constants.TILE)
 		var at = Catalog.snap_world(px, py)
 		if sim.building_sim._building_spot_free(-1, at.x, at.y, kind):
 			var b: Dictionary = sim.world_entities._add_building(kind, at.x, at.y)

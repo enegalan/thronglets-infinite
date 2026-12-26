@@ -10,9 +10,6 @@ const LabLayout := preload("res://scripts/dev/lab_layout.gd")
 const LabIsland := preload("res://scripts/dev/lab_island.gd")
 const TutorialPen := preload("res://scripts/core/sim/tutorial_pen.gd")
 
-const LAB_Z := 7
-const ROW_SEP := 4
-const LAB_ZOOM := 1.55
 const LAYOUT := {
 	"rail_frac": 0.22,
 	"rail_min": 160.0,
@@ -25,7 +22,6 @@ const LAYOUT := {
 const KIND_TREE := "trees"
 const KIND_ROCK := "rocks"
 const KIND_GATE := "gate"
-const GHOST_Z := 6
 
 var main = null
 var bench = null
@@ -45,7 +41,7 @@ func setup(host, owner_bench, ui_theme: Theme) -> void:
 	main = host
 	bench = owner_bench
 	theme = ui_theme
-	z_index = LAB_Z
+	z_index = Constants.LAB_Z
 	cfg = StarterPenTune.load_saved()
 	_build_ui()
 	visible = false
@@ -123,7 +119,7 @@ func handle_click(right: bool) -> bool:
 		return false
 	# Match path/island labs: camera global pick, not viewport event.position.
 	var world: Vector2 = main.cam_rig.grid_pointer_world()
-	var mid := _mid()
+	var mid := Constants.ISLAND_POS
 	var local := world - mid
 	if right:
 		_remove_near(local)
@@ -164,11 +160,11 @@ func _build_ui() -> void:
 	bar.theme = theme
 	bar.visible = false
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", ROW_SEP)
+	box.add_theme_constant_override("separation", Constants.ROW_SEP)
 	status_label = Label.new()
 	box.add_child(status_label)
 	var actions := HFlowContainer.new()
-	actions.add_theme_constant_override("h_separation", ROW_SEP)
+	actions.add_theme_constant_override("h_separation", Constants.ROW_SEP)
 	actions.add_child(
 		_text_button(
 			"Capturar anillo",
@@ -200,15 +196,9 @@ func _reset_lab_island_ui() -> void:
 
 
 func _frame_camera() -> void:
-	var mid := _mid()
-	main.cam_rig.set_zoom(LAB_ZOOM)
+	var mid := Constants.ISLAND_POS
+	main.cam_rig.set_zoom(Constants.STARTER_PEN_LAB_LAB_ZOOM)
 	main.camera.position = main.cam_rig.to_iso(mid)
-
-
-func _mid() -> Vector2:
-	var sim = ThrongletSimServer
-	var m: float = sim.island_gen.island_mid()
-	return Vector2(m, m)
 
 
 func _select_kind(id: String) -> void:
@@ -224,7 +214,8 @@ func _sync_kind_buttons() -> void:
 
 
 func _add_at(local: Vector2) -> void:
-	var snapped := Catalog.snap_world(local.x + _mid().x, local.y + _mid().y) - _mid()
+	var mid := Constants.ISLAND_POS
+	var snapped := Catalog.snap_world(local.x + mid.x, local.y + mid.y) - mid
 	# In game a later prop replaces what it overlaps: never stack two on one footprint.
 	var taken := _taken_by(snapped)
 	if taken != "":
@@ -242,7 +233,7 @@ func _add_at(local: Vector2) -> void:
 
 ## Layout list whose point shares a footprint cell with [param at] (mid-relative), or "".
 func _taken_by(at: Vector2) -> String:
-	var mid := _mid()
+	var mid := Constants.ISLAND_POS
 	var want := _cells_of(_kind_feat(kind), mid + at)
 	for key in [KIND_TREE, KIND_ROCK, KIND_GATE]:
 		for p in StarterPenTune.points_of(cfg, key):
@@ -254,7 +245,7 @@ func _taken_by(at: Vector2) -> String:
 
 ## True when every footprint cell of the active kind at [param at] (mid-relative) holds a prop.
 func _ground_holds(at: Vector2) -> bool:
-	var world := _mid() + at
+	var world := Constants.ISLAND_POS + at
 	var snap := Catalog.snap_world(world.x, world.y)
 	var collision = ThrongletSimServer.collision
 	if not collision._tile_holds(snap.x, snap.y):
@@ -312,7 +303,7 @@ func _clear_all() -> void:
 func _capture_procedural() -> void:
 	var layout := _procedural_layout()
 	cfg = {
-		"version": StarterPenTune.VERSION,
+		"version": Constants.VERSION,
 		"trees": _pack_points(layout.trees),
 		"rocks": _pack_points(layout.rocks),
 		"gate": _pack_points(layout.gate),
@@ -359,22 +350,22 @@ func _layout_points() -> Dictionary:
 
 ## Optional seed for Capturar anillo (same ring TutorialPen uses when JSON is empty).
 func _procedural_layout() -> Dictionary:
-	var mid := _mid()
-	var base := TutorialPen.GATE_DIR.angle()
-	var ring := TutorialPen.PEN_R + TutorialPen.RING_OUT
-	var tree_r := ring + TutorialPen.RING_OUT
+	var mid := Constants.ISLAND_POS
+	var base := Constants.GATE_DIR.angle()
+	var ring := Constants.PEN_R + Constants.RING_OUT
+	var tree_r := ring + Constants.RING_OUT
 	var trees: Array = []
 	var rocks: Array = []
 	var gate: Array = []
-	for k in TutorialPen.GATE_ROCKS:
-		var a := base + (float(k) - float(TutorialPen.GATE_ROCKS - 1) * 0.5) * TutorialPen.GATE_STEP
+	for k in Constants.GATE_ROCKS:
+		var a := base + (float(k) - float(Constants.GATE_ROCKS - 1) * 0.5) * Constants.GATE_STEP
 		gate.append(Vector2.from_angle(a) * ring)
 	for ring_i in 2:
-		var radius: float = tree_r if ring_i == 0 else tree_r + TutorialPen.TREE_RING_OUT
-		var steps := int(TAU / TutorialPen.TREE_STEP)
+		var radius: float = tree_r if ring_i == 0 else tree_r + Constants.TREE_RING_OUT
+		var steps := int(TAU / Constants.TREE_STEP)
 		for k in steps:
-			var a := base + float(k) * TutorialPen.TREE_STEP
-			if absf(angle_difference(a, base)) < TutorialPen.GATE_HALF:
+			var a := base + float(k) * Constants.TREE_STEP
+			if absf(angle_difference(a, base)) < Constants.GATE_HALF:
 				continue
 			var at: Vector2 = Vector2.from_angle(a) * radius
 			var world: Vector2 = mid + at
@@ -396,7 +387,7 @@ func _rebuild_prop_draws() -> void:
 	_preview_draws.clear()
 	if main == null or main.iso_draw == null:
 		return
-	var mid := _mid()
+	var mid := Constants.ISLAND_POS
 	var layout := _layout_points()
 	for p in layout.trees:
 		_push_feat(Catalog.FEAT_TREE, mid + p)
@@ -437,7 +428,7 @@ func _ensure_ghost() -> void:
 	if _ghost != null or main == null or main.world_layer == null:
 		return
 	_ghost = Node2D.new()
-	_ghost.z_index = GHOST_Z
+	_ghost.z_index = Constants.GHOST_Z
 	_ghost.name = "StarterPenGhost"
 	main.world_layer.add_child(_ghost)
 
@@ -460,7 +451,7 @@ func _sync_ghost() -> void:
 	_ensure_ghost()
 	if _ghost == null:
 		return
-	var mid := _mid()
+	var mid := Constants.ISLAND_POS
 	var layout := _layout_points()
 	var rows: Array = []
 	for p in layout.trees:

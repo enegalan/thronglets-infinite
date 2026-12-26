@@ -24,32 +24,6 @@ const SettingsMenu := preload("res://scripts/presentation/settings/settings_menu
 const VideoLibrary := preload("res://scripts/presentation/settings/video_library.gd")
 const GameFlowUI := preload("res://scripts/presentation/flow/game_flow_ui.gd")
 
-# Camera
-## World point the camera centers on at boot and new game.
-const WORLD_HOME := Vector2(256, 256)
-## Camera zoom applied on new game.
-const START_ZOOM := 2.0
-## Per-frame camera blend toward a cinematic focus point.
-const CINEMATIC_FOCUS_LERP := 0.15
-## Per-frame camera blend while following the selected thronglet.
-const FOLLOW_LERP := 0.12
-## World-space margin around the view marked as explored each frame.
-const EXPLORE_MARGIN := 8.0
-
-# Hand tool
-## Floor on frame delta when measuring hand drag velocity.
-const HAND_VEL_MIN_DELTA := 0.001
-## Blend toward the instantaneous hand velocity each frame.
-const HAND_VEL_SMOOTH := 0.45
-
-# HUD
-## Seconds the save icon stays visible after a save.
-const SAVE_FLASH_TIME := 1.6
-## Tint for the price badge of an unaffordable market offer.
-const UNAFFORDABLE_BADGE_TINT := Color(1.35, 0.35, 0.32, 1.0)
-## Frames of the console frame glyph animation (ui/console/frame_glyph/00.png ...).
-const CONSOLE_FRAME_GLYPHS := 7
-
 ## Active Camera2D the rig positions for the main world view.
 var camera: Camera2D
 ## Live camera rig instance wired to tilemap, viewport, and pointer callbacks.
@@ -496,7 +470,7 @@ func _ready() -> void:
 			media.on_near_spot = cam_rig.near_spot
 		media.get_boot = func(): return boot_seq.boot
 		media.get_logo_started = func(): return boot_seq.logo_started
-	cam_rig.focus_world(WORLD_HOME)
+	cam_rig.focus_world(Constants.WORLD_HOME)
 	if dev_client != null and dev_client.start():
 		return
 	if ThrongletSimServer.testing:
@@ -712,11 +686,11 @@ func _process(delta: float) -> void:
 		cam_rig.clear_pan_goal()
 		var focus_at := cam_rig.to_iso(
 			Vector2(
-				float(sim.modal.get("focus_x", WORLD_HOME.x)),
-				float(sim.modal.get("focus_y", WORLD_HOME.y))
+				float(sim.modal.get("focus_x", Constants.WORLD_HOME.x)),
+				float(sim.modal.get("focus_y", Constants.WORLD_HOME.y))
 			)
 		)
-		camera.position = camera.position.lerp(focus_at, CINEMATIC_FOCUS_LERP)
+		camera.position = camera.position.lerp(focus_at, Constants.CINEMATIC_FOCUS_LERP)
 	# Follow selected thronglet continuously until clicked elsewhere
 	elif selected >= 0 and not cam_rig.locked:
 		if (
@@ -727,14 +701,15 @@ func _process(delta: float) -> void:
 			if sim.held_kind != "thronglet" and not hand_pending:
 				cam_rig.clear_pan_goal()
 				camera.position = camera.position.lerp(
-					cam_rig.to_iso(Vector2(sim.pos_x[selected], sim.pos_y[selected])), FOLLOW_LERP
+					cam_rig.to_iso(Vector2(sim.pos_x[selected], sim.pos_y[selected])),
+					Constants.FOLLOW_LERP
 				)
 		else:
 			selected = -1
 			cam_rig.request_zoom_restore()
 	var view := cam_rig.world_view()
 	sim.view_rect = view
-	sim.spatial.explore_rect(view.grow(EXPLORE_MARGIN))
+	sim.spatial.explore_rect(view.grow(Constants.EXPLORE_MARGIN))
 	# Kit-drag sponge/mop still scrub over the world even if a Control was under the press.
 	var scrub_held := (
 		(tool == Catalog.TOOL_SPONGE or tool == Catalog.TOOL_MOP)
@@ -753,7 +728,7 @@ func _process(delta: float) -> void:
 		sponge_last = at
 		# Bubbles + clean gain when agitating; hold still keeps Happy + suds if already washing.
 		var stroke_min := float(
-			EffectTune.get_tune("act:sponge").get("stroke_min", ThrongletSimServer.SCRUB_STROKE_MIN)
+			EffectTune.get_tune("act:sponge").get("stroke_min", Constants.SCRUB_STROKE_MIN)
 		)
 		var rubbing := stroke >= stroke_min
 		if tool == Catalog.TOOL_MOP:
@@ -768,8 +743,8 @@ func _process(delta: float) -> void:
 	if sim.hand_id != -1:
 		var cur_w := cam_rig.pointer_world()
 		if hand_vel_init:
-			var inst_v := (cur_w - hand_last_world) / maxf(delta, HAND_VEL_MIN_DELTA)
-			hand_vel = hand_vel.lerp(inst_v, HAND_VEL_SMOOTH)
+			var inst_v := (cur_w - hand_last_world) / maxf(delta, Constants.HAND_VEL_MIN_DELTA)
+			hand_vel = hand_vel.lerp(inst_v, Constants.HAND_VEL_SMOOTH)
 		else:
 			hand_vel = Vector2.ZERO
 			hand_vel_init = true
@@ -850,7 +825,7 @@ func _sync_hud(delta: float) -> void:
 		]
 	)
 	var info := ""
-	for entry in Catalog.TOOL_INFO:
+	for entry in Constants.TOOL_INFO:
 		if int(entry.tool) == tool:
 			info = str(entry.hint)
 			break
@@ -886,7 +861,7 @@ func _sync_hud(delta: float) -> void:
 	hint.text = info
 	if sim.save_pulse != save_pulse_seen:
 		save_pulse_seen = sim.save_pulse
-		save_flash_t = SAVE_FLASH_TIME
+		save_flash_t = Constants.SAVE_FLASH_TIME
 	if save_flash_t > 0.0:
 		save_flash_t -= delta
 	if save_icon != null:
@@ -963,14 +938,14 @@ func _sync_market() -> void:
 	for key in stock:
 		market_list.add_child(_market_offer_row(str(key), sim))
 		shown += 1
-	while shown < Catalog.MARKET_VISIBLE:
+	while shown < Constants.MARKET_VISIBLE:
 		market_list.add_child(_market_empty_row())
 		shown += 1
 
 
 ## Duplicates MarketOfferRow.tscn and fills icon/title/price for one stock key.
 func _market_offer_row(key: String, sim: ThrongletSim) -> Control:
-	var row: Dictionary = Catalog.MARKET[key]
+	var row: Dictionary = Constants.MARKET[key]
 	var cost := int(row.cost)
 	var pc: Dictionary = ProgressionCatalog.by_id(key)
 	if not pc.is_empty():
@@ -993,7 +968,7 @@ func _market_offer_row(key: String, sim: ThrongletSim) -> Control:
 		var badge := price.get_theme_stylebox("panel") as StyleBoxTexture
 		if badge != null:
 			badge = badge.duplicate() as StyleBoxTexture
-			badge.modulate_color = UNAFFORDABLE_BADGE_TINT
+			badge.modulate_color = Constants.UNAFFORDABLE_BADGE_TINT
 			price.add_theme_stylebox_override("panel", badge)
 	var cost_lbl: Label = price.get_node("PriceRow/CostLabel")
 	cost_lbl.text = str(cost)
@@ -1114,7 +1089,7 @@ func _build_ui() -> void:
 
 	var glyph_atlas := "res://resources/ui/console/frame_glyph/"
 	var glyph_sheets: Array = []
-	for i in CONSOLE_FRAME_GLYPHS:
+	for i in Constants.CONSOLE_FRAME_GLYPHS:
 		glyph_sheets.append("%02d.png" % i)
 	for sheet in glyph_sheets:
 		var glyph_tex := ui_assets.tex(glyph_atlas + sheet)
@@ -1314,8 +1289,8 @@ func _reset_camera() -> void:
 	if camera == null or cam_rig == null:
 		return
 	cam_rig.end_drag()
-	cam_rig.set_zoom(START_ZOOM)
-	cam_rig.focus_world(WORLD_HOME)
+	cam_rig.set_zoom(Constants.START_ZOOM)
+	cam_rig.focus_world(Constants.WORLD_HOME)
 
 
 ## Start a fresh sim session, reset camera, and enter gameplay.

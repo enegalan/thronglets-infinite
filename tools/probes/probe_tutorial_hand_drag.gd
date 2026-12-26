@@ -4,8 +4,6 @@ extends SceneTree
 ## Saves side-by-side evidence under shots/tutorial_hand_drag/.
 ## Run: godot --path . -s res://tools/probes/probe_tutorial_hand_drag.gd
 
-## Must match WorldBootstrap.WORLD_CELL (avoid preload — breaks under -s).
-const WORLD_CELL := 128.0
 const OUT := "res://shots/tutorial_hand_drag"
 
 var fails := 0
@@ -54,9 +52,12 @@ func _run() -> void:
 	var tool_id := Catalog.TOOL_APPLE
 	var scale := Catalog.tool_sprite_scale(tool_id)
 	var zoom := float(main.cam_rig.zoom_level)
-	var player_side := WORLD_CELL * scale * zoom
+	var player_side := Constants.WORLD_CELL * scale * zoom
 	print(
-		"player_side=%.2f (cell=%.0f scale=%.3f zoom=%.3f)" % [player_side, WORLD_CELL, scale, zoom]
+		(
+			"player_side=%.2f (cell=%.0f scale=%.3f zoom=%.3f)"
+			% [player_side, Constants.WORLD_CELL, scale, zoom]
+		)
 	)
 
 	var hand = main.tutorial_hand
@@ -68,7 +69,7 @@ func _run() -> void:
 	_check(hand.icon != null and hand.icon.visible, "carry icon visible")
 	_check(hand.icon is Sprite2D, "carry is world Sprite2D")
 	var hand_scale := float(hand.icon.scale.x)
-	var hand_side := WORLD_CELL * hand_scale * zoom
+	var hand_side := Constants.WORLD_CELL * hand_scale * zoom
 	print("hand_side=%.2f sprite_scale=%.3f tex=%s" % [hand_side, hand_scale, hand.icon.texture])
 	_check(
 		absf(hand_scale - scale) <= 0.001,
@@ -88,13 +89,13 @@ func _run() -> void:
 		hand.icon.get_parent() == main.world_layer, "carry parented under world_layer (camera zoom)"
 	)
 
-	main.cam_rig.focus_world(Vector2(sim.island_gen.island_mid(), sim.island_gen.island_mid()))
+	main.cam_rig.focus_world(Constants.ISLAND_POS)
 	await process_frame
 	_shot("01_tutorial_hand_carry")
 
 	hand._hide()
 	main.kit_toolbar.begin_kit_drag("tool", tool_id)
-	var mid := Vector2(sim.island_gen.island_mid(), sim.island_gen.island_mid())
+	var mid := Constants.ISLAND_POS
 	var iso_at: Vector2 = main.cam_rig.to_iso(mid)
 	var screen_at: Vector2 = main.get_viewport().get_canvas_transform() * iso_at
 	DisplayServer.warp_mouse(Vector2i(screen_at))
@@ -137,7 +138,7 @@ func _force_feed() -> void:
 	sim.tutorial.start_at("feed")
 	if sim.tutorial.subject_slot() < 0:
 		var id: int = sim.world_entities._push_slot(
-			sim.island_gen.island_mid(), sim.island_gen.island_mid(), 30.0, 95.0, 95.0, 0.0
+			Constants.ISLAND_MID, Constants.ISLAND_MID, 30.0, 95.0, 95.0, 0.0
 		)
 		sim.tutorial.subject = id
 		sim.tutorial.spot = Vector2(sim.pos_x[id], sim.pos_y[id])

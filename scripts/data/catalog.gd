@@ -1,70 +1,5 @@
 class_name Catalog
 
-const TILE := 16
-## Tiles along one edge of a terrain chunk buffer in the world grid.
-const CHUNK := 32
-## World units per spatial hash bucket for neighbor queries.
-const HASH_CELL := 64.0
-## Bucket count for the spatial hash backing thronglet proximity lists.
-const HASH_SIZE := 4096
-## Upper bound on simultaneous thronglet agents in the structure-of-arrays.
-const MAX_SLOTS := 120000
-## Presentation: above this many on-screen thronglets, switch to cheap crowd LOD
-## (still draws every thronglet in the viewport — no density hiding).
-const DRAW_THRONG_DETAIL := 420
-## Seconds before a thronglet re-evaluates speech-bubble desire icons.
-const BARK_COOL := 1.6
-## How long a thronglet keeps walking toward a remembered seek target.
-const SEEK_HOLD := 0.55
-## Walkable land tiles needed before another thronglet can split.
-const SPACE_PER_THRONG := 14
-## Soft local pile limit: mitosis waits if this many already sit nearby.
-const LOCAL_CROWD_R := 56.0
-## Neighbor thronglet count inside LOCAL_CROWD_R that blocks mitosis.
-const LOCAL_CROWD_N := 12
-## World-space radius for "near a building" (music spot, ore seek, probes).
-const NEAR_BUILDING := 180.0
-## Default PropTune reach_pad: world px added around a building footprint for approach/enter.
-const BUILDING_REACH_PAD := 10.0
-## Wellness threshold treated as comfortably satisfied for routine AI.
-const NEED_OK := 85.0
-## Fed meter below which hunger seeking and apple runs dominate behavior.
-const NEED_HUNGRY := 75.0
-## Need level that triggers active seeking toward relief buildings or items.
-const NEED_SEEK := 40.0
-## Amusement meter threshold for boredom and play-seeking decisions.
-const NEED_FUN := 82.0
-## Seconds of sustained wellness before a thronglet may attempt mitosis.
-const MITOSIS_WAIT := 60.0
-## Delay after felling before a tree stump may regrow into a full tree.
-const TREE_REGROW := 90.0
-## Delay after clearing a stump before a new tree may sprout on the cell.
-const TREE_REPLANT := 60.0
-## Canopy sockets in world space that only shift iso X (±10 / 0), plus screen lift into the leaves.
-const APPLE_SPOTS := [Vector2(-5.0, 5.0), Vector2(5.0, -5.0), Vector2(0.0, 0.0)]
-## Screen Y lift per canopy socket so fruit reads inside the leaves.
-const APPLE_LIFTS := [32.0, 30.0, 40.0]
-## Minimum ground scatter distance when a fallen apple lands.
-const APPLE_LAND_MIN := 10.0
-## Maximum ground scatter distance when a fallen apple lands.
-const APPLE_LAND_MAX := 24.0
-## Seat in the tub, world offset from the snap cell.
-const TUB_SEAT_OFF := Vector2(8.0, 12.0)
-## Radius keeps feet on the wedges; larger values spill onto the grass.
-const ROUND_RIDE_OFF := Vector2(18.0, 18.0)
-## Seat ring radius keeping carousel feet on the painted wedges.
-const ROUND_RIDE_RADIUS := 0.0
-## Number of simultaneous riders the roundabout building supports.
-const ROUND_RIDE_SLOTS := 4
-## Carousel angular speed scaling how fast the ride sprite spins.
-const ROUND_SPIN_RATE := -2.8
-## Vertical lift applied while a thronglet soaks in the tub.
-const TUB_SOAK_LIFT := 4.0
-## Extra lift during the tub entry splash animation.
-const TUB_ENTER_LIFT := 11.0
-## Normalized seconds to fully charge a hold-to-use player tool.
-const TOOL_CHARGE := 0.55
-
 ## Terrain tile id for default walkable grass.
 const TILE_GRASS := 0
 ## Terrain tile id for worn or bare dirt ground.
@@ -209,7 +144,7 @@ const TOOL_MOP := 10
 ## Player tool id for radius deflesh swarm bursts.
 const TOOL_SWARM := 11
 
-## Icon ids. Each id keys its images in SMALL_ICON, MENU_ICON and BARK_ICON.
+## Icon ids. Each id keys its images in Constants.SMALL_ICON, Constants.MENU_ICON and Constants.BARK_ICON.
 ## Icon id for the apple tool, dropped food pickups, and hunger bark glyphs.
 const ICON_APPLE := 0
 ## Icon id for the ball tool and kickable amusement items.
@@ -294,8 +229,6 @@ const ICON_ORE_MEGA := 50
 const ICON_ORE_SUPER := 51
 ## Icon id for ultra ore cluster features.
 const ICON_ORE_ULTRA := 52
-## Icon of one ore unit of each grade, indexed by ORE_GRADE_* (index 0 unused).
-const ORE_GRADE_ICON := [ICON_ORE, ICON_ORE, ICON_ORE_SUPER, ICON_ORE_MEGA, ICON_ORE_ULTRA]
 ## Icon id for carved wood statue placements.
 const ICON_WOOD_STATUE := 53
 ## Icon id for fire hazards and burn barks.
@@ -312,9 +245,9 @@ const ICON_SUPERBUG := 58
 const ICON_MSTUMP := 61
 ## Icon id for monolith-tier mutant ore nodes.
 const ICON_MNODE := 62
-## Speech-bubble heart (tutorial love bubbles). Only in BARK_ICON; no small icon.
+## Speech-bubble heart (tutorial love bubbles). Only in Constants.BARK_ICON; no small icon.
 const ICON_HEART := 63
-## Speech-bubble glyphs for passive lines. Only in BARK_ICON; no small icon.
+## Speech-bubble glyphs for passive lines. Only in Constants.BARK_ICON; no small icon.
 const ICON_SKULL := 64
 const ICON_NOTE := 65
 const ICON_ABC := 66
@@ -325,531 +258,17 @@ const ICON_FACE_THINK := 70
 const ICON_FACE_ANGRY := 71
 const ICON_EYES := 72
 
-## Speech-bubble thought glyphs, one PNG per icon in ui/hud/glyphs.
-## Every icon _thought_icon can return needs a glyph here; others show no glyph.
-const BARK_ICON := {
-	ICON_APPLE: "res://resources/ui/hud/glyphs/apple.png",
-	ICON_HEART: "res://resources/ui/hud/glyphs/heart.png",
-	ICON_SPONGE: "res://resources/ui/hud/glyphs/sponge.png",
-	ICON_BALL: "res://resources/ui/hud/glyphs/ball.png",
-	ICON_TUB: "res://resources/ui/hud/glyphs/tub.png",
-	ICON_ROCK: "res://resources/ui/hud/glyphs/rock.png",
-	ICON_FIRE: "res://resources/ui/hud/glyphs/fire.png",
-	ICON_ROUND: "res://resources/ui/hud/glyphs/round.png",
-	ICON_ORE: "res://resources/ui/hud/glyphs/ore.png",
-	ICON_FLOWER: "res://resources/ui/hud/glyphs/flower.png",
-	ICON_DWELL: "res://resources/ui/hud/glyphs/dwell.png",
-	ICON_THEATRE: "res://resources/ui/hud/glyphs/theatre.png",
-	ICON_MARKET: "res://resources/ui/hud/glyphs/market.png",
-	ICON_TREE: "res://resources/ui/hud/glyphs/tree.png",
-	ICON_AXE: "res://resources/ui/hud/glyphs/axe.png",
-	ICON_WOOD: "res://resources/ui/hud/glyphs/wood.png",
-	ICON_SKULL: "res://resources/ui/hud/glyphs/skull.png",
-	ICON_NOTE: "res://resources/ui/hud/glyphs/note.png",
-	ICON_ABC: "res://resources/ui/hud/glyphs/abc.png",
-	ICON_ARM: "res://resources/ui/hud/glyphs/arm.png",
-	ICON_THRONGLET: "res://resources/ui/hud/glyphs/thronglet.png",
-	ICON_FACE_HAPPY: "res://resources/ui/hud/glyphs/face_happy.png",
-	ICON_FACE_THINK: "res://resources/ui/hud/glyphs/face_think.png",
-	ICON_FACE_ANGRY: "res://resources/ui/hud/glyphs/face_angry.png",
-	ICON_EYES: "res://resources/ui/hud/glyphs/eyes.png",
-}
-
-## Glyph tokens only talks use, drawn in the console (bubble glyph, else toolbar icon). Talks also
-## use every BARK_GLYPH token; unknown tokens are dropped.
-const TALK_GLYPH := {
-	"bug": ICON_BUG,
-	"gem": ICON_GEM,
-	"ore": ICON_ORE,
-	"hammer": ICON_HAMMER,
-	"rock": ICON_ROCK,
-}
-
-## Glyph tokens allowed inside bark lines, written as {name} in lines.json.
-const BARK_GLYPH := {
-	"apple": ICON_APPLE,
-	"ball": ICON_BALL,
-	"sponge": ICON_SPONGE,
-	"heart": ICON_HEART,
-	"tub": ICON_TUB,
-	"round": ICON_ROUND,
-	"tree": ICON_TREE,
-	"axe": ICON_AXE,
-	"log": ICON_WOOD,
-	"skull": ICON_SKULL,
-	"note": ICON_NOTE,
-	"abc": ICON_ABC,
-	"arm": ICON_ARM,
-	"thronglet": ICON_THRONGLET,
-	"happy": ICON_FACE_HAPPY,
-	"think": ICON_FACE_THINK,
-	"angry": ICON_FACE_ANGRY,
-	"eyes": ICON_EYES,
-}
-
 ## Localization table holding the early-colony proto-language lines.
 const PASSIVE_TABLE := "SYS.PASSIVEDIALOGUE.CH1"
-## Rows of PASSIVE_TABLE spoken at each early-colony stage: before the hammer, from the
-## hammer until the axe, then until part two. Rows not listed are never spoken.
-const PASSIVE_ROWS := [
-	[10, 12, 8, 11, 22, 21, 20],
-	[18, 6, 4, 5, 3, 23, 7, 9],
-	[27, 26, 29, 14, 16, 15, 2],
-]
-
-## 16px icons in ui/icons/small, used where an icon has no HQ toolbar glyph.
-const SMALL_ICON := {
-	ICON_APPLE: "res://resources/ui/icons/small/apple.png",
-	ICON_BALL: "res://resources/ui/icons/small/ball.png",
-	ICON_TREE: "res://resources/ui/icons/small/tree.png",
-	ICON_STUMP: "res://resources/ui/icons/small/stump.png",
-	ICON_ROCK: "res://resources/ui/icons/small/rock.png",
-	ICON_ORE_ROCK: "res://resources/ui/icons/small/ore_rock.png",
-	ICON_NODE: "res://resources/ui/icons/small/node.png",
-	ICON_SUPER: "res://resources/ui/icons/small/super.png",
-	ICON_WOOD: "res://resources/ui/icons/small/wood.png",
-	ICON_BONE: "res://resources/ui/icons/small/bone.png",
-	ICON_ORE: "res://resources/ui/icons/small/ore.png",
-	ICON_APPLE_TREE: "res://resources/ui/icons/small/apple_tree.png",
-	ICON_TUB: "res://resources/ui/icons/small/tub.png",
-	ICON_ROUND: "res://resources/ui/icons/small/round.png",
-	ICON_DWELL: "res://resources/ui/icons/small/dwell.png",
-	ICON_FANCY: "res://resources/ui/icons/small/fancy.png",
-	ICON_MINE: "res://resources/ui/icons/small/mine.png",
-	ICON_MINE2: "res://resources/ui/icons/small/mine2.png",
-	ICON_FACTORY: "res://resources/ui/icons/small/factory.png",
-	ICON_FACTORY2: "res://resources/ui/icons/small/factory2.png",
-	ICON_THEATRE: "res://resources/ui/icons/small/theatre.png",
-	ICON_MARKET: "res://resources/ui/icons/small/market.png",
-	ICON_FLOWER: "res://resources/ui/icons/small/flower.png",
-	ICON_STATUE: "res://resources/ui/icons/small/statue.png",
-	ICON_MONOLITH: "res://resources/ui/icons/small/monolith.png",
-	ICON_GOO: "res://resources/ui/icons/small/goo.png",
-	ICON_AXE: "res://resources/ui/icons/small/axe.png",
-	ICON_HAMMER: "res://resources/ui/icons/small/hammer.png",
-	ICON_SPONGE: "res://resources/ui/icons/small/sponge.png",
-	ICON_PICK: "res://resources/ui/icons/small/pick.png",
-	ICON_BUG: "res://resources/ui/icons/small/bug.png",
-	ICON_GRAB: "res://resources/ui/icons/small/grab.png",
-	ICON_SAW: "res://resources/ui/icons/small/saw.png",
-	ICON_MOP: "res://resources/ui/icons/small/mop.png",
-	ICON_SWARM: "res://resources/ui/icons/small/swarm.png",
-	ICON_GEM: "res://resources/ui/icons/small/gem.png",
-	ICON_EGG: "res://resources/ui/icons/small/egg.png",
-	ICON_FX_CHOP: "res://resources/ui/icons/small/fx_chop.png",
-	ICON_FX_HAMMER: "res://resources/ui/icons/small/fx_hammer.png",
-	ICON_ORE_MEGA: "res://resources/ui/icons/small/ore_mega.png",
-	ICON_ORE_SUPER: "res://resources/ui/icons/small/ore_super.png",
-	ICON_ORE_ULTRA: "res://resources/ui/icons/small/ore_ultra.png",
-	ICON_WOOD_STATUE: "res://resources/ui/icons/small/wood_statue.png",
-	ICON_FIRE: "res://resources/ui/icons/small/fire.png",
-	ICON_TOTEM: "res://resources/ui/icons/small/totem.png",
-	ICON_CURER: "res://resources/ui/icons/small/curer.png",
-	ICON_JACK: "res://resources/ui/icons/small/jack.png",
-	ICON_SUPERBUG: "res://resources/ui/icons/small/superbug.png",
-	ICON_MSTUMP: "res://resources/ui/icons/small/mstump.png",
-	ICON_MNODE: "res://resources/ui/icons/small/mnode.png",
-}
-
-## HQ toolbar glyphs in ui/icons. Missing keys fall back to SMALL_ICON.
-const MENU_ICON := {
-	ICON_APPLE: "res://resources/ui/icons/apple.png",
-	ICON_BALL: "res://resources/ui/icons/ball.png",
-	ICON_AXE: "res://resources/ui/icons/axe.png",
-	ICON_HAMMER: "res://resources/ui/icons/hammer.png",
-	ICON_SPONGE: "res://resources/ui/icons/sponge.png",
-	ICON_PICK: "res://resources/ui/icons/pick.png",
-	ICON_BUG: "res://resources/ui/icons/bug.png",
-	ICON_SAW: "res://resources/ui/icons/saw.png",
-	ICON_GRAB: "res://resources/ui/icons/grab.png",
-	ICON_MOP: "res://resources/ui/icons/mop.png",
-	ICON_SWARM: "res://resources/ui/icons/swarm.png",
-	ICON_APPLE_TREE: "res://resources/ui/icons/apple_tree.png",
-	ICON_TUB: "res://resources/ui/icons/tub.png",
-	ICON_ROUND: "res://resources/ui/icons/round.png",
-	ICON_DWELL: "res://resources/ui/icons/dwell.png",
-	ICON_FANCY: "res://resources/ui/icons/fancy.png",
-	ICON_MINE: "res://resources/ui/icons/mine.png",
-	ICON_MINE2: "res://resources/ui/icons/mine2.png",
-	ICON_FACTORY: "res://resources/ui/icons/factory.png",
-	ICON_FACTORY2: "res://resources/ui/icons/factory2.png",
-	ICON_THEATRE: "res://resources/ui/icons/theatre.png",
-	ICON_MARKET: "res://resources/ui/icons/market.png",
-	ICON_FLOWER: "res://resources/ui/icons/flower.png",
-	ICON_STATUE: "res://resources/ui/icons/statue.png",
-	ICON_WOOD_STATUE: "res://resources/ui/icons/wood_statue.png",
-	ICON_FIRE: "res://resources/ui/icons/fire.png",
-}
 
 
 ## Resolves a catalog icon index to an optional HQ PNG toolbar path.
 static func menu_icon_path(icon: int) -> String:
-	return str(MENU_ICON.get(icon, ""))
+	return str(Constants.MENU_ICON.get(icon, ""))
 
-
-## Unlock keys that open a collective gaze talk.
-## Early-colony bathtub, apple tree, roundabout, hammer and axe open only the card.
-const UNLOCK_TALK := {
-	"market": "unlock_market",
-	"pickaxe": "unlock_pickaxe",
-	"mine": "unlock_mine",
-	"dwelling": "unlock_dwelling",
-	"factory": "unlock_factory",
-	"chainsaw": "unlock_chainsaw",
-	"theatre": "unlock_theatre",
-	"factory2": "unlock_factory2",
-	"mine2": "unlock_mine2",
-	"fancy": "unlock_fancy",
-	"bug": "unlock_bug",
-	"grabber": "unlock_grabber",
-	"mop": "unlock_mop",
-	"swarm": "unlock_swarm",
-}
 
 ## Line table of the unlock card texts.
 const UNLOCK_CARD_TABLE := "SYS.ITEMS"
-## UNLOCK_CARD_TABLE rows of the card title and of its button (plain and glitched).
-const UNLOCK_CARD_TITLE_ROW := 0
-const UNLOCK_CARD_BUTTON_ROW := 1
-const UNLOCK_CARD_GLITCH_BUTTON_ROW := 15
-
-## Unlocks that open the "New item!" card. The tutorial's apple, ball and sponge do not.
-##   head   int     UNLOCK_CARD_TABLE row of "You've unlocked X!".
-##   blurb  int     UNLOCK_CARD_TABLE row of the one-line description.
-##   text   String  Description used instead of a row (the original one does not fit this game).
-##   icon   int     ICON_* id of the picture.
-##   glitch bool    Corrupted card: glitched button label.
-const UNLOCK_CARD := {
-	"bathtub": {"head": 4, "blurb": 5, "icon": ICON_TUB},
-	"apple_tree": {"head": 6, "blurb": 7, "icon": ICON_APPLE_TREE},
-	"roundabout": {"head": 8, "blurb": 9, "icon": ICON_ROUND},
-	"hammer": {"head": 10, "blurb": 11, "icon": ICON_HAMMER},
-	"axe": {"head": 2, "blurb": 3, "icon": ICON_AXE},
-	"bug":
-	{
-		"head": 12,
-		"text": "la envía el creador == abre cuerpos,,, deja hueso",
-		"icon": ICON_BUG,
-		"glitch": true,
-	},
-	"pickaxe": {"head": 37, "blurb": 38, "icon": ICON_PICK},
-	"mine": {"head": 20, "blurb": 21, "icon": ICON_MINE},
-	"dwelling": {"head": 18, "blurb": 19, "icon": ICON_DWELL},
-	"factory": {"head": 16, "blurb": 17, "icon": ICON_FACTORY},
-	"chainsaw": {"head": 40, "blurb": 39, "icon": ICON_SAW},
-	"grabber": {"head": 52, "blurb": 53, "icon": ICON_GRAB},
-	"mop": {"head": 23, "blurb": 24, "icon": ICON_MOP},
-	"theatre": {"head": 22, "blurb": 25, "icon": ICON_THEATRE},
-	"flower": {"head": 45, "blurb": 46, "icon": ICON_FLOWER},
-	"sculpture_wood": {"head": 49, "blurb": 51, "icon": ICON_WOOD_STATUE},
-	"sculpture_bone": {"head": 50, "blurb": 51, "icon": ICON_STATUE},
-	"swarm": {"head": 41, "blurb": 42, "icon": ICON_SWARM},
-	"factory2": {"head": 26, "blurb": 27, "icon": ICON_FACTORY2},
-	"mine2": {"head": 31, "blurb": 34, "icon": ICON_MINE2},
-	"fancy": {"head": 32, "blurb": 33, "icon": ICON_FANCY},
-}
-
-## Toolbar metadata rows mapping tool ids to labels, icons, and hints.
-const TOOL_INFO := [
-	{"tool": TOOL_EYE, "label": "", "icon": -1, "hint": ""},
-	{
-		"tool": TOOL_APPLE,
-		"unlock": "apple",
-		"label": "MANZANA",
-		"icon": ICON_APPLE,
-		"hint": "SUELTA UNA MANZANA. SE LA COMEN Y DESAPARECE."
-	},
-	{
-		"tool": TOOL_BALL,
-		"unlock": "ball",
-		"label": "BALON",
-		"icon": ICON_BALL,
-		"hint": "EL BALON ENTRETIENE A POCOS A LA VEZ."
-	},
-	{
-		"tool": TOOL_SPONGE,
-		"unlock": "sponge",
-		"label": "ESPONJA",
-		"icon": ICON_SPONGE,
-		"hint": "FROTA PARA LAVAR A VARIOS A LA VEZ. PARA AL 100%."
-	},
-	{
-		"tool": TOOL_AXE,
-		"unlock": "axe",
-		"label": "HACHA",
-		"icon": ICON_AXE,
-		"hint": "MANTEN SOBRE UN ARBOL. CARGA Y TALA. MATA MULTIS CERCA."
-	},
-	{
-		"tool": TOOL_HAMMER,
-		"unlock": "hammer",
-		"label": "MARTILLO",
-		"icon": ICON_HAMMER,
-		"hint": "MANTEN SOBRE TOCON, ROCA O ESTRUCTURA. CARGA Y PICA."
-	},
-	{
-		"tool": TOOL_BUG,
-		"unlock": "bug",
-		"label": "BICHO",
-		"icon": ICON_BUG,
-		"hint": "DESUELLA A UNO, VIVO O MUERTO, Y DEJA HUESO."
-	},
-	{
-		"tool": TOOL_PICK,
-		"unlock": "pickaxe",
-		"label": "PICO",
-		"icon": ICON_PICK,
-		"hint": "MANTEN: CARGA Y ROMPE ROCAS Y TOCONES DEL ÁREA. NO MATA MULTIS."
-	},
-	{
-		"tool": TOOL_SAW,
-		"unlock": "chainsaw",
-		"label": "MOTOSIERRA",
-		"icon": ICON_SAW,
-		"hint": "MANTEN: VE EL ÁREA, CARGA Y TALA TODO. MATA MULTIS."
-	},
-	{
-		"tool": TOOL_GRAB,
-		"unlock": "grabber",
-		"label": "MANO",
-		"icon": ICON_GRAB,
-		"hint": "MANTEN: CARGA, JUNTA LO DEL SUELO Y MUEVELO. AL SOLTAR SE ESPARCE."
-	},
-	{
-		"tool": TOOL_MOP,
-		"unlock": "mop",
-		"label": "FREGONA",
-		"icon": ICON_MOP,
-		"hint": "LIMPIA SUELO MORADO Y THRONGLETS EN UN RADIO."
-	},
-	{
-		"tool": TOOL_SWARM,
-		"unlock": "swarm",
-		"label": "ENJAMBRE",
-		"icon": ICON_SWARM,
-		"hint": "DESUELLA EN UN RADIO."
-	},
-]
-
-## Per-building rules, keyed by BLD_* kind. Read through the building_* / icon_for_building
-## accessors; any omitted key falls back to the default shown in [brackets].
-## Layout and sprite tuning (footprint, reach, scale, offsets) lives in PropTune.BUILDING.
-##
-## Placement and UI:
-##   unlock      String   Key in sim.unlocks that makes the building placeable.
-##   wood        int      Wood cost to place it.
-##   label       String   Uppercase name for the toolbar.
-##   icon        int      ICON_* id for toolbar and world sprite. [ICON_MARKET]
-##   title       String   Name on the selected-building info card. [label]
-##   blurb       String   Description on the info card. [""]
-##
-## Pathing and visual states:
-##   blocks      bool     Pad cells block walking and items (mines are walkable). [false]
-##   active      bool     Has an occupied/working sprite state. [false]
-##   goo         bool     Can accumulate pollution goo overlays. [false]
-##   selectable  bool     Tapping focuses it and opens the info card. [false]
-const BUILD_INFO := {
-	BLD_APPLE:
-	{
-		"unlock": "apple_tree",
-		"wood": 0,
-		"label": "MANZANO",
-		"icon": ICON_APPLE_TREE,
-		"title": "Manzano",
-		"blurb": "Crecen manzanas que alimentan a los multis",
-		"blocks": true
-	},
-	BLD_TUB:
-	{
-		"unlock": "bathtub",
-		"wood": 0,
-		"label": "BANERA",
-		"icon": ICON_TUB,
-		"title": "Banera",
-		"blurb": "Limpia a quien se mete",
-		"blocks": true
-	},
-	BLD_ROUND:
-	{
-		"unlock": "roundabout",
-		"wood": 0,
-		"label": "TIOVIVO",
-		"icon": ICON_ROUND,
-		"title": "Tiovivo",
-		"blurb": "Los multis giran alrededor",
-		"blocks": true
-	},
-	BLD_DWELL:
-	{
-		"unlock": "dwelling",
-		"wood": 0,
-		"label": "VIVIENDA",
-		"icon": ICON_DWELL,
-		"title": "Vivienda",
-		"blurb": "Alimenta y asea a varios multis a la vez",
-		"active": true,
-		"goo": true,
-		"selectable": true,
-		"blocks": true
-	},
-	BLD_FANCY:
-	{
-		"unlock": "fancy",
-		"wood": 3,
-		"label": "VIVIENDA DE LUJO",
-		"icon": ICON_FANCY,
-		"title": "Vivienda de lujo",
-		"blurb": "Alimenta y asea a un número mayor de multis",
-		"active": true,
-		"goo": true,
-		"selectable": true,
-		"blocks": true
-	},
-	BLD_MINE:
-	{
-		"unlock": "mine",
-		"wood": 0,
-		"label": "MINA",
-		"icon": ICON_MINE,
-		"title": "Mina",
-		"blurb": "Extrae mineral de las profundidades",
-		"active": true,
-		"goo": true,
-		"selectable": true
-	},
-	BLD_MINE2:
-	{
-		"unlock": "mine2",
-		"wood": 3,
-		"label": "MINA II",
-		"icon": ICON_MINE2,
-		"title": "Mina II",
-		"blurb": "Extrae mineral más potente de las profundidades",
-		"active": true,
-		"goo": true,
-		"selectable": true
-	},
-	BLD_FACTORY:
-	{
-		"unlock": "factory",
-		"wood": 0,
-		"label": "FABRICA",
-		"icon": ICON_FACTORY,
-		"title": "Fabrica",
-		"blurb": "Convierte el mineral en gemas",
-		"active": true,
-		"goo": true,
-		"selectable": true,
-		"blocks": true
-	},
-	BLD_FACTORY2:
-	{
-		"unlock": "factory2",
-		"wood": 4,
-		"label": "FABRICA II",
-		"icon": ICON_FACTORY2,
-		"title": "Fabrica II",
-		"blurb": "Convierte el mineral en gemas a mayor velocidad",
-		"active": true,
-		"goo": true,
-		"selectable": true,
-		"blocks": true
-	},
-	BLD_THEATRE:
-	{
-		"unlock": "theatre",
-		"wood": 0,
-		"label": "TEATRO",
-		"icon": ICON_THEATRE,
-		"title": "Teatro",
-		"blurb": "Entretiene a muchos multis y aplica un efecto de velocidad",
-		"active": true,
-		"goo": true,
-		"selectable": true,
-		"blocks": true
-	},
-	BLD_MARKET:
-	{
-		"unlock": "market",
-		"wood": 0,
-		"label": "MERCADO",
-		"icon": ICON_MARKET,
-		"title": "Mercado",
-		"blurb": "Compra herramientas y estructuras con gemas",
-		"blocks": true
-	},
-	BLD_FLOWER:
-	{
-		"unlock": "flower",
-		"wood": 0,
-		"label": "FLOR",
-		"icon": ICON_FLOWER,
-		"title": "Flor",
-		"blurb": "Es bonita",
-		"blocks": true
-	},
-	BLD_STATUE:
-	{
-		"unlock": "sculpture_bone",
-		"wood": 0,
-		"label": "ESCULTURA",
-		"icon": ICON_STATUE,
-		"title": "Estatua de hueso",
-		"blurb": "Los multis la levantan con huesos",
-		"blocks": true
-	},
-	BLD_WOOD:
-	{
-		"unlock": "sculpture_wood",
-		"wood": 0,
-		"label": "TALLA",
-		"icon": ICON_WOOD_STATUE,
-		"title": "Estatua de madera",
-		"blurb": "Los multis la levantan con madera",
-		"blocks": true
-	},
-}
-
-## Per-feature rules (trees, rocks, nodes, props...), keyed by FEAT_* kind. Read through
-## the feature_* / icon_for_feature accessors; omitted keys use the [default].
-## Footprint and sprite tuning (scale, offset) lives in PropTune.FEATURE.
-##
-##   icon        int      ICON_* id for toolbar and world sprite. [ICON_ROCK]
-##   blocks      bool     Blocks walking and items on its cells. [false]
-##   ore         Dictionary  Keys above that change when the feature carries ore (ore > 0).
-const FEATURE_INFO := {
-	FEAT_TREE: {"icon": ICON_TREE, "blocks": true},
-	FEAT_STUMP: {"icon": ICON_STUMP},
-	FEAT_ROCK: {"icon": ICON_ROCK, "blocks": true, "ore": {"icon": ICON_ORE_ROCK}},
-	FEAT_NODE: {"icon": ICON_NODE, "blocks": true},
-	FEAT_SUPER: {"icon": ICON_SUPER, "blocks": true},
-	FEAT_FLOWER: {"icon": ICON_FLOWER},
-	FEAT_MONOLITH: {"icon": ICON_MONOLITH, "blocks": true},
-	FEAT_ORE_MEGA: {"icon": ICON_ORE_MEGA, "blocks": true},
-	FEAT_ORE_SUPER: {"icon": ICON_ORE_SUPER, "blocks": true},
-	FEAT_ORE_ULTRA: {"icon": ICON_ORE_ULTRA, "blocks": true},
-	FEAT_FIRE: {"icon": ICON_FIRE},
-	FEAT_TOTEM: {"icon": ICON_TOTEM, "blocks": true},
-	FEAT_CURER: {"icon": ICON_CURER},
-	FEAT_MSTUMP: {"icon": ICON_MSTUMP},
-	FEAT_MNODE: {"icon": ICON_MNODE, "blocks": true},
-}
-
-## Per-item rules (loose ground items), keyed by ITEM_* kind. Read through the item_* /
-## icon_for_item accessors; omitted keys use the [default].
-## Sprite tuning (scale, offset) lives in PropTune.ITEM.
-##
-##   icon        int      ICON_* id for HUD and world sprite. [ICON_APPLE]
-##   free_drop   bool     Dropping keeps the cursor position instead of snapping to the
-##                        tile grid (care drops: apple, ball, egg). [false]
-const ITEM_INFO := {
-	ITEM_APPLE: {"icon": ICON_APPLE, "free_drop": true},
-	ITEM_BALL: {"icon": ICON_BALL, "free_drop": true},
-	ITEM_WOOD: {"icon": ICON_WOOD},
-	ITEM_BONE: {"icon": ICON_BONE},
-	ITEM_ORE: {"icon": ICON_ORE},
-	ITEM_EGG: {"icon": ICON_EGG, "free_drop": true},
-}
 
 
 ## Reads [param key] for [param kind] from a per-kind table (Catalog *_INFO or PropTune),
@@ -866,19 +285,19 @@ static func kind_val(
 	return info.get(key, fallback)
 
 
-## Reads one building rule from BUILD_INFO.
+## Reads one building rule from Constants.BUILD_INFO.
 static func _build_val(kind: int, key: String, fallback: Variant) -> Variant:
-	return kind_val(BUILD_INFO, kind, key, fallback)
+	return kind_val(Constants.BUILD_INFO, kind, key, fallback)
 
 
-## Reads one feature rule from FEATURE_INFO, with ore overrides.
+## Reads one feature rule from Constants.FEATURE_INFO, with ore overrides.
 static func _feature_val(kind: int, ore: int, key: String, fallback: Variant) -> Variant:
-	return kind_val(FEATURE_INFO, kind, key, fallback, ore)
+	return kind_val(Constants.FEATURE_INFO, kind, key, fallback, ore)
 
 
-## Reads one item rule from ITEM_INFO.
+## Reads one item rule from Constants.ITEM_INFO.
 static func _item_val(kind: int, key: String, fallback: Variant) -> Variant:
-	return kind_val(ITEM_INFO, kind, key, fallback)
+	return kind_val(Constants.ITEM_INFO, kind, key, fallback)
 
 
 ## Tiles the sprite stands on. Measured against the thronglet (18px) and the rock
@@ -894,8 +313,11 @@ static func building_reach(kind: int) -> Vector2:
 	if fixed != null:
 		return fixed
 	var size := footprint_for_building(kind)
-	var pad := float(kind_val(PropTune.BUILDING, kind, "reach_pad", BUILDING_REACH_PAD))
-	return Vector2(float(size.x) * float(TILE) * 0.5 + pad, float(size.y) * float(TILE) * 0.5 + pad)
+	var pad := float(kind_val(PropTune.BUILDING, kind, "reach_pad", Constants.BUILDING_REACH_PAD))
+	return Vector2(
+		float(size.x) * float(Constants.TILE) * 0.5 + pad,
+		float(size.y) * float(Constants.TILE) * 0.5 + pad
+	)
 
 
 ## Iso tile footprint size for large world feature props.
@@ -923,39 +345,19 @@ static func item_shadow_scale(kind: int) -> float:
 	return item_sprite_scale(kind) * float(kind_val(PropTune.ITEM, kind, "shadow", 1.0))
 
 
-## EffectTune row whose "radius" is each area tool's reach. Tools not listed act on a
-## single target and have no radius.
-const TOOL_RADIUS_TUNE := {
-	TOOL_SAW: "tool:saw",
-	TOOL_PICK: "tool:pick",
-	TOOL_HAMMER: "tool:hammer",
-	TOOL_GRAB: "tool:grab",
-	TOOL_MOP: "act:mop",
-	TOOL_SPONGE: "act:sponge",
-	TOOL_SWARM: "tool:swarm",
-}
-
-
 ## World radius an area tool acts on (hammer: ore piles), from EffectTune including bench
 ## overrides. 0.0 for single-target tools.
 static func tool_radius(tool: int) -> float:
-	if not TOOL_RADIUS_TUNE.has(tool):
+	if not Constants.TOOL_RADIUS_TUNE.has(tool):
 		return 0.0
-	return EffectTune.num(TOOL_RADIUS_TUNE[tool], "radius", 0.0)
-
-
-## Loose item each care tool drops on use (player_tools.apply).
-const TOOL_DROPS := {
-	TOOL_APPLE: ITEM_APPLE,
-	TOOL_BALL: ITEM_BALL,
-}
+	return EffectTune.num(Constants.TOOL_RADIUS_TUNE[tool], "radius", 0.0)
 
 
 ## Presentation scale multiplier for a kit tool's drag ghost. Tools that drop an item
-## (TOOL_DROPS) match that item's scale; the rest read PropTune.TOOL.
+## (Constants.TOOL_DROPS) match that item's scale; the rest read PropTune.TOOL.
 static func tool_sprite_scale(tool: int) -> float:
-	if TOOL_DROPS.has(tool):
-		return item_sprite_scale(int(TOOL_DROPS[tool]))
+	if Constants.TOOL_DROPS.has(tool):
+		return item_sprite_scale(int(Constants.TOOL_DROPS[tool]))
 	return float(kind_val(PropTune.TOOL, tool, "scale", 1.0))
 
 
@@ -986,7 +388,7 @@ static func building_selectable(kind: int) -> bool:
 
 ## Display title for the selected-building info card.
 static func building_title(kind: int) -> String:
-	var info: Dictionary = BUILD_INFO.get(kind, {})
+	var info: Dictionary = Constants.BUILD_INFO.get(kind, {})
 	return str(info.get("title", info.get("label", "")))
 
 
@@ -1011,7 +413,7 @@ static func footprint_center(size: Vector2i) -> Vector2:
 	var oy0 := -((size.y - 1) >> 1)
 	var cx := float(ox0) + float(size.x - 1) * 0.5
 	var cy := float(oy0) + float(size.y - 1) * 0.5
-	return Vector2(cx, cy) * float(TILE)
+	return Vector2(cx, cy) * float(Constants.TILE)
 
 
 ## List of tile offsets occupied by a rectangular footprint.
@@ -1027,45 +429,27 @@ static func footprint_offsets(size: Vector2i) -> Array[Vector2i]:
 
 ## Converts an iso cell coordinate to world-space center.
 static func cell_world(cell: Vector2i) -> Vector2:
-	var half := float(TILE) * 0.5
-	return Vector2(float(cell.x) * float(TILE) + half, float(cell.y) * float(TILE) + half)
+	var half := float(Constants.TILE) * 0.5
+	return Vector2(
+		float(cell.x) * float(Constants.TILE) + half, float(cell.y) * float(Constants.TILE) + half
+	)
 
 
-## Gem shop offers in run order. name_row/desc_row index SYS.MARKET lines.
-const MARKET := {
-	"pickaxe": {"cost": 15, "name_row": 14, "desc_row": 33, "icon": ICON_PICK},
-	"mine": {"cost": 50, "name_row": 16, "desc_row": 34, "icon": ICON_MINE},
-	"dwelling": {"cost": 200, "name_row": 6, "desc_row": 35, "icon": ICON_DWELL},
-	"factory": {"cost": 300, "name_row": 10, "desc_row": 11, "icon": ICON_FACTORY},
-	"chainsaw": {"cost": 400, "name_row": 2, "desc_row": 36, "icon": ICON_SAW},
-	"theatre": {"cost": 1000, "name_row": 22, "desc_row": 23, "icon": ICON_THEATRE},
-	"factory2": {"cost": 5000, "name_row": 28, "desc_row": 29, "icon": ICON_FACTORY2},
-	"mine2": {"cost": 120000, "name_row": 18, "desc_row": 19, "icon": ICON_MINE2},
-	"fancy": {"cost": 200000, "name_row": 8, "desc_row": 9, "icon": ICON_FANCY},
-}
-
-## How many unowned offers the market card shows at once.
-const MARKET_VISIBLE := 2
-
-## SYS.MARKET row for an empty offer slot.
-const MARKET_EMPTY_ROW := 32
-
-
-## Next unowned market keys in catalog order, capped at MARKET_VISIBLE.
+## Next unowned market keys in catalog order, capped at Constants.MARKET_VISIBLE.
 static func market_stock(unlocks: Dictionary) -> Array:
 	var stock: Array = []
-	for key in MARKET.keys():
+	for key in Constants.MARKET.keys():
 		if bool(unlocks.get(str(key), false)):
 			continue
 		stock.append(str(key))
-		if stock.size() >= MARKET_VISIBLE:
+		if stock.size() >= Constants.MARKET_VISIBLE:
 			break
 	return stock
 
 
 ## Localized market offer title from SYS.MARKET, falling back to the key.
 static func market_title(key: String) -> String:
-	var row: Dictionary = MARKET.get(key, {})
+	var row: Dictionary = Constants.MARKET.get(key, {})
 	if row.is_empty():
 		return ""
 	var text := LineBook.row("SYS.MARKET", int(row.get("name_row", -1)))
@@ -1074,7 +458,7 @@ static func market_title(key: String) -> String:
 
 ## Localized market offer description from SYS.MARKET.
 static func market_blurb(key: String) -> String:
-	var row: Dictionary = MARKET.get(key, {})
+	var row: Dictionary = Constants.MARKET.get(key, {})
 	if row.is_empty():
 		return ""
 	return LineBook.row("SYS.MARKET", int(row.get("desc_row", -1)))
@@ -1092,7 +476,7 @@ static func unlock_card_line(row: int) -> String:
 ## Texts and picture of one unlock card: {title, head, blurb, button, icon, glitch}, or
 ## empty when [param key] has no card.
 static func unlock_card(key: String) -> Dictionary:
-	var row: Dictionary = UNLOCK_CARD.get(key, {})
+	var row: Dictionary = Constants.UNLOCK_CARD.get(key, {})
 	if row.is_empty():
 		return {}
 	var glitch := bool(row.get("glitch", false))
@@ -1100,11 +484,13 @@ static func unlock_card(key: String) -> Dictionary:
 	if row.has("blurb"):
 		blurb = unlock_card_line(int(row.blurb))
 	return {
-		"title": unlock_card_line(UNLOCK_CARD_TITLE_ROW),
+		"title": unlock_card_line(Constants.UNLOCK_CARD_TITLE_ROW),
 		"head": unlock_card_line(int(row.head)),
 		"blurb": blurb,
 		"button":
-		unlock_card_line(UNLOCK_CARD_GLITCH_BUTTON_ROW if glitch else UNLOCK_CARD_BUTTON_ROW),
+		unlock_card_line(
+			Constants.UNLOCK_CARD_GLITCH_BUTTON_ROW if glitch else Constants.UNLOCK_CARD_BUTTON_ROW
+		),
 		"icon": int(row.icon),
 		"glitch": glitch,
 	}
@@ -1112,65 +498,8 @@ static func unlock_card(key: String) -> Dictionary:
 
 ## Empty-slot caption shown when the market has nothing left to sell.
 static func market_empty_label() -> String:
-	var text := LineBook.row("SYS.MARKET", MARKET_EMPTY_ROW)
+	var text := LineBook.row("SYS.MARKET", Constants.MARKET_EMPTY_ROW)
 	return text if text != "" else "[Vacío]"
-
-
-## Talk events point at DialogueBook trees. allow gates confirm actions by final choice index.
-const GAZE := {
-	"unlock_axe": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
-	"unlock_hammer": {"kind": "reflect", "tree": "CH02_SEE_101BREAK", "allow": [0, 1, 2]},
-	"ambient": {"kind": "reflect", "tree": "CH01.RECAP", "allow": [0, 1, 2]},
-	"unlock_bathtub": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
-	"unlock_apple_tree": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
-	"unlock_roundabout": {"kind": "reflect", "tree": "CH02_SEE_104RNDABT", "allow": [0, 1, 2]},
-	"unlock_market": {"kind": "reflect", "tree": "CH02_SEE_103MARKET", "allow": [0, 1, 2]},
-	"unlock_pickaxe": {"kind": "reflect", "tree": "CH02_SEE_105PICKAXE", "allow": [0, 1, 2]},
-	"unlock_mine": {"kind": "reflect", "tree": "CH02_SEE_114ORE", "allow": [0, 1, 2]},
-	"unlock_dwelling": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
-	"unlock_factory": {"kind": "reflect", "tree": "CH02_SEE_107FACTORY", "allow": [0, 1, 2]},
-	"unlock_chainsaw": {"kind": "reflect", "tree": "CH02_SEE_109CHAINSA", "allow": [0, 1, 2]},
-	"unlock_theatre": {"kind": "reflect", "tree": "CH02_SEE_112THEATRE", "allow": [0, 1, 2]},
-	"unlock_factory2": {"kind": "reflect", "tree": "ITEM_FACTORY2UN", "allow": [0, 1, 2]},
-	"unlock_mine2": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
-	"unlock_fancy": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
-	"unlock_bug": {"kind": "reflect", "tree": "CH02_FIRSTBUGUS", "allow": [0, 1, 2]},
-	"unlock_grabber": {"kind": "reflect", "tree": "CH02_SEE_119GRAB", "allow": [0, 1, 2]},
-	"unlock_mop": {"kind": "reflect", "tree": "CH02_SEE_116MOP", "allow": [0, 1, 2]},
-	"unlock_swarm": {"kind": "reflect", "tree": "CH02_SEE_600BONES", "allow": [0, 1, 2]},
-	"neglect": {"kind": "reflect", "tree": "CH02_SEE_700DEATH", "allow": [0, 1, 2]},
-	"tool": {"kind": "reflect", "tree": "CH01_S07_030CARELES", "allow": [0, 1, 2]},
-	"bug": {"kind": "confirm", "tree": "confirm_bug", "allow": [0, 1]},
-	"bones": {"kind": "reflect", "tree": "CH01_S07_010BONES", "allow": [0, 1, 2]},
-	"goo": {"kind": "reflect", "tree": "CH02_SEE_115POLLUTE", "allow": [0, 1, 2]},
-	"burn": {"kind": "confirm", "tree": "confirm_burn", "allow": [0, 1]},
-	"learn_self": {"kind": "reflect", "tree": "CH02_S03_010INT1", "allow": [0, 1, 2]},
-	"what_is_care": {"kind": "reflect", "tree": "CH01_S06_WHATISLOVE", "allow": [0, 1, 2]},
-	"work_life": {"kind": "reflect", "tree": "CH02_SEE_300WORKLIF", "allow": [0, 1, 2]},
-	"monolith_appear": {"kind": "reflect", "tree": "", "allow": [0]},
-	"act3_maw": {"kind": "reflect", "tree": "ACT3_S020_GAPINGMAW", "allow": [0, 1, 2]},
-	# The story after the tutorial (StoryBeats), and talks a first building opens.
-	"story_hello": {"kind": "reflect", "tree": "CH01_S03_010HELLO", "allow": [0, 1, 2]},
-	"story_monolith": {"kind": "reflect", "tree": "CH01_S06_010MLTH1", "allow": [0, 1, 2]},
-	"story_bug_hint": {"kind": "reflect", "tree": "CH01_S06_015HINT", "allow": [0, 1, 2]},
-	"story_bones": {"kind": "reflect", "tree": "CH01_S07_010BONES", "allow": [0, 1, 2]},
-	"story_no_lumber": {"kind": "reflect", "tree": "CH01_S07_020NOLUMBE", "allow": [0, 1, 2]},
-	"story_careful": {"kind": "reflect", "tree": "CH01_S07_040CAREFUL", "allow": [0, 1, 2]},
-	"story_collect": {"kind": "reflect", "tree": "CH01_S08_020COLLECT", "allow": [0, 1, 2]},
-	"story_econ": {"kind": "reflect", "tree": "CH02_SEE_100ECON__p0", "allow": [0, 1, 2]},
-	"story_mine_placed": {"kind": "reflect", "tree": "CH02_SEE_120MINE2", "allow": [0, 1, 2]},
-	"story_factory_placed": {"kind": "reflect", "tree": "CH02_SEE_108FACTORY", "allow": [0, 1, 2]},
-	"story_dwelling_placed": {"kind": "reflect", "tree": "CH02_SEE_102DWELL", "allow": [0, 1, 2]},
-	"story_flower": {"kind": "reflect", "tree": "CH02_SEE_200FLOWER", "allow": [0, 1, 2]},
-	"story_trees": {"kind": "reflect", "tree": "CH02_SEE_201TREES", "allow": [0, 1, 2]},
-	"story_theatre": {"kind": "reflect", "tree": "CH02_SEE_113THEATRE", "allow": [0, 1, 2]},
-	"story_statue": {"kind": "reflect", "tree": "CH02_SEE_500STATUE", "allow": [0, 1, 2]},
-	"story_statue_done": {"kind": "reflect", "tree": "CH02_SEE_501COMPLET", "allow": [0, 1, 2]},
-	"story_assess": {"kind": "reflect", "tree": "CH02_S03_020INT2", "allow": [0, 1, 2]},
-	"story_process": {"kind": "reflect", "tree": "CH02_SEE_400PROCESS", "allow": [0, 1, 2]},
-	"story_power": {"kind": "reflect", "tree": "CH02_S02_010MINE", "allow": [0, 1, 2]},
-	"story_playstyle": {"kind": "reflect", "tree": "CH02_020PLAYSTY", "allow": [0, 1, 2]},
-}
 
 
 ## Maps a world feature kind (and ore tier) to a toolbar icon id.
@@ -1185,7 +514,7 @@ static func icon_for_item(kind: int) -> int:
 
 ## Icon of one ore unit of [param grade].
 static func ore_grade_icon(grade: int) -> int:
-	return int(ORE_GRADE_ICON[clampi(grade, ORE_GRADE_BASIC, ORE_GRADE_ULTRA)])
+	return int(Constants.ORE_GRADE_ICON[clampi(grade, ORE_GRADE_BASIC, ORE_GRADE_ULTRA)])
 
 
 ## World icon of loose item [param it]; ore shows its grade.
@@ -1224,7 +553,7 @@ static func tile_blocks(tile: int) -> bool:
 
 ## Snaps world X/Y to the center of the nearest iso tile.
 static func snap_world(x: float, y: float) -> Vector2:
-	var size := float(TILE)
+	var size := float(Constants.TILE)
 	var half := size * 0.5
 	return Vector2(floor(x / size) * size + half, floor(y / size) * size + half)
 

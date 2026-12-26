@@ -5,32 +5,6 @@ extends RefCounted
 ## glows on each tap and hatches in stages: the thronglet peeks out of the shell, hops out
 ## and the empty shell stays a moment before it vanishes.
 
-## Gravity on the falling egg (world px/s^2).
-const GRAVITY := 220.0
-## Seconds the egg holds in the sky before falling: the intro glitch, the wood frame
-## growing (0.5 s) and a short empty frame, as in the video (1:15.7 to 1:16.9).
-const FALL_DELAY := 1.0
-## Length of the intro glitch before the first wood frame (s).
-const INTRO_GLITCH_T := 0.2
-## Length of the landing shine and sparkle (s).
-const SHINE_T := 0.6
-## Length of the glow outline after each tap (s).
-const GLOW_T := 0.1
-## Seconds the thronglet peeks out of the shell before hopping.
-const INSIDE_T := 0.2
-## Length of the hop out of the shell (s).
-const HOP_T := 0.5
-## Hop landing point from the egg (world px): up and right on screen.
-const HOP_OFFSET := Vector2(2.0, -24.0)
-## Seconds the empty shell stays after the hop starts.
-const SHELL_T := 0.7
-## Fed and fun of the first hatched thronglet.
-const FIRST_BORN_NEED := 50.0
-## Clean of the first hatched thronglet (full hygiene at birth).
-const FIRST_BORN_CLEAN := 100.0
-## Initial cooldown of the first hatched thronglet.
-const FIRST_BORN_COOL := 4.0
-
 var sim
 
 ## Slot of the thronglet hopping out of the egg, or -1.
@@ -48,18 +22,18 @@ func _init(sim_ref) -> void:
 ## [param intro] plays the first-run glitch; a wipe egg skips it.
 func prime(it: Dictionary, intro: bool = true) -> void:
 	it.fixed = true
-	it.air = sim.EGG_FALL
+	it.air = Constants.EGG_FALL
 	it.fall = 0.0
-	it.wait = FALL_DELAY
+	it.wait = Constants.FALL_DELAY
 	it.hatch = 0
-	it.need = sim.EGG_NEED
+	it.need = Constants.EGG_NEED
 	it.shine = 0.0
 	it.glow = 0.0
 	it.inside = 0.0
 	it.shell = 0.0
 	it.hop = -1
 	if intro:
-		sim.glitch_t = maxf(sim.glitch_t, INTRO_GLITCH_T)
+		sim.glitch_t = maxf(sim.glitch_t, Constants.INTRO_GLITCH_T)
 
 
 ## True while egg [param it] still takes taps.
@@ -68,7 +42,7 @@ func tappable(it: Dictionary) -> bool:
 		return false
 	if float(it.get("air", 0.0)) > 0.0:
 		return false
-	return int(it.get("hatch", 0)) < int(it.get("need", sim.EGG_NEED))
+	return int(it.get("hatch", 0)) < int(it.get("need", Constants.EGG_NEED))
 
 
 ## Player tap on egg [param it]: glow, crack, and start hatching on the last tap.
@@ -76,10 +50,10 @@ func tap(it: Dictionary) -> void:
 	if not tappable(it):
 		return
 	it.hatch = int(it.get("hatch", 0)) + 1
-	it.glow = GLOW_T
+	it.glow = Constants.GLOW_T
 	it.shine = 0.0
 	sim.sfx_queue.append("egg_crack")
-	if int(it.hatch) >= int(it.get("need", sim.EGG_NEED)):
+	if int(it.hatch) >= int(it.get("need", Constants.EGG_NEED)):
 		hatch(it)
 
 
@@ -88,13 +62,13 @@ func tap(it: Dictionary) -> void:
 func hatch(it: Dictionary) -> void:
 	if it.is_empty() or it.dead:
 		return
-	it.hatch = maxi(int(it.get("hatch", 0)), int(it.get("need", sim.EGG_NEED)))
+	it.hatch = maxi(int(it.get("hatch", 0)), int(it.get("need", Constants.EGG_NEED)))
 	if sim.hand_id == int(it.id):
 		sim.hand_id = -1
 	if sim.living > 0:
-		it.shell = SHELL_T
+		it.shell = Constants.SHELL_T
 		return
-	it.inside = INSIDE_T
+	it.inside = Constants.INSIDE_T
 	sim.sfx_queue.append("egg_hatch")
 
 
@@ -132,7 +106,7 @@ func _tick_fall(it: Dictionary, dt: float) -> void:
 	if float(it.get("wait", 0.0)) > 0.0:
 		it.wait = maxf(0.0, float(it.wait) - dt)
 		return
-	var fall = float(it.get("fall", 0.0)) + GRAVITY * dt
+	var fall = float(it.get("fall", 0.0)) + Constants.GRAVITY * dt
 	it.fall = fall
 	air = maxf(0.0, air - fall * dt)
 	it.air = air
@@ -140,24 +114,29 @@ func _tick_fall(it: Dictionary, dt: float) -> void:
 		return
 	it.air = 0.0
 	it.fall = 0.0
-	it.shine = SHINE_T
+	it.shine = Constants.SHINE_T
 	sim.sfx_queue.append("egg_land")
 
 
 ## The thronglet leaves the shell: spawn it and start the hop.
 func _born(it: Dictionary) -> void:
-	it.shell = SHELL_T
+	it.shell = Constants.SHELL_T
 	if sim.living > 0:
 		return
 	var x = float(it.x)
 	var y = float(it.y)
 	var id = sim.world_entities._push_slot(
-		x, y, FIRST_BORN_NEED, FIRST_BORN_NEED, FIRST_BORN_CLEAN, FIRST_BORN_COOL
+		x,
+		y,
+		Constants.FIRST_BORN_NEED,
+		Constants.FIRST_BORN_NEED,
+		Constants.NEED_MAX,
+		Constants.FIRST_BORN_COOL
 	)
 	sim.dialogue._know_count()
 	sim.sfx_queue.append("hatch")
 	if id >= 0:
-		var to := Vector2(x, y) + HOP_OFFSET
+		var to := Vector2(x, y) + Constants.HOP_OFFSET
 		if sim.collision._blocked(to.x, to.y):
 			to = Vector2(x, y)
 		it.hop = id
@@ -177,7 +156,7 @@ func _tick_hop(it: Dictionary) -> void:
 		hop_i = -1
 		return
 	hop_i = id
-	hop_u = clampf((SHELL_T - float(it.shell)) / HOP_T, 0.0, 1.0)
+	hop_u = clampf((Constants.SHELL_T - float(it.shell)) / Constants.HOP_T, 0.0, 1.0)
 	var from := Vector2(float(it.x), float(it.y))
 	var to := Vector2(float(it.get("hop_x", it.x)), float(it.get("hop_y", it.y)))
 	var at := from.lerp(to, hop_u)

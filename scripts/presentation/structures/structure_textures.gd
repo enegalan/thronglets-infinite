@@ -1,11 +1,6 @@
 extends RefCounted
 class_name StructureTextures
 
-## Number of frames in the round building's cyclic sprite animation.
-const ROUND_ANIM_N := 8
-## Number of frames in the flower building's cyclic sprite animation.
-const FLOWER_ANIM_N := 7
-
 ## Per-kind cache of static building sprites for the default idle look.
 var _idle_structure_tex := {}
 ## Per-kind cache of sprites shown while a building is actively working.

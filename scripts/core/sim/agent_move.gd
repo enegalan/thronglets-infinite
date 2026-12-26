@@ -3,144 +3,6 @@ extends RefCounted
 
 ## Agent locomotion: walk, BFS pathing, unstick, haul waypoints.
 
-# --- Shared steering ---
-## Distance (px) of the far point fed to _move_cardinal_toward when drifting along a heading
-## (2 tiles); only its direction matters, it just has to exceed one frame's step.
-const MOVE_LOOKAHEAD := 32.0
-## Squared length above which the current facing counts as a real heading for scoring.
-const FACING_MIN_LEN_SQ := 0.2
-## Goals within this many tiles count as "reached" when BFS has no better cell.
-## SimAgentTick door/theatre rim checks use the same factor so arrivals agree with _walk.
-const WALK_GIVE_UP_TILES := 1.25
-## Minor-axis offset (px) ignored in free steering so straight walks do not zigzag.
-const STEER_AXIS_DRIFT := 1.5
-## Sampling step (px) for straight-line clearance checks in _axis_clear.
-const AXIS_SAMPLE_STEP := 4.0
-
-# --- Haul waypoints ---
-## Haul target closer than this skips the blocked-path scan (> SimAgentTick.HAUL_ARRIVE,
-## ~1.25 tiles) so a hauler does not request a waypoint hop right as it arrives.
-const HAUL_NEAR := 20.0
-## Length (px) of a local haul waypoint hop; also caps the blocked-path scan distance
-## (which _goal_path_blocked further clamps to GOAL_SCAN_MAX).
-const HAUL_HOP := 56.0
-## Seek time remaining above which the previous waypoint hop is kept (anti-flip).
-const HAUL_HOP_KEEP_SEEK := 0.15
-## A kept hop must still be at least this far away (px) to be worth keeping.
-const HAUL_HOP_KEEP_MIN := 14.0
-## Minimum alignment (dot) between the kept hop and the goal direction.
-const HAUL_HOP_KEEP_DOT := 0.05
-## Waypoint score weights: goal direction, distance gained, facing, inland and shore bias.
-## Relative magnitudes tuned empirically.
-const HAUL_W_GOAL_DIR := 3.0
-const HAUL_W_PROGRESS := 2.0
-const HAUL_W_FACING := 12.0
-const HAUL_W_INLAND := 8.0
-const HAUL_W_SHORE := 10.0
-## Fallback inland hop length (px) when no ring hop is walkable.
-const HAUL_INLAND_HOP := 48.0
-
-# --- Wander ---
-## Px ahead probed for a blocker before continuing a wander heading.
-const WANDER_PROBE := 12.0
-## Chance per wander pick to stand still instead of walking.
-const WANDER_PAUSE_CHANCE := 0.35
-## Idle pause duration range (s) for a voluntary stop.
-## Long enough for IDLE_CALM clips (HOLD_CONTENT / HOLD_IDLE ≈ 2.2–2.8s) to read.
-const WANDER_PAUSE_MIN := 2.0
-const WANDER_PAUSE_MAX := 5.0
-## Pause duration range (s) when no open direction exists (boxed in).
-const WANDER_BOXED_MIN := 0.8
-const WANDER_BOXED_MAX := 2.0
-## Walk duration range (s) for a fresh wander heading.
-const WANDER_WALK_MIN := 0.9
-const WANDER_WALK_MAX := 2.8
-## Amused / fed below this (and clean below WANDER_SAD_CLEAN) linger more when wandering.
-## Matches ThrongAnimFrames mood thresholds so sad/bored bodies align with stay-put.
-const WANDER_MOOD_LOW := 25.0
-const WANDER_SAD_CLEAN := 12.0
-## Pause chance / duration when needs are low — bored thronglets prefer standing.
-const WANDER_LOW_PAUSE_CHANCE := 0.62
-const WANDER_LOW_PAUSE_MIN := 4.0
-const WANDER_LOW_PAUSE_MAX := 9.0
-## Shorter walk legs while low-mood so they do not pace for nothing.
-const WANDER_LOW_WALK_MIN := 0.45
-const WANDER_LOW_WALK_MAX := 1.3
-
-# --- Idle soft separation (steering only; agents may still overlap) ---
-## Comfort radius (px, ~1 tile). Neighbors inside this nudge idle wander apart.
-const IDLE_SEP_R := 16.0
-## Stronger repulsion inside this radius (px).
-const IDLE_SEP_HARD_R := 10.0
-## Cap neighbors scored per agent so dense crowds stay cheap.
-const IDLE_SEP_MAX_N := 6
-## How much repulsion blends into a fresh wander heading (0–1).
-const IDLE_SEP_BLEND := 0.8
-## Chance to refuse a voluntary pause when someone is inside IDLE_SEP_R.
-const IDLE_SEP_SKIP_PAUSE := 0.9
-## Short walk duration when breaking a crowded idle pause (s).
-const IDLE_SEP_WALK_MIN := 0.55
-const IDLE_SEP_WALK_MAX := 1.2
-
-# --- Curiosity ---
-## Chance to follow the shore push when one exists.
-const CURIOUS_SHORE_CHANCE := 0.75
-## Chance to head for a curiosity spot when one is found.
-const CURIOUS_SPOT_CHANCE := 0.65
-## Blend of random exploration vs inland bias for the fallback heading (sum 1.0).
-const CURIOUS_EXPLORE_W := 0.8
-const CURIOUS_INLAND_W := 0.2
-## Farthest building (px) considered a curiosity spot.
-const CURIOSITY_MAX_DIST := 200.0
-## Buildings closer than this (px) are ignored as already visited.
-const CURIOSITY_MIN_DIST := 36.0
-## Chance each in-range building is accepted while scanning.
-const CURIOSITY_PICK_CHANCE := 0.4
-## Distance range (px) of the random open-map point when no building is chosen.
-const CURIOSITY_REACH_MIN := 48.0
-const CURIOSITY_REACH_MAX := 130.0
-
-# --- Shore / inland ---
-## Probe radius (px) for water/blocker detection around the agent.
-const SHORE_PROBE := 10.0
-## Push weight for a solid blocker relative to water (1.0).
-const SHORE_BLOCK_WEIGHT := 0.55
-## World px of the island interior point used as the inland bias target
-## (equals TILE * CHUNK / 2, i.e. the middle of chunk 0,0).
-const ISLAND_CENTER := 256.0
-
-# --- Open direction ---
-## Minimum clear run (px) for the main 8-way pass; a 1-tile tree gap clears ~8px.
-const OPEN_RUN_MIN := 6.0
-## Minimum clear run (px) for the offset (22.5 deg) fallback pass.
-const OPEN_RUN_MIN_OFFSET := 4.0
-## Score weights for clear run length and alignment with the preferred bearing.
-const OPEN_W_RUN := 2.5
-const OPEN_W_BEARING := 5.0
-## Clear-run bonus (px) for the tangent matching the current facing (keeps peel side stable).
-const SIDE_KEEP_BONUS := 6.0
-
-# --- Avoid hold ---
-## Default seconds replanned seeks are suppressed by _hold_avoid.
-const AVOID_HOLD_DEFAULT := 0.2
-## Hold (s) after committing to one axis at a convex corner.
-const AVOID_CORNER_HOLD := 0.95
-## Hold (s) after an unstick triggered from _move.
-const AVOID_UNSTICK_HOLD := 1.1
-
-# --- Corner / path scan ---
-## Probe offset (px) for convex-corner detection on diagonal steps.
-const CORNER_PROBE := 4.0
-## Max distance (px) scanned ahead by _goal_path_blocked.
-const GOAL_SCAN_MAX := 40.0
-## Scan step (px); spans shorter than one step only test the immediate corner.
-const GOAL_SCAN_STEP := 4.0
-
-# --- Axis commit in _move ---
-## |dir| above this on one axis (with the other below DIR_MINOR) means a committed heading.
-const DIR_DOMINANT := 0.7
-const DIR_MINOR := 0.3
-
 var sim
 
 
@@ -167,8 +29,8 @@ func _coast_dir(i: int, speed: float, dt: float) -> void:
 	_snap_dir_cardinal(i)
 	if _move_cardinal_toward(
 		i,
-		sim.pos_x[i] + sim.dir_x[i] * MOVE_LOOKAHEAD,
-		sim.pos_y[i] + sim.dir_y[i] * MOVE_LOOKAHEAD,
+		sim.pos_x[i] + sim.dir_x[i] * Constants.MOVE_LOOKAHEAD,
+		sim.pos_y[i] + sim.dir_y[i] * Constants.MOVE_LOOKAHEAD,
 		step
 	):
 		return
@@ -182,8 +44,8 @@ func _coast_dir(i: int, speed: float, dt: float) -> void:
 		_snap_dir_cardinal(i)
 		if _move_cardinal_toward(
 			i,
-			sim.pos_x[i] + sim.dir_x[i] * MOVE_LOOKAHEAD,
-			sim.pos_y[i] + sim.dir_y[i] * MOVE_LOOKAHEAD,
+			sim.pos_x[i] + sim.dir_x[i] * Constants.MOVE_LOOKAHEAD,
+			sim.pos_y[i] + sim.dir_y[i] * Constants.MOVE_LOOKAHEAD,
 			step
 		):
 			return
@@ -210,10 +72,10 @@ func _haul_path_blocked(i: int, tx: float, ty: float) -> bool:
 	var dx = tx - sim.pos_x[i]
 	var dy = ty - sim.pos_y[i]
 	var dist = sqrt(dx * dx + dy * dy)
-	if dist < HAUL_NEAR:
+	if dist < Constants.HAUL_NEAR:
 		return false
 	return _goal_path_blocked(
-		sim.pos_x[i], sim.pos_y[i], dx / dist, dy / dist, mini(dist, HAUL_HOP)
+		sim.pos_x[i], sim.pos_y[i], dx / dist, dy / dist, mini(dist, Constants.HAUL_HOP)
 	)
 
 
@@ -227,13 +89,16 @@ func _haul_waypoint(i: int, tx: float, ty: float) -> Vector2:
 		return goal
 	goal_dir = goal_dir.normalized()
 	# Prefer the hop already in seek — flipping every frame loops the hauler.
-	if i < sim.seek_t.size() and sim.seek_t[i] > HAUL_HOP_KEEP_SEEK:
+	if i < sim.seek_t.size() and sim.seek_t[i] > Constants.HAUL_HOP_KEEP_SEEK:
 		var kept = Vector2(sim.seek_x[i], sim.seek_y[i])
 		if (
-			origin.distance_squared_to(kept) > HAUL_HOP_KEEP_MIN * HAUL_HOP_KEEP_MIN
+			(
+				origin.distance_squared_to(kept)
+				> Constants.HAUL_HOP_KEEP_MIN * Constants.HAUL_HOP_KEEP_MIN
+			)
 			and not sim.collision._move_blocked(kept.x, kept.y)
 		):
-			if (kept - origin).normalized().dot(goal_dir) > HAUL_HOP_KEEP_DOT:
+			if (kept - origin).normalized().dot(goal_dir) > Constants.HAUL_HOP_KEEP_DOT:
 				return kept
 	var inland = _inland_dir(i)
 	var shore = _shore_push(i)
@@ -242,26 +107,26 @@ func _haul_waypoint(i: int, tx: float, ty: float) -> Vector2:
 	var best_score = -INF
 	for n in 12:
 		var ang = float(n) * (TAU / 12.0)
-		var hop = origin + Vector2(cos(ang), sin(ang)) * HAUL_HOP
+		var hop = origin + Vector2(cos(ang), sin(ang)) * Constants.HAUL_HOP
 		if sim.collision._move_blocked(hop.x, hop.y):
 			continue
 		var step = hop - origin
 		var step_n = step.normalized()
-		var score = step.dot(goal_dir) * HAUL_W_GOAL_DIR
-		score += (origin.distance_to(goal) - hop.distance_to(goal)) * HAUL_W_PROGRESS
-		if facing.length_squared() > FACING_MIN_LEN_SQ:
-			score += step_n.dot(facing.normalized()) * HAUL_W_FACING
+		var score = step.dot(goal_dir) * Constants.HAUL_W_GOAL_DIR
+		score += (origin.distance_to(goal) - hop.distance_to(goal)) * Constants.HAUL_W_PROGRESS
+		if facing.length_squared() > Constants.FACING_MIN_LEN_SQ:
+			score += step_n.dot(facing.normalized()) * Constants.HAUL_W_FACING
 		if inland != Vector2.ZERO:
-			score += step_n.dot(inland) * HAUL_W_INLAND
+			score += step_n.dot(inland) * Constants.HAUL_W_INLAND
 		if shore != Vector2.ZERO:
-			score += step_n.dot(shore) * HAUL_W_SHORE
+			score += step_n.dot(shore) * Constants.HAUL_W_SHORE
 		if score > best_score:
 			best_score = score
 			best = hop
 	if best_score > -INF:
 		return best
 	if inland != Vector2.ZERO:
-		var inland_hop = origin + inland * HAUL_INLAND_HOP
+		var inland_hop = origin + inland * Constants.HAUL_INLAND_HOP
 		if not sim.collision._move_blocked(inland_hop.x, inland_hop.y):
 			return inland_hop
 	return goal
@@ -281,7 +146,8 @@ func _wander(i: int, speed: float, dt: float) -> void:
 			return
 	_snap_dir_cardinal(i)
 	if sim.collision._move_blocked(
-		sim.pos_x[i] + sim.dir_x[i] * WANDER_PROBE, sim.pos_y[i] + sim.dir_y[i] * WANDER_PROBE
+		sim.pos_x[i] + sim.dir_x[i] * Constants.WANDER_PROBE,
+		sim.pos_y[i] + sim.dir_y[i] * Constants.WANDER_PROBE
 	):
 		_pick_wander(i)
 		_snap_dir_cardinal(i)
@@ -289,8 +155,8 @@ func _wander(i: int, speed: float, dt: float) -> void:
 			return
 	_move_cardinal_toward(
 		i,
-		sim.pos_x[i] + sim.dir_x[i] * MOVE_LOOKAHEAD,
-		sim.pos_y[i] + sim.dir_y[i] * MOVE_LOOKAHEAD,
+		sim.pos_x[i] + sim.dir_x[i] * Constants.MOVE_LOOKAHEAD,
+		sim.pos_y[i] + sim.dir_y[i] * Constants.MOVE_LOOKAHEAD,
 		speed * dt
 	)
 
@@ -298,9 +164,9 @@ func _wander(i: int, speed: float, dt: float) -> void:
 ## True when throng [param i] is sad/bored enough to prefer standing over aimless walks.
 func _wander_low_mood(i: int) -> bool:
 	return (
-		sim.amused[i] < WANDER_MOOD_LOW
-		or sim.fed[i] < WANDER_MOOD_LOW
-		or sim.clean[i] < WANDER_SAD_CLEAN
+		sim.amused[i] < Constants.MOOD_BORED_FUN
+		or sim.fed[i] < Constants.MOOD_SAD_FED
+		or sim.clean[i] < Constants.MOOD_SAD_CLEAN
 	)
 
 
@@ -311,21 +177,23 @@ func _pick_wander(i: int) -> void:
 	if lure != Vector2.ZERO:
 		sim.dir_x[i] = lure.x
 		sim.dir_y[i] = lure.y
-		sim.wander_t[i] = TutorialPen.LURE_T
+		sim.wander_t[i] = Constants.LURE_T
 		return
 	var low_mood = _wander_low_mood(i)
-	var pause_chance = WANDER_LOW_PAUSE_CHANCE if low_mood else WANDER_PAUSE_CHANCE
+	var pause_chance = (
+		Constants.WANDER_LOW_PAUSE_CHANCE if low_mood else Constants.WANDER_PAUSE_CHANCE
+	)
 	var sep = _idle_sep_push(i)
 	# Prefer a short step away over parking on top of a neighbor.
-	if sep != Vector2.ZERO and randf() < IDLE_SEP_SKIP_PAUSE:
+	if sep != Vector2.ZERO and randf() < Constants.IDLE_SEP_SKIP_PAUSE:
 		pause_chance = 0.0
 	if randf() < pause_chance:
 		sim.dir_x[i] = 0.0
 		sim.dir_y[i] = 0.0
 		sim.wander_t[i] = (
-			randf_range(WANDER_LOW_PAUSE_MIN, WANDER_LOW_PAUSE_MAX)
+			randf_range(Constants.WANDER_LOW_PAUSE_MIN, Constants.WANDER_LOW_PAUSE_MAX)
 			if low_mood
-			else randf_range(WANDER_PAUSE_MIN, WANDER_PAUSE_MAX)
+			else randf_range(Constants.WANDER_PAUSE_MIN, Constants.WANDER_PAUSE_MAX)
 		)
 		return
 	var prefer = _curious_dir(i)
@@ -333,7 +201,7 @@ func _pick_wander(i: int) -> void:
 		if prefer == Vector2.ZERO:
 			prefer = sep
 		else:
-			var mixed = prefer * (1.0 - IDLE_SEP_BLEND) + sep * IDLE_SEP_BLEND
+			var mixed = prefer * (1.0 - Constants.IDLE_SEP_BLEND) + sep * Constants.IDLE_SEP_BLEND
 			prefer = sep if mixed.length_squared() < 0.01 else mixed.normalized()
 	var open = _open_dir(i, prefer)
 	if open == Vector2.ZERO:
@@ -341,29 +209,31 @@ func _pick_wander(i: int) -> void:
 	if open == Vector2.ZERO:
 		sim.dir_x[i] = 0.0
 		sim.dir_y[i] = 0.0
-		sim.wander_t[i] = randf_range(WANDER_BOXED_MIN, WANDER_BOXED_MAX)
+		sim.wander_t[i] = randf_range(Constants.WANDER_BOXED_MIN, Constants.WANDER_BOXED_MAX)
 		return
 	sim.dir_x[i] = open.x
 	sim.dir_y[i] = open.y
 	sim.wander_t[i] = (
-		randf_range(IDLE_SEP_WALK_MIN, IDLE_SEP_WALK_MAX)
+		randf_range(Constants.IDLE_SEP_WALK_MIN, Constants.IDLE_SEP_WALK_MAX)
 		if sep != Vector2.ZERO
 		else (
-			randf_range(WANDER_LOW_WALK_MIN, WANDER_LOW_WALK_MAX)
+			randf_range(Constants.WANDER_LOW_WALK_MIN, Constants.WANDER_LOW_WALK_MAX)
 			if low_mood
-			else randf_range(WANDER_WALK_MIN, WANDER_WALK_MAX)
+			else randf_range(Constants.WANDER_WALK_MIN, Constants.WANDER_WALK_MAX)
 		)
 	)
 
 
-## Soft repulsion from living neighbors inside IDLE_SEP_R (unit vector or ZERO).
+## Soft repulsion from living neighbors inside Constants.IDLE_SEP_R (unit vector or ZERO).
 func _idle_sep_push(i: int) -> Vector2:
 	var px = sim.pos_x[i]
 	var py = sim.pos_y[i]
 	var push = Vector2.ZERO
 	var counted = 0
-	# Bounded: hash walk stops after IDLE_SEP_MAX_N living neighbors (self excluded).
-	for id in sim.spatial.query_radius(px, py, IDLE_SEP_R, IDLE_SEP_MAX_N, true, i):
+	# Bounded: hash walk stops after Constants.IDLE_SEP_MAX_N living neighbors (self excluded).
+	for id in sim.spatial.query_radius(
+		px, py, Constants.IDLE_SEP_R, Constants.IDLE_SEP_MAX_N, true, i
+	):
 		var j = int(id)
 		if j == i or j < 0 or j >= sim.slot_count:
 			continue
@@ -378,14 +248,14 @@ func _idle_sep_push(i: int) -> Vector2:
 			push += Vector2(cos(ang), sin(ang)) * 2.0
 		else:
 			var d = sqrt(d2)
-			if d >= IDLE_SEP_R:
+			if d >= Constants.IDLE_SEP_R:
 				continue
-			var weight = 1.0 - d / IDLE_SEP_R
-			if d < IDLE_SEP_HARD_R:
+			var weight = 1.0 - d / Constants.IDLE_SEP_R
+			if d < Constants.IDLE_SEP_HARD_R:
 				weight *= 1.5
 			push += Vector2(dx / d, dy / d) * weight
 		counted += 1
-		if counted >= IDLE_SEP_MAX_N:
+		if counted >= Constants.IDLE_SEP_MAX_N:
 			break
 	if push.length_squared() < 0.01:
 		return Vector2.ZERO
@@ -402,22 +272,22 @@ func _idle_sep_break_pause(i: int) -> bool:
 		return false
 	sim.dir_x[i] = open.x
 	sim.dir_y[i] = open.y
-	sim.wander_t[i] = randf_range(IDLE_SEP_WALK_MIN, IDLE_SEP_WALK_MAX)
+	sim.wander_t[i] = randf_range(Constants.IDLE_SEP_WALK_MIN, Constants.IDLE_SEP_WALK_MAX)
 	return true
 
 
 ## Blends shore push, nearby building pull, and random exploration for wander steering.
 func _curious_dir(i: int) -> Vector2:
 	var shore = _shore_push(i)
-	if shore != Vector2.ZERO and randf() < CURIOUS_SHORE_CHANCE:
+	if shore != Vector2.ZERO and randf() < Constants.CURIOUS_SHORE_CHANCE:
 		return shore
 	var spot = _curiosity_spot(i)
-	if spot != Vector2.ZERO and randf() < CURIOUS_SPOT_CHANCE:
+	if spot != Vector2.ZERO and randf() < Constants.CURIOUS_SPOT_CHANCE:
 		return spot
 	var ang = randf() * TAU
 	var explore = Vector2(cos(ang), sin(ang))
 	var inland = _inland_dir(i)
-	var mixed = explore * CURIOUS_EXPLORE_W + inland * CURIOUS_INLAND_W
+	var mixed = explore * Constants.CURIOUS_EXPLORE_W + inland * Constants.CURIOUS_INLAND_W
 	if mixed.length_squared() < 0.01:
 		return explore
 	return mixed.normalized()
@@ -428,23 +298,23 @@ func _curiosity_spot(i: int) -> Vector2:
 	var px = sim.pos_x[i]
 	var py = sim.pos_y[i]
 	var best = Vector2.ZERO
-	var best_d = CURIOSITY_MAX_DIST
+	var best_d = Constants.CURIOSITY_MAX_DIST
 	for b in sim.buildings:
 		if b.get("dead", false):
 			continue
 		var bx = float(b.x)
 		var by = float(b.y)
 		var d = sim.spatial._dist_point(px, py, bx, by)
-		if d < CURIOSITY_MIN_DIST or d > best_d:
+		if d < Constants.CURIOSITY_MIN_DIST or d > best_d:
 			continue
-		if randf() > CURIOSITY_PICK_CHANCE:
+		if randf() > Constants.CURIOSITY_PICK_CHANCE:
 			continue
 		best_d = d
 		best = Vector2(bx - px, by - py)
 	if best != Vector2.ZERO:
 		return best.normalized()
 	var ang = randf() * TAU
-	var reach = randf_range(CURIOSITY_REACH_MIN, CURIOSITY_REACH_MAX)
+	var reach = randf_range(Constants.CURIOSITY_REACH_MIN, Constants.CURIOSITY_REACH_MAX)
 	var tx = px + cos(ang) * reach
 	var ty = py + sin(ang) * reach
 	if sim.collision._move_blocked(tx, ty):
@@ -460,14 +330,16 @@ func _shore_push(i: int) -> Vector2:
 		var sx = cos(a)
 		var sy = sin(a)
 		if (
-			sim.collision._tile_at(sim.pos_x[i] + sx * SHORE_PROBE, sim.pos_y[i] + sy * SHORE_PROBE)
+			sim.collision._tile_at(
+				sim.pos_x[i] + sx * Constants.SHORE_PROBE, sim.pos_y[i] + sy * Constants.SHORE_PROBE
+			)
 			== Catalog.TILE_WATER
 		):
 			push -= Vector2(sx, sy)
 		elif sim.collision._move_blocked(
-			sim.pos_x[i] + sx * SHORE_PROBE, sim.pos_y[i] + sy * SHORE_PROBE
+			sim.pos_x[i] + sx * Constants.SHORE_PROBE, sim.pos_y[i] + sy * Constants.SHORE_PROBE
 		):
-			push -= Vector2(sx, sy) * SHORE_BLOCK_WEIGHT
+			push -= Vector2(sx, sy) * Constants.SHORE_BLOCK_WEIGHT
 	if push.length_squared() < 0.01:
 		return Vector2.ZERO
 	return push.normalized()
@@ -475,7 +347,7 @@ func _shore_push(i: int) -> Vector2:
 
 ## Bias toward the island interior center for haul waypoints and path scoring.
 func _inland_dir(i: int) -> Vector2:
-	var to = Vector2(ISLAND_CENTER - sim.pos_x[i], ISLAND_CENTER - sim.pos_y[i])
+	var to = Vector2(Constants.ISLAND_CENTER - sim.pos_x[i], Constants.ISLAND_CENTER - sim.pos_y[i])
 	if to.length_squared() < 1.0:
 		return Vector2(cos(float(i)), sin(float(i)))
 	return to.normalized()
@@ -499,9 +371,9 @@ func _open_dir(i: int, prefer: Vector2) -> Vector2:
 	for n in 8:
 		var d = base.rotated(float(n) * (TAU / 8.0))
 		var run = _clear_run(i, d.x, d.y)
-		if run < OPEN_RUN_MIN:
+		if run < Constants.OPEN_RUN_MIN:
 			continue
-		var score = run * OPEN_W_RUN + d.dot(base) * OPEN_W_BEARING
+		var score = run * Constants.OPEN_W_RUN + d.dot(base) * Constants.OPEN_W_BEARING
 		if score > best_score:
 			best_score = score
 			best = d
@@ -510,9 +382,9 @@ func _open_dir(i: int, prefer: Vector2) -> Vector2:
 	for n in 8:
 		var d2 = base.rotated(float(n) * (TAU / 8.0) + TAU / 16.0)
 		var run2 = _clear_run(i, d2.x, d2.y)
-		if run2 < OPEN_RUN_MIN_OFFSET:
+		if run2 < Constants.OPEN_RUN_MIN_OFFSET:
 			continue
-		var score2 = run2 * OPEN_W_RUN + d2.dot(base) * OPEN_W_BEARING
+		var score2 = run2 * Constants.OPEN_W_RUN + d2.dot(base) * Constants.OPEN_W_BEARING
 		if score2 > best_score:
 			best_score = score2
 			best = d2
@@ -527,16 +399,16 @@ func _side_dir(i: int, goal: Vector2) -> Vector2:
 	var run_l = _clear_run(i, left.x, left.y)
 	var run_r = _clear_run(i, right.x, right.y)
 	var cur = Vector2(sim.dir_x[i], sim.dir_y[i])
-	if cur.length_squared() > FACING_MIN_LEN_SQ:
+	if cur.length_squared() > Constants.FACING_MIN_LEN_SQ:
 		if cur.dot(left) >= cur.dot(right):
-			run_l += SIDE_KEEP_BONUS
+			run_l += Constants.SIDE_KEEP_BONUS
 		else:
-			run_r += SIDE_KEEP_BONUS
+			run_r += Constants.SIDE_KEEP_BONUS
 	return left if run_l >= run_r else right
 
 
 ## Briefly suppresses replanned seeks after an unstick or failed step to reduce oscillation.
-func _hold_avoid(i: int, secs: float = AVOID_HOLD_DEFAULT) -> void:
+func _hold_avoid(i: int, secs: float = Constants.AVOID_HOLD_DEFAULT) -> void:
 	if i < 0 or i >= sim.avoid_t.size():
 		return
 	sim.avoid_t[i] = maxf(sim.avoid_t[i], secs)
@@ -577,7 +449,7 @@ func _walk(i: int, tx: float, ty: float, speed: float, dt: float) -> void:
 	if i < sim.seek_t.size():
 		sim.seek_x[i] = tx
 		sim.seek_y[i] = ty
-		sim.seek_t[i] = Catalog.SEEK_HOLD
+		sim.seek_t[i] = Constants.SEEK_HOLD
 	if sim.avoid_t[i] > 0.0:
 		sim.avoid_t[i] = maxf(0.0, sim.avoid_t[i] - dt)
 	var step = speed * dt
@@ -599,7 +471,10 @@ func _walk(i: int, tx: float, ty: float, speed: float, dt: float) -> void:
 	if absf(hop.x - sim.pos_x[i]) <= 0.5 and absf(hop.y - sim.pos_y[i]) <= 0.5:
 		sim.dir_x[i] = 0.0
 		sim.dir_y[i] = 0.0
-		if sim.collision._move_blocked(tx, ty) or dist <= float(Catalog.TILE) * WALK_GIVE_UP_TILES:
+		if (
+			sim.collision._move_blocked(tx, ty)
+			or dist <= float(Constants.TILE) * Constants.WALK_GIVE_UP_TILES
+		):
 			if i < sim.seek_t.size():
 				sim.seek_t[i] = 0.0
 		if sim.save_perf_mode:
@@ -621,8 +496,8 @@ func _walk(i: int, tx: float, ty: float, speed: float, dt: float) -> void:
 			_snap_dir_cardinal(i)
 			moved = _move_cardinal_toward(
 				i,
-				sim.pos_x[i] + sim.dir_x[i] * MOVE_LOOKAHEAD,
-				sim.pos_y[i] + sim.dir_y[i] * MOVE_LOOKAHEAD,
+				sim.pos_x[i] + sim.dir_x[i] * Constants.MOVE_LOOKAHEAD,
+				sim.pos_y[i] + sim.dir_y[i] * Constants.MOVE_LOOKAHEAD,
 				step
 			)
 		if not moved:
@@ -659,9 +534,9 @@ func _steer_toward(i: int, tx: float, ty: float, step: float) -> bool:
 	var adx = tx - sim.pos_x[i]
 	var ady = ty - sim.pos_y[i]
 	# Ignore sub-tile drift on the minor axis so "up" stays a straight line.
-	if absf(adx) <= STEER_AXIS_DRIFT and absf(ady) > absf(adx):
+	if absf(adx) <= Constants.STEER_AXIS_DRIFT and absf(ady) > absf(adx):
 		adx = 0.0
-	elif absf(ady) <= STEER_AXIS_DRIFT and absf(adx) > absf(ady):
+	elif absf(ady) <= Constants.STEER_AXIS_DRIFT and absf(adx) > absf(ady):
 		ady = 0.0
 	var len = sqrt(adx * adx + ady * ady)
 	if len < 0.01:
@@ -737,7 +612,7 @@ func _axis_clear(ax: float, ay: float, bx: float, by: float) -> bool:
 	var dist = sqrt(dx * dx + dy * dy)
 	if dist < 0.5:
 		return not sim.collision._move_blocked(bx, by)
-	var steps = maxi(1, int(ceil(dist / AXIS_SAMPLE_STEP)))
+	var steps = maxi(1, int(ceil(dist / Constants.AXIS_SAMPLE_STEP)))
 	for s in range(1, steps + 1):
 		var t = float(s) / float(steps)
 		if sim.collision._move_blocked(ax + dx * t, ay + dy * t):
@@ -759,7 +634,7 @@ func _bfs_next_cell(start: Vector2i, goal: Vector2i) -> Vector2i:
 	var visited = 0
 	var best = start
 	var best_d = start.distance_squared_to(goal)
-	while not q.is_empty() and visited < sim.PATH_BFS_MAX:
+	while not q.is_empty() and visited < Constants.PATH_BFS_MAX:
 		var cur: Vector2i = q.pop_front()
 		visited += 1
 		var d0 = cur.distance_squared_to(goal)
@@ -804,7 +679,7 @@ func _bfs_path_cells(start: Vector2i, goal: Vector2i) -> Array[Vector2i]:
 	var visited = 0
 	var best = start
 	var best_d = start.distance_squared_to(goal)
-	while not q.is_empty() and visited < sim.PATH_BFS_MAX:
+	while not q.is_empty() and visited < Constants.PATH_BFS_MAX:
 		var cur: Vector2i = q.pop_front()
 		visited += 1
 		var d0 = cur.distance_squared_to(goal)
@@ -847,7 +722,7 @@ func _convex_corner_at(px: float, py: float, dx: float, dy: float) -> bool:
 	var sy = 0.0 if absf(dy) < 0.001 else signf(dy)
 	if sx == 0.0 or sy == 0.0:
 		return false
-	var probe = CORNER_PROBE
+	var probe = Constants.CORNER_PROBE
 	var can_x = not sim.collision._move_blocked(px + sx * probe, py)
 	var can_y = not sim.collision._move_blocked(px, py + sy * probe)
 	return can_x and can_y and sim.collision._move_blocked(px + sx * probe, py + sy * probe)
@@ -856,11 +731,11 @@ func _convex_corner_at(px: float, py: float, dx: float, dy: float) -> bool:
 ## Raycast along a move intent for blockers or convex corners within a limit.
 func _goal_path_blocked(px: float, py: float, dx: float, dy: float, limit: float) -> bool:
 	# Scan the approach. A late 4px probe wasted a walk into the corner.
-	var span = minf(limit, GOAL_SCAN_MAX)
-	if span < GOAL_SCAN_STEP:
+	var span = minf(limit, Constants.GOAL_SCAN_MAX)
+	if span < Constants.GOAL_SCAN_STEP:
 		return _convex_corner_at(px, py, dx, dy)
 	var clear = 0.0
-	var step = GOAL_SCAN_STEP
+	var step = Constants.GOAL_SCAN_STEP
 	while clear + step <= span:
 		clear += step
 		var x = px + dx * clear
@@ -889,9 +764,11 @@ func _move(i: int, dx: float, dy: float) -> void:
 	# backward and _walk then charges the same corner again.
 	if can_x and can_y:
 		var use_x = absf(dx) >= absf(dy)
-		if absf(sim.dir_x[i]) > DIR_DOMINANT and absf(sim.dir_y[i]) < DIR_MINOR:
+		if absf(sim.dir_x[i]) > Constants.DIR_DOMINANT and absf(sim.dir_y[i]) < Constants.DIR_MINOR:
 			use_x = can_x
-		elif absf(sim.dir_y[i]) > DIR_DOMINANT and absf(sim.dir_x[i]) < DIR_MINOR:
+		elif (
+			absf(sim.dir_y[i]) > Constants.DIR_DOMINANT and absf(sim.dir_x[i]) < Constants.DIR_MINOR
+		):
 			use_x = false
 		else:
 			var sx = 0.0 if absf(dx) < 0.0001 else signf(dx)
@@ -913,10 +790,10 @@ func _move(i: int, dx: float, dy: float) -> void:
 			sim.dir_y[i] = 0.0 if absf(dy) < 0.0001 else signf(dy)
 			moved = true
 		if moved:
-			_hold_avoid(i, AVOID_CORNER_HOLD)
+			_hold_avoid(i, Constants.AVOID_CORNER_HOLD)
 		else:
 			sim.collision._unstick(i)
-			_hold_avoid(i, AVOID_UNSTICK_HOLD)
+			_hold_avoid(i, Constants.AVOID_UNSTICK_HOLD)
 		if sim.pos_x[i] != ox or sim.pos_y[i] != oy:
 			sim.paths._wear_ground(i)
 			sim.spatial._hash_relocate(i)
@@ -932,10 +809,10 @@ func _move(i: int, dx: float, dy: float) -> void:
 		moved = true
 	if not moved:
 		sim.collision._unstick(i)
-		_hold_avoid(i, AVOID_UNSTICK_HOLD)
+		_hold_avoid(i, Constants.AVOID_UNSTICK_HOLD)
 	elif sim.collision._corner_trap(i):
 		sim.collision._unstick(i)
-		_hold_avoid(i, AVOID_UNSTICK_HOLD)
+		_hold_avoid(i, Constants.AVOID_UNSTICK_HOLD)
 	if sim.pos_x[i] != ox or sim.pos_y[i] != oy:
 		sim.paths._wear_ground(i)
 		sim.spatial._hash_relocate(i)

@@ -14,6 +14,34 @@ Build anything graphic (UI, HUD panels, popups, effects, sprites, layout) as a `
 - When a value must change at runtime, expose it with `@export` or a theme property so the default is still editable in the editor.
 - When changing existing code that builds visuals by hand, move it into a scene as part of the change, or flag it if that is out of scope.
 
+## Static values live in Constants
+
+Shared static game values go in `scripts/data/constants.gd` (`class_name Constants`). Sim, presentation, labs and probes read `Constants.NAME`. Do not keep a second copy of the same value in another file.
+
+Put in Constants:
+
+- numbers, vectors, bools and colors
+- static arrays and tables of game data (`FACTORY_ORE_PAY`, `FIRST_PLACED_TALK`, `BEATS`, `STEPS`, `PASSIVE_ROWS`)
+- a new const needs a `##` comment that describes the value
+
+Leave in the owning file:
+
+- identity ids and enumerations: `Catalog` ids (`ST_`, `CARRY_`, `FEAT_`, `ITEM_`, `BLD_`, `TOOL_*` ids, `ICON_`, terrain `TILE_*` except size `TILE`), `AssetFrames` atlas indices, `ThrongletSimServer.ACT_*`, `ThrongClips` `BASE` / `FALLBACK_FRAME`. Names collide across catalogs; do not merge them into Constants
+- strings and paths (`user://`, `res://`), including save paths such as `SaveSystem.SANDBOX_PATH`
+- `preload` / `load` of scripts, scenes and shaders
+- tune modules in `scripts/data/tune/` own lab JSON paths and live tune clamps; benches read those clamps
+- graphic layout that belongs in a `.tscn` scene (see Visuals live in scenes)
+
+```gdscript
+# stays in save_system.gd
+const SANDBOX_PATH := "user://thronglets_sandbox.save"
+
+# belongs in Constants
+const FIRST_PLACED_TALK := {
+	Catalog.BLD_MINE: "story_mine_placed",
+}
+```
+
 ## No legacy support
 
 The game is in active development and has no players, so no old files exist anywhere that need to keep working. Every format (saves, `res://dev/*.json` lab tunes, configs, data tables) starts fresh with each change.

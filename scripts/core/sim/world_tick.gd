@@ -3,42 +3,6 @@ extends RefCounted
 
 ## Per-frame world systems: trees, props, monoliths, egg, corpses, auras.
 
-# --- Tree replanting ---
-## A queued tree seed is dropped if any feature lies within this radius (px).
-const PLANT_FEATURE_CLEAR := 6.0
-## A queued tree seed is dropped if any building lies within this radius (px).
-const PLANT_BUILDING_CLEAR := 10.0
-
-# --- Goo spill ---
-## Minimum scatter distance of a spilled goo tile from the factory (px, one tile).
-const GOO_SPILL_MIN := 16.0
-## Maximum scatter distance of a spilled goo tile from the factory (px, ~3.4 tiles).
-const GOO_SPILL_MAX := 54.0
-
-# --- Prop auras ---
-## Radius in which a campfire soils living throngs (px).
-const FIRE_RADIUS := 28.0
-## Cleanliness lost per second while inside a campfire's radius.
-const FIRE_SOIL_RATE := 8.0
-## Radius of the curer's heal aura; also the range that triggers its heal SFX (px).
-const CURER_RADIUS := 28.0
-## Max throngs boosted by one curer per tick.
-const CURER_LIMIT := 3
-## Food gained per second from a curer.
-const CURER_FED_RATE := 1.5
-## Cleanliness gained per second from a curer.
-const CURER_CLEAN_RATE := 5.0
-## Seconds between curer heal sounds while someone is in range.
-const CURER_SND_COOLDOWN := 5.0
-## Downward acceleration of a falling rock (px/s^2). Lands with no bounce.
-const ROCK_GRAVITY := 380.0
-
-# --- Monoliths ---
-## Default monolith spawn animation length when a feature lacks spawn_dur (s); matches dialogue.gd.
-const MONOLITH_SPAWN_DUR := 1.4
-## A living throng within this radius of a fully spawned monolith triggers it (px).
-const MONOLITH_TOUCH_RADIUS := 28.0
-
 var sim
 
 
@@ -52,7 +16,7 @@ func _tick_trees(dt: float) -> void:
 	for feat in sim.features:
 		if feat.dead or int(feat.kind) != Catalog.FEAT_STUMP:
 			continue
-		var grow = float(feat.get("grow", Catalog.TREE_REGROW))
+		var grow = float(feat.get("grow", Constants.TREE_REGROW))
 		grow -= dt
 		if grow > 0.0:
 			feat.grow = grow
@@ -79,9 +43,9 @@ func _tick_trees(dt: float) -> void:
 func _try_plant_tree(x: float, y: float) -> void:
 	if sim.collision._blocked(x, y):
 		return
-	if not sim.world_entities._feature_at(x, y, PLANT_FEATURE_CLEAR).is_empty():
+	if not sim.world_entities._feature_at(x, y, Constants.PLANT_FEATURE_CLEAR).is_empty():
 		return
-	if not sim.world_entities._building_at(x, y, PLANT_BUILDING_CLEAR).is_empty():
+	if not sim.world_entities._building_at(x, y, Constants.PLANT_BUILDING_CLEAR).is_empty():
 		return
 	sim.world_entities._add_feature(Catalog.FEAT_TREE, x, y, 1, 0, true)
 
@@ -112,7 +76,7 @@ func _spill_goo(x: float, y: float, amount: int) -> void:
 		return
 	for _n in amount:
 		var ang = randf() * TAU
-		var dist = randf_range(GOO_SPILL_MIN, GOO_SPILL_MAX)
+		var dist = randf_range(Constants.GOO_SPILL_MIN, Constants.GOO_SPILL_MAX)
 		var gx = x + cos(ang) * dist
 		var gy = y + sin(ang) * dist
 		var tile = sim.collision._tile_at(gx, gy)
@@ -130,32 +94,34 @@ func _tick_props(dt: float) -> void:
 		_tick_falling_rock(feat, dt)
 		var kind = int(feat.kind)
 		if kind == Catalog.FEAT_FIRE:
-			var ids = sim.spatial.query_radius(float(feat.x), float(feat.y), FIRE_RADIUS)
+			var ids = sim.spatial.query_radius(float(feat.x), float(feat.y), Constants.FIRE_RADIUS)
 			for raw in ids:
 				var id = int(raw)
 				if sim.state[id] == Catalog.ST_LIVING:
-					sim.clean[id] = maxf(0.0, sim.clean[id] - FIRE_SOIL_RATE * dt)
+					sim.clean[id] = maxf(0.0, sim.clean[id] - Constants.FIRE_SOIL_RATE * dt)
 		elif kind == Catalog.FEAT_CURER:
 			sim.building_sim._boost(
 				float(feat.x),
 				float(feat.y),
-				CURER_RADIUS,
-				CURER_LIMIT,
-				CURER_FED_RATE * dt,
-				CURER_CLEAN_RATE * dt,
+				Constants.CURER_RADIUS,
+				Constants.CURER_LIMIT,
+				Constants.CURER_FED_RATE * dt,
+				Constants.CURER_CLEAN_RATE * dt,
 				0.0,
 				0.0,
 				sim.ACT_BATH
 			)
 			var healed = false
-			for raw in sim.spatial.query_radius(float(feat.x), float(feat.y), CURER_RADIUS):
+			for raw in sim.spatial.query_radius(
+				float(feat.x), float(feat.y), Constants.CURER_RADIUS
+			):
 				if sim.state[int(raw)] == Catalog.ST_LIVING:
 					healed = true
 					break
 			if healed:
 				feat.snd = float(feat.get("snd", 0.0)) - dt
 				if float(feat.snd) <= 0.0:
-					feat.snd = CURER_SND_COOLDOWN
+					feat.snd = Constants.CURER_SND_COOLDOWN
 					sim.sfx_queue.append("heal")
 
 
@@ -166,7 +132,7 @@ func _tick_falling_rock(feat: Dictionary, dt: float) -> void:
 	var air := float(feat.get("air", 0.0))
 	if air <= 0.0 or bool(feat.get("lifted", false)):
 		return
-	var vz := float(feat.get("vz", 0.0)) + ROCK_GRAVITY * dt
+	var vz := float(feat.get("vz", 0.0)) + Constants.ROCK_GRAVITY * dt
 	air -= vz * dt
 	if air <= 0.0:
 		feat.air = 0.0
@@ -185,7 +151,7 @@ func _tick_monoliths(dt: float, allow_touch: bool = true) -> void:
 		if not feat.has("spawn_progress"):
 			feat.spawn_progress = 1.0
 		if not feat.has("spawn_dur"):
-			feat.spawn_dur = MONOLITH_SPAWN_DUR
+			feat.spawn_dur = Constants.MONOLITH_SPAWN_DUR
 		feat.age = float(feat.get("age", 0.0)) + dt
 		var dur = maxf(0.01, float(feat.spawn_dur))
 		feat.spawn_progress = minf(1.0, float(feat.spawn_progress) + dt / dur)
@@ -196,7 +162,7 @@ func _tick_monoliths(dt: float, allow_touch: bool = true) -> void:
 			continue
 		var fx = float(feat.x)
 		var fy = float(feat.y)
-		for raw in sim.spatial.query_radius(fx, fy, MONOLITH_TOUCH_RADIUS):
+		for raw in sim.spatial.query_radius(fx, fy, Constants.MONOLITH_TOUCH_RADIUS):
 			var i = int(raw)
 			if i < 0 or i >= sim.slot_count or sim.state[i] != Catalog.ST_LIVING:
 				continue

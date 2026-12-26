@@ -5,21 +5,6 @@ extends SceneTree
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
-## Fixed world / RNG seed so the probe is reproducible.
-const SEED := 4242
-## Fixed sim step (s): 30 fps.
-const DT := 1.0 / 30.0
-## Frames simulated (2 s at DT).
-const RUN_FRAMES := 60
-## Frames between progress log lines.
-const LOG_EVERY := 30
-## Fed / clean held every frame so only fun drives the seeker.
-const NEED_CONTENT := 95.0
-## Minimum theatre visit stay (s) expected from the visit rule.
-const THEATRE_STAY := 30.0
-## Remaining guest time that counts as a full stay (1 s slack).
-const STAY_OK_MIN := THEATRE_STAY - 1.0
-
 
 ## Defers probe execution until the SceneTree root is ready.
 func _init() -> void:
@@ -31,8 +16,8 @@ func _run() -> void:
 	var sim = SimScript.new()
 	sim.testing = true
 	sim.smoke_hold = true
-	sim.world_seed = SEED
-	seed(SEED)
+	sim.world_seed = Constants.PROBE_THEATRE_ENTER_SEED
+	seed(Constants.PROBE_THEATRE_ENTER_SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -99,7 +84,7 @@ func _run() -> void:
 	var stay_ok = false
 	var hidden = false
 	var start_fun = float(sim.amused[seeker])
-	for frame in RUN_FRAMES:
+	for frame in Constants.PROBE_THEATRE_ENTER_RUN_FRAMES:
 		sim.modal = {}
 		sim.talk_pending = {}
 		sim.gaze_queue.clear()
@@ -107,9 +92,9 @@ func _run() -> void:
 			sim.dialogue._restore_gaze()
 			sim.frozen = false
 		sim.amused[seeker] = minf(sim.amused[seeker], 40.0)
-		sim.fed[seeker] = NEED_CONTENT
-		sim.clean[seeker] = NEED_CONTENT
-		sim._step(DT)
+		sim.fed[seeker] = Constants.PROBE_THEATRE_ENTER_NEED_CONTENT
+		sim.clean[seeker] = Constants.PROBE_THEATRE_ENTER_NEED_CONTENT
+		sim._step(Constants.PROBE_THEATRE_ENTER_DT)
 		if sim.building_sim._is_guest(show_b, seeker):
 			entered = true
 			if sim.building_sim.indoors(seeker):
@@ -119,16 +104,16 @@ func _run() -> void:
 				if int(guest.id) == seeker:
 					left = float(guest.left)
 					break
-			if left >= STAY_OK_MIN:
+			if left >= Constants.STAY_OK_MIN:
 				stay_ok = true
 		if float(sim.amused[seeker]) > start_fun + 2.0:
 			fun_up = true
-		if frame % LOG_EVERY == 0:
+		if frame % Constants.PROBE_THEATRE_ENTER_LOG_EVERY == 0:
 			print(
 				(
 					"SHOT t=%.1f act=%d amused=%.0f guest=%s indoors=%s"
 					% [
-						float(frame) * DT,
+						float(frame) * Constants.PROBE_THEATRE_ENTER_DT,
 						int(sim.act[seeker]),
 						sim.amused[seeker],
 						str(sim.building_sim._is_guest(show_b, seeker)),
@@ -152,7 +137,7 @@ func _run() -> void:
 			]
 		)
 	)
-	var ok = entered and fun_up and stay_ok and hidden and rule_stay >= THEATRE_STAY
+	var ok = entered and fun_up and stay_ok and hidden and rule_stay >= Constants.THEATRE_STAY
 	print("PROBE result=%s" % ("PASS" if ok else "FAIL"))
 	quit(0 if ok else 1)
 
@@ -160,8 +145,8 @@ func _run() -> void:
 ## Places a building kind near a world point and returns the slot dict.
 func _place(sim, kind: int, around: Vector2) -> Dictionary:
 	for attempt in 64:
-		var px = around.x + float((attempt % 8) - 4) * float(Catalog.TILE)
-		var py = around.y + float(int(attempt / 8) - 3) * float(Catalog.TILE)
+		var px = around.x + float((attempt % 8) - 4) * float(Constants.TILE)
+		var py = around.y + float(int(attempt / 8) - 3) * float(Constants.TILE)
 		var at = Catalog.snap_world(px, py)
 		if sim.building_sim._building_spot_free(-1, at.x, at.y, kind):
 			var b: Dictionary = sim.world_entities._add_building(kind, at.x, at.y)

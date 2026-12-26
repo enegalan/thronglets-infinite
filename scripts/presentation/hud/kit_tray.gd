@@ -4,9 +4,6 @@ extends Control
 ## KitTray.tscn. In the editor the tray stays open with preview icons so the
 ## cells, badge and button can be placed. Play starts with the tray closed.
 
-## Editor canvas matching the game viewport.
-const EDITOR_SIZE := Vector2(640, 360)
-
 
 func _ready() -> void:
 	_sync_editor()
@@ -27,7 +24,7 @@ func _sync_editor() -> void:
 		tab_row.visible = false
 		panel.visible = false
 		return
-	custom_minimum_size = EDITOR_SIZE
+	custom_minimum_size = Constants.EDITOR_SIZE
 	tab_row.visible = true
 	panel.visible = true
 	_fit_preview(panel)

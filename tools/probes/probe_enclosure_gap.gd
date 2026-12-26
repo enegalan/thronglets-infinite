@@ -5,27 +5,6 @@ extends SceneTree
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
-## Fixed sim step delta used while walking throngs in path probes.
-const DT = 0.08
-
-## Throng walk speed in world units per second for path stepping.
-const SPEED = 26.0
-
-## Fixed world / RNG seed so the probe is reproducible.
-const SEED := 4242
-## Walk steps allowed before giving up on the goal.
-const MAX_STEPS := 500
-## A single step longer than this many normal steps (SPEED * DT) counts as a teleport.
-const TELEPORT_STEPS := 2.5
-## Distance (px) to the goal that ends the walk loop.
-const ARRIVE_DIST := 3.0
-## Teleports tolerated before flagging an unstick loop.
-const MAX_TELEPORTS := 2
-## Final distance (px) to the goal above which the walk missed it.
-const GOAL_TOL := 4.0
-## Angular samples when searching for a test pad.
-const PAD_ANGLES := 64
-
 
 ## Defers probe execution until the SceneTree root is ready.
 func _init() -> void:
@@ -37,8 +16,8 @@ func _run() -> void:
 	var sim = SimScript.new()
 	sim.testing = true
 	sim.smoke_hold = true
-	sim.world_seed = SEED
-	seed(SEED)
+	sim.world_seed = Constants.PROBE_ENCLOSURE_GAP_SEED
+	seed(Constants.PROBE_ENCLOSURE_GAP_SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -66,12 +45,12 @@ func _run() -> void:
 
 ## Finds one inland grass pad outside spawn for the enclosure test.
 func _pick_pad(sim) -> Vector2i:
-	var mid: float = float(sim.island_gen.island_mid())
+	var mid: float = float(Constants.ISLAND_MID)
 	var reach: float = float(sim.island_gen.island_reach())
-	var lo: float = float(sim.SPAWN_CLEAR) + 40.0
+	var lo: float = float(Constants.SPAWN_CLEAR) + 40.0
 	var hi: float = reach - 48.0
-	for ang_i in PAD_ANGLES:
-		var ang: float = float(ang_i) * TAU / float(PAD_ANGLES)
+	for ang_i in Constants.PAD_ANGLES:
+		var ang: float = float(ang_i) * TAU / float(Constants.PAD_ANGLES)
 		for rad_i in 8:
 			var rad: float = lerpf(lo, hi, float(rad_i) / 7.0)
 			var px: float = mid + cos(ang) * rad
@@ -172,18 +151,18 @@ func _case_enclosure(sim, origin: Vector2i) -> Array[String]:
 	var blocked_hits = 0
 	var teleports = 0
 	var max_jump = 0.0
-	for _n in MAX_STEPS:
+	for _n in Constants.MAX_STEPS:
 		var before: Vector2 = Vector2(sim.pos_x[id], sim.pos_y[id])
-		sim.agent_move._walk(id, goal.x, goal.y, SPEED, DT)
+		sim.agent_move._walk(id, goal.x, goal.y, Constants.MOVE_SPEED, Constants.WALK_DT)
 		var after: Vector2 = Vector2(sim.pos_x[id], sim.pos_y[id])
 		var jump: float = before.distance_to(after)
 		if jump > max_jump:
 			max_jump = jump
-		if jump > SPEED * DT * TELEPORT_STEPS:
+		if jump > Constants.MOVE_SPEED * Constants.WALK_DT * Constants.TELEPORT_STEPS:
 			teleports += 1
 		if sim.collision._move_blocked(after.x, after.y):
 			blocked_hits += 1
-		if after.distance_to(goal) < ARRIVE_DIST:
+		if after.distance_to(goal) < Constants.PROBE_ENCLOSURE_GAP_ARRIVE_DIST:
 			break
 
 	var end: Vector2 = Vector2(sim.pos_x[id], sim.pos_y[id])
@@ -199,9 +178,9 @@ func _case_enclosure(sim, origin: Vector2i) -> Array[String]:
 
 	if blocked_hits > 0:
 		errors.append("enclosure: stood on blocked (%d)" % blocked_hits)
-	if teleports > MAX_TELEPORTS:
+	if teleports > Constants.MAX_TELEPORTS:
 		errors.append("enclosure: unstick loop teleports=%d" % teleports)
-	if end.distance_to(goal) > GOAL_TOL:
+	if end.distance_to(goal) > Constants.PROBE_ENCLOSURE_GAP_GOAL_TOL:
 		errors.append("enclosure: missed goal d=%.1f" % end.distance_to(goal))
 	if absi(end_cell.x - origin.x) <= half and absi(end_cell.y - origin.y) <= half:
 		errors.append("enclosure: still inside ring at %s" % str(end_cell))

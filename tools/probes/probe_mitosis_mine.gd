@@ -5,15 +5,6 @@ extends SceneTree
 
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
-const SEED := 9090
-const DT := 1.0 / 30.0
-## Needs that pass _work_ready but trip restorative guest leave.
-const NEED_WORK_LOW := 70.0
-## Frames to hold mid-dig (under MINE_DIG_TIME) without need-based eject.
-const HOLD_FRAMES := 45
-## Teleport-class jump size (~PUSH_OUT_DIST).
-const JUMP_PX := 18.0
-
 
 func _init() -> void:
 	call_deferred("_run")
@@ -24,8 +15,8 @@ func _run() -> void:
 	var sim = SimScript.new()
 	sim.testing = true
 	sim.smoke_hold = true
-	sim.world_seed = SEED
-	seed(SEED)
+	sim.world_seed = Constants.PROBE_MITOSIS_MINE_SEED
+	seed(Constants.PROBE_MITOSIS_MINE_SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -74,7 +65,7 @@ func _run() -> void:
 		quit(1)
 		return
 	mine.node = node_tier
-	mine.buffer = sim.MINE_STOCK_CAP
+	mine.buffer = Constants.MINE_STOCK_CAP
 	mine.timer = 0.01
 
 	var factory_at = ore_at + Vector2(96.0, 0.0)
@@ -90,10 +81,10 @@ func _run() -> void:
 	var id = sim.world_entities._push_slot(
 		float(rim.x),
 		float(rim.y),
-		NEED_WORK_LOW,
-		NEED_WORK_LOW,
-		NEED_WORK_LOW,
-		Catalog.MITOSIS_WAIT
+		Constants.NEED_WORK_LOW,
+		Constants.NEED_WORK_LOW,
+		Constants.NEED_WORK_LOW,
+		Constants.MITOSIS_WAIT
 	)
 	sim.spatial._rebuild_hash()
 	sim.world_entities._rebuild_kind_indexes()
@@ -108,18 +99,18 @@ func _run() -> void:
 	var prev = Vector2(sim.pos_x[id], sim.pos_y[id])
 	var jumps = 0
 	var lost_guest = false
-	for _frame in HOLD_FRAMES:
+	for _frame in Constants.HOLD_FRAMES:
 		sim.modal = {}
 		sim.talk_pending = {}
 		sim.gaze_queue.clear()
 		sim.frozen = false
 		# Keep needs in the work-ready / distress band every frame.
-		sim.fed[id] = NEED_WORK_LOW
-		sim.amused[id] = NEED_WORK_LOW
-		sim.clean[id] = NEED_WORK_LOW
-		sim._step(DT)
+		sim.fed[id] = Constants.NEED_WORK_LOW
+		sim.amused[id] = Constants.NEED_WORK_LOW
+		sim.clean[id] = Constants.NEED_WORK_LOW
+		sim._step(Constants.PROBE_MITOSIS_MINE_DT)
 		var at = Vector2(sim.pos_x[id], sim.pos_y[id])
-		if at.distance_to(prev) >= JUMP_PX:
+		if at.distance_to(prev) >= Constants.PROBE_MITOSIS_MINE_JUMP_PX:
 			jumps += 1
 		prev = at
 		if not sim.building_sim._is_guest(mine, id):

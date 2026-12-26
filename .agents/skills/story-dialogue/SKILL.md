@@ -1,11 +1,11 @@
 ---
 name: story-dialogue
-description: Edit Thronglets story beats, gaze talks, dialogue trees, cinematic scenes, console lines, hooks, taps, and the cinematic lab. Use when changing StoryBeats, Catalog.GAZE, data/dialogue/trees, CinematicLabTune, hello_steps, FocusOverlay, story panels, or LAB ESCENA.
+description: Edit Thronglets story beats, gaze talks, dialogue trees, cinematic scenes, console lines, hooks, taps, and the cinematic lab. Use when changing Constants.BEATS, Constants.GAZE, data/dialogue/trees, CinematicLabTune, hello_steps, FocusOverlay, story panels, or LAB ESCENA.
 ---
 
 # Story, talks, and cinematics
 
-After the tutorial, `SimStory` walks `StoryBeats.BEATS` (`scripts/data/story_beats.gd`). Each beat can open a `Catalog.GAZE` event. Trees live in `data/dialogue/trees/`. Campaign HUD goals live in `data/dialogue/goals/`. Lines come from `data/dialogue/lines.json` through `LineBook`. Template keys are in [docs/dialogue.md](../../../docs/dialogue.md).
+After the tutorial, `SimStory` walks `Constants.BEATS` (`scripts/data/constants.gd`). Each beat can open a `Constants.GAZE` event. Trees live in `data/dialogue/trees/`. Campaign HUD goals live in `data/dialogue/goals/`. Lines come from `data/dialogue/lines.json` through `LineBook`. Template keys are in [docs/dialogue.md](../../../docs/dialogue.md).
 
 Early-colony talks use the wood frame (`scenes/hud/FocusOverlay.tscn`, inner chrome in `scenes/hud/Console.tscn`). Part two (`sim.part_two`) uses the picture panel (`scenes/hud/StoryPanel.tscn`). See [references/story-panels.md](../../../references/story-panels.md).
 
@@ -13,15 +13,15 @@ Early-colony talks use the wood frame (`scenes/hud/FocusOverlay.tscn`, inner chr
 
 | What | Where |
 | --- | --- |
-| Beat order, `when`, `wait`, `nags`, `then`, `goal` | `StoryBeats.BEATS` |
-| Event → tree | `Catalog.GAZE` |
+| Beat order, `when`, `wait`, `nags`, `then`, `goal` | `Constants.BEATS` |
+| Event → tree | `Constants.GAZE` |
 | Tree nodes, choices, `learn` / `moral` / `sculpture` | `data/dialogue/trees/<id>.json` |
 | HUD goal order, `when`, `line`, `fill` | `data/dialogue/goals/<id>.json` |
 | Hello typed steps | `CinematicLabTune.hello_steps()` |
 | Other clip scenes | `ThrongCinematics.SEQUENCES` |
 | Player-act notes | `sim.story.note(key)` |
 
-Beat keys are documented at the top of `story_beats.gd`. Game code tells the story about acts it waits on with `note`.
+Beat keys are documented on `Constants.BEATS`. Game code tells the story about acts it waits on with `note`.
 
 ## Dialogue tree shape
 
@@ -30,7 +30,7 @@ A tree has `id` and `nodes`. A node has `lines` (`text`, `who`, optional `hold`,
 - `tap: true` waits for a player tap (blink `_` and `ConsoleTapArrow`).
 - Line **Hook** expands that node's lines into one Pasos `line` each so clip beats can sit between them.
 - Option **Hook** adds a Pasos `choice` step after `choices`. Same **H** group shares the step.
-- Glyphs in lines are `{heart}`, `{bug}`, `{gem}`, … from `Catalog.BARK_GLYPH` and `Catalog.TALK_GLYPH`.
+- Glyphs in lines are `{heart}`, `{bug}`, `{gem}`, … from `Constants.BARK_GLYPH` and `Constants.TALK_GLYPH`.
 - A `"learn"` on a choice calls `sim.discoveries.learn`.
 
 Keep `_index.json` in sync when adding a tree id.

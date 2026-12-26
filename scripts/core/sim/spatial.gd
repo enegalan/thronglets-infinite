@@ -3,9 +3,6 @@ extends RefCounted
 
 ## Spatial hash, chunk queries, and client pull helpers.
 
-## Px added around query_rect boxes so agents whose sprites straddle the edge are included.
-const QUERY_RECT_PAD := 8.0
-
 var sim
 
 
@@ -36,7 +33,7 @@ func chunk_key_at(x: float, y: float) -> String:
 func explore_rect(rect: Rect2) -> void:
 	if rect.size == Vector2.ZERO:
 		return
-	var size = float(Catalog.TILE * Catalog.CHUNK)
+	var size = float(Constants.TILE * Constants.CHUNK)
 	var x0 = int(floor(rect.position.x / size))
 	var y0 = int(floor(rect.position.y / size))
 	var x1 = int(floor(rect.end.x / size))
@@ -53,11 +50,11 @@ func query_rect(rect: Rect2, limit: int = 0) -> Array:
 	var out: Array = []
 	if sim.hash_head.is_empty() or rect.size == Vector2.ZERO:
 		return out
-	var pad = QUERY_RECT_PAD
-	var x0 = int(floor((rect.position.x - pad) / Catalog.HASH_CELL))
-	var y0 = int(floor((rect.position.y - pad) / Catalog.HASH_CELL))
-	var x1 = int(floor((rect.end.x + pad) / Catalog.HASH_CELL))
-	var y1 = int(floor((rect.end.y + pad) / Catalog.HASH_CELL))
+	var pad = Constants.QUERY_RECT_PAD
+	var x0 = int(floor((rect.position.x - pad) / Constants.HASH_CELL))
+	var y0 = int(floor((rect.position.y - pad) / Constants.HASH_CELL))
+	var x1 = int(floor((rect.end.x + pad) / Constants.HASH_CELL))
+	var y1 = int(floor((rect.end.y + pad) / Constants.HASH_CELL))
 	var hit = Rect2(rect.position - Vector2(pad, pad), rect.size + Vector2(pad * 2.0, pad * 2.0))
 	var seen_bucket = {}
 	for oy in range(y0, y1 + 1):
@@ -88,9 +85,9 @@ func query_radius(
 	var out: Array = []
 	if sim.hash_head.is_empty():
 		return out
-	var reach = int(ceil(radius / Catalog.HASH_CELL))
-	var cx = int(floor(x / Catalog.HASH_CELL))
-	var cy = int(floor(y / Catalog.HASH_CELL))
+	var reach = int(ceil(radius / Constants.HASH_CELL))
+	var cx = int(floor(x / Constants.HASH_CELL))
+	var cy = int(floor(y / Constants.HASH_CELL))
 	var r2 = radius * radius
 	var seen_bucket = {}
 	for oy in range(cy - reach, cy + reach + 1):
@@ -172,7 +169,7 @@ func chunk_tiles(ck: String) -> PackedByteArray:
 ## Tile-space origin of a chunk from its string key for aligning tilemaps and props.
 func chunk_origin(ck: String) -> Vector2i:
 	var c = _parse_ck(ck)
-	return Vector2i(c.x * Catalog.CHUNK, c.y * Catalog.CHUNK)
+	return Vector2i(c.x * Constants.CHUNK, c.y * Constants.CHUNK)
 
 
 ## Removes an agent from its spatial hash bucket linked list.
@@ -264,18 +261,18 @@ func _rand(cx: int, cy: int, lx: int, ly: int, salt: int) -> float:
 
 ## Spatial hash bucket index for a world position.
 func _bucket(px: float, py: float) -> int:
-	return _bucket_cell(int(floor(px / Catalog.HASH_CELL)), int(floor(py / Catalog.HASH_CELL)))
+	return _bucket_cell(int(floor(px / Constants.HASH_CELL)), int(floor(py / Constants.HASH_CELL)))
 
 
 ## Hash bucket from pre-quantized hash cell coordinates.
 func _bucket_cell(cx: int, cy: int) -> int:
-	return (cx * 73856093 ^ cy * 19349663) & (Catalog.HASH_SIZE - 1)
+	return (cx * 73856093 ^ cy * 19349663) & (Constants.HASH_SIZE - 1)
 
 
 ## Maps world position to chunk grid indices.
 func _chunk_at(px: float, py: float) -> Vector2i:
 	return Vector2i(
-		_floor_div(_cell_of(px), Catalog.CHUNK), _floor_div(_cell_of(py), Catalog.CHUNK)
+		_floor_div(_cell_of(px), Constants.CHUNK), _floor_div(_cell_of(py), Constants.CHUNK)
 	)
 
 
@@ -288,7 +285,7 @@ func _ck_of(px: float, py: float) -> String:
 ## Intra-chunk tile offset for a world position.
 func _local_cell(px: float, py: float) -> Vector2i:
 	var c = _chunk_at(px, py)
-	return Vector2i(_cell_of(px) - c.x * Catalog.CHUNK, _cell_of(py) - c.y * Catalog.CHUNK)
+	return Vector2i(_cell_of(px) - c.x * Constants.CHUNK, _cell_of(py) - c.y * Constants.CHUNK)
 
 
 ## Converts world pixels to integer tile cell coordinates.
@@ -298,7 +295,7 @@ func _cell_vec(px: float, py: float) -> Vector2i:
 
 ## Converts one world axis coordinate to a tile index.
 func _cell_of(p: float) -> int:
-	return int(floor(p / float(Catalog.TILE)))
+	return int(floor(p / float(Constants.TILE)))
 
 
 ## Floor division that behaves correctly for negative chunk indexing.

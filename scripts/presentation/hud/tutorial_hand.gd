@@ -16,54 +16,6 @@ const HAND_POINT_B := "res://resources/ui/tutorial/hand_point_b.png"
 const HAND_TOUCH := "res://resources/ui/tutorial/hand_touch.png"
 const HAND_PINCH_OPEN := "res://resources/ui/tutorial/hand_pinch_open.png"
 const HAND_PINCH_SHUT := "res://resources/ui/tutorial/hand_pinch_shut.png"
-## Pinch point between thumb and index in the HandPinch sprites (px).
-const TIP_PINCH := Vector2(6, 14)
-## Pinch loop: seconds pointing, then open over the rock, then pinched.
-const PINCH_POINT_T := 0.5
-const PINCH_OPEN_T := 0.5
-const PINCH_HOLD_T := 3.0
-## Height the pinched hand lifts while it holds (px).
-const PINCH_LIFT := 14.0
-## Height of a rock's middle above its ground point (iso px).
-const ROCK_MID := 8.0
-## Fingertip in the mirrored PointA sprite (px): the hand points right.
-const TIP_POINT_A := Vector2(30, 3)
-## Fingertip in the mirrored PointB sprite (px): the hand points down-right.
-const TIP_POINT_B := Vector2(30, 22)
-## Fingertip in the HandTouch sprite (px): the finger points up-left.
-const TIP_TOUCH := Vector2(3, 2)
-## Fingertip in the PointA sprite (px): the hand points left.
-const TIP_TAP_A := Vector2(1, 3)
-## Fingertip in the PointB sprite (px): the hand points down-left.
-const TIP_TAP_B := Vector2(1, 22)
-## Seconds per pose of the thronglet tap (PointA, then PointB).
-const TAP_T := 1.0
-## Height of the thronglet's head above its feet (iso px).
-const TAP_HEAD := 14.0
-## PointA fingertip from the head (iso px): up and to the right, not touching.
-const TAP_NEAR := Vector2(8, -10)
-## PointB fingertip from the head (iso px): on top of it.
-const TAP_ON := Vector2(3, -1)
-## Seconds per pose of the kit button bob (PointA, then PointB).
-const BOB_T := 0.85
-## Fingertip offset from the kit button center (px): the hand sits up-left of it.
-const BOB_AT := Vector2(-10, -10)
-## Drag demo: seconds pressing the kit item.
-const PRESS_T := 1.2
-## Drag demo: seconds moving to the target.
-const DRAG_T := 1.4
-## Drag demo: seconds resting where it released, before looping.
-const REST_T := 1.0
-## Scrub demo: seconds scrubbing back and forth over the subject.
-const SCRUB_T := 1.6
-## Scrub demo: half width of a stroke (px).
-const SCRUB_W := 10.0
-## Scrub demo: seconds per stroke (one way).
-const SCRUB_STROKE := 0.2
-## Drop target offset from the pen mid on screen (px): beside the clearing center.
-const DROP_OFF := Vector2(36, -8)
-## Carry glyph offset from the fingertip, in fractions of the world-cell side.
-const CARRY_OFF := Vector2(-0.25, -0.25)
 ## Main host: kit button, tool buttons, kit state and drag.
 var host: Node2D
 ## Kit toolbar, for item icons and tool entries.
@@ -130,11 +82,10 @@ func sync(delta: float, hud_on: bool) -> void:
 		if mid != Vector2.ZERO:
 			world_at = mid
 		else:
-			var m: float = sim.island_gen.island_mid()
-			world_at = Vector2(m, m)
+			world_at = Constants.ISLAND_POS
 	var at: Vector2 = host.get_viewport().get_canvas_transform() * host.cam_rig.to_iso(world_at)
 	if mode == "drag":
-		at += DROP_OFF
+		at += Constants.DROP_OFF
 	_sync_carry_icon(tool_id)
 	_demo(from, at, mode == "scrub")
 
@@ -142,36 +93,44 @@ func sync(delta: float, hud_on: bool) -> void:
 ## Kit button bob: mirrored PointA and PointB in turn, fingertip on the button.
 func _bob() -> void:
 	var button: Control = host.kit_button
-	var b := int(t / BOB_T) % 2 == 1
-	_pose(HAND_POINT_B if b else HAND_POINT_A, TIP_POINT_B if b else TIP_POINT_A, true)
-	_place(button.get_global_rect().get_center() + BOB_AT)
+	var b := int(t / Constants.BOB_T) % 2 == 1
+	_pose(
+		HAND_POINT_B if b else HAND_POINT_A,
+		Constants.TIP_POINT_B if b else Constants.TIP_POINT_A,
+		true
+	)
+	_place(button.get_global_rect().get_center() + Constants.BOB_AT)
 	icon.visible = false
 
 
 ## Thronglet tap: PointA up-right of the head, then PointB with the finger on it.
 func _tap(feet: Vector2) -> void:
-	var b := int(t / TAP_T) % 2 == 1
-	_pose(HAND_POINT_B if b else HAND_POINT_A, TIP_TAP_B if b else TIP_TAP_A, false)
-	var head: Vector2 = host.cam_rig.to_iso(feet) - Vector2(0, TAP_HEAD)
-	var tip: Vector2 = head + (TAP_ON if b else TAP_NEAR)
+	var b := int(t / Constants.TUTORIAL_HAND_TAP_T) % 2 == 1
+	_pose(
+		HAND_POINT_B if b else HAND_POINT_A,
+		Constants.TIP_TAP_B if b else Constants.TIP_TAP_A,
+		false
+	)
+	var head: Vector2 = host.cam_rig.to_iso(feet) - Vector2(0, Constants.TAP_HEAD)
+	var tip: Vector2 = head + (Constants.TAP_ON if b else Constants.TAP_NEAR)
 	_place(host.get_viewport().get_canvas_transform() * tip)
 	icon.visible = false
 
 
 ## Rock pinch: PointA beside the rock, open pinch on it, then pinched and lifting.
 func _pinch(ground: Vector2) -> void:
-	var u := fmod(t, PINCH_POINT_T + PINCH_OPEN_T + PINCH_HOLD_T)
-	var rock: Vector2 = host.cam_rig.to_iso(ground) - Vector2(0, ROCK_MID)
+	var u := fmod(t, Constants.PINCH_POINT_T + Constants.PINCH_OPEN_T + Constants.PINCH_HOLD_T)
+	var rock: Vector2 = host.cam_rig.to_iso(ground) - Vector2(0, Constants.ROCK_MID)
 	var tip: Vector2 = rock
-	if u < PINCH_POINT_T:
-		_pose(HAND_POINT_A, TIP_TAP_A, false)
-		tip += TAP_NEAR
-	elif u < PINCH_POINT_T + PINCH_OPEN_T:
-		_pose(HAND_PINCH_OPEN, TIP_PINCH, false)
+	if u < Constants.PINCH_POINT_T:
+		_pose(HAND_POINT_A, Constants.TIP_TAP_A, false)
+		tip += Constants.TAP_NEAR
+	elif u < Constants.PINCH_POINT_T + Constants.PINCH_OPEN_T:
+		_pose(HAND_PINCH_OPEN, Constants.TIP_PINCH, false)
 	else:
-		_pose(HAND_PINCH_SHUT, TIP_PINCH, false)
-		var k := (u - PINCH_POINT_T - PINCH_OPEN_T) / PINCH_HOLD_T
-		tip.y -= PINCH_LIFT * sin(PI * k)
+		_pose(HAND_PINCH_SHUT, Constants.TIP_PINCH, false)
+		var k := (u - Constants.PINCH_POINT_T - Constants.PINCH_OPEN_T) / Constants.PINCH_HOLD_T
+		tip.y -= Constants.PINCH_LIFT * sin(PI * k)
 	_place(host.get_viewport().get_canvas_transform() * tip)
 	icon.visible = false
 
@@ -179,20 +138,20 @@ func _pinch(ground: Vector2) -> void:
 ## Demo loop from kit item [param from] to [param to]: press, drag (ease out), then rest
 ## or scrub.
 func _demo(from: Vector2, to: Vector2, scrub: bool) -> void:
-	var tail := SCRUB_T if scrub else REST_T
-	var u := fmod(t, PRESS_T + DRAG_T + tail)
-	_pose(HAND_TOUCH, TIP_TOUCH, false)
+	var tail := Constants.SCRUB_T if scrub else Constants.REST_T
+	var u := fmod(t, Constants.PRESS_T + Constants.DRAG_T + tail)
+	_pose(HAND_TOUCH, Constants.TIP_TOUCH, false)
 	var tip := from
 	var carry := true
-	if u >= PRESS_T + DRAG_T:
-		var v := u - PRESS_T - DRAG_T
+	if u >= Constants.PRESS_T + Constants.DRAG_T:
+		var v := u - Constants.PRESS_T - Constants.DRAG_T
 		tip = to
 		if scrub:
-			tip.x += SCRUB_W * sin(PI * v / SCRUB_STROKE)
+			tip.x += Constants.SCRUB_W * sin(PI * v / Constants.SCRUB_STROKE)
 		else:
 			carry = false
-	elif u >= PRESS_T:
-		var k := (u - PRESS_T) / DRAG_T
+	elif u >= Constants.PRESS_T:
+		var k := (u - Constants.PRESS_T) / Constants.DRAG_T
 		tip = from.lerp(to, 1.0 - pow(1.0 - k, 2.0))
 	_place(tip)
 	icon.visible = carry and icon.texture != null
@@ -221,12 +180,12 @@ func _place_carry(tip: Vector2) -> void:
 	var side := 0.0
 	if icon.texture != null:
 		side = float(icon.texture.get_width()) * absf(icon.scale.x)
-	icon.position = canvas + CARRY_OFF * side
+	icon.position = canvas + Constants.CARRY_OFF * side
 
 
 ## Kit tool button for unlock key [param key], or null when it is not in the open kit.
 func _item_button(key: String) -> Control:
-	for entry in Catalog.TOOL_INFO:
+	for entry in Constants.TOOL_INFO:
 		if str(entry.get("unlock", "")) != key:
 			continue
 		var button: Control = host.tool_buttons.get(int(entry.tool))

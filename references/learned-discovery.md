@@ -156,7 +156,7 @@ What the frames show:
 
 **Data:**
 
-- `DiscoveryCatalog.ENTRIES` (`scripts/data/discovery_catalog.gd`): id → `SYS.EMAUGS` row and aug code. The window and the aug burst use that code's colour.
+- `Constants.ENTRIES` (`scripts/data/constants.gd`): id → `SYS.EMAUGS` row and aug code. The window and the aug burst use that code's colour.
 - The 45 rows used are cleaned in `lines.json`: no extraction quotes, glyphs as `{heart}`, the player's name as `{name}`.
 - A talk choice names its discovery with a `"learn"` key next to `moral`. It is learned when the choice is taken, also mid-talk.
 
@@ -164,7 +164,7 @@ What the frames show:
 
 - **Deaths:** starving (`starve`), dropped into the void (`void`), crushed by a rock (`rock_kill`), axe (`axe_kill`), the bug (`deflesh`). Only starving is seen in the reference; the other lines are `>> data == un tropel morir por …` rows that never showed in nine runs.
 - **Milestones** (`SimDiscoveries.check_milestones`, with the other milestones): 50 deaths, 200 at the peak, 40 trees chopped. Every few checks, a slower scan: 5 polluted buildings standing at once (`polluted_many`), and buildings covering 40% of the open ground in the revealed chunks (`expansion`).
-- **Counted acts** (`SimDiscoveries.count`, `DiscoveryCatalog.COUNTED`, saved as `discovery_counts`): 50 apples dropped (`likes_apples`), 25 balls (`likes_balls`), 80 hammer swings (`likes_hammer`), 10 flowers or sculptures placed (`decorations_many`). The reference shows these lines but not the counts; the numbers are ours.
+- **Counted acts** (`SimDiscoveries.count`, `Constants.COUNTED`, saved as `discovery_counts`): 50 apples dropped (`likes_apples`), 25 balls (`likes_balls`), 80 hammer swings (`likes_hammer`), 10 flowers or sculptures placed (`decorations_many`). The reference shows these lines but not the counts; the numbers are ours.
 - **Neglect next to goo:** a thronglet dying of neglect within 24 px of goo also teaches `pollution_death` (goo drains fed, so a pollution death is a neglect death).
 - **Every way to die:** learning all six death discoveries teaches `all_deaths`.
 - **Penned:** the penned check behind the rock thought bubble teaches `trapped` the first time it finds a penned thronglet.

@@ -7,15 +7,6 @@ const TITLE_PATH := "res://scenes/dev/LabPanelTitle.tscn"
 const RESIZE_PATH := "res://scenes/dev/LabPanelResize.tscn"
 const SCROLL_PATH := "res://scenes/dev/LabPanelScroll.tscn"
 
-## Smallest panel size while resizing, in viewport pixels.
-const MIN_SIZE := Vector2(48, 32)
-## How much of the panel must stay inside the view after a move.
-const KEEP_VISIBLE := 24.0
-## Scale limits and wheel step.
-const SCALE_MIN := 0.5
-const SCALE_MAX := 1.5
-const SCALE_STEP := 0.1
-
 var panel: Control
 var title: Control
 var held := false
@@ -103,11 +94,11 @@ func _on_title_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mouse := event as InputEventMouseButton
 		if mouse.button_index == MOUSE_BUTTON_WHEEL_UP and mouse.pressed:
-			_nudge_scale(SCALE_STEP)
+			_nudge_scale(Constants.LAB_FLOAT_SCALE_STEP)
 			title.accept_event()
 			return
 		if mouse.button_index == MOUSE_BUTTON_WHEEL_DOWN and mouse.pressed:
-			_nudge_scale(-SCALE_STEP)
+			_nudge_scale(-Constants.LAB_FLOAT_SCALE_STEP)
 			title.accept_event()
 			return
 		if mouse.button_index != MOUSE_BUTTON_LEFT:
@@ -199,21 +190,21 @@ func _resize_to(pointer: Vector2) -> void:
 	if resize_edge.contains("n"):
 		rect.size.y = start_rect.size.y - delta.y
 		rect.position.y = start_rect.position.y + delta.y * scale_xy.y
-	if rect.size.x < MIN_SIZE.x:
+	if rect.size.x < Constants.MIN_SIZE.x:
 		if resize_edge.contains("w"):
-			rect.position.x -= (MIN_SIZE.x - rect.size.x) * scale_xy.x
-		rect.size.x = MIN_SIZE.x
-	if rect.size.y < MIN_SIZE.y:
+			rect.position.x -= (Constants.MIN_SIZE.x - rect.size.x) * scale_xy.x
+		rect.size.x = Constants.MIN_SIZE.x
+	if rect.size.y < Constants.MIN_SIZE.y:
 		if resize_edge.contains("n"):
-			rect.position.y -= (MIN_SIZE.y - rect.size.y) * scale_xy.y
-		rect.size.y = MIN_SIZE.y
+			rect.position.y -= (Constants.MIN_SIZE.y - rect.size.y) * scale_xy.y
+		rect.size.y = Constants.MIN_SIZE.y
 	_set_layout_rect(rect)
 	_clamp_to_view()
 
 
 func _nudge_scale(step: float) -> void:
 	_hold()
-	var next := clampf(panel.scale.x + step, SCALE_MIN, SCALE_MAX)
+	var next := clampf(panel.scale.x + step, Constants.LAB_FLOAT_SCALE_MIN, Constants.SCALE_MAX)
 	panel.pivot_offset = Vector2.ZERO
 	panel.scale = Vector2(next, next)
 	panel.move_to_front()
@@ -282,8 +273,8 @@ func _clamp_to_view() -> void:
 		return
 	var visual := panel.size * panel.scale
 	var pos := panel.position
-	pos.x = clampf(pos.x, KEEP_VISIBLE - visual.x, view.x - KEEP_VISIBLE)
-	pos.y = clampf(pos.y, KEEP_VISIBLE - visual.y, view.y - KEEP_VISIBLE)
+	pos.x = clampf(pos.x, Constants.KEEP_VISIBLE - visual.x, view.x - Constants.KEEP_VISIBLE)
+	pos.y = clampf(pos.y, Constants.KEEP_VISIBLE - visual.y, view.y - Constants.KEEP_VISIBLE)
 	panel.position = pos
 
 

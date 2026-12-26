@@ -70,7 +70,7 @@ static func _met(sim, when) -> bool:
 	if when.has("egg") and bool(when.egg) != (sim.living <= 0 and sim.world_entities._has_egg()):
 		return false
 	if when.has("before_first_mitosis"):
-		var early: bool = sim.peak < SimDialogue.GOAL_FIRST_MITOSIS_PEAK
+		var early: bool = sim.peak < Constants.GOAL_FIRST_MITOSIS_PEAK
 		if bool(when.before_first_mitosis) != early:
 			return false
 	if when.has("unlock_missing") and bool(sim.unlocks.get(str(when.unlock_missing), false)):
@@ -205,18 +205,18 @@ static func _need_value(sim, spec) -> int:
 		return _unlock_pop(str(spec.pop))
 	if spec.has("wood"):
 		var kind := _kind_for_id(str(spec.wood))
-		if kind >= 0 and Catalog.BUILD_INFO.has(kind):
-			return int(Catalog.BUILD_INFO[kind].get("wood", 0))
+		if kind >= 0 and Constants.BUILD_INFO.has(kind):
+			return int(Constants.BUILD_INFO[kind].get("wood", 0))
 		return 0
 	if spec.has("place"):
 		return int(ProgressionManager.placement_cost(sim, str(spec.place)).get("amount", 0))
 	if spec.has("market"):
-		var row: Dictionary = Catalog.MARKET.get(str(spec.market), {})
+		var row: Dictionary = Constants.MARKET.get(str(spec.market), {})
 		return int(row.get("cost", 0))
 	if str(spec.get("collect", "")) == "peak":
 		if not bool(sim.monolith_tier_spawned.get(1, false)):
-			return SimDialogue.MONOLITH1_PEAK
-		return StoryBeats.COLLECT_PEAK
+			return Constants.MONOLITH1_PEAK
+		return Constants.COLLECT_PEAK
 	if str(spec.get("milestone", "")) == "n":
 		return int(sim.dialogue._milestone_at(sim.land_tier).get("n", 0))
 	return 0
@@ -224,8 +224,8 @@ static func _need_value(sim, spec) -> int:
 
 ## Building kind for a catalog unlock id, including the market.
 static func _kind_for_id(id: String) -> int:
-	for kind in Catalog.BUILD_INFO:
-		if str(Catalog.BUILD_INFO[kind].get("unlock", "")) == id:
+	for kind in Constants.BUILD_INFO:
+		if str(Constants.BUILD_INFO[kind].get("unlock", "")) == id:
 			return int(kind)
 	return ProgressionManager.build_kind_for_id(id)
 

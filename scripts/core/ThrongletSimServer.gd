@@ -25,68 +25,6 @@ const SimDiscoveriesScript := preload("res://scripts/core/sim/discoveries.gd")
 const SimStoryScript := preload("res://scripts/core/sim/story.gd")
 const SimSculptureScript := preload("res://scripts/core/sim/sculpture.gd")
 
-## Per-second drain on the fed need while a thronglet is alive.
-const DECAY_FED := 0.24
-## Per-second drain on the amusement need.
-const DECAY_FUN := 0.14
-## Per-second drain on the cleanliness need.
-const DECAY_CLEAN := 0.16
-## Default walking speed in world units per second.
-const MOVE_SPEED := 26.0
-## Maximum cells expanded in one pathfinding query.
-const PATH_BFS_MAX := 256
-## Wellness time required before mitosis can begin.
-const MITOSIS_CHARGE := 6.0
-## Length of the mitosis split presentation.
-const MITOSIS_ANIM := 0.45
-## Normalized split timeline when the child agent is spawned.
-const MITOSIS_SPLIT_ALONG := 0.72
-## World offset from the splitting thronglet's spot to each daughter (parent minus, child plus).
-## The last mitosis frame shows both bodies side by side, 14 iso px either side of the anchor.
-const MITOSIS_SPLIT_OFFSET := Vector2(7.0, -7.0)
-## Delay after hunger reaches zero before starvation death.
-const STARVE_GRACE := 30.0
-## Taps the starter egg needs to hatch (first cracks it, second opens it).
-const EGG_NEED := 2
-## Drop height for the tutorial egg prop.
-const EGG_FALL := 140.0
-## Lifetime of an unattended ball item before despawn.
-const BALL_LIFE := 60.0
-## Lifetime of a corpse pile before cleanup.
-const CORPSE_LIFE := 60.0
-## The ring art is eight wedges: a time meter for one ore→energy cycle, not stock.
-const FACTORY_WEDGES := 8
-## Duration of one Mk I factory smelt cycle.
-const FACTORY_PROCESS_TIME := 8.0
-## Duration of one Mk II factory smelt cycle.
-const FACTORY_PROCESS_TIME2 := 4.0
-## Gems a Mk I factory pays per ore unit, indexed by ore grade (Catalog.ORE_GRADE_*).
-const FACTORY_ORE_PAY := [0, 10, 50, 150, 500]
-## Mark II pay over Mk I for the same ore.
-const FACTORY2_PAY_MULT := 10
-## Chance that a finished factory cycle spills goo.
-const FACTORY_GOO_CHANCE := 0.025
-## Ore units stored on one factory. Caps the pile array and the drawn stack.
-const FACTORY_QUEUE_CAP := 120
-## Mine ore stock (blue bar). Fills on a timer; diggers enter and leave with a load.
-const MINE_STOCK_CAP := 5
-## Maximum ore units stored in a Mk II mine.
-const MINE_STOCK_CAP2 := 8
-## Seconds to add one ore unit to mine stock.
-const MINE_FILL_TIME := 8.0
-## In-mine work time per ore haul.
-const MINE_DIG_TIME := 2.5
-## Grace before a queued modal talk may take focus.
-const TALK_OPEN_DELAY := 1.0
-## Cleanliness recovered per second in a tub.
-const BATH_CLEAN_RATE := 3.0
-## Clean level required before a bather may leave.
-const BATH_DONE := 95.0
-## Minimum soak duration before bathtub exit is allowed.
-const BATH_MIN_STAY := 8.0
-## Approach time before tub soaking begins.
-const BATH_ENTER_T := 1.2
-
 
 ## Carousel lab tuning (seat count, rates) cached via TiovivoLabTune for roundabout fun.
 func _ride_cfg() -> Dictionary:
@@ -96,35 +34,18 @@ func _ride_cfg() -> Dictionary:
 
 ## Per-second amusement gain while a thronglet rides the carousel, from lab tune.
 func _ride_fun_rate() -> float:
-	return float(_ride_cfg().get("ride_fun_rate", TiovivoLabTune.DEFAULT_RIDE_FUN_RATE))
+	return float(_ride_cfg().get("ride_fun_rate", Constants.DEFAULT_RIDE_FUN_RATE))
 
 
 ## Amusement level that marks the fun need satisfied so riders may exit the roundabout.
 func _ride_done_need() -> float:
-	return float(_ride_cfg().get("ride_done", TiovivoLabTune.DEFAULT_RIDE_DONE))
+	return float(_ride_cfg().get("ride_done", Constants.DEFAULT_RIDE_DONE))
 
 
 ## Minimum dwell time on the carousel before fun counts as fulfilled and exit is allowed.
 func _ride_min_stay_need() -> float:
-	return float(_ride_cfg().get("min_stay", TiovivoLabTune.DEFAULT_MIN_STAY))
+	return float(_ride_cfg().get("min_stay", Constants.DEFAULT_MIN_STAY))
 
-
-## Amusement passed to neighbors during play animations.
-const PLAY_AURA_FUN := 6.0
-## Amusement added when a thronglet strikes a ball.
-const BALL_KICK_FUN := 8.0
-## Open grass around the egg so the opening shot stays clear of trees.
-const SPAWN_CLEAR := 110.0
-## Frame counter wraps back to 1 past this to avoid unbounded growth.
-const FRAME_I_WRAP := 1000000
-## Bitmask on frame_i: entity lists compact every (mask + 1) frames even when not dirty.
-const COMPACT_EVERY_MASK := 7
-## Seconds between milestone checks.
-const MILESTONE_COOL := 0.35
-## Save-perf mode prints its step breakdown every this many frames.
-const SAVE_PERF_LOG_EVERY := 30
-## Microseconds to milliseconds for save-perf timing.
-const USEC_TO_MS := 0.001
 
 ## Automated harness is running instead of a normal player session.
 var testing := false
@@ -203,12 +124,6 @@ var peak := 0
 var land_tier := 0
 ## Unlimited cheats and tier sliders without slot progression.
 var sandbox_mode := false
-## Lowest land tier allowed in sandbox sliders.
-const SANDBOX_TIER_MIN := 0
-## Highest land tier allowed in sandbox sliders.
-const SANDBOX_TIER_MAX := 16
-## Gem balance granted in sandbox for free building.
-const SANDBOX_GEMS := 99999
 ## Re-entrancy guard while island geometry is being rebuilt.
 var _shaping_island := false
 ## Countdown or hold timer during the glitch presentation.
@@ -225,12 +140,6 @@ var wear_from := {}
 var wear_fade_cells := {}
 ## Counter driving low-rate ambient sound variety.
 var ambient_n := 0
-## Footsteps on a grass cell needed for a fully opaque path.
-const WEAR_NEED := 120
-## Fraction of WEAR_NEED at which the path sprite starts fading in.
-const WEAR_SHOW_FRAC := 0.4
-## Path sprite opacity when wear first crosses WEAR_SHOW_FRAC of WEAR_NEED.
-const WEAR_ALPHA_MIN := 0.2
 ## Current count of non-dead thronglet agents.
 var living := 0
 ## Flags which monolith tiers already exist in the world.
@@ -415,29 +324,6 @@ var current_slot := -1
 var paused := false
 ## Colony wipe state blocking normal play.
 var game_over := false
-## Radius to pair thronglets for talk or sing peer beats.
-const PEER_R := 25.0
-## Radius within which agents react to a violent death.
-const REACT_KILL_R := 72.0
-## Length of the death-shock reaction animation.
-const REACT_DUR := 0.85
-## One ThrongA_Happy loop @ 6fps (5 frames) — matches CLEAN sparkle life.
-const WASH_FX_LIFE := 5.0 / 6.0
-## World units of sponge motion per frame to count as scrub (clean gain + start wash).
-## Kept low: at zoom 2 a gentle rub is often < 1.0 world/frame; 2.0 never lit suds in play.
-const SCRUB_STROKE_MIN := 0.35
-## Length of a voluntary nap animation.
-const SLEEP_DUR := 3.2
-## Length of a paired social interaction.
-const PEER_DUR := 2.4
-## One-shot timer after placing a carried haul (DropProp 4f).
-const DROP_DUR := 0.5
-## One-shot timer while raising a haul to the head (LiftProp 7f).
-const LIFT_DUR := 0.7
-## Mine dig body: pickaxe swing then Twiddle wait (seconds each).
-const MINE_SWING_T := 0.7
-## Idle twiddle time between pickaxe swings in a mine.
-const MINE_WAIT_T := 0.55
 ## Seconds between autosaves. A later settings screen can change this. Zero turns it off.
 var autosave_interval := 60.0
 ## Elapsed seconds since the last autosave attempt.
@@ -490,20 +376,6 @@ var factory_haul_n := {}
 var factory_inbound := {}
 ## Agent slot -> sculpture site id it is bringing bones or wood to.
 var sculpture_haul := {}
-## Full AI while the colony fits — LOD budgets only above this (50k–120k scale).
-const AGENT_FULL_CAP := 220
-## Agents allowed to keep chasing their current goal each frame once population exceeds full AI.
-const AGENT_STICKY_BUDGET := 160
-## Fresh seek-job assignments permitted per frame under population LOD.
-const AGENT_SEEK_BUDGET := 48
-## Agents that may run the lightweight think pass per frame when the colony is huge.
-const AGENT_CHEAP_BUDGET := 256
-## Agents near the camera that still get full interaction and collision work per frame.
-const AGENT_NEAR_BUDGET := 420
-## World padding added around the view rect when classifying near-camera agents.
-const AGENT_NEAR_PAD := 160.0
-## Cap on neighbor slots examined while sticking to an existing target under LOD.
-const AGENT_STICKY_SCAN_CAP := 4000
 ## Frame index when need-decay LOD scale was last computed.
 var _decay_scale_frame := -1
 ## Population-based multiplier slowing need decay at scale.
@@ -624,7 +496,7 @@ func _ready() -> void:
 	discoveries = SimDiscoveriesScript.new(self)
 	story = SimStoryScript.new(self)
 	sculpture = SimSculptureScript.new(self)
-	save_path = save_system.slot_path(SaveSystem.LIVE_SLOT)
+	save_path = save_system.slot_path(Constants.LIVE_SLOT)
 	world_seed = randi()
 	if OS.is_debug_build():
 		dev = DevMode.from_cmdline(self)
@@ -632,7 +504,7 @@ func _ready() -> void:
 	# `godot -s` runs (tools/probes) boot this autoload too: keep it out of the player's saves.
 	if get_tree().get_script() != null:
 		testing = true
-	hash_head.resize(Catalog.HASH_SIZE)
+	hash_head.resize(Constants.HASH_SIZE)
 	hash_head.fill(-1)
 	world_entities._load_biomes()
 	dialogue._init_unlocks()
@@ -649,8 +521,8 @@ func _process(delta: float) -> void:
 	if save_perf_mode:
 		var t0 := Time.get_ticks_usec()
 		_step(delta)
-		set_meta("save_perf_step_ms", float(Time.get_ticks_usec() - t0) * USEC_TO_MS)
-		if (frame_i % SAVE_PERF_LOG_EVERY) == 0:
+		set_meta("save_perf_step_ms", float(Time.get_ticks_usec() - t0) * Constants.USEC_TO_MS)
+		if (frame_i % Constants.SAVE_PERF_LOG_EVERY) == 0:
 			print("SAVE PERF step_parts %s" % str(get_meta("save_perf_parts", {})))
 	else:
 		_step(delta)
@@ -665,7 +537,7 @@ func _notification(what: int) -> void:
 ## Central per-frame simulation pass: world systems, agents, barks, milestones, voice, and autosave.
 func _step(delta: float) -> void:
 	frame_i += 1
-	if frame_i > FRAME_I_WRAP:
+	if frame_i > Constants.FRAME_I_WRAP:
 		frame_i = 1
 	cinematic_seq.tick(delta)
 	tutorial.tick(delta)
@@ -681,31 +553,31 @@ func _step(delta: float) -> void:
 		var mark := Time.get_ticks_usec()
 		if not frozen:
 			item_physics.tick_items(delta)
-			parts["items"] = float(Time.get_ticks_usec() - mark) * USEC_TO_MS
+			parts["items"] = float(Time.get_ticks_usec() - mark) * Constants.USEC_TO_MS
 			mark = Time.get_ticks_usec()
 			world_tick._tick_trees(delta)
-			parts["trees"] = float(Time.get_ticks_usec() - mark) * USEC_TO_MS
+			parts["trees"] = float(Time.get_ticks_usec() - mark) * Constants.USEC_TO_MS
 			mark = Time.get_ticks_usec()
 			world_tick._tick_props(delta)
-			parts["props"] = float(Time.get_ticks_usec() - mark) * USEC_TO_MS
+			parts["props"] = float(Time.get_ticks_usec() - mark) * Constants.USEC_TO_MS
 			mark = Time.get_ticks_usec()
 			world_tick._tick_monoliths(delta)
-			parts["mono"] = float(Time.get_ticks_usec() - mark) * USEC_TO_MS
+			parts["mono"] = float(Time.get_ticks_usec() - mark) * Constants.USEC_TO_MS
 			mark = Time.get_ticks_usec()
 			building_sim._tick_buildings(delta)
-			parts["bld"] = float(Time.get_ticks_usec() - mark) * USEC_TO_MS
+			parts["bld"] = float(Time.get_ticks_usec() - mark) * Constants.USEC_TO_MS
 			mark = Time.get_ticks_usec()
 			agent_tick._tick_agents(delta)
 			world_tick._tick_corpses(delta)
-			parts["agents"] = float(Time.get_ticks_usec() - mark) * USEC_TO_MS
-			parts["agent_walk_ms"] = float(get_meta("_ap_walk_us", 0)) * USEC_TO_MS
+			parts["agents"] = float(Time.get_ticks_usec() - mark) * Constants.USEC_TO_MS
+			parts["agent_walk_ms"] = float(get_meta("_ap_walk_us", 0)) * Constants.USEC_TO_MS
 			parts["move_blocked_n"] = int(get_meta("_ap_move_n", 0))
 			parts["walk_cells_n"] = int(get_meta("_ap_walk_cells_n", 0))
 			set_meta("_ap_walk_us", 0)
 			set_meta("_ap_move_n", 0)
 			set_meta("_ap_walk_cells_n", 0)
 			mark = Time.get_ticks_usec()
-			if lists_dirty or (frame_i & COMPACT_EVERY_MASK) == 0:
+			if lists_dirty or (frame_i & Constants.COMPACT_EVERY_MASK) == 0:
 				var item_n := items.size()
 				var bld_n := buildings.size()
 				var feat_n := features.size()
@@ -715,7 +587,7 @@ func _step(delta: float) -> void:
 				lists_dirty = false
 				if items.size() != item_n or buildings.size() != bld_n or features.size() != feat_n:
 					world_entities._rebuild_kind_indexes()
-			parts["compact"] = float(Time.get_ticks_usec() - mark) * USEC_TO_MS
+			parts["compact"] = float(Time.get_ticks_usec() - mark) * Constants.USEC_TO_MS
 		elif str(modal.get("event", "")) == "monolith_appear":
 			world_tick._tick_monoliths(delta, false)
 		mark = Time.get_ticks_usec()
@@ -724,11 +596,11 @@ func _step(delta: float) -> void:
 		dialogue._tick_pops(delta, not frozen)
 		_milestone_cool = maxf(0.0, _milestone_cool - delta)
 		if _milestone_cool <= 0.0:
-			_milestone_cool = MILESTONE_COOL
+			_milestone_cool = Constants.MILESTONE_COOL
 			dialogue._check_milestones()
 		dialogue._tick_voice(delta)
 		save_system.tick_autosave(delta)
-		parts["tail"] = float(Time.get_ticks_usec() - mark) * USEC_TO_MS
+		parts["tail"] = float(Time.get_ticks_usec() - mark) * Constants.USEC_TO_MS
 		set_meta("save_perf_parts", parts)
 		return
 	if not frozen:
@@ -740,7 +612,7 @@ func _step(delta: float) -> void:
 		agent_tick._tick_agents(delta)
 		world_tick._tick_corpses(delta)
 		# Compacting 3k+ feature dicts every frame was a large sync tax; only when dirty or periodically.
-		if lists_dirty or (frame_i & COMPACT_EVERY_MASK) == 0:
+		if lists_dirty or (frame_i & Constants.COMPACT_EVERY_MASK) == 0:
 			var item_n := items.size()
 			var bld_n := buildings.size()
 			var feat_n := features.size()
@@ -758,7 +630,7 @@ func _step(delta: float) -> void:
 	dialogue._tick_pops(delta, not frozen)
 	_milestone_cool = maxf(0.0, _milestone_cool - delta)
 	if _milestone_cool <= 0.0:
-		_milestone_cool = MILESTONE_COOL
+		_milestone_cool = Constants.MILESTONE_COOL
 		dialogue._check_milestones()
 	dialogue._tick_voice(delta)
 	save_system.tick_autosave(delta)

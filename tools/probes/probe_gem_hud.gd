@@ -2,9 +2,6 @@ extends SceneTree
 
 ## Renders gem HUD plaque from Main.tscn HudTop and asserts expected dimensions.
 
-## Expected gem plaque height in pixels for HUD layout asserts.
-const PLAQUE_H = 36
-
 
 ## Defers probe execution until the SceneTree root is ready.
 func _init() -> void:
@@ -35,18 +32,23 @@ func _run() -> void:
 	var text_w = gem_label.get_minimum_size().x
 	var width = int(ceil(10.0 + 17.0 + 10.0 + text_w + 14.0))
 	width = maxi(width, 96)
-	gem_panel.custom_minimum_size = Vector2(width, PLAQUE_H)
+	gem_panel.custom_minimum_size = Vector2(width, Constants.GEM_PLAQUE_H)
 
 	await process_frame
 	await process_frame
 
 	var img: Image = vp.get_texture().get_image()
 	if img == null or img.is_empty():
-		print("PROBE GEM HUD OK (no capture) plaque=%sx%s" % [width, PLAQUE_H])
+		print("PROBE GEM HUD OK (no capture) plaque=%sx%s" % [width, Constants.GEM_PLAQUE_H])
 		quit(0)
 		return
 	img.save_png("res://shots/hud_gem_probe.png")
 	img.resize(img.get_width() * 3, img.get_height() * 3, Image.INTERPOLATE_NEAREST)
 	img.save_png("res://shots/hud_gem_probe_x3.png")
-	print("PROBE GEM HUD OK size=%sx%s plaque=%sx%s" % [vp.size.x, vp.size.y, width, PLAQUE_H])
+	print(
+		(
+			"PROBE GEM HUD OK size=%sx%s plaque=%sx%s"
+			% [vp.size.x, vp.size.y, width, Constants.GEM_PLAQUE_H]
+		)
+	)
 	quit(0)

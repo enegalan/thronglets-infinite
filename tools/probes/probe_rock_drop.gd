@@ -4,11 +4,6 @@ extends SceneTree
 
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
-const SEED := 4243
-const NEED_OK := 90.0
-const TICK_DT := 0.05
-const CLEAR_R := 80.0
-
 
 func _init() -> void:
 	call_deferred("_run")
@@ -19,8 +14,8 @@ func _run() -> void:
 	var sim = SimScript.new()
 	sim.testing = true
 	sim.smoke_hold = true
-	sim.world_seed = SEED
-	seed(SEED)
+	sim.world_seed = Constants.PROBE_ROCK_DROP_SEED
+	seed(Constants.PROBE_ROCK_DROP_SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -80,7 +75,7 @@ func _run() -> void:
 	var air_min := float(rock.get("air", 0.0))
 	while float(rock.get("air", 0.0)) > 0.0 and guard < 80:
 		var before := float(rock.get("air", 0.0))
-		sim.world_tick._tick_props(TICK_DT)
+		sim.world_tick._tick_props(Constants.TICK_DT)
 		var after := float(rock.get("air", 0.0))
 		if after > before:
 			errors.append("air rose")
@@ -115,15 +110,34 @@ func _run() -> void:
 
 func _clear_around(sim, mid: Vector2) -> void:
 	for feat in sim.features:
-		if not feat.dead and mid.distance_to(Vector2(float(feat.x), float(feat.y))) < CLEAR_R:
+		if (
+			not feat.dead
+			and (
+				mid.distance_to(Vector2(float(feat.x), float(feat.y)))
+				< Constants.PROBE_ROCK_DROP_CLEAR_R
+			)
+		):
 			sim.world_entities._kill_feature(feat)
 	for bld in sim.buildings:
-		if not bld.dead and mid.distance_to(Vector2(float(bld.x), float(bld.y))) < CLEAR_R:
+		if (
+			not bld.dead
+			and (
+				mid.distance_to(Vector2(float(bld.x), float(bld.y)))
+				< Constants.PROBE_ROCK_DROP_CLEAR_R
+			)
+		):
 			bld.dead = true
 
 
 func _spawn(sim, at: Vector2) -> int:
-	var id = sim.world_entities._push_slot(at.x, at.y, NEED_OK, NEED_OK, NEED_OK, 0.0)
+	var id = sim.world_entities._push_slot(
+		at.x,
+		at.y,
+		Constants.PROBE_ROCK_DROP_NEED_OK,
+		Constants.PROBE_ROCK_DROP_NEED_OK,
+		Constants.PROBE_ROCK_DROP_NEED_OK,
+		0.0
+	)
 	sim.spatial._rebuild_hash()
 	return id
 

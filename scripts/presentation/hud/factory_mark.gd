@@ -5,8 +5,6 @@ extends Node2D
 
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const SLICE_TEX := "res://resources/ui/hud/factory_slice.png"
-## Pixel alpha at or below which factory_slice.png texels are skipped.
-const SLICE_ALPHA_MIN := 0.05
 
 ## How many wedges the editor preview lights (0-8).
 @export_range(0, 8) var preview_wedges := 4:
@@ -45,7 +43,7 @@ static func slice_textures(src: Texture2D) -> Array[Texture2D]:
 	img = img.duplicate()
 	var w: int = img.get_width()
 	var h: int = img.get_height()
-	var count: int = ThrongletSim.FACTORY_WEDGES
+	var count: int = Constants.FACTORY_WEDGES
 	var parts: Array[Image] = []
 	for _i in count:
 		parts.append(Image.create(w, h, false, Image.FORMAT_RGBA8))
@@ -55,7 +53,7 @@ static func slice_textures(src: Texture2D) -> Array[Texture2D]:
 	for y in h:
 		for x in w:
 			var px: Color = img.get_pixel(x, y)
-			if px.a <= SLICE_ALPHA_MIN:
+			if px.a <= Constants.SLICE_ALPHA_MIN:
 				continue
 			var deg := rad_to_deg(atan2(float(x) - cx, -(float(y) - cy)))
 			if deg < 0.0:

@@ -6,25 +6,6 @@ extends SceneTree
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
-## Fixed sim step delta used while walking throngs in path probes.
-const DT = 0.08
-
-## Throng walk speed in world units per second for path stepping.
-const SPEED = 26.0
-
-## Fixed world / RNG seed so the probe is reproducible.
-const SEED := 4242
-## Distance (px) to the goal that ends a walk loop.
-const ARRIVE_DIST := 2.0
-## Final distance (px) to the goal above which a case missed it.
-const GOAL_TOL := 3.0
-## Per-step x motion (px) below which a step is ignored for zig-zag sign flips.
-const STEP_DX_EPS := 0.05
-## Max sideways x drift (px) on the straight-line case before it counts as zig-zag.
-const MAX_X_DRIFT := 1.6
-## Max x-direction sign flips tolerated on the straight-line case.
-const MAX_SIGN_FLIPS := 2
-
 
 ## Defers probe execution until the SceneTree root is ready.
 func _init() -> void:
@@ -36,8 +17,8 @@ func _run() -> void:
 	var sim = SimScript.new()
 	sim.testing = true
 	sim.smoke_hold = true
-	sim.world_seed = SEED
-	seed(SEED)
+	sim.world_seed = Constants.PROBE_PATH_FOREST_SEED
+	seed(Constants.PROBE_PATH_FOREST_SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -71,9 +52,9 @@ func _run() -> void:
 
 ## Finds inland grass pads outside spawn for isolated path scenarios.
 func _pick_pads(sim, need: int) -> Array[Vector2i]:
-	var mid: float = float(sim.island_gen.island_mid())
+	var mid: float = float(Constants.ISLAND_MID)
 	var reach: float = float(sim.island_gen.island_reach())
-	var lo: float = float(sim.SPAWN_CLEAR) + 28.0
+	var lo: float = float(Constants.SPAWN_CLEAR) + 28.0
 	var hi: float = reach - 36.0
 	var out: Array[Vector2i] = []
 	var used: Dictionary = {}
@@ -156,13 +137,13 @@ func _walk_until(sim, id: int, goal: Vector2, steps: int) -> Dictionary:
 	var path_len: float = 0.0
 	var prev: Vector2 = Vector2(sim.pos_x[id], sim.pos_y[id])
 	for _n in steps:
-		sim.agent_move._walk(id, goal.x, goal.y, SPEED, DT)
+		sim.agent_move._walk(id, goal.x, goal.y, Constants.MOVE_SPEED, Constants.WALK_DT)
 		var cur: Vector2 = Vector2(sim.pos_x[id], sim.pos_y[id])
 		path_len += prev.distance_to(cur)
 		prev = cur
 		if sim.collision._move_blocked(cur.x, cur.y):
 			blocked_hits += 1
-		if cur.distance_to(goal) < ARRIVE_DIST:
+		if cur.distance_to(goal) < Constants.PROBE_PATH_FOREST_ARRIVE_DIST:
 			break
 	return {
 		"pos": Vector2(sim.pos_x[id], sim.pos_y[id]),
@@ -203,7 +184,7 @@ func _case_corner_trap(sim, origin: Vector2i) -> Array[String]:
 	var result: Dictionary = _walk_until(sim, id, goal, 220)
 	if int(result.blocked_hits) > 0:
 		errors.append("corner: stood on blocked (%d)" % int(result.blocked_hits))
-	if float(result.dist) > GOAL_TOL:
+	if float(result.dist) > Constants.PROBE_PATH_FOREST_GOAL_TOL:
 		errors.append("corner: missed goal d=%.1f at %s" % [float(result.dist), str(result.pos)])
 	var opt: float = _manhattan(start_at, goal)
 	if float(result.path_len) > opt * 2.2 + 16.0:
@@ -240,7 +221,7 @@ func _case_narrow_gap(sim, origin: Vector2i) -> Array[String]:
 	var result: Dictionary = _walk_until(sim, id, goal, 280)
 	if int(result.blocked_hits) > 0:
 		errors.append("gap: stood on blocked (%d)" % int(result.blocked_hits))
-	if float(result.dist) > GOAL_TOL:
+	if float(result.dist) > Constants.PROBE_PATH_FOREST_GOAL_TOL:
 		errors.append("gap: missed corridor goal d=%.1f" % float(result.dist))
 	var opt: float = _manhattan(start_at, goal)
 	if float(result.path_len) > opt * 1.8 + 12.0:
@@ -283,11 +264,11 @@ func _case_rock_detour(sim, origin: Vector2i) -> Array[String]:
 	var result: Dictionary = _walk_until(sim, id, goal, 320)
 	if int(result.blocked_hits) > 0:
 		errors.append("rock: stood on blocked (%d)" % int(result.blocked_hits))
-	if float(result.dist) > GOAL_TOL:
+	if float(result.dist) > Constants.PROBE_PATH_FOREST_GOAL_TOL:
 		errors.append(
 			"rock: missed detour goal d=%.1f at %s" % [float(result.dist), str(result.pos)]
 		)
-	var opt: float = _manhattan(start_at, goal) + float(Catalog.TILE) * 4.0
+	var opt: float = _manhattan(start_at, goal) + float(Constants.TILE) * 4.0
 	if float(result.path_len) > opt * 2.0 + 24.0:
 		errors.append("rock: wasteful path=%.1f budget=%.1f" % [float(result.path_len), opt * 2.0])
 	print(
@@ -330,9 +311,9 @@ func _case_forest_maze(sim, origin: Vector2i) -> Array[String]:
 	var result: Dictionary = _walk_until(sim, id, goal, 400)
 	if int(result.blocked_hits) > 0:
 		errors.append("maze: stood on blocked (%d)" % int(result.blocked_hits))
-	if float(result.dist) > GOAL_TOL:
+	if float(result.dist) > Constants.PROBE_PATH_FOREST_GOAL_TOL:
 		errors.append("maze: missed goal d=%.1f at %s" % [float(result.dist), str(result.pos)])
-	var opt: float = _manhattan(start_at, goal) + float(Catalog.TILE) * 4.0
+	var opt: float = _manhattan(start_at, goal) + float(Constants.TILE) * 4.0
 	if float(result.path_len) > opt * 2.5 + 32.0:
 		errors.append("maze: wasteful path=%.1f budget=%.1f" % [float(result.path_len), opt * 2.5])
 	print(
@@ -363,7 +344,7 @@ func _case_linear_up(sim, origin: Vector2i) -> Array[String]:
 	var prev_dx: float = 0.0
 	for _n in 220:
 		var before: Vector2 = Vector2(sim.pos_x[id], sim.pos_y[id])
-		sim.agent_move._walk(id, goal.x, goal.y, SPEED, DT)
+		sim.agent_move._walk(id, goal.x, goal.y, Constants.MOVE_SPEED, Constants.WALK_DT)
 		var after: Vector2 = Vector2(sim.pos_x[id], sim.pos_y[id])
 		if sim.collision._move_blocked(after.x, after.y):
 			errors.append("linear: stood on blocked")
@@ -373,21 +354,21 @@ func _case_linear_up(sim, origin: Vector2i) -> Array[String]:
 			max_drift = drift
 		var step_dx: float = after.x - before.x
 		if (
-			absf(step_dx) > STEP_DX_EPS
-			and absf(prev_dx) > STEP_DX_EPS
+			absf(step_dx) > Constants.STEP_DX_EPS
+			and absf(prev_dx) > Constants.STEP_DX_EPS
 			and signf(step_dx) != signf(prev_dx)
 		):
 			sign_flips += 1
-		if absf(step_dx) > STEP_DX_EPS:
+		if absf(step_dx) > Constants.STEP_DX_EPS:
 			prev_dx = step_dx
-		if after.distance_to(goal) < ARRIVE_DIST:
+		if after.distance_to(goal) < Constants.PROBE_PATH_FOREST_ARRIVE_DIST:
 			break
 	var end_d: float = Vector2(sim.pos_x[id], sim.pos_y[id]).distance_to(goal)
-	if end_d > GOAL_TOL:
+	if end_d > Constants.PROBE_PATH_FOREST_GOAL_TOL:
 		errors.append("linear: missed goal d=%.1f" % end_d)
-	if max_drift > MAX_X_DRIFT:
+	if max_drift > Constants.MAX_X_DRIFT:
 		errors.append("linear: x drift %.2f (zigzag)" % max_drift)
-	if sign_flips > MAX_SIGN_FLIPS:
+	if sign_flips > Constants.MAX_SIGN_FLIPS:
 		errors.append("linear: x sign flips %d" % sign_flips)
 	print("linear d=%.1f drift=%.2f flips=%d" % [end_d, max_drift, sign_flips])
 	return errors

@@ -26,7 +26,7 @@ Last audited against code: 2026-12-13.
 | `thronglet-anims/` | Doc mirror of throng strips | `ThrongClips` / `world_iso` pack | [x] |
 | `thronglet-animations.md` | Situation → clip map (issue #37) | `ThrongAnimFrames` + `throng_cinematics.gd` | [x] |
 | `video-frames/` | Playthrough stills | Evidence only | — |
-| `video-frames/intro-tutorial/` | Intro stills / strips / clips (issue #4) | `TutorialSteps` + `TutorialHand` + cinematics | see §1 |
+| `video-frames/intro-tutorial/` | Intro stills / strips / clips (issue #4) | `Constants.STEPS` + `TutorialHand` + cinematics | see §1 |
 | `video-gaps.md` | Gaps narrative + long checklist | This inventory | — |
 | `ASSETS_INVENTORY.md` | Per-file anim / audio / video / FX / buildings | `resources/` + code usage | markable |
 | `video-src/` | Source playthrough mp4 | Evidence only | — |
@@ -35,7 +35,7 @@ Last audited against code: 2026-12-13.
 
 ## 1. Intro tutorial (1:05–6:00)
 
-Refs: [`video-frames/intro-tutorial/`](video-frames/intro-tutorial/). Code: `tutorial_steps.gd`, `tutorial_hand.gd`, `tutorial.gd`.
+Refs: [`video-frames/intro-tutorial/`](video-frames/intro-tutorial/). Code: `constants.gd` (`STEPS`), `tutorial_hand.gd`, `tutorial.gd`.
 
 ### Beats
 
@@ -83,7 +83,7 @@ Refs: [`video-frames/intro-tutorial/`](video-frames/intro-tutorial/). Code: `tut
 - [x] Charge arc + green target outline — `PlacementOverlay` / charge ring; area tools + hammer/axe/pick/saw/grab
 - [x] Green reach ellipse + in-range outlines — same overlay; sponge excluded on purpose (scrub, not radius tool); apple/ball are drops
 - [x] `Learned discovery` window + moral-choice knowledge lines (`>> data == ♥…`) — `DiscoveryWindow` / `SimDiscoveries`; see [learned-discovery.md](learned-discovery.md)
-- [x] Unlock parchment card `New Item!` (picture, text, `Continue` / `&&continue`) — `UnlockCard` (`scenes/hud/UnlockCard.tscn`), texts from `SYS.ITEMS`, `Catalog.UNLOCK_CARD`
+- [x] Unlock parchment card `New Item!` (picture, text, `Continue` / `&&continue`) — `UnlockCard` (`scenes/hud/UnlockCard.tscn`), texts from `SYS.ITEMS`, `Constants.UNLOCK_CARD`
   - [x] Card order / copy table in video-gaps (APPLE TREE → … → MOP; cannon cancelled)
   - [x] BUG card uses `&&continue`, shows up stuck and glitched, then drops into the middle
 - [x] Market parchment layout (`MarketPanel` / offer rows; cart + orange select on building)
@@ -116,7 +116,7 @@ Refs: [`video-frames/intro-tutorial/`](video-frames/intro-tutorial/). Code: `tut
 | orbital cannon | [c] | Cancelled for Infinite |
 | endgame uplink / void / captcha / report | [c] | Cancelled |
 
-- [x] Unlock-card presentation for gifts and market buys (`Catalog.UNLOCK_CARD`)
+- [x] Unlock-card presentation for gifts and market buys (`Constants.UNLOCK_CARD`)
 - [x] Infinite cost multipliers intentional — `costMultiplier` / `baseGemCost` in `ProgressionCatalog` + `ProgressionManager.placement_cost`
 
 ---

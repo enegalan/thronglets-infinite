@@ -22,12 +22,12 @@ Loaders: `scripts/data/line_book.gd`, `scripts/data/dialogue/dialogue_book.gd`, 
 
 Root object: `{ "tables": { "<TABLE>": [ "line", ... ] } }`.
 
-A table is an ordered pool. `LineBook.row(table, index)` returns one row. `LineBook.lines_for(event)` uses `Catalog.GAZE[event].tree`, then `LineBook.POOL`.
+A table is an ordered pool. `LineBook.row(table, index)` returns one row. `LineBook.lines_for(event)` uses `Constants.GAZE[event].tree`, then `LineBook.POOL`.
 
 Tokens:
 
 - `{name}` / `[NAME]` — player name.
-- `{heart}`, `{bug}`, `{gem}`, … — `Catalog.BARK_GLYPH` and `Catalog.TALK_GLYPH`. Unknown tokens are dropped.
+- `{heart}`, `{bug}`, `{gem}`, … — `Constants.BARK_GLYPH` and `Constants.TALK_GLYPH`. Unknown tokens are dropped.
 - Goal banners may use `{have}`, `{need}`, `{label}`, `{living}`, `{gems}`, `{tier}`.
 
 Goal tables:
@@ -56,7 +56,7 @@ Other tables the game speaks: `SYS.MESSAGES` (tutorial signs), `SYS.PASSIVEDIALO
 
 ## Talk trees
 
-One file per talk. `id` matches the file stem and `Catalog.GAZE[event].tree`.
+One file per talk. `id` matches the file stem and `Constants.GAZE[event].tree`.
 
 ```json
 {
@@ -103,7 +103,7 @@ Node `choices[]`:
 
 A node with no choices ends the talk after its lines.
 
-To add a tree: write `data/dialogue/trees/<id>.json`, add the id to `trees/_index.json`, point `Catalog.GAZE` at it, and open it from a story beat or gaze event. Keep `_index.json` in sync.
+To add a tree: write `data/dialogue/trees/<id>.json`, add the id to `trees/_index.json`, point `Constants.GAZE` at it, and open it from a story beat or gaze event. Keep `_index.json` in sync.
 
 `trees/_index.json` lists `tables` (`id`, `source`, `status`, extract counts), `skipped`, and `parts` for trees split across files (`CH02_SEE_100ECON__p0`, …).
 
@@ -111,7 +111,7 @@ To add a tree: write `data/dialogue/trees/<id>.json`, add the id to `trees/_inde
 
 `sim.dialogue.goal_line()` returns, in order:
 
-1. Tutorial `goal_text()` (`TutorialSteps.STEPS` `goal_row`).
+1. Tutorial `goal_text()` (`Constants.STEPS` `goal_row`).
 2. Sandbox: `GOALS` row `SANDBOX  ISLA {tier}`.
 3. Story beat `goal` while that beat waits and the talk is unanswered.
 4. First matching file in `data/dialogue/goals/_index.json`.
@@ -173,10 +173,10 @@ Need specs:
 | Spec | Value |
 | --- | --- |
 | `{"pop": "<unlock id>"}` | Population gate on that `ProgressionCatalog` row. |
-| `{"wood": "<unlock id>"}` | `Catalog.BUILD_INFO` wood cost. |
+| `{"wood": "<unlock id>"}` | `Constants.BUILD_INFO` wood cost. |
 | `{"place": "<unlock id>"}` | `ProgressionManager.placement_cost` amount. |
-| `{"market": "<market key>"}` | `Catalog.MARKET` gem price. |
-| `{"collect": "peak"}` | `SimDialogue.MONOLITH1_PEAK` until the tier-1 monolith exists, then `StoryBeats.COLLECT_PEAK`. |
+| `{"market": "<market key>"}` | `Constants.MARKET` gem price. |
+| `{"collect": "peak"}` | `Constants.MONOLITH1_PEAK` until the tier-1 monolith exists, then `Constants.COLLECT_PEAK`. |
 | `{"milestone": "n"}` | Current land milestone target. |
 
 `{living}`, `{gems}`, and `{tier}` are always replaced, even without `fill`.

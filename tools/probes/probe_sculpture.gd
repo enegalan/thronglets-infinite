@@ -7,18 +7,6 @@ extends SceneTree
 
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
-const SEED := 5151
-## Fixed sim step (s): 30 fps.
-const DT := 1.0 / 30.0
-## Sim seconds the thronglets get to finish the sculpture.
-const BUILD_SECONDS := 180.0
-## Maxed need value that keeps the seeded workers work-ready.
-const NEED_FULL := 100.0
-## Bones left around the site: more than one sculpture takes.
-const BONES := SimSculpture.NEED + 3
-## Workers moved next to the site.
-const WORKERS := 6
-
 var errors: Array[String] = []
 
 
@@ -30,8 +18,8 @@ func _run() -> void:
 	var sim = SimScript.new()
 	sim.testing = true
 	sim.smoke_hold = true
-	sim.world_seed = SEED
-	seed(SEED)
+	sim.world_seed = Constants.PROBE_SCULPTURE_SEED
+	seed(Constants.PROBE_SCULPTURE_SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -88,7 +76,7 @@ func _check_build(sim) -> void:
 		if sim.state[i] == Catalog.ST_LIVING:
 			workers.append(i)
 	if workers.is_empty():
-		sim.dev.harness.debug_spawn(WORKERS, Vector2.ZERO)
+		sim.dev.harness.debug_spawn(Constants.WORKERS, Vector2.ZERO)
 		for i in sim.slot_count:
 			if sim.state[i] == Catalog.ST_LIVING:
 				workers.append(i)
@@ -105,14 +93,14 @@ func _check_build(sim) -> void:
 	if not _place(sim, Catalog.BLD_WOOD, near).is_empty():
 		errors.append("wood sculpture placed without its unlock")
 	var at := Vector2(float(site.x), float(site.y))
-	for k in BONES:
-		var ang := TAU * float(k) / float(BONES)
+	for k in Constants.BONES:
+		var ang := TAU * float(k) / float(Constants.BONES)
 		sim.world_entities._add_item(
 			Catalog.ITEM_BONE, at.x + cos(ang) * 90.0, at.y + sin(ang) * 90.0, 1
 		)
 	var bones0: int = sim.world_entities.count_item(Catalog.ITEM_BONE)
 	_check_penned(sim, workers[0], at)
-	for k in mini(WORKERS, workers.size()):
+	for k in mini(Constants.WORKERS, workers.size()):
 		var i := workers[k]
 		sim.pos_x[i] = at.x + 40.0 + float(k % 3) * 12.0
 		sim.pos_y[i] = at.y + 40.0 + float(int(k / 3)) * 12.0
@@ -120,34 +108,34 @@ func _check_build(sim) -> void:
 	var stages := {}
 	var t := 0.0
 	var done_t := -1.0
-	while t < BUILD_SECONDS:
+	while t < Constants.BUILD_SECONDS:
 		_clear(sim)
 		for i in sim.slot_count:
 			if sim.state[i] == Catalog.ST_LIVING:
-				sim.fed[i] = NEED_FULL
-				sim.clean[i] = NEED_FULL
-				sim.amused[i] = NEED_FULL
+				sim.fed[i] = Constants.NEED_MAX
+				sim.clean[i] = Constants.NEED_MAX
+				sim.amused[i] = Constants.NEED_MAX
 				# No mitosis: a splitting thronglet drops its load first.
 				sim.cool[i] = 5.0
-		sim._step(DT)
-		t += DT
+		sim._step(Constants.PROBE_SCULPTURE_DT)
+		t += Constants.PROBE_SCULPTURE_DT
 		stages[SimSculpture.stage(site)] = true
-		if SimSculpture.built(site) > SimSculpture.NEED:
+		if SimSculpture.built(site) > Constants.SCULPTURE_NEED:
 			errors.append("site took more than it needs")
 			return
 		if SimSculpture.is_done(site):
 			done_t = t
 			break
-	print("  built %d/%d at t=%.1fs" % [SimSculpture.built(site), SimSculpture.NEED, t])
+	print("  built %d/%d at t=%.1fs" % [SimSculpture.built(site), Constants.SCULPTURE_NEED, t])
 	if done_t < 0.0:
 		errors.append(
 			(
 				"sculpture not finished in %.0fs (%d/%d)"
-				% [BUILD_SECONDS, SimSculpture.built(site), SimSculpture.NEED]
+				% [Constants.BUILD_SECONDS, SimSculpture.built(site), Constants.SCULPTURE_NEED]
 			)
 		)
 		return
-	for s in [1, 2, SimSculpture.STAGE_DONE]:
+	for s in [1, 2, Constants.STAGE_DONE]:
 		if not stages.has(s):
 			errors.append("stage %d never shown" % s)
 	if not bool(sim.learned.get("sculpt_ivory", false)):
@@ -155,19 +143,19 @@ func _check_build(sim) -> void:
 	if sim.sculpture.any_done() == false:
 		errors.append("any_done false after finishing")
 	# Settle the last carried loads, then count what is left on the ground.
-	for _k in int(10.0 / DT):
+	for _k in int(10.0 / Constants.PROBE_SCULPTURE_DT):
 		_clear(sim)
-		sim._step(DT)
+		sim._step(Constants.PROBE_SCULPTURE_DT)
 	var held := 0
 	for i in sim.slot_count:
 		if sim.state[i] == Catalog.ST_LIVING and sim.carry[i] == Catalog.CARRY_BONE:
 			held += 1
 	var left: int = sim.world_entities.count_item(Catalog.ITEM_BONE) + held
-	if left < bones0 - SimSculpture.NEED:
+	if left < bones0 - Constants.SCULPTURE_NEED:
 		errors.append(
-			"bones lost: %d left of %d after using %d" % [left, bones0, SimSculpture.NEED]
+			"bones lost: %d left of %d after using %d" % [left, bones0, Constants.SCULPTURE_NEED]
 		)
-	var b: Dictionary = StoryBeats.BEATS[StoryBeats.index_of("statue_done")]
+	var b: Dictionary = Constants.BEATS[StoryBeats.index_of("statue_done")]
 	if not sim.story._met(b):
 		errors.append("statue_done beat does not see the finished sculpture")
 
@@ -194,7 +182,9 @@ func _check_penned(sim, i: int, at: Vector2) -> void:
 	sim.penned_flag[i] = 1
 	if not sim.dialogue._is_penned(i):
 		errors.append("penned setup failed to enclose thronglet")
-	var hauled: bool = sim.agent_tick._try_haul(i, sim.MOVE_SPEED, DT)
+	var hauled: bool = sim.agent_tick._try_haul(
+		i, Constants.MOVE_SPEED, Constants.PROBE_SCULPTURE_DT
+	)
 	if hauled or sim.carry[i] != Catalog.CARRY_NONE or sim.link_claim[i] >= 0:
 		errors.append("a penned thronglet went for material")
 	if sim.sculpture_haul.has(i):
@@ -210,8 +200,8 @@ func _place(sim, kind: int, near: Vector2) -> Dictionary:
 		for dx in range(-r, r + 1):
 			for dy in [-r, r]:
 				var at: Vector2 = Catalog.snap_world(
-					near.x + float(dx) * float(Catalog.TILE),
-					near.y + float(dy) * float(Catalog.TILE)
+					near.x + float(dx) * float(Constants.TILE),
+					near.y + float(dy) * float(Constants.TILE)
 				)
 				if not sim.player_tools.can_place_building(kind, at.x, at.y):
 					continue

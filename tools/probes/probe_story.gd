@@ -7,12 +7,7 @@ extends SceneTree
 
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
-const SEED := 4243
 const SAVE_PATH := "user://probe_story.sav"
-## Seconds per story tick in the walk (larger than any beat wait).
-const BIG_STEP := 2000.0
-## Answers a talk may take before the walk gives up on it.
-const MAX_ANSWERS := 60
 
 var errors: Array = []
 
@@ -26,8 +21,8 @@ func _run() -> void:
 	var sim = SimScript.new()
 	sim.testing = true
 	sim.smoke_hold = true
-	sim.world_seed = SEED
-	seed(SEED)
+	sim.world_seed = Constants.PROBE_STORY_SEED
+	seed(Constants.PROBE_STORY_SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -62,23 +57,23 @@ func _run() -> void:
 
 ## Every story talk names a tree that opens with lines.
 func _check_trees() -> void:
-	for event in Catalog.GAZE:
+	for event in Constants.GAZE:
 		if not str(event).begins_with("story_"):
 			continue
-		var tid := str(Catalog.GAZE[event].tree)
+		var tid := str(Constants.GAZE[event].tree)
 		if not DialogueBook.trees.has(tid) and DialogueBook.tree_id_for(str(event)) == "":
 			errors.append("%s: tree %s missing" % [event, tid])
 			continue
 		var opened: Dictionary = DialogueBook.open_session(str(event))
 		if opened.is_empty() or (opened.log as Array).is_empty():
 			errors.append("%s: tree %s opens empty" % [event, tid])
-	for b in StoryBeats.BEATS:
+	for b in Constants.BEATS:
 		var event := str(b.event)
-		if event != "" and not Catalog.GAZE.has(event):
-			errors.append("beat %s: event %s not in Catalog.GAZE" % [b.id, event])
+		if event != "" and not Constants.GAZE.has(event):
+			errors.append("beat %s: event %s not in Constants.GAZE" % [b.id, event])
 		for nag in b.get("nags", []):
-			if not Catalog.GAZE.has(str(nag.event)):
-				errors.append("beat %s: reminder %s not in Catalog.GAZE" % [b.id, nag.event])
+			if not Constants.GAZE.has(str(nag.event)):
+				errors.append("beat %s: reminder %s not in Constants.GAZE" % [b.id, nag.event])
 
 
 ## Hello stays closed until the hammer is in, then waits 40 s of play.
@@ -247,7 +242,7 @@ func _check_nags(sim) -> void:
 	sim.ethics = []
 	sim.story.step = StoryBeats.index_of("bones")
 	sim.unlocks["bug"] = true
-	sim.story.tick(StoryBeats.NAG_T + 1.0)
+	sim.story.tick(Constants.NAG_T + 1.0)
 	if str(sim.modal.get("event", "")) != "story_no_lumber":
 		errors.append("first bones reminder did not open (%s)" % sim.modal.get("event", ""))
 	_answer(sim)
@@ -272,7 +267,7 @@ func _check_walk(sim) -> void:
 	sim.peak = 1
 	sim.monolith_tier_spawned.clear()
 	var guard := 0
-	while not sim.story.over() and guard < StoryBeats.BEATS.size() * 3:
+	while not sim.story.over() and guard < Constants.BEATS.size() * 3:
 		guard += 1
 		var b: Dictionary = sim.story.beat()
 		var id := str(b.id)
@@ -284,7 +279,7 @@ func _check_walk(sim) -> void:
 				errors.append("%s opened before its condition" % id)
 			_answer(sim)
 		_reach(sim, b)
-		sim.story.tick(BIG_STEP)
+		sim.story.tick(Constants.BIG_STEP)
 		sim.story.tick(1.0)
 		var event := str(b.event)
 		if event != "":
@@ -622,7 +617,7 @@ func _build(sim, kind: int) -> void:
 ## Picks the first answer until the open talk closes.
 func _answer(sim) -> void:
 	var n := 0
-	while not sim.modal.is_empty() and n < MAX_ANSWERS:
+	while not sim.modal.is_empty() and n < Constants.MAX_ANSWERS:
 		sim.dialogue.choose(0)
 		n += 1
 	if not sim.modal.is_empty():

@@ -19,21 +19,6 @@ const PROP_SCENE := preload("res://scenes/hud/StoryPanelProp.tscn")
 const ARROW_SCENE := preload("res://scenes/hud/StoryPanelArrow.tscn")
 ## Badge glyph of each panel mark.
 const MARK_GLYPHS := {"down": "↓", "cross": "✕", "swap": "◂"}
-## Default thronglet draw size (px); close-up multiplies by CLOSE_SCALE.
-const THRONG_SIZE := 72.0
-## Close-up thronglet scale vs default.
-const CLOSE_SCALE := 1.85
-## Vertical placement of throng center (0=top, 1=bottom); reference sits low-center.
-const THRONG_CY := 0.72
-## Seconds the open/close line wipe holds.
-const LINE_HOLD := 0.12
-## Chain step delay (s) between props.
-const CHAIN_STEP := 0.35
-## RAM bar count and rise speed.
-const RAM_BARS := 6
-const RAM_RISE := 0.55
-## Flying swarm count.
-const SWARM_N := 5
 ## Full-picture paths for portrait / logo scenes.
 const PORTRAIT := "res://resources/ui/console/colin_ritman.png"
 const TUCKERSOFT := "res://resources/ui/console/tuckersoft.png"
@@ -163,7 +148,7 @@ func _play_line(opening: bool) -> void:
 	_open_line.visible = true
 	_open_line.modulate.a = 1.0
 	_line_tween = create_tween()
-	_line_tween.tween_interval(LINE_HOLD)
+	_line_tween.tween_interval(Constants.LINE_HOLD)
 	_line_tween.tween_property(_open_line, "modulate:a", 0.0, 0.18)
 	_line_tween.tween_callback(func() -> void: _open_line.visible = false)
 	if not opening:
@@ -237,13 +222,14 @@ func _draw_throng(panel: Dictionary) -> void:
 	_throng.visible = tex != null and str(panel.get("scene", "")) not in ["portrait", "tuckersoft"]
 	var close := bool(panel.get("close", false))
 	var base := mini(
-		THRONG_SIZE * (CLOSE_SCALE if close else 1.0), maxf(_stage.size.y * 0.55, 40.0)
+		Constants.THRONG_SIZE * (Constants.CLOSE_SCALE if close else 1.0),
+		maxf(_stage.size.y * 0.55, 40.0)
 	)
 	_throng.anchor_left = 0.0
 	_throng.anchor_top = 0.0
 	_throng.anchor_right = 0.0
 	_throng.anchor_bottom = 0.0
-	var centre := Vector2(_stage.size.x * 0.5, _stage.size.y * THRONG_CY)
+	var centre := Vector2(_stage.size.x * 0.5, _stage.size.y * Constants.THRONG_CY)
 	var spot := _layout_spot("Throng", str(panel.get("layout", "")))
 	if spot != null:
 		centre = Vector2(spot.anchor_left, spot.anchor_top) * _stage.size
@@ -299,8 +285,8 @@ func _draw_props(panel: Dictionary, delta: float) -> void:
 		_chain_t = 0.0
 	else:
 		_chain_t += delta
-		while _chain_shown < props.size() and _chain_t >= CHAIN_STEP:
-			_chain_t -= CHAIN_STEP
+		while _chain_shown < props.size() and _chain_t >= Constants.CHAIN_STEP:
+			_chain_t -= Constants.CHAIN_STEP
 			_chain_shown += 1
 	for child in _props.get_children():
 		child.queue_free()
@@ -369,10 +355,10 @@ func _prop_tex(name: String) -> Texture2D:
 	if host == null:
 		return null
 	var key := name.to_lower()
-	if Catalog.TALK_GLYPH.has(key):
-		return host.kit_toolbar.icon_tex(int(Catalog.TALK_GLYPH[key]))
-	if Catalog.BARK_GLYPH.has(key):
-		var icon := int(Catalog.BARK_GLYPH[key])
+	if Constants.TALK_GLYPH.has(key):
+		return host.kit_toolbar.icon_tex(int(Constants.TALK_GLYPH[key]))
+	if Constants.BARK_GLYPH.has(key):
+		var icon := int(Constants.BARK_GLYPH[key])
 		return host.kit_toolbar.icon_tex(icon)
 	match key:
 		"gem":
@@ -451,9 +437,9 @@ func _tick_dust(delta: float) -> void:
 
 
 func _draw_ram_bars() -> void:
-	for i in RAM_BARS:
+	for i in Constants.RAM_BARS:
 		var bar := ColorRect.new()
-		var h := fmod(_scene_t * RAM_RISE + float(i) * 0.12, 1.0)
+		var h := fmod(_scene_t * Constants.RAM_RISE + float(i) * 0.12, 1.0)
 		bar.color = Color(0.15, 0.85, 0.25, 0.85)
 		bar.position = Vector2(24.0 + float(i) * 22.0, _stage.size.y * (1.0 - h) - 20.0)
 		bar.size = Vector2(14.0, _stage.size.y * h * 0.55)
@@ -461,7 +447,7 @@ func _draw_ram_bars() -> void:
 
 
 func _draw_swarm() -> void:
-	for i in SWARM_N:
+	for i in Constants.SWARM_N:
 		var spr := TextureRect.new()
 		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		spr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

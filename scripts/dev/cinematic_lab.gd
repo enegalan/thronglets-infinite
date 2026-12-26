@@ -8,41 +8,9 @@ const CinematicLabTune := preload("res://scripts/data/tune/cinematic_lab_tune.gd
 const LabLayout := preload("res://scripts/dev/lab_layout.gd")
 const CAST_TAG_SCENE := preload("res://scenes/dev/CinematicCastTag.tscn")
 
-const LAB_Z := 7
-const ROW_SEP := 4
-const LIST_ROW_H := 22
-const CONTROL_H := 22
-const SPIN_SIZE := Vector2(64, CONTROL_H)
-const STAGE_CELL := Vector2i(8, 16)
-## Same pad bounds as DevBench — flat grass stage for preview walks.
-const PAD_MIN := -8
-const PAD_MAX := 40
-const SWARM_OFFSETS := [Vector2i(2, 0), Vector2i(-2, 1)]
-## Spawn offsets for talk joiners: left, right, then the back row, matching hello walk-in.
-const CAST_RING := [
-	Vector2i(-3, 0),
-	Vector2i(3, 0),
-	Vector2i(-1, -3),
-	Vector2i(1, -3),
-	Vector2i(-4, 1),
-	Vector2i(4, 1),
-	Vector2i(0, -4),
-]
-const LAB_ZOOM := 2.4
-const NEED := 95.0
-const SELECTED_TINT := Color(0.55, 0.85, 1.0)
-const HOLD_TINT := Color(1.0, 0.85, 0.35)
 const WHO_TAGS := ["all", "speaker", "swarm", "int"]
 const FACE_TAGS := ["", "left", "right", "up", "down"]
 const FACE_LABELS := ["Mirar —", "← izq", "→ der", "↑ arr", "↓ abj"]
-## World-layer ghost for the selected beat's move destination.
-const MOVE_GHOST_Z := 6
-const MOVE_LINE_W := 2.0
-const MOVE_LINE_COLOR := Color(0.35, 0.95, 0.55, 0.9)
-const MOVE_MARK_FILL := Color(0.35, 0.95, 0.55, 0.4)
-const MOVE_MARK_EDGE := Color(0.2, 1.0, 0.45, 0.95)
-const MOVE_MARK_SCALE := 7.0
-const MOVE_START_SCALE := 3.5
 ## Full-height rail so scene/step lists stay visible; short bar for edit + play.
 const LAYOUT := {
 	"rail_frac": 0.24,
@@ -53,18 +21,6 @@ const LAYOUT := {
 	"bar_max": 240.0,
 	"rail_full_height": true,
 }
-const WHEN_TAGS := [
-	"time",
-	"peak",
-	"monolith",
-	"unlocked",
-	"noted",
-	"part_two",
-	"built",
-	"sculpted",
-	"trees",
-	"corpse"
-]
 const THEN_TAGS := ["", "part_two", "grant_axe", "grant_flower", "grant_sculpture"]
 const STEP_LABELS := {
 	"clip": "clip",
@@ -162,7 +118,6 @@ var dlg_tap: CheckBox
 var dlg_hook: CheckBox
 var dlg_hook_n: SpinBox
 var dlg_choice_buttons: Array = []
-const TALK_LAB_Z := 60
 var status_label: Label
 var play_button: Button
 var next_button: Button
@@ -181,7 +136,7 @@ func setup(host, owner_bench, ui_theme: Theme) -> void:
 	main = host
 	bench = owner_bench
 	theme = ui_theme
-	z_index = LAB_Z
+	z_index = Constants.LAB_Z
 	cfg = CinematicLabTune.load_saved()
 	_rebuild_clip_names()
 	_build_ui()
@@ -202,8 +157,8 @@ func open() -> void:
 	if bar:
 		bar.visible = true
 	playing = false
-	main.cam_rig.set_zoom(LAB_ZOOM)
-	main.camera.position = main.cam_rig.to_iso(Catalog.cell_world(STAGE_CELL))
+	main.cam_rig.set_zoom(Constants.CINEMATIC_LAB_LAB_ZOOM)
+	main.camera.position = main.cam_rig.to_iso(Catalog.cell_world(Constants.STAGE_CELL))
 	main.world_drawer.paint_props([])
 	# Drop leftover play island props so preview walks a clean pad.
 	_reset_stage_map()
@@ -263,10 +218,10 @@ func _reset_stage_map() -> void:
 
 	var shaping: bool = bool(sim._shaping_island)
 	sim._shaping_island = true
-	for y in range(PAD_MIN, PAD_MAX + 1):
-		for x in range(PAD_MIN, PAD_MAX + 1):
-			var chunk_x: int = sim.spatial._floor_div(x, Catalog.CHUNK)
-			var chunk_y: int = sim.spatial._floor_div(y, Catalog.CHUNK)
+	for y in range(Constants.PAD_MIN, Constants.PAD_MAX + 1):
+		for x in range(Constants.PAD_MIN, Constants.PAD_MAX + 1):
+			var chunk_x: int = sim.spatial._floor_div(x, Constants.CHUNK)
+			var chunk_y: int = sim.spatial._floor_div(y, Constants.CHUNK)
 			var ck: String = sim.spatial._ck(chunk_x, chunk_y)
 			if not sim.revealed.has(ck):
 				sim.revealed[ck] = true
@@ -379,7 +334,7 @@ func _build_ui() -> void:
 	story_scroll.add_child(story_list)
 	story_box.add_child(story_scroll)
 	var story_actions := HBoxContainer.new()
-	story_actions.add_theme_constant_override("separation", ROW_SEP)
+	story_actions.add_theme_constant_override("separation", Constants.ROW_SEP)
 	story_actions.add_child(_text_button("+", _add_story, "Anade un beat."))
 	story_actions.add_child(_text_button("−", _del_story, "Quita el beat."))
 	story_actions.add_child(_text_button("↑", func(): _move_story(-1), "Sube el beat."))
@@ -399,7 +354,7 @@ func _build_ui() -> void:
 	seq_scroll.add_child(seq_list)
 	scene_box.add_child(seq_scroll)
 	var seq_actions := HBoxContainer.new()
-	seq_actions.add_theme_constant_override("separation", ROW_SEP)
+	seq_actions.add_theme_constant_override("separation", Constants.ROW_SEP)
 	seq_actions.add_child(_text_button("Nueva", _new_seq, "Nueva escena."))
 	seq_actions.add_child(_text_button("Copia", _dup_seq, "Duplica la escena."))
 	seq_actions.add_child(_text_button("Borra", _del_seq, "Borra la escena."))
@@ -422,7 +377,7 @@ func _build_ui() -> void:
 	beat_scroll.add_child(beat_list)
 	steps_box.add_child(beat_scroll)
 	var beat_actions := HBoxContainer.new()
-	beat_actions.add_theme_constant_override("separation", ROW_SEP)
+	beat_actions.add_theme_constant_override("separation", Constants.ROW_SEP)
 	beat_actions.add_child(_text_button("+", _add_beat, "Anade un paso."))
 	beat_actions.add_child(_text_button("−", _del_beat, "Quita el paso."))
 	beat_actions.add_child(_text_button("↑", func(): _move_beat(-1), "Sube el paso."))
@@ -450,7 +405,7 @@ func _build_ui() -> void:
 	line_scroll.add_child(dlg_line_list)
 	dlg_box.add_child(line_scroll)
 	var dlg_actions := HBoxContainer.new()
-	dlg_actions.add_theme_constant_override("separation", ROW_SEP)
+	dlg_actions.add_theme_constant_override("separation", Constants.ROW_SEP)
 	dlg_actions.add_child(_text_button("Nodo", _add_dlg_node, "Anade un nodo."))
 	dlg_actions.add_child(_text_button("Borra", _del_dlg_node, "Borra el nodo."))
 	dlg_actions.add_child(_text_button("Linea", _add_dlg_line, "Anade una linea."))
@@ -469,11 +424,11 @@ func _build_ui() -> void:
 	box.add_theme_constant_override("separation", 4)
 
 	scene_head = HBoxContainer.new()
-	scene_head.add_theme_constant_override("separation", ROW_SEP)
+	scene_head.add_theme_constant_override("separation", Constants.ROW_SEP)
 	var head := scene_head
 	head.add_child(_tag("ID", "Nombre de la escena."))
 	id_edit = LineEdit.new()
-	id_edit.custom_minimum_size = Vector2(140, CONTROL_H)
+	id_edit.custom_minimum_size = Vector2(140, Constants.CONTROL_H)
 	id_edit.placeholder_text = "id"
 	id_edit.tooltip_text = "Id de la escena."
 	id_edit.text_submitted.connect(_on_id_submit)
@@ -486,39 +441,39 @@ func _build_ui() -> void:
 	doc_edit.tooltip_text = "Nota libre."
 	doc_edit.text_changed.connect(_on_doc_changed)
 	head.add_child(doc_edit)
-	cast_spin = _make_spin(1, CinematicLabTune.CAST_MAX, 1, CinematicLabTune.TALK_CAST)
+	cast_spin = _make_spin(1, Constants.CAST_MAX, 1, Constants.TALK_CAST)
 	cast_spin.tooltip_text = "Thronglets de la cinematica."
 	cast_spin.value_changed.connect(_on_cast_changed)
 	head.add_child(_spin_row("elenco", cast_spin))
-	subject_spin = _make_spin(0, CinematicLabTune.CAST_MAX - 1, 1, 0)
+	subject_spin = _make_spin(0, Constants.CAST_MAX - 1, 1, 0)
 	subject_spin.tooltip_text = "Indice T# del thronglet quieto. El marco abre sobre el; la etiqueta T# esta sobre cada uno en el escenario."
 	subject_spin.value_changed.connect(_on_cast_changed)
 	head.add_child(_spin_row("sujeto", subject_spin))
 	box.add_child(head)
 
 	story_row = HFlowContainer.new()
-	story_row.add_theme_constant_override("h_separation", ROW_SEP)
-	story_row.add_theme_constant_override("v_separation", ROW_SEP)
+	story_row.add_theme_constant_override("h_separation", Constants.ROW_SEP)
+	story_row.add_theme_constant_override("v_separation", Constants.ROW_SEP)
 	story_row.add_child(_tag("BEAT", "Beat de historia seleccionado."))
 	beat_id_edit = LineEdit.new()
-	beat_id_edit.custom_minimum_size = Vector2(80, CONTROL_H)
+	beat_id_edit.custom_minimum_size = Vector2(80, Constants.CONTROL_H)
 	beat_id_edit.placeholder_text = "id"
 	beat_id_edit.text_changed.connect(_on_story_field)
 	story_row.add_child(beat_id_edit)
 	beat_event_edit = LineEdit.new()
-	beat_event_edit.custom_minimum_size = Vector2(110, CONTROL_H)
+	beat_event_edit.custom_minimum_size = Vector2(110, Constants.CONTROL_H)
 	beat_event_edit.placeholder_text = "evento"
 	beat_event_edit.text_changed.connect(_on_story_field)
 	story_row.add_child(beat_event_edit)
 	beat_when = OptionButton.new()
-	beat_when.custom_minimum_size = Vector2(90, CONTROL_H)
+	beat_when.custom_minimum_size = Vector2(90, Constants.CONTROL_H)
 	beat_when.focus_mode = Control.FOCUS_NONE
-	for tag in WHEN_TAGS:
+	for tag in Constants.WHEN_TAGS:
 		beat_when.add_item(str(tag))
 	beat_when.item_selected.connect(_on_story_opt)
 	story_row.add_child(beat_when)
 	beat_kind = LineEdit.new()
-	beat_kind.custom_minimum_size = Vector2(80, CONTROL_H)
+	beat_kind.custom_minimum_size = Vector2(80, Constants.CONTROL_H)
 	beat_kind.placeholder_text = "kind"
 	beat_kind.text_changed.connect(_on_story_field)
 	story_row.add_child(beat_kind)
@@ -529,14 +484,14 @@ func _build_ui() -> void:
 	beat_wait.value_changed.connect(_on_story_num)
 	story_row.add_child(_spin_row("espera", beat_wait))
 	beat_then = OptionButton.new()
-	beat_then.custom_minimum_size = Vector2(120, CONTROL_H)
+	beat_then.custom_minimum_size = Vector2(120, Constants.CONTROL_H)
 	beat_then.focus_mode = Control.FOCUS_NONE
 	for tag in THEN_TAGS:
 		beat_then.add_item("then —" if str(tag) == "" else str(tag))
 	beat_then.item_selected.connect(_on_story_opt)
 	story_row.add_child(beat_then)
 	beat_nags = LineEdit.new()
-	beat_nags.custom_minimum_size = Vector2(140, CONTROL_H)
+	beat_nags.custom_minimum_size = Vector2(140, Constants.CONTROL_H)
 	beat_nags.placeholder_text = "nags evento:t"
 	beat_nags.tooltip_text = "Recordatorios: evento:segundos, separados por coma."
 	beat_nags.text_changed.connect(_on_story_field)
@@ -545,25 +500,25 @@ func _build_ui() -> void:
 	beat_skip.value_changed.connect(_on_story_num)
 	story_row.add_child(_spin_row("skip", beat_skip))
 	beat_goal = LineEdit.new()
-	beat_goal.custom_minimum_size = Vector2(110, CONTROL_H)
+	beat_goal.custom_minimum_size = Vector2(110, Constants.CONTROL_H)
 	beat_goal.placeholder_text = "goal tabla fila"
 	beat_goal.text_changed.connect(_on_story_field)
 	story_row.add_child(beat_goal)
 	box.add_child(story_row)
 
 	clip_row = HFlowContainer.new()
-	clip_row.add_theme_constant_override("h_separation", ROW_SEP)
-	clip_row.add_theme_constant_override("v_separation", ROW_SEP)
+	clip_row.add_theme_constant_override("h_separation", Constants.ROW_SEP)
+	clip_row.add_theme_constant_override("v_separation", Constants.ROW_SEP)
 	clip_row.add_child(_tag("PASO", "Tipo y campos del paso."))
 	type_opt = OptionButton.new()
-	type_opt.custom_minimum_size = Vector2(88, CONTROL_H)
+	type_opt.custom_minimum_size = Vector2(88, Constants.CONTROL_H)
 	type_opt.focus_mode = Control.FOCUS_NONE
 	for kind in CinematicLabTune.STEP_TYPES:
 		type_opt.add_item(str(STEP_LABELS.get(kind, kind)))
 	type_opt.item_selected.connect(_on_type_selected)
 	clip_row.add_child(type_opt)
 	clip_opt = OptionButton.new()
-	clip_opt.custom_minimum_size = Vector2(220, CONTROL_H)
+	clip_opt.custom_minimum_size = Vector2(220, Constants.CONTROL_H)
 	clip_opt.focus_mode = Control.FOCUS_NONE
 	clip_opt.tooltip_text = "Clip ThrongClips."
 	for name in clip_names:
@@ -575,7 +530,7 @@ func _build_ui() -> void:
 	dur_spin.value_changed.connect(_on_beat_field)
 	clip_row.add_child(_spin_row("seg", dur_spin))
 	who_opt = OptionButton.new()
-	who_opt.custom_minimum_size = Vector2(90, CONTROL_H)
+	who_opt.custom_minimum_size = Vector2(90, Constants.CONTROL_H)
 	who_opt.focus_mode = Control.FOCUS_NONE
 	who_opt.tooltip_text = "Quien: all / speaker / swarm / int."
 	for tag in WHO_TAGS:
@@ -583,7 +538,7 @@ func _build_ui() -> void:
 	who_opt.item_selected.connect(_on_who_tag)
 	clip_row.add_child(who_opt)
 	track_opt = OptionButton.new()
-	track_opt.custom_minimum_size = Vector2(90, CONTROL_H)
+	track_opt.custom_minimum_size = Vector2(90, Constants.CONTROL_H)
 	track_opt.focus_mode = Control.FOCUS_NONE
 	track_opt.tooltip_text = "Thronglet de este paso. T# es la etiqueta sobre cada thronglet del escenario. Mover y clip aplican a este T#; cambia T# para otro dest en el mismo paso."
 	track_opt.item_selected.connect(_on_track_selected)
@@ -603,7 +558,7 @@ func _build_ui() -> void:
 	run_check.toggled.connect(_on_run_toggled)
 	clip_row.add_child(run_check)
 	face_opt = OptionButton.new()
-	face_opt.custom_minimum_size = Vector2(88, CONTROL_H)
+	face_opt.custom_minimum_size = Vector2(88, Constants.CONTROL_H)
 	face_opt.focus_mode = Control.FOCUS_NONE
 	for label in FACE_LABELS:
 		face_opt.add_item(str(label))
@@ -633,18 +588,18 @@ func _build_ui() -> void:
 	frame_on.toggled.connect(_on_frame_toggled)
 	clip_row.add_child(frame_on)
 	line_edit = LineEdit.new()
-	line_edit.custom_minimum_size = Vector2(160, CONTROL_H)
+	line_edit.custom_minimum_size = Vector2(160, Constants.CONTROL_H)
 	line_edit.placeholder_text = "texto propio"
 	line_edit.text_changed.connect(_on_line_text)
 	clip_row.add_child(line_edit)
 	box.add_child(clip_row)
 
 	dlg_row = HFlowContainer.new()
-	dlg_row.add_theme_constant_override("h_separation", ROW_SEP)
-	dlg_row.add_theme_constant_override("v_separation", ROW_SEP)
+	dlg_row.add_theme_constant_override("h_separation", Constants.ROW_SEP)
+	dlg_row.add_theme_constant_override("v_separation", Constants.ROW_SEP)
 	dlg_row.add_child(_tag("NODO", "Lineas y opciones del nodo."))
 	dlg_node_edit = LineEdit.new()
-	dlg_node_edit.custom_minimum_size = Vector2(70, CONTROL_H)
+	dlg_node_edit.custom_minimum_size = Vector2(70, Constants.CONTROL_H)
 	dlg_node_edit.placeholder_text = "nodo"
 	dlg_node_edit.text_submitted.connect(_on_dlg_node_rename)
 	dlg_row.add_child(dlg_node_edit)
@@ -655,11 +610,11 @@ func _build_ui() -> void:
 	dlg_row.add_child(dlg_who)
 	dlg_text = LineEdit.new()
 	dlg_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	dlg_text.custom_minimum_size = Vector2(180, CONTROL_H)
+	dlg_text.custom_minimum_size = Vector2(180, Constants.CONTROL_H)
 	dlg_text.placeholder_text = "linea"
 	dlg_text.text_changed.connect(_on_dlg_text)
 	dlg_row.add_child(dlg_text)
-	dlg_hold = _make_spin(0.0, 30.0, 0.1, CinematicLabTune.DEFAULT_LINE_HOLD)
+	dlg_hold = _make_spin(0.0, 30.0, 0.1, Constants.DEFAULT_LINE_HOLD)
 	dlg_hold.tooltip_text = "Espera tras escribir esta linea, antes de la siguiente."
 	dlg_hold.value_changed.connect(_on_dlg_hold)
 	dlg_row.add_child(_spin_row("espera", dlg_hold))
@@ -681,12 +636,12 @@ func _build_ui() -> void:
 	dlg_row.add_child(_spin_row("H", dlg_hook_n))
 	_set_choice_hook_spin(false)
 	dlg_label = LineEdit.new()
-	dlg_label.custom_minimum_size = Vector2(140, CONTROL_H)
+	dlg_label.custom_minimum_size = Vector2(140, Constants.CONTROL_H)
 	dlg_label.placeholder_text = "opcion"
 	dlg_label.text_changed.connect(_on_dlg_label)
 	dlg_row.add_child(dlg_label)
 	dlg_next = LineEdit.new()
-	dlg_next.custom_minimum_size = Vector2(70, CONTROL_H)
+	dlg_next.custom_minimum_size = Vector2(70, Constants.CONTROL_H)
 	dlg_next.placeholder_text = "next"
 	dlg_next.text_changed.connect(_on_dlg_next)
 	dlg_row.add_child(dlg_next)
@@ -697,8 +652,8 @@ func _build_ui() -> void:
 	box.add_child(dlg_row)
 
 	var actions := HFlowContainer.new()
-	actions.add_theme_constant_override("h_separation", ROW_SEP)
-	actions.add_theme_constant_override("v_separation", ROW_SEP)
+	actions.add_theme_constant_override("h_separation", Constants.ROW_SEP)
+	actions.add_theme_constant_override("v_separation", Constants.ROW_SEP)
 	play_button = _text_button(
 		"▶ Reproducir", _toggle_play, "Desde el paso 1. En HOLD se para hasta Siguiente."
 	)
@@ -763,7 +718,7 @@ func _make_spin(lo: float, hi: float, step: float, value: float) -> SpinBox:
 	spin.max_value = hi
 	spin.step = step
 	spin.value = value
-	spin.custom_minimum_size = SPIN_SIZE
+	spin.custom_minimum_size = Constants.CINEMATIC_LAB_SPIN_SIZE
 	spin.focus_mode = Control.FOCUS_ALL
 	return spin
 
@@ -808,7 +763,7 @@ func _rebuild_seq_list() -> void:
 		var button := Button.new()
 		button.text = str(id)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.custom_minimum_size = Vector2(0, LIST_ROW_H)
+		button.custom_minimum_size = Vector2(0, Constants.CINEMATIC_LAB_LIST_ROW_H)
 		button.focus_mode = Control.FOCUS_NONE
 		var n := CinematicLabTune.beats_of(cfg, str(id)).size()
 		button.tooltip_text = "%d paso(s)" % n
@@ -821,7 +776,9 @@ func _rebuild_seq_list() -> void:
 func _sync_seq_selection() -> void:
 	for id in seq_buttons.keys():
 		var button: Button = seq_buttons[id]
-		button.modulate = SELECTED_TINT if str(id) == selected_id else Color.WHITE
+		button.modulate = (
+			Constants.CINEMATIC_LAB_SELECTED_TINT if str(id) == selected_id else Color.WHITE
+		)
 
 
 func _beat_row_label(index: int, beat: Dictionary) -> String:
@@ -1021,7 +978,7 @@ func _rebuild_beat_list() -> void:
 		var button := Button.new()
 		button.text = _beat_row_label(i, beat)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.custom_minimum_size = Vector2(0, LIST_ROW_H)
+		button.custom_minimum_size = Vector2(0, Constants.CINEMATIC_LAB_LIST_ROW_H)
 		button.focus_mode = Control.FOCUS_NONE
 		button.tooltip_text = str(beat.get("clip", "")) + _beat_dest_mark(beat)
 		button.pressed.connect(_select_beat.bind(i))
@@ -1033,7 +990,9 @@ func _rebuild_beat_list() -> void:
 func _sync_beat_list_selection() -> void:
 	for i in beat_buttons.size():
 		var button: Button = beat_buttons[i]
-		button.modulate = SELECTED_TINT if i == selected_beat else Color.WHITE
+		button.modulate = (
+			Constants.CINEMATIC_LAB_SELECTED_TINT if i == selected_beat else Color.WHITE
+		)
 
 
 func _update_steps_title() -> void:
@@ -1079,11 +1038,9 @@ func _select_beat(index: int) -> void:
 func _talk_cast() -> int:
 	var row := _seq_row()
 	var fallback := (
-		CinematicLabTune.HELLO_CAST
-		if selected_id == CinematicLabTune.HELLO_ID
-		else CinematicLabTune.TALK_CAST
+		Constants.HELLO_CAST if selected_id == CinematicLabTune.HELLO_ID else Constants.TALK_CAST
 	)
-	return clampi(int(row.get("cast", fallback)), 1, CinematicLabTune.CAST_MAX)
+	return clampi(int(row.get("cast", fallback)), 1, Constants.CAST_MAX)
 
 
 func _talk_subject() -> int:
@@ -1391,20 +1348,35 @@ func _push_override() -> void:
 func _spawn_agents() -> void:
 	_clear_agents()
 	var sim = ThrongletSimServer
-	var origin: Vector2 = Catalog.cell_world(STAGE_CELL)
+	var origin: Vector2 = Catalog.cell_world(Constants.STAGE_CELL)
 	var talk := _is_talk_scene()
-	var cast_n := _talk_cast() if talk else 1 + SWARM_OFFSETS.size()
+	var cast_n := _talk_cast() if talk else 1 + Constants.SWARM_OFFSETS.size()
 	var subject_i := _talk_subject() if talk else 0
 	for n in cast_n:
-		var cell: Vector2i = STAGE_CELL
+		var cell: Vector2i = Constants.STAGE_CELL
 		if talk:
 			if n != subject_i:
 				var ring_i := n if n < subject_i else n - 1
-				cell = STAGE_CELL + CAST_RING[mini(ring_i, CAST_RING.size() - 1)]
+				cell = (
+					Constants.STAGE_CELL
+					+ Constants.CAST_RING[mini(ring_i, Constants.CAST_RING.size() - 1)]
+				)
 		elif n > 0:
-			cell = STAGE_CELL + SWARM_OFFSETS[mini(n - 1, SWARM_OFFSETS.size() - 1)]
+			cell = (
+				Constants.STAGE_CELL
+				+ Constants.SWARM_OFFSETS[mini(n - 1, Constants.SWARM_OFFSETS.size() - 1)]
+			)
 		var at: Vector2 = Catalog.cell_world(cell)
-		var id: int = int(sim.world_entities._push_slot(at.x, at.y, NEED, NEED, NEED, 0.0))
+		var id: int = int(
+			sim.world_entities._push_slot(
+				at.x,
+				at.y,
+				Constants.CINEMATIC_LAB_NEED,
+				Constants.CINEMATIC_LAB_NEED,
+				Constants.CINEMATIC_LAB_NEED,
+				0.0
+			)
+		)
 		if id < 0:
 			continue
 		_agents.append(id)
@@ -1484,7 +1456,7 @@ func _start_talk_preview(from_beat: int = 0, only_step: bool = false) -> void:
 	sim.testing = false
 	sim.player_name = "Ana" if str(sim.player_name) == "" else sim.player_name
 	var event := selected_id
-	if not Catalog.GAZE.has(event):
+	if not Constants.GAZE.has(event):
 		event = CinematicLabTune.HELLO_ID
 	# Early talks use the wood frame; part-two talks use the picture panel.
 	sim.part_two = CinematicLabTune.talk_uses_panel(event)
@@ -1582,7 +1554,7 @@ func _fill_talk_line_now(step: Dictionary) -> void:
 
 
 func _raise_lab(on: bool) -> void:
-	var z := TALK_LAB_Z if on else LAB_Z
+	var z := Constants.TALK_LAB_Z if on else Constants.LAB_Z
 	if rail:
 		rail.z_index = z
 	if bar:
@@ -1665,7 +1637,7 @@ func _follow_playhead() -> void:
 func _sync_next_button(hold: bool) -> void:
 	if next_button == null:
 		return
-	next_button.modulate = HOLD_TINT if hold else Color.WHITE
+	next_button.modulate = Constants.HOLD_TINT if hold else Color.WHITE
 	next_button.text = "⏭ Siguiente ★" if hold else "⏭ Siguiente"
 
 
@@ -1810,9 +1782,9 @@ func _sync_cast_tags() -> void:
 		var label: Label = tag.get_node("Tag")
 		label.text = "T%d" % n
 		if n == selected_i:
-			tag.modulate = SELECTED_TINT
+			tag.modulate = Constants.CINEMATIC_LAB_SELECTED_TINT
 		elif n == subject_i:
-			tag.modulate = HOLD_TINT
+			tag.modulate = Constants.HOLD_TINT
 		else:
 			tag.modulate = Color.WHITE
 
@@ -1836,7 +1808,7 @@ func _ensure_move_ghost() -> void:
 	if _move_ghost != null or main == null or main.world_layer == null:
 		return
 	_move_ghost = Node2D.new()
-	_move_ghost.z_index = MOVE_GHOST_Z
+	_move_ghost.z_index = Constants.MOVE_GHOST_Z
 	_move_ghost.name = "CinematicMoveGhost"
 	main.world_layer.add_child(_move_ghost)
 
@@ -1869,8 +1841,8 @@ func _ensure_move_ghost_slots(n: int) -> void:
 		return
 	while _move_lines.size() < n:
 		var line := Line2D.new()
-		line.width = MOVE_LINE_W
-		line.default_color = MOVE_LINE_COLOR
+		line.width = Constants.MOVE_LINE_W
+		line.default_color = Constants.MOVE_LINE_COLOR
 		line.joint_mode = Line2D.LINE_JOINT_ROUND
 		line.begin_cap_mode = Line2D.LINE_CAP_ROUND
 		line.end_cap_mode = Line2D.LINE_CAP_ROUND
@@ -1878,12 +1850,14 @@ func _ensure_move_ghost_slots(n: int) -> void:
 		_move_ghost.add_child(line)
 		_move_lines.append(line)
 		var goal := Polygon2D.new()
-		goal.color = MOVE_MARK_FILL
+		goal.color = Constants.MOVE_MARK_FILL
 		goal.visible = false
 		_move_ghost.add_child(goal)
 		_move_goals.append(goal)
 		var start := Polygon2D.new()
-		start.color = Color(MOVE_MARK_FILL.r, MOVE_MARK_FILL.g, MOVE_MARK_FILL.b, 0.25)
+		start.color = Color(
+			Constants.MOVE_MARK_FILL.r, Constants.MOVE_MARK_FILL.g, Constants.MOVE_MARK_FILL.b, 0.25
+		)
 		start.visible = false
 		_move_ghost.add_child(start)
 		_move_starts.append(start)
@@ -1936,9 +1910,9 @@ func _planned_start(slot: int, home: Vector2, before: int) -> Vector2:
 		var dur := float(beat.get("dur", 0.0))
 		if dur > 0.0:
 			var speed: float = (
-				SimAgentTick.BUFF_SPEED
+				Constants.BUFF_SPEED
 				if bool(beat.get("run", false))
-				else float(ThrongletSimServer.MOVE_SPEED)
+				else float(Constants.MOVE_SPEED)
 			)
 			off = off.limit_length(speed * dur)
 		at += off
@@ -2045,10 +2019,10 @@ func _draw_move_ghost(used: int, start_w: Vector2, goal_w: Vector2) -> void:
 	line.points = PackedVector2Array([start_iso, goal_iso])
 	line.visible = true
 	var start_mark: Polygon2D = _move_starts[used]
-	start_mark.polygon = _iso_diamond(start_iso, MOVE_START_SCALE)
+	start_mark.polygon = _iso_diamond(start_iso, Constants.MOVE_START_SCALE)
 	start_mark.visible = true
 	var goal_mark: Polygon2D = _move_goals[used]
-	goal_mark.polygon = _iso_diamond(goal_iso, MOVE_MARK_SCALE)
+	goal_mark.polygon = _iso_diamond(goal_iso, Constants.MOVE_MARK_SCALE)
 	goal_mark.visible = true
 
 
@@ -2305,7 +2279,7 @@ func _on_cast_changed(_value: float = 0.0) -> void:
 	if not sequences.has(selected_id):
 		return
 	var row: Dictionary = sequences[selected_id]
-	var cast_n := clampi(int(cast_spin.value), 1, CinematicLabTune.CAST_MAX)
+	var cast_n := clampi(int(cast_spin.value), 1, Constants.CAST_MAX)
 	row["cast"] = cast_n
 	row["subject"] = clampi(int(subject_spin.value), 0, cast_n - 1)
 	sequences[selected_id] = row
@@ -2374,7 +2348,9 @@ func _sync_lab_chrome() -> void:
 		scene_head.visible = rail_tab == "scene" or rail_tab == "steps"
 	for key in tab_buttons.keys():
 		var button: Button = tab_buttons[key]
-		button.modulate = SELECTED_TINT if str(key) == rail_tab else Color.WHITE
+		button.modulate = (
+			Constants.CINEMATIC_LAB_SELECTED_TINT if str(key) == rail_tab else Color.WHITE
+		)
 	_refit_bar()
 
 
@@ -2402,7 +2378,7 @@ func _rebuild_story_list() -> void:
 		var button := Button.new()
 		button.text = "%d  %s" % [i + 1, str(beat.get("id", "?"))]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.custom_minimum_size = Vector2(0, LIST_ROW_H)
+		button.custom_minimum_size = Vector2(0, Constants.CINEMATIC_LAB_LIST_ROW_H)
 		button.focus_mode = Control.FOCUS_NONE
 		button.tooltip_text = str(beat.get("event", ""))
 		button.pressed.connect(_select_story.bind(i))
@@ -2414,7 +2390,9 @@ func _rebuild_story_list() -> void:
 func _sync_story_selection() -> void:
 	for i in story_buttons.size():
 		var button: Button = story_buttons[i]
-		button.modulate = SELECTED_TINT if i == selected_story else Color.WHITE
+		button.modulate = (
+			Constants.CINEMATIC_LAB_SELECTED_TINT if i == selected_story else Color.WHITE
+		)
 
 
 func _select_story(index: int) -> void:
@@ -2446,7 +2424,7 @@ func _fill_story_ui() -> void:
 	var beat: Dictionary = beats[selected_story]
 	beat_id_edit.text = str(beat.get("id", ""))
 	beat_event_edit.text = str(beat.get("event", ""))
-	var when_at := WHEN_TAGS.find(str(beat.get("when", "time")))
+	var when_at := Constants.WHEN_TAGS.find(str(beat.get("when", "time")))
 	beat_when.select(when_at if when_at >= 0 else 0)
 	beat_kind.text = str(beat.get("kind", ""))
 	beat_n.set_value_no_signal(float(beat.get("n", 0)))
@@ -2608,7 +2586,7 @@ func _rebuild_dlg_list() -> void:
 		)
 		button.text = "%s  %d lineas  %d opc" % [str(id), nlines, nchoices]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.custom_minimum_size = Vector2(0, LIST_ROW_H)
+		button.custom_minimum_size = Vector2(0, Constants.CINEMATIC_LAB_LIST_ROW_H)
 		button.focus_mode = Control.FOCUS_NONE
 		button.pressed.connect(_select_dlg_node.bind(str(id)))
 		dlg_list.add_child(button)
@@ -2624,7 +2602,9 @@ func _sync_dlg_selection() -> void:
 	for i in dlg_buttons.size():
 		var button: Button = dlg_buttons[i]
 		button.modulate = (
-			SELECTED_TINT if i < ids.size() and str(ids[i]) == selected_node else Color.WHITE
+			Constants.CINEMATIC_LAB_SELECTED_TINT
+			if i < ids.size() and str(ids[i]) == selected_node
+			else Color.WHITE
 		)
 
 
@@ -2665,7 +2645,7 @@ func _rebuild_dlg_lines() -> void:
 			marks += "  ▸hook"
 		button.text = "%d  %s%s" % [i + 1, text if text != "" else "…", marks]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.custom_minimum_size = Vector2(0, LIST_ROW_H)
+		button.custom_minimum_size = Vector2(0, Constants.CINEMATIC_LAB_LIST_ROW_H)
 		button.focus_mode = Control.FOCUS_NONE
 		button.clip_text = true
 		button.pressed.connect(_select_dlg_line.bind(i))
@@ -2684,7 +2664,7 @@ func _rebuild_dlg_lines() -> void:
 			% [label if label != "" else "…", next if next != "" else "fin", hook_mark]
 		)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.custom_minimum_size = Vector2(0, LIST_ROW_H)
+		button.custom_minimum_size = Vector2(0, Constants.CINEMATIC_LAB_LIST_ROW_H)
 		button.focus_mode = Control.FOCUS_NONE
 		button.clip_text = true
 		button.pressed.connect(_select_dlg_choice.bind(i))
@@ -2696,10 +2676,14 @@ func _rebuild_dlg_lines() -> void:
 func _sync_dlg_line_selection() -> void:
 	for i in dlg_line_buttons.size():
 		var button: Button = dlg_line_buttons[i]
-		button.modulate = SELECTED_TINT if i == selected_line else Color.WHITE
+		button.modulate = (
+			Constants.CINEMATIC_LAB_SELECTED_TINT if i == selected_line else Color.WHITE
+		)
 	for i in dlg_choice_buttons.size():
 		var button: Button = dlg_choice_buttons[i]
-		button.modulate = SELECTED_TINT if i == selected_choice else Color.WHITE
+		button.modulate = (
+			Constants.CINEMATIC_LAB_SELECTED_TINT if i == selected_choice else Color.WHITE
+		)
 
 
 func _select_dlg_line(index: int) -> void:
@@ -2737,7 +2721,7 @@ func _fill_dlg_ui() -> void:
 	if lines.is_empty() or typeof(lines[selected_line]) != TYPE_DICTIONARY:
 		dlg_who.select(0)
 		dlg_text.text = ""
-		dlg_hold.set_value_no_signal(CinematicLabTune.DEFAULT_LINE_HOLD)
+		dlg_hold.set_value_no_signal(Constants.DEFAULT_LINE_HOLD)
 		dlg_tap.set_pressed_no_signal(false)
 		dlg_hook.set_pressed_no_signal(false)
 		dlg_hook_n.set_value_no_signal(1.0)
@@ -2747,7 +2731,7 @@ func _fill_dlg_ui() -> void:
 		var row: Dictionary = lines[selected_line]
 		dlg_who.select(1 if str(row.get("who", "them")) == "player" else 0)
 		dlg_text.text = str(row.get("text", ""))
-		dlg_hold.set_value_no_signal(float(row.get("hold", CinematicLabTune.DEFAULT_LINE_HOLD)))
+		dlg_hold.set_value_no_signal(float(row.get("hold", Constants.DEFAULT_LINE_HOLD)))
 		var tap_on := bool(row.get("tap", false))
 		dlg_tap.set_pressed_no_signal(tap_on)
 		if not dlg_hook_choice:
@@ -2947,8 +2931,8 @@ func _dlg_paced_lines_of(node_id: String) -> Array:
 func _dlg_line_step(loop: bool, node_id: String = "") -> Dictionary:
 	var step := {
 		"type": "line",
-		"cps": CinematicLabTune.DEFAULT_LINE_CPS,
-		"dur": CinematicLabTune.DEFAULT_LINE_HOLD,
+		"cps": Constants.DEFAULT_LINE_CPS,
+		"dur": Constants.DEFAULT_LINE_HOLD,
 	}
 	if loop:
 		step["loop"] = true
@@ -3437,7 +3421,7 @@ func _add_dlg_line() -> void:
 	_write_dlg_from_ui()
 	node = _dlg_node()
 	var lines: Array = node.get("lines", []) if node.get("lines", []) is Array else []
-	lines.append({"who": "them", "text": "", "hold": CinematicLabTune.DEFAULT_LINE_HOLD})
+	lines.append({"who": "them", "text": "", "hold": Constants.DEFAULT_LINE_HOLD})
 	node["lines"] = lines
 	var nodes := _dlg_nodes()
 	nodes[selected_node] = node

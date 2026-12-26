@@ -5,8 +5,6 @@ extends SceneTree
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 const IslandLabTune := preload("res://scripts/data/tune/island_lab_tune.gd")
 
-const SEED := 7
-
 
 func _init() -> void:
 	call_deferred("_run")
@@ -53,7 +51,7 @@ func _check(fails: Array, ok: bool, label: String) -> void:
 
 func _base(reach: float) -> Dictionary:
 	var cfg: Dictionary = IslandLabTune.defaults()
-	cfg.seed = SEED
+	cfg.seed = Constants.PROBE_ISLAND_LAB_SCATTER_SEED
 	cfg.land_tier = 0
 	cfg.island.base_reach = reach
 	cfg.island.tier_growth = 0.0
@@ -130,16 +128,16 @@ func _measure_land(cfg: Dictionary) -> Dictionary:
 func _boot_sim():
 	var sim = SimScript.new()
 	sim.smoke_hold = true
-	sim.world_seed = SEED
-	seed(SEED)
+	sim.world_seed = Constants.PROBE_ISLAND_LAB_SCATTER_SEED
+	seed(Constants.PROBE_ISLAND_LAB_SCATTER_SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
 	sim.testing = true
 	sim.smoke_hold = true
 	sim.frozen = false
-	sim.world_seed = SEED
-	seed(SEED)
+	sim.world_seed = Constants.PROBE_ISLAND_LAB_SCATTER_SEED
+	seed(Constants.PROBE_ISLAND_LAB_SCATTER_SEED)
 	if not sim.chunks.has("0,0"):
 		sim.world_entities._bootstrap_new()
 	else:

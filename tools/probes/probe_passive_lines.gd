@@ -5,19 +5,6 @@ extends SceneTree
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
-## Fixed world / RNG seed so the probe is reproducible.
-const SEED := 4242
-## Fixed sim step (s): 30 fps.
-const DT := 1.0 / 30.0
-## Frames simulated while waiting for passive lines (20 s at DT).
-const RUN_FRAMES := 600
-## Thronglets staged in view as possible speakers.
-const SPEAKERS := 6
-## Need level that leaves a staged thronglet content.
-const NEED_CONTENT := 95.0
-## Need level low enough to trigger a need glyph.
-const NEED_LOW := 10.0
-
 ## Failure messages collected over the run.
 var errors: Array = []
 
@@ -34,8 +21,8 @@ func _run() -> void:
 	var sim = SimScript.new()
 	sim.testing = true
 	sim.smoke_hold = true
-	sim.world_seed = SEED
-	seed(SEED)
+	sim.world_seed = Constants.PROBE_PASSIVE_LINES_SEED
+	seed(Constants.PROBE_PASSIVE_LINES_SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -64,8 +51,8 @@ func _run() -> void:
 ## Every pooled row exists and only uses glyph tokens that have an atlas rect.
 func _check_rows() -> void:
 	var seen := {}
-	for stage in Catalog.PASSIVE_ROWS.size():
-		for row in Catalog.PASSIVE_ROWS[stage]:
+	for stage in Constants.PASSIVE_ROWS.size():
+		for row in Constants.PASSIVE_ROWS[stage]:
 			if seen.has(row):
 				errors.append("row %d in two stages" % row)
 			seen[row] = true
@@ -80,9 +67,9 @@ func _check_rows() -> void:
 					errors.append("row %d unmatched '{': %s" % [row, text])
 					break
 				var name := text.substr(at + 1, close - at - 1)
-				if not Catalog.BARK_GLYPH.has(name):
+				if not Constants.BARK_GLYPH.has(name):
 					errors.append("row %d unknown glyph {%s}" % [row, name])
-				elif not Catalog.BARK_ICON.has(int(Catalog.BARK_GLYPH[name])):
+				elif not Constants.BARK_ICON.has(int(Constants.BARK_GLYPH[name])):
 					errors.append("row %d glyph {%s} has no atlas rect" % [row, name])
 				at = text.find("{", close)
 
@@ -133,9 +120,14 @@ func _expect_stage(sim, want: int, label: String) -> void:
 ## Lines spawn over free speakers early on, never past the cap or duplicated, and stop in part two.
 func _check_spawn(sim) -> void:
 	var mid := Vector2(256.0, 256.0)
-	for k in SPEAKERS:
+	for k in Constants.SPEAKERS:
 		var i: int = sim.world_entities._push_slot(
-			mid.x + 12.0 * k, mid.y, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT, 0.0
+			mid.x + 12.0 * k,
+			mid.y,
+			Constants.PROBE_PASSIVE_LINES_NEED_CONTENT,
+			Constants.PROBE_PASSIVE_LINES_NEED_CONTENT,
+			Constants.PROBE_PASSIVE_LINES_NEED_CONTENT,
+			0.0
 		)
 		if i >= 0:
 			sim.dir_x[i] = 0.0
@@ -146,9 +138,9 @@ func _check_spawn(sim) -> void:
 	sim.barks.clear()
 	var lines := {}
 	var most := 0
-	for _f in RUN_FRAMES:
-		sim.dialogue._tick_barks(DT)
-		sim.dialogue._tick_passive(DT)
+	for _f in Constants.PROBE_PASSIVE_LINES_RUN_FRAMES:
+		sim.dialogue._tick_barks(Constants.PROBE_PASSIVE_LINES_DT)
+		sim.dialogue._tick_passive(Constants.PROBE_PASSIVE_LINES_DT)
 		var shown := {}
 		var n_text := 0
 		for bark in sim.barks:
@@ -165,10 +157,10 @@ func _check_spawn(sim) -> void:
 		errors.append("no passive line spawned in stage 0")
 	if lines.size() > 1:
 		errors.append("stage 0 spoke too often in 20 s: %d" % lines.size())
-	if most > sim.dialogue.BARKS_MAX:
+	if most > Constants.BARKS_MAX:
 		errors.append("barks over cap: %d" % most)
 	var pool := {}
-	for row in Catalog.PASSIVE_ROWS[0]:
+	for row in Constants.PASSIVE_ROWS[0]:
 		pool[LineBook.row(Catalog.PASSIVE_TABLE, int(row))] = true
 	for text in lines:
 		if not pool.has(text):
@@ -176,8 +168,8 @@ func _check_spawn(sim) -> void:
 	print("PROBE spawn lines=%d most_on_screen=%d" % [lines.size(), most])
 	sim.part_two = true
 	sim.barks.clear()
-	for _f in RUN_FRAMES / 4:
-		sim.dialogue._tick_passive(DT)
+	for _f in Constants.PROBE_PASSIVE_LINES_RUN_FRAMES / 4:
+		sim.dialogue._tick_passive(Constants.PROBE_PASSIVE_LINES_DT)
 	for bark in sim.barks:
 		if str(bark.get("text", "")) != "":
 			errors.append("passive line in part two")
@@ -189,7 +181,12 @@ func _check_spawn(sim) -> void:
 ## Dwelling and theatre replace the early need glyphs once unlocked.
 func _check_need_glyphs(sim) -> void:
 	var i: int = sim.world_entities._push_slot(
-		200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_LOW, 0.0
+		200.0,
+		200.0,
+		Constants.PROBE_PASSIVE_LINES_NEED_CONTENT,
+		Constants.PROBE_PASSIVE_LINES_NEED_CONTENT,
+		Constants.PROBE_PASSIVE_LINES_NEED_LOW,
+		0.0
 	)
 	if i < 0:
 		errors.append("could not push a thronglet")
@@ -198,8 +195,8 @@ func _check_need_glyphs(sim) -> void:
 	sim.unlocks.dwelling = true
 	if sim.dialogue._thought_icon(i) != Catalog.ICON_DWELL:
 		errors.append("dirty with dwelling unlocked: no dwelling glyph")
-	sim.clean[i] = NEED_CONTENT
-	sim.amused[i] = NEED_LOW
+	sim.clean[i] = Constants.PROBE_PASSIVE_LINES_NEED_CONTENT
+	sim.amused[i] = Constants.PROBE_PASSIVE_LINES_NEED_LOW
 	sim.unlocks.theatre = true
 	if sim.dialogue._thought_icon(i) != Catalog.ICON_THEATRE:
 		errors.append("bored with theatre unlocked: no theatre glyph")

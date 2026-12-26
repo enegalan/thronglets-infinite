@@ -6,8 +6,6 @@ extends SceneTree
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
-## Fixed world / RNG seed so the probe is reproducible.
-const SEED := 4242
 ## Save file used by the round trip, removed afterwards.
 const SAVE_PATH := "user://probe_discoveries.sav"
 
@@ -27,8 +25,8 @@ func _run() -> void:
 	var sim = SimScript.new()
 	sim.testing = true
 	sim.smoke_hold = true
-	sim.world_seed = SEED
-	seed(SEED)
+	sim.world_seed = Constants.PROBE_DISCOVERIES_SEED
+	seed(Constants.PROBE_DISCOVERIES_SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -64,8 +62,8 @@ func _run() -> void:
 
 ## Every entry has a cleaned line whose tokens are a glyph or {name}.
 func _check_rows() -> void:
-	for id in DiscoveryCatalog.ENTRIES:
-		if not DiscoveryCatalog.AUG_CODES.has(DiscoveryCatalog.aug(str(id))):
+	for id in Constants.ENTRIES:
+		if not Constants.AUG_CODES.has(DiscoveryCatalog.aug(str(id))):
 			errors.append("%s has no aug code" % id)
 		var text := DiscoveryCatalog.line(str(id))
 		if text == "" or text.begins_with("'"):
@@ -75,7 +73,7 @@ func _check_rows() -> void:
 		while at >= 0:
 			var close := text.find("}", at)
 			var token := text.substr(at + 1, close - at - 1) if close > at else ""
-			if token != "name" and not Catalog.BARK_GLYPH.has(token):
+			if token != "name" and not Constants.BARK_GLYPH.has(token):
 				errors.append("%s unknown token {%s}" % [id, token])
 			at = text.find("{", maxi(close, at + 1))
 
@@ -97,7 +95,7 @@ func _check_tree_keys() -> void:
 				if not choice.has("learn"):
 					continue
 				used += 1
-				if not DiscoveryCatalog.ENTRIES.has(str(choice.learn)):
+				if not Constants.ENTRIES.has(str(choice.learn)):
 					errors.append("%s learn key %s not in catalog" % [file, choice.learn])
 	if used == 0:
 		errors.append("no tree choice teaches a discovery")
@@ -148,15 +146,15 @@ func _check_starve(sim) -> void:
 ## Milestones teach once their thresholds are reached.
 func _check_milestones(sim) -> void:
 	sim.discoveries.reset()
-	sim.deaths_total = DiscoveryCatalog.DEATHS_MANY
-	sim.trees_chopped = DiscoveryCatalog.TREES_CHOPPED_MANY - 1
+	sim.deaths_total = Constants.DEATHS_MANY
+	sim.trees_chopped = Constants.TREES_CHOPPED_MANY - 1
 	sim.dialogue._check_milestones(false)
 	if not bool(sim.learned.get("deaths_many", false)):
 		errors.append("deaths milestone not learned")
 	if bool(sim.learned.get("trees_chopped_many", false)):
 		errors.append("trees milestone learned below threshold")
 	# The slower scans run every few checks; an almost empty island teaches neither.
-	for n in SimDiscoveries.SLOW_CHECK_EVERY:
+	for n in Constants.SLOW_CHECK_EVERY:
 		sim.dialogue._check_milestones(false)
 	if bool(sim.learned.get("expansion", false)):
 		errors.append("expansion learned on an almost empty island")
@@ -167,8 +165,8 @@ func _check_milestones(sim) -> void:
 ## Each counted act teaches at its threshold, not one before.
 func _check_counted(sim) -> void:
 	sim.discoveries.reset()
-	for key in DiscoveryCatalog.COUNTED:
-		var spec: Dictionary = DiscoveryCatalog.COUNTED[key]
+	for key in Constants.COUNTED:
+		var spec: Dictionary = Constants.COUNTED[key]
 		for n in int(spec.at) - 1:
 			sim.discoveries.count(str(key))
 		if bool(sim.learned.get(str(spec.id), false)):
@@ -196,7 +194,7 @@ func _check_pollution_death(sim) -> void:
 ## Learning every death discovery teaches all_deaths, and only then.
 func _check_all_deaths(sim) -> void:
 	sim.discoveries.reset()
-	var ids := DiscoveryCatalog.DEATH_IDS
+	var ids := Constants.DEATH_IDS
 	for n in ids.size() - 1:
 		sim.discoveries.learn(ids[n])
 	if bool(sim.learned.get("all_deaths", false)):
@@ -220,7 +218,7 @@ func _check_answers(sim) -> void:
 		errors.append("changes_course learned without a contrary answer")
 	if bool(sim.learned.get("unsure", false)):
 		errors.append("unsure learned on quick answers")
-	sim.discoveries.answered(-1, DiscoveryCatalog.HESITATE_T)
+	sim.discoveries.answered(-1, Constants.HESITATE_T)
 	if not bool(sim.learned.get("changes_course", false)):
 		errors.append("a contrary answer did not teach changes_course")
 	if not bool(sim.learned.get("unsure", false)):
@@ -238,7 +236,7 @@ func _check_resources(sim) -> void:
 			continue
 		if int(feat.kind) == Catalog.FEAT_TREE:
 			trees += 1
-		elif sim.building_sim._is_rock(int(feat.kind)) and int(feat.get("ore", 0)) > 0:
+		elif int(feat.kind) == Catalog.FEAT_ROCK and int(feat.get("ore", 0)) > 0:
 			ore_rocks.append(feat)
 	sim.discoveries._check_resources()
 	if bool(sim.learned.get("rocks_yield", false)):
@@ -246,7 +244,7 @@ func _check_resources(sim) -> void:
 	for feat in ore_rocks:
 		feat.dead = true
 		sim.discoveries.count("ore_rocks")
-	sim.trees_chopped = maxi(DiscoveryCatalog.LAND_TAKEN_MIN, trees * 5)
+	sim.trees_chopped = maxi(Constants.LAND_TAKEN_MIN, trees * 5)
 	sim.discoveries._check_resources()
 	if not bool(sim.learned.get("rocks_yield", false)):
 		errors.append("breaking every ore rock did not teach rocks_yield")

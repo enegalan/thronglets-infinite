@@ -1,17 +1,17 @@
 ---
 name: intro-tutorial
-description: Change the Thronglets intro tutorial — TutorialSteps, SimTutorial, egg hatch, starter pen, wood frame, tutorial hand, Yes/No panel, and tutorial cinematics. Use when editing the guided introduction, starter clearing, gate rocks, tutorial bubbles, or start_at step ids.
+description: Change the Thronglets intro tutorial — Constants.STEPS, SimTutorial, egg hatch, starter pen, wood frame, tutorial hand, Yes/No panel, and tutorial cinematics. Use when editing the guided introduction, starter clearing, gate rocks, tutorial bubbles, or start_at step ids.
 ---
 
 # Intro tutorial
 
-A new game runs `TutorialSteps.STEPS` (`scripts/data/tutorial_steps.gd`), played by `SimTutorial` (`scripts/core/sim/tutorial.gd`). Step keys are documented at the top of `tutorial_steps.gd`. The current step is saved with the game.
+A new game runs `Constants.STEPS` (`scripts/data/constants.gd`), played by `SimTutorial` (`scripts/core/sim/tutorial.gd`). Step lookup is `TutorialSteps.index_of(id)`. The current step is saved with the game.
 
 ## Pieces
 
 | Role | File |
 | --- | --- |
-| Step list | `scripts/data/tutorial_steps.gd` |
+| Step list | `Constants.STEPS` in `scripts/data/constants.gd` |
 | State machine | `scripts/core/sim/tutorial.gd` |
 | Starter egg | `scripts/core/sim/egg_hatch.gd` |
 | Closed clearing and rock gate | `scripts/core/sim/tutorial_pen.gd` |

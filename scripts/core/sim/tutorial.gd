@@ -1,7 +1,7 @@
 class_name SimTutorial
 extends RefCounted
 
-## Guided introduction state machine. Steps live in TutorialSteps.STEPS;
+## Guided introduction state machine. Steps live in Constants.STEPS;
 ## each one ends on a player tap, a bubble tap, a timer or a sim event sent through notify().
 
 const TutorialSteps := preload("res://scripts/data/tutorial_steps.gd")
@@ -9,28 +9,15 @@ const ThrongCinematics := preload("res://scripts/data/throng_cinematics.gd")
 
 ## Care tools the tutorial unlocks one by one; locked when it starts, all open when it ends.
 const CARE_KEYS := ["apple", "ball", "sponge"]
-## Value a step's "low" need drops to on the subject, below the seek threshold.
-const LOW_NEED := 30.0
-## Seconds of mitosis charge left when the "charging" event goes out, so the wood frame
-## grows while the thronglet charges (video 3:44.8 to the split at 3:46.6).
-const MITOSIS_LEAD := 1.8
-## Seconds of each short glitch burst listed in a step's "bursts".
-const BURST_T := 0.15
 ## Step from which thronglets may split (the first mitosis scene waits in it).
 const FIRST_SPLIT_STEP := "care"
 ## Last step in which thronglets may split: the colony grows to four, then waits for the
 ## end of the tutorial (a charging thronglet stands still and would stall the escape).
 const LAST_SPLIT_STEP := "grow"
-## How far from the clearing's middle the subject wanders while the gate is shut (world px).
-const LEASH_R := 56.0
-## How far from the clearing center to the gate the camera looks in the reveal (0..1).
-const CAMERA_GATE := 0.75
-## Min seconds on a scene-exit step before auto-advance (lets the last sign be read).
-const SCENE_EXIT_READ_T := 1.0
 
 var sim
 
-## Index of the current step in TutorialSteps.STEPS, or -1 when the tutorial is over.
+## Index of the current step in Constants.STEPS, or -1 when the tutorial is over.
 var step_i := -1
 ## Slot of the first thronglet, the one the tutorial talks about; -1 before hatching.
 var subject := -1
@@ -58,14 +45,14 @@ func _init(sim_ref) -> void:
 
 ## True while a tutorial step is running.
 func active() -> bool:
-	return step_i >= 0 and step_i < TutorialSteps.STEPS.size()
+	return step_i >= 0 and step_i < Constants.STEPS.size()
 
 
 ## Current step, or empty when the tutorial is over.
 func step() -> Dictionary:
 	if not active():
 		return {}
-	return TutorialSteps.STEPS[step_i]
+	return Constants.STEPS[step_i]
 
 
 ## Id of the current step, or empty when the tutorial is over.
@@ -140,9 +127,9 @@ func waits_tap() -> bool:
 ## Scene id of the next step, or empty when this is the last / no scene follows.
 func _next_scene() -> String:
 	var next_i := step_i + 1
-	if next_i < 0 or next_i >= TutorialSteps.STEPS.size():
+	if next_i < 0 or next_i >= Constants.STEPS.size():
 		return ""
-	return str(TutorialSteps.STEPS[next_i].get("scene", ""))
+	return str(Constants.STEPS[next_i].get("scene", ""))
 
 
 ## True when this framed step's scene differs from the next step (exit the scene run).
@@ -229,7 +216,7 @@ func goal_text() -> String:
 ## World point the camera pans to in the current step, or [constant Vector2.INF].
 func camera_world() -> Vector2:
 	if str(step().get("camera", "")) == "gate":
-		return pen.mid.lerp(pen.gate_world(), CAMERA_GATE)
+		return pen.mid.lerp(pen.gate_world(), Constants.CAMERA_GATE)
 	return Vector2.INF
 
 
@@ -250,7 +237,7 @@ func colony_full() -> bool:
 	if not active():
 		return false
 	var at := TutorialSteps.index_of(LAST_SPLIT_STEP)
-	var cap := int(TutorialSteps.STEPS[at].get("count", 0)) if at >= 0 else 0
+	var cap := int(Constants.STEPS[at].get("count", 0)) if at >= 0 else 0
 	return cap > 0 and sim.living >= cap
 
 
@@ -273,7 +260,7 @@ func heading(i: int) -> Vector2:
 	if not pen.walled or pen.open:
 		return Vector2.ZERO
 	var home: Vector2 = pen.mid - Vector2(sim.pos_x[i], sim.pos_y[i])
-	if home.length() <= LEASH_R:
+	if home.length() <= Constants.LEASH_R:
 		return Vector2.ZERO
 	return home.normalized()
 
@@ -332,13 +319,13 @@ func tick(delta: float) -> void:
 		_sync_scene()
 	for at in step().get("bursts", []):
 		if was < float(at) and step_t >= float(at):
-			sim.glitch_t = maxf(sim.glitch_t, BURST_T)
+			sim.glitch_t = maxf(sim.glitch_t, Constants.BURST_T)
 	# Last framed step before a scene change: dismiss first, then leave when the scene holds.
 	if (
 		leaves_current_scene()
 		and _sign_dismissed
 		and scene_hold_reached()
-		and step_t >= SCENE_EXIT_READ_T
+		and step_t >= Constants.SCENE_EXIT_READ_T
 	):
 		_advance()
 		return
@@ -387,7 +374,7 @@ func focus_world() -> Vector2:
 	var i := subject_slot()
 	if i >= 0:
 		return Vector2(sim.pos_x[i], sim.pos_y[i])
-	return Vector2(IslandGen.ISLAND_MID, IslandGen.ISLAND_MID)
+	return Constants.ISLAND_POS
 
 
 ## Slot the wood frame follows: the tutorial subject, or the first living thronglet.
@@ -403,7 +390,7 @@ func subject_slot() -> int:
 ## Moves to the next step, closing the tutorial after the last one.
 func _advance() -> void:
 	step_i += 1
-	if step_i < TutorialSteps.STEPS.size():
+	if step_i < Constants.STEPS.size():
 		_enter_step()
 		return
 	step_i = -1
@@ -448,11 +435,11 @@ func _enter_step(begin: bool = true) -> void:
 	if begin and i >= 0:
 		match need:
 			"fed":
-				sim.fed[i] = minf(sim.fed[i], LOW_NEED)
+				sim.fed[i] = minf(sim.fed[i], Constants.LOW_NEED)
 			"amused":
-				sim.amused[i] = minf(sim.amused[i], LOW_NEED)
+				sim.amused[i] = minf(sim.amused[i], Constants.LOW_NEED)
 			"clean":
-				sim.clean[i] = minf(sim.clean[i], LOW_NEED)
+				sim.clean[i] = minf(sim.clean[i], Constants.LOW_NEED)
 	_sync_scene()
 
 

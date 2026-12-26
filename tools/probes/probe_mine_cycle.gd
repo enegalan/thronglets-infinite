@@ -9,15 +9,6 @@ extends SceneTree
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
-## Fixed world / RNG seed so the probe is reproducible.
-const SEED := 7777
-## Fixed sim step (s): 30 fps.
-const DT := 1.0 / 30.0
-## Sim seconds allowed for the dig / haul / gems phase.
-const PHASE_BC_SECONDS := 90.0
-## Maxed need value used to keep seeded workers work-ready.
-const NEED_FULL := 100.0
-
 
 ## Defers probe execution until the SceneTree root is ready.
 func _init() -> void:
@@ -30,8 +21,8 @@ func _run() -> void:
 	var sim = SimScript.new()
 	sim.testing = true
 	sim.smoke_hold = true
-	sim.world_seed = SEED
-	seed(SEED)
+	sim.world_seed = Constants.PROBE_MINE_CYCLE_SEED
+	seed(Constants.PROBE_MINE_CYCLE_SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -96,8 +87,8 @@ func _run() -> void:
 		sim.talk_pending = {}
 		sim.gaze_queue.clear()
 		sim.frozen = false
-		sim._step(DT)
-		t += DT
+		sim._step(Constants.PROBE_MINE_CYCLE_DT)
+		t += Constants.PROBE_MINE_CYCLE_DT
 		var stock = int(mine.get("buffer", 0))
 		var info: Dictionary = sim.building_sim.capacity_info(mine)
 		if stock >= SimScript.MINE_STOCK_CAP:
@@ -124,8 +115,8 @@ func _run() -> void:
 	print("PHASE B/C dig + haul + gems")
 	var factory = {}
 	for attempt in 64:
-		var px = float(mine.x) + 96.0 + float((attempt % 8) - 3) * float(Catalog.TILE)
-		var py = float(mine.y) + float(int(attempt / 8) - 3) * float(Catalog.TILE)
+		var px = float(mine.x) + 96.0 + float((attempt % 8) - 3) * float(Constants.TILE)
+		var py = float(mine.y) + float(int(attempt / 8) - 3) * float(Constants.TILE)
 		var at = Catalog.snap_world(px, py)
 		if sim.building_sim._building_spot_free(-1, at.x, at.y, Catalog.BLD_FACTORY):
 			factory = sim.world_entities._add_building(Catalog.BLD_FACTORY, at.x, at.y)
@@ -143,9 +134,9 @@ func _run() -> void:
 	for i in sim.slot_count:
 		if sim.state[i] != Catalog.ST_LIVING:
 			continue
-		sim.fed[i] = NEED_FULL
-		sim.clean[i] = NEED_FULL
-		sim.amused[i] = NEED_FULL
+		sim.fed[i] = Constants.NEED_MAX
+		sim.clean[i] = Constants.NEED_MAX
+		sim.amused[i] = Constants.NEED_MAX
 		sim.cool[i] = 2.0
 		sim.carry[i] = Catalog.CARRY_NONE
 		sim.pos_x[i] = float(mine.x) + 20.0 + float(living % 3) * 10.0
@@ -159,9 +150,9 @@ func _run() -> void:
 		for i in sim.slot_count:
 			if sim.state[i] != Catalog.ST_LIVING:
 				continue
-			sim.fed[i] = NEED_FULL
-			sim.clean[i] = NEED_FULL
-			sim.amused[i] = NEED_FULL
+			sim.fed[i] = Constants.NEED_MAX
+			sim.clean[i] = Constants.NEED_MAX
+			sim.amused[i] = Constants.NEED_MAX
 			sim.cool[i] = 2.0
 
 	var gems0: int = int(sim.gems)
@@ -176,13 +167,13 @@ func _run() -> void:
 	var factory_t = -1.0
 	var gem_t = -1.0
 	t = 0.0
-	while t < PHASE_BC_SECONDS:
+	while t < Constants.PHASE_BC_SECONDS:
 		sim.modal = {}
 		sim.talk_pending = {}
 		sim.gaze_queue.clear()
 		sim.frozen = false
-		sim._step(DT)
-		t += DT
+		sim._step(Constants.PROBE_MINE_CYCLE_DT)
+		t += Constants.PROBE_MINE_CYCLE_DT
 		var guests = sim.building_sim._live_guests(mine)
 		if guests > 0:
 			if not saw_guest:

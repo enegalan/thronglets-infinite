@@ -1,15 +1,12 @@
 class_name SimStory
 extends RefCounted
 
-## Walks StoryBeats after the tutorial: opens each beat's talk once the game reaches it,
+## Walks Constants.BEATS after the tutorial: opens each beat's talk once the game reaches it,
 ## plays the beat's reminders while it waits, and moves on once the talk is answered.
-
-## Seconds a queued talk may fail to show up before its beat counts as played.
-const LOST_TALK_T := 10.0
 
 var sim
 
-## Index of the beat the story waits on; StoryBeats.BEATS.size() once it is over.
+## Index of the beat the story waits on; Constants.BEATS.size() once it is over.
 var step := 0
 ## Seconds of play spent on the current beat.
 var waited := 0.0
@@ -32,7 +29,7 @@ func _init(sim_ref) -> void:
 	sim = sim_ref
 
 
-## Beats the walker uses: lab JSON when play has saved one, otherwise StoryBeats.BEATS.
+## Beats the walker uses: lab JSON when play has saved one, otherwise Constants.BEATS.
 func beats() -> Array:
 	return CinematicLabTune.story_beats()
 
@@ -84,7 +81,7 @@ func tick(delta: float) -> void:
 		asked_t += delta
 		if sim.dialogue._ethics_choice(event) != -1:
 			_finish()
-		elif asked_t >= LOST_TALK_T and not _talk_waiting(event):
+		elif asked_t >= Constants.LOST_TALK_T and not _talk_waiting(event):
 			_finish()
 		return
 	# Hello waits 40 s after the hammer, not from the moment the beat starts.

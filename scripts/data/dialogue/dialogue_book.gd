@@ -81,8 +81,8 @@ static func ensure() -> void:
 static func tree_id_for(event: String) -> String:
 	ensure()
 	var gaze_table: Dictionary = {}
-	if Catalog.GAZE.has(event):
-		gaze_table = Catalog.GAZE[event]
+	if Constants.GAZE.has(event):
+		gaze_table = Constants.GAZE[event]
 	var mapped := str(gaze_table.get("tree", ""))
 	if mapped != "" and trees.has(mapped):
 		return mapped

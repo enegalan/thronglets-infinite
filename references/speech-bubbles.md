@@ -135,7 +135,7 @@ What the frames show:
 
 **In this game:**
 
-- **Stages** (`Catalog.PASSIVE_ROWS`, picked by `SimDialogue.passive_stage()`; stages 0–2 in code) replace the reference's story with this game's own early goals:
+- **Stages** (`Constants.PASSIVE_ROWS`, picked by `SimDialogue.passive_stage()`; stages 0–2 in code) replace the reference's story with this game's own early goals:
   1. Before the axe: the abc and creator lines.
   2. From the axe until a roundabout stands: tree, apple, axe, tub, notes.
   3. From the roundabout until part two: the roundabout and skull lines.
@@ -150,7 +150,7 @@ What the frames show:
   - at most 1 line at once early, 2 once the axe is unlocked; need bubbles still share the 3-bubble cap (`BARKS_MAX`).
   - In the 6:00–25:00 stretch of the main playthrough, early lines land tens of seconds to a couple of minutes apart, usually one on screen, each ~3.5–4 s. `creador?` and `es difícil` show up around 12:27–13:04, not every few seconds.
 - **Drawing:**
-  - `LineBook.glyph_parts` splits a line into words and `Catalog.BARK_GLYPH` glyphs;
+  - `LineBook.glyph_parts` splits a line into words and `Constants.BARK_GLYPH` glyphs;
   - `WorldMarks` draws them in one row;
   - words use the VT323 pixel font;
   - glyphs are cropped from `text_sprites_new.png`, keeping their shape.

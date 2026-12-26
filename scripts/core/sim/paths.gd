@@ -13,7 +13,7 @@ func _init(sim_ref) -> void:
 
 ## Wear count at which path art begins to show (low opacity).
 func _show_need() -> int:
-	return maxi(1, int(ceil(float(sim.WEAR_NEED) * sim.WEAR_SHOW_FRAC)))
+	return maxi(1, int(ceil(float(Constants.WEAR_NEED) * Constants.WEAR_SHOW_FRAC)))
 
 
 ## Footstep wear on grass until a path forms and neighbor chunks need redraw.
@@ -26,7 +26,7 @@ func _wear_ground(i: int) -> void:
 	if sim.collision._tile_at(sim.pos_x[i], sim.pos_y[i]) != Catalog.TILE_GRASS:
 		return
 	var n = int(sim.wear.get(key, 0)) + 1
-	if n > sim.WEAR_NEED:
+	if n > Constants.WEAR_NEED:
 		return
 	sim.wear[key] = n
 	var show_need = _show_need()
@@ -51,13 +51,13 @@ func path_alpha(cx: int, cy: int) -> float:
 	var show_need := _show_need()
 	if n < show_need:
 		return 0.0
-	if n >= sim.WEAR_NEED:
+	if n >= Constants.WEAR_NEED:
 		return 1.0
-	var span := float(sim.WEAR_NEED - show_need)
+	var span := float(Constants.WEAR_NEED - show_need)
 	if span <= 0.0:
 		return 1.0
 	var t := float(n - show_need) / span
-	return lerpf(sim.WEAR_ALPHA_MIN, 1.0, t)
+	return lerpf(Constants.WEAR_ALPHA_MIN, 1.0, t)
 
 
 ## Hands off path cells whose sprite opacity changed, then clears the set.
@@ -71,8 +71,8 @@ func take_fade_cells() -> Array:
 func _mark_cell(cell: Vector2i) -> void:
 	sim.spatial._mark_dirty(
 		sim.spatial._ck(
-			sim.spatial._floor_div(cell.x, Catalog.CHUNK),
-			sim.spatial._floor_div(cell.y, Catalog.CHUNK)
+			sim.spatial._floor_div(cell.x, Constants.CHUNK),
+			sim.spatial._floor_div(cell.y, Constants.CHUNK)
 		)
 	)
 

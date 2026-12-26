@@ -135,7 +135,7 @@ func _run() -> void:
 			break
 	_check(pair_walk, "one hello clip step dests two joiners together")
 	_check(
-		CinematicLabTune.story_of(cfg).size() == StoryBeats.BEATS.size(),
+		CinematicLabTune.story_of(cfg).size() == Constants.BEATS.size(),
 		"story beat count matches code"
 	)
 	var beats: Array = CinematicLabTune.beats_of(cfg, "tutorial_ask")

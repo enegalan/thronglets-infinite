@@ -213,7 +213,7 @@ func reset() -> void:
 ## Fills the window with one discovery and starts dropping it in.
 func _show(entry: Dictionary) -> void:
 	shown_id = str(entry.get("id", ""))
-	var code := str(entry.get("aug", DiscoveryCatalog.AUG_CODES[0]))
+	var code := str(entry.get("aug", Constants.AUG_CODES[0]))
 	border_ink = border_inks.get(code, Color.WHITE)
 	text_ink = text_inks.get(code, Color.WHITE)
 	pieces.clear()

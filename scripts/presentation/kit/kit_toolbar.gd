@@ -11,16 +11,6 @@ const TAB_SCENE := preload("res://scenes/hud/KitTrayTab.tscn")
 var host: Node2D
 ## Camera used when kit drags release tools or buildings on the island.
 var cam_rig: CameraRig
-## Tool button tint when not being dragged.
-const TOOL_IDLE_TINT := Color(0.7, 0.7, 0.75)
-## Build button tint while being dragged (warm highlight).
-const BUILD_ACTIVE_TINT := Color(1, 0.95, 0.6)
-## Build button tint when not being dragged.
-const BUILD_IDLE_TINT := Color(0.75, 0.75, 0.8)
-## Seconds the red cross stays up.
-const DROP_CROSS_T := 0.15
-## Red cross scale when it appears; it settles to 1.
-const DROP_CROSS_POP := 1.4
 ## Red cross shown when a drop is cancelled over the HUD.
 var drop_cross: TextureRect
 ## Seconds left on [member drop_cross].
@@ -163,7 +153,7 @@ func sandbox_prop_info(prop: String) -> Dictionary:
 
 ## Catalog tool row for an id.
 func tool_entry(id: int) -> Dictionary:
-	for entry in Catalog.TOOL_INFO:
+	for entry in Constants.TOOL_INFO:
 		if int(entry.tool) == id:
 			return entry
 	return {}
@@ -204,7 +194,7 @@ func tab_ready(tab: Dictionary) -> bool:
 			):
 				return true
 	for id in tab.builds:
-		var info: Dictionary = Catalog.BUILD_INFO.get(int(id), {})
+		var info: Dictionary = Constants.BUILD_INFO.get(int(id), {})
 		if not info.is_empty():
 			var bkey := str(info.get("unlock", ""))
 			if bkey == "" or bool(sim.unlocks.get(bkey, false)):
@@ -331,17 +321,14 @@ func rebuild_bars() -> void:
 		)
 		count += 1
 	for id in page.builds:
-		var info: Dictionary = Catalog.BUILD_INFO.get(int(id), {})
+		var info: Dictionary = Constants.BUILD_INFO.get(int(id), {})
 		if info.is_empty():
 			continue
 		var bkey := str(info.get("unlock", ""))
 		if not (bkey == "" or bool(sim.unlocks.get(bkey, false))):
 			continue
 		var build_id := int(id)
-		if (
-			build_id == Catalog.BLD_MARKET
-			and sim.building_sim.has_building(Catalog.BLD_MARKET)
-		):
+		if build_id == Catalog.BLD_MARKET and sim.building_sim.has_building(Catalog.BLD_MARKET):
 			continue
 		pending.append({"kind": "build", "id": build_id, "icon": int(info.icon)})
 		count += 1
@@ -384,7 +371,7 @@ func rebuild_bars() -> void:
 			else:
 				press.button_down.connect(begin_kit_drag.bind("build", item_id))
 				host.build_buttons[item_id] = press
-				var info: Dictionary = Catalog.BUILD_INFO.get(item_id, {})
+				var info: Dictionary = Constants.BUILD_INFO.get(item_id, {})
 				var pid := str(info.get("unlock", ""))
 				if pid != "":
 					var cost := ProgressionManager.placement_cost(sim, pid)
@@ -429,7 +416,7 @@ func cross_drop() -> void:
 	if drop_cross == null:
 		return
 	drop_cross.position = host.get_viewport().get_mouse_position() - drop_cross.size * 0.5
-	drop_cross_t = DROP_CROSS_T
+	drop_cross_t = Constants.DROP_CROSS_T
 	drop_cross.visible = true
 	host.media.play("locked")
 
@@ -439,7 +426,7 @@ func tick_cross(delta: float) -> void:
 	if drop_cross == null or drop_cross_t <= 0.0:
 		return
 	drop_cross_t = maxf(0.0, drop_cross_t - delta)
-	var k := lerpf(1.0, DROP_CROSS_POP, drop_cross_t / DROP_CROSS_T)
+	var k := lerpf(1.0, Constants.DROP_CROSS_POP, drop_cross_t / Constants.DROP_CROSS_T)
 	drop_cross.scale = Vector2(k, k)
 	drop_cross.visible = drop_cross_t > 0.0
 
@@ -578,7 +565,7 @@ func kit_drag_icon() -> int:
 	if str(host.kit_drag.get("type", "")) == "prop":
 		return int(sandbox_prop_info(str(host.kit_drag.get("prop", ""))).get("icon", -1))
 	if str(host.kit_drag.get("type", "")) == "build":
-		var info: Dictionary = Catalog.BUILD_INFO.get(int(host.kit_drag.get("id", -1)), {})
+		var info: Dictionary = Constants.BUILD_INFO.get(int(host.kit_drag.get("id", -1)), {})
 		return int(info.get("icon", -1))
 	var entry := tool_entry(int(host.kit_drag.get("id", -1)))
 	return int(entry.get("icon", -1))
@@ -591,7 +578,7 @@ func kit_drag_label() -> String:
 	if str(host.kit_drag.get("type", "")) == "prop":
 		return str(sandbox_prop_info(str(host.kit_drag.get("prop", ""))).get("label", ""))
 	if str(host.kit_drag.get("type", "")) == "build":
-		var info: Dictionary = Catalog.BUILD_INFO.get(int(host.kit_drag.get("id", -1)), {})
+		var info: Dictionary = Constants.BUILD_INFO.get(int(host.kit_drag.get("id", -1)), {})
 		var pid := str(info.get("unlock", ""))
 		var cost := ProgressionManager.placement_cost(ThrongletSimServer, pid)
 		var amount := int(cost.get("amount", 0))
@@ -623,7 +610,7 @@ func sync_active_tool() -> void:
 ## Upgraded tool id for an unlock key.
 func replacement_tool_for(tool_id: int) -> int:
 	var key := ""
-	for entry in Catalog.TOOL_INFO:
+	for entry in Constants.TOOL_INFO:
 		if int(entry.tool) == tool_id:
 			key = str(entry.get("unlock", ""))
 			break
@@ -632,7 +619,7 @@ func replacement_tool_for(tool_id: int) -> int:
 	var rep_key := ProgressionManager.replacement_for(ThrongletSimServer, key)
 	if rep_key == "":
 		return -1
-	for entry in Catalog.TOOL_INFO:
+	for entry in Constants.TOOL_INFO:
 		if str(entry.get("unlock", "")) == rep_key:
 			return int(entry.tool)
 	return -1
@@ -677,10 +664,12 @@ func mark_selected() -> void:
 	for id in host.tool_buttons.keys():
 		var button: Button = host.tool_buttons[id]
 		var active: bool = int(id) == drag_tool or host.tool_controller.tool_anim_active(int(id))
-		button.modulate = Color(1, 1, 1) if active else TOOL_IDLE_TINT
+		button.modulate = Color(1, 1, 1) if active else Constants.TOOL_IDLE_TINT
 	for id in host.build_buttons.keys():
 		var button2: Button = host.build_buttons[id]
-		button2.modulate = BUILD_ACTIVE_TINT if int(id) == drag_build else BUILD_IDLE_TINT
+		button2.modulate = (
+			Constants.BUILD_ACTIVE_TINT if int(id) == drag_build else Constants.BUILD_IDLE_TINT
+		)
 
 
 ## Swaps kit tool faces to the active use-anim frame when a tool is affecting something.
@@ -715,7 +704,7 @@ func hotkey(code: int) -> void:
 		KEY_0,
 	]
 	var tools: Array = []
-	for entry in Catalog.TOOL_INFO:
+	for entry in Constants.TOOL_INFO:
 		var tid := int(entry.tool)
 		if tid == Catalog.TOOL_EYE:
 			continue

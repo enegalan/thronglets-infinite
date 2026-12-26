@@ -8,12 +8,6 @@ class_name TutorialShots
 ## a gate rock, then gives its name.
 
 const OUT := "res://shots/tutorial"
-## Seconds into a step for its screenshot (the wood frame takes 0.5 s to grow).
-const STEP_SHOT_T := 0.9
-## Seconds into a tap or bubble step before the director taps.
-const TAP_T := 1.8
-## Seconds a step may run before the director gives up on it.
-const STEP_TIMEOUT := 40.0
 ## Frame series per step: [start s, length s, every s, tag].
 const SERIES := {
 	"egg": [0.0, 6.0, 0.1, "intro"],
@@ -83,9 +77,9 @@ func tick(delta: float) -> void:
 		_finish_after_end(delta)
 		return
 	_series()
-	if t >= STEP_SHOT_T and _once("shot"):
+	if t >= Constants.STEP_SHOT_T and _once("shot"):
 		_save("%s_step" % step_id)
-	if t > STEP_TIMEOUT:
+	if t > Constants.STEP_TIMEOUT:
 		print("TUTORIAL SHOT FAIL step %s timed out" % step_id)
 		_save("%s_timeout" % step_id)
 		_quit(1)
@@ -108,7 +102,7 @@ func _act() -> void:
 			if t >= _tap_t() and _once("tap"):
 				sim.tutorial.tap()
 		"bubble":
-			if t >= TAP_T and _once("tap"):
+			if t >= Constants.TUTORIAL_SHOTS_TAP_T and _once("tap"):
 				sim.tutorial.tap_bubble()
 		"ate":
 			if t >= 4.0 and i >= 0 and _once("apple"):
@@ -142,13 +136,13 @@ func _act() -> void:
 				_move_gate_rock()
 
 
-## Seconds into a tap step before the director taps: TAP_T, or after the step's frame
+## Seconds into a tap step before the director taps: Constants.TUTORIAL_SHOTS_TAP_T, or after the step's frame
 ## series when that runs later (the zoom_pan end frames), so the tap never cuts it short.
 func _tap_t() -> float:
 	var spec: Array = SERIES.get(step_id, [])
 	if spec.is_empty():
-		return TAP_T
-	return maxf(TAP_T, float(spec[0]) + float(spec[1]) + float(spec[2]))
+		return Constants.TUTORIAL_SHOTS_TAP_T
+	return maxf(Constants.TUTORIAL_SHOTS_TAP_T, float(spec[0]) + float(spec[1]) + float(spec[2]))
 
 
 ## Answers the Yes/No panel: No three times (shooting each dodge), then Yes.
@@ -259,7 +253,7 @@ func _save(name: String) -> void:
 		return
 	var at := TutorialSteps.index_of(step_id)
 	if at < 0:
-		at = TutorialSteps.STEPS.size()
+		at = Constants.STEPS.size()
 	var path := ProjectSettings.globalize_path("%s/%02d_%s.png" % [OUT, at, name])
 	var err := image.save_png(path)
 	if err != OK:

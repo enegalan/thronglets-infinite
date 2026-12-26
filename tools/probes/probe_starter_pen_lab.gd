@@ -42,25 +42,25 @@ func _run() -> void:
 	_check(sim.features.is_empty() or _live_feat_n(sim) == 0, "scatter stripped for lab")
 	_check(_water_n(sim) == 0, "starter island has no water")
 
-	var mid := Vector2(sim.island_gen.island_mid(), sim.island_gen.island_mid())
-	var base := TutorialPen.GATE_DIR.angle()
-	var ring := TutorialPen.PEN_R + TutorialPen.RING_OUT
-	var tree_r := ring + TutorialPen.RING_OUT
+	var mid := Constants.ISLAND_POS
+	var base := Constants.GATE_DIR.angle()
+	var ring := Constants.PEN_R + Constants.RING_OUT
+	var tree_r := ring + Constants.RING_OUT
 	var trees := 0
 	var gate := 0
-	for k in TutorialPen.GATE_ROCKS:
+	for k in Constants.GATE_ROCKS:
 		gate += 1
 	for ring_i in 2:
-		var radius: float = tree_r if ring_i == 0 else tree_r + TutorialPen.TREE_RING_OUT
-		var steps := int(TAU / TutorialPen.TREE_STEP)
+		var radius: float = tree_r if ring_i == 0 else tree_r + Constants.TREE_RING_OUT
+		var steps := int(TAU / Constants.TREE_STEP)
 		for k in steps:
-			var a := base + float(k) * TutorialPen.TREE_STEP
-			if absf(angle_difference(a, base)) < TutorialPen.GATE_HALF:
+			var a := base + float(k) * Constants.TREE_STEP
+			if absf(angle_difference(a, base)) < Constants.GATE_HALF:
 				continue
 			var at: Vector2 = mid + Vector2.from_angle(a) * radius
 			if sim.collision._tile_holds(at.x, at.y):
 				trees += 1
-	_check(gate == TutorialPen.GATE_ROCKS, "procedural gate count")
+	_check(gate == Constants.GATE_ROCKS, "procedural gate count")
 	_check(trees > 20, "procedural tree ring has many trees (%d)" % trees)
 
 	var empty := StarterPenTune.defaults()

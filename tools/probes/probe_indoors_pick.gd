@@ -4,11 +4,6 @@ extends SceneTree
 
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
-const SEED := 4242
-const FED_LOW := 60.0
-const FUN_LOW := 50.0
-const CLEAN_OK := 95.0
-
 
 func _init() -> void:
 	call_deferred("_run")
@@ -19,8 +14,8 @@ func _run() -> void:
 	var sim = SimScript.new()
 	sim.testing = true
 	sim.smoke_hold = true
-	sim.world_seed = SEED
-	seed(SEED)
+	sim.world_seed = Constants.PROBE_INDOORS_PICK_SEED
+	seed(Constants.PROBE_INDOORS_PICK_SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -53,7 +48,12 @@ func _run() -> void:
 
 	var rim = sim.collision._approach_building(home, -1)
 	var id = sim.world_entities._push_slot(
-		float(rim.x), float(rim.y), FED_LOW, FUN_LOW, CLEAN_OK, 0.0
+		float(rim.x),
+		float(rim.y),
+		Constants.PROBE_INDOORS_PICK_FED_LOW,
+		Constants.PROBE_INDOORS_PICK_FUN_LOW,
+		Constants.PROBE_INDOORS_PICK_CLEAN_OK,
+		0.0
 	)
 	if id < 0:
 		print("PROBE FAIL spawn")
@@ -85,8 +85,8 @@ func _run() -> void:
 
 func _place(sim, kind: int, around: Vector2) -> Dictionary:
 	for attempt in 64:
-		var px = around.x + float((attempt % 8) - 4) * float(Catalog.TILE)
-		var py = around.y + float(int(attempt / 8) - 3) * float(Catalog.TILE)
+		var px = around.x + float((attempt % 8) - 4) * float(Constants.TILE)
+		var py = around.y + float(int(attempt / 8) - 3) * float(Constants.TILE)
 		var at = Catalog.snap_world(px, py)
 		if sim.building_sim._building_spot_free(-1, at.x, at.y, kind):
 			var b: Dictionary = sim.world_entities._add_building(kind, at.x, at.y)

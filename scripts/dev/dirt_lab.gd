@@ -5,33 +5,8 @@ extends Node2D
 
 const ThrongTune := preload("res://scripts/data/tune/throng_tune.gd")
 const LabLayout := preload("res://scripts/dev/lab_layout.gd")
+const WorldBootstrap := preload("res://scripts/presentation/world/world_bootstrap.gd")
 
-## Draw z_index of the lab overlay node.
-const LAB_Z := 7
-## Separation in px between controls in action rows.
-const ROW_SEP := 4
-## Square size of frame strip buttons.
-const FRAME_BUTTON_SIZE := Vector2(28, 28)
-## Minimum height of the frame strip scroller.
-const FRAME_STRIP_H := 32
-## Minimum height of clip list rows.
-const LIST_ROW_H := 20
-## Height of spin / option controls.
-const CONTROL_H := 22
-## Spin box size.
-const SPIN_SIZE := Vector2(52, CONTROL_H)
-## Pad cell where the dirty throng preview is staged.
-const STAGE_CELL := Vector2i(8, 16)
-## Camera zoom for dirt review.
-const LAB_ZOOM := 3.0
-## Default playback fps for the strip.
-const DEFAULT_FPS := 8.0
-## Cell pixel size for dirt PNGs.
-const CELL := 128
-## Tint for clips whose dirt is empty or fully static.
-const WARN_TINT := Color(1.0, 0.72, 0.35)
-## Tint for the selected clip button.
-const SELECTED_TINT := Color(0.55, 0.85, 1.0)
 ## Clips that never need dirt masks.
 const SKIP_CLIPS := {
 	"ThrongA_Bones": true,
@@ -100,7 +75,7 @@ func setup(host, owner_bench, ui_theme: Theme) -> void:
 	main = host
 	bench = owner_bench
 	theme = ui_theme
-	z_index = LAB_Z
+	z_index = Constants.LAB_Z
 	_rebuild_clip_names()
 	_build_ui()
 	visible = false
@@ -113,8 +88,8 @@ func open() -> void:
 		rail.visible = true
 	if bar:
 		bar.visible = true
-	main.cam_rig.set_zoom(LAB_ZOOM)
-	main.camera.position = main.cam_rig.to_iso(Catalog.cell_world(STAGE_CELL))
+	main.cam_rig.set_zoom(Constants.DIRT_LAB_LAB_ZOOM)
+	main.camera.position = main.cam_rig.to_iso(Catalog.cell_world(Constants.STAGE_CELL))
 	if clip_name == "" and not clip_names.is_empty():
 		_select_clip(str(clip_names[0]))
 	else:
@@ -186,13 +161,13 @@ func _build_ui() -> void:
 	bar.theme = theme
 	bar.visible = false
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", ROW_SEP)
+	box.add_theme_constant_override("separation", Constants.ROW_SEP)
 	name_label = Label.new()
 	name_label.text = "DIRT"
 	box.add_child(name_label)
 
 	var strip_scroll := ScrollContainer.new()
-	strip_scroll.custom_minimum_size = Vector2(0, FRAME_STRIP_H)
+	strip_scroll.custom_minimum_size = Vector2(0, Constants.FRAME_STRIP_H)
 	strip_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	strip = HBoxContainer.new()
 	strip.add_theme_constant_override("separation", 2)
@@ -200,8 +175,8 @@ func _build_ui() -> void:
 	box.add_child(strip_scroll)
 
 	var edit := HFlowContainer.new()
-	edit.add_theme_constant_override("h_separation", ROW_SEP)
-	edit.add_theme_constant_override("v_separation", ROW_SEP)
+	edit.add_theme_constant_override("h_separation", Constants.ROW_SEP)
+	edit.add_theme_constant_override("v_separation", Constants.ROW_SEP)
 	dirty_spin = _make_spin(0.0, 1.0, 0.05, 1.0)
 	nudge_x = _make_spin(-32, 32, 1, 0)
 	nudge_y = _make_spin(-32, 32, 1, 0)
@@ -216,8 +191,8 @@ func _build_ui() -> void:
 	box.add_child(edit)
 
 	var actions := HFlowContainer.new()
-	actions.add_theme_constant_override("h_separation", ROW_SEP)
-	actions.add_theme_constant_override("v_separation", ROW_SEP)
+	actions.add_theme_constant_override("h_separation", Constants.ROW_SEP)
+	actions.add_theme_constant_override("v_separation", Constants.ROW_SEP)
 	play_button = _text_button("PAUSA", _toggle_play)
 	actions.add_child(play_button)
 	actions.add_child(_text_button("SAVE FRAME", _save_frame))
@@ -265,7 +240,7 @@ func _make_spin(lo: float, hi: float, step: float, value: float) -> SpinBox:
 	spin.max_value = hi
 	spin.step = step
 	spin.value = value
-	spin.custom_minimum_size = SPIN_SIZE
+	spin.custom_minimum_size = Constants.DIRT_LAB_SPIN_SIZE
 	spin.focus_mode = Control.FOCUS_ALL
 	return spin
 
@@ -312,11 +287,11 @@ func _build_clip_list() -> void:
 		var button := Button.new()
 		button.text = name
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.custom_minimum_size = Vector2(0, LIST_ROW_H)
+		button.custom_minimum_size = Vector2(0, Constants.DIRT_LAB_LIST_ROW_H)
 		button.focus_mode = Control.FOCUS_NONE
 		button.pressed.connect(_select_clip.bind(name))
 		if _clip_warn(name):
-			button.modulate = WARN_TINT
+			button.modulate = Constants.WARN_TINT
 		clip_list.add_child(button)
 		clip_buttons[name] = button
 
@@ -367,9 +342,9 @@ func _mark_clips() -> void:
 	for name in clip_buttons:
 		var button: Button = clip_buttons[name]
 		if name == clip_name:
-			button.modulate = SELECTED_TINT
+			button.modulate = Constants.DIRT_LAB_SELECTED_TINT
 		elif _clip_warn(name):
-			button.modulate = WARN_TINT
+			button.modulate = Constants.WARN_TINT
 		else:
 			button.modulate = Color.WHITE
 
@@ -384,12 +359,12 @@ func _build_strip() -> void:
 	for i in box.y:
 		var button := Button.new()
 		button.icon = main.world_drawer.cell_tex(box.x + i)
-		button.custom_minimum_size = FRAME_BUTTON_SIZE
+		button.custom_minimum_size = Constants.FRAME_BUTTON_SIZE
 		button.expand_icon = true
 		button.focus_mode = Control.FOCUS_NONE
 		button.pressed.connect(_pin_frame.bind(i))
 		if _dirt_empty(box.x + i):
-			button.modulate = WARN_TINT
+			button.modulate = Constants.WARN_TINT
 		strip.add_child(button)
 		frame_buttons.append(button)
 	_sync_playhead()
@@ -402,7 +377,7 @@ func _pin_frame(i: int) -> void:
 	playing = false
 	frame_i = clampi(i, 0, maxi(_box().y - 1, 0))
 	# Resume playback from the pinned frame, not from where the clock left off.
-	play_t = float(frame_i) / DEFAULT_FPS
+	play_t = float(frame_i) / Constants.CLIP_FPS
 	_fill = true
 	nudge_x.set_value_no_signal(0)
 	nudge_y.set_value_no_signal(0)
@@ -418,9 +393,9 @@ func _sync_playhead() -> void:
 	for i in frame_buttons.size():
 		var button: Button = frame_buttons[i]
 		if i == frame_i:
-			button.modulate = SELECTED_TINT
+			button.modulate = Constants.DIRT_LAB_SELECTED_TINT
 		elif _dirt_empty(_box().x + i):
-			button.modulate = WARN_TINT
+			button.modulate = Constants.WARN_TINT
 		else:
 			button.modulate = Color.WHITE
 
@@ -461,7 +436,7 @@ func _advance(delta: float) -> void:
 	if n <= 1:
 		return
 	play_t += delta
-	var next_i := int(play_t * DEFAULT_FPS) % n
+	var next_i := int(play_t * Constants.CLIP_FPS) % n
 	if next_i == frame_i:
 		return
 	if not _flush_edit(true):
@@ -475,7 +450,7 @@ func _advance(delta: float) -> void:
 ## Paints one dirty throng draw at the stage cell.
 func _paint() -> void:
 	var draws: Array = []
-	var origin: Vector2 = Catalog.cell_world(STAGE_CELL)
+	var origin: Vector2 = Catalog.cell_world(Constants.STAGE_CELL)
 	var abs_i := _abs_frame()
 	var off: Vector2 = ThrongTune.frame_offset(clip_name, frame_i)
 	var scale := ThrongTune.frame_scale(clip_name, frame_i)
@@ -505,10 +480,10 @@ func _load_dirt(frame: int) -> void:
 	if FileAccess.file_exists(abs_path):
 		_dirt_img = Image.load_from_file(abs_path)
 	else:
-		_dirt_img = Image.create(CELL, CELL, false, Image.FORMAT_RGBA8)
+		_dirt_img = Image.create(Constants.CELL, Constants.CELL, false, Image.FORMAT_RGBA8)
 		_dirt_img.fill(Color(0, 0, 0, 0))
 	if _dirt_img == null:
-		_dirt_img = Image.create(CELL, CELL, false, Image.FORMAT_RGBA8)
+		_dirt_img = Image.create(Constants.CELL, Constants.CELL, false, Image.FORMAT_RGBA8)
 		_dirt_img.fill(Color(0, 0, 0, 0))
 
 
@@ -603,7 +578,7 @@ func _copy_default() -> void:
 
 ## Clears the working dirt mask.
 func _clear_dirt() -> void:
-	_dirt_img = Image.create(CELL, CELL, false, Image.FORMAT_RGBA8)
+	_dirt_img = Image.create(Constants.CELL, Constants.CELL, false, Image.FORMAT_RGBA8)
 	_dirt_img.fill(Color(0, 0, 0, 0))
 	_dirty_edit = true
 	_bind_edit_dirt(_dirt_frame)
@@ -703,7 +678,7 @@ func _load_body(frame: int) -> Image:
 		var img := Image.load_from_file(path)
 		if img != null:
 			return img
-	var empty := Image.create(CELL, CELL, false, Image.FORMAT_RGBA8)
+	var empty := Image.create(Constants.CELL, Constants.CELL, false, Image.FORMAT_RGBA8)
 	empty.fill(Color(0, 0, 0, 0))
 	return empty
 
@@ -715,25 +690,25 @@ func _load_dirt_disk(frame: int) -> Image:
 		var img := Image.load_from_file(path)
 		if img != null:
 			return img
-	var empty := Image.create(CELL, CELL, false, Image.FORMAT_RGBA8)
+	var empty := Image.create(Constants.CELL, Constants.CELL, false, Image.FORMAT_RGBA8)
 	empty.fill(Color(0, 0, 0, 0))
 	return empty
 
 
-## Translates an image by integer pixels inside a CELL canvas.
+## Translates an image by integer pixels inside a Constants.CELL canvas.
 func _shift_image(src: Image, dx: int, dy: int) -> Image:
-	var out := Image.create(CELL, CELL, false, Image.FORMAT_RGBA8)
+	var out := Image.create(Constants.CELL, Constants.CELL, false, Image.FORMAT_RGBA8)
 	out.fill(Color(0, 0, 0, 0))
-	out.blit_rect(src, Rect2i(0, 0, CELL, CELL), Vector2i(dx, dy))
+	out.blit_rect(src, Rect2i(0, 0, Constants.CELL, Constants.CELL), Vector2i(dx, dy))
 	return out
 
 
 ## Keeps dirt only where body alpha is present.
 func _mask_to_body(dirt: Image, body: Image) -> Image:
-	var out := Image.create(CELL, CELL, false, Image.FORMAT_RGBA8)
+	var out := Image.create(Constants.CELL, Constants.CELL, false, Image.FORMAT_RGBA8)
 	out.fill(Color(0, 0, 0, 0))
-	for y in CELL:
-		for x in CELL:
+	for y in Constants.CELL:
+		for x in Constants.CELL:
 			var d: Color = dirt.get_pixel(x, y)
 			if d.a < 0.06:
 				continue
@@ -745,11 +720,11 @@ func _mask_to_body(dirt: Image, body: Image) -> Image:
 
 ## Foot midpoint of a body cell, or Vector2.INF if empty.
 func _foot_mid(body: Image) -> Vector2:
-	var min_x := CELL
+	var min_x := Constants.CELL
 	var max_x := -1
 	var max_y := -1
-	for y in CELL:
-		for x in CELL:
+	for y in Constants.CELL:
+		for x in Constants.CELL:
 			if body.get_pixel(x, y).a < 0.06:
 				continue
 			min_x = mini(min_x, x)
@@ -766,8 +741,8 @@ func _pattern(body: Image, dirt: Image) -> Array:
 	if foot == Vector2.INF:
 		return []
 	var offs: Array = []
-	for y in CELL:
-		for x in CELL:
+	for y in Constants.CELL:
+		for x in Constants.CELL:
 			var d: Color = dirt.get_pixel(x, y)
 			if d.a < 0.06:
 				continue
@@ -779,7 +754,7 @@ func _pattern(body: Image, dirt: Image) -> Array:
 
 ## Stamps a foot-relative dirt pattern onto a body.
 func _stamp(body: Image, pattern: Array) -> Image:
-	var out := Image.create(CELL, CELL, false, Image.FORMAT_RGBA8)
+	var out := Image.create(Constants.CELL, Constants.CELL, false, Image.FORMAT_RGBA8)
 	out.fill(Color(0, 0, 0, 0))
 	var foot := _foot_mid(body)
 	if foot == Vector2.INF or pattern.is_empty():
@@ -787,7 +762,7 @@ func _stamp(body: Image, pattern: Array) -> Image:
 	for row in pattern:
 		var x := int(round(foot.x + float(row.dx)))
 		var y := int(round(foot.y + float(row.dy)))
-		if x < 0 or y < 0 or x >= CELL or y >= CELL:
+		if x < 0 or y < 0 or x >= Constants.CELL or y >= Constants.CELL:
 			continue
 		if body.get_pixel(x, y).a < 0.06:
 			continue

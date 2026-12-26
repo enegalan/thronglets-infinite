@@ -3,29 +3,6 @@ class_name TitleScreen
 
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 
-## Title music level after entering the title screen (dB).
-const TITLE_MUSIC_DB := -6.0
-## Seconds to tween title music to [constant TITLE_MUSIC_DB].
-const TITLE_MUSIC_FADE_T := 1.0
-## Seconds to fade the cover to solid black before loading the world.
-const TITLE_COVER_FADE_IN_T := 0.45
-## Hold on solid black after load so the first world paint can land.
-const TITLE_COVER_HOLD_T := 0.08
-## Seconds to dissolve the black cover after the world is ready.
-const TITLE_COVER_FADE_OUT_T := 0.55
-## Stage edge length below which cloud layout is skipped (px).
-const TITLE_MIN_STAGE_PX := 8.0
-## Fallback cloud speed (track loops per second) when the node lacks "speed" meta.
-const CLOUD_DEFAULT_SPEED := 0.03
-## Fallback cloud width as a fraction of stage width.
-const CLOUD_DEFAULT_WIDTH := 0.25
-## Fallback cloud track center height as a fraction of stage height.
-const CLOUD_DEFAULT_CY := 0.2
-## Fallback cloud ellipse horizontal radius as a fraction of stage width.
-const CLOUD_DEFAULT_RX := 0.5
-## Fallback cloud ellipse vertical radius as a fraction of stage height.
-const CLOUD_DEFAULT_RY := 0.05
-
 ## Main scene node whose flags and child panels are reset when entering title.
 var host: Node2D
 ## Fades title music and plays menu SFX for start, settings, and video actions.
@@ -61,10 +38,6 @@ var title_front: TextureRect
 var title_side: TextureRect
 ## Egg prop completing the promotional cast on the title hill.
 var title_egg: TextureRect
-## Widest aspect ratio the backdrop art is laid out at; wider windows get dark side bands.
-const TITLE_MAX_ASPECT := 16.0 / 9.0
-## Pixels of extra window width over which the side fades ramp from invisible to full.
-const TITLE_FADE_RAMP_PX := 48.0
 ## Aspect-capped container holding sky, clouds, grass, cast and logo.
 var title_stage: Control
 ## Dark gradients covering the stage edges when the window is wider than the art.
@@ -146,7 +119,9 @@ func show_title() -> void:
 	fill_title()
 	if media != null and media.music != null:
 		var tween: Tween = host.create_tween()
-		tween.tween_property(media.music, "volume_db", TITLE_MUSIC_DB, TITLE_MUSIC_FADE_T)
+		tween.tween_property(
+			media.music, "volume_db", Constants.TITLE_MUSIC_DB, Constants.TITLE_MUSIC_FADE_T
+		)
 
 
 ## Binds title root scene and wires menu buttons.
@@ -178,11 +153,11 @@ func bind(root: Control) -> void:
 					{
 						"node": cloud,
 						"phase": float(cloud.get_meta("phase", 0.0)),
-						"speed": float(cloud.get_meta("speed", CLOUD_DEFAULT_SPEED)),
-						"width": float(cloud.get_meta("width", CLOUD_DEFAULT_WIDTH)),
-						"cy": float(cloud.get_meta("cy", CLOUD_DEFAULT_CY)),
-						"rx": float(cloud.get_meta("rx", CLOUD_DEFAULT_RX)),
-						"ry": float(cloud.get_meta("ry", CLOUD_DEFAULT_RY)),
+						"speed": float(cloud.get_meta("speed", Constants.CLOUD_DEFAULT_SPEED)),
+						"width": float(cloud.get_meta("width", Constants.CLOUD_DEFAULT_WIDTH)),
+						"cy": float(cloud.get_meta("cy", Constants.CLOUD_DEFAULT_CY)),
+						"rx": float(cloud.get_meta("rx", Constants.CLOUD_DEFAULT_RX)),
+						"ry": float(cloud.get_meta("ry", Constants.CLOUD_DEFAULT_RY)),
 					}
 				)
 			)
@@ -254,10 +229,14 @@ func _begin_start_transition() -> void:
 	title_cover.modulate.a = 0.0
 	title_cover.mouse_filter = Control.MOUSE_FILTER_STOP
 	title_cover_tween = host.create_tween()
-	title_cover_tween.tween_property(title_cover, "modulate:a", 1.0, TITLE_COVER_FADE_IN_T)
+	title_cover_tween.tween_property(
+		title_cover, "modulate:a", 1.0, Constants.TITLE_COVER_FADE_IN_T
+	)
 	title_cover_tween.tween_callback(Callable(self, "_load_world_under_cover"))
-	title_cover_tween.tween_interval(TITLE_COVER_HOLD_T)
-	title_cover_tween.tween_property(title_cover, "modulate:a", 0.0, TITLE_COVER_FADE_OUT_T)
+	title_cover_tween.tween_interval(Constants.TITLE_COVER_HOLD_T)
+	title_cover_tween.tween_property(
+		title_cover, "modulate:a", 0.0, Constants.TITLE_COVER_FADE_OUT_T
+	)
 	title_cover_tween.tween_callback(Callable(self, "_finish_start_transition"))
 
 
@@ -298,15 +277,15 @@ func _title_press_start() -> void:
 		on_start_new_game.call()
 
 
-## Centers the stage and caps its width to TITLE_MAX_ASPECT so the art never stretches.
+## Centers the stage and caps its width to Constants.TITLE_MAX_ASPECT so the art never stretches.
 func _layout_title_stage(backdrop: Control) -> void:
 	var area := backdrop.size
 	if area.y < 1.0:
 		return
-	var stage_w := minf(area.x, area.y * TITLE_MAX_ASPECT)
+	var stage_w := minf(area.x, area.y * Constants.TITLE_MAX_ASPECT)
 	title_stage.position = Vector2(floorf((area.x - stage_w) * 0.5), 0.0)
 	title_stage.size = Vector2(stage_w, area.y)
-	var fade_alpha := clampf((area.x - stage_w) / TITLE_FADE_RAMP_PX, 0.0, 1.0)
+	var fade_alpha := clampf((area.x - stage_w) / Constants.TITLE_FADE_RAMP_PX, 0.0, 1.0)
 	for fade in [title_fade_left, title_fade_right]:
 		fade.visible = fade_alpha > 0.0
 		fade.modulate.a = fade_alpha
@@ -318,7 +297,7 @@ func tick(delta: float) -> void:
 		return
 	title_time += delta
 	var area := title_stage.size
-	if area.x < TITLE_MIN_STAGE_PX or area.y < TITLE_MIN_STAGE_PX:
+	if area.x < Constants.TITLE_MIN_STAGE_PX or area.y < Constants.TITLE_MIN_STAGE_PX:
 		return
 	var cx := area.x * 0.5
 	for cloud in title_clouds:

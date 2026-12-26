@@ -3,49 +3,6 @@ extends RefCounted
 
 ## Tile blocking, movement collision, pads, and cell helpers.
 
-# --- Corner trap ---
-## Radius of the 8-direction probe ring that decides whether an agent is boxed in (half a tile).
-const CORNER_TRAP_PROBE := 8.0
-
-# --- Unstick ---
-## Squared facing length above which the current heading counts as a real "backward" to avoid.
-const UNSTICK_BACK_MIN_LEN_SQ := 0.2
-## Hop distances tried from farthest to nearest when nudging a stuck agent out (px).
-const UNSTICK_HOP_DISTS: Array[float] = [
-	48.0, 40.0, 32.0, 24.0, 20.0, 16.0, 12.0, 10.0, 8.0, 6.0, 4.0
-]
-## Score bonus per unit of alignment with the preferred (shore/inland) escape direction.
-const UNSTICK_PREFER_WEIGHT := 6.0
-## Score penalty per unit of alignment with the reversed heading (discourages bouncing back).
-const UNSTICK_BACK_PENALTY := 10.0
-## Wander timer range (s) given after a successful unstick so the agent commits to the escape.
-const UNSTICK_WANDER_MIN := 0.7
-const UNSTICK_WANDER_MAX := 1.6
-## Number of radial fallback rings searched when no hop distance worked.
-const UNSTICK_RINGS := 8
-## Radius growth per fallback ring (px); max reach = UNSTICK_RINGS * UNSTICK_RING_STEP.
-const UNSTICK_RING_STEP := 8.0
-
-# --- Clear-run probe ---
-## Sampling step (px) when measuring walkable run along a ray.
-const CLEAR_RUN_STEP := 8.0
-## Longest run measured (px); a ray clear this far reports exactly this value.
-const CLEAR_RUN_MAX := 32.0
-
-# --- Building pads ---
-## Radius (px) used to find a ground item occupying a pad cell.
-const PAD_ITEM_PROBE := 10.0
-
-# --- Rides ---
-## Extra px past the carousel seat ring still treated as the ride (seats overhang the 2x2 pad).
-const RIDE_SEAT_SLACK := 3.0
-
-# --- Approach ellipse ---
-## Number of outward retries when no point on the reach ellipse is walkable.
-const APPROACH_GROW_RINGS := 2
-## Px added to the ellipse radii per outward retry.
-const APPROACH_GROW_STEP := 8.0
-
 var sim
 
 
@@ -61,7 +18,8 @@ func _corner_trap(i: int) -> bool:
 	for n in 8:
 		var a = float(n) * TAU * 0.125
 		if not _move_blocked(
-			sim.pos_x[i] + cos(a) * CORNER_TRAP_PROBE, sim.pos_y[i] + sin(a) * CORNER_TRAP_PROBE
+			sim.pos_x[i] + cos(a) * Constants.CORNER_TRAP_PROBE,
+			sim.pos_y[i] + sin(a) * Constants.CORNER_TRAP_PROBE
 		):
 			open += 1
 	return open <= 1
@@ -76,7 +34,7 @@ func _unstick(i: int) -> void:
 	if step == Vector2.ZERO:
 		step = sim.agent_move._open_dir(i, sim.agent_move._inland_dir(i))
 	var back = Vector2(-sim.dir_x[i], -sim.dir_y[i])
-	if back.length_squared() > UNSTICK_BACK_MIN_LEN_SQ:
+	if back.length_squared() > Constants.UNSTICK_BACK_MIN_LEN_SQ:
 		back = back.normalized()
 	else:
 		back = Vector2.ZERO
@@ -88,7 +46,7 @@ func _unstick(i: int) -> void:
 	for n in 16:
 		var a = float(n) * (TAU / 16.0)
 		candidates.append(Vector2(cos(a), sin(a)))
-	var try_dist: Array[float] = UNSTICK_HOP_DISTS
+	var try_dist: Array[float] = Constants.UNSTICK_HOP_DISTS
 	for dist in try_dist:
 		var best = Vector2.ZERO
 		var best_run = -1.0
@@ -103,8 +61,8 @@ func _unstick(i: int) -> void:
 			var run = _clear_run_at(nx, ny, cand.x, cand.y)
 			var score = (
 				run
-				+ cand.dot(prefer) * UNSTICK_PREFER_WEIGHT
-				- cand.dot(back) * UNSTICK_BACK_PENALTY
+				+ cand.dot(prefer) * Constants.UNSTICK_PREFER_WEIGHT
+				- cand.dot(back) * Constants.UNSTICK_BACK_PENALTY
 			)
 			if score > best_run:
 				best_run = score
@@ -114,13 +72,15 @@ func _unstick(i: int) -> void:
 			sim.pos_y[i] = sim.pos_y[i] + best.y * dist
 			sim.dir_x[i] = best.x
 			sim.dir_y[i] = best.y
-			sim.wander_t[i] = randf_range(UNSTICK_WANDER_MIN, UNSTICK_WANDER_MAX)
+			sim.wander_t[i] = randf_range(
+				Constants.UNSTICK_WANDER_MIN, Constants.UNSTICK_WANDER_MAX
+			)
 			if i < sim.seek_t.size():
 				sim.seek_t[i] = 0.0
 			sim.spatial._hash_relocate(i)
 			return
-	for ring in range(1, UNSTICK_RINGS + 1):
-		var rad = float(ring) * UNSTICK_RING_STEP
+	for ring in range(1, Constants.UNSTICK_RINGS + 1):
+		var rad = float(ring) * Constants.UNSTICK_RING_STEP
 		for n in 16:
 			var a = float(n) * (TAU / 16.0)
 			var nx2 = sim.pos_x[i] + cos(a) * rad
@@ -133,7 +93,9 @@ func _unstick(i: int) -> void:
 			sim.pos_y[i] = ny2
 			sim.dir_x[i] = cos(a)
 			sim.dir_y[i] = sin(a)
-			sim.wander_t[i] = randf_range(UNSTICK_WANDER_MIN, UNSTICK_WANDER_MAX)
+			sim.wander_t[i] = randf_range(
+				Constants.UNSTICK_WANDER_MIN, Constants.UNSTICK_WANDER_MAX
+			)
 			if i < sim.seek_t.size():
 				sim.seek_t[i] = 0.0
 			sim.spatial._hash_relocate(i)
@@ -144,12 +106,12 @@ func _unstick(i: int) -> void:
 ## Walkable distance along a ray before a blocker is hit (unstick scoring).
 func _clear_run_at(px: float, py: float, dx: float, dy: float) -> float:
 	var clear = 0.0
-	var step = CLEAR_RUN_STEP
-	while clear + step <= CLEAR_RUN_MAX:
+	var step = Constants.CLEAR_RUN_STEP
+	while clear + step <= Constants.CLEAR_RUN_MAX:
 		if _move_blocked(px + dx * (clear + step), py + dy * (clear + step)):
 			return clear
 		clear += step
-	return CLEAR_RUN_MAX
+	return Constants.CLEAR_RUN_MAX
 
 
 ## Whether world point is on holdable ground (not void/water/fog).
@@ -213,7 +175,7 @@ func _pad_item_blocks(x: float, y: float, ignore_id: int = -1) -> bool:
 	for it in sim.items:
 		if it.dead or it.held or int(it.id) == ignore_id:
 			continue
-		if sim.spatial._dist_point(x, y, float(it.x), float(it.y)) > PAD_ITEM_PROBE:
+		if sim.spatial._dist_point(x, y, float(it.x), float(it.y)) > Constants.PAD_ITEM_PROBE:
 			continue
 		if not _pad_item_movable(it):
 			return true
@@ -231,7 +193,7 @@ func _wake_pad_items(b: Dictionary, cells: Array[Vector2i]) -> void:
 		lo = Vector2(minf(lo.x, w.x), minf(lo.y, w.y))
 		hi = Vector2(maxf(hi.x, w.x), maxf(hi.y, w.y))
 	# Cell centres to pad edges, plus the item radius so edge-overlapping items move too.
-	var reach = float(Catalog.TILE) * 0.5 + ItemPhysics.ITEM_RADIUS
+	var reach = float(Constants.TILE) * 0.5 + Constants.ITEM_RADIUS
 	for it in sim.items:
 		if it.dead or it.held or not _pad_item_movable(it):
 			continue
@@ -240,7 +202,7 @@ func _wake_pad_items(b: Dictionary, cells: Array[Vector2i]) -> void:
 		if ix < lo.x - reach or ix > hi.x + reach or iy < lo.y - reach or iy > hi.y + reach:
 			continue
 		# Any air marks the item as moving; the obstacle pass then pops it out of the pad box.
-		it.air = maxf(float(it.get("air", 0.0)), ItemPhysics.BOUNCE_MIN_AIR)
+		it.air = maxf(float(it.get("air", 0.0)), Constants.BOUNCE_MIN_AIR)
 
 
 ## Point probe for terrain, features, and buildings that block solid placement.
@@ -312,7 +274,7 @@ func _ride_spot_blocked(px: float, py: float, ride_b: Dictionary) -> bool:
 	var mid = sim.agent_tick._ride_center_of(ride_b)
 	var dx = px - mid.x
 	var dy = py - mid.y
-	var lim = sim.agent_tick._ride_radius(ride_b) + RIDE_SEAT_SLACK
+	var lim = sim.agent_tick._ride_radius(ride_b) + Constants.RIDE_SEAT_SLACK
 	if dx * dx + dy * dy <= lim * lim:
 		return Catalog.tile_blocks(_tile_at(px, py))
 	return _move_blocked(px, py)
@@ -362,8 +324,8 @@ func _approach_ellipse(x: float, y: float, rx: float, ry: float, who: int = -1) 
 			best = Vector2(px, py)
 	if best_d < 1.0e9:
 		return best
-	for grow in APPROACH_GROW_RINGS:
-		var extra = APPROACH_GROW_STEP * float(grow + 1)
+	for grow in Constants.APPROACH_GROW_RINGS:
+		var extra = Constants.APPROACH_GROW_STEP * float(grow + 1)
 		for n in 12:
 			var ang = float(n) * (TAU / 12.0)
 			var px = x + cos(ang) * (ax + extra)
@@ -381,8 +343,8 @@ func _tile_at(px: float, py: float) -> int:
 
 ## Chunk-local surface tile lookup with lazy chunk allocation.
 func _tile_at_cell(cell: Vector2i) -> int:
-	var chunk_x = sim.spatial._floor_div(cell.x, Catalog.CHUNK)
-	var chunk_y = sim.spatial._floor_div(cell.y, Catalog.CHUNK)
+	var chunk_x = sim.spatial._floor_div(cell.x, Constants.CHUNK)
+	var chunk_y = sim.spatial._floor_div(cell.y, Constants.CHUNK)
 	var ck = sim.spatial._ck(chunk_x, chunk_y)
 	if not sim.revealed.has(ck):
 		return Catalog.TILE_FOG
@@ -392,9 +354,9 @@ func _tile_at_cell(cell: Vector2i) -> int:
 		ch = sim.chunks.get(ck)
 		if ch == null:
 			return Catalog.TILE_FOG
-	var lx = cell.x - chunk_x * Catalog.CHUNK
-	var ly = cell.y - chunk_y * Catalog.CHUNK
-	return int(ch.tiles[ly * Catalog.CHUNK + lx])
+	var lx = cell.x - chunk_x * Constants.CHUNK
+	var ly = cell.y - chunk_y * Constants.CHUNK
+	return int(ch.tiles[ly * Constants.CHUNK + lx])
 
 
 ## Underlying base terrain tile beneath the painted surface layer.
@@ -404,19 +366,19 @@ func _base_at(px: float, py: float) -> int:
 	if not sim.chunks.has(ck):
 		return Catalog.TILE_DIRT
 	var local = sim.spatial._local_cell(px, py)
-	return int(sim.chunks[ck].base[local.y * Catalog.CHUNK + local.x])
+	return int(sim.chunks[ck].base[local.y * Constants.CHUNK + local.x])
 
 
 ## Writes a tile into the chunk grid and invalidates inland, walk, and goo caches.
 func _set_world_cell(cx: int, cy: int, tile: int, also_base: bool) -> void:
-	var chunk_x = sim.spatial._floor_div(cx, Catalog.CHUNK)
-	var chunk_y = sim.spatial._floor_div(cy, Catalog.CHUNK)
+	var chunk_x = sim.spatial._floor_div(cx, Constants.CHUNK)
+	var chunk_y = sim.spatial._floor_div(cy, Constants.CHUNK)
 	var ck = sim.spatial._ck(chunk_x, chunk_y)
 	if not sim.revealed.has(ck):
 		return
 	sim.world_entities._ensure(chunk_x, chunk_y)
-	var lx = cx - chunk_x * Catalog.CHUNK
-	var ly = cy - chunk_y * Catalog.CHUNK
+	var lx = cx - chunk_x * Constants.CHUNK
+	var ly = cy - chunk_y * Constants.CHUNK
 	_set_local_tile(ck, lx, ly, tile, also_base)
 
 
@@ -424,14 +386,14 @@ func _set_world_cell(cx: int, cy: int, tile: int, also_base: bool) -> void:
 func _set_local_tile(ck: String, lx: int, ly: int, tile: int, also_base: bool) -> void:
 	if not sim.chunks.has(ck):
 		return
-	var idx = ly * Catalog.CHUNK + lx
+	var idx = ly * Constants.CHUNK + lx
 	var prev = int(sim.chunks[ck].tiles[idx])
 	sim.chunks[ck].tiles[idx] = tile
 	if also_base:
 		sim.chunks[ck].base[idx] = tile
 	if prev != tile:
 		var c = sim.spatial._parse_ck(ck)
-		_invalidate_inland_around(Vector2i(c.x * Catalog.CHUNK + lx, c.y * Catalog.CHUNK + ly))
+		_invalidate_inland_around(Vector2i(c.x * Constants.CHUNK + lx, c.y * Constants.CHUNK + ly))
 		sim.world_entities._invalidate_walk_cells()
 		if prev == Catalog.TILE_GOO or tile == Catalog.TILE_GOO:
 			sim.building_sim._invalidate_building_pollution()

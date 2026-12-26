@@ -324,7 +324,7 @@ func _apply_move(delta: float) -> bool:
 		if off == Vector2.INF:
 			continue
 		var speed: float = (
-			SimAgentTick.BUFF_SPEED if bool(item.get("run", false)) else sim.MOVE_SPEED
+			Constants.BUFF_SPEED if bool(item.get("run", false)) else Constants.MOVE_SPEED
 		)
 		var face := face_vec(item)
 		var who: Variant = item.get("who", "all")

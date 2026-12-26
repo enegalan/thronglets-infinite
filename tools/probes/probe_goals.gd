@@ -5,8 +5,6 @@ extends SceneTree
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 const GoalBook = preload("res://scripts/data/dialogue/goal_book.gd")
 
-const SEED := 4244
-
 var errors: Array = []
 
 
@@ -19,8 +17,8 @@ func _run() -> void:
 	var sim = SimScript.new()
 	sim.testing = true
 	sim.smoke_hold = true
-	sim.world_seed = SEED
-	seed(SEED)
+	sim.world_seed = Constants.PROBE_GOALS_SEED
+	seed(Constants.PROBE_GOALS_SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame

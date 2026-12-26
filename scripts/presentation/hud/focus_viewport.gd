@@ -6,41 +6,6 @@ const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
 const AnimTune := preload("res://scripts/data/tune/anim_tune.gd")
 const FrameMorph := preload("res://scripts/presentation/hud/frame_morph.gd")
 
-## Seconds the egg focus stays up after the starter egg lands.
-const EGG_FOCUS_HOLD := 0.45
-## Minimum focus SubViewport edge (px).
-const FOCUS_PORT_MIN := 8
-## Focus camera zoom for wood-frame scenes (talks and tutorial).
-const FOCUS_ZOOM := 4.0
-## Screen lift above the tutorial focus subject (egg or thronglet) (px).
-const TUTORIAL_FOCUS_LIFT := 8.0
-## Screen lift above the gaze crowd center for the focus subject (px).
-const TALK_FOCUS_LIFT := 14.0
-## World point used when no gaze-home thronglets exist.
-const TALK_FALLBACK_WORLD := Vector2(256, 256)
-## Extra half-extent around the focus view for culling sprites (px).
-const FOCUS_CULL_MARGIN := Vector2(40.0, 48.0)
-## Apple air height above which it draws in front of the focus scene (px).
-const APPLE_FRONT_LIFT := 14.0
-## Darkness of the screen around the focus frame (alpha).
-const FOCUS_DIM := 0.72
-## Tutorial bubble: seconds before it pops (the subject blinks first, video 1:44.3).
-const BUBBLE_DELAY := 0.1
-## Tutorial bubble: seconds it stays a flat line before opening (1:44.40 to 1:44.53).
-const BUBBLE_FLAT_T := 0.13
-## Tutorial bubble height while flat (fraction of full).
-const BUBBLE_FLAT := 0.15
-## Tutorial bubble tip height above the subject's feet (iso px, scaled by the focus zoom).
-const BUBBLE_TIP_LIFT := 16.0
-## Tutorial bubble minimum size (screen px).
-const BUBBLE_MIN := Vector2(46, 38)
-## Tutorial bubble frame animation step (ms), as world bubbles.
-const BUBBLE_FRAME_MS := 160.0
-## Tutorial bubble frame count.
-const BUBBLE_FRAMES := 5
-## Seconds for the wood sign plank to rise from below the screen.
-const SIGN_SLIDE_T := 0.5
-
 ## Main host owning focus layers, gaze console, tutorial sign, and anim time.
 var host: Node2D
 ## World camera rig used to center the focus cam on talk or egg subjects.
@@ -55,7 +20,7 @@ var bubble_glyph: TextureRect
 var bubble_t := -1.0
 ## Icon [member bubble_glyph] shows, or -1.
 var bubble_icon := -1
-## Sign slide clock (s); -1 while fully hidden. Caps at SIGN_SLIDE_T while shown.
+## Sign slide clock (s); -1 while fully hidden. Caps at Constants.SIGN_SLIDE_T while shown.
 var sign_t := -1.0
 ## True while the plank is sliding down off-screen after the last sign.
 var sign_leaving := false
@@ -138,7 +103,7 @@ func _on_frame_input(event: InputEvent) -> void:
 	var wait := str(sim.tutorial.step().get("wait", ""))
 	# Bubble steps: any tap on screen once the bubble has opened (not during pop-in).
 	if wait == "bubble":
-		if bubble_t >= BUBBLE_DELAY + BUBBLE_FLAT_T:
+		if bubble_t >= Constants.BUBBLE_DELAY + Constants.BUBBLE_FLAT_T:
 			host.focus_dim.accept_event()
 			sim.tutorial.tap_bubble()
 		return
@@ -178,7 +143,7 @@ func sync_focus(delta: float) -> void:
 	var egg = starter_egg()
 	var falling = not egg.is_empty() and float(egg.get("air", 0.0)) > 0.0
 	if falling:
-		host.focus_hold = EGG_FOCUS_HOLD
+		host.focus_hold = Constants.EGG_FOCUS_HOLD
 	elif host.focus_hold > 0.0:
 		host.focus_hold = maxf(0.0, host.focus_hold - delta)
 	var show_egg: bool = not egg.is_empty() and (falling or host.focus_hold > 0.0)
@@ -189,7 +154,7 @@ func sync_focus(delta: float) -> void:
 	)
 	if framed and frame_k <= 0.0 and sim.glitch_t > 0.0 and not scene_on:
 		framed = false
-	var grow_t := FrameMorph.TIME
+	var grow_t := Constants.TIME
 	if scene_on:
 		grow_t = CinematicLabTune.frame_dur(event)
 	frame_k = FrameMorph.step(frame_k, framed, delta, grow_t)
@@ -234,7 +199,7 @@ func sync_focus(delta: float) -> void:
 	if talk_console:
 		_apply_layout_rect(host.gaze_panel, host.talk_console_rect)
 		on_layout_console.call()
-	var zoom = FOCUS_ZOOM
+	var zoom = Constants.FOCUS_ZOOM
 	var subject = talk_iso()
 	var anchor = talk_world()
 	if not talk and not egg.is_empty():
@@ -243,7 +208,7 @@ func sync_focus(delta: float) -> void:
 	elif not talk:
 		anchor = sim.tutorial.focus_world()
 		subject = host.cam_rig.to_iso(anchor)
-		subject.y -= TUTORIAL_FOCUS_LIFT
+		subject.y -= Constants.TUTORIAL_FOCUS_LIFT
 	var s := 1.0
 	var mid := frame.get_center()
 	var at := mid
@@ -261,11 +226,14 @@ func sync_focus(delta: float) -> void:
 	var uv_pos = shown_hole.position / view_size
 	var uv_end = shown_hole.end / view_size
 	host.focus_shade.set_shader_parameter("hole", Vector4(uv_pos.x, uv_pos.y, uv_end.x, uv_end.y))
-	host.focus_shade.set_shader_parameter("dim", FOCUS_DIM * (1.0 if talk_console else frame_k))
+	host.focus_shade.set_shader_parameter(
+		"dim", Constants.FOCUS_DIM * (1.0 if talk_console else frame_k)
+	)
 	on_set_box.call(host.focus_box, hole)
 	_place(host.focus_box, hole, mid, at, s)
 	var pix = Vector2i(
-		maxi(int(hole.size.x), FOCUS_PORT_MIN), maxi(int(hole.size.y), FOCUS_PORT_MIN)
+		maxi(int(hole.size.x), Constants.FOCUS_PORT_MIN),
+		maxi(int(hole.size.y), Constants.FOCUS_PORT_MIN)
 	)
 	if host.focus_port.size != pix:
 		host.focus_port.size = pix
@@ -310,18 +278,18 @@ func _sync_bubble(delta: float, hole: Rect2, zoom: float) -> void:
 		bubble_glyph.texture = host.world_marks_ui.bark_icon(icon)
 		bubble_t = 0.0
 	bubble_t += delta
-	if bubble_t < BUBBLE_DELAY:
+	if bubble_t < Constants.BUBBLE_DELAY:
 		bubble.visible = false
 		return
-	var frame := int(host.anim_time * 1000.0 / BUBBLE_FRAME_MS) % BUBBLE_FRAMES
+	var frame := int(host.anim_time * 1000.0 / Constants.BUBBLE_FRAME_MS) % Constants.BUBBLE_FRAMES
 	host.ui_assets.apply_bubble_frame(bubble, frame)
-	var size := bubble.get_combined_minimum_size().max(BUBBLE_MIN)
+	var size := bubble.get_combined_minimum_size().max(Constants.BUBBLE_MIN)
 	bubble.size = size
-	var opened := bubble_t >= BUBBLE_DELAY + BUBBLE_FLAT_T
+	var opened := bubble_t >= Constants.BUBBLE_DELAY + Constants.BUBBLE_FLAT_T
 	bubble.pivot_offset = Vector2(host.ui_assets.bubble_tip_x(frame, size.x), size.y)
-	bubble.scale = Vector2(1.0, 1.0 if opened else BUBBLE_FLAT)
+	bubble.scale = Vector2(1.0, 1.0 if opened else Constants.BUBBLE_FLAT)
 	var head: Vector2 = host.cam_rig.to_iso(Vector2(sim.pos_x[i], sim.pos_y[i]))
-	head.y -= BUBBLE_TIP_LIFT
+	head.y -= Constants.FOCUS_VIEWPORT_BUBBLE_TIP_LIFT
 	var tip: Vector2 = hole.get_center() + (head - host.focus_cam_node.position) * zoom
 	bubble.position = tip - bubble.pivot_offset
 	# Only inside the frame: a subject out of view has no bubble over the dim.
@@ -383,7 +351,7 @@ func _place_sign(button: Button, shift: float) -> void:
 
 ## Sign enter/leave progress 0..1 with the same ease-out curve.
 func _sign_ease(t: float) -> float:
-	var k := clampf(t / SIGN_SLIDE_T, 0.0, 1.0)
+	var k := clampf(t / Constants.SIGN_SLIDE_T, 0.0, 1.0)
 	return 1.0 - pow(1.0 - k, 3.0)
 
 
@@ -402,13 +370,13 @@ func _sync_sign(talk: bool, delta: float) -> void:
 	if on:
 		if sign_leaving:
 			# Interrupted exit — climb back from the current leave progress.
-			var leave_k := clampf(sign_t / SIGN_SLIDE_T, 0.0, 1.0)
+			var leave_k := clampf(sign_t / Constants.SIGN_SLIDE_T, 0.0, 1.0)
 			sign_leaving = false
-			sign_t = (1.0 - leave_k) * SIGN_SLIDE_T
+			sign_t = (1.0 - leave_k) * Constants.SIGN_SLIDE_T
 		elif sign_t < 0.0:
 			sign_t = 0.0
 		button.text = text
-		sign_t = minf(sign_t + delta, SIGN_SLIDE_T)
+		sign_t = minf(sign_t + delta, Constants.SIGN_SLIDE_T)
 		_place_sign(button, (1.0 - _sign_ease(sign_t)) * rise)
 		button.visible = true
 		button.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -420,8 +388,8 @@ func _sync_sign(talk: bool, delta: float) -> void:
 		return
 	if not sign_leaving:
 		sign_leaving = true
-		var enter_k := clampf(sign_t / SIGN_SLIDE_T, 0.0, 1.0)
-		sign_t = (1.0 - enter_k) * SIGN_SLIDE_T
+		var enter_k := clampf(sign_t / Constants.SIGN_SLIDE_T, 0.0, 1.0)
+		sign_t = (1.0 - enter_k) * Constants.SIGN_SLIDE_T
 	sign_t += delta
 	var leave_ease := _sign_ease(sign_t)
 	_place_sign(button, leave_ease * rise)
@@ -479,14 +447,14 @@ func starter_egg() -> Dictionary:
 ## Isometric screen point for a falling egg.
 func egg_iso(it: Dictionary) -> Vector2:
 	var at = host.cam_rig.to_iso(Vector2(float(it.x), float(it.y)))
-	at.y -= float(it.get("air", 0.0)) + TUTORIAL_FOCUS_LIFT
+	at.y -= float(it.get("air", 0.0)) + Constants.TUTORIAL_FOCUS_LIFT
 	return at
 
 
 ## Isometric anchor for gaze dialogue crowd.
 func talk_iso() -> Vector2:
 	var at = host.cam_rig.to_iso(talk_world())
-	at.y -= TALK_FOCUS_LIFT
+	at.y -= Constants.TALK_FOCUS_LIFT
 	return at
 
 
@@ -505,7 +473,7 @@ func talk_world() -> Vector2:
 		sum += Vector2(sim.pos_x[i], sim.pos_y[i])
 		n += 1
 	if n == 0:
-		return TALK_FALLBACK_WORLD
+		return Constants.TALK_FALLBACK_WORLD
 	return sum / float(n)
 
 
@@ -523,7 +491,9 @@ func paint_focus(anchor: Vector2) -> void:
 func focus_sees(world_pos: Vector2, lift: float) -> bool:
 	var at = host.cam_rig.to_iso(world_pos)
 	at.y -= lift
-	var half = Vector2(host.focus_port.size) / host.focus_cam_node.zoom * 0.5 + FOCUS_CULL_MARGIN
+	var half = (
+		Vector2(host.focus_port.size) / host.focus_cam_node.zoom * 0.5 + Constants.FOCUS_CULL_MARGIN
+	)
 	var delta = at - host.focus_cam_node.position
 	return absf(delta.x) <= half.x and absf(delta.y) <= half.y
 
@@ -543,7 +513,7 @@ func is_talk() -> bool:
 	if sim.modal.is_empty():
 		return false
 	var event := str(sim.modal.get("event", ""))
-	return Catalog.GAZE.has(event) or event == "player_name"
+	return Constants.GAZE.has(event) or event == "player_name"
 
 
 ## Builds y-sorted draw list for the focus hole; ground shadows go to [member shadow_draws].
@@ -580,7 +550,7 @@ func focus_draws() -> Array:
 			feat_rot = AnimTune.frame_rot(feat_tune_id, feat_idx)
 		var feat_sort_y = NAN
 		if sim.building_sim._ore_tier(int(feat.kind)) > 0:
-			feat_sort_y = WorldDrawer.SORT_Y_BACK
+			feat_sort_y = Constants.SORT_Y_BACK
 		on_push_iso.call(
 			draws,
 			feat_at,
@@ -655,7 +625,7 @@ func focus_draws() -> Array:
 			continue
 		elif int(it.kind) == Catalog.ITEM_APPLE:
 			item_frame = on_apple_frame.call(it)
-			if lift > APPLE_FRONT_LIFT:
+			if lift > Constants.APPLE_FRONT_LIFT:
 				on_push_iso.call(egg_front, p2, item_frame, Color.WHITE, lift, item_scale)
 				continue
 			on_push_iso.call(draws, p2, item_frame, Color.WHITE, lift, item_scale)
@@ -667,7 +637,7 @@ func focus_draws() -> Array:
 			or item_kind == Catalog.ITEM_BONE
 			or item_kind == Catalog.ITEM_ORE
 		):
-			item_sy = host.cam_rig.to_iso(p2).y - WorldActorSync.HAUL_ITEM_SORT_BEHIND
+			item_sy = host.cam_rig.to_iso(p2).y - Constants.HAUL_ITEM_SORT_BEHIND
 		on_push_iso.call(draws, p2, item_frame, Color.WHITE, lift, item_scale, item_sy)
 	for b in sim.buildings:
 		if talk or b.dead or bool(b.get("lifted", false)):
@@ -679,7 +649,7 @@ func focus_draws() -> Array:
 			var bld_frame = on_prop_frame.call(Catalog.icon_for_building(b_kind))
 			var focus_sort_y = NAN
 			if b_kind == Catalog.BLD_MINE or b_kind == Catalog.BLD_MINE2:
-				focus_sort_y = WorldDrawer.SORT_Y_BACK
+				focus_sort_y = Constants.SORT_Y_BACK
 			on_push_iso.call(
 				draws,
 				draw_at,
@@ -713,7 +683,7 @@ func focus_draws() -> Array:
 		var tint := Color.WHITE
 		var throng_frame = on_throng_frame.call(i, time)
 		var throng_look = on_throng_sprite_look.call(throng_frame)
-		var throng_sort_y = host.cam_rig.to_iso(pos).y + WorldActorSync.THRONG_OVER_HAUL
+		var throng_sort_y = host.cam_rig.to_iso(pos).y + Constants.THRONG_OVER_HAUL
 		if sim.state[i] == Catalog.ST_DEAD:
 			on_push_corpse_blood.call(draws, sim, i, pos, throng_sort_y)
 		on_push_iso.call(

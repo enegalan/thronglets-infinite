@@ -3,43 +3,15 @@ extends Node
 # Automated thronglet performance harness.
 # Driven by CLI: godot --path . -- --perf [--perf-count=50] [--perf-seconds=4] [--perf-busy]
 
-## Default thronglet count when --perf-count is omitted.
-const DEFAULT_COUNT := 50
-## Default per-zoom sampling duration in seconds.
-const DEFAULT_SECONDS := 4.0
-## Idle time after spawn before FPS sampling begins.
-const WARMUP_SECONDS := 1.0
 ## Default JSON output path for the performance report.
 const REPORT_PATH := "res://shots/perf_report.json"
-## Seconds skipped at the start of each zoom case so camera settle does not poison fps_min.
-const SETTLE_SKIP_SECONDS := 0.5
-## Percentile fraction reported as "p1" (1st percentile FPS).
-const LOW_PERCENTILE := 0.01
-## Living count from which the strictest FPS gate applies.
-const HUGE_COLONY := 50000
-## Living count from which the mid-tier FPS gates apply.
-const LARGE_COLONY := 5000
-## Required average FPS (zoom_mid and zoom_out) at HUGE_COLONY and above.
-const FPS_NEED_HUGE := 100.0
-## Required zoom_mid average FPS at LARGE_COLONY and above.
-const MID_FPS_NEED_LARGE := 70.0
-## Required zoom_mid average FPS below LARGE_COLONY.
-const MID_FPS_NEED_SMALL := 55.0
-## Required zoom_out average FPS at LARGE_COLONY and above.
-const OUT_FPS_NEED_LARGE := 60.0
-## Required zoom_out average FPS below LARGE_COLONY.
-const OUT_FPS_NEED_SMALL := 45.0
-## Required 1st-percentile FPS per case when living reaches Catalog.MAX_SLOTS.
-const CAP_P1_FPS_NEED := 90.0
-## Process exit code when the FPS gates fail.
-const FAIL_EXIT_CODE := 2
 
 ## Main scene host providing camera rig and FPS overlay prefs.
 var main = null
 ## Requested living thronglet count from CLI.
-var count := DEFAULT_COUNT
+var count := Constants.PERF_BENCH_DEFAULT_COUNT
 ## Seconds to record FPS samples per zoom case.
-var sample_seconds := DEFAULT_SECONDS
+var sample_seconds := Constants.PERF_BENCH_DEFAULT_SECONDS
 ## Filesystem path for the JSON perf report.
 var out_path := REPORT_PATH
 ## Whether --perf-busy stamps wear and props around the spawn focus.
@@ -76,8 +48,8 @@ var done := false
 func setup(host) -> void:
 	main = host
 	var args := OS.get_cmdline_user_args()
-	count = int(_arg(args, "--perf-count", str(DEFAULT_COUNT)))
-	sample_seconds = float(_arg(args, "--perf-seconds", str(DEFAULT_SECONDS)))
+	count = int(_arg(args, "--perf-count", str(Constants.PERF_BENCH_DEFAULT_COUNT)))
+	sample_seconds = float(_arg(args, "--perf-seconds", str(Constants.PERF_BENCH_DEFAULT_SECONDS)))
 	out_path = str(_arg(args, "--perf-out", REPORT_PATH))
 	busy = args.has("--perf-busy")
 	busy_scale = maxi(1, int(_arg(args, "--perf-busy-scale", "1")))
@@ -120,11 +92,11 @@ func tick(delta: float) -> void:
 			_boot()
 		"warmup":
 			phase_t += delta
-			if phase_t >= WARMUP_SECONDS:
+			if phase_t >= Constants.PERF_BENCH_WARMUP_SECONDS:
 				_begin_case(0)
 		"sample":
 			# Skip the first half-second so zoom/camera settle does not poison fps_min.
-			if phase_t >= SETTLE_SKIP_SECONDS:
+			if phase_t >= Constants.SETTLE_SKIP_SECONDS:
 				samples.append(float(Engine.get_frames_per_second()))
 				frame_ms_samples.append(frame_ms)
 				sync_ms_samples.append(sync_ms)
@@ -239,7 +211,9 @@ func _stats(values: PackedFloat32Array) -> Dictionary:
 		maxv = maxf(maxv, v)
 		sorted.append(v)
 	sorted.sort()
-	var p1_i := clampi(int(floor(float(sorted.size()) * LOW_PERCENTILE)), 0, sorted.size() - 1)
+	var p1_i := clampi(
+		int(floor(float(sorted.size()) * Constants.LOW_PERCENTILE)), 0, sorted.size() - 1
+	)
 	return {
 		"avg": sum / float(values.size()),
 		"minv": minv,
@@ -252,7 +226,7 @@ func _stats(values: PackedFloat32Array) -> Dictionary:
 func _write_report() -> void:
 	var path_cells := 0
 	for _k in ThrongletSimServer.wear.keys():
-		if int(ThrongletSimServer.wear[_k]) >= ThrongletSimServer.WEAR_NEED:
+		if int(ThrongletSimServer.wear[_k]) >= Constants.WEAR_NEED:
 			path_cells += 1
 	var report := {
 		"generated_at": Time.get_datetime_string_from_system(true),
@@ -288,17 +262,25 @@ func _write_report() -> void:
 
 ## Whether results meet FPS gates for living count and zoom level.
 func _passes(cases: Array) -> bool:
-	# Cap target is Catalog.MAX_SLOTS (120k): hold near vsync, including zoomed out.
+	# Cap target is Constants.MAX_SLOTS (120k): hold near vsync, including zoomed out.
 	var living_n := int(ThrongletSimServer.living)
 	var mid_need := (
-		FPS_NEED_HUGE
-		if living_n >= HUGE_COLONY
-		else (MID_FPS_NEED_LARGE if living_n >= LARGE_COLONY else MID_FPS_NEED_SMALL)
+		Constants.FPS_NEED_HUGE
+		if living_n >= Constants.HUGE_COLONY
+		else (
+			Constants.MID_FPS_NEED_LARGE
+			if living_n >= Constants.LARGE_COLONY
+			else Constants.MID_FPS_NEED_SMALL
+		)
 	)
 	var out_need := (
-		FPS_NEED_HUGE
-		if living_n >= HUGE_COLONY
-		else (OUT_FPS_NEED_LARGE if living_n >= LARGE_COLONY else OUT_FPS_NEED_SMALL)
+		Constants.FPS_NEED_HUGE
+		if living_n >= Constants.HUGE_COLONY
+		else (
+			Constants.OUT_FPS_NEED_LARGE
+			if living_n >= Constants.LARGE_COLONY
+			else Constants.OUT_FPS_NEED_SMALL
+		)
 	)
 	for raw in cases:
 		var c: Dictionary = raw
@@ -307,7 +289,10 @@ func _passes(cases: Array) -> bool:
 		if str(c.name) == "zoom_mid" and float(c.fps_avg) < mid_need:
 			return false
 		# Ignore single-frame hitches; use 1st percentile when at the slot cap.
-		if living_n >= Catalog.MAX_SLOTS and float(c.get("fps_p1", c.fps_min)) < CAP_P1_FPS_NEED:
+		if (
+			living_n >= Constants.MAX_SLOTS
+			and float(c.get("fps_p1", c.fps_min)) < Constants.CAP_P1_FPS_NEED
+		):
 			return false
 	return true
 
@@ -315,6 +300,6 @@ func _passes(cases: Array) -> bool:
 ## Ends the process with exit code 0 on pass or 2 on failure.
 func _quit() -> void:
 	done = true
-	var code := 0 if _passes(results) else FAIL_EXIT_CODE
+	var code := 0 if _passes(results) else Constants.FAIL_EXIT_CODE
 	print("PERF BENCH quit code=%s" % code)
 	get_tree().quit(code)

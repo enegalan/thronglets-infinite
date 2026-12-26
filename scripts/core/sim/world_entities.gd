@@ -5,130 +5,20 @@ extends RefCounted
 
 const IslandLabTune := preload("res://scripts/data/tune/island_lab_tune.gd")
 
-## Half a tile (px); added to cell * Catalog.TILE to reach the cell centre.
-const HALF_TILE := 8
-
-# --- Colony capacity / talk gates ---
-## Colony cap never drops below this many living thronglets.
-const MIN_COLONY_CAP := 2
-
-# --- Feature footing (sprite span checks in _stands) ---
-## Half-width / height (px) sampled for rocks, flowers, and stumps.
-const SMALL_FEATURE_SPAN := Vector2(8.0, 14.0)
-## Half-width / height (px) sampled for trees and other tall features.
-const TALL_FEATURE_SPAN := Vector2(16.0, 52.0)
-## Vertical step between footing sample rows (px, one tile).
-const FOOTING_ROW_STEP := 16.0
-## Screen-to-cell divisor along x in the isometric footing transform (inferred: 2 * TILE).
-const ISO_DIV_X := 32.0
-## Screen-to-cell divisor along y in the isometric footing transform (inferred: TILE).
-const ISO_DIV_Y := 16.0
-
-# --- Item / building placement ---
-## Bites an apple item has when spawned.
-const APPLE_BITES := 3
-
-# --- Dropped item tosses ---
-## Launch height for dropped carried loads and bug-tool bones (px).
-const DROP_TOSS_AIR := 6.0
-## Minimum upward speed of a dropped carried load (px/s).
-const CARRY_DROP_VZ_MIN := 70.0
-## Maximum upward speed of a dropped carried load (px/s).
-const CARRY_DROP_VZ_MAX := 100.0
-## Max horizontal speed per axis of a dropped carried load (px/s).
-const CARRY_DROP_SPREAD := 28.0
-## Minimum upward speed of a bone dropped by the bug tool (px/s).
-const BONE_DROP_VZ_MIN := 80.0
-## Maximum upward speed of a bone dropped by the bug tool (px/s).
-const BONE_DROP_VZ_MAX := 110.0
-## Max horizontal speed per axis of a bug-tool bone (px/s).
-const BONE_DROP_SPREAD := 30.0
-
-# --- Bug / swarm ---
-## Part-two bug uses that grant the swarm tool (dialogue says "TRES VECES").
-const SWARM_BUG_USES := 3
-## Rising `ThrongA_Default_Ghost` pop after starve, rock crush, or void drop (s).
-const GHOST_POP_LIFE := 2.0
-## Playback rate of the bug/swarm `ThrongA_Deflesh` strip.
-const DEFLESH_FPS := 8.0
-
-# --- Social / proximity ---
-## Default radius for has_living_peer (px).
-const PEER_NEAR_R := 30.0
-## Default radius for near_fire (px).
-const NEAR_FIRE_R := 48.0
-## Peer social is attempted once every this many frames per agent (staggered by id).
-const PEER_TRY_EVERY := 75
-## Chance an eligible peer-social attempt proceeds.
-const PEER_TRY_P := 0.35
-## Chance a peer social beat is a sing (vs talk).
-const PEER_SING_P := 0.55
-## Minimum initial wander timer for a new agent (s).
-const INITIAL_WANDER_MIN := 0.2
-## Maximum initial wander timer for a new agent (s).
-const INITIAL_WANDER_MAX := 1.2
-
-# --- Session setup ---
-## Default sandbox island tier when none is given.
-const SANDBOX_DEFAULT_TIER := 2
-## Default number of early ore rocks seeded on the home chunk.
-const EARLY_ORE_WANT := 12
-## Random placement attempts for early ore rocks.
-const EARLY_ORE_TRIES := 120
-## Early ore rocks need this radius free of features and buildings (px).
-const EARLY_ORE_CLEAR := 14.0
-## Ore value of an early ore rock.
-const EARLY_ORE_VALUE := 3
-
-# --- Chunk fill / scatter ---
-## Special-biome patch radius^2 as a fraction of (half chunk)^2.
-const SPECIAL_PATCH_R2_FRAC := 0.72
-## Campaign crowding check radius (cells) around a new tree.
-const TREE_CROWD_REACH := 1
-## Campaign crowding check radius (cells) around other non-node features.
-const PROP_CROWD_REACH := 2
-## Half-width (cells) of the square in which a mine node blocks other features.
-const MINE_NODE_CLEAR_SPAN := 3
-## RNG salt for the rare-prop roll in _scatter_one.
-const SALT_RARE_PROP := 31
-## Cumulative cut for a mega ore node.
-const RARE_ORE_MEGA_CUT := 0.007
-## Cumulative cut for a super ore node.
-const RARE_ORE_SUPER_CUT := 0.009
-## Cumulative cut for an ultra ore node.
-const RARE_ORE_ULTRA_CUT := 0.011
-## Cumulative cut for a campfire.
-const RARE_FIRE_CUT := 0.014
-## Cumulative cut for a totem.
-const RARE_TOTEM_CUT := 0.017
-## Cumulative cut for a curer.
-const RARE_CURER_CUT := 0.020
-## Ore value of a super ore node.
-const ORE_SUPER_VALUE := 3
-## Ore value of a mega ore node.
-const ORE_MEGA_VALUE := 4
-## Ore value of an ultra ore node.
-const ORE_ULTRA_VALUE := 5
-## RNG salt for the biome ore-rock roll.
-const SALT_ORE := 2
-## RNG salt for the biome plain-rock roll.
-const SALT_ROCK := 3
-## RNG salt for the biome super-node roll.
-const SALT_SUPER := 4
-## RNG salt for the biome node roll.
-const SALT_NODE := 5
-
 var sim
 
 
-## Stores the simulation server used for entity mutations.
+## Stores the simulation server used for world entities.
 func _init(sim_ref) -> void:
 	sim = sim_ref
 
 
 ## Maximum living thronglets allowed from walkable open cells on the revealed island.
 func colony_cap() -> int:
-	return maxi(MIN_COLONY_CAP, int(floor(float(_walk_cells()) / float(Catalog.SPACE_PER_THRONG))))
+	return maxi(
+		Constants.MIN_COLONY_CAP,
+		int(floor(float(_walk_cells()) / float(Constants.SPACE_PER_THRONG)))
+	)
 
 
 ## Drops cached walkable-cell tally when terrain, props, or buildings change footprint.
@@ -148,9 +38,9 @@ func _walk_cells() -> int:
 			continue
 		var origin = sim.spatial.chunk_origin(str(ck))
 		var tiles: PackedByteArray = sim.chunks[ck].tiles
-		for ly in Catalog.CHUNK:
-			for lx in Catalog.CHUNK:
-				var tile = int(tiles[ly * Catalog.CHUNK + lx])
+		for ly in Constants.CHUNK:
+			for lx in Constants.CHUNK:
+				var tile = int(tiles[ly * Constants.CHUNK + lx])
 				if Catalog.tile_blocks(tile):
 					continue
 				var cell = Vector2i(origin.x + lx, origin.y + ly)
@@ -163,11 +53,11 @@ func _walk_cells() -> int:
 
 ## Blocks reproduction when at slot cap, colony cap, or local crowding around the parent.
 func _space_blocks_mitosis(i: int) -> bool:
-	if sim.slot_count >= Catalog.MAX_SLOTS or sim.living >= colony_cap():
+	if sim.slot_count >= Constants.MAX_SLOTS or sim.living >= colony_cap():
 		return true
 	if (
-		_count_living_near(sim.pos_x[i], sim.pos_y[i], Catalog.LOCAL_CROWD_R)
-		>= Catalog.LOCAL_CROWD_N
+		_count_living_near(sim.pos_x[i], sim.pos_y[i], Constants.LOCAL_CROWD_R)
+		>= Constants.LOCAL_CROWD_N
 	):
 		return true
 	return false
@@ -217,8 +107,8 @@ func _span_for_feature(kind: int) -> Vector2:
 		or kind == Catalog.FEAT_STUMP
 		or kind == Catalog.FEAT_MSTUMP
 	):
-		return SMALL_FEATURE_SPAN
-	return TALL_FEATURE_SPAN
+		return Constants.SMALL_FEATURE_SPAN
+	return Constants.TALL_FEATURE_SPAN
 
 
 ## Multi-sample footing along feature height so sprites stand on solid cells.
@@ -230,12 +120,12 @@ func _stands(x: float, y: float, span: Vector2) -> bool:
 	var sy = -span.y
 	while sy < -0.5:
 		rows.append(sy)
-		sy += FOOTING_ROW_STEP
-	var step = float(Catalog.TILE)
+		sy += Constants.FOOTING_ROW_STEP
+	var step = float(Constants.TILE)
 	for sx in cols:
 		for row in rows:
-			var dcx = sx / ISO_DIV_X + row / ISO_DIV_Y
-			var dcy = row / ISO_DIV_Y - sx / ISO_DIV_X
+			var dcx = sx / Constants.ISO_DIV_X + row / Constants.ISO_DIV_Y
+			var dcy = row / Constants.ISO_DIV_Y - sx / Constants.ISO_DIV_X
 			if not sim.collision._tile_holds(x + dcx * step, y + dcy * step):
 				return false
 	return true
@@ -369,7 +259,7 @@ func _set_carry(i: int, kind: int, value: int = 0, animate: bool = true, grade: 
 		sim.drop_value[i] = 0
 		sim.drop_spawn[i] = 0
 		if animate:
-			sim.lift_t[i] = sim.LIFT_DUR
+			sim.lift_t[i] = Constants.LIFT_DUR
 			sim.dir_x[i] = 0.0
 			sim.dir_y[i] = 0.0
 		else:
@@ -382,7 +272,7 @@ func _set_carry(i: int, kind: int, value: int = 0, animate: bool = true, grade: 
 			if int(sim.drop_kind[i]) == Catalog.CARRY_NONE:
 				sim.drop_kind[i] = prev_kind
 				sim.drop_value[i] = maxi(1, prev_value)
-			sim.drop_t[i] = sim.DROP_DUR
+			sim.drop_t[i] = Constants.DROP_DUR
 			sim.dir_x[i] = 0.0
 			sim.dir_y[i] = 0.0
 		else:
@@ -430,7 +320,7 @@ func _ensure_item_counts() -> void:
 func new_game() -> void:
 	# One run only: wipe the live save and its autosave history.
 	sim.save_system.clear_saves()
-	sim.current_slot = SaveSystem.LIVE_SLOT
+	sim.current_slot = Constants.LIVE_SLOT
 	sim.ethics = []
 	sim.sandbox_mode = false
 	sim.dialogue._init_unlocks()
@@ -444,7 +334,7 @@ func new_game() -> void:
 
 
 ## Starts sandbox mode with full unlocks, chosen island tier, and stripped campaign props.
-func new_sandbox_game(tier: int = SANDBOX_DEFAULT_TIER) -> void:
+func new_sandbox_game(tier: int = Constants.SANDBOX_DEFAULT_TIER) -> void:
 	sim.save_system.clear_sandbox_save()
 	sim.current_slot = -1
 	sim.save_path = sim.save_system.sandbox_path()
@@ -452,14 +342,14 @@ func new_sandbox_game(tier: int = SANDBOX_DEFAULT_TIER) -> void:
 	sim.world_seed = randi()
 	if sim.world_seed == 0:
 		sim.world_seed = 1
-	_bootstrap_sandbox(clampi(tier, sim.SANDBOX_TIER_MIN, sim.SANDBOX_TIER_MAX))
+	_bootstrap_sandbox(clampi(tier, Constants.SANDBOX_TIER_MIN, Constants.SANDBOX_TIER_MAX))
 
 
 ## Resizes the playable island in sandbox without wiping player-placed structures.
 func set_sandbox_land_tier(tier: int) -> void:
 	if not sim.sandbox_mode:
 		return
-	var next = clampi(tier, sim.SANDBOX_TIER_MIN, sim.SANDBOX_TIER_MAX)
+	var next = clampi(tier, Constants.SANDBOX_TIER_MIN, Constants.SANDBOX_TIER_MAX)
 	if next == sim.land_tier:
 		return
 	sim.land_tier = next
@@ -536,10 +426,10 @@ func _spawn_dropped_haul(i: int, haul: int, value: int) -> void:
 		dropped_carry.grade = int(sim.carry_grade[i])
 	sim.item_physics.launch_item(
 		dropped_carry,
-		DROP_TOSS_AIR,
-		randf_range(CARRY_DROP_VZ_MIN, CARRY_DROP_VZ_MAX),
-		randf_range(-CARRY_DROP_SPREAD, CARRY_DROP_SPREAD),
-		randf_range(-CARRY_DROP_SPREAD, CARRY_DROP_SPREAD)
+		Constants.DROP_TOSS_AIR,
+		randf_range(Constants.CARRY_DROP_VZ_MIN, Constants.CARRY_DROP_VZ_MAX),
+		randf_range(-Constants.CARRY_DROP_SPREAD, Constants.CARRY_DROP_SPREAD),
+		randf_range(-Constants.CARRY_DROP_SPREAD, Constants.CARRY_DROP_SPREAD)
 	)
 
 
@@ -569,7 +459,7 @@ func _deflesh(id: int, count_use: bool) -> void:
 	var y = sim.pos_y[id]
 	var was_living = sim.state[id] == Catalog.ST_LIVING
 	var was_dead = sim.state[id] == Catalog.ST_DEAD
-	if was_dead or (was_living and sim.clean[id] < Catalog.NEED_SEEK):
+	if was_dead or (was_living and sim.clean[id] < Constants.NEED_SEEK):
 		sim.discoveries.count("dirty_kills")
 	sim.agent_tick._release_mine_job(id)
 	sim.building_sim._release_claim(id)
@@ -591,10 +481,10 @@ func _deflesh(id: int, count_use: bool) -> void:
 	var bone_it = _add_item(Catalog.ITEM_BONE, x, y, 1)
 	sim.item_physics.launch_item(
 		bone_it,
-		DROP_TOSS_AIR,
-		randf_range(BONE_DROP_VZ_MIN, BONE_DROP_VZ_MAX),
-		randf_range(-BONE_DROP_SPREAD, BONE_DROP_SPREAD),
-		randf_range(-BONE_DROP_SPREAD, BONE_DROP_SPREAD)
+		Constants.DROP_TOSS_AIR,
+		randf_range(Constants.BONE_DROP_VZ_MIN, Constants.BONE_DROP_VZ_MAX),
+		randf_range(-Constants.BONE_DROP_SPREAD, Constants.BONE_DROP_SPREAD),
+		randf_range(-Constants.BONE_DROP_SPREAD, Constants.BONE_DROP_SPREAD)
 	)
 	sim.dialogue._pop(
 		x,
@@ -602,7 +492,7 @@ func _deflesh(id: int, count_use: bool) -> void:
 		ThrongClips.frame_at("ThrongA_Deflesh", 0),
 		1.0,
 		-1,
-		float(ThrongClips.frame_count("ThrongA_Deflesh")) / DEFLESH_FPS,
+		float(ThrongClips.frame_count("ThrongA_Deflesh")) / Constants.CLIP_FPS,
 		"deflesh"
 	)
 	if was_living:
@@ -612,7 +502,7 @@ func _deflesh(id: int, count_use: bool) -> void:
 		sim.story.note("bug")
 	if count_use and sim.part_two:
 		sim.bug_uses += 1
-		if sim.bug_uses >= SWARM_BUG_USES:
+		if sim.bug_uses >= Constants.SWARM_USES:
 			sim.dialogue._grant("swarm")
 	sim.sfx_queue.append("deflesh")
 	if was_living and sim.living <= 0:
@@ -645,7 +535,13 @@ func _die_crush(i: int, x: float, y: float) -> void:
 ## Soul sprite that rises from starve/crush; not bound to the slot (dead/vacated).
 func _spawn_death_ghost(x: float, y: float) -> void:
 	sim.dialogue._pop(
-		x, y, ThrongClips.frame_at("ThrongA_Default_Ghost", 0), 1.0, -1, GHOST_POP_LIFE, "ghost"
+		x,
+		y,
+		ThrongClips.frame_at("ThrongA_Default_Ghost", 0),
+		1.0,
+		-1,
+		Constants.GHOST_POP_LIFE,
+		"ghost"
 	)
 
 
@@ -659,7 +555,7 @@ func _become_corpse(i: int, with_blood: bool = false) -> void:
 	sim.living -= 1
 	sim.dead_n += 1
 	sim.deaths_total += 1
-	sim.starve[i] = sim.CORPSE_LIFE
+	sim.starve[i] = Constants.CORPSE_LIFE
 	_ensure_agent_timers(i)
 	sim.bloody[i] = 1 if with_blood else 0
 	sim.blood_x[i] = x if with_blood else 0.0
@@ -685,18 +581,18 @@ func _become_corpse(i: int, with_blood: bool = false) -> void:
 
 ## Brief frightened react timer on nearby living agents after a violent death in radius.
 func _pulse_react_near(x: float, y: float, skip: int = -1) -> void:
-	for id in sim.spatial.query_radius(x, y, sim.REACT_KILL_R):
+	for id in sim.spatial.query_radius(x, y, Constants.REACT_KILL_R):
 		var j = int(id)
 		if j == skip or j < 0 or j >= sim.slot_count:
 			continue
 		if sim.state[j] != Catalog.ST_LIVING:
 			continue
 		_ensure_agent_timers(j)
-		sim.react_t[j] = sim.REACT_DUR
+		sim.react_t[j] = Constants.REACT_DUR
 
 
 ## Public check used by animation/logic for whether another living agent is close enough to socialize.
-func has_living_peer(i: int, radius: float = PEER_NEAR_R) -> bool:
+func has_living_peer(i: int, radius: float = Constants.PEER_NEAR_R) -> bool:
 	if i < 0 or i >= sim.slot_count or sim.state[i] != Catalog.ST_LIVING:
 		return false
 	for id in sim.spatial.query_radius(sim.pos_x[i], sim.pos_y[i], radius):
@@ -723,9 +619,9 @@ func is_mining(i: int) -> bool:
 ## All core needs at OK or better, so the agent may idly socialize instead of seeking.
 func _peer_content(i: int) -> bool:
 	return (
-		sim.fed[i] >= Catalog.NEED_OK
-		and sim.amused[i] >= Catalog.NEED_OK
-		and sim.clean[i] >= Catalog.NEED_OK
+		sim.fed[i] >= Constants.NEED_OK
+		and sim.amused[i] >= Constants.NEED_OK
+		and sim.clean[i] >= Constants.NEED_OK
 	)
 
 
@@ -757,8 +653,8 @@ func _peer_free(i: int) -> bool:
 ## Finds the closest eligible neighbor for a spontaneous talk or sing interaction.
 func _nearest_peer_partner(i: int) -> int:
 	var best = -1
-	var best_d = sim.PEER_R
-	for id in sim.spatial.query_radius(sim.pos_x[i], sim.pos_y[i], sim.PEER_R):
+	var best_d = Constants.PEER_R
+	for id in sim.spatial.query_radius(sim.pos_x[i], sim.pos_y[i], Constants.PEER_R):
 		var j = int(id)
 		if j == i or j < 0 or j >= sim.slot_count:
 			continue
@@ -778,15 +674,15 @@ func _try_peer_social(i: int) -> bool:
 	if not _peer_free(i) or not _peer_content(i) or sim.tutorial.escaping():
 		return false
 	# Sparse attempts so the colony does not freeze in chat clusters.
-	if ((sim.frame_i + i) % PEER_TRY_EVERY) != 0 or randf() > PEER_TRY_P:
+	if ((sim.frame_i + i) % Constants.PEER_TRY_EVERY) != 0 or randf() > Constants.PEER_TRY_P:
 		return false
 	var j = _nearest_peer_partner(i)
 	if j < 0:
 		return false
 	_ensure_agent_timers(j)
-	var sing = 1 if randf() < PEER_SING_P else 0
-	sim.peer_t[i] = sim.PEER_DUR
-	sim.peer_t[j] = sim.PEER_DUR
+	var sing = 1 if randf() < Constants.PEER_SING_P else 0
+	sim.peer_t[i] = Constants.PEER_DUR
+	sim.peer_t[j] = Constants.PEER_DUR
 	sim.peer_of[i] = j
 	sim.peer_of[j] = i
 	sim.peer_sing[i] = sing
@@ -821,7 +717,7 @@ func _clear_peer_social(i: int) -> void:
 
 
 ## Detects campfire features near an agent for mood, damage, or bark logic.
-func near_fire(i: int, radius: float = NEAR_FIRE_R) -> bool:
+func near_fire(i: int, radius: float = Constants.NEAR_FIRE_R) -> bool:
 	if i < 0 or i >= sim.slot_count:
 		return false
 	for feat in sim.fires:
@@ -894,7 +790,7 @@ func _vacate(i: int) -> void:
 
 
 ## Scatters rooted rock nodes with ore on the home chunk after market unlock for mining tutorial.
-func _seed_early_ore(want: int = EARLY_ORE_WANT) -> void:
+func _seed_early_ore(want: int = Constants.EARLY_ORE_WANT) -> void:
 	# Starter island stays ore-free until expansion (part-two seeds after tier grows).
 	if int(sim.land_tier) < 1:
 		return
@@ -906,25 +802,25 @@ func _seed_early_ore(want: int = EARLY_ORE_WANT) -> void:
 	if not sim.chunks.has(ck):
 		_ensure(c.x, c.y)
 	var tiles = sim.chunks[ck].tiles
-	for _try in EARLY_ORE_TRIES:
+	for _try in Constants.EARLY_ORE_TRIES:
 		if placed >= want:
 			break
-		var lx = randi() % Catalog.CHUNK
-		var ly = randi() % Catalog.CHUNK
-		var tile = int(tiles[ly * Catalog.CHUNK + lx])
+		var lx = randi() % Constants.CHUNK
+		var ly = randi() % Constants.CHUNK
+		var tile = int(tiles[ly * Constants.CHUNK + lx])
 		if tile == Catalog.TILE_VOID or tile == Catalog.TILE_WATER:
 			continue
-		var wx = float((c.x * Catalog.CHUNK + lx) * Catalog.TILE + HALF_TILE)
-		var wy = float((c.y * Catalog.CHUNK + ly) * Catalog.TILE + HALF_TILE)
+		var wx = float((c.x * Constants.CHUNK + lx) * Constants.TILE + Constants.HALF_TILE)
+		var wy = float((c.y * Constants.CHUNK + ly) * Constants.TILE + Constants.HALF_TILE)
 		if sim.collision._blocked(wx, wy):
 			continue
 		if sim.island_gen.near_spawn(wx, wy):
 			continue
-		if not _feature_at(wx, wy, EARLY_ORE_CLEAR).is_empty():
+		if not _feature_at(wx, wy, Constants.EARLY_ORE_CLEAR).is_empty():
 			continue
-		if not _building_at(wx, wy, EARLY_ORE_CLEAR).is_empty():
+		if not _building_at(wx, wy, Constants.EARLY_ORE_CLEAR).is_empty():
 			continue
-		var feat = _add_feature(Catalog.FEAT_ROCK, wx, wy, 1, EARLY_ORE_VALUE, true)
+		var feat = _add_feature(Catalog.FEAT_ROCK, wx, wy, 1, Constants.EARLY_ORE_VALUE, true)
 		if not feat.is_empty():
 			placed += 1
 
@@ -951,11 +847,11 @@ func _bootstrap_sandbox(tier: int) -> void:
 	sim.world_seed = keep
 	if sim.world_seed == 0:
 		sim.world_seed = 1
-	sim.land_tier = clampi(tier, sim.SANDBOX_TIER_MIN, sim.SANDBOX_TIER_MAX)
+	sim.land_tier = clampi(tier, Constants.SANDBOX_TIER_MIN, Constants.SANDBOX_TIER_MAX)
 	sim.dialogue._unlock_all()
-	sim.gems = sim.SANDBOX_GEMS
-	sim.gems_peak = sim.SANDBOX_GEMS
-	sim.total_gems_earned = sim.SANDBOX_GEMS
+	sim.gems = Constants.SANDBOX_GEMS
+	sim.gems_peak = Constants.SANDBOX_GEMS
+	sim.total_gems_earned = Constants.SANDBOX_GEMS
 	sim.part_two = true
 	sim.tutorial.finish()
 	sim.count_unknown = false
@@ -979,14 +875,14 @@ func _sandbox_strip_props() -> void:
 
 ## Drops the fixed falling egg item that begins the campaign before first hatch.
 func _spawn_starter_egg() -> void:
-	var it = _add_item(Catalog.ITEM_EGG, IslandGen.ISLAND_MID, IslandGen.ISLAND_MID, 0)
+	var it = _add_item(Catalog.ITEM_EGG, Constants.ISLAND_MID, Constants.ISLAND_MID, 0)
 	sim.egg_hatch.prime(it)
 	sim.sfx_queue.append("egg_fall")
 
 
 ## Drops a recover egg in the clearing after a colony wipe. The island is kept.
 func _spawn_recover_egg() -> void:
-	var it = _add_item(Catalog.ITEM_EGG, IslandGen.ISLAND_MID, IslandGen.ISLAND_MID, 0)
+	var it = _add_item(Catalog.ITEM_EGG, Constants.ISLAND_MID, Constants.ISLAND_MID, 0)
 	sim.egg_hatch.prime(it, false)
 	sim.sfx_queue.append("egg_fall")
 
@@ -1165,7 +1061,7 @@ func _push_slot(
 func _push_slot_quiet(
 	x: float, y: float, fed_v: float, fun_v: float, clean_v: float, cool_v: float
 ) -> int:
-	if sim.slot_count >= Catalog.MAX_SLOTS:
+	if sim.slot_count >= Constants.MAX_SLOTS:
 		return -1
 	var ang = randf() * TAU
 	sim.pos_x.append(x)
@@ -1178,7 +1074,7 @@ func _push_slot_quiet(
 	sim.cool.append(cool_v)
 	sim.starve.append(0.0)
 	sim.hungry_t.append(0.0)
-	sim.wander_t.append(randf_range(INITIAL_WANDER_MIN, INITIAL_WANDER_MAX))
+	sim.wander_t.append(randf_range(Constants.INITIAL_WANDER_MIN, Constants.INITIAL_WANDER_MAX))
 	sim.avoid_t.append(0.0)
 	sim.mito_t.append(0.0)
 	sim.mito_charge.append(0.0)
@@ -1268,7 +1164,7 @@ func _ensure(cx: int, cy: int) -> void:
 ## Procedural tile buffer for a chunk from biome id and special circular patches.
 func _fill_tiles(cx: int, cy: int, biome: String) -> PackedByteArray:
 	var tiles = PackedByteArray()
-	tiles.resize(Catalog.CHUNK * Catalog.CHUNK)
+	tiles.resize(Constants.CHUNK * Constants.CHUNK)
 	var base = Catalog.TILE_GRASS
 	if biome == "hills":
 		base = Catalog.TILE_DIRT
@@ -1277,18 +1173,18 @@ func _fill_tiles(cx: int, cy: int, biome: String) -> PackedByteArray:
 	for i in tiles.size():
 		tiles[i] = Catalog.TILE_VOID
 	if cx == 0 and cy == 0:
-		for ly in Catalog.CHUNK:
-			for lx in Catalog.CHUNK:
-				tiles[ly * Catalog.CHUNK + lx] = base
+		for ly in Constants.CHUNK:
+			for lx in Constants.CHUNK:
+				tiles[ly * Constants.CHUNK + lx] = base
 	elif sim.special_biomes.has(sim.spatial._ck(cx, cy)):
 		var paint = Catalog.TILE_GRASS
-		var mid = float(Catalog.CHUNK) * 0.5
-		for ly in Catalog.CHUNK:
-			for lx in Catalog.CHUNK:
+		var mid = float(Constants.CHUNK) * 0.5
+		for ly in Constants.CHUNK:
+			for lx in Constants.CHUNK:
 				var dx = float(lx) - mid
 				var dy = float(ly) - mid
-				if dx * dx + dy * dy < mid * mid * SPECIAL_PATCH_R2_FRAC:
-					tiles[ly * Catalog.CHUNK + lx] = paint
+				if dx * dx + dy * dy < mid * mid * Constants.SPECIAL_PATCH_R2_FRAC:
+					tiles[ly * Constants.CHUNK + lx] = paint
 	return tiles
 
 
@@ -1302,7 +1198,9 @@ func _feature_crowded(x: float, y: float, kind: int) -> bool:
 	if _is_mine_node(kind):
 		return false
 	var cell = sim.spatial._cell_vec(x, y)
-	var reach = TREE_CROWD_REACH if kind == Catalog.FEAT_TREE else PROP_CROWD_REACH
+	var reach = (
+		Constants.TREE_CROWD_REACH if kind == Catalog.FEAT_TREE else Constants.PROP_CROWD_REACH
+	)
 	for oy in range(-reach, reach + 1):
 		for ox in range(-reach, reach + 1):
 			if ox == 0 and oy == 0:
@@ -1322,8 +1220,8 @@ func _feature_crowded(x: float, y: float, kind: int) -> bool:
 ## Guards placement away from existing mine node footprints in neighboring cells.
 func _near_mine_node(x: float, y: float) -> bool:
 	var cell = sim.spatial._cell_vec(x, y)
-	for oy in range(-MINE_NODE_CLEAR_SPAN, MINE_NODE_CLEAR_SPAN + 1):
-		for ox in range(-MINE_NODE_CLEAR_SPAN, MINE_NODE_CLEAR_SPAN + 1):
+	for oy in range(-Constants.MINE_CLEAR_SPAN, Constants.MINE_CLEAR_SPAN + 1):
+		for ox in range(-Constants.MINE_CLEAR_SPAN, Constants.MINE_CLEAR_SPAN + 1):
 			var key = Vector2i(cell.x + ox, cell.y + oy)
 			if not sim.feature_cell.has(key):
 				continue
@@ -1345,20 +1243,20 @@ func _count_kind_on(cx: int, cy: int, kind: int) -> int:
 
 ## Low-rate roll for mega ores, fire, totem, and curer on one tile.
 func _scatter_one(cx: int, cy: int, wx: float, wy: float, lx: int, ly: int) -> void:
-	var roll = sim.spatial._rand(cx, cy, lx, ly, SALT_RARE_PROP)
+	var roll = sim.spatial._rand(cx, cy, lx, ly, Constants.SALT_RARE_PROP)
 	var allow_ore := int(sim.land_tier) >= 1
-	if allow_ore and roll < RARE_ORE_MEGA_CUT:
-		_add_feature(Catalog.FEAT_ORE_MEGA, wx, wy, 1, ORE_MEGA_VALUE, true)
-	elif allow_ore and roll < RARE_ORE_SUPER_CUT:
-		_add_feature(Catalog.FEAT_ORE_SUPER, wx, wy, 1, ORE_SUPER_VALUE, true)
-	elif allow_ore and roll < RARE_ORE_ULTRA_CUT:
-		_add_feature(Catalog.FEAT_ORE_ULTRA, wx, wy, 1, ORE_ULTRA_VALUE, true)
-	elif roll < RARE_FIRE_CUT:
+	if allow_ore and roll < Constants.RARE_ORE_MEGA_CUT:
+		_add_feature(Catalog.FEAT_ORE_MEGA, wx, wy, 1, Constants.ORE_MEGA_VALUE, true)
+	elif allow_ore and roll < Constants.RARE_ORE_SUPER_CUT:
+		_add_feature(Catalog.FEAT_ORE_SUPER, wx, wy, 1, Constants.ORE_SUPER_VALUE, true)
+	elif allow_ore and roll < Constants.RARE_ORE_ULTRA_CUT:
+		_add_feature(Catalog.FEAT_ORE_ULTRA, wx, wy, 1, Constants.ORE_ULTRA_VALUE, true)
+	elif roll < Constants.RARE_FIRE_CUT:
 		if not _add_feature(Catalog.FEAT_FIRE, wx, wy, 1, 0, true).is_empty() and sim.session_live:
 			sim.sfx_queue.append("fire_start")
-	elif roll < RARE_TOTEM_CUT:
+	elif roll < Constants.RARE_TOTEM_CUT:
 		_add_feature(Catalog.FEAT_TOTEM, wx, wy, 1, 0, true)
-	elif roll < RARE_CURER_CUT:
+	elif roll < Constants.RARE_CURER_CUT:
 		_add_feature(Catalog.FEAT_CURER, wx, wy, 1, 0, true)
 
 
@@ -1369,9 +1267,9 @@ func _scatter(cx: int, cy: int, biome: String) -> void:
 		return
 	var spec: Dictionary = sim.biome_by_id.get(biome, {})
 	var ck = sim.spatial._ck(cx, cy)
-	for ly in Catalog.CHUNK:
-		for lx in Catalog.CHUNK:
-			var tile = int(sim.chunks[ck].tiles[ly * Catalog.CHUNK + lx])
+	for ly in Constants.CHUNK:
+		for lx in Constants.CHUNK:
+			var tile = int(sim.chunks[ck].tiles[ly * Constants.CHUNK + lx])
 			if (
 				tile == Catalog.TILE_WATER
 				or tile == Catalog.TILE_MOUNTAIN
@@ -1379,29 +1277,41 @@ func _scatter(cx: int, cy: int, biome: String) -> void:
 				or tile == Catalog.TILE_VOID
 			):
 				continue
-			var wx = float((cx * Catalog.CHUNK + lx) * Catalog.TILE + HALF_TILE)
-			var wy = float((cy * Catalog.CHUNK + ly) * Catalog.TILE + HALF_TILE)
+			var wx = float((cx * Constants.CHUNK + lx) * Constants.TILE + Constants.HALF_TILE)
+			var wy = float((cy * Constants.CHUNK + ly) * Constants.TILE + Constants.HALF_TILE)
 			if not sim.collision._land_inland(wx, wy):
 				continue
 			# Jitter keeps mean density but breaks uniform grid fills.
-			var jitter_min := IslandLabTune.nest_f("trees", "jitter_min", IslandGen.JITTER_MIN)
-			var jitter_span := IslandLabTune.nest_f("trees", "jitter_span", IslandGen.JITTER_SPAN)
+			var jitter_min := IslandLabTune.nest_f("trees", "jitter_min", Constants.JITTER_MIN)
+			var jitter_span := IslandLabTune.nest_f("trees", "jitter_span", Constants.JITTER_SPAN)
 			var tree_chance = (
 				float(spec.get("tree", 0.0))
 				* (
 					jitter_min
-					+ (sim.spatial._rand(cx, cy, lx, ly, IslandGen.SALT_TREE_JITTER) * jitter_span)
+					+ (sim.spatial._rand(cx, cy, lx, ly, Constants.SALT_TREE_JITTER) * jitter_span)
 				)
 			)
-			if sim.spatial._rand(cx, cy, lx, ly, IslandGen.SALT_TREE) < tree_chance:
+			if sim.spatial._rand(cx, cy, lx, ly, Constants.SALT_TREE) < tree_chance:
 				_add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, true)
-			elif sim.spatial._rand(cx, cy, lx, ly, SALT_ORE) < float(spec.get("ore", 0.0)):
-				_add_feature(Catalog.FEAT_ROCK, wx, wy, IslandGen.ORE_ROCK_HP, 1, true)
-			elif sim.spatial._rand(cx, cy, lx, ly, SALT_ROCK) < float(spec.get("rock", 0.0)):
+			elif (
+				sim.spatial._rand(cx, cy, lx, ly, Constants.WORLD_ENTITIES_SALT_ORE)
+				< float(spec.get("ore", 0.0))
+			):
+				_add_feature(Catalog.FEAT_ROCK, wx, wy, Constants.ORE_ROCK_HP, 1, true)
+			elif (
+				sim.spatial._rand(cx, cy, lx, ly, Constants.SALT_ROCK)
+				< float(spec.get("rock", 0.0))
+			):
 				_add_feature(Catalog.FEAT_ROCK, wx, wy, 1, 0, true)
-			elif sim.spatial._rand(cx, cy, lx, ly, SALT_SUPER) < float(spec.get("super", 0.0)):
-				_add_feature(Catalog.FEAT_SUPER, wx, wy, 1, IslandGen.SUPER_NODE_ORE, true)
-			elif sim.spatial._rand(cx, cy, lx, ly, SALT_NODE) < float(spec.get("node", 0.0)):
+			elif (
+				sim.spatial._rand(cx, cy, lx, ly, Constants.SALT_SUPER)
+				< float(spec.get("super", 0.0))
+			):
+				_add_feature(Catalog.FEAT_SUPER, wx, wy, 1, Constants.SUPER_NODE_ORE, true)
+			elif (
+				sim.spatial._rand(cx, cy, lx, ly, Constants.SALT_NODE)
+				< float(spec.get("node", 0.0))
+			):
 				_add_feature(Catalog.FEAT_NODE, wx, wy, 1, 1, true)
 			else:
 				_scatter_one(cx, cy, wx, wy, lx, ly)
@@ -1521,9 +1431,9 @@ func _add_item(kind: int, x: float, y: float, value: int) -> Dictionary:
 		"rest": 0.0
 	}
 	if kind == Catalog.ITEM_BALL:
-		it.life = sim.BALL_LIFE
+		it.life = Constants.BALL_LIFE
 	if kind == Catalog.ITEM_APPLE:
-		it.bites_left = APPLE_BITES
+		it.bites_left = Constants.APPLE_BITES
 		it.bite = 0.0
 	sim.items.append(it)
 	sim.item_by_id[id] = it
@@ -1535,11 +1445,11 @@ func _add_item(kind: int, x: float, y: float, value: int) -> Dictionary:
 ## Initial periodic timer for a newly placed building of [param kind].
 func _building_start_timer(kind: int) -> float:
 	if kind == Catalog.BLD_APPLE:
-		return SimBuildingSim.APPLE_DROP_INTERVAL
+		return Constants.APPLE_DROP_INTERVAL
 	if kind == Catalog.BLD_MINE or kind == Catalog.BLD_MINE2:
-		return sim.MINE_FILL_TIME
+		return Constants.MINE_FILL_TIME
 	if kind == Catalog.BLD_FACTORY or kind == Catalog.BLD_FACTORY2:
-		return SimBuildingSim.FACTORY_IDLE_TIMER
+		return Constants.FACTORY_IDLE_TIMER
 	return 0.0
 
 
@@ -1742,7 +1652,7 @@ func _feature_at(x: float, y: float, radius: float) -> Dictionary:
 			return hit
 	var best = {}
 	var best_d = radius
-	var span := maxi(1, int(ceil(radius / float(Catalog.TILE))))
+	var span := maxi(1, int(ceil(radius / float(Constants.TILE))))
 	for oy in range(-span, span + 1):
 		for ox in range(-span, span + 1):
 			var key = Vector2i(cell.x + ox, cell.y + oy)
@@ -1752,7 +1662,7 @@ func _feature_at(x: float, y: float, radius: float) -> Dictionary:
 			if feat.is_empty() or feat.dead:
 				continue
 			var size = Catalog.footprint_for_feature(int(feat.kind))
-			var reach = radius + float(maxi(size.x, size.y) - 1) * float(Catalog.TILE) * 0.5
+			var reach = radius + float(maxi(size.x, size.y) - 1) * float(Constants.TILE) * 0.5
 			var d = sim.spatial._dist_point(x, y, float(feat.x), float(feat.y))
 			if d <= reach and d <= best_d:
 				best_d = d
@@ -1774,7 +1684,7 @@ func _building_at(x: float, y: float, radius: float) -> Dictionary:
 		if b.dead:
 			continue
 		var size = Catalog.footprint_for_building(int(b.kind))
-		var reach = radius + float(maxi(size.x, size.y) - 1) * float(Catalog.TILE) * 0.5
+		var reach = radius + float(maxi(size.x, size.y) - 1) * float(Constants.TILE) * 0.5
 		var d = sim.spatial._dist_point(x, y, float(b.x), float(b.y))
 		if d <= reach and d <= best_d:
 			best_d = d
@@ -1903,7 +1813,7 @@ func features_in_rect(rect: Rect2) -> Array:
 	var out: Array = []
 	if rect.size == Vector2.ZERO:
 		return out
-	var size = float(Catalog.TILE * Catalog.CHUNK)
+	var size = float(Constants.TILE * Constants.CHUNK)
 	var x0 = int(floor(rect.position.x / size)) - 1
 	var y0 = int(floor(rect.position.y / size)) - 1
 	var x1 = int(floor(rect.end.x / size)) + 1

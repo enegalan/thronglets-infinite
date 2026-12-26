@@ -6,23 +6,6 @@ extends Object
 
 const PATH := "res://dev/throng_tune.json"
 
-## Lowest fps the bench accepts for a clip (tuned empirically).
-const FPS_MIN := 0.5
-## Highest fps the bench accepts for a clip (tuned empirically).
-const FPS_MAX := 24.0
-## Fallback fps for clips without an FPS entry (matches ThrongClips.pick).
-const DEFAULT_FPS := 8.0
-## Smallest per-frame sprite scale the bench accepts.
-const SCALE_MIN := 0.01
-## Largest per-frame sprite scale the bench accepts.
-const SCALE_MAX := 3.0
-## Per-axis limit (world px) for per-frame offsets, applied as +/-.
-const OFFSET_MAX := 160.0
-## Rotation limit in degrees for per-frame rot, applied as +/-.
-const ROT_MAX := 180.0
-## Precision that tune values are snapped to when set, loaded or saved.
-const SNAP_STEP := 0.01
-
 ## Sampled with frame_along. They have no fps field.
 const ALONG := {
 	"ThrongA_Mitosis_Spritesheet": true,
@@ -241,39 +224,6 @@ const FRAME_OFF := {
 ## Clip -> {frame index: degrees}. Missing index means 0. One frame does not rotate the others.
 const FRAME_ROT := {}
 
-## Clip names always included in the in-game throng tune roster.
-const GAME := [
-	"ThrongA_Default",
-	"ThrongA_Default Blink",
-	"Throng_Walk_Anim_Spritesheet",
-	"Throng_WalkBack_Anim_Spritesheet",
-	"Throng_Walk_Homed_Spritesheet",
-	"ThrongA_Eat",
-	"ThrongA_Sad",
-	"ThrongA_Grumpy",
-	"ThrongA_Happy",
-	"Throng_FallInBath_Spritesheet",
-	"ThrongA_Pickaxe_Spritesheet",
-	"ThrongA_Jump_VariantA_Spritesheet",
-	"ThrongA_Roundabout_SpriteSheet",
-	"ThrongA_Mitosis_Spritesheet",
-	"ThrongA_Dead_001",
-	"ThrongA_Dead_002",
-	"ThrongA_Bones",
-	"ThrongA_Talk",
-	"ThrongA_EarWiggleLow",
-	"ThrongA_Celebrate_Spritesheet",
-	"ThrongA_Shrug",
-	"Throng_Think_Spritesheet",
-	"ThrongA_Jump_High",
-	"ThrongA_Bored_KickRock",
-	"ThrongA_Default_Ghost",
-	"Throng_Sing_Spritesheet",
-	"Throng_SingB_Spritesheet",
-	"Throng_SingC_Spritesheet",
-	"ThrongA_SingToThronglet_Spritesheet2",
-]
-
 ## Runtime throng animation tune edits not yet saved.
 static var overrides := {}
 
@@ -281,17 +231,17 @@ static var overrides := {}
 ## Clip ids flagged as gameplay animations in the bench.
 static func game_names() -> PackedStringArray:
 	var names := PackedStringArray()
-	for raw in GAME:
+	for raw in Constants.GAME:
 		var clip := str(raw)
 		if ThrongClips.has_clip(clip):
 			names.append(clip)
 	return names
 
 
-## Clip ids available in the bench but not in GAME.
+## Clip ids available in the bench but not in Constants.GAME.
 static func rest_names() -> PackedStringArray:
 	var skip := {}
-	for raw in GAME:
+	for raw in Constants.GAME:
 		skip[str(raw)] = true
 	var names := PackedStringArray()
 	for key in ThrongClips.CLIPS.keys():
@@ -343,7 +293,7 @@ static func change_count() -> int:
 ## Shipped default FPS for a throng clip.
 static func default_fps(clip: String) -> float:
 	if not FPS.has(clip):
-		return DEFAULT_FPS
+		return Constants.CLIP_FPS
 	return float(FPS[clip])
 
 
@@ -403,7 +353,11 @@ static func frame_rot(clip: String, index: int) -> float:
 
 ## Sets an FPS override on a throng clip.
 static func set_fps(clip: String, value: float) -> void:
-	_assign(clip, "fps", snappedf(clampf(value, FPS_MIN, FPS_MAX), SNAP_STEP))
+	_assign(
+		clip,
+		"fps",
+		snappedf(clampf(value, Constants.TUNE_FPS_MIN, Constants.TUNE_FPS_MAX), Constants.TUNE_SNAP)
+	)
 
 
 ## Sets per-frame scale override on a throng clip.
@@ -413,7 +367,9 @@ static func set_frame_scale(clip: String, index: int, value: float) -> void:
 	var map := default_frame_scale(clip)
 	if overrides.has(clip) and (overrides[clip] as Dictionary).has("frame_scale"):
 		map = (overrides[clip]["frame_scale"] as Dictionary).duplicate()
-	var snapped := snappedf(clampf(value, SCALE_MIN, SCALE_MAX), SNAP_STEP)
+	var snapped := snappedf(
+		clampf(value, Constants.TUNE_SCALE_MIN, Constants.TUNE_SCALE_MAX), Constants.TUNE_SNAP
+	)
 	if is_equal_approx(snapped, default_scale(clip)):
 		map.erase(str(index))
 	else:
@@ -429,8 +385,12 @@ static func set_frame_offset(clip: String, index: int, x: float, y: float) -> vo
 	if overrides.has(clip) and (overrides[clip] as Dictionary).has("frame_off"):
 		map = (overrides[clip]["frame_off"] as Dictionary).duplicate()
 	var at := Vector2(
-		snappedf(clampf(x, -OFFSET_MAX, OFFSET_MAX), SNAP_STEP),
-		snappedf(clampf(y, -OFFSET_MAX, OFFSET_MAX), SNAP_STEP)
+		snappedf(
+			clampf(x, -Constants.TUNE_OFFSET_MAX, Constants.TUNE_OFFSET_MAX), Constants.TUNE_SNAP
+		),
+		snappedf(
+			clampf(y, -Constants.TUNE_OFFSET_MAX, Constants.TUNE_OFFSET_MAX), Constants.TUNE_SNAP
+		)
 	)
 	if at.is_zero_approx():
 		map.erase(str(index))
@@ -446,7 +406,9 @@ static func set_frame_rot(clip: String, index: int, value: float) -> void:
 	var map := default_frame_rot(clip)
 	if overrides.has(clip) and (overrides[clip] as Dictionary).has("frame_rot"):
 		map = (overrides[clip]["frame_rot"] as Dictionary).duplicate()
-	var snapped := snappedf(clampf(value, -ROT_MAX, ROT_MAX), SNAP_STEP)
+	var snapped := snappedf(
+		clampf(value, -Constants.TUNE_ROT_MAX, Constants.TUNE_ROT_MAX), Constants.TUNE_SNAP
+	)
 	if is_equal_approx(snapped, 0.0):
 		map.erase(str(index))
 	else:
@@ -576,7 +538,9 @@ static func _read_value(clip: String, key: String, raw):
 		return null
 	if typeof(raw) != TYPE_FLOAT and typeof(raw) != TYPE_INT:
 		return null
-	return snappedf(clampf(float(raw), FPS_MIN, FPS_MAX), SNAP_STEP)
+	return snappedf(
+		clampf(float(raw), Constants.TUNE_FPS_MIN, Constants.TUNE_FPS_MAX), Constants.TUNE_SNAP
+	)
 
 
 ## Internal helper for throng tune tune serialization or bench rows.
@@ -667,7 +631,7 @@ static func _scale_apply(clip: String, value: Dictionary) -> String:
 		bits.append(
 			(
 				"index %d (sheet %d) = %s"
-				% [index, box.x + index, str(snappedf(float(value[raw]), SNAP_STEP))]
+				% [index, box.x + index, str(snappedf(float(value[raw]), Constants.TUNE_SNAP))]
 			)
 		)
 	var listed := "no scaled frames" if bits.is_empty() else ", ".join(bits)
@@ -694,8 +658,8 @@ static func _off_apply(clip: String, value: Dictionary) -> String:
 					% [
 						index,
 						box.x + index,
-						str(snappedf(at.x, SNAP_STEP)),
-						str(snappedf(at.y, SNAP_STEP)),
+						str(snappedf(at.x, Constants.TUNE_SNAP)),
+						str(snappedf(at.y, Constants.TUNE_SNAP)),
 					]
 				)
 			)
@@ -718,7 +682,7 @@ static func _rot_apply(clip: String, value: Dictionary) -> String:
 		bits.append(
 			(
 				"index %d (sheet %d) = %s degrees"
-				% [index, box.x + index, str(snappedf(float(value[raw]), SNAP_STEP))]
+				% [index, box.x + index, str(snappedf(float(value[raw]), Constants.TUNE_SNAP))]
 			)
 		)
 	var listed := "no rotated frames" if bits.is_empty() else ", ".join(bits)
@@ -756,7 +720,10 @@ static func _read_scale(clip: String, raw):
 		var value = raw[key]
 		if typeof(value) != TYPE_FLOAT and typeof(value) != TYPE_INT:
 			continue
-		var snapped := snappedf(clampf(float(value), SCALE_MIN, SCALE_MAX), SNAP_STEP)
+		var snapped := snappedf(
+			clampf(float(value), Constants.TUNE_SCALE_MIN, Constants.TUNE_SCALE_MAX),
+			Constants.TUNE_SNAP
+		)
 		if not is_equal_approx(snapped, base):
 			map[str(index)] = snapped
 	return map
@@ -776,8 +743,14 @@ static func _read_off(clip: String, raw):
 		if typeof(value) != TYPE_ARRAY or value.size() < 2:
 			continue
 		var at := Vector2(
-			snappedf(clampf(float(value[0]), -OFFSET_MAX, OFFSET_MAX), SNAP_STEP),
-			snappedf(clampf(float(value[1]), -OFFSET_MAX, OFFSET_MAX), SNAP_STEP)
+			snappedf(
+				clampf(float(value[0]), -Constants.TUNE_OFFSET_MAX, Constants.TUNE_OFFSET_MAX),
+				Constants.TUNE_SNAP
+			),
+			snappedf(
+				clampf(float(value[1]), -Constants.TUNE_OFFSET_MAX, Constants.TUNE_OFFSET_MAX),
+				Constants.TUNE_SNAP
+			)
 		)
 		if not at.is_zero_approx():
 			map[str(index)] = at
@@ -811,7 +784,10 @@ static func _read_rot(clip: String, raw):
 		var value = raw[key]
 		if typeof(value) != TYPE_FLOAT and typeof(value) != TYPE_INT:
 			continue
-		var snapped := snappedf(clampf(float(value), -ROT_MAX, ROT_MAX), SNAP_STEP)
+		var snapped := snappedf(
+			clampf(float(value), -Constants.TUNE_ROT_MAX, Constants.TUNE_ROT_MAX),
+			Constants.TUNE_SNAP
+		)
 		if not is_equal_approx(snapped, 0.0):
 			map[str(index)] = snapped
 	return map
@@ -847,7 +823,7 @@ static func _json_rot(value) -> Dictionary:
 	var keys: Array = raw.keys()
 	keys.sort()
 	for key in keys:
-		out[str(key)] = snappedf(float(raw[key]), SNAP_STEP)
+		out[str(key)] = snappedf(float(raw[key]), Constants.TUNE_SNAP)
 	return out
 
 
@@ -858,7 +834,7 @@ static func _json_scale(value) -> Dictionary:
 	var keys: Array = raw.keys()
 	keys.sort()
 	for key in keys:
-		out[str(key)] = snappedf(float(raw[key]), SNAP_STEP)
+		out[str(key)] = snappedf(float(raw[key]), Constants.TUNE_SNAP)
 	return out
 
 
@@ -870,7 +846,7 @@ static func _json_off(value) -> Dictionary:
 	keys.sort()
 	for key in keys:
 		var at: Vector2 = raw[key]
-		out[str(key)] = [snappedf(at.x, SNAP_STEP), snappedf(at.y, SNAP_STEP)]
+		out[str(key)] = [snappedf(at.x, Constants.TUNE_SNAP), snappedf(at.y, Constants.TUNE_SNAP)]
 	return out
 
 
@@ -882,7 +858,7 @@ static func _json_value(key: String, value):
 		return _json_scale(value)
 	if key == "frame_rot":
 		return _json_rot(value)
-	return snappedf(float(value), SNAP_STEP)
+	return snappedf(float(value), Constants.TUNE_SNAP)
 
 
 ## Internal helper for throng tune tune serialization or bench rows.

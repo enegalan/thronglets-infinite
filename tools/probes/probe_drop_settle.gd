@@ -6,14 +6,6 @@ extends SceneTree
 
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
-const SEED := 4243
-const NEED_OK := 90.0
-const HAUL_VALUE := 3
-const TICK_DT := 0.05
-## Extra ticks after the drop lands, to catch a double spawn.
-const TICK_AFTER := 20
-const CLEAR_R := 160.0
-
 
 func _init() -> void:
 	call_deferred("_run")
@@ -24,8 +16,8 @@ func _run() -> void:
 	var sim = SimScript.new()
 	sim.testing = true
 	sim.smoke_hold = true
-	sim.world_seed = SEED
-	seed(SEED)
+	sim.world_seed = Constants.PROBE_DROP_SETTLE_SEED
+	seed(Constants.PROBE_DROP_SETTLE_SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -40,10 +32,22 @@ func _run() -> void:
 
 	var mid = Vector2(256.0, 256.0)
 	for feat in sim.features:
-		if not feat.dead and mid.distance_to(Vector2(float(feat.x), float(feat.y))) < CLEAR_R:
+		if (
+			not feat.dead
+			and (
+				mid.distance_to(Vector2(float(feat.x), float(feat.y)))
+				< Constants.PROBE_DROP_SETTLE_CLEAR_R
+			)
+		):
 			feat.dead = true
 	for b in sim.buildings:
-		if not b.dead and mid.distance_to(Vector2(float(b.x), float(b.y))) < CLEAR_R:
+		if (
+			not b.dead
+			and (
+				mid.distance_to(Vector2(float(b.x), float(b.y)))
+				< Constants.PROBE_DROP_SETTLE_CLEAR_R
+			)
+		):
 			b.dead = true
 	# Keep the colony alive so corpse/deflesh cases do not end the game.
 	for n in 3:
@@ -59,17 +63,17 @@ func _run() -> void:
 		errors.append("A: drop not scheduled")
 	var guard = 0
 	while sim.drop_t[a] > 0.0 and guard < 200:
-		sim.agent_tick._tick_life(a, TICK_DT, 0.0)
+		sim.agent_tick._tick_life(a, Constants.TICK_DT, 0.0)
 		guard += 1
-	for _n in TICK_AFTER:
-		sim.agent_tick._tick_life(a, TICK_DT, 0.0)
+	for _n in Constants.TICK_AFTER:
+		sim.agent_tick._tick_life(a, Constants.TICK_DT, 0.0)
 	_expect_one(errors, "A", _ore_since(sim, mark))
 
 	# B) Corpse mid-countdown: pending drop settles before leaving the living roster.
 	var b = _spawn_hauler(sim, mid + Vector2(16.0, 0.0))
 	mark = sim.next_item_id
 	sim.world_entities._drop_carried(b)
-	sim.agent_tick._tick_life(b, TICK_DT, 0.0)
+	sim.agent_tick._tick_life(b, Constants.TICK_DT, 0.0)
 	sim.world_entities._become_corpse(b, false)
 	_expect_one(errors, "B", _ore_since(sim, mark))
 
@@ -114,7 +118,14 @@ func _run() -> void:
 
 
 func _spawn(sim, at: Vector2) -> int:
-	var id = sim.world_entities._push_slot(at.x, at.y, NEED_OK, NEED_OK, NEED_OK, 0.0)
+	var id = sim.world_entities._push_slot(
+		at.x,
+		at.y,
+		Constants.PROBE_DROP_SETTLE_NEED_OK,
+		Constants.PROBE_DROP_SETTLE_NEED_OK,
+		Constants.PROBE_DROP_SETTLE_NEED_OK,
+		0.0
+	)
 	sim.spatial._rebuild_hash()
 	return id
 
@@ -123,7 +134,7 @@ func _spawn(sim, at: Vector2) -> int:
 func _spawn_hauler(sim, at: Vector2) -> int:
 	var id = _spawn(sim, at)
 	sim.cool[id] = 999.0
-	sim.world_entities._set_carry(id, Catalog.CARRY_ORE, HAUL_VALUE, false)
+	sim.world_entities._set_carry(id, Catalog.CARRY_ORE, Constants.HAUL_VALUE, false)
 	return id
 
 
@@ -139,14 +150,14 @@ func _ore_since(sim, mark: int) -> Array:
 func _expect_one(errors: Array[String], tag: String, found: Array) -> void:
 	if found.size() != 1:
 		errors.append("%s: expected 1 ore stack, got %d" % [tag, found.size()])
-	elif int(found[0].value) != HAUL_VALUE:
-		errors.append("%s: stack value %d != %d" % [tag, int(found[0].value), HAUL_VALUE])
+	elif int(found[0].value) != Constants.HAUL_VALUE:
+		errors.append("%s: stack value %d != %d" % [tag, int(found[0].value), Constants.HAUL_VALUE])
 
 
 func _place(sim, kind: int, around: Vector2) -> Dictionary:
 	for attempt in 64:
-		var px = around.x + float((attempt % 8) - 4) * float(Catalog.TILE)
-		var py = around.y + float(int(attempt / 8) - 3) * float(Catalog.TILE)
+		var px = around.x + float((attempt % 8) - 4) * float(Constants.TILE)
+		var py = around.y + float(int(attempt / 8) - 3) * float(Constants.TILE)
 		var at = Catalog.snap_world(px, py)
 		if sim.building_sim._building_spot_free(-1, at.x, at.y, kind):
 			var b: Dictionary = sim.world_entities._add_building(kind, at.x, at.y)

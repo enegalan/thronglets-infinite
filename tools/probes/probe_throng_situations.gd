@@ -2,17 +2,6 @@ extends SceneTree
 ## Headless production-path probe: ThrongletSimServer + Main.anim_frames.frame → clip names.
 ## Run: godot --headless --path . -s res://tools/probes/probe_throng_situations.gd
 
-## Need level for a content thronglet fixture (all needs comfortably met).
-const NEED_CONTENT := 95.0
-## Peer-social attempts before the pairing check fails.
-const PEER_SOCIAL_TRIES := 40
-## Sim time sampled for far-LOD clip checks.
-const FAR_LOD_T := 0.2
-## dt (s) for single _tick_life steps in the sticky-act checks.
-const LIFE_DT := 0.05
-## act_t just above zero so one _tick_life step expires the act.
-const ACT_T_EXPIRING := 0.01
-
 ## Detached Main script instance for anim_frames without entering the scene tree.
 var main: Node2D
 
@@ -121,7 +110,13 @@ func _sample_set(i: int, times: Array) -> Dictionary:
 func _run_all() -> void:
 	print("==== 1 IDLE calm alone (no KickRock/Celebrate/Jump/Ghost) ====")
 	_reset()
-	var a := _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	var a := _spawn(
+		200.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
 	var calm_counts := _sample_set(
 		a,
 		[
@@ -159,7 +154,7 @@ func _run_all() -> void:
 	]
 	var calm_ok := true
 	for clip in calm_counts.keys():
-		if not ThrongClips.IDLE_CALM.has(clip):
+		if not Constants.IDLE_CALM.has(clip):
 			_fail("idle calm alone unexpected clip '%s'" % clip)
 			calm_ok = false
 		for b in bad_calm:
@@ -177,7 +172,13 @@ func _run_all() -> void:
 
 	print("==== 1b Far LOD idle situations (must not freeze on Default) ====")
 	_reset()
-	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	a = _spawn(
+		200.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
 	var far_calm := {}
 	for t in [0.0, 2.3, 4.6, 6.9, 9.2, 11.5, 13.8, 16.1, 18.4, 20.7]:
 		var fc: String = ThrongClips.clip_name_at(
@@ -187,7 +188,7 @@ func _run_all() -> void:
 	print("  far calm samples: %s" % str(far_calm))
 	var far_calm_ok := true
 	for clip in far_calm.keys():
-		if not ThrongClips.IDLE_CALM.has(clip):
+		if not Constants.IDLE_CALM.has(clip):
 			_fail("far idle calm unexpected '%s'" % clip)
 			far_calm_ok = false
 	if far_calm_ok and far_calm.size() >= 3:
@@ -197,27 +198,51 @@ func _run_all() -> void:
 			"far idle calm only %d clips (Default freeze?): %s" % [far_calm.size(), str(far_calm)]
 		)
 	_reset()
-	a = _spawn(200.0, 200.0, NEED_CONTENT, 10.0, NEED_CONTENT)
+	a = _spawn(
+		200.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		10.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
 	var far_bored: String = ThrongClips.clip_name_at(int(main.anim_frames.frame_lod(a, 3.0, true)))
-	_expect_pool("far idle bored", far_bored, ThrongClips.MOOD_BORED)
+	_expect_pool("far idle bored", far_bored, Constants.MOOD_BORED)
 	_reset()
-	a = _spawn(200.0, 200.0, 10.0, NEED_CONTENT, NEED_CONTENT)
+	a = _spawn(
+		200.0,
+		200.0,
+		10.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
 	var far_sad: String = ThrongClips.clip_name_at(int(main.anim_frames.frame_lod(a, 3.0, true)))
-	_expect_pool("far idle sad", far_sad, ThrongClips.MOOD_SAD)
+	_expect_pool("far idle sad", far_sad, Constants.MOOD_SAD)
 	_reset()
-	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	a = _spawn(
+		200.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
 	sim.sleep_t[a] = 2.0
 	var far_sleep: String = ThrongClips.clip_name_at(int(main.anim_frames.frame_lod(a, 1.0, true)))
-	_expect_pool("far idle sleep", far_sleep, ThrongClips.IDLE_SLEEP)
+	_expect_pool("far idle sleep", far_sleep, Constants.IDLE_SLEEP)
 
 	print("==== 2 Bored (amused low) ====")
 	_reset()
-	a = _spawn(200.0, 200.0, NEED_CONTENT, 10.0, NEED_CONTENT)
+	a = _spawn(
+		200.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		10.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
 	var bored_counts := _sample_set(a, [0.0, 1.0, 2.5, 4.0, 6.5, 9.0, 12.0, 15.0, 18.0, 22.0])
 	print("  samples: %s" % str(bored_counts))
 	var bored_ok := true
 	for clip in bored_counts.keys():
-		if not ThrongClips.MOOD_BORED.has(clip):
+		if not Constants.MOOD_BORED.has(clip):
 			_fail("bored unexpected '%s'" % clip)
 			bored_ok = false
 	if bored_ok:
@@ -225,7 +250,13 @@ func _run_all() -> void:
 
 	print("==== 3 Penned panic body ====")
 	_reset()
-	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	a = _spawn(
+		200.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
 	sim.penned_flag[a] = 1
 	var penned_counts := _sample_set(a, [0.0, 0.4, 0.9, 1.3, 2.0, 2.7, 3.5, 4.2, 5.0, 6.0])
 	print("  samples: %s" % str(penned_counts))
@@ -240,7 +271,13 @@ func _run_all() -> void:
 
 	print("==== 4 Console dialogue stare (no peer / no possessed) ====")
 	_reset()
-	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	a = _spawn(
+		200.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
 	sim.glitch_t = 0.0
 	sim.dialogue._begin_gaze()
 	if float(sim.glitch_t) > 0.0:
@@ -258,10 +295,10 @@ func _run_all() -> void:
 	print("  samples: %s" % str(stare_counts))
 	var stare_ok := true
 	for clip in stare_counts.keys():
-		if ThrongClips.TALK_PEER.has(clip) or ThrongClips.POSSESSED.has(clip):
+		if Constants.TALK_PEER.has(clip) or Constants.POSSESSED.has(clip):
 			_fail("stare got peer/possessed '%s'" % clip)
 			stare_ok = false
-		elif not ThrongClips.TALK_CONSOLE.has(clip) and not ThrongClips.TALK_REACT.has(clip):
+		elif not Constants.TALK_CONSOLE.has(clip) and not Constants.TALK_REACT.has(clip):
 			_fail("stare unexpected '%s'" % clip)
 			stare_ok = false
 	if stare_ok:
@@ -270,7 +307,7 @@ func _run_all() -> void:
 	print("==== 4b Stare + glitch → POSSESSED ====")
 	sim.glitch_t = 1.0
 	var poss := _clip(a, 1.0)
-	_expect_pool("glitch stare", poss, ThrongClips.POSSESSED)
+	_expect_pool("glitch stare", poss, Constants.POSSESSED)
 
 	print("==== 4c Stare + mood_face → may TALK_REACT ====")
 	sim.glitch_t = 0.0
@@ -279,9 +316,9 @@ func _run_all() -> void:
 	var console_hits := 0
 	for t in range(0, 40):
 		var c2 := _clip(a, float(t) * 0.25)
-		if ThrongClips.TALK_REACT.has(c2):
+		if Constants.TALK_REACT.has(c2):
 			react_hits += 1
-		elif ThrongClips.TALK_CONSOLE.has(c2):
+		elif Constants.TALK_CONSOLE.has(c2):
 			console_hits += 1
 		else:
 			_fail("mood stare unexpected '%s'" % c2)
@@ -292,7 +329,13 @@ func _run_all() -> void:
 
 	print("==== 5 Peer sing/talk vs alone ====")
 	_reset()
-	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	a = _spawn(
+		200.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
 	var alone_peer: bool = bool(sim.world_entities.has_living_peer(a))
 	if alone_peer:
 		_fail("alone should not has_living_peer")
@@ -301,39 +344,45 @@ func _run_all() -> void:
 	var alone_social := _sample_set(a, [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0])
 	var alone_bad := false
 	for clip in alone_social.keys():
-		if ThrongClips.SING_PEER.has(clip) or ThrongClips.TALK_PEER.has(clip):
+		if Constants.SING_PEER.has(clip) or Constants.TALK_PEER.has(clip):
 			_fail("alone content sang/talked peer: '%s'" % clip)
 			alone_bad = true
 	if not alone_bad:
 		_pass("alone content stays calm: %s" % str(alone_social.keys()))
 
-	var b := _spawn(220.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	var b := _spawn(
+		220.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
 	if not bool(sim.world_entities.has_living_peer(a)):
 		_fail("pair should has_living_peer (a)")
 	else:
 		_pass("pair has_living_peer=true")
 	# Without peer_t, standing content must stay calm (no fake social paint).
 	var idle_pair := _clip(a, 1.0)
-	if ThrongClips.IDLE_CALM.has(idle_pair):
+	if Constants.IDLE_CALM.has(idle_pair):
 		_pass("pair without peer_t stays IDLE_CALM: %s" % idle_pair)
 	else:
 		_fail("pair without peer_t → '%s'" % idle_pair)
 	# Real social beat: pair, face, talk/sing.
-	sim.peer_t[a] = float(sim.PEER_DUR)
-	sim.peer_t[b] = float(sim.PEER_DUR)
+	sim.peer_t[a] = float(Constants.PEER_DUR)
+	sim.peer_t[b] = float(Constants.PEER_DUR)
 	sim.peer_of[a] = b
 	sim.peer_of[b] = a
 	sim.peer_sing[a] = 0
 	sim.peer_sing[b] = 0
 	var talk_c := _clip(a, 0.4)
-	if ThrongClips.TALK_PEER.has(talk_c):
+	if Constants.TALK_PEER.has(talk_c):
 		_pass("peer_t talk → TALK_PEER: %s" % talk_c)
 	else:
 		_fail("peer_t talk → '%s'" % talk_c)
 	sim.peer_sing[a] = 1
 	sim.peer_sing[b] = 1
 	var sing_c := _clip(a, 0.4)
-	if ThrongClips.SING_PEER.has(sing_c):
+	if Constants.SING_PEER.has(sing_c):
 		_pass("peer_t sing → SING_PEER: %s" % sing_c)
 	else:
 		_fail("peer_t sing → '%s'" % sing_c)
@@ -345,12 +394,24 @@ func _run_all() -> void:
 		_fail("peer social should face opposite (flip a=%.0f b=%.0f)" % [flip_a, flip_b])
 	# _try_peer_social must pair two free content agents.
 	_reset()
-	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
-	b = _spawn(210.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
-	sim.frame_i = SimWorldEntities.PEER_TRY_EVERY  # peer-social gate passes when a==0
+	a = _spawn(
+		200.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
+	b = _spawn(
+		210.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
+	sim.frame_i = Constants.PEER_TRY_EVERY  # peer-social gate passes when a==0
 	var started := false
-	for _attempt in PEER_SOCIAL_TRIES:
-		sim.frame_i = SimWorldEntities.PEER_TRY_EVERY * (_attempt + 1)
+	for _attempt in Constants.PEER_SOCIAL_TRIES:
+		sim.frame_i = Constants.PEER_TRY_EVERY * (_attempt + 1)
 		if bool(sim.world_entities._try_peer_social(a)):
 			started = true
 			break
@@ -371,7 +432,13 @@ func _run_all() -> void:
 
 	print("==== 6 Unlock celebrate seq + post-eat calm ====")
 	_reset()
-	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	a = _spawn(
+		200.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
 	var granted: bool = bool(sim.dialogue._grant("probe_unlock_key", false))
 	if not granted and not sim.cinematic_seq.active():
 		sim.cinematic_seq.start("unlock_celebrate")
@@ -428,15 +495,27 @@ func _run_all() -> void:
 	sim.clean[a] = 100.0
 	# Video post-bite: Happy stand (t068-03), not Celebrate / Rotund.
 	var after_eat := _clip(a, 0.2)
-	if after_eat == "ThrongA_Happy" or after_eat in ThrongClips.IDLE_CALM:
+	if after_eat == "ThrongA_Happy" or after_eat in Constants.IDLE_CALM:
 		_pass("post-eat → calm/Happy ('%s')" % after_eat)
 	else:
 		_fail("post-eat → '%s' expected Happy/IDLE_CALM" % after_eat)
 
 	print("==== 7 Death react + near fire ====")
 	_reset()
-	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
-	b = _spawn(220.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	a = _spawn(
+		200.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
+	b = _spawn(
+		220.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
 	sim.world_entities._pulse_react_near(200.0, 200.0, -1)
 	if float(sim.react_t[a]) <= 0.0 and float(sim.react_t[b]) <= 0.0:
 		_fail("react_t not pulsed on neighbors")
@@ -463,7 +542,13 @@ func _run_all() -> void:
 
 	print("==== 8 Walks: homed / happy / sad / carry ====")
 	_reset()
-	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	a = _spawn(
+		200.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
 	sim.dir_x[a] = 1.0
 	sim.dir_y[a] = 0.0
 	sim.blds_home = [{"dead": false, "x": 200.0, "y": 200.0, "kind": Catalog.BLD_DWELL}]
@@ -488,7 +573,7 @@ func _run_all() -> void:
 		_pass("hungry walk → Sad_Walk")
 	else:
 		_fail("hungry walk → '%s' expected Sad_Walk" % sad_w)
-	sim.fed[a] = NEED_CONTENT
+	sim.fed[a] = Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
 	sim.carry[a] = Catalog.CARRY_ORE
 	var haul := _clip(a, 1.0)
 	if haul == "ThrongA_LiftPropWalk":
@@ -504,15 +589,33 @@ func _run_all() -> void:
 
 	print("==== 9 Sleep ====")
 	_reset()
-	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
-	sim.sleep_t[a] = float(sim.SLEEP_DUR)
+	a = _spawn(
+		200.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
+	sim.sleep_t[a] = float(Constants.SLEEP_DUR)
 	var sleep_c := _clip(a, 1.0)
-	_expect_pool("sleep", sleep_c, ThrongClips.IDLE_SLEEP)
+	_expect_pool("sleep", sleep_c, Constants.IDLE_SLEEP)
 
 	print("==== 10 Invariants: held stable + no pool-mix criticals ====")
 	_reset()
-	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
-	_spawn(210.0, 205.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	a = _spawn(
+		200.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
+	_spawn(
+		210.0,
+		205.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
 	sim.dir_x[a] = 1.0
 	sim.penned_flag[a] = 1
 	if not bool(sim.player_tools.grab_thronglet(a)):
@@ -547,7 +650,13 @@ func _run_all() -> void:
 
 	print("==== 11 Far LOD + sticky acts (Eat-class drop) ====")
 	_reset()
-	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	a = _spawn(
+		200.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
 	var far_cases := [
 		{"act": sim.ACT_EAT, "want": "ThrongA_Eat", "label": "far ACT_EAT"},
 		{"act": sim.ACT_WASH, "want": "ThrongA_Happy", "label": "far ACT_WASH"},
@@ -565,7 +674,7 @@ func _run_all() -> void:
 		sim.dir_y[a] = 0.0
 		sim.carry[a] = Catalog.CARRY_NONE
 		var far_clip: String = ThrongClips.clip_name_at(
-			int(main.anim_frames.frame_lod(a, FAR_LOD_T, true))
+			int(main.anim_frames.frame_lod(a, Constants.FAR_LOD_T, true))
 		)
 		if far_clip == str(case.want):
 			_pass("%s → %s" % [case.label, far_clip])
@@ -575,7 +684,7 @@ func _run_all() -> void:
 	sim.carry[a] = Catalog.CARRY_ORE
 	sim.dir_x[a] = 1.0
 	var far_haul: String = ThrongClips.clip_name_at(
-		int(main.anim_frames.frame_lod(a, FAR_LOD_T, true))
+		int(main.anim_frames.frame_lod(a, Constants.FAR_LOD_T, true))
 	)
 	if far_haul == "ThrongA_LiftPropWalk":
 		_pass("far carry → LiftPropWalk")
@@ -586,7 +695,7 @@ func _run_all() -> void:
 	sim.cinematic_seq.start("unlock_celebrate")
 	sim.cinematic_seq.advance()
 	var far_cel: String = ThrongClips.clip_name_at(
-		int(main.anim_frames.frame_lod(a, FAR_LOD_T, true))
+		int(main.anim_frames.frame_lod(a, Constants.FAR_LOD_T, true))
 	)
 	if far_cel == "ThrongA_Celebrate_Spritesheet":
 		_pass("far celebrate seq → Celebrate")
@@ -595,7 +704,7 @@ func _run_all() -> void:
 	sim.cinematic_seq.clear()
 	sim.penned_flag[a] = 1
 	var far_pen: String = ThrongClips.clip_name_at(
-		int(main.anim_frames.frame_lod(a, FAR_LOD_T, true))
+		int(main.anim_frames.frame_lod(a, Constants.FAR_LOD_T, true))
 	)
 	if far_pen == "ThrongA_PanicRun":
 		_pass("far penned → PanicRun")
@@ -603,21 +712,27 @@ func _run_all() -> void:
 		_fail("far penned → '%s'" % far_pen)
 	# Sticky: act_t expiry must not wipe WORK while mine_job is set.
 	_reset()
-	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	a = _spawn(
+		200.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
 	sim.act[a] = sim.ACT_WORK
-	sim.act_t[a] = ACT_T_EXPIRING
+	sim.act_t[a] = Constants.ACT_T_EXPIRING
 	if a < sim.mine_job.size():
 		sim.mine_job[a] = 1
-	sim.agent_tick._tick_life(a, LIFE_DT, 1.0)
+	sim.agent_tick._tick_life(a, Constants.LIFE_DT, 1.0)
 	if int(sim.act[a]) == int(sim.ACT_WORK):
 		_pass("sticky ACT_WORK survives act_t expiry with mine_job")
 	else:
 		_fail("sticky ACT_WORK cleared to %d" % int(sim.act[a]))
 	sim.act[a] = sim.ACT_PLAY
-	sim.act_t[a] = ACT_T_EXPIRING
+	sim.act_t[a] = Constants.ACT_T_EXPIRING
 	if a < sim.link_ball.size():
 		sim.link_ball[a] = 99
-	sim.agent_tick._tick_life(a, LIFE_DT, 1.0)
+	sim.agent_tick._tick_life(a, Constants.LIFE_DT, 1.0)
 	if int(sim.act[a]) == int(sim.ACT_PLAY):
 		_pass("sticky ACT_PLAY survives act_t expiry with link_ball")
 	else:
@@ -625,7 +740,13 @@ func _run_all() -> void:
 
 	print("==== 12 DropProp / mine Twiddle ====")
 	_reset()
-	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	a = _spawn(
+		200.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
 	sim.carry[a] = Catalog.CARRY_ORE
 	sim.carry_value[a] = 1
 	sim.world_entities._set_carry(a, Catalog.CARRY_NONE)
@@ -642,7 +763,13 @@ func _run_all() -> void:
 	sim.cheer_t[a] = 0.0
 	# Mine guest: Pickaxe swing then Twiddle wait.
 	_reset()
-	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	a = _spawn(
+		200.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
 	var mine := {
 		"id": 9001,
 		"kind": Catalog.BLD_MINE,
@@ -663,7 +790,7 @@ func _run_all() -> void:
 	else:
 		_pass("is_mining true for mine guest")
 	var swing_t := 0.1
-	var wait_t = float(sim.MINE_SWING_T) + 0.05
+	var wait_t = float(Constants.MINE_SWING_T) + 0.05
 	var swing_c := _clip(a, swing_t)
 	var wait_c := _clip(a, wait_t)
 	if swing_c == "ThrongA_Pickaxe_Spritesheet":
@@ -677,7 +804,13 @@ func _run_all() -> void:
 
 	print("==== 13 Cinematic seq hold + who ====")
 	_reset()
-	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	a = _spawn(
+		200.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
 	if not sim.cinematic_seq.start("_probe_hold"):
 		_fail("start _probe_hold failed")
 	else:
@@ -700,8 +833,20 @@ func _run_all() -> void:
 		_fail("manual advance → '%s'" % hold1)
 	sim.cinematic_seq.clear()
 	_reset()
-	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
-	var other := _spawn(220.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	a = _spawn(
+		200.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
+	var other := _spawn(
+		220.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
 	sim.cinematic_seq.start("_probe_who", a)
 	var who_a := _clip(a, 0.1)
 	var who_other := _clip(other, 0.1)
@@ -711,7 +856,7 @@ func _run_all() -> void:
 		_fail("who:speaker speaker → '%s'" % who_a)
 	if (
 		who_other != "ThrongA_Sad"
-		and (who_other == "ThrongA_Happy" or who_other in ThrongClips.IDLE_CALM)
+		and (who_other == "ThrongA_Happy" or who_other in Constants.IDLE_CALM)
 	):
 		_pass("who:speaker → other idle ('%s')" % who_other)
 	else:
@@ -733,7 +878,13 @@ func _run_all() -> void:
 	else:
 		_fail("who:int probe skipped (first spawn id=%d, need 0)" % a)
 	_reset()
-	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	a = _spawn(
+		200.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
 	sim.cinematic_seq.start("_probe_hold")
 	var hold_f0: int = int(main.anim_frames.frame(a, 0.0))
 	sim.cinematic_seq.tick(0.3)
@@ -770,7 +921,13 @@ func _run_all() -> void:
 		)
 	sim.cinematic_seq.clear()
 	_reset()
-	a = _spawn(200.0, 200.0, NEED_CONTENT, NEED_CONTENT, NEED_CONTENT)
+	a = _spawn(
+		200.0,
+		200.0,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT,
+		Constants.PROBE_THRONG_SITUATIONS_NEED_CONTENT
+	)
 	var move_from := Vector2(sim.pos_x[a], sim.pos_y[a])
 	sim.cinematic_seq.start("_probe_move", a)
 	if not sim.cinematic_seq.owns(a):
@@ -812,7 +969,7 @@ func _run_all() -> void:
 	]
 	sim.cinematic_seq.start("_probe_face", a)
 	sim.cinematic_seq.tick(0.05)
-	sim.agent_tick._tick_life(a, LIFE_DT, 1.0)
+	sim.agent_tick._tick_life(a, Constants.LIFE_DT, 1.0)
 	if is_equal_approx(sim.dir_x[a], -1.0) and is_equal_approx(sim.dir_y[a], 0.0):
 		_pass("beat face left sets dir")
 	else:

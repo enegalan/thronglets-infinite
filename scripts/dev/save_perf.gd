@@ -3,23 +3,12 @@ extends Node
 # Load the player's live save and measure real-path FPS (full Main._process).
 # CLI: godot --path . -- --save-perf [--save-slot=0] [--perf-seconds=3]
 
-## Default sampling duration per zoom case for save perf.
-const DEFAULT_SECONDS := 3.0
-## Delay after load before FPS measurement starts.
-const WARMUP_SECONDS := 1.5
-## Seconds skipped at the start of each zoom case so camera settle does not poison fps_min.
-const SETTLE_SKIP_SECONDS := 0.5
-## Process exit code when the save slot fails to load.
-const LOAD_FAIL_EXIT_CODE := 2
-## Max living agents averaged for the camera focus centroid.
-const FOCUS_SAMPLE_MAX := 64
-
 ## Main host running the full _process path under test.
 var main = null
 ## Save slot index to load via --save-slot.
 var slot := 0
 ## Seconds to sample each zoom case after warmup.
-var sample_seconds := DEFAULT_SECONDS
+var sample_seconds := Constants.SAVE_PERF_DEFAULT_SECONDS
 ## Harness phase: boot, warmup, sample, or quit.
 var phase := "boot"
 ## Elapsed time within the current save-perf phase.
@@ -55,7 +44,7 @@ func setup(host) -> void:
 	main = host
 	var args := OS.get_cmdline_user_args()
 	slot = int(_arg(args, "--save-slot", "0"))
-	sample_seconds = float(_arg(args, "--perf-seconds", str(DEFAULT_SECONDS)))
+	sample_seconds = float(_arg(args, "--perf-seconds", str(Constants.SAVE_PERF_DEFAULT_SECONDS)))
 	zoom_cases = [
 		{"name": "zoom_mid", "zoom": 2.0},
 		{"name": "zoom_out", "zoom": 0.55},
@@ -90,10 +79,10 @@ func tick(delta: float) -> void:
 			_boot()
 		"warmup":
 			phase_t += delta
-			if phase_t >= WARMUP_SECONDS:
+			if phase_t >= Constants.SAVE_PERF_WARMUP_SECONDS:
 				_begin_case(0)
 		"sample":
-			if phase_t >= SETTLE_SKIP_SECONDS:
+			if phase_t >= Constants.SETTLE_SKIP_SECONDS:
 				samples.append(float(Engine.get_frames_per_second()))
 				frame_ms_samples.append(frame_ms)
 				sync_ms_samples.append(sync_ms)
@@ -128,7 +117,7 @@ func _boot() -> void:
 				"SAVE PERF failed to load slot %s path=%s" % [slot, sim.save_system.slot_path(slot)]
 			)
 			done = true
-			get_tree().quit(LOAD_FAIL_EXIT_CODE)
+			get_tree().quit(Constants.LOAD_FAIL_EXIT_CODE)
 			return
 		sim.session_live = true
 		sim.testing = true
@@ -152,16 +141,16 @@ func _boot() -> void:
 		for i in sim.slot_count:
 			if sim.state[i] != Catalog.ST_LIVING:
 				continue
-			if sim.fed[i] < Catalog.NEED_HUNGRY:
+			if sim.fed[i] < Constants.NEED_HUNGRY:
 				n_hungry += 1
-			if sim.clean[i] < Catalog.NEED_SEEK:
+			if sim.clean[i] < Constants.NEED_SEEK:
 				n_dirty += 1
-			if sim.amused[i] < Catalog.NEED_FUN:
+			if sim.amused[i] < Constants.NEED_FUN:
 				n_bored += 1
 			if (
-				sim.fed[i] >= Catalog.NEED_OK
-				and sim.amused[i] >= Catalog.NEED_OK
-				and sim.clean[i] >= Catalog.NEED_OK
+				sim.fed[i] >= Constants.NEED_OK
+				and sim.amused[i] >= Constants.NEED_OK
+				and sim.clean[i] >= Constants.NEED_OK
 			):
 				n_ready += 1
 			if sim.carry[i] != Catalog.CARRY_NONE:
@@ -217,7 +206,7 @@ func _living_focus(sim) -> Vector2:
 		sx += sim.pos_x[i]
 		sy += sim.pos_y[i]
 		n += 1
-		if n >= FOCUS_SAMPLE_MAX:
+		if n >= Constants.FOCUS_SAMPLE_MAX:
 			break
 	if n <= 0:
 		return Vector2(256, 256)

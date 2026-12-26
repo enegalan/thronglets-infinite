@@ -14,13 +14,6 @@ const PerfBenchScript := preload("res://scripts/dev/perf_bench.gd")
 const SavePerfScript := preload("res://scripts/dev/save_perf.gd")
 const PickZoomReproScript := preload("res://scripts/dev/pick_zoom_repro.gd")
 
-## Camera zoom used by the screenshot harness.
-const SHOT_ZOOM := 3.0
-## Thronglets spawned by the F8 debug hotkey.
-const DEBUG_SPAWN_COUNT := 10000
-## Microseconds to milliseconds for perf timing metas.
-const USEC_TO_MS := 0.001
-
 ## Main scene node this client drives.
 var host: Node2D
 ## Screenshot harness (only ticks in shot test mode).
@@ -65,10 +58,10 @@ func start() -> bool:
 	if ThrongletSimServer.testing:
 		host.in_title = false
 		if dev.shot_tutorial:
-			host.cam_rig.focus_world(host.WORLD_HOME)
+			host.cam_rig.focus_world(Constants.WORLD_HOME)
 		elif dev.shot_mode:
-			host.cam_rig.set_zoom(SHOT_ZOOM)
-			host.cam_rig.focus_world(host.WORLD_HOME)
+			host.cam_rig.set_zoom(Constants.SHOT_ZOOM)
+			host.cam_rig.focus_world(Constants.WORLD_HOME)
 			if host.ui != null:
 				host.ui.visible = false
 		elif dev.save_perf_mode:
@@ -145,7 +138,9 @@ func bench_input(event: InputEvent) -> void:
 
 ## F8: cheat-spawn a large population at the camera for stress tests.
 func debug_spawn() -> void:
-	_dev().harness.debug_spawn(DEBUG_SPAWN_COUNT, host.cam_rig.from_iso(host.camera.position))
+	_dev().harness.debug_spawn(
+		Constants.DEBUG_SPAWN_COUNT, host.cam_rig.from_iso(host.camera.position)
+	)
 
 
 ## Open DevBench: pause sim, blank the play view, and take over input.
@@ -182,11 +177,11 @@ func _process_perf(delta: float) -> void:
 		host.world_boot.sync_water_animation(host, host.anim_time)
 	var view: Rect2 = host.cam_rig.world_view()
 	sim.view_rect = view
-	sim.spatial.explore_rect(view.grow(host.EXPLORE_MARGIN))
+	sim.spatial.explore_rect(view.grow(Constants.EXPLORE_MARGIN))
 	host.world_boot.sync_world(host, host.cam_rig)
 	var t0 := Time.get_ticks_usec()
 	host.world_actor_sync.sync()
-	host.set_meta("perf_sync_ms", float(Time.get_ticks_usec() - t0) * USEC_TO_MS)
+	host.set_meta("perf_sync_ms", float(Time.get_ticks_usec() - t0) * Constants.USEC_TO_MS)
 	host.placement_overlay.sync_place_mark()
 	host._sync_hud(delta)
 	host.world_marks_ui.sync_need_bars()
@@ -203,14 +198,14 @@ func _process_save_perf(delta: float) -> void:
 	host.cam_rig.move(delta, true, false)
 	var view: Rect2 = host.cam_rig.world_view()
 	sim.view_rect = view
-	sim.spatial.explore_rect(view.grow(host.EXPLORE_MARGIN))
+	sim.spatial.explore_rect(view.grow(Constants.EXPLORE_MARGIN))
 	var tw := Time.get_ticks_usec()
 	host.world_boot.sync_world(host, host.cam_rig)
-	host.set_meta("save_perf_world_ms", float(Time.get_ticks_usec() - tw) * USEC_TO_MS)
+	host.set_meta("save_perf_world_ms", float(Time.get_ticks_usec() - tw) * Constants.USEC_TO_MS)
 	host.placement_overlay.sync_charge_mark(delta)
 	var ts := Time.get_ticks_usec()
 	host.world_actor_sync.sync()
-	host.set_meta("save_perf_sync_ms", float(Time.get_ticks_usec() - ts) * USEC_TO_MS)
+	host.set_meta("save_perf_sync_ms", float(Time.get_ticks_usec() - ts) * Constants.USEC_TO_MS)
 	host.placement_overlay.sync_place_mark()
 	host._sync_hud(delta)
 	host.world_marks_ui.sync_need_bars()

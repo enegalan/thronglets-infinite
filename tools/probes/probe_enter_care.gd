@@ -5,15 +5,6 @@ extends SceneTree
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
-## Fixed world / RNG seed so the probe is reproducible.
-const SEED := 4242
-## Fixed sim step (s): 30 fps.
-const DT := 1.0 / 30.0
-## Frames simulated (12 s at DT).
-const RUN_FRAMES := 360
-## Frames between progress log lines.
-const LOG_EVERY := 30
-
 
 ## Defers probe execution until the SceneTree root is ready.
 func _init() -> void:
@@ -25,8 +16,8 @@ func _run() -> void:
 	var sim = SimScript.new()
 	sim.testing = true
 	sim.smoke_hold = true
-	sim.world_seed = SEED
-	seed(SEED)
+	sim.world_seed = Constants.PROBE_ENTER_CARE_SEED
+	seed(Constants.PROBE_ENTER_CARE_SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -81,25 +72,25 @@ func _run() -> void:
 	)
 	var bathed = false
 	var rode = false
-	for frame in RUN_FRAMES:
+	for frame in Constants.PROBE_ENTER_CARE_RUN_FRAMES:
 		sim.modal = {}
 		sim.talk_pending = {}
 		sim.gaze_queue.clear()
 		if sim.frozen:
 			sim.dialogue._restore_gaze()
 			sim.frozen = false
-		sim._step(DT)
+		sim._step(Constants.PROBE_ENTER_CARE_DT)
 		var seat = sim.building_sim.seat_of(dirty_id)
 		if not seat.is_empty() and float(seat.get("bath_t", -1.0)) >= 0.0:
 			bathed = true
 		if not sim.building_sim.ride_of(fun_id).is_empty():
 			rode = true
-		if frame % LOG_EVERY == 0:
+		if frame % Constants.PROBE_ENTER_CARE_LOG_EVERY == 0:
 			print(
 				(
 					"SHOT t=%.1f dirty act=%d clean=%.0f bath=%s | fun act=%d amused=%.0f ride=%s"
 					% [
-						float(frame) * DT,
+						float(frame) * Constants.PROBE_ENTER_CARE_DT,
 						int(sim.act[dirty_id]),
 						sim.clean[dirty_id],
 						str(bathed),
@@ -119,8 +110,8 @@ func _run() -> void:
 ## Places a building kind near a world point and returns the slot dict.
 func _place(sim, kind: int, around: Vector2) -> Dictionary:
 	for attempt in 48:
-		var px = around.x + float((attempt % 8) - 4) * float(Catalog.TILE)
-		var py = around.y + float(int(attempt / 8) - 2) * float(Catalog.TILE)
+		var px = around.x + float((attempt % 8) - 4) * float(Constants.TILE)
+		var py = around.y + float(int(attempt / 8) - 2) * float(Constants.TILE)
 		var at = Catalog.snap_world(px, py)
 		if sim.building_sim._building_spot_free(-1, at.x, at.y, kind):
 			var b: Dictionary = sim.world_entities._add_building(kind, at.x, at.y)

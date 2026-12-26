@@ -6,9 +6,6 @@ extends RefCounted
 
 const LabFloat := preload("res://scripts/dev/lab_float.gd")
 
-## Default gap between rail right edge and bar left edge.
-const GAP := 8.0
-
 
 ## Pins rail + bar width; bar height is fitted deferred to wrapped content.
 ## config keys: margin, gap, rail_frac, rail_min, rail_max, rail_width,
@@ -18,7 +15,7 @@ static func apply(root: Control, rail: Control, bar: Control, config: Dictionary
 		return
 	var view: Vector2 = _view_size(root)
 	var margin := float(config.get("margin", 4.0))
-	var gap := float(config.get("gap", GAP))
+	var gap := float(config.get("gap", Constants.GAP))
 	var rail_w := _rail_width(view.x, config)
 	var max_h := _bar_max_h(view.y, margin, config)
 	var min_h := float(config.get("bar_min", 110.0))

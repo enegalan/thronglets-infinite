@@ -29,5 +29,5 @@ static func upset(sim) -> void:
 
 ## Queues the start cue for a body clip, if any (sing pools → SING).
 static func for_clip(sim, clip: String) -> void:
-	if ThrongClips.BARK_SING.has(clip) or ThrongClips.SING_PEER.has(clip):
+	if Constants.BARK_SING.has(clip) or Constants.SING_PEER.has(clip):
 		sing(sim)

@@ -5,46 +5,9 @@ const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
 const DialogueBook := preload("res://scripts/data/dialogue/dialogue_book.gd")
 const CHOICE_SCENE := preload("res://scenes/hud/ConsoleChoice.tscn")
-## Console frame border thickness (px).
-const CONSOLE_EDGE := 2.0
-## Corner glyph size limits (px) and fraction of slot height (tuned visually).
-const CORNER_GLYPH_MAX := 36.0
-const CORNER_GLYPH_MIN := 14.0
-const CORNER_GLYPH_HEIGHT_FRAC := 0.42
-## Minimum inner height for swirl and side-glyph strips (px).
-const CONSOLE_MIN_INNER := 8.0
-## Side-glyph border inset when the strip has no "edge" meta (px).
-const SIDE_GLYPH_EDGE_FALLBACK := 3.0
-## Vertical position (0-1) of the swirl line in the log panel (pattern 0).
-const SWIRL_LINE_ALONG := 0.55
-## Swirl line strip height (px).
-const SWIRL_LINE_H := 4.0
-## Milliseconds per corner glyph animation frame.
-const GLYPH_FRAME_MS := 160.0
 
-## Gaze portrait size when a face is shown (px).
-const GAZE_FACE_SIZE := Vector2(72, 72)
-## Green console text and choice ink.
-const CONSOLE_TEXT_INK := Color(0.22, 0.86, 0.28)
-## Ink of the player's answers echoed in the console log.
-const CONSOLE_INPUT_INK := Color(0.6, 0.6, 0.6)
 ## Start of a console row that echoes the player's answer (DialogueBook writes them).
 const PLAYER_INPUT_MARK := ">> input"
-## Choice button text padding (px), left side clears the corner glyphs.
-const CHOICE_PAD_LEFT := 32
-const CHOICE_PAD_RIGHT := 22
-const CHOICE_PAD_TOP := 10
-const CHOICE_PAD_BOTTOM := 8
-## Font size for console text and choices.
-const CONSOLE_FONT_SIZE := 16
-## Smallest font a long answer shrinks to so it fits its button.
-const CHOICE_FONT_MIN := 11
-## Top and bottom padding of an answer that still does not fit at CHOICE_FONT_MIN.
-const CHOICE_PAD_TIGHT := 2
-## Characters revealed per sync by the console typewriter.
-const CONSOLE_CHARS_PER_TICK := 4
-## Half-period of the blinking tap underscore (seconds).
-const TAP_BLINK_HALF := 0.4
 
 ## Main host exposing gaze panels, console glyphs, UI assets, and media cues.
 var host: Node2D
@@ -157,7 +120,10 @@ func _wants_story_panel(modal: Dictionary) -> bool:
 
 ## Sizes corner glyphs to slot height.
 func fit_corner_glyphs(panel: Control, height: float) -> void:
-	var size := minf(CORNER_GLYPH_MAX, maxf(CORNER_GLYPH_MIN, height * CORNER_GLYPH_HEIGHT_FRAC))
+	var size := minf(
+		Constants.CORNER_GLYPH_MAX,
+		maxf(Constants.CORNER_GLYPH_MIN, height * Constants.CORNER_GLYPH_HEIGHT_FRAC)
+	)
 	for child in panel.get_children():
 		var glyph := child as TextureRect
 		if glyph == null or not str(glyph.name).begins_with("corner_"):
@@ -194,19 +160,21 @@ func fit_console_art(panel: Control, panel_h: float, slot_h: float) -> void:
 ## Positions swirl textures within the console panel.
 func fit_swirls(panel: Control, panel_h: float, slot_h: float, slide: float) -> void:
 	var pattern := int(panel.get_meta("pattern", 0))
-	var edge := CONSOLE_EDGE
-	var inner := maxf(CONSOLE_MIN_INNER, panel_h - edge * 2.0)
+	var edge := Constants.CONSOLE_EDGE
+	var inner := maxf(Constants.CONSOLE_MIN_INNER, panel_h - edge * 2.0)
 	for child in panel.get_children():
 		var rect := child as TextureRect
 		if rect == null or not str(rect.name).begins_with("swirl_"):
 			continue
 		if str(rect.name) == "swirl_line":
-			var along := SWIRL_LINE_ALONG if pattern == 0 else float((pattern - 1) % 3) / 2.0
-			var y := edge + maxf(0.0, slot_h - edge * 2.0 - SWIRL_LINE_H) * along
+			var along := (
+				Constants.SWIRL_LINE_ALONG if pattern == 0 else float((pattern - 1) % 3) / 2.0
+			)
+			var y := edge + maxf(0.0, slot_h - edge * 2.0 - Constants.SWIRL_LINE_H) * along
 			rect.offset_left = edge
 			rect.offset_right = -edge
 			rect.offset_top = y
-			rect.offset_bottom = y + SWIRL_LINE_H
+			rect.offset_bottom = y + Constants.SWIRL_LINE_H
 			continue
 		var tex := rect.texture
 		if tex == null or tex.get_height() <= 0:
@@ -233,8 +201,8 @@ func fit_side_glyphs(
 		var tex := strip.texture
 		if tex == null or tex.get_height() <= 0:
 			continue
-		var edge := float(strip.get_meta("edge", SIDE_GLYPH_EDGE_FALLBACK))
-		var inner := maxf(CONSOLE_MIN_INNER, height - edge * 2.0)
+		var edge := float(strip.get_meta("edge", Constants.SIDE_GLYPH_EDGE_FALLBACK))
+		var inner := maxf(Constants.CONSOLE_MIN_INNER, height - edge * 2.0)
 		var width := inner * float(tex.get_width()) / float(tex.get_height())
 		var shift := shift_l if str(strip.name).ends_with("_l") else shift_r
 		strip.offset_top = edge - shift * inner
@@ -329,7 +297,9 @@ func sync_gaze() -> void:
 		var line_talk: bool = sim.modal.has("lines")
 		if host.gaze_face != null:
 			host.gaze_face.visible = not line_talk
-			host.gaze_face.custom_minimum_size = Vector2.ZERO if line_talk else GAZE_FACE_SIZE
+			host.gaze_face.custom_minimum_size = (
+				Vector2.ZERO if line_talk else Constants.GAZE_FACE_SIZE
+			)
 			if not line_talk:
 				var face_key := "base"
 				if host.ui_assets.POP_FACES.has(sim.mood_face):
@@ -354,7 +324,7 @@ func sync_gaze() -> void:
 	)
 	if host.console_line != "":
 		if host.console_reveal < host.console_line.length():
-			var step := CONSOLE_CHARS_PER_TICK
+			var step := Constants.CONSOLE_CHARS_PER_TICK
 			if bool(sim.modal.get("scene", false)):
 				host.console_type_acc += (
 					CinematicLabTune.line_cps(event) * host.get_process_delta_time()
@@ -365,19 +335,23 @@ func sync_gaze() -> void:
 			typed_full = host.console_reveal >= host.console_line.length()
 		var shown: String = host.console_line.substr(0, host.console_reveal)
 		var blink_on := (
-			waiting_tap and typed_full and int(floor(host.anim_time / TAP_BLINK_HALF)) % 2 == 0
+			waiting_tap
+			and typed_full
+			and int(floor(host.anim_time / Constants.TAP_BLINK_HALF)) % 2 == 0
 		)
 		if blink_on:
 			shown += "_"
 		if shown != host.console_shown:
 			host.console_shown = shown
 			host.gaze_text.clear()
-			host.gaze_text.add_theme_font_size_override("normal_font_size", CONSOLE_FONT_SIZE)
-			host.gaze_text.add_theme_color_override("default_color", CONSOLE_TEXT_INK)
+			host.gaze_text.add_theme_font_size_override(
+				"normal_font_size", Constants.CONSOLE_FONT_SIZE
+			)
+			host.gaze_text.add_theme_color_override("default_color", Constants.CONSOLE_TEXT_INK)
 			_append_talk(shown)
 	_set_tap_prompt(waiting_tap and typed_full)
 	if not host.console_glyphs.is_empty():
-		var tick := int(host.anim_time * 1000.0 / GLYPH_FRAME_MS)
+		var tick := int(host.anim_time * 1000.0 / Constants.GLYPH_FRAME_MS)
 		var alive: Array[TextureRect] = []
 		for i in host.console_corner_glyphs.size():
 			var node = host.console_corner_glyphs[i]
@@ -470,21 +444,21 @@ func _sync_story_panel(active: bool, panel: Dictionary) -> void:
 
 
 ## Shrinks a choice button's font until its label fits the slot, down to
-## CHOICE_FONT_MIN, then tightens its padding if it still does not fit; long answers in a
+## Constants.CHOICE_FONT_MIN, then tightens its padding if it still does not fit; long answers in a
 ## three-answer talk need two or three lines.
 func _fit_choice_font(button: Button, slot_size: Vector2) -> void:
 	var font: Font = button.get_theme_font("font")
 	if font == null or slot_size.x <= 1.0 or slot_size.y <= 1.0:
 		return
-	var width := slot_size.x - CHOICE_PAD_LEFT - CHOICE_PAD_RIGHT
-	var room := slot_size.y - CHOICE_PAD_TOP - CHOICE_PAD_BOTTOM
-	var size := CONSOLE_FONT_SIZE
+	var width := slot_size.x - Constants.CHOICE_PAD_LEFT - Constants.CHOICE_PAD_RIGHT
+	var room := slot_size.y - Constants.CHOICE_PAD_TOP - Constants.CHOICE_PAD_BOTTOM
+	var size := Constants.CONSOLE_FONT_SIZE
 	var text_h := INF
 	while true:
 		text_h = (
 			font.get_multiline_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, width, size).y
 		)
-		if text_h <= room or size <= CHOICE_FONT_MIN:
+		if text_h <= room or size <= Constants.CHOICE_FONT_MIN:
 			break
 		size -= 1
 	if button.get_theme_font_size("font_size") != size:
@@ -492,14 +466,14 @@ func _fit_choice_font(button: Button, slot_size: Vector2) -> void:
 	if text_h > room and not button.has_meta("tight"):
 		button.set_meta("tight", true)
 		var tight: StyleBox = button.get_theme_stylebox("normal").duplicate()
-		tight.content_margin_top = CHOICE_PAD_TIGHT
-		tight.content_margin_bottom = CHOICE_PAD_TIGHT
+		tight.content_margin_top = Constants.CHOICE_PAD_TIGHT
+		tight.content_margin_bottom = Constants.CHOICE_PAD_TIGHT
 		for state in ["normal", "hover", "focus", "pressed", "hover_pressed"]:
 			button.add_theme_stylebox_override(state, tight)
 
 
 ## Writes talk text into the console line by line. The player's answers (rows starting
-## with PLAYER_INPUT_MARK) show in italics in CONSOLE_INPUT_INK, as in the reference.
+## with PLAYER_INPUT_MARK) show in italics in Constants.CONSOLE_INPUT_INK, as in the reference.
 func _append_talk(text: String) -> void:
 	var rows := text.split("\n")
 	for i in rows.size():
@@ -508,7 +482,7 @@ func _append_talk(text: String) -> void:
 		var row: String = rows[i]
 		if row.begins_with(PLAYER_INPUT_MARK):
 			host.gaze_text.push_italics()
-			host.gaze_text.push_color(CONSOLE_INPUT_INK)
+			host.gaze_text.push_color(Constants.CONSOLE_INPUT_INK)
 			_append_glyphs(row)
 			host.gaze_text.pop()
 			host.gaze_text.pop()
@@ -531,18 +505,18 @@ func _append_glyphs(text: String) -> void:
 			return
 		var tex := _talk_glyph(text.substr(open + 1, close - open - 1))
 		if tex != null:
-			host.gaze_text.add_image(tex, CONSOLE_FONT_SIZE, CONSOLE_FONT_SIZE)
+			host.gaze_text.add_image(tex, Constants.CONSOLE_FONT_SIZE, Constants.CONSOLE_FONT_SIZE)
 		at = close + 1
 
 
 ## Icon for a talk glyph token, or null when the token has none.
 func _talk_glyph(token: String) -> Texture2D:
-	if Catalog.BARK_GLYPH.has(token):
-		return host.world_marks_ui.bark_icon(int(Catalog.BARK_GLYPH[token]))
-	if not Catalog.TALK_GLYPH.has(token):
+	if Constants.BARK_GLYPH.has(token):
+		return host.world_marks_ui.bark_icon(int(Constants.BARK_GLYPH[token]))
+	if not Constants.TALK_GLYPH.has(token):
 		return null
-	var icon := int(Catalog.TALK_GLYPH[token])
-	if Catalog.BARK_ICON.has(icon):
+	var icon := int(Constants.TALK_GLYPH[token])
+	if Constants.BARK_ICON.has(icon):
 		return host.world_marks_ui.bark_icon(icon)
 	return host.kit_toolbar.icon_tex(icon)
 

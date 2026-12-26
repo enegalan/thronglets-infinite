@@ -5,15 +5,6 @@ extends SceneTree
 ## Preloaded ThrongletSimServer script used for headless simulation steps.
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
 
-## Fixed world / RNG seed so the probe is reproducible.
-const SEED := 4242
-## Fixed sim step (s): 30 fps.
-const DT := 1.0 / 30.0
-## Max frames simulated waiting for the split.
-const RUN_FRAMES := 500
-## Max position drift (px) allowed while charging / splitting.
-const DRIFT_TOL := 0.01
-
 
 ## Defers probe execution until the SceneTree root is ready.
 func _init() -> void:
@@ -25,8 +16,8 @@ func _run() -> void:
 	var sim = SimScript.new()
 	sim.testing = true
 	sim.smoke_hold = true
-	sim.world_seed = SEED
-	seed(SEED)
+	sim.world_seed = Constants.PROBE_MITOSIS_STILL_SEED
+	seed(Constants.PROBE_MITOSIS_STILL_SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -50,14 +41,14 @@ func _run() -> void:
 	var frozen_at = Vector2.INF
 	var drift = 0.0
 	var saw_split = false
-	for frame in RUN_FRAMES:
+	for frame in Constants.PROBE_MITOSIS_STILL_RUN_FRAMES:
 		sim.modal = {}
 		sim.talk_pending = {}
 		sim.gaze_queue.clear()
 		if sim.frozen:
 			sim.dialogue._restore_gaze()
 			sim.frozen = false
-		sim._step(DT)
+		sim._step(Constants.PROBE_MITOSIS_STILL_DT)
 		var charging: bool = sim.mito_charge[id] > 0.0
 		var splitting: bool = sim.mito_t[id] > 0.0
 		if splitting:
@@ -69,7 +60,7 @@ func _run() -> void:
 			drift = maxf(drift, at.distance_to(frozen_at))
 		elif frozen_at != Vector2.INF:
 			break
-	var ok = saw_split and frozen_at != Vector2.INF and drift < DRIFT_TOL
+	var ok = saw_split and frozen_at != Vector2.INF and drift < Constants.DRIFT_TOL
 	print(
 		(
 			"PROBE mitosis still split=%s frozen=%s drift=%.3f result=%s"

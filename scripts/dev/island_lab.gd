@@ -7,63 +7,6 @@ const PropTune := preload("res://scripts/data/tune/prop_tune.gd")
 const WorldBootstrap := preload("res://scripts/presentation/world/world_bootstrap.gd")
 const LabLayout := preload("res://scripts/dev/lab_layout.gd")
 
-## Draw z_index of the lab overlay node.
-const LAB_Z := 7
-## Separation in px between controls in action rows.
-const ROW_SEP := 4
-## Typing precision of non-integer spins.
-const SPIN_FINE_STEP := 0.01
-## Minimum size of edit spin boxes.
-const SPIN_SIZE := Vector2(64, 22)
-## Debounce ms before preview rebuild after a spin edit.
-const PREVIEW_DEBOUNCE_MS := 80
-## Cell span above which rebuild yields to keep the UI thread responsive.
-const PREVIEW_YIELD_SPAN := 64
-## Rows between process_frame yields on large previews.
-const PREVIEW_YIELD_ROWS := 8
-## Half-tile offset to cell centre (matches IslandGen).
-const HALF_TILE := 8
-## Camera pad cell for the island preview (island mid at cell 16,16).
-const CAM_CELL := Vector2i(16, 16)
-## Base camera zoom at default reach (~170px).
-const CAM_ZOOM_BASE := 1.35
-## Floor zoom for infinite tiers (bypasses gameplay CameraRig.ZOOM_MIN).
-const CAM_ZOOM_MIN := 0.08
-## Egg clearing radius (matches ThrongletSimServer.SPAWN_CLEAR).
-const SPAWN_CLEAR := 110.0
-## Reference reach used to scale camera zoom.
-const REACH_ZOOM_REF := 170.0
-## Salts matching IslandGen scatter.
-const SALT_TREE_JITTER := 19
-const SALT_GROVE_INNER := 23
-const SALT_GROVE_OUTER := 29
-const SALT_TREE := 1
-const SALT_ROCK_ORE_ROLL := 2
-const SALT_ROCK_ROLL := 3
-const SALT_ORE := 7
-const GROVE_SALT := 2
-const ROCK_CLUSTER_SALT := 6
-const PICK_POINT_TRIES := 40
-const PICK_EDGE_MARGIN := 3
-const PICK_SPAN := 26.0
-const PICK_SALT_X := 51
-const PICK_SALT_Y := 52
-const PICK_SALT_Y_OFFSET := 3
-const NEAREST_NONE := 10000.0
-const GOLDEN_ANGLE := 2.399
-const SPIRAL_BASE_DIST := 12.0
-const SPIRAL_RINGS := 6
-const SPIRAL_RING_STEP := 16.0
-const TOP_UP_TREE_TRIES := 160
-const TOP_UP_ROCK_TRIES := 140
-const TOP_UP_STONE_SPIRAL_OFFSET := 3
-const TOP_UP_ORE_SPIRAL_OFFSET := 7
-const TOP_UP_PLAIN_STONE_EVERY := 3
-const ORE_ROCK_HP := 2
-## Matches IslandGen scatter visit shuffle salts.
-const SALT_SCATTER_SHUFFLE := 61
-const SALT_SCATTER_SHUFFLE_B := 67
-
 ## Main scene host (DevBench.main).
 var main = null
 ## Owning DevBench for mode navigation callbacks.
@@ -106,7 +49,7 @@ func setup(host, owner_bench, ui_theme: Theme) -> void:
 	main = host
 	bench = owner_bench
 	theme = ui_theme
-	z_index = LAB_Z
+	z_index = Constants.LAB_Z
 	cfg = IslandLabTune.load_saved()
 	_build_ui()
 	visible = false
@@ -170,7 +113,7 @@ func preview_bounds() -> Vector2i:
 func tick() -> void:
 	if not visible:
 		return
-	if _preview_dirty and Time.get_ticks_msec() - _preview_ms >= PREVIEW_DEBOUNCE_MS:
+	if _preview_dirty and Time.get_ticks_msec() - _preview_ms >= Constants.PREVIEW_DEBOUNCE_MS:
 		_preview_dirty = false
 		_rebuild_preview()
 		return
@@ -248,7 +191,7 @@ func _build_ui() -> void:
 			"wobble",
 			"freq",
 			"F%d" % lobe,
-			SPIN_FINE_STEP,
+			Constants.SPIN_FINE_STEP,
 			0.0,
 			20.0,
 			i,
@@ -273,7 +216,7 @@ func _build_ui() -> void:
 				"wobble",
 				"phase_mul",
 				"PM%d" % lobe,
-				SPIN_FINE_STEP,
+				Constants.SPIN_FINE_STEP,
 				0.0,
 				4.0,
 				i,
@@ -289,7 +232,7 @@ func _build_ui() -> void:
 				"wobble",
 				"phase",
 				"PH3",
-				SPIN_FINE_STEP,
+				Constants.SPIN_FINE_STEP,
 				0.0,
 				6.28,
 				i,
@@ -449,7 +392,7 @@ func _build_ui() -> void:
 		"trees",
 		"scatter_p_inner",
 		"P IN",
-		SPIN_FINE_STEP,
+		Constants.SPIN_FINE_STEP,
 		0.0,
 		1.0,
 		-1,
@@ -461,7 +404,7 @@ func _build_ui() -> void:
 		"trees",
 		"scatter_p_outer",
 		"P OUT",
-		SPIN_FINE_STEP,
+		Constants.SPIN_FINE_STEP,
 		0.0,
 		1.0,
 		-1,
@@ -547,7 +490,7 @@ func _build_ui() -> void:
 		"rocks",
 		"ore_p",
 		"ORE P",
-		SPIN_FINE_STEP,
+		Constants.SPIN_FINE_STEP,
 		0.0,
 		1.0,
 		-1,
@@ -571,7 +514,7 @@ func _build_ui() -> void:
 		"rocks",
 		"p",
 		"P",
-		SPIN_FINE_STEP,
+		Constants.SPIN_FINE_STEP,
 		0.0,
 		1.0,
 		-1,
@@ -583,7 +526,7 @@ func _build_ui() -> void:
 		"rocks",
 		"ore_odds",
 		"ORE%",
-		SPIN_FINE_STEP,
+		Constants.SPIN_FINE_STEP,
 		0.0,
 		1.0,
 		-1,
@@ -706,7 +649,7 @@ func _build_ui() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
 	var edit := HBoxContainer.new()
-	edit.add_theme_constant_override("separation", ROW_SEP)
+	edit.add_theme_constant_override("separation", Constants.ROW_SEP)
 	seed_spin = _spin(-999999, 999999, 1, true)
 	seed_spin.tooltip_text = ("Seed del mundo. Controla la fase de la costa, el lado del lago y el scatter. REGENERAR lo incrementa.")
 	tier_spin = _spin(0, 99, 1, true)
@@ -716,8 +659,8 @@ func _build_ui() -> void:
 	box.add_child(edit)
 
 	var actions := HFlowContainer.new()
-	actions.add_theme_constant_override("h_separation", ROW_SEP)
-	actions.add_theme_constant_override("v_separation", ROW_SEP)
+	actions.add_theme_constant_override("h_separation", Constants.ROW_SEP)
+	actions.add_theme_constant_override("v_separation", Constants.ROW_SEP)
 	actions.add_child(
 		_btn(
 			"REGENERAR",
@@ -795,7 +738,7 @@ func _add_spin(
 	tip: String = ""
 ) -> void:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", ROW_SEP)
+	row.add_theme_constant_override("separation", Constants.ROW_SEP)
 	var tag := Label.new()
 	tag.text = label
 	tag.custom_minimum_size = Vector2(56, 0)
@@ -817,14 +760,14 @@ func _add_spin(
 func _add_biome_spin(parent: VBoxContainer, biome_id: String, field: String) -> void:
 	var tip := _biome_tip(biome_id, field)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", ROW_SEP)
+	row.add_theme_constant_override("separation", Constants.ROW_SEP)
 	var tag := Label.new()
 	tag.text = field.substr(0, 4).to_upper()
 	tag.custom_minimum_size = Vector2(56, 0)
 	tag.clip_text = true
 	tag.tooltip_text = tip
 	row.add_child(tag)
-	var spin := _spin(0.0, 1.0, SPIN_FINE_STEP, false)
+	var spin := _spin(0.0, 1.0, Constants.SPIN_FINE_STEP, false)
 	spin.tooltip_text = tip
 	row.add_child(spin)
 	parent.add_child(row)
@@ -854,7 +797,7 @@ func _spin(lo: float, hi: float, step: float, as_int: bool) -> SpinBox:
 	spin.max_value = hi
 	spin.step = step
 	spin.rounded = as_int
-	spin.custom_minimum_size = SPIN_SIZE
+	spin.custom_minimum_size = Constants.ISLAND_LAB_SPIN_SIZE
 	spin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spin.focus_mode = Control.FOCUS_CLICK
 	spin.allow_greater = false
@@ -1082,9 +1025,9 @@ func _reach() -> float:
 
 ## Phase from cfg seed (matches IslandGen).
 func _phase() -> float:
-	const PHASE_SEED_MOD := 628
-	const PHASE_SEED_SCALE := 0.01
-	return float(absi(int(cfg.get("seed", 1)) % PHASE_SEED_MOD)) * PHASE_SEED_SCALE
+	return (
+		float(absi(int(cfg.get("seed", 1)) % Constants.PHASE_SEED_MOD)) * Constants.PHASE_SEED_SCALE
+	)
 
 
 ## True when a world point is inside the wobbled island disk (cfg-driven).
@@ -1161,31 +1104,31 @@ func _rebuild_preview_async(token: int) -> void:
 		outward = Vector2(-1, 0)
 	var away := -outward
 	var side := Vector2(-away.y, away.x)
-	var local_mid := float(Catalog.CHUNK * Catalog.TILE) * 0.5
+	var local_mid := float(Constants.CHUNK * Constants.TILE) * 0.5
 	var lake := Vector2(local_mid, local_mid) + side * lake_side + away * lake_away
 	var pond := Vector2(local_mid, local_mid) + side * pond_side
 
 	var bounds := _preview_range(reach)
 	var span := bounds.y - bounds.x + 1
-	var yield_rows := span > PREVIEW_YIELD_SPAN
+	var yield_rows := span > Constants.PREVIEW_YIELD_SPAN
 	var land_n := 0
 	var water_n := 0
 	var water_cells: Array[Vector2i] = []
 	for gy in range(bounds.x, bounds.y + 1):
 		if token != _rebuild_token:
 			return
-		if yield_rows and (gy - bounds.x) % PREVIEW_YIELD_ROWS == 0:
+		if yield_rows and (gy - bounds.x) % Constants.PREVIEW_YIELD_ROWS == 0:
 			await get_tree().process_frame
 			if token != _rebuild_token:
 				return
 		for gx in range(bounds.x, bounds.y + 1):
-			var wx := float(gx * Catalog.TILE + HALF_TILE)
-			var wy := float(gy * Catalog.TILE + HALF_TILE)
+			var wx := float(gx * Constants.TILE + Constants.HALF_TILE)
+			var wy := float(gy * Constants.TILE + Constants.HALF_TILE)
 			if not _disk_land(wx, wy, mid, reach, phase):
 				continue
 			land_n += 1
-			var px := float(gx * Catalog.TILE + HALF_TILE)
-			var py := float(gy * Catalog.TILE + HALF_TILE)
+			var px := float(gx * Constants.TILE + Constants.HALF_TILE)
+			var py := float(gy * Constants.TILE + Constants.HALF_TILE)
 			var wet := false
 			if (
 				sqrt((px - local_mid) * (px - local_mid) + (py - local_mid) * (py - local_mid))
@@ -1203,12 +1146,12 @@ func _rebuild_preview_async(token: int) -> void:
 			if token != _rebuild_token:
 				return
 			for gx in range(bounds.x, bounds.y + 1):
-				var wx := float(gx * Catalog.TILE + HALF_TILE)
-				var wy := float(gy * Catalog.TILE + HALF_TILE)
+				var wx := float(gx * Constants.TILE + Constants.HALF_TILE)
+				var wy := float(gy * Constants.TILE + Constants.HALF_TILE)
 				if not _disk_land(wx, wy, mid, reach, phase):
 					continue
-				var px := float(gx * Catalog.TILE + HALF_TILE)
-				var py := float(gy * Catalog.TILE + HALF_TILE)
+				var px := float(gx * Constants.TILE + Constants.HALF_TILE)
+				var py := float(gy * Constants.TILE + Constants.HALF_TILE)
 				if (
 					sqrt((px - local_mid) * (px - local_mid) + (py - local_mid) * (py - local_mid))
 					< pond_camp
@@ -1225,29 +1168,29 @@ func _rebuild_preview_async(token: int) -> void:
 	for gy in range(bounds.x, bounds.y + 1):
 		if token != _rebuild_token:
 			return
-		if yield_rows and (gy - bounds.x) % PREVIEW_YIELD_ROWS == 0:
+		if yield_rows and (gy - bounds.x) % Constants.PREVIEW_YIELD_ROWS == 0:
 			await get_tree().process_frame
 			if token != _rebuild_token:
 				return
 		for gx in range(bounds.x, bounds.y + 1):
 			var cell := Vector2i(gx, gy)
-			var wx := float(gx * Catalog.TILE + HALF_TILE)
-			var wy := float(gy * Catalog.TILE + HALF_TILE)
+			var wx := float(gx * Constants.TILE + Constants.HALF_TILE)
+			var wy := float(gy * Constants.TILE + Constants.HALF_TILE)
 			if not _disk_land(wx, wy, mid, reach, phase):
 				continue
 			if wet_set.has("%d,%d" % [gx, gy]):
-				var variant := absi((gx * 3 + gy * 5) % WorldBootstrap.WATER_FRAMES)
-				main.tilemap.set_cell(cell, WorldBootstrap.RIVER_TILE + variant, Vector2i.ZERO)
+				var variant := absi((gx * 3 + gy * 5) % Constants.WATER_FRAMES)
+				main.tilemap.set_cell(cell, Constants.RIVER_TILE + variant, Vector2i.ZERO)
 				main.water_cells[cell] = variant
 				water_n += 1
 				land_n -= 1
 			else:
-				var pick := absi((gx * 13 + gy * 7) % WorldBootstrap.GRASS_VARIANTS)
+				var pick := absi((gx * 13 + gy * 7) % Constants.GRASS_VARIANTS)
 				var tile_id := Catalog.TILE_GRASS
 				if pick == 1:
-					tile_id = WorldBootstrap.GRASS_ALT_TILE_A
+					tile_id = Constants.GRASS_ALT_TILE_A
 				elif pick == 2:
-					tile_id = WorldBootstrap.GRASS_ALT_TILE_B
+					tile_id = Constants.GRASS_ALT_TILE_B
 				main.tilemap.set_cell(cell, tile_id, Vector2i.ZERO)
 
 	var open_keys := {}
@@ -1257,8 +1200,8 @@ func _rebuild_preview_async(token: int) -> void:
 		for gx in range(bounds.x, bounds.y + 1):
 			if wet_set.has("%d,%d" % [gx, gy]):
 				continue
-			var wx := float(gx * Catalog.TILE + HALF_TILE)
-			var wy := float(gy * Catalog.TILE + HALF_TILE)
+			var wx := float(gx * Constants.TILE + Constants.HALF_TILE)
+			var wy := float(gy * Constants.TILE + Constants.HALF_TILE)
 			if not _disk_land(wx, wy, mid, reach, phase):
 				continue
 			if not _preview_inland(gx, gy, mid, reach, phase, wet_set):
@@ -1327,8 +1270,8 @@ func _preview_inland(
 				continue
 			var nx := gx + ox
 			var ny := gy + oy
-			var wx := float(nx * Catalog.TILE + HALF_TILE)
-			var wy := float(ny * Catalog.TILE + HALF_TILE)
+			var wx := float(nx * Constants.TILE + Constants.HALF_TILE)
+			var wy := float(ny * Constants.TILE + Constants.HALF_TILE)
 			if not _disk_land(wx, wy, mid, reach, phase):
 				return false
 			if wet_set.has("%d,%d" % [nx, ny]):
@@ -1341,12 +1284,12 @@ func _near_spawn(wx: float, wy: float) -> bool:
 	var mid := 256.0
 	var dx := wx - mid
 	var dy := wy - mid
-	return sqrt(dx * dx + dy * dy) < SPAWN_CLEAR
+	return sqrt(dx * dx + dy * dy) < Constants.SPAWN_CLEAR
 
 
 ## Chunk index for a global cell (floor-div; correct for negative cells).
 func _chunk_of(g: int) -> int:
-	return int(floor(float(g) / float(Catalog.CHUNK)))
+	return int(floor(float(g) / float(Constants.CHUNK)))
 
 
 ## Shuffled local-open keys so lab quota fills match IslandGen (no row stripes).
@@ -1354,7 +1297,14 @@ func _shuffle_local_keys(cx: int, cy: int, local_open: Dictionary) -> Array:
 	var keys: Array = local_open.keys()
 	for i in range(keys.size() - 1, 0, -1):
 		var j := int(
-			floor(_rand(cx, cy, i, SALT_SCATTER_SHUFFLE_B, SALT_SCATTER_SHUFFLE) * float(i + 1))
+			floor(
+				(
+					_rand(
+						cx, cy, i, Constants.SALT_SCATTER_SHUFFLE_B, Constants.SALT_SCATTER_SHUFFLE
+					)
+					* float(i + 1)
+				)
+			)
 		)
 		j = clampi(j, 0, i)
 		var tmp = keys[i]
@@ -1368,19 +1318,27 @@ func _pick_points(
 	cx: int, cy: int, want: int, min_mid: float, apart: float, salt: int, local_open: Dictionary
 ) -> Array[Vector2]:
 	var found: Array[Vector2] = []
-	var mid := float(Catalog.CHUNK * Catalog.TILE) * 0.5
+	var mid := float(Constants.CHUNK * Constants.TILE) * 0.5
 	var n := 0
-	while found.size() < want and n < PICK_POINT_TRIES:
+	while found.size() < want and n < Constants.PICK_POINT_TRIES:
 		n += 1
-		var lx := PICK_EDGE_MARGIN + int(_rand(cx, cy, n, salt, PICK_SALT_X) * PICK_SPAN)
+		var lx := (
+			Constants.PICK_EDGE_MARGIN
+			+ int(_rand(cx, cy, n, salt, Constants.PICK_SALT_X) * Constants.PICK_SPAN)
+		)
 		var ly := (
-			PICK_EDGE_MARGIN
-			+ int(_rand(cx, cy, n, salt + PICK_SALT_Y_OFFSET, PICK_SALT_Y) * PICK_SPAN)
+			Constants.PICK_EDGE_MARGIN
+			+ int(
+				(
+					_rand(cx, cy, n, salt + Constants.PICK_SALT_Y_OFFSET, Constants.PICK_SALT_Y)
+					* Constants.PICK_SPAN
+				)
+			)
 		)
 		if not local_open.has("%d,%d" % [lx, ly]):
 			continue
-		var px := float(lx * Catalog.TILE + HALF_TILE)
-		var py := float(ly * Catalog.TILE + HALF_TILE)
+		var px := float(lx * Constants.TILE + Constants.HALF_TILE)
+		var py := float(ly * Constants.TILE + Constants.HALF_TILE)
 		if sqrt((px - mid) * (px - mid) + (py - mid) * (py - mid)) < min_mid:
 			continue
 		var spot := Vector2(px, py)
@@ -1396,7 +1354,7 @@ func _pick_points(
 
 ## Shortest distance to any anchor.
 func _nearest(px: float, py: float, points: Array[Vector2]) -> float:
-	var best := NEAREST_NONE
+	var best := Constants.NEAREST_NONE
 	var at := Vector2(px, py)
 	for p in points:
 		best = minf(best, at.distance_to(p))
@@ -1407,7 +1365,7 @@ func _nearest(px: float, py: float, points: Array[Vector2]) -> float:
 func _tree_jitter(cx: int, cy: int, lx: int, ly: int, trees: Dictionary) -> float:
 	var j_min := float(trees.get("jitter_min", 0.25))
 	var j_span := float(trees.get("jitter_span", 1.5))
-	return j_min + _rand(cx, cy, lx, ly, SALT_TREE_JITTER) * j_span
+	return j_min + _rand(cx, cy, lx, ly, Constants.SALT_TREE_JITTER) * j_span
 
 
 ## Push one feature sprite into the preview draw list (same anchor as DevBench props).
@@ -1449,8 +1407,8 @@ func _preview_range(reach: float) -> Vector2i:
 			if typeof(lobe) == TYPE_DICTIONARY:
 				wobble_budget += absf(float(lobe.get("amp", 0.0)))
 	var r := reach + pad + wobble_budget + 8.0
-	var lo := int(floor((256.0 - r) / float(Catalog.TILE)))
-	var hi := int(ceil((256.0 + r) / float(Catalog.TILE)))
+	var lo := int(floor((256.0 - r) / float(Constants.TILE)))
+	var hi := int(ceil((256.0 + r) / float(Constants.TILE)))
 	return Vector2i(lo, hi)
 
 
@@ -1460,21 +1418,30 @@ func _frame_camera(reach: float) -> void:
 		return
 	main.cam_rig.set_lab_zoom_mode(true)
 	var zoom := clampf(
-		CAM_ZOOM_BASE * (REACH_ZOOM_REF / maxf(reach, REACH_ZOOM_REF)), CAM_ZOOM_MIN, CAM_ZOOM_BASE
+		(
+			Constants.CAM_ZOOM_BASE
+			* (Constants.REACH_ZOOM_REF / maxf(reach, Constants.REACH_ZOOM_REF))
+		),
+		Constants.CAM_ZOOM_MIN,
+		Constants.CAM_ZOOM_BASE
 	)
 	main.cam_rig.set_zoom(zoom, false)
-	main.camera.position = main.cam_rig.to_iso(Catalog.cell_world(CAM_CELL))
+	main.camera.position = main.cam_rig.to_iso(Catalog.cell_world(Constants.CAM_CELL))
 
 
 ## Occupied feature cells for spacing during preview scatter.
 func _mark_cell(occupied: Dictionary, wx: float, wy: float) -> void:
-	var cell := Vector2i(int(floor(wx / float(Catalog.TILE))), int(floor(wy / float(Catalog.TILE))))
+	var cell := Vector2i(
+		int(floor(wx / float(Constants.TILE))), int(floor(wy / float(Constants.TILE)))
+	)
 	occupied["%d,%d" % [cell.x, cell.y]] = true
 
 
 ## True if a cell already hosts a preview feature.
 func _cell_taken(occupied: Dictionary, wx: float, wy: float) -> bool:
-	var cell := Vector2i(int(floor(wx / float(Catalog.TILE))), int(floor(wy / float(Catalog.TILE))))
+	var cell := Vector2i(
+		int(floor(wx / float(Constants.TILE))), int(floor(wy / float(Constants.TILE)))
+	)
 	return occupied.has("%d,%d" % [cell.x, cell.y])
 
 
@@ -1483,7 +1450,7 @@ func _free_land_near(
 	cx: int, cy: int, points: Array[Vector2], n: int, local_open: Dictionary, occupied: Dictionary
 ) -> Vector2:
 	var origin := Vector2(
-		float(Catalog.CHUNK * Catalog.TILE) * 0.5, float(Catalog.CHUNK * Catalog.TILE) * 0.5
+		float(Constants.CHUNK * Constants.TILE) * 0.5, float(Constants.CHUNK * Constants.TILE) * 0.5
 	)
 	if not points.is_empty():
 		origin = points[n % points.size()]
@@ -1493,23 +1460,25 @@ func _free_land_near(
 		var parts := key.split(",")
 		var lx0 := int(parts[0])
 		var ly0 := int(parts[1])
-		var fx := float((cx * Catalog.CHUNK + lx0) * Catalog.TILE + HALF_TILE)
-		var fy := float((cy * Catalog.CHUNK + ly0) * Catalog.TILE + HALF_TILE)
+		var fx := float((cx * Constants.CHUNK + lx0) * Constants.TILE + Constants.HALF_TILE)
+		var fy := float((cy * Constants.CHUNK + ly0) * Constants.TILE + Constants.HALF_TILE)
 		if not _near_spawn(fx, fy) and not _cell_taken(occupied, fx, fy):
 			return Vector2(fx, fy)
 		return Vector2(-1, -1)
 	else:
 		return Vector2(-1, -1)
-	var ang := float(n) * GOLDEN_ANGLE
-	var dist := SPIRAL_BASE_DIST + float(n % SPIRAL_RINGS) * SPIRAL_RING_STEP
+	var ang := float(n) * Constants.GOLDEN_ANGLE
+	var dist := (
+		Constants.SPIRAL_BASE_DIST + float(n % Constants.SPIRAL_RINGS) * Constants.SPIRAL_RING_STEP
+	)
 	var px := origin.x + cos(ang) * dist
 	var py := origin.y + sin(ang) * dist
-	var lx := int(floor(px / float(Catalog.TILE)))
-	var ly := int(floor(py / float(Catalog.TILE)))
+	var lx := int(floor(px / float(Constants.TILE)))
+	var ly := int(floor(py / float(Constants.TILE)))
 	if not local_open.has("%d,%d" % [lx, ly]):
 		return Vector2(-1, -1)
-	var wx := float((cx * Catalog.CHUNK + lx) * Catalog.TILE + HALF_TILE)
-	var wy := float((cy * Catalog.CHUNK + ly) * Catalog.TILE + HALF_TILE)
+	var wx := float((cx * Constants.CHUNK + lx) * Constants.TILE + Constants.HALF_TILE)
+	var wy := float((cy * Constants.CHUNK + ly) * Constants.TILE + Constants.HALF_TILE)
 	if _near_spawn(wx, wy) or _cell_taken(occupied, wx, wy):
 		return Vector2(-1, -1)
 	return Vector2(wx, wy)
@@ -1546,7 +1515,7 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 	)
 	var mine_want := int(mines.get("want", 3))
 	var mine_mid_min := float(mines.get("mid_min", 58.0))
-	var mine_clear := int(mines.get("clear_span", 3))
+	var mine_clear := int(mines.get("clear_span", Constants.MINE_CLEAR_SPAN))
 
 	# Bucket inland cells by chunk so quotas scale like a normal game.
 	var by_chunk := {}
@@ -1559,8 +1528,8 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 		var ck := "%d,%d" % [cx, cy]
 		if not by_chunk.has(ck):
 			by_chunk[ck] = {"cx": cx, "cy": cy, "open": {}}
-		var lx := gx - cx * Catalog.CHUNK
-		var ly := gy - cy * Catalog.CHUNK
+		var lx := gx - cx * Constants.CHUNK
+		var ly := gy - cy * Constants.CHUNK
 		by_chunk[ck].open["%d,%d" % [lx, ly]] = true
 
 	var occupied := {}
@@ -1568,7 +1537,7 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 	var rock_n := 0
 	var ore_n := 0
 	var mine_n := 0
-	var local_mid := float(Catalog.CHUNK * Catalog.TILE) * 0.5
+	var local_mid := float(Constants.CHUNK * Constants.TILE) * 0.5
 
 	for ck in by_chunk.keys():
 		var bucket: Dictionary = by_chunk[ck]
@@ -1600,31 +1569,47 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 		var chunk_stones := 0
 		var chunk_ore := 0
 		var groves := _pick_points(
-			cx, cy, grove_count, SPAWN_CLEAR + grove_pad, grove_apart, GROVE_SALT, local_open
+			cx,
+			cy,
+			grove_count,
+			Constants.SPAWN_CLEAR + grove_pad,
+			grove_apart,
+			Constants.GROVE_SALT,
+			local_open
 		)
 		var rock_pts := _pick_points(
-			cx, cy, rock_count, SPAWN_CLEAR + rock_pad, rock_apart, ROCK_CLUSTER_SALT, local_open
+			cx,
+			cy,
+			rock_count,
+			Constants.SPAWN_CLEAR + rock_pad,
+			rock_apart,
+			Constants.ROCK_CLUSTER_SALT,
+			local_open
 		)
 		var visit_keys := _shuffle_local_keys(cx, cy, local_open)
 		for lkey in visit_keys:
 			var lparts := str(lkey).split(",")
 			var lx := int(lparts[0])
 			var ly := int(lparts[1])
-			var px := float(lx * Catalog.TILE + HALF_TILE)
-			var py := float(ly * Catalog.TILE + HALF_TILE)
-			var wx := float((cx * Catalog.CHUNK + lx) * Catalog.TILE + HALF_TILE)
-			var wy := float((cy * Catalog.CHUNK + ly) * Catalog.TILE + HALF_TILE)
+			var px := float(lx * Constants.TILE + Constants.HALF_TILE)
+			var py := float(ly * Constants.TILE + Constants.HALF_TILE)
+			var wx := float((cx * Constants.CHUNK + lx) * Constants.TILE + Constants.HALF_TILE)
+			var wy := float((cy * Constants.CHUNK + ly) * Constants.TILE + Constants.HALF_TILE)
 			if _near_spawn(wx, wy):
 				continue
 			var grove := _nearest(px, py, groves)
 			var rock := _nearest(px, py, rock_pts)
 			var jitter := _tree_jitter(cx, cy, lx, ly, trees)
-			var inner := inner_base + _rand(cx, cy, lx, ly, SALT_GROVE_INNER) * inner_jitter
-			var outer := outer_base + _rand(cx, cy, lx, ly, SALT_GROVE_OUTER) * outer_jitter
+			var inner := (
+				inner_base + _rand(cx, cy, lx, ly, Constants.SALT_GROVE_INNER) * inner_jitter
+			)
+			var outer := (
+				outer_base + _rand(cx, cy, lx, ly, Constants.SALT_GROVE_OUTER) * outer_jitter
+			)
 			if (
 				chunk_trees < trees_want
 				and grove < inner
-				and _rand(cx, cy, lx, ly, SALT_TREE) < p_inner * jitter
+				and _rand(cx, cy, lx, ly, Constants.SALT_TREE) < p_inner * jitter
 			):
 				_push_feat(Catalog.FEAT_TREE, wx, wy)
 				_mark_cell(occupied, wx, wy)
@@ -1632,7 +1617,7 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 			elif (
 				chunk_trees < trees_want
 				and grove < outer
-				and _rand(cx, cy, lx, ly, SALT_TREE) < p_outer * jitter
+				and _rand(cx, cy, lx, ly, Constants.SALT_TREE) < p_outer * jitter
 			):
 				_push_feat(Catalog.FEAT_TREE, wx, wy)
 				_mark_cell(occupied, wx, wy)
@@ -1641,7 +1626,7 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 				chunk_ore < ore_want
 				and chunk_stones < stones_want
 				and rock < ore_ring
-				and _rand(cx, cy, lx, ly, SALT_ROCK_ORE_ROLL) < ore_p
+				and _rand(cx, cy, lx, ly, Constants.SALT_ROCK_ORE_ROLL) < ore_p
 			):
 				_push_feat(Catalog.FEAT_ROCK, wx, wy, 1)
 				_mark_cell(occupied, wx, wy)
@@ -1650,9 +1635,11 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 			elif (
 				chunk_stones < stones_want
 				and rock < rock_ring
-				and _rand(cx, cy, lx, ly, SALT_ROCK_ROLL) < rock_p
+				and _rand(cx, cy, lx, ly, Constants.SALT_ROCK_ROLL) < rock_p
 			):
-				var ore := 1 if _rand(cx, cy, lx, ly, SALT_ORE) < ore_odds else 0
+				var ore := (
+					1 if _rand(cx, cy, lx, ly, Constants.ISLAND_GEN_SALT_ORE) < ore_odds else 0
+				)
 				if ore > 0 and chunk_ore >= ore_want:
 					ore = 0
 				# Plain rocks must leave stone slots for the remaining ore target.
@@ -1665,7 +1652,7 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 					chunk_ore += 1
 
 		var guard := 0
-		while chunk_trees < trees_want and guard < TOP_UP_TREE_TRIES:
+		while chunk_trees < trees_want and guard < Constants.TOP_UP_TREE_TRIES:
 			guard += 1
 			var spot := _free_land_near(cx, cy, groves, guard, local_open, occupied)
 			if spot.x < 0.0:
@@ -1674,14 +1661,14 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 			_mark_cell(occupied, spot.x, spot.y)
 			chunk_trees += 1
 		guard = 0
-		while chunk_stones < stones_want and guard < TOP_UP_ROCK_TRIES:
+		while chunk_stones < stones_want and guard < Constants.TOP_UP_ROCK_TRIES:
 			guard += 1
 			var spot := _free_land_near(
-				cx, cy, rock_pts, guard + TOP_UP_STONE_SPIRAL_OFFSET, local_open, occupied
+				cx, cy, rock_pts, guard + Constants.TOP_UP_STONE_SPIRAL_OFFSET, local_open, occupied
 			)
 			if spot.x < 0.0:
 				continue
-			var ore := 1 if guard % TOP_UP_PLAIN_STONE_EVERY != 0 else 0
+			var ore := 1 if guard % Constants.TOP_UP_PLAIN_STONE_EVERY != 0 else 0
 			if ore > 0 and chunk_ore >= ore_want:
 				ore = 0
 			# Stop plain fills once only ore-reserved stone slots remain.
@@ -1693,10 +1680,14 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 			if ore > 0:
 				chunk_ore += 1
 		guard = 0
-		while chunk_ore < ore_want and chunk_stones < stones_want and guard < TOP_UP_ROCK_TRIES:
+		while (
+			chunk_ore < ore_want
+			and chunk_stones < stones_want
+			and guard < Constants.TOP_UP_ROCK_TRIES
+		):
 			guard += 1
 			var spot := _free_land_near(
-				cx, cy, rock_pts, guard + TOP_UP_ORE_SPIRAL_OFFSET, local_open, occupied
+				cx, cy, rock_pts, guard + Constants.TOP_UP_ORE_SPIRAL_OFFSET, local_open, occupied
 			)
 			if spot.x < 0.0:
 				continue
@@ -1710,8 +1701,8 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 			var lparts := str(lkey).split(",")
 			var lx := int(lparts[0])
 			var ly := int(lparts[1])
-			var wx := float((cx * Catalog.CHUNK + lx) * Catalog.TILE + HALF_TILE)
-			var wy := float((cy * Catalog.CHUNK + ly) * Catalog.TILE + HALF_TILE)
+			var wx := float((cx * Constants.CHUNK + lx) * Constants.TILE + Constants.HALF_TILE)
+			var wy := float((cy * Constants.CHUNK + ly) * Constants.TILE + Constants.HALF_TILE)
 			if _near_spawn(wx, wy) or _cell_taken(occupied, wx, wy):
 				continue
 			if chunk_trees < trees_want:
@@ -1736,14 +1727,14 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 	var tries := 0
 	while mine_n < mine_want and tries < 400:
 		tries += 1
-		var lx := int(_rand(0, 0, tries, 71, 3) * float(Catalog.CHUNK))
-		var ly := int(_rand(0, 0, tries, 73, 5) * float(Catalog.CHUNK))
-		lx = clampi(lx, 0, Catalog.CHUNK - 1)
-		ly = clampi(ly, 0, Catalog.CHUNK - 1)
+		var lx := int(_rand(0, 0, tries, 71, 3) * float(Constants.CHUNK))
+		var ly := int(_rand(0, 0, tries, 73, 5) * float(Constants.CHUNK))
+		lx = clampi(lx, 0, Constants.CHUNK - 1)
+		ly = clampi(ly, 0, Constants.CHUNK - 1)
 		if not home_open.has("%d,%d" % [lx, ly]):
 			continue
-		var wx := float(lx * Catalog.TILE + HALF_TILE)
-		var wy := float(ly * Catalog.TILE + HALF_TILE)
+		var wx := float(lx * Constants.TILE + Constants.HALF_TILE)
+		var wy := float(ly * Constants.TILE + Constants.HALF_TILE)
 		if _near_spawn(wx, wy):
 			continue
 		if (
@@ -1761,8 +1752,8 @@ func _scatter_preview(open_keys: Dictionary, island: Dictionary) -> Dictionary:
 					break
 				if _cell_taken(
 					occupied,
-					float(nx * Catalog.TILE + HALF_TILE),
-					float(ny * Catalog.TILE + HALF_TILE)
+					float(nx * Constants.TILE + Constants.HALF_TILE),
+					float(ny * Constants.TILE + Constants.HALF_TILE)
 				):
 					clear_ok = false
 					break

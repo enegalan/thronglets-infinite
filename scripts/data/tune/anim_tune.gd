@@ -6,23 +6,6 @@ class_name AnimTune
 
 const PATH := "res://dev/anim_tune.json"
 
-## Lowest fps the bench accepts for a clip (tuned empirically).
-const FPS_MIN := 0.5
-## Highest fps the bench accepts for a clip (tuned empirically).
-const FPS_MAX := 24.0
-## Fallback fps when a clip has no FPS entry or meta fps.
-const DEFAULT_FPS := 8.0
-## Smallest per-frame sprite scale the bench accepts.
-const SCALE_MIN := 0.01
-## Largest per-frame sprite scale the bench accepts.
-const SCALE_MAX := 3.0
-## Per-axis limit (world px) for per-frame offsets, applied as +/-.
-const OFFSET_MAX := 160.0
-## Rotation limit in degrees for per-frame rot, applied as +/-.
-const ROT_MAX := 180.0
-## Precision that tune values are snapped to when set, loaded or saved.
-const SNAP_STEP := 0.01
-
 ## Default frames-per-second overrides for world anim keys.
 const FPS := {}
 ## Global draw scale defaults for world animation keys.
@@ -85,50 +68,6 @@ const FRAME_OFF := {
 }
 ## Per-frame rotation overrides for world animation keys.
 const FRAME_ROT := {}
-
-## Not in AssetFrames.SLOTS. Packed earlier into the world sheet.
-const SPECIALS := [
-	{
-		"id": "egg",
-		"label": "HUEVO",
-		"group": "OBJETOS",
-		"start": 843,
-		"count": 14,
-		"fps": 4.0,
-		"where":
-		"World-sheet frames 843-856, cut from the Props atlas: whole, cracked, peek, empty shell, glows, landing shine. ThrongAnimFrames.egg_anim picks by SimEggHatch timers; bench loops at 4 fps.",
-	},
-	{
-		"id": "apple_bite",
-		"label": "MANZANA MORDIDA",
-		"group": "OBJETOS",
-		"start": 92,
-		"count": 3,
-		"fps": 1.0,
-		"where":
-		"World-sheet frames 92-94 after each bite. Whole apple stays prop_frame(ICON_APPLE)=24.",
-	},
-	{
-		"id": "round",
-		"label": "TIOVIVO",
-		"group": "ESTRUCTURAS",
-		"start": 0,
-		"count": 8,
-		"fps": 8.0,
-		"where":
-		"Roundabout draws resources/structures/round/00..07.png. Idle uses frame 0; when active, Main cycles with ROUND_ANIM_N (8).",
-	},
-	{
-		"id": "flower",
-		"label": "FLOR",
-		"group": "ESTRUCTURAS",
-		"start": 0,
-		"count": 7,
-		"fps": 6.0,
-		"where":
-		"Flower cycles resources/structures/flower/00..06.png. Main uses FLOWER_ANIM_N (7) at 6 fps.",
-	},
-]
 
 ## Optional display for AssetFrames slots. Missing slots still appear; id defaults to lower(slot).
 const META := {
@@ -251,7 +190,7 @@ static func entry(key: String) -> Dictionary:
 	return _rows.get(key, {})
 
 
-## World-sheet frame for SPECIALS / AssetFrames tune [param key] at local [param index].
+## World-sheet frame for Constants.SPECIALS / AssetFrames tune [param key] at local [param index].
 static func sheet_frame(key: String, index: int = 0) -> int:
 	var row := entry(key)
 	var start := int(row.get("start", 0))
@@ -271,7 +210,7 @@ static func _ensure() -> void:
 		return
 	_rows.clear()
 	_order = PackedStringArray()
-	for raw in SPECIALS:
+	for raw in Constants.SPECIALS:
 		var row: Dictionary = raw
 		_push(str(row.id), row)
 	for slot in AssetFrames.SLOTS:
@@ -284,7 +223,7 @@ static func _ensure() -> void:
 		var key := str(meta.get("id", name.to_lower()))
 		var label := str(meta.get("label", name.replace("_", " ")))
 		var group := str(meta.get("group", "HOJA"))
-		var fps := float(meta.get("fps", DEFAULT_FPS))
+		var fps := float(meta.get("fps", Constants.CLIP_FPS))
 		var where := str(
 			meta.get("where", "AssetFrames.%s is %d and the count is %d." % [name, start, count])
 		)
@@ -349,7 +288,7 @@ static func change_count() -> int:
 static func default_fps(key: String) -> float:
 	if FPS.has(key):
 		return float(FPS[key])
-	return float(entry(key).get("fps", DEFAULT_FPS))
+	return float(entry(key).get("fps", Constants.CLIP_FPS))
 
 
 ## Shipped default draw scale for one anim key.
@@ -408,7 +347,11 @@ static func frame_rot(key: String, index: int) -> float:
 
 ## Sets an FPS override on a world anim key.
 static func set_fps(key: String, value: float) -> void:
-	_assign(key, "fps", snappedf(clampf(value, FPS_MIN, FPS_MAX), SNAP_STEP))
+	_assign(
+		key,
+		"fps",
+		snappedf(clampf(value, Constants.TUNE_FPS_MIN, Constants.TUNE_FPS_MAX), Constants.TUNE_SNAP)
+	)
 
 
 ## Sets per-frame scale override on a world anim key.
@@ -418,7 +361,9 @@ static func set_frame_scale(key: String, index: int, value: float) -> void:
 	var map := default_frame_scale(key)
 	if overrides.has(key) and (overrides[key] as Dictionary).has("frame_scale"):
 		map = (overrides[key]["frame_scale"] as Dictionary).duplicate()
-	var snapped := snappedf(clampf(value, SCALE_MIN, SCALE_MAX), SNAP_STEP)
+	var snapped := snappedf(
+		clampf(value, Constants.TUNE_SCALE_MIN, Constants.TUNE_SCALE_MAX), Constants.TUNE_SNAP
+	)
 	if is_equal_approx(snapped, default_scale(key)):
 		map.erase(str(index))
 	else:
@@ -434,8 +379,12 @@ static func set_frame_offset(key: String, index: int, x: float, y: float) -> voi
 	if overrides.has(key) and (overrides[key] as Dictionary).has("frame_off"):
 		map = (overrides[key]["frame_off"] as Dictionary).duplicate()
 	var at := Vector2(
-		snappedf(clampf(x, -OFFSET_MAX, OFFSET_MAX), SNAP_STEP),
-		snappedf(clampf(y, -OFFSET_MAX, OFFSET_MAX), SNAP_STEP)
+		snappedf(
+			clampf(x, -Constants.TUNE_OFFSET_MAX, Constants.TUNE_OFFSET_MAX), Constants.TUNE_SNAP
+		),
+		snappedf(
+			clampf(y, -Constants.TUNE_OFFSET_MAX, Constants.TUNE_OFFSET_MAX), Constants.TUNE_SNAP
+		)
 	)
 	if at.is_zero_approx():
 		map.erase(str(index))
@@ -451,7 +400,9 @@ static func set_frame_rot(key: String, index: int, value: float) -> void:
 	var map := default_frame_rot(key)
 	if overrides.has(key) and (overrides[key] as Dictionary).has("frame_rot"):
 		map = (overrides[key]["frame_rot"] as Dictionary).duplicate()
-	var snapped := snappedf(clampf(value, -ROT_MAX, ROT_MAX), SNAP_STEP)
+	var snapped := snappedf(
+		clampf(value, -Constants.TUNE_ROT_MAX, Constants.TUNE_ROT_MAX), Constants.TUNE_SNAP
+	)
 	if is_equal_approx(snapped, 0.0):
 		map.erase(str(index))
 	else:
@@ -578,7 +529,9 @@ static func _read_value(key: String, field: String, raw):
 		return null
 	if typeof(raw) != TYPE_FLOAT and typeof(raw) != TYPE_INT:
 		return null
-	return snappedf(clampf(float(raw), FPS_MIN, FPS_MAX), SNAP_STEP)
+	return snappedf(
+		clampf(float(raw), Constants.TUNE_FPS_MIN, Constants.TUNE_FPS_MAX), Constants.TUNE_SNAP
+	)
 
 
 ## Internal helper for anim tune tune serialization or bench rows.
@@ -609,7 +562,10 @@ static func _read_scale(key: String, raw):
 		var value = raw[slot]
 		if typeof(value) != TYPE_FLOAT and typeof(value) != TYPE_INT:
 			continue
-		var snapped := snappedf(clampf(float(value), SCALE_MIN, SCALE_MAX), SNAP_STEP)
+		var snapped := snappedf(
+			clampf(float(value), Constants.TUNE_SCALE_MIN, Constants.TUNE_SCALE_MAX),
+			Constants.TUNE_SNAP
+		)
 		if not is_equal_approx(snapped, base):
 			map[str(index)] = snapped
 	return map
@@ -629,8 +585,14 @@ static func _read_off(key: String, raw):
 		if typeof(value) != TYPE_ARRAY or value.size() < 2:
 			continue
 		var at := Vector2(
-			snappedf(clampf(float(value[0]), -OFFSET_MAX, OFFSET_MAX), SNAP_STEP),
-			snappedf(clampf(float(value[1]), -OFFSET_MAX, OFFSET_MAX), SNAP_STEP)
+			snappedf(
+				clampf(float(value[0]), -Constants.TUNE_OFFSET_MAX, Constants.TUNE_OFFSET_MAX),
+				Constants.TUNE_SNAP
+			),
+			snappedf(
+				clampf(float(value[1]), -Constants.TUNE_OFFSET_MAX, Constants.TUNE_OFFSET_MAX),
+				Constants.TUNE_SNAP
+			)
 		)
 		if not at.is_zero_approx():
 			map[str(index)] = at
@@ -650,7 +612,10 @@ static func _read_rot(key: String, raw):
 		var value = raw[slot]
 		if typeof(value) != TYPE_FLOAT and typeof(value) != TYPE_INT:
 			continue
-		var snapped := snappedf(clampf(float(value), -ROT_MAX, ROT_MAX), SNAP_STEP)
+		var snapped := snappedf(
+			clampf(float(value), -Constants.TUNE_ROT_MAX, Constants.TUNE_ROT_MAX),
+			Constants.TUNE_SNAP
+		)
 		if not is_equal_approx(snapped, 0.0):
 			map[str(index)] = snapped
 	return map
@@ -744,7 +709,7 @@ static func _scale_apply(key: String, value: Dictionary) -> String:
 		bits.append(
 			(
 				"index %d (sheet %d) = %s"
-				% [index, start + index, str(snappedf(float(value[raw]), SNAP_STEP))]
+				% [index, start + index, str(snappedf(float(value[raw]), Constants.TUNE_SNAP))]
 			)
 		)
 	var listed := "no scaled frames" if bits.is_empty() else ", ".join(bits)
@@ -772,8 +737,8 @@ static func _off_apply(key: String, value: Dictionary) -> String:
 					% [
 						index,
 						start + index,
-						str(snappedf(at.x, SNAP_STEP)),
-						str(snappedf(at.y, SNAP_STEP)),
+						str(snappedf(at.x, Constants.TUNE_SNAP)),
+						str(snappedf(at.y, Constants.TUNE_SNAP)),
 					]
 				)
 			)
@@ -797,7 +762,7 @@ static func _rot_apply(key: String, value: Dictionary) -> String:
 		bits.append(
 			(
 				"index %d (sheet %d) = %s degrees"
-				% [index, start + index, str(snappedf(float(value[raw]), SNAP_STEP))]
+				% [index, start + index, str(snappedf(float(value[raw]), Constants.TUNE_SNAP))]
 			)
 		)
 	var listed := "no rotated frames" if bits.is_empty() else ", ".join(bits)
@@ -814,7 +779,7 @@ static func _json_rot(value) -> Dictionary:
 	var slots: Array = raw.keys()
 	slots.sort()
 	for slot in slots:
-		out[str(slot)] = snappedf(float(raw[slot]), SNAP_STEP)
+		out[str(slot)] = snappedf(float(raw[slot]), Constants.TUNE_SNAP)
 	return out
 
 
@@ -825,7 +790,7 @@ static func _json_scale(value) -> Dictionary:
 	var slots: Array = raw.keys()
 	slots.sort()
 	for slot in slots:
-		out[str(slot)] = snappedf(float(raw[slot]), SNAP_STEP)
+		out[str(slot)] = snappedf(float(raw[slot]), Constants.TUNE_SNAP)
 	return out
 
 
@@ -837,7 +802,7 @@ static func _json_off(value) -> Dictionary:
 	slots.sort()
 	for slot in slots:
 		var at: Vector2 = raw[slot]
-		out[str(slot)] = [snappedf(at.x, SNAP_STEP), snappedf(at.y, SNAP_STEP)]
+		out[str(slot)] = [snappedf(at.x, Constants.TUNE_SNAP), snappedf(at.y, Constants.TUNE_SNAP)]
 	return out
 
 
@@ -849,7 +814,7 @@ static func _json_value(field: String, value):
 		return _json_scale(value)
 	if field == "frame_rot":
 		return _json_rot(value)
-	return snappedf(float(value), SNAP_STEP)
+	return snappedf(float(value), Constants.TUNE_SNAP)
 
 
 ## Internal helper for anim tune tune serialization or bench rows.

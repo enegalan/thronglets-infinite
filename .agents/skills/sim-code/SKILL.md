@@ -14,10 +14,12 @@ Existing modules: `agent_tick`, `agent_move`, `building_sim`, `player_tools`, `p
 | Kind | Prefer |
 | --- | --- |
 | Simulation rules, AI, buildings, tools, saves | `scripts/core/sim/` |
-| Catalogs, clips, tune knobs | `scripts/data/` (+ `tune/`) |
+| Catalogs, clips, shared static constants, tune knobs | `scripts/data/` (+ `tune/`) |
 | Runtime JSON/TXT | `data/` |
 | HUD / camera / drawing | `scripts/presentation/` |
 | Debug / CLI / benches | `scripts/dev/` |
+
+Shared static game values live in `scripts/data/constants.gd`. Identity ids, strings, paths and preloads stay in the owning file. See [AGENTS.md](../../../AGENTS.md).
 
 If a domain module already exists, extend it. Extract from the monoliths when touching those areas.
 

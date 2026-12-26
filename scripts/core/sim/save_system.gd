@@ -1,14 +1,8 @@
 extends RefCounted
 class_name SaveSystem
 
-## Number of rotating campaign checkpoint files on disk.
-const SLOT_COUNT := 4
-## Index of the live autosave slot that always mirrors current play.
-const LIVE_SLOT := 0
 ## Persistent path for sandbox free-build sessions.
 const SANDBOX_PATH := "user://thronglets_sandbox.save"
-## Save-format version written to "v"; load_game rejects files with any other value.
-const SAVE_VERSION := 1
 
 var _sim
 
@@ -66,7 +60,7 @@ func clear_sandbox_save() -> void:
 func clear_saves() -> void:
 	var sim = _sim
 	var dir := DirAccess.open("user://")
-	for i in SLOT_COUNT:
+	for i in Constants.SLOT_COUNT:
 		var path := slot_path(i)
 		if dir != null and FileAccess.file_exists(path):
 			dir.remove(path.get_file())
@@ -105,7 +99,7 @@ func load_sandbox() -> bool:
 ## Writes the sim into a numbered slot and updates metadata.
 func save_slot(index: int) -> bool:
 	var sim = _sim
-	if index < 0 or index >= SLOT_COUNT:
+	if index < 0 or index >= Constants.SLOT_COUNT:
 		return false
 	sim.current_slot = index
 	sim.save_path = slot_path(index)
@@ -131,7 +125,7 @@ func save_progress() -> bool:
 		var ok := save_game()
 		sim.autosave_t = 0.0
 		return ok
-	return save_slot(LIVE_SLOT)
+	return save_slot(Constants.LIVE_SLOT)
 
 
 ## Accumulates time and triggers rotation plus save when due.
@@ -152,13 +146,13 @@ func tick_autosave(delta: float) -> void:
 
 ## Shifts slot files so older checkpoints roll forward.
 func rotate_autosave_history() -> void:
-	if not FileAccess.file_exists(slot_path(LIVE_SLOT)):
+	if not FileAccess.file_exists(slot_path(Constants.LIVE_SLOT)):
 		return
 	var dir := DirAccess.open("user://")
 	if dir == null:
 		return
 	var meta := read_meta()
-	for i in range(SLOT_COUNT - 1, LIVE_SLOT, -1):
+	for i in range(Constants.SLOT_COUNT - 1, Constants.LIVE_SLOT, -1):
 		var src := slot_path(i - 1)
 		var dst := slot_path(i)
 		if FileAccess.file_exists(dst):
@@ -169,7 +163,7 @@ func rotate_autosave_history() -> void:
 			meta[str(i)] = meta[str(i - 1)]
 		else:
 			meta.erase(str(i))
-	meta.erase(str(LIVE_SLOT))
+	meta.erase(str(Constants.LIVE_SLOT))
 	write_meta(meta)
 
 
@@ -177,7 +171,7 @@ func rotate_autosave_history() -> void:
 func list_checkpoints() -> Array:
 	var meta := read_meta()
 	var out: Array = []
-	for i in SLOT_COUNT:
+	for i in Constants.SLOT_COUNT:
 		if not FileAccess.file_exists(slot_path(i)):
 			continue
 		var row: Dictionary = meta.get(str(i), {})
@@ -211,7 +205,7 @@ func load_checkpoint() -> bool:
 ## Hydrates the sim from a specific slot index.
 func load_slot(index: int) -> bool:
 	var sim = _sim
-	if index < 0 or index >= SLOT_COUNT:
+	if index < 0 or index >= Constants.SLOT_COUNT:
 		return false
 	sim.save_path = slot_path(index)
 	if not load_game():
@@ -244,7 +238,7 @@ func save_game() -> bool:
 	sim.world_entities._compact(sim.features)
 	sim.world_entities._compact(sim.buildings)
 	var data := {
-		"v": SAVE_VERSION,
+		"v": Constants.SAVE_VERSION,
 		"seed": sim.world_seed,
 		"peak": sim.peak,
 		"gems": sim.gems,
@@ -339,7 +333,7 @@ func load_game() -> bool:
 	var data = file.get_var(true)
 	if (
 		typeof(data) != TYPE_DICTIONARY
-		or int(data.get("v", 0)) != SAVE_VERSION
+		or int(data.get("v", 0)) != Constants.SAVE_VERSION
 		or not data.has("pos_x")
 	):
 		return false

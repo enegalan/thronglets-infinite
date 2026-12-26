@@ -2,17 +2,6 @@ extends RefCounted
 class_name BootSequence
 ## Logo video, DOS intro typing, and transition into the title flow.
 
-## Logo video playback gain in dB (tuned by ear).
-const LOGO_VOLUME_DB := 6.0
-## Seconds without playback before the logo video is re-kicked with play().
-const LOGO_RETRY_T := 1.0
-## Seconds without playback before giving up on the logo and opening DOS.
-const LOGO_GIVE_UP_T := 2.0
-## Characters revealed per frame by the DOS typewriter.
-const DOS_CHARS_PER_TICK := 3
-## Seconds the finished DOS text stays on screen before auto-advancing.
-const DOS_HOLD_T := 1.2
-
 ## Main presentation host (media, title, pause flags).
 var host: Node2D
 ## Media controller used for the logo/SEQ videos and SFX.
@@ -89,7 +78,7 @@ func begin_logo() -> void:
 	if not media.play_video("tuckersoft_logo_30fps_1MB", true):
 		begin_dos()
 	else:
-		media.video_player.volume_db = LOGO_VOLUME_DB
+		media.video_player.volume_db = Constants.LOGO_VOLUME_DB
 
 
 ## Advances logo playback or falls through to DOS on [param delta].
@@ -103,9 +92,9 @@ func tick_logo(delta: float) -> void:
 	if logo_started:
 		begin_dos()
 		return
-	if logo_wait > LOGO_RETRY_T and media.video_player.stream != null:
+	if logo_wait > Constants.LOGO_RETRY_T and media.video_player.stream != null:
 		media.video_player.play()
-	if logo_wait > LOGO_GIVE_UP_T:
+	if logo_wait > Constants.LOGO_GIVE_UP_T:
 		begin_dos()
 
 
@@ -148,13 +137,13 @@ func tick_dos(delta: float) -> void:
 	if dos_root == null or not dos_root.visible:
 		return
 	if dos_shown < dos_full.length():
-		dos_shown = mini(dos_full.length(), dos_shown + DOS_CHARS_PER_TICK)
+		dos_shown = mini(dos_full.length(), dos_shown + Constants.DOS_CHARS_PER_TICK)
 		dos_label.text = dos_full.substr(0, dos_shown)
 		return
 	if ThrongletSimServer.testing:
 		return
 	dos_hold += delta
-	if dos_hold > DOS_HOLD_T:
+	if dos_hold > Constants.DOS_HOLD_T:
 		finish_dos()
 
 

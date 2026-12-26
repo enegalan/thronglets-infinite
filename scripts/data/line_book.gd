@@ -54,8 +54,8 @@ static func ensure() -> void:
 static func lines_for(event: String) -> Array:
 	ensure()
 	var key := ""
-	if Catalog.GAZE.has(event):
-		key = str(Catalog.GAZE[event].get("tree", ""))
+	if Constants.GAZE.has(event):
+		key = str(Constants.GAZE[event].get("tree", ""))
 	if key == "" or not tables.has(key):
 		key = str(POOL.get(event, ""))
 	var rows = tables.get(key, [])
@@ -87,7 +87,7 @@ static func row(table: String, index: int) -> String:
 
 
 ## Splits a bark line into {"text": ...} and {"glyph": icon} parts; {name} marks a
-## Catalog.BARK_GLYPH token. Unknown tokens are dropped.
+## Constants.BARK_GLYPH token. Unknown tokens are dropped.
 static func glyph_parts(line: String) -> Array:
 	var parts: Array = []
 	var at := 0
@@ -101,7 +101,7 @@ static func glyph_parts(line: String) -> Array:
 		if close < 0:
 			break
 		var name := line.substr(open + 1, close - open - 1)
-		if Catalog.BARK_GLYPH.has(name):
-			parts.append({"glyph": int(Catalog.BARK_GLYPH[name])})
+		if Constants.BARK_GLYPH.has(name):
+			parts.append({"glyph": int(Constants.BARK_GLYPH[name])})
 		at = close + 1
 	return parts

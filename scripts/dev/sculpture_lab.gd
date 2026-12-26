@@ -10,24 +10,9 @@ const LabIsland := preload("res://scripts/dev/lab_island.gd")
 const BAR_SCENE_PATH := "res://scenes/hud/SculptureBar.tscn"
 ## Command-line flag: run the lab, save its shots under res://shots/ and quit.
 const SHOT_ARG := "--sculpture-lab-shot"
-## Lab frames before each shot: live build, then the bar held at half.
-const SHOT_LIVE_FRAMES := 420
-const SHOT_HALF_FRAMES := 30
 ## Where the shot run checks that Guardar round-trips, away from the real scene.
 const SHOT_SAVE_CHECK := "user://sculpture_lab_save_check.tscn"
 
-const LAB_ZOOM := 2.4
-const ROW_SEP := 4
-## Spin rows of the bar panel: layout key, label, min, max, step.
-const SPIN_ROWS := [
-	["line_x", "Linea X", -200.0, 200.0, 0.5],
-	["line_y", "Linea Y", -200.0, 200.0, 0.5],
-	["line_size", "Linea tam.", 1.0, 100.0, 0.5],
-	["bar_x", "Barra X", -200.0, 200.0, 0.5],
-	["bar_y", "Barra Y", -200.0, 200.0, 0.5],
-	["bar_w", "Barra ancho", 4.0, 300.0, 0.5],
-	["bar_h", "Barra alto", 1.0, 40.0, 0.5],
-]
 const LAYOUT := {
 	"rail_frac": 0.2,
 	"rail_min": 200.0,
@@ -169,12 +154,12 @@ func tick() -> void:
 ## Shot run: the live build, then the bar held at half, then quits.
 func _tick_shot() -> void:
 	_shot_frames += 1
-	if _shot_frames == SHOT_LIVE_FRAMES:
+	if _shot_frames == Constants.SHOT_LIVE_FRAMES:
 		if not _save_shot("res://shots/sculpture_lab_live.png"):
 			main.get_tree().quit(1)
 			return
-		built_slider.value = SimSculpture.NEED / 2
-	elif _shot_frames == SHOT_LIVE_FRAMES + SHOT_HALF_FRAMES:
+		built_slider.value = Constants.SCULPTURE_NEED / 2
+	elif _shot_frames == Constants.SHOT_LIVE_FRAMES + Constants.SHOT_HALF_FRAMES:
 		if not _save_shot("res://shots/sculpture_lab_half.png"):
 			main.get_tree().quit(1)
 			return
@@ -226,7 +211,7 @@ func _build_ui() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var rail_box := VBoxContainer.new()
 	rail_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rail_box.add_theme_constant_override("separation", ROW_SEP)
+	rail_box.add_theme_constant_override("separation", Constants.ROW_SEP)
 	rail_box.add_child(_label("ESCULTURA"))
 	var hint := _label("Px del sprite del cartel. Guardar: SculptureBar.tscn")
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -242,16 +227,16 @@ func _build_ui() -> void:
 	rail_box.add_child(_label("Progreso (pausa la obra)"))
 	built_slider = HSlider.new()
 	built_slider.focus_mode = Control.FOCUS_NONE
-	built_slider.max_value = SimSculpture.NEED
+	built_slider.max_value = Constants.SCULPTURE_NEED
 	built_slider.rounded = true
-	built_slider.tick_count = SimSculpture.NEED + 1
+	built_slider.tick_count = Constants.SCULPTURE_NEED + 1
 	built_slider.ticks_on_borders = true
 	built_slider.value_changed.connect(_set_built)
 	rail_box.add_child(built_slider)
 	rail_box.add_child(_label("Barra y linea"))
 	var grid := GridContainer.new()
 	grid.columns = 2
-	for row in SPIN_ROWS:
+	for row in Constants.SPIN_ROWS:
 		grid.add_child(_label(str(row[1])))
 		var spin := SpinBox.new()
 		var key := str(row[0])
@@ -274,11 +259,11 @@ func _build_ui() -> void:
 	bar.theme = theme
 	bar.visible = false
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", ROW_SEP)
+	box.add_theme_constant_override("separation", Constants.ROW_SEP)
 	_status = _label("ESCULTURA")
 	box.add_child(_status)
 	var actions := HFlowContainer.new()
-	actions.add_theme_constant_override("h_separation", ROW_SEP)
+	actions.add_theme_constant_override("h_separation", Constants.ROW_SEP)
 	actions.add_child(
 		_text_button(
 			"Reiniciar obra",
@@ -326,14 +311,13 @@ func _text_button(text: String, call: Callable, tip: String = "") -> Button:
 func _restart() -> void:
 	var sim = ThrongletSimServer
 	LabIsland.reset_starter(main)
-	var mid: float = sim.island_gen.island_mid()
-	site = sim.dev.harness.stage_sculpture_build(kind, Vector2(mid, mid))
+	site = sim.dev.harness.stage_sculpture_build(kind, Constants.ISLAND_POS)
 	if site.is_empty():
 		_set_status("No hay sitio libre para el cartel")
 		return
 	held = false
 	sim.paused = false
-	main.cam_rig.set_zoom(LAB_ZOOM)
+	main.cam_rig.set_zoom(Constants.SCULPTURE_LAB_LAB_ZOOM)
 	main.camera.position = main.cam_rig.to_iso(Vector2(float(site.x), float(site.y) + 20.0))
 	_sync_controls()
 
@@ -468,7 +452,7 @@ func _refresh_status() -> void:
 			% [
 				"Hueso" if kind == Catalog.BLD_STATUE else "Madera",
 				SimSculpture.built(site),
-				SimSculpture.NEED,
+				Constants.SCULPTURE_NEED,
 				SimSculpture.stage(site),
 				carrying,
 				" · PAUSA" if held else "",
