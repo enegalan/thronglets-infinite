@@ -7,7 +7,7 @@ description: Edit Thronglets story beats, gaze talks, dialogue trees, cinematic 
 
 After the tutorial, `SimStory` walks `Constants.BEATS` (`scripts/data/constants.gd`). Each beat can open a `Constants.GAZE` event. Trees live in `data/dialogue/trees/`. Campaign HUD goals live in `data/dialogue/goals/`. Lines come from `data/dialogue/lines.json` through `LineBook`. Template keys are in [docs/dialogue.md](../../../docs/dialogue.md).
 
-Early-colony talks use the wood frame (`scenes/hud/FocusOverlay.tscn`, inner chrome in `scenes/hud/Console.tscn`). Part two (`sim.part_two`) uses the picture panel (`scenes/hud/StoryPanel.tscn`). See [references/story-panels.md](../../../references/story-panels.md).
+Early-colony talks use the wood frame (`scenes/hud/FocusOverlay.tscn`, inner chrome in `scenes/hud/Console.tscn`). Most part-two talks use the picture panel (`scenes/hud/StoryPanel.tscn`). `unlock_market` boxes the market in a wood frame with no thronglet. Each talk has its own step list keyed from `references/video-frames/talks/<event>/strips/`; do not reuse one list across events. Playthrough strips live under `references/video-frames/talks/<event>/strips/`. See [references/story-panels.md](../../../references/story-panels.md). The register of our cinematics vs the original, with when each appears and what it is for, is [references/cinematics.md](../../../references/cinematics.md). `story_bones`, `story_collect`, `story_econ` and `story_power` stay cancelled: the first bug use, peak 40 and the power beat open no talk, and part two starts with `unlock_market`.
 
 ## Where to edit
 
@@ -17,7 +17,7 @@ Early-colony talks use the wood frame (`scenes/hud/FocusOverlay.tscn`, inner chr
 | Event → tree | `Constants.GAZE` |
 | Tree nodes, choices, `learn` / `moral` / `sculpture` | `data/dialogue/trees/<id>.json` |
 | HUD goal order, `when`, `line`, `fill` | `data/dialogue/goals/<id>.json` |
-| Hello typed steps | `CinematicLabTune.hello_steps()` |
+| Hello and other talk typed steps | `CinematicTalkSteps` (`hello_steps()`, `care_steps()`, `market_steps()`, `steps_for(id)`) |
 | Other clip scenes | `ThrongCinematics.SEQUENCES` |
 | Player-act notes | `sim.story.note(key)` |
 
@@ -43,7 +43,7 @@ Keep `_index.json` in sync when adding a tree id.
 
 - **Play always reads code.** `CinematicLabTune.lab_draft` is true only while LAB ESCENA is open.
 - **Guardar** writes the draft to `dev/cinematic_lab.json` (gitignored) and tree JSON under `data/dialogue/trees/`.
-- **`→ .gd`** writes `story_hello` into `hello_steps()`. **`← .gd`** restores code defaults into the draft.
+- **`→ .gd`** writes the selected talk into its `CinematicTalkSteps` function. **`← .gd`** restores code defaults into the draft.
 - A talk scene has `cast` and `subject`. Clip steps hold one track per cast member. Joiners wait at home until a track gives them a `dest` (world offset from the subject).
 - One authored `line` step walks every pending row. Several `line` steps are one pending each.
 - Testing skips the cinematic and uses code defaults.

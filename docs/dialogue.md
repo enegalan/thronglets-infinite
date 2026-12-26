@@ -2,7 +2,7 @@
 
 Internal manual for the runtime text templates under `data/dialogue/`. Play reads these files with `FileAccess`. There is no old-format support: when a shape changes, change the writer and the reader together.
 
-Story order, talks, and the cinematic lab are in [`.agents/skills/story-dialogue/SKILL.md`](../.agents/skills/story-dialogue/SKILL.md). Barks and discoveries are in [`.agents/skills/colony-voice/SKILL.md`](../.agents/skills/colony-voice/SKILL.md). Tutorial signs are in [`.agents/skills/intro-tutorial/SKILL.md`](../.agents/skills/intro-tutorial/SKILL.md).
+Story order, talks, and the cinematic lab are in [`.agents/skills/story-dialogue/SKILL.md`](../.agents/skills/story-dialogue/SKILL.md). Our cinematics vs the original are in [`references/cinematics.md`](../references/cinematics.md). Barks and discoveries are in [`.agents/skills/colony-voice/SKILL.md`](../.agents/skills/colony-voice/SKILL.md). Tutorial signs are in [`.agents/skills/intro-tutorial/SKILL.md`](../.agents/skills/intro-tutorial/SKILL.md).
 
 ## Files
 

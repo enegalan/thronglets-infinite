@@ -27,6 +27,7 @@ Last audited against code: 2026-12-13.
 | `thronglet-animations.md` | Situation → clip map (issue #37) | `ThrongAnimFrames` + `throng_cinematics.gd` | [x] |
 | `video-frames/` | Playthrough stills | Evidence only | — |
 | `video-frames/intro-tutorial/` | Intro stills / strips / clips (issue #4) | `Constants.STEPS` + `TutorialHand` + cinematics | see §1 |
+| `cinematics.md` | Our cinematics vs the original, when they appear, what they say | `CinematicTalkSteps` + `Constants.BEATS` + `ThrongCinematics.SEQUENCES` | register |
 | `video-gaps.md` | Gaps narrative + long checklist | This inventory | — |
 | `ASSETS_INVENTORY.md` | Per-file anim / audio / video / FX / buildings | `resources/` + code usage | markable |
 | `video-src/` | Source playthrough mp4 | Evidence only | — |

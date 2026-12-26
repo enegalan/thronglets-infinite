@@ -1,11 +1,11 @@
 # Story panels
 
-How the reference stages its talks after the early colony, and what this game needs to stage its own. Definition for [#122](https://github.com/enegalan/thronglets-infinite/issues/122).
+How the reference stages its talks after the early colony, and what this game needs to stage its own. Definition for [#122](https://github.com/enegalan/thronglets-infinite/issues/122). The full register of cinematics vs the original is [cinematics.md](cinematics.md).
 
 ## Decisions
 
 - **No acts, no bridge, no gift, no ending.** Scenes that only exist for them are listed as out of scope.
-- **The wood frame stays for the early colony.** In the reference every talk before ~33 min plays in the wood frame, with the console under it. From part two on, talks play in the picture panel. This game keeps that split: the tutorial and early colony keep the wood frame; part two (`sim.part_two`) gets the panel.
+- **The wood frame stays for the early colony.** In the reference every talk before ~33 min plays in the wood frame, with the console under it. Most part-two talks play in the picture panel. The market talk boxes the market in a wood frame with no thronglet. `story_power` stays cancelled.
 
 ## Sources
 
@@ -44,14 +44,14 @@ Kinds of picture:
 | Time | Picture | Console (EN) | Table | In this game |
 | ---- | ------- | ------------ | ----- | ------------ |
 | 32:58 | `NEW DATA DECRYPTED` | – | – | Cancelled |
-| 33:00 | Thronglet | `Welcome, TapGameplay` / `Our quest has now progressed` | `CH02_SEE_100ECON` | `story_econ`, first talk of part two |
-| 34:05 | Thronglet, green bars | `Our software was designed to operate in an environment sustained by 2MB of random access memory` | `CH02_SEE_100ECON` | `story_econ`, first talk of part two |
-| 34:24 | Gem over it | `Energy will be represented by this <<GEM>> symbol` | `CH02_SEE_100ECON` | `story_econ`, first talk of part two |
-| 34:49 | Hammer ▸ rock ▸ ore ▸ gem | `Please break rocks. With the hammer. This will produce <<ORE>>` | `CH02_SEE_100ECON` | `story_econ`, first talk of part two |
-| 34:59 | Ball, apple on the left; thronglet on the right | `… entertainment and sanitation` | `CH02_SEE_100ECON` | `story_econ`, first talk of part two |
-| 35:12 | Dwelling | `Apples, roundabouts, sponge; got it.` | `CH02_SEE_100ECON` | `story_econ`, first talk of part two |
-| 35:23 | Gem | `Here, our focus is on gem count.` | `CH02_SEE_100ECON` | `story_econ`, first talk of part two |
-| 35:36 | Hammer ▸ ore | `We are excited to take this next leap into the unknown beside you` | `CH02_SEE_100ECON` | `story_econ`, first talk of part two |
+| 33:00 | Thronglet | `Welcome, TapGameplay` / `Our quest has now progressed` | `CH02_SEE_100ECON` | Cancelled |
+| 34:05 | Thronglet, green bars | `Our software was designed to operate in an environment sustained by 2MB of random access memory` | `CH02_SEE_100ECON` | Cancelled |
+| 34:24 | Gem over it | `Energy will be represented by this <<GEM>> symbol` | `CH02_SEE_100ECON` | Cancelled |
+| 34:49 | Hammer ▸ rock ▸ ore ▸ gem | `Please break rocks. With the hammer. This will produce <<ORE>>` | `CH02_SEE_100ECON` | Cancelled |
+| 34:59 | Ball, apple on the left; thronglet on the right | `… entertainment and sanitation` | `CH02_SEE_100ECON` | Cancelled |
+| 35:12 | Dwelling | `Apples, roundabouts, sponge; got it.` | `CH02_SEE_100ECON` | Cancelled |
+| 35:23 | Gem | `Here, our focus is on gem count.` | `CH02_SEE_100ECON` | Cancelled |
+| 35:36 | Hammer ▸ ore | `We are excited to take this next leap into the unknown beside you` | `CH02_SEE_100ECON` | Cancelled |
 | 39:20 | Thronglet; a row of the four ores under it (red, green, yellow, purple), one at a time | `We have detected vast quantities of energy hidden below` | `CH02_FTUE_ABOUTMINES` | `unlock_mine` (as `CH02_SEE_114ORE`) |
 | 41:33 | Dead thronglet in blood | `Death is a natural process…` | `CH02_SEE_700DEATH` | `neglect` |
 | 43:51 | Dwelling | `Well done, you placed a Dwelling` | `CH02_SEE_102DWELL` | `story_dwelling_placed`, first dwelling placed |
@@ -85,10 +85,10 @@ Kinds of picture:
 
 ## Wired in this game
 
-The talks above now play in order through `SimStory` and `Constants.BEATS` (see DEVELOPMENT.md, "Story after the tutorial"). The early colony waits for the bathtub, apple tree, roundabout and hammer, with no story talk in between. Then, 40 s after the hammer, `story_hello` (`CH01_S03_010HELLO`) opens with the wood-frame cinematic and grants the axe, `what_is_care` waits 40 s after the first tree (reference 15:44), `story_monolith` (`CH01_S06_010MLTH1`) opens when the monolith appears at peak 40, the bug from the monolith with the reminder `story_bug_hint` (`CH01_S06_015HINT`), `story_bones` (`CH01_S07_010BONES`) on the first use of the bug with the reminders `CH01_S07_020NOLUMBE` and `CH01_S07_040CAREFUL`, then `story_collect` (`CH01_S08_020COLLECT`) at 40 thronglets, which opens part two. Part two follows the table above and ends with `story_playstyle` (`CH02_020PLAYSTY`). The trees were rebuilt from the console OCR of the main playthrough (6:00–107:40).
+The talks above now play in order through `SimStory` and `Constants.BEATS` (see DEVELOPMENT.md, "Story after the tutorial"). The early colony waits for the bathtub, apple tree, roundabout and hammer, with no story talk in between. Then, 40 s after the hammer, `story_hello` (`CH01_S03_010HELLO`) opens with the wood-frame cinematic and grants the axe, `what_is_care` waits 40 s after the first tree (reference 15:44), `story_monolith` (`CH01_S06_010MLTH1`) opens when the monolith appears at peak 40, the bug from the monolith with the reminder `story_bug_hint` (`CH01_S06_015HINT`), the first use of the bug with the reminders `CH01_S07_020NOLUMBE` and `CH01_S07_040CAREFUL` and no bones talk (`story_bones` stays cancelled), then peak 40 opens part two with no talk (`story_collect` stays cancelled: the original plays on the bridge, which this game does not have). Part two starts with `unlock_market`; `story_econ` stays cancelled. Part two then follows the table above, skips `story_power`, and ends with `story_playstyle` (`CH02_020PLAYSTY`). The trees were rebuilt from the console OCR of the main playthrough (6:00–107:40).
 
 - **Not in any table:** the 13:14 bridge talk, the 18:35 "♥ is slow / will query" talk and the 21:01 "choose faster with 💀 or continue slow" talk have no Spanish rows. `CH01_S07_010BONES` stands in for the last one.
-- **Out of scope:** the bridge lines, the gift glyph (written `{bug}`), the orbital cannon lines in `CH02_S05_020ABYSSAL`, the 86:22 reward promise (`CH02_SEE_118ENCOURA`) and the 94:55 "we must update, come back" talk (`CH02_S07_010SUCCESS`), which lead to the gift and the ending; everything about the TNT, the explosions and the nuke (`CH02_S04_*`, `CH02_S05_*`, `CH02_S06_*`, `CH02_ITEM_NUKEUNLOCK`, the networking component in the mountain, the push into space), which this game does not have; and the "come back" lines of `CH01_S08_020COLLECT`, since part two starts right after it.
+- **Out of scope:** the bridge lines, the gift glyph (written `{bug}`), the orbital cannon lines in `CH02_S05_020ABYSSAL`, the 86:22 reward promise (`CH02_SEE_118ENCOURA`) and the 94:55 "we must update, come back" talk (`CH02_S07_010SUCCESS`), which lead to the gift and the ending; everything about the TNT, the explosions and the nuke (`CH02_S04_*`, `CH02_S05_*`, `CH02_S06_*`, `CH02_ITEM_NUKEUNLOCK`, the networking component in the mountain, the push into space), which this game does not have; `CH01_S08_020COLLECT` (`story_collect`), since the original collect plays on the bridge; `CH01_S07_010BONES` (`story_bones`); `CH02_SEE_100ECON` (`story_econ`); and `CH02_S02_010MINE` (`story_power`).
 - **Picked by us:** the conditions and waits of the beats; the answers the reference player never picked lead where they fit best.
 - **Tables the reference uses elsewhere than their names say:** the 74:45 power talk is `CH02_S02_010MINE` (`story_power`); the 72:39 talk is `ITEM_FACTORY2UN` (`unlock_factory2`); `CH02_SEE_108FACTORY` plays on the first factory (`story_factory_placed`); `CH02_SEE_120MINE2` on the first mine (`story_mine_placed`) `CH02_S03_030INT3` never plays.
 - **The panel** is built for part two (`StoryPanel` above the console when `sim.part_two`). Early colony still uses the wood frame. Parity: full-partida refs in [video-frames/story-panels/ingame/](video-frames/story-panels/ingame/), panel strips in [video-frames/story-panels/strips/](video-frames/story-panels/strips/), game shots in `shots/story-panels/` via `--shot-story-panel` (full viewport).
