@@ -329,8 +329,12 @@ func _check_nags(sim) -> void:
 	sim.story.step = sim.story.index_of("bones")
 	sim.unlocks["bug"] = true
 	sim.story.tick(Constants.NAG_T + 1.0)
-	if str(sim.modal.get("event", "")) != "story_no_lumber":
+	if str(sim.modal.get("event", "")) != "story_bug_hint":
 		errors.append("first bones reminder did not open (%s)" % sim.modal.get("event", ""))
+	_answer(sim)
+	sim.story.tick(Constants.NAG_T)
+	if str(sim.modal.get("event", "")) != "story_no_lumber":
+		errors.append("second bones reminder did not open (%s)" % sim.modal.get("event", ""))
 	_answer(sim)
 	sim.story.note("bug")
 	sim.story.tick(1.0)

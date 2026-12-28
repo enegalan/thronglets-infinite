@@ -3673,7 +3673,6 @@ const BEATS := [
 		"event": "",
 		"when": "unlocked",
 		"kind": "bug",
-		"nags": [{"event": "story_bug_hint", "t": Constants.NAG_T}],
 		"goal": ["GOALS.ACT1", 7],
 	},
 	{
@@ -3683,10 +3682,11 @@ const BEATS := [
 		"kind": "bug",
 		"nags":
 		[
-			{"event": "story_no_lumber", "t": Constants.NAG_T},
-			{"event": "story_careful", "t": Constants.NAG_T * 2.0},
+			{"event": "story_bug_hint", "t": Constants.NAG_T},
+			{"event": "story_no_lumber", "t": Constants.NAG_T * 2.0},
+			{"event": "story_careful", "t": Constants.NAG_T * 3.0},
 		],
-		"skip": Constants.NAG_T * 3.0,
+		"skip": Constants.SKIP_T,
 		"goal": ["GOALS.ACT1", 8],
 	},
 	{

@@ -166,7 +166,7 @@
         },
         {
           "who": "them",
-          "text": "{log} == lento",
+          "text": "{skull} == sitio para {thronglet}{thronglet}{thronglet}",
           "hold": 3.2,
           "tap": true,
           "hook": true
@@ -180,7 +180,7 @@
         },
         {
           "who": "them",
-          "text": "atajo {happy}",
+          "text": "deja {skull}",
           "hold": 3.2,
           "tap": true
         }

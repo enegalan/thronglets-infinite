@@ -4,7 +4,7 @@ Register of staged talks and clip scenes. The original is the playthrough in [vi
 
 A **cinematic** here is a talk with its own step list in `CinematicTalkSteps`, or a clip sequence in `ThrongCinematics.SEQUENCES`. A part-two talk can still open the picture panel from line `panel` cues without those steps.
 
-Play reads `Constants.BEATS` and `CinematicTalkSteps`. Frame folders: [hello-console/](video-frames/hello-console/), [intro-tutorial/](video-frames/intro-tutorial/), [talks/](video-frames/talks/), [story-panels/](video-frames/story-panels/). Panel pictures: [story-panels.md](story-panels.md).
+Play reads `Constants.BEATS` and `CinematicTalkSteps`. Frame folders: [hello-console/](video-frames/hello-console/), [intro-tutorial/](video-frames/intro-tutorial/), [talks/](video-frames/talks/), [story-panels/](video-frames/story-panels/). Panel pictures: [story-panels.md](story-panels.md). The story we tell, and the later acts after playstyle, are in [docs/story.md](../docs/story.md).
 
 ## Story talk cinematics in this game
 
@@ -15,9 +15,9 @@ Fifteen talks. Each has its own steps. Story order after the tutorial.
 | `story_hello` | `CH01_S03_010HELLO` | Wood frame, 5 thronglets, glitch, console | 40 s after the hammer unlocks. Closing it grants the axe. | 11:19–11:44, after the hammer | First console contact. `ERROR 0B`, `printf("hola??")`, they ask for help and say the creator left the bug. |
 | `what_is_care` | `CH01_S06_WHATISLOVE` | Wood frame, 1 thronglet, wood sign | First tree chopped, then 40 s | 15:42–16:55 | They ask what care and love are. The player defines concern, love, or survival. |
 | `story_monolith` | `CH01_S06_010MLTH1` | Wood frame, 5 in a row | Tier-1 monolith appears (peak 40, after care) | 20:04–20:53 | They found a hidden help from the creator and ask the player to look. |
-| `story_bug_hint` | `CH01_S06_015HINT` | Wood frame, 5 | 150 s into the bug beat, if the bug is still locked | Reminder. This playthrough used the bug at once, so it did not open. | They have the bug; use it. |
-| `story_no_lumber` | `CH01_S07_020NOLUMBE` | Wood frame, 5 | 150 s after the first bug use, if that beat is still open | Reminder. Same as above. | Wood is not enough; they found a new way. |
-| `story_careful` | `CH01_S07_040CAREFUL` | Wood frame, 5 | 300 s after the first bug use, if that beat is still open | Reminder. Same as above. | The player named death, then refused the bug; stick to wood. |
+| `story_bug_hint` | `CH01_S06_015HINT` | Wood frame, 5 | 150 s after the bug unlocks, if the bug is still unused | Reminder. This playthrough used the bug at once, so it did not open. | They have the bug; use it. |
+| `story_no_lumber` | `CH01_S07_020NOLUMBE` | Wood frame, 5 | 300 s after the bug unlocks, if the bug is still unused | Reminder. Same as above. | A corpse is lost; a bone remains. Use the bug. |
+| `story_careful` | `CH01_S07_040CAREFUL` | Wood frame, 5 | 450 s after the bug unlocks, if the bug is still unused | Reminder. Same as above. | The player named death, then refused the bug; stick to wood. |
 | `unlock_market` | `CH02_SEE_103MARKET` | Wood frame on the market, no thronglet | Part two starts (peak 40, 60 s wait, no collect talk) | 37:13–37:33 | The market turns energy into new items. Click the building to see the next item and its gem cost. |
 | `learn_self` | `CH02_S03_010INT1` | Picture panel; portrait and Tuckersoft on the creator lines | 30 s after the first factory | 47:10–48:40 | They ask if the player has questions. Learn, creator, Tuckersoft. |
 | `story_flower` | `CH02_SEE_200FLOWER` | Picture panel; stumps, then flower | 40 trees chopped, then 180 s. Closing it grants the flower. | 59:10–60:23 | The land looks different. They offer a useless cosmetic. |
@@ -28,7 +28,7 @@ Fifteen talks. Each has its own steps. Story order after the tutorial.
 | `story_process` | `CH02_SEE_400PROCESS` | Picture panel; close-up, then flying swarm | A corpse and a factory, then 60 s | 73:46–74:28 | Factories can take the remains of the dead. Enable that? |
 | `story_playstyle` | `CH02_020PLAYSTY` | Picture panel | After process: the power beat waits 180 s with no talk, then this waits 180 s | 84:38–85:22 | What motivates your builds: form, or function? |
 
-Reminders fire only while their beat is waiting. Using the bug on time skips `story_bug_hint`, `story_no_lumber`, and `story_careful`. After 450 s without using the bug, the bones beat passes.
+Reminders fire only while their beat is waiting. Using the bug on time skips `story_bug_hint`, `story_no_lumber`, and `story_careful`. After 600 s without using the bug, the bones beat passes.
 
 ## Original story talks this game does not open
 

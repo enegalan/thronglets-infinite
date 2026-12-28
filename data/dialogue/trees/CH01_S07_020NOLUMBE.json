@@ -15,14 +15,14 @@
         },
         {
           "who": "them",
-          "text": "usar {log} no es suficiente",
+          "text": "{skull} da sitio a {thronglet}{thronglet}{thronglet}",
           "hold": 3.2,
           "tap": true,
           "hook": true
         },
         {
           "who": "them",
-          "text": "descubrimos una nueva",
+          "text": "{skull} queda",
           "hold": 3.2,
           "tap": true,
           "hook": true

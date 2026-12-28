@@ -2,6 +2,10 @@
 
 ## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v4.6.5...HEAD)
 
+### 2026-12-28
+
+- After the bug unlocks, the colony asks to use it and says a bone makes room for more thronglets. The reminders no longer say that wood is not enough.
+
 ### 2026-12-26
 
 - Each story talk plays its own cinematic steps from the playthrough strips. The market talk boxes the market in a wood frame with no thronglet. The care talk walks one thronglet in, types the player name, and shows the wood sign. The questions talk shows the creator portrait and the Tuckersoft logo.
