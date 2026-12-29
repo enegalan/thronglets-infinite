@@ -1126,7 +1126,6 @@ func _story_shot_list() -> Array:
 		if not events.has(event):
 			events.append(event)
 	var others := [
-		"unlock_bug",
 		"unlock_mine",
 		"unlock_factory",
 		"unlock_factory2",
@@ -1139,7 +1138,7 @@ func _story_shot_list() -> Array:
 	for event in others:
 		if not events.has(event):
 			events.append(event)
-	var early: Array = ["unlock_bug"]
+	var early: Array = []
 	for b in Constants.BEATS:
 		early.append(str(b.event))
 		for nag in b.get("nags", []):

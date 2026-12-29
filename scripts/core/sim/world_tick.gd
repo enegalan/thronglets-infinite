@@ -142,9 +142,8 @@ func _tick_falling_rock(feat: Dictionary, dt: float) -> void:
 	feat.air = air
 
 
-## Advances monolith spawn animation and fires _touch_monolith when a living agent enters range.
-func _tick_monoliths(dt: float, allow_touch: bool = true) -> void:
-	var to_touch: Array = []
+## Advances the monolith spawn animation. The player touches it with a click.
+func _tick_monoliths(dt: float) -> void:
 	for feat in sim.features:
 		if feat.dead or int(feat.kind) != Catalog.FEAT_MONOLITH:
 			continue
@@ -156,20 +155,3 @@ func _tick_monoliths(dt: float, allow_touch: bool = true) -> void:
 		var dur = maxf(0.01, float(feat.spawn_dur))
 		feat.spawn_progress = minf(1.0, float(feat.spawn_progress) + dt / dur)
 		feat.particle_t = maxf(0.0, float(feat.get("particle_t", 0.0)) - dt)
-		if not allow_touch or bool(feat.get("triggered", false)):
-			continue
-		if float(feat.spawn_progress) < 1.0:
-			continue
-		var fx = float(feat.x)
-		var fy = float(feat.y)
-		for raw in sim.spatial.query_radius(fx, fy, Constants.MONOLITH_TOUCH_RADIUS):
-			var i = int(raw)
-			if i < 0 or i >= sim.slot_count or sim.state[i] != Catalog.ST_LIVING:
-				continue
-			to_touch.append(feat)
-			break
-	for feat in to_touch:
-		if feat.dead or bool(feat.get("triggered", false)):
-			continue
-		feat.triggered = true
-		sim.dialogue._touch_monolith(feat)

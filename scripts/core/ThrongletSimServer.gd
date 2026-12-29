@@ -589,7 +589,7 @@ func _step(delta: float) -> void:
 					world_entities._rebuild_kind_indexes()
 			parts["compact"] = float(Time.get_ticks_usec() - mark) * Constants.USEC_TO_MS
 		elif str(modal.get("event", "")) == "monolith_appear":
-			world_tick._tick_monoliths(delta, false)
+			world_tick._tick_monoliths(delta)
 		mark = Time.get_ticks_usec()
 		dialogue._tick_barks(delta, not frozen)
 		dialogue._tick_passive(delta)
@@ -623,7 +623,7 @@ func _step(delta: float) -> void:
 			if items.size() != item_n or buildings.size() != bld_n or features.size() != feat_n:
 				world_entities._rebuild_kind_indexes()
 	elif str(modal.get("event", "")) == "monolith_appear":
-		world_tick._tick_monoliths(delta, false)
+		world_tick._tick_monoliths(delta)
 	# Keep bark and anchored pop positions on live thronglets even during gaze teleport.
 	dialogue._tick_barks(delta, not frozen)
 	dialogue._tick_passive(delta)

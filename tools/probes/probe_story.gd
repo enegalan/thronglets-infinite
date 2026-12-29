@@ -41,6 +41,7 @@ func _run() -> void:
 	_check_subject_default_clip(sim)
 	_check_nags(sim)
 	_check_monolith_crowd(sim)
+	_check_monolith_talk_after_touch(sim)
 	_check_walk(sim)
 	_check_save(sim)
 	_check_last_reply(sim)
@@ -375,6 +376,51 @@ func _check_monolith_crowd(sim) -> void:
 	if not spawned or not bool(sim.monolith_tier_spawned.get(1, false)):
 		errors.append("monolith did not spawn beside nearby trees")
 	_clear(sim)
+
+
+## The rise glitches the screen; the five-thronglet talk waits until the player touches.
+func _check_monolith_talk_after_touch(sim) -> void:
+	_clear(sim)
+	sim.story.reset()
+	sim.ethics = []
+	sim.unlocks["bug"] = false
+	sim.glitch_t = 0.0
+	for feat in sim.features:
+		if not feat.dead and int(feat.kind) == Catalog.FEAT_MONOLITH:
+			sim.world_entities._kill_feature(feat)
+	sim.monolith_tier_spawned.clear()
+	sim.story.step = sim.story.index_of("monolith")
+	sim.dialogue._ensure_monolith(1)
+	if sim.glitch_t <= 0.0:
+		errors.append("monolith appear did not glitch the screen")
+	sim.story.tick(1.0)
+	if sim.story.beat_id() != "bug":
+		errors.append(
+			"story did not wait to touch after the monolith rose (%s)" % sim.story.beat_id()
+		)
+	sim.story.tick(1.0)
+	if sim.story.asked or str(sim.modal.get("event", "")) == "story_monolith":
+		errors.append("story_monolith opened before the monolith was touched")
+	var mono := {}
+	for feat in sim.features:
+		if not feat.dead and int(feat.kind) == Catalog.FEAT_MONOLITH:
+			mono = feat
+			break
+	if mono.is_empty():
+		errors.append("monolith missing for the touch check")
+	else:
+		sim.dialogue._touch_monolith(mono)
+	if not bool(sim.unlocks.get("bug", false)):
+		errors.append("touching the monolith did not unlock the bug")
+	sim.story.tick(1.0)
+	if str(sim.modal.get("event", "")) != "story_monolith":
+		errors.append(
+			"story_monolith did not open after the touch (%s)" % sim.modal.get("event", "")
+		)
+	_answer(sim)
+	_clear(sim)
+	sim.unlocks["bug"] = false
+	sim.story.reset()
 
 
 ## Walks every beat from the first: nothing opens before its condition, then its talk

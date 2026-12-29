@@ -18,7 +18,6 @@ const POOL := {
 	"unlock_factory2": "3S02_FACTORY2",
 	"unlock_mine2": "3S02_MINE2STRUC",
 	"unlock_fancy": "3S02_DWELLING2",
-	"unlock_bug": "3S02_BUGTOOL",
 	"bug": "3S02_BUGTOOL",
 	"unlock_grabber": "3S02_GRABBER",
 	"unlock_mop": "3S02_MOPTOOL",

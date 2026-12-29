@@ -2121,6 +2121,7 @@ func _ensure_monolith(tier: int) -> void:
 	feat.particle_t = 0.0
 	sim.sfx_queue.append("monolith_in")
 	sim.sfx_queue.append("monolith_reveal")
+	sim.glitch_t = maxf(sim.glitch_t, Constants.MONOLITH_APPEAR_GLITCH_T)
 	# Cinematic reveal so the player doesn't miss it.
 	if (
 		not sim.testing
@@ -2187,7 +2188,7 @@ func _try_monolith_at(x: float, y: float, tier: int) -> Dictionary:
 	)
 
 
-## Agent contact grants the bug tool, triggers glitch beat, and removes the monolith.
+## Player click grants the bug tool, triggers glitch beat, and removes the monolith.
 func _touch_monolith(feat: Dictionary) -> void:
 	if feat.is_empty() or feat.get("dead", false):
 		return

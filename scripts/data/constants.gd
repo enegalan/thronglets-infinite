@@ -618,9 +618,6 @@ const CURER_SND_COOLDOWN := 5.0
 ## Downward acceleration of a falling rock (px/s^2). Lands with no bounce.
 const ROCK_GRAVITY := 380.0
 
-## A living throng within this radius of a fully spawned monolith triggers it (px).
-const MONOLITH_TOUCH_RADIUS := 28.0
-
 ## Gravity on the falling egg (world px/s^2).
 const GRAVITY := 220.0
 
@@ -1023,6 +1020,9 @@ const MONOLITH_HP := 4
 
 ## Minimum glitch effect time after touching a monolith.
 const MONOLITH_GLITCH_T := 0.75
+
+## Screen glitch while a monolith rises from the ground (s).
+const MONOLITH_APPEAR_GLITCH_T := 1.4
 
 ## Radius (world px) around a neglect death searched for goo.
 const POLLUTION_DEATH_R := 24.0
@@ -3672,10 +3672,10 @@ const BEATS := [
 		"n": 1,
 		"wait": 40.0,
 	},
-	{"id": "monolith", "event": "story_monolith", "when": "monolith", "n": 1},
+	{"id": "monolith", "event": "", "when": "monolith", "n": 1},
 	{
 		"id": "bug",
-		"event": "",
+		"event": "story_monolith",
 		"when": "unlocked",
 		"kind": "bug",
 		"goal": ["GOALS.ACT1", 7],
@@ -5881,7 +5881,6 @@ const UNLOCK_TALK := {
 	"factory2": "unlock_factory2",
 	"mine2": "unlock_mine2",
 	"fancy": "unlock_fancy",
-	"bug": "unlock_bug",
 	"grabber": "unlock_grabber",
 	"mop": "unlock_mop",
 	"swarm": "unlock_swarm",
@@ -6275,7 +6274,6 @@ const GAZE := {
 	"unlock_factory2": {"kind": "reflect", "tree": "ITEM_FACTORY2UN", "allow": [0, 1, 2]},
 	"unlock_mine2": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
 	"unlock_fancy": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
-	"unlock_bug": {"kind": "reflect", "tree": "CH02_FIRSTBUGUS", "allow": [0, 1, 2]},
 	"unlock_grabber": {"kind": "reflect", "tree": "CH02_SEE_119GRAB", "allow": [0, 1, 2]},
 	"unlock_mop": {"kind": "reflect", "tree": "CH02_SEE_116MOP", "allow": [0, 1, 2]},
 	"unlock_swarm": {"kind": "reflect", "tree": "CH02_SEE_600BONES", "allow": [0, 1, 2]},
