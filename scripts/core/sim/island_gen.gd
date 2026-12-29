@@ -86,15 +86,15 @@ func clear_spawn() -> void:
 		sim.world_entities._kill_feature(feat)
 
 
-## Raises land tier, rebuilds shape, and may trigger part-two narrative. With
-## [param talk_market] false the market opens without its talk (SimStory opens it).
-func expand_super_island(talk_market: bool = true) -> void:
+## Raises land tier, rebuilds shape, and may trigger part-two narrative.
+## SimStory opens the market talk once the stall is placed.
+func expand_super_island() -> void:
 	var first: bool = not sim.part_two
 	# Grow the main island.
 	sim.land_tier = maxi(sim.land_tier, Constants.SUPER_ISLAND_TIER)
 	shape_island()
 	if first:
-		sim.dialogue._enter_part_two(talk_market)
+		sim.dialogue._enter_part_two()
 
 
 ## Counts ore features already placed on a chunk.

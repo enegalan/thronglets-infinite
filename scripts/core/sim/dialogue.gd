@@ -2064,6 +2064,7 @@ func _grant(key: String, talk: bool = true, card: bool = true) -> bool:
 	if bool(sim.unlocks.get(key, false)):
 		return false
 	sim.unlocks[key] = true
+	sim.tutorial.fresh[key] = true
 	sim.unlock_serial += 1
 	sim.cinematic_seq.start("unlock_celebrate", -1, false)
 	sim.sfx_queue.append("unlock_" + key)
@@ -2228,11 +2229,12 @@ func _can_afford_building(kind: int) -> bool:
 	return true
 
 
-## Flips campaign to expansion phase, grants market-related unlocks, and seeds surface ore.
-func _enter_part_two(talk_market: bool = true) -> void:
+## Flips campaign to expansion phase, grants the market kit item, and seeds surface ore.
+## The market talk waits for SimStory until the stall is placed.
+func _enter_part_two() -> void:
 	var first = not sim.part_two
 	sim.part_two = true
-	_grant("market", talk_market)
+	_grant("market", false)
 	if first:
 		sim.world_entities._seed_early_ore(Constants.PART_TWO_EARLY_ORE)
 	_check_milestones()

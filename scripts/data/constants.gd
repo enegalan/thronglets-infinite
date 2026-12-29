@@ -3711,8 +3711,8 @@ const BEATS := [
 		"wait": 60.0,
 		"then": "part_two",
 	},
-	# Part two.
-	{"id": "market", "event": "unlock_market", "when": "part_two"},
+	# Part two. The market talk waits until the stall stands, so the banner can ask to place it first.
+	{"id": "market", "event": "unlock_market", "when": "built", "kind": Catalog.BLD_MARKET},
 	{
 		"id": "questions",
 		"event": "learn_self",

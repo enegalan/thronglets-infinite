@@ -204,7 +204,7 @@ static func _exponential_gem_cost(sim, id: String) -> int:
 ## Compact string invalidating build-menu prices after changes.
 static func kit_cost_signature(sim) -> String:
 	return (
-		"%d:%d:%d:%d:%d:%d:%d:%d:%d:%d"
+		"%d:%d:%d:%d:%d:%d:%d:%d:%d:%d:%d"
 		% [
 			int(sim.unlock_serial),
 			building_count(sim, Catalog.BLD_DWELL),
@@ -216,6 +216,7 @@ static func kit_cost_signature(sim) -> String:
 			building_count(sim, Catalog.BLD_WOOD),
 			building_count(sim, Catalog.BLD_FANCY),
 			building_count(sim, Catalog.BLD_FACTORY2) + building_count(sim, Catalog.BLD_MINE2),
+			building_count(sim, Catalog.BLD_MARKET),
 		]
 	)
 
@@ -277,6 +278,7 @@ static func apply_progression_hooks(sim, announce: bool = true) -> void:
 
 ## Celebration, sfx, and talk queued when an unlock fires.
 static func _on_granted(sim, id: String) -> void:
+	sim.tutorial.fresh[id] = true
 	sim.sfx_queue.append("unlock_" + id)
 	sim.cinematic_seq.start("unlock_celebrate", -1, false)
 	sim.dialogue.queue_unlock_card(id)

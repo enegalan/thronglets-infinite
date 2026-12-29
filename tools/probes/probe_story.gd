@@ -51,6 +51,7 @@ func _run() -> void:
 	_check_choice_hook(sim)
 	_check_choice_holds_clips(sim)
 	_check_hello_refuse(sim)
+	_check_market_wait(sim)
 	if errors.is_empty():
 		print("PROBE OK story")
 		quit(0)
@@ -850,6 +851,48 @@ func _check_hello_refuse(sim) -> void:
 	if not sim.modal.is_empty():
 		errors.append("hello refuse path did not close")
 	sim.testing = true
+	_clear(sim)
+
+
+## The market talk waits until the stall stands, so the banner can ask to place it first.
+func _check_market_wait(sim) -> void:
+	_clear(sim)
+	sim.story.reset()
+	sim.story.step = sim.story.index_of("market")
+	sim.part_two = true
+	sim.unlocks["market"] = true
+	sim.tutorial.fresh["market"] = true
+	sim.living = maxi(sim.living, 4)
+	sim.peak = maxi(sim.peak, 4)
+	sim.unlocks["bathtub"] = true
+	sim.unlocks["apple_tree"] = true
+	sim.unlocks["roundabout"] = true
+	sim.unlocks["hammer"] = true
+	sim.unlocks["axe"] = true
+	sim.trees_chopped = maxi(sim.trees_chopped, 1)
+	sim.stumps_cleared = maxi(sim.stumps_cleared, 1)
+	_build(sim, Catalog.BLD_TUB)
+	_build(sim, Catalog.BLD_APPLE)
+	_build(sim, Catalog.BLD_ROUND)
+	for b in sim.buildings:
+		if int(b.kind) == Catalog.BLD_MARKET:
+			b.dead = true
+	sim.story.tick(1.0)
+	if sim.story.asked or str(sim.modal.get("event", "")) == "unlock_market":
+		errors.append("unlock_market opened before the market was placed")
+	elif sim.dialogue.goal_line() != "COLOCA EL MERCADO":
+		errors.append("place-market banner is '%s'" % sim.dialogue.goal_line())
+	_clear(sim)
+	_build(sim, Catalog.BLD_MARKET)
+	sim.story.tick(1.0)
+	if str(sim.modal.get("event", "")) != "unlock_market":
+		errors.append(
+			(
+				"unlock_market did not open after the market was placed (%s)"
+				% sim.modal.get("event", "")
+			)
+		)
+	_answer(sim)
 	_clear(sim)
 
 

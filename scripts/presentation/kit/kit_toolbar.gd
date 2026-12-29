@@ -159,7 +159,7 @@ func tool_entry(id: int) -> Dictionary:
 	return {}
 
 
-## True when a visible tool on this tab still has the new-item badge.
+## True when a visible tool or build on this tab still has the new-item badge.
 func tab_has_fresh(tab: Dictionary) -> bool:
 	var sim: ThrongletSim = ThrongletSimServer
 	for id in tab.tools:
@@ -173,7 +173,28 @@ func tab_has_fresh(tab: Dictionary) -> bool:
 			continue
 		if sim.tutorial.is_fresh(ukey):
 			return true
+	for id in tab.builds:
+		if not build_shown(int(id)):
+			continue
+		var info: Dictionary = Constants.BUILD_INFO.get(int(id), {})
+		var bkey := str(info.get("unlock", ""))
+		if bkey != "" and sim.tutorial.is_fresh(bkey):
+			return true
 	return false
+
+
+## True when this building belongs in the kit tray right now.
+func build_shown(build_id: int) -> bool:
+	var sim: ThrongletSim = ThrongletSimServer
+	var info: Dictionary = Constants.BUILD_INFO.get(build_id, {})
+	if info.is_empty():
+		return false
+	var bkey := str(info.get("unlock", ""))
+	if bkey != "" and not bool(sim.unlocks.get(bkey, false)):
+		return false
+	if build_id == Catalog.BLD_MARKET and sim.building_sim.has_building(Catalog.BLD_MARKET):
+		return false
+	return true
 
 
 ## Whether a tab has any unlocked visible entry.
@@ -194,11 +215,8 @@ func tab_ready(tab: Dictionary) -> bool:
 			):
 				return true
 	for id in tab.builds:
-		var info: Dictionary = Constants.BUILD_INFO.get(int(id), {})
-		if not info.is_empty():
-			var bkey := str(info.get("unlock", ""))
-			if bkey == "" or bool(sim.unlocks.get(bkey, false)):
-				return true
+		if build_shown(int(id)):
+			return true
 	return false
 
 
@@ -321,16 +339,21 @@ func rebuild_bars() -> void:
 		)
 		count += 1
 	for id in page.builds:
-		var info: Dictionary = Constants.BUILD_INFO.get(int(id), {})
-		if info.is_empty():
-			continue
-		var bkey := str(info.get("unlock", ""))
-		if not (bkey == "" or bool(sim.unlocks.get(bkey, false))):
-			continue
 		var build_id := int(id)
-		if build_id == Catalog.BLD_MARKET and sim.building_sim.has_building(Catalog.BLD_MARKET):
+		if not build_shown(build_id):
 			continue
-		pending.append({"kind": "build", "id": build_id, "icon": int(info.icon)})
+		var info: Dictionary = Constants.BUILD_INFO.get(build_id, {})
+		(
+			pending
+			. append(
+				{
+					"kind": "build",
+					"id": build_id,
+					"icon": int(info.icon),
+					"unlock": str(info.get("unlock", "")),
+				}
+			)
+		)
 		count += 1
 	for prop in page.get("props", []):
 		var pinfo := sandbox_prop_info(str(prop))
@@ -378,6 +401,8 @@ func rebuild_bars() -> void:
 					var resource := str(cost.get("resource", ""))
 					if resource == "gem" or resource == "wood":
 						tray_price_row(cell, resource, int(cost.get("amount", 0)))
+				if sim.tutorial.is_fresh(str(item.get("unlock", ""))):
+					cell.show_badge()
 		host.kit_icons.add_child(cell)
 	if host.kit_tabs.visible and tab_w > item_w:
 		var sep := float(host.kit_icons.get_theme_constant("separation"))

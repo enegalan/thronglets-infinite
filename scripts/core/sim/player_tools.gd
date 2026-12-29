@@ -1381,6 +1381,7 @@ func place_building(kind: int, x: float, y: float) -> bool:
 		sim.story.note("decoration")
 	if Constants.FIRST_PLACED_TALK.has(kind) and sim.part_two:
 		sim.dialogue._reflect(str(Constants.FIRST_PLACED_TALK[kind]))
+	sim.tutorial.used(str(info.unlock))
 	sim.dialogue._refresh_pop_gates()
 	return true
 

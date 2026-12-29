@@ -99,3 +99,9 @@ func _check_ladder(sim) -> void:
 	var market: String = GoalBook.line(sim)
 	if market != "COLOCA EL MERCADO":
 		errors.append("place market is '%s'" % market)
+	sim.buildings.append(
+		{"id": 900012, "kind": Catalog.BLD_MARKET, "dead": false, "x": 0.0, "y": 0.0}
+	)
+	var after_market: String = GoalBook.line(sim)
+	if after_market == "COLOCA EL MERCADO":
+		errors.append("place market stayed after the stall was built")

@@ -12,6 +12,7 @@
 - After the bug unlocks, the colony asks to use it and says a bone makes room for more thronglets. The reminders no longer say that wood is not enough.
 - Thronglets no longer play the mitosis animation when the island has no room for another thronglet.
 - Buying something from the market closes its window.
+- Part two asks to place the market before cracking rocks. The stall appears in the kit with the new-item badge, and leaves the tray once it is placed.
 - The monolith glitches the screen as it rises. The five-thronglet talk waits until the player touches it and the bug unlocks.
 - Talk cinematics keep the cast in place when the game saves. A save no longer lines them up somewhere else on the island.
 - A talk cinematic starts on land that can hold its dests. The subject steps inland when the shore would put actors, ores or rocks off the island.
