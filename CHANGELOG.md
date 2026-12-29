@@ -19,15 +19,15 @@
 
 - Part-two side talks open the picture panel with the thronglet. Buying a dwelling, Mine Mark II or the fancy dwelling no longer plays as a bare console, and the letterbox no longer cuts the counters while the menu stays.
 - The first-dwelling talk matches the original picture: the thronglet talks alone, then the dwelling appears, then the gem with a red down arrow, then the thronglet talks alone again. Each line waits for a tap.
-- Each apple bite restores part of hunger. One bite no longer fills the meter.
-- After the bug unlocks, the colony asks to use it and says a bone makes room for more thronglets. The reminders no longer say that wood is not enough.
-- Thronglets no longer play the mitosis animation when the island has no room for another thronglet.
-- Buying something from the market closes its window.
 - Part two asks to place the market before cracking rocks. The stall appears in the kit with the new-item badge, and leaves the tray once it is placed.
 - The monolith glitches the screen as it rises. The five-thronglet talk waits until the player touches it and the bug unlocks.
 - Talk cinematics keep the cast in place when the game saves. A save no longer lines them up somewhere else on the island.
 - A talk cinematic starts on land that can hold its dests. The subject steps inland when the shore would put actors, ores or rocks off the island.
+- Each apple bite restores part of hunger. One bite no longer fills the meter.
+- After the bug unlocks, the colony asks to use it and says a bone makes room for more thronglets. The reminders no longer say that wood is not enough.
 - The first monolith still rises when trees sit near its tile. The colony can reach the bug and grow the island again.
+- Thronglets no longer play the mitosis animation when the island has no room for another thronglet.
+- Buying something from the market closes its window.
 
 ### 2026-12-26
 

@@ -44,8 +44,8 @@ Then:
 
 1. **Hello** (`story_hello`). First console. `ERROR 0B`, `printf("hola??")`. They ask for help. The creator left the bug. Closing the talk grants the axe.
 2. **What care is** (`what_is_care`). One thronglet, wood sign. The player names concern, love, or survival.
-3. **The monolith** (`story_monolith`). Five thronglets in a row. They found hidden help from the creator.
-4. **The bug.** Touching the monolith frees it. The bug opens a body and leaves a bone; a corpse left alone is gone. If the player waits, reminders arrive: use the bug, the body is lost, be careful. The first bug use opens no talk of its own.
+3. **The monolith.** It rises with a screen glitch. The banner asks to touch it.
+4. **The bug.** Touching the monolith frees it and opens the unlock card. Then five thronglets in a row (`story_monolith`) say they found hidden help from the creator. The bug opens a body and leaves a bone; a corpse left alone is gone. If the player waits, reminders arrive: use the bug, the body is lost, be careful. The first bug use opens no talk of its own.
 5. **Peak 40.** The colony is large enough. Part two opens with no talk.
 
 The colony goes from the new tool to growth, and from growth to industry.
@@ -54,7 +54,7 @@ The colony goes from the new tool to growth, and from growth to industry.
 
 ### 2. Industry, questions, and art (picture panel)
 
-Part two starts at the market. The wood frame boxes the stall. No thronglet is on stage.
+Part two starts by asking to place the market. Once the stall stands, the wood frame boxes it. No thronglet is on stage.
 
 The cycle the player walks, mixed with placement talks:
 
@@ -69,7 +69,7 @@ The cycle the player walks, mixed with placement talks:
 - A corpse and a factory: **process remains** (`story_process`).
 - A wait. Then **form or function** (`story_playstyle`). What drives the player's builds.
 
-Side talks that also open, without their own cinematic step list: mine bought, neglect death, first dwelling, factory, theatre, grabber, mop, pollution, factory II, pickaxe, chainsaw, work-life with three houses.
+Side talks that also open on the picture panel: pickaxe bought, mine bought, neglect death, first dwelling placed, factory bought, grabber, mop, pollution, factory II, work-life with three houses. Each has its own clip steps in LAB ESCENA, matched to the playthrough strips. The first mine placed stays on the panel with the mine and no thronglet, because the original line is console-only. The neglect talk asks what death is: the corpse lies in blood, a living thronglet joins it, then the living one stays alone. Buying a dwelling, chainsaw, theatre, mine II or fancy dwelling opens only the new-item card.
 
 **In game.**
 

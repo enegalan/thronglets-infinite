@@ -30,7 +30,7 @@ Almost always one thronglet in the middle, playing its own clip: idle, talking, 
 Kinds of picture:
 
 - **One thronglet:** the default ([p033-00](video-frames/story-panels/p033-00_welcome.jpg)).
-- **A close-up:** the same thronglet drawn about twice as big, for a strong line ([p046-15](video-frames/story-panels/p046-15_close_up.jpg), [p088-21](video-frames/story-panels/p088-21_close_up.jpg)).
+- **A close-up:** the same thronglet drawn about twice as big, for a strong line ([p088-21](video-frames/story-panels/p088-21_close_up.jpg)). The factory buy close-up is 46:18, after the factory icon on 46:12–46:15.
 - **An object over its head:** a gem, a ball, a dwelling, a statue, a bomb ([p034-24](video-frames/story-panels/p034-24_gem.jpg), [p034-59](video-frames/story-panels/p034-59_ball.jpg), [p065-38](video-frames/story-panels/p065-38_statue.jpg)).
 - **A chain with ▸ arrows,** built one item at a time: hammer ▸ rock ▸ ore ▸ gem ([p034-53](video-frames/story-panels/p034-53_hammer_rock_ore_gem.jpg)).
 - **A mark on an object:** a red ↓ beside a gem when gems are spent ([p043-56](video-frames/story-panels/p043-56_gem_down.jpg)), a red ✕ on a tool ([p044-27](video-frames/story-panels/p044-27_axe_cross.jpg)), a ◂ arrow between two buildings ([p046-41](video-frames/story-panels/p046-41_replace_building.jpg)).
@@ -52,12 +52,15 @@ Kinds of picture:
 | 35:12 | Dwelling | `Apples, roundabouts, sponge; got it.` | `CH02_SEE_100ECON` | Cancelled |
 | 35:23 | Gem | `Here, our focus is on gem count.` | `CH02_SEE_100ECON` | Cancelled |
 | 35:36 | Hammer ▸ ore | `We are excited to take this next leap into the unknown beside you` | `CH02_SEE_100ECON` | Cancelled |
-| 39:20 | Thronglet; a row of the four ores under it (red, green, yellow, purple), one at a time | `We have detected vast quantities of energy hidden below` | `CH02_FTUE_ABOUTMINES` | `unlock_mine` (as `CH02_SEE_114ORE`) |
+| 39:20 | Thronglet; a row of the four ores under it (red, green, yellow, purple), one at a time | `Our next research project allows us to extract energy from below the land` | `CH02_SEE_114ORE` | `unlock_mine` |
 | 41:33 | Dead thronglet in blood | `Death is a natural process…` | `CH02_SEE_700DEATH` | `neglect` |
-| 43:51 | Dwelling | `Well done, you placed a Dwelling` | `CH02_SEE_102DWELL` | `story_dwelling_placed`, first dwelling placed |
+| 43:47 | Thronglet | `Well done, you placed a Dwelling` | `CH02_SEE_102DWELL` | `story_dwelling_placed`, first dwelling placed |
+| 43:51 | Dwelling | `Dwellings serve a dual purpose` | `CH02_SEE_102DWELL` | `story_dwelling_placed`, first dwelling placed |
 | 43:56 | Gem with red ↓ | `our gem count decreased; it requires energy to erect buildings` | `CH02_SEE_102DWELL` | `story_dwelling_placed`, first dwelling placed |
+| 44:01 | Thronglet | `We look forward to discovering further erections with you` | `CH02_SEE_102DWELL` | `story_dwelling_placed`, first dwelling placed |
 | 44:27 | Tool with red ✕ | – | – | – |
-| 46:15 | Close-up | `We have produced a means of building factories` | `CH02_SEE_107FACTORY` | `unlock_factory` |
+| 46:12 | Factory over Talk | `As factories refine ore into gems automatically` | `CH02_SEE_107FACTORY` | `unlock_factory` |
+| 46:18 | Close-up Happy | `We're feeling quite clever about this` | `CH02_SEE_107FACTORY` | `unlock_factory` |
 | 46:41 | Building ◂ building | – | – | – |
 | 47:12 | Thronglet | `Do you have any questions for us?` | `CH02_S03_010INT1` | `learn_self`, beat `questions` (first factory) |
 | 47:53 | The creator's portrait | `This software was authored by "Colin Ritman"` | `CH02_S03_010INT1` | `learn_self`, beat `questions` (first factory) |
@@ -85,7 +88,7 @@ Kinds of picture:
 
 ## Wired in this game
 
-The talks above now play in order through `SimStory` and `Constants.BEATS` (see DEVELOPMENT.md, "Story after the tutorial"). The early colony waits for the bathtub, apple tree, roundabout and hammer, with no story talk in between. Then, 40 s after the hammer, `story_hello` (`CH01_S03_010HELLO`) opens with the wood-frame cinematic and grants the axe, `what_is_care` waits 40 s after the first tree (reference 15:44), `story_monolith` (`CH01_S06_010MLTH1`) opens when the monolith appears at peak 40, the bug from the monolith, then the reminders `story_bug_hint` (`CH01_S06_015HINT`), `CH01_S07_020NOLUMBE` and `CH01_S07_040CAREFUL` while the bug stays unused, and no bones talk (`story_bones` stays cancelled), then peak 40 opens part two with no talk (`story_collect` stays cancelled: the original plays on the bridge, which this game does not have). Part two starts with `unlock_market`; `story_econ` stays cancelled. Part two then follows the table above, skips `story_power`, and ends with `story_playstyle` (`CH02_020PLAYSTY`). The trees were rebuilt from the console OCR of the main playthrough (6:00–107:40).
+The talks above now play in order through `SimStory` and `Constants.BEATS` (see DEVELOPMENT.md, "Story after the tutorial"). The early colony waits for the bathtub, apple tree, roundabout and hammer, with no story talk in between. Then, 40 s after the hammer, `story_hello` (`CH01_S03_010HELLO`) opens with the wood-frame cinematic and grants the axe, `what_is_care` waits 40 s after the first tree (reference 15:44), the tier-1 monolith appears at peak 40 with a screen glitch, touching it unlocks the bug, then `story_monolith` (`CH01_S06_010MLTH1`) opens, then the reminders `story_bug_hint` (`CH01_S06_015HINT`), `CH01_S07_020NOLUMBE` and `CH01_S07_040CAREFUL` while the bug stays unused, and no bones talk (`story_bones` stays cancelled), then peak 40 opens part two with no talk (`story_collect` stays cancelled: the original plays on the bridge, which this game does not have). Part two asks to place the market, then opens `unlock_market`; `story_econ` stays cancelled. Part two then follows the table above, skips `story_power`, and ends with `story_playstyle` (`CH02_020PLAYSTY`). The trees were rebuilt from the console OCR of the main playthrough (6:00–107:40).
 
 - **Not in any table:** the 13:14 bridge talk, the 18:35 "♥ is slow / will query" talk and the 21:01 "choose faster with 💀 or continue slow" talk have no Spanish rows. `CH01_S07_010BONES` stands in for the last one.
 - **Out of scope:** the bridge lines, the gift glyph (written `{bug}`), the orbital cannon lines in `CH02_S05_020ABYSSAL`, the 86:22 reward promise (`CH02_SEE_118ENCOURA`) and the 94:55 "we must update, come back" talk (`CH02_S07_010SUCCESS`), which lead to the gift and the ending; everything about the TNT, the explosions and the nuke (`CH02_S04_*`, `CH02_S05_*`, `CH02_S06_*`, `CH02_ITEM_NUKEUNLOCK`, the networking component in the mountain, the push into space), which this game does not have; `CH01_S08_020COLLECT` (`story_collect`), since the original collect plays on the bridge; `CH01_S07_010BONES` (`story_bones`); `CH02_SEE_100ECON` (`story_econ`); and `CH02_S02_010MINE` (`story_power`).
@@ -103,13 +106,16 @@ The talks above now play in order through `SimStory` and `Constants.BEATS` (see 
 {"who": "them", "text": "...", "panel": {"clip": "ThrongA_Talk", "props": ["gem"], "chain": false, "mark": ""}}
 ```
 
-- `clip`: thronglet clip from `ThrongClips`. `close` doubles its size.
-- `props`: icon names (`gem`, `hammer`, `apple`, `ore`, `ore_super`, `ore_mega`, `ore_ultra`, …) in a row over its head.
-- `layout`: `side` puts the props on the left and the thronglet on the right; `below` puts the props in a row under the thronglet. The spots are the `Stage/Layouts` nodes of `StoryPanel.tscn`.
+- `clip`: thronglet clip from `ThrongClips`. During a talk scene the panel follows the current Pasos `clip` step; this cue seeds that step. `close` doubles its size.
+- `props`: icon names (`gem`, `hammer`, `apple`, `ore`, `ore_super`, `ore_mega`, `ore_ultra`, `mine`, `factory`, `grab`, `mop`, `pick`, `saw`, …) in a row over its head.
+- `layout`: `side` puts the props on the left and the thronglet on the right; `below` puts the props in a row under the thronglet; `radius` keeps the props over the head and shows the four radius arrows. The spots are the `Stage/Layouts` and `Stage/Radius` nodes of `StoryPanel.tscn`.
+- `ox` / `oy`: pixel nudge of the props and the radius arrows on that line.
 - `chain`: props appear one by one with ▸ arrows.
-- `one_by_one`: props appear one by one, without arrows.
+- `one_by_one`: props appear one by one, without arrows. On a `radius` line the four arrows appear one by one.
 - `mark`: `down` / `cross` / `swap` on the last prop.
 - `scene`: `ram_bars`, `flying_swarm`, `glitch`, `bones_dark`, `dead_blood`, `stumps`, `log_bone`, `portrait`, `tuckersoft`.
+- `live`: `false` hides the living thronglet. `corpse`: `true` keeps the dead thronglet and blood under another scene.
+- `dead_blood` draws `Stage/Corpse` and `Stage/Blood` from `StoryPanel.tscn`.
 - A line with no `panel` keeps the last picture (`DialogueBook.panel_of`).
 
 **3. Full pictures:** `resources/ui/console/colin_ritman.png` and `tuckersoft.png` (cropped from the Unity Misc atlas).

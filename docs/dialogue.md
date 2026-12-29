@@ -48,7 +48,7 @@ Prefer an existing `GOALS.ACT1` / `GOALS.ACT2` row when the banner is the same b
 | 3 | Cuida a los tropeles. | Tutorial care; `grow_first` |
 | 4 | 'Ayúdalos a escapar. ' | Tutorial escape (quotes stripped) |
 | 5 | Multiplica a los tropeles. | Grow goals and pop milestones |
-| 7 | Toca el monolito. | Story beat `bug` |
+| 7 | Toca el monolito. | Story beat `bug`, until the monolith is touched |
 | 8 | Usa la anomalía. | Story beat `bones` |
 | 11 | Ayúdalos a escapar. | Land milestone `escape` |
 
