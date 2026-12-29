@@ -2,6 +2,10 @@
 
 ## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v4.6.5...HEAD)
 
+### 2026-12-29
+
+- VT323 letters use grayscale antialiasing and redraw at the window scale, so small sizes stay readable.
+
 ### 2026-12-28
 
 - After the bug unlocks, the colony asks to use it and says a bone makes room for more thronglets. The reminders no longer say that wood is not enough.
