@@ -976,7 +976,8 @@ func _market_offer_row(key: String, sim: ThrongletSim) -> Control:
 	slot.pressed.connect(
 		func():
 			if ThrongletSimServer.player_tools.buy(buy_key):
-				market_sig = ""
+				tool_controller.clear_selection()
+				_sync_market()
 	)
 	wrap.get_node("TextCol/NameLabel").text = Catalog.market_title(key)
 	wrap.get_node("TextCol/BlurbLabel").text = Catalog.market_blurb(key)
