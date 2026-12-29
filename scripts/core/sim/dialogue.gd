@@ -656,7 +656,10 @@ func load_data(data: Dictionary) -> void:
 	sim.modal = data.duplicate(true)
 	sim.frozen = true
 	_clear_action_motion()
-	_line_up_gaze()
+	if bool(sim.modal.get("scene", false)):
+		_restage_scene_cast()
+	else:
+		_line_up_gaze()
 	if bool(sim.modal.get("scene", false)):
 		var phase := str(sim.modal.get("phase", ""))
 		if phase != "" and phase != "lines" and phase != "choices":
@@ -1018,6 +1021,7 @@ func _begin_scene(event: String, rows: Array) -> void:
 	if subject_i >= 0 and subject_i < cast_ids.size():
 		subject = int(cast_ids[subject_i])
 	sim.modal["frame_subject"] = subject
+	_fit_scene_stage(event, subject)
 	var frame_at := _talk_frame_at(event)
 	if frame_at != Vector2.INF:
 		sim.modal["frame_at"] = frame_at
@@ -1154,6 +1158,138 @@ func _scene_resolve_clip(step: Dictionary) -> Dictionary:
 			beat["who"] = resolved[0].get("who", 0)
 		return beat
 	return beat
+
+
+## Moves the subject onto land that can hold every dest of [param event].
+func _fit_scene_stage(event: String, subject: int) -> void:
+	if subject < 0 or subject >= sim.slot_count:
+		return
+	var dests := _scene_dest_offs(event)
+	var origin := Vector2(sim.pos_x[subject], sim.pos_y[subject])
+	if _scene_origin_ok(origin, dests):
+		_explore_scene_origin(origin)
+		return
+	var fitted := _scene_fit_origin(origin, dests)
+	if fitted == Vector2.INF:
+		_explore_scene_origin(origin)
+		return
+	sim.pos_x[subject] = fitted.x
+	sim.pos_y[subject] = fitted.y
+	sim.spatial._hash_relocate(subject)
+	_explore_scene_origin(fitted)
+
+
+## Dest offsets authored on [param event], including the subject origin.
+func _scene_dest_offs(event: String) -> Array[Vector2]:
+	var offs: Array[Vector2] = [Vector2.ZERO]
+	var seen := {"0.0,0.0": true}
+	for step in CinematicLabTune.play_steps(event):
+		if typeof(step) != TYPE_DICTIONARY:
+			continue
+		var tracks_raw: Variant = step.get("tracks", [])
+		if typeof(tracks_raw) != TYPE_ARRAY:
+			continue
+		for item in tracks_raw:
+			if typeof(item) != TYPE_DICTIONARY:
+				continue
+			var dest_raw: Variant = item.get("dest")
+			if typeof(dest_raw) != TYPE_ARRAY or (dest_raw as Array).size() < 2:
+				continue
+			var dest := Vector2(float(dest_raw[0]), float(dest_raw[1]))
+			var key := "%s,%s" % [dest.x, dest.y]
+			if seen.has(key):
+				continue
+			seen[key] = true
+			offs.append(dest)
+	return offs
+
+
+## True when [param origin] and every dest sit on inland, unblocked ground.
+func _scene_origin_ok(origin: Vector2, dests: Array[Vector2]) -> bool:
+	for dest in dests:
+		var at := origin + dest
+		if not sim.collision._land_inland(at.x, at.y) or sim.collision._blocked(at.x, at.y):
+			return false
+	return true
+
+
+## Nearest origin to [param seed] whose dests fit on land, or INF.
+func _scene_fit_origin(seed: Vector2, dests: Array[Vector2]) -> Vector2:
+	for ring in Constants.SCENE_FIT_RINGS:
+		var rays := 1 if ring == 0 else Constants.SCENE_FIT_RAYS
+		for corner in rays:
+			var ang := float(corner) * TAU / float(maxi(rays, 1))
+			var at := (
+				seed + Vector2(cos(ang), sin(ang)) * float(ring) * Constants.SCENE_FIT_RING_STEP
+			)
+			if _scene_origin_ok(at, dests):
+				return at
+	return Vector2.INF
+
+
+## Reveals the chunk under the talk origin so the wood frame can paint it.
+func _explore_scene_origin(origin: Vector2) -> void:
+	var span := float(Constants.TILE * 16)
+	sim.spatial.explore_rect(Rect2(origin - Vector2(span, span), Vector2(span * 2.0, span * 2.0)))
+
+
+## Snapshot of live scene positions and homes, taken before a save restores homes.
+func _scene_pose() -> Dictionary:
+	var ids: Array = []
+	var xs: Array = []
+	var ys: Array = []
+	var dx: Array = []
+	var dy: Array = []
+	for key in sim.gaze_home.keys():
+		var i := int(key)
+		if i < 0 or i >= sim.slot_count:
+			continue
+		ids.append(i)
+		xs.append(sim.pos_x[i])
+		ys.append(sim.pos_y[i])
+		dx.append(sim.dir_x[i])
+		dy.append(sim.dir_y[i])
+	return {"ids": ids, "x": xs, "y": ys, "dx": dx, "dy": dy, "home": sim.gaze_home.duplicate()}
+
+
+## Puts a scene talk back on the pose captured by [method _scene_pose].
+func _apply_scene_pose(pose: Dictionary) -> void:
+	if pose.is_empty():
+		return
+	var ids: Array = pose.get("ids", [])
+	var xs: Array = pose.get("x", [])
+	var ys: Array = pose.get("y", [])
+	var dx: Array = pose.get("dx", [])
+	var dy: Array = pose.get("dy", [])
+	for n in ids.size():
+		var i := int(ids[n])
+		if i < 0 or i >= sim.slot_count:
+			continue
+		sim.pos_x[i] = float(xs[n])
+		sim.pos_y[i] = float(ys[n])
+		sim.dir_x[i] = float(dx[n])
+		sim.dir_y[i] = float(dy[n])
+		sim.spatial._hash_relocate(i)
+	var home: Variant = pose.get("home", {})
+	sim.gaze_home = home.duplicate() if home is Dictionary else {}
+	_tick_barks(0.0, false)
+
+
+## Rebuilds gaze_home for a restored scene talk without moving the cast.
+func _restage_scene_cast() -> void:
+	_restore_gaze()
+	var ids: Array = sim.modal.cast_ids if sim.modal.get("cast_ids", []) is Array else []
+	if ids.is_empty():
+		_stage_cast(CinematicLabTune.scene_cast(str(sim.modal.get("event", ""))))
+		return
+	for raw in ids:
+		var i := int(raw)
+		if i < 0 or i >= sim.slot_count or sim.state[i] != Catalog.ST_LIVING:
+			continue
+		sim.gaze_home[i] = Vector2(sim.pos_x[i], sim.pos_y[i])
+		sim.dir_x[i] = 0.0
+		sim.dir_y[i] = 1.0
+	_tick_barks(0.0, false)
 
 
 ## Converts dest (offset from the subject) into a walk move.

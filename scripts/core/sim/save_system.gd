@@ -233,6 +233,10 @@ func save_game() -> bool:
 	var sim = _sim
 	sim.player_tools.cancel_hold()
 	var gazing: bool = sim.frozen and not sim.gaze_home.is_empty()
+	var scene_talk: bool = gazing and bool(sim.modal.get("scene", false))
+	var scene_pose: Dictionary = {}
+	if scene_talk:
+		scene_pose = sim.dialogue._scene_pose()
 	sim.dialogue._restore_gaze()
 	sim.world_entities._compact(sim.items)
 	sim.world_entities._compact(sim.features)
@@ -312,12 +316,16 @@ func save_game() -> bool:
 	data["modal"] = sim.dialogue.save_data()
 	var file := FileAccess.open(sim.save_path, FileAccess.WRITE)
 	if file == null:
-		if gazing:
+		if scene_talk:
+			sim.dialogue._apply_scene_pose(scene_pose)
+		elif gazing:
 			sim.dialogue._line_up_gaze()
 		return false
 	file.store_var(data, true)
 	sim.save_pulse += 1
-	if gazing:
+	if scene_talk:
+		sim.dialogue._apply_scene_pose(scene_pose)
+	elif gazing:
 		sim.dialogue._line_up_gaze()
 	return true
 

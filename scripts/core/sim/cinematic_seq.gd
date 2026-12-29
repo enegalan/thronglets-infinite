@@ -346,12 +346,16 @@ func _apply_move(delta: float) -> bool:
 				_beat_from[i] = Vector2(sim.pos_x[i], sim.pos_y[i])
 			var goal: Vector2 = (_beat_from[i] as Vector2) + off
 			var at := Vector2(sim.pos_x[i], sim.pos_y[i])
+			if not sim.collision._tile_holds(goal.x, goal.y):
+				_arrived[i] = true
+				continue
 			var to_goal := goal - at
 			var dist := to_goal.length()
 			var step := speed * delta
 			if dist <= 0.01 or dist <= step:
 				sim.pos_x[i] = goal.x
 				sim.pos_y[i] = goal.y
+				sim.spatial._hash_relocate(i)
 				if face != Vector2.ZERO:
 					sim.dir_x[i] = face.x
 					sim.dir_y[i] = face.y
@@ -362,8 +366,13 @@ func _apply_move(delta: float) -> bool:
 				continue
 			all_in = false
 			var dir := to_goal / dist
-			sim.pos_x[i] = at.x + dir.x * step
-			sim.pos_y[i] = at.y + dir.y * step
+			var nx: float = at.x + dir.x * step
+			var ny: float = at.y + dir.y * step
+			if not sim.collision._tile_holds(nx, ny):
+				continue
+			sim.pos_x[i] = nx
+			sim.pos_y[i] = ny
+			sim.spatial._hash_relocate(i)
 			# Face travel direction (cardinal bias for walk sprites).
 			if absf(dir.x) >= absf(dir.y):
 				sim.dir_x[i] = 1.0 if dir.x >= 0.0 else -1.0

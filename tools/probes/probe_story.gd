@@ -38,6 +38,7 @@ func _run() -> void:
 	_check_care_wait(sim)
 	_check_care_cinematic_close(sim)
 	_check_hello_cinematic(sim)
+	_check_scene_stage_and_save(sim)
 	_check_subject_default_clip(sim)
 	_check_nags(sim)
 	_check_monolith_crowd(sim)
@@ -274,6 +275,112 @@ func _check_hello_cinematic(sim) -> void:
 			for nag in b.get("nags", []):
 				if str(nag.get("event", "")) == cancelled:
 					errors.append("beat %s still nags %s" % [b.id, cancelled])
+
+
+## Scene talks keep their live pose across save, and dests stay on inland land.
+func _check_scene_stage_and_save(sim) -> void:
+	_clear(sim)
+	sim.dialogue._restore_gaze()
+	var spots := [
+		Vector2(240.0, 240.0),
+		Vector2(200.0, 240.0),
+		Vector2(280.0, 240.0),
+		Vector2(228.0, 208.0),
+		Vector2(252.0, 208.0),
+	]
+	while sim.living < 5:
+		var at: Vector2 = spots[sim.living]
+		sim.world_entities._push_slot(at.x, at.y, 95.0, 95.0, 95.0, 0.0)
+	var n := 0
+	for i in sim.slot_count:
+		if sim.state[i] != Catalog.ST_LIVING:
+			continue
+		if n >= spots.size():
+			break
+		sim.pos_x[i] = spots[n].x
+		sim.pos_y[i] = spots[n].y
+		n += 1
+	sim.spatial._rebuild_hash()
+	sim.testing = false
+	sim.dialogue._open_talk_modal("story_hello", {})
+	var subject := int(sim.modal.get("frame_subject", -1))
+	sim.dialogue.tick(0.7)
+	sim.dialogue.tick(0.6)
+	sim.cinematic_seq.tick(0.4)
+	var live := Vector2(sim.pos_x[subject], sim.pos_y[subject]) if subject >= 0 else Vector2.ZERO
+	sim.save_path = SAVE_PATH
+	if not sim.save_system.save_game():
+		errors.append("scene talk save failed")
+	elif subject >= 0:
+		var after := Vector2(sim.pos_x[subject], sim.pos_y[subject])
+		if after.distance_to(live) > 0.5:
+			errors.append("saving a scene talk moved the subject from %s to %s" % [live, after])
+		elif sim.gaze_home.is_empty():
+			errors.append("saving a scene talk dropped the staged cast")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	sim.dialogue._restore_gaze()
+	_clear(sim)
+	var shore := _shore_spot(sim)
+	if shore == Vector2.INF:
+		errors.append("no shore tile to stage a talk")
+		sim.testing = true
+		return
+	n = 0
+	for i in sim.slot_count:
+		if sim.state[i] != Catalog.ST_LIVING:
+			continue
+		if n >= 5:
+			break
+		sim.pos_x[i] = shore.x + float(n) * 4.0
+		sim.pos_y[i] = shore.y
+		n += 1
+	sim.spatial._rebuild_hash()
+	sim.testing = false
+	sim.dialogue._open_talk_modal("story_hello", {})
+	subject = int(sim.modal.get("frame_subject", -1))
+	if subject < 0:
+		errors.append("shore hello did not pick a subject")
+	else:
+		var origin := Vector2(sim.pos_x[subject], sim.pos_y[subject])
+		if not sim.dialogue._scene_origin_ok(origin, sim.dialogue._scene_dest_offs("story_hello")):
+			errors.append("shore hello dests left inland land at %s" % origin)
+		_drive_talk(sim, 20.0)
+		for key in sim.gaze_home.keys():
+			var i := int(key)
+			if i < 0 or i >= sim.slot_count:
+				continue
+			if not sim.collision._tile_holds(sim.pos_x[i], sim.pos_y[i]):
+				errors.append("shore hello cast %d left the island" % i)
+				break
+	sim.dialogue._restore_gaze()
+	_clear(sim)
+	sim.testing = true
+	# Keep later checks independent of the inland pose used above.
+	n = 0
+	for i in sim.slot_count:
+		if sim.state[i] != Catalog.ST_LIVING:
+			continue
+		if n >= spots.size():
+			break
+		sim.pos_x[i] = spots[n].x
+		sim.pos_y[i] = spots[n].y
+		n += 1
+	sim.spatial._rebuild_hash()
+
+
+## First inland shore tile that still holds a thronglet.
+func _shore_spot(sim) -> Vector2:
+	for cy in range(0, 32):
+		for cx in range(0, 32):
+			var at := Catalog.cell_world(Vector2i(cx, cy))
+			if not sim.collision._tile_holds(at.x, at.y):
+				continue
+			if sim.collision._land_inland(at.x, at.y):
+				continue
+			if sim.collision._blocked(at.x, at.y):
+				continue
+			return at
+	return Vector2.INF
 
 
 ## A new talk clip with ThrongA_Default on the subject holds that pose, still.

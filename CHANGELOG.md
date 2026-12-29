@@ -13,6 +13,8 @@
 - Thronglets no longer play the mitosis animation when the island has no room for another thronglet.
 - Buying something from the market closes its window.
 - The monolith glitches the screen as it rises. The five-thronglet talk waits until the player touches it and the bug unlocks.
+- Talk cinematics keep the cast in place when the game saves. A save no longer lines them up somewhere else on the island.
+- A talk cinematic starts on land that can hold its dests. The subject steps inland when the shore would put actors, ores or rocks off the island.
 - The first monolith still rises when trees sit near its tile. The colony can reach the bug and grow the island again.
 
 ### 2026-12-26

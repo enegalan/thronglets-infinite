@@ -937,6 +937,15 @@ const GAZE_SAFE_RING_STEP := 12.0
 ## Staged agents closer than this to a point mark it as taken.
 const GAZE_TAKEN_R := 12.0
 
+## Rings searched around a talk subject when the cinematic dests do not fit on land.
+const SCENE_FIT_RINGS := 24
+
+## Rays per ring in the talk-scene origin search.
+const SCENE_FIT_RAYS := 8
+
+## Radius step between talk-scene origin search rings.
+const SCENE_FIT_RING_STEP := 12.0
+
 ## Half-width of a thronglet body rect in iso space for cover tests.
 const THRONG_BODY_HALF_W := 12.0
 
