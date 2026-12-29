@@ -929,7 +929,11 @@ func _open_talk_modal(event: String, action: Dictionary, tree_override: String =
 	if not opened.is_empty() and not DialogueBook.choices_of(opened).is_empty():
 		_open_tree_modal(event, action, opened)
 		return
-	if not opened.is_empty() and not sim.testing and CinematicLabTune.is_talk_scene(event):
+	if (
+		not opened.is_empty()
+		and not sim.testing
+		and (CinematicLabTune.is_talk_scene(event) or CinematicLabTune.force_scene)
+	):
 		_open_tree_modal(event, action, opened)
 		return
 	if not confirm:

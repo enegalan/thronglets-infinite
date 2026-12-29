@@ -15,7 +15,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Happy"
+            "clip": "ThrongA_Talk"
           },
           "hook": true
         },
@@ -25,7 +25,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Talk"
+            "clip": "ThrongA_Happy"
           }
         }
       ],
@@ -95,7 +95,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Happy",
+            "clip": "ThrongA_Talk",
             "props": [
               "apple"
             ]
@@ -147,7 +147,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Happy",
+            "clip": "ThrongA_Talk",
             "props": [
               "apple"
             ]
@@ -249,7 +249,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Happy",
+            "clip": "ThrongA_Talk",
             "props": [
               "apple"
             ]
@@ -301,7 +301,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Happy",
+            "clip": "ThrongA_Talk",
             "props": [
               "apple"
             ]
@@ -343,7 +343,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Talk"
+            "clip": "ThrongA_Happy"
           }
         }
       ]

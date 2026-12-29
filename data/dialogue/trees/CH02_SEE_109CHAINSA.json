@@ -8,11 +8,19 @@
    "lines": [
     {
      "who": "them",
-     "text": "Pensamos que sería útil despejar parte de esta multitud de obstáculos."
+     "text": "Pensamos que sería útil despejar parte de esta multitud de obstáculos.",
+     "panel": {
+      "clip": "ThrongA_Talk",
+      "props": ["saw"]
+     }
     },
     {
      "who": "them",
-     "text": "Esta herramienta debería servirnos."
+     "text": "Esta herramienta debería servirnos.",
+     "panel": {
+      "clip": "ThrongA_Happy",
+      "props": ["saw"]
+     }
     }
    ],
    "choices": [

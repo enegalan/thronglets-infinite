@@ -13,20 +13,29 @@
           "who": "them",
           "text": "Ah, sí.",
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Happy"
           }
         },
         {
           "who": "them",
-          "text": "¡No más carruseles!"
+          "text": "¡No más carruseles!",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         },
         {
           "who": "them",
-          "text": "Ahora, podemos hacer autorreflexiones en el contexto de nuestro mundo mediante simulaciones complejas y un poco de engaño."
+          "text": "Ahora, podemos hacer autorreflexiones en el contexto de nuestro mundo mediante simulaciones complejas y un poco de engaño.",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         },
         {
           "who": "them",
-          "text": "Y también sentir menos náuseas."
+          "text": "Y también sentir menos náuseas.",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         }
       ]
     }

@@ -25,7 +25,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Talk"
           },
           "hook": true
         },
@@ -33,7 +33,7 @@
           "who": "them",
           "text": "Entonces, crearemos una escultura.",
           "panel": {
-            "clip": "ThrongA_Happy",
+            "clip": "ThrongA_Talk",
             "props": [
               "statue"
             ]
@@ -63,7 +63,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Talk"
           },
           "hook": true
         },
@@ -73,7 +73,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Talk"
           }
         }
       ],
@@ -98,7 +98,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Talk"
           },
           "hook": true
         },
@@ -108,7 +108,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Shrug"
           },
           "hook": true
         },
@@ -116,7 +116,7 @@
           "who": "them",
           "text": "¿Madera o huesos?",
           "panel": {
-            "clip": "ThrongA_Talk",
+            "clip": "ThrongA_Shrug",
             "scene": "log_bone"
           },
           "hold": 3.2,
@@ -146,7 +146,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Shrug"
           },
           "hook": true
         },
@@ -154,7 +154,7 @@
           "who": "them",
           "text": "¿Madera o huesos?",
           "panel": {
-            "clip": "ThrongA_Talk",
+            "clip": "ThrongA_Shrug",
             "scene": "log_bone"
           },
           "hold": 3.2,
@@ -184,7 +184,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Talk"
           }
         }
       ]

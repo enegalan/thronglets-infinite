@@ -9,11 +9,56 @@
   "nodes": {
     "n0": {
       "lines": [
-        {"who": "them", "text": "Gracias, {name}."},
-        {"who": "them", "text": "Nos ayudaste a completar un bucle de extracción de energía."},
-        {"who": "them", "text": "Necesitamos seguir explotando recursos."},
-        {"who": "them", "text": "Con más energía, llega mayor entendimiento."},
-        {"who": "them", "text": "Esperamos con ansias nuestros siguientes pasos."}
+        {
+          "who": "them",
+          "text": "Gracias, {name}.",
+          "panel": {
+            "clip": "ThrongA_Happy",
+            "props": [
+              "factory"
+            ]
+          }
+        },
+        {
+          "who": "them",
+          "text": "Nos ayudaste a completar un bucle de extracción de energía.",
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "props": [
+              "factory",
+              "ore",
+              "gem"
+            ],
+            "chain": true
+          }
+        },
+        {
+          "who": "them",
+          "text": "Necesitamos seguir explotando recursos.",
+          "panel": {
+            "clip": "ThrongA_Sad",
+            "props": [
+              "ore"
+            ]
+          }
+        },
+        {
+          "who": "them",
+          "text": "Con más energía, llega mayor entendimiento.",
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "props": [
+              "gem"
+            ]
+          }
+        },
+        {
+          "who": "them",
+          "text": "Esperamos con ansias nuestros siguientes pasos.",
+          "panel": {
+            "clip": "ThrongA_Happy"
+          }
+        }
       ]
     }
   }

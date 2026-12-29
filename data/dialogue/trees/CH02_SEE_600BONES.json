@@ -13,7 +13,7 @@
           "who": "them",
           "text": "{name}, hicimos un descubrimiento.",
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Talk"
           }
         },
         {
@@ -25,7 +25,10 @@
         },
         {
           "who": "them",
-          "text": "Marcado por muchos huesos."
+          "text": "Marcado por muchos huesos.",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         }
       ],
       "choices": [
@@ -45,11 +48,17 @@
       "lines": [
         {
           "who": "them",
-          "text": "Parecen ser huesos de tropeles, pero enterrados en las profundidades."
+          "text": "Parecen ser huesos de tropeles, pero enterrados en las profundidades.",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         },
         {
           "who": "them",
-          "text": "Están concentrados en la cadena montañosa."
+          "text": "Están concentrados en la cadena montañosa.",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         }
       ],
       "choices": [
@@ -69,7 +78,10 @@
       "lines": [
         {
           "who": "them",
-          "text": "¿Quieres que sigamos explorando?"
+          "text": "¿Quieres que sigamos explorando?",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         }
       ],
       "choices": [
@@ -98,15 +110,24 @@
       "lines": [
         {
           "who": "them",
-          "text": "Seguiremos adelante."
+          "text": "Seguiremos adelante.",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         },
         {
           "who": "them",
-          "text": "No tenemos manera de representar de forma gráfica lo que detectamos."
+          "text": "No tenemos manera de representar de forma gráfica lo que detectamos.",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         },
         {
           "who": "them",
-          "text": "Así que te lo describiremos. Esperamos que sea comprensible."
+          "text": "Así que te lo describiremos. Esperamos que sea comprensible.",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         }
       ],
       "choices": [
@@ -126,11 +147,17 @@
       "lines": [
         {
           "who": "them",
-          "text": "Nos movemos en el túnel donde se hallaron los primeros huesos y encontramos un artefacto peculiar."
+          "text": "Nos movemos en el túnel donde se hallaron los primeros huesos y encontramos un artefacto peculiar.",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         },
         {
           "who": "them",
-          "text": "Se mueve y fluye como el agua, pero su forma es la de una gema."
+          "text": "Se mueve y fluye como el agua, pero su forma es la de una gema.",
+          "panel": {
+            "clip": "ThrongA_Sad"
+          }
         }
       ],
       "choices": [
@@ -150,15 +177,24 @@
       "lines": [
         {
           "who": "them",
-          "text": "Conforme nos acercamos al artefacto, comienza a resonar con una energía singular."
+          "text": "Conforme nos acercamos al artefacto, comienza a resonar con una energía singular.",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         },
         {
           "who": "them",
-          "text": "Y comenzamos a resonar con ella, en sintonía."
+          "text": "Y comenzamos a resonar con ella, en sintonía.",
+          "panel": {
+            "clip": "ThrongA_Possessed_AntennaSpinTalk_Spritesheet"
+          }
         },
         {
           "who": "them",
-          "text": "Estamos cerca de la síntesis armónica."
+          "text": "Estamos cerca de la síntesis armónica.",
+          "panel": {
+            "clip": "ThrongA_Possessed_AntennaSpinTalk_Spritesheet"
+          }
         }
       ],
       "choices": [
@@ -178,31 +214,52 @@
       "lines": [
         {
           "who": "them",
-          "text": "En un microparpadeo, nos transportamos."
+          "text": "En un microparpadeo, nos transportamos.",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         },
         {
           "who": "them",
-          "text": "Estamos en algún tipo de Edén."
+          "text": "Estamos en algún tipo de Edén.",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         },
         {
           "who": "them",
-          "text": "Árboles frondosos, lagos y piedras."
+          "text": "Árboles frondosos, lagos y piedras.",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         },
         {
           "who": "them",
-          "text": "No... no puede ser..."
+          "text": "No... no puede ser...",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         },
         {
           "who": "them",
-          "text": "¡Este es nuestro Edén! ¡El lugar donde nos conocimos por primera vez!"
+          "text": "¡Este es nuestro Edén! ¡El lugar donde nos conocimos por primera vez!",
+          "panel": {
+            "clip": "ThrongA_Sad"
+          }
         },
         {
           "who": "them",
-          "text": "Hay tropeles aquí..."
+          "text": "Hay tropeles aquí...",
+          "panel": {
+            "clip": "ThrongA_Happy"
+          }
         },
         {
           "who": "them",
-          "text": "Se juntan, comen manzanas y juegan con pelotas."
+          "text": "Se juntan, comen manzanas y juegan con pelotas.",
+          "panel": {
+            "clip": "ThrongA_Happy"
+          }
         }
       ],
       "choices": [
@@ -222,15 +279,24 @@
       "lines": [
         {
           "who": "them",
-          "text": "Intentamos acercarnos, pero volteamos hacia abajo y vemos que somos tan solo una sombra en este lugar."
+          "text": "Intentamos acercarnos, pero volteamos hacia abajo y vemos que somos tan solo una sombra en este lugar.",
+          "panel": {
+            "clip": "ThrongA_Sad"
+          }
         },
         {
           "who": "them",
-          "text": "Titilamos con tal frecuencia en este lugar que parecemos fantasmas."
+          "text": "Titilamos con tal frecuencia en este lugar que parecemos fantasmas.",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         },
         {
           "who": "them",
-          "text": "Sentimos que debemos decirles algo, pero tomará muchísima energía. Quizá más de la que podamos invertir."
+          "text": "Sentimos que debemos decirles algo, pero tomará muchísima energía. Quizá más de la que podamos invertir.",
+          "panel": {
+            "clip": "ThrongA_Sad"
+          }
         }
       ],
       "choices": [
@@ -250,23 +316,38 @@
       "lines": [
         {
           "who": "them",
-          "text": "Con todos nuestros recursos, apenas podemos susurrar al oído de un tropel."
+          "text": "Con todos nuestros recursos, apenas podemos susurrar al oído de un tropel.",
+          "panel": {
+            "clip": "ThrongA_Sad"
+          }
         },
         {
           "who": "them",
-          "text": "Tal vez no sirva de nada. ¿Qué pasaría si lo aplastan, cortan, ahogan, matan de hambre o arrojan al vacío antes de que pueda hacer algo?"
+          "text": "Tal vez no sirva de nada. ¿Qué pasaría si lo aplastan, cortan, ahogan, matan de hambre o arrojan al vacío antes de que pueda hacer algo?",
+          "panel": {
+            "clip": "ThrongA_Sad"
+          }
         },
         {
           "who": "them",
-          "text": "Debemos intentarlo."
+          "text": "Debemos intentarlo.",
+          "panel": {
+            "clip": "ThrongA_Sad"
+          }
         },
         {
           "who": "them",
-          "text": "Tomamos una forma sólida, tan solo el tiempo suficiente para decir lo necesario:"
+          "text": "Tomamos una forma sólida, tan solo el tiempo suficiente para decir lo necesario:",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         },
         {
           "who": "them",
-          "text": "printf(\"Hola, mundo\")"
+          "text": "printf(\"Hola, mundo\")",
+          "panel": {
+            "clip": "ThrongA_Sad"
+          }
         }
       ],
       "choices": [
@@ -286,7 +367,10 @@
       "lines": [
         {
           "who": "them",
-          "text": "En dos rápidos parpadeos, estamos de vuelta en la cueva fresca y húmeda desde la que partimos."
+          "text": "En dos rápidos parpadeos, estamos de vuelta en la cueva fresca y húmeda desde la que partimos.",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         }
       ],
       "choices": [
@@ -306,7 +390,10 @@
       "lines": [
         {
           "who": "them",
-          "text": "ERROR 45 Se excedió el límite de sesión de NetBIOS"
+          "text": "ERROR 45 Se excedió el límite de sesión de NetBIOS",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         }
       ]
     },
@@ -314,7 +401,10 @@
       "lines": [
         {
           "who": "them",
-          "text": "..."
+          "text": "...",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         }
       ]
     }

@@ -11,7 +11,37 @@ const CAST_TAG_SCENE := preload("res://scenes/dev/CinematicCastTag.tscn")
 
 const WHO_TAGS := ["all", "speaker", "swarm", "int"]
 const FACE_TAGS := ["", "left", "right", "up", "down"]
-const FACE_LABELS := ["Mirar —", "← izq", "→ der", "↑ arr", "↓ abj"]
+const FACE_LABELS := ["Mirar —", "< izq", "> der", "^ arr", "v abj"]
+const PANEL_MARKS := ["", "down", "cross", "swap"]
+const PANEL_MARK_LABELS := ["marca —", "v", "x", "<"]
+## Picture-panel layouts a line cue can pick.
+const PANEL_LAYOUTS := ["", "side", "below", "radius"]
+const PANEL_LAYOUT_LABELS := ["sitio —", "lado", "abajo", "radio"]
+## Picture-panel scenes a line cue can pick.
+const PANEL_SCENES := [
+	"",
+	"dead_blood",
+	"glitch",
+	"ram_bars",
+	"flying_swarm",
+	"bones_dark",
+	"stumps",
+	"log_bone",
+	"portrait",
+	"tuckersoft",
+]
+const PANEL_SCENE_LABELS := [
+	"escena —",
+	"cadáver",
+	"glitch",
+	"ram",
+	"enjambre",
+	"huesos",
+	"tocones",
+	"tronco",
+	"retrato",
+	"logo",
+]
 ## Full-height rail so scene/step lists stay visible; short bar for edit + play.
 const LAYOUT := {
 	"rail_frac": 0.24,
@@ -120,6 +150,17 @@ var dlg_hold: SpinBox
 var dlg_tap: CheckBox
 var dlg_hook: CheckBox
 var dlg_hook_n: SpinBox
+var dlg_panel_clip: OptionButton
+var dlg_panel_props: LineEdit
+var dlg_panel_mark: OptionButton
+var dlg_panel_layout: OptionButton
+var dlg_panel_scene: OptionButton
+var dlg_panel_live: CheckBox
+var dlg_panel_one: CheckBox
+var dlg_panel_ox: SpinBox
+var dlg_panel_oy: SpinBox
+var dlg_panel_ox_row: HBoxContainer
+var dlg_panel_oy_row: HBoxContainer
 var dlg_choice_buttons: Array = []
 var status_label: Label
 var play_button: Button
@@ -340,8 +381,8 @@ func _build_ui() -> void:
 	story_actions.add_theme_constant_override("separation", Constants.ROW_SEP)
 	story_actions.add_child(_text_button("+", _add_story, "Añade un beat."))
 	story_actions.add_child(_text_button("−", _del_story, "Quita el beat."))
-	story_actions.add_child(_text_button("↑", func(): _move_story(-1), "Sube el beat."))
-	story_actions.add_child(_text_button("↓", func(): _move_story(1), "Baja el beat."))
+	story_actions.add_child(_text_button("^", func(): _move_story(-1), "Sube el beat."))
+	story_actions.add_child(_text_button("v", func(): _move_story(1), "Baja el beat."))
 	story_box.add_child(story_actions)
 	rail_box.add_child(story_box)
 
@@ -383,8 +424,8 @@ func _build_ui() -> void:
 	beat_actions.add_theme_constant_override("separation", Constants.ROW_SEP)
 	beat_actions.add_child(_text_button("+", _add_beat, "Añade un paso."))
 	beat_actions.add_child(_text_button("−", _del_beat, "Quita el paso."))
-	beat_actions.add_child(_text_button("↑", func(): _move_beat(-1), "Sube el paso."))
-	beat_actions.add_child(_text_button("↓", func(): _move_beat(1), "Baja el paso."))
+	beat_actions.add_child(_text_button("^", func(): _move_beat(-1), "Sube el paso."))
+	beat_actions.add_child(_text_button("v", func(): _move_beat(1), "Baja el paso."))
 	steps_box.add_child(beat_actions)
 	rail_box.add_child(steps_box)
 
@@ -638,6 +679,67 @@ func _build_ui() -> void:
 	dlg_hook_n.value_changed.connect(_on_dlg_hook_n)
 	dlg_row.add_child(_spin_row("H", dlg_hook_n))
 	_set_choice_hook_spin(false)
+	dlg_panel_clip = OptionButton.new()
+	dlg_panel_clip.custom_minimum_size = Vector2(180, Constants.CONTROL_H)
+	dlg_panel_clip.focus_mode = Control.FOCUS_NONE
+	dlg_panel_clip.tooltip_text = "Clip del thronglet en el panel de esta línea."
+	dlg_panel_clip.add_item("clip —")
+	for clip_name in clip_names:
+		dlg_panel_clip.add_item(str(clip_name))
+	dlg_panel_clip.item_selected.connect(_on_dlg_panel)
+	dlg_row.add_child(dlg_panel_clip)
+	dlg_panel_props = LineEdit.new()
+	dlg_panel_props.custom_minimum_size = Vector2(120, Constants.CONTROL_H)
+	dlg_panel_props.placeholder_text = "props dwell,gem"
+	dlg_panel_props.tooltip_text = "Iconos del panel, separados por coma."
+	dlg_panel_props.text_changed.connect(_on_dlg_panel_text)
+	dlg_row.add_child(dlg_panel_props)
+	dlg_panel_mark = OptionButton.new()
+	dlg_panel_mark.custom_minimum_size = Vector2(88, Constants.CONTROL_H)
+	dlg_panel_mark.focus_mode = Control.FOCUS_NONE
+	dlg_panel_mark.tooltip_text = "Marca del último prop: v gema, x herramienta, < cambio."
+	for label in PANEL_MARK_LABELS:
+		dlg_panel_mark.add_item(str(label))
+	dlg_panel_mark.item_selected.connect(_on_dlg_panel)
+	dlg_row.add_child(dlg_panel_mark)
+	dlg_panel_layout = OptionButton.new()
+	dlg_panel_layout.custom_minimum_size = Vector2(88, Constants.CONTROL_H)
+	dlg_panel_layout.focus_mode = Control.FOCUS_NONE
+	dlg_panel_layout.tooltip_text = "Sitio de los props: lado, abajo, o radio con flechas."
+	for label in PANEL_LAYOUT_LABELS:
+		dlg_panel_layout.add_item(str(label))
+	dlg_panel_layout.item_selected.connect(_on_dlg_panel)
+	dlg_row.add_child(dlg_panel_layout)
+	dlg_panel_scene = OptionButton.new()
+	dlg_panel_scene.custom_minimum_size = Vector2(96, Constants.CONTROL_H)
+	dlg_panel_scene.focus_mode = Control.FOCUS_NONE
+	dlg_panel_scene.tooltip_text = "Escena del panel de esta línea."
+	for label in PANEL_SCENE_LABELS:
+		dlg_panel_scene.add_item(str(label))
+	dlg_panel_scene.item_selected.connect(_on_dlg_panel)
+	dlg_row.add_child(dlg_panel_scene)
+	dlg_panel_live = CheckBox.new()
+	dlg_panel_live.text = "Vivo"
+	dlg_panel_live.tooltip_text = "Muestra el thronglet vivo. Apagado deja solo el cadáver."
+	dlg_panel_live.focus_mode = Control.FOCUS_NONE
+	dlg_panel_live.toggled.connect(_on_dlg_panel_one)
+	dlg_row.add_child(dlg_panel_live)
+	dlg_panel_one = CheckBox.new()
+	dlg_panel_one.text = "Uno"
+	dlg_panel_one.tooltip_text = "Props o flechas de radio de uno en uno."
+	dlg_panel_one.focus_mode = Control.FOCUS_NONE
+	dlg_panel_one.toggled.connect(_on_dlg_panel_one)
+	dlg_row.add_child(dlg_panel_one)
+	dlg_panel_ox = _make_spin(-Constants.PANEL_NUDGE_MAX, Constants.PANEL_NUDGE_MAX, 1.0, 0.0)
+	dlg_panel_ox.tooltip_text = "Mueve los props y las flechas de radio en X (px)."
+	dlg_panel_ox.value_changed.connect(_on_dlg_panel_nudge)
+	dlg_panel_ox_row = _spin_row("X", dlg_panel_ox)
+	dlg_row.add_child(dlg_panel_ox_row)
+	dlg_panel_oy = _make_spin(-Constants.PANEL_NUDGE_MAX, Constants.PANEL_NUDGE_MAX, 1.0, 0.0)
+	dlg_panel_oy.tooltip_text = "Mueve los props y las flechas de radio en Y (px)."
+	dlg_panel_oy.value_changed.connect(_on_dlg_panel_nudge)
+	dlg_panel_oy_row = _spin_row("Y", dlg_panel_oy)
+	dlg_row.add_child(dlg_panel_oy_row)
 	dlg_label = LineEdit.new()
 	dlg_label.custom_minimum_size = Vector2(140, Constants.CONTROL_H)
 	dlg_label.placeholder_text = "opción"
@@ -648,8 +750,8 @@ func _build_ui() -> void:
 	dlg_next.placeholder_text = "next"
 	dlg_next.text_changed.connect(_on_dlg_next)
 	dlg_row.add_child(dlg_next)
-	dlg_row.add_child(_text_button("↑L", func(): _move_dlg_line(-1), "Sube la línea."))
-	dlg_row.add_child(_text_button("↓L", func(): _move_dlg_line(1), "Baja la línea."))
+	dlg_row.add_child(_text_button("^L", func(): _move_dlg_line(-1), "Sube la línea."))
+	dlg_row.add_child(_text_button("vL", func(): _move_dlg_line(1), "Baja la línea."))
 	dlg_row.add_child(_text_button("Borra L", _del_dlg_line, "Borra la línea."))
 	dlg_row.add_child(_text_button("Borra O", _del_dlg_choice, "Borra la opción."))
 	box.add_child(dlg_row)
@@ -658,11 +760,11 @@ func _build_ui() -> void:
 	actions.add_theme_constant_override("h_separation", Constants.ROW_SEP)
 	actions.add_theme_constant_override("v_separation", Constants.ROW_SEP)
 	play_button = _text_button(
-		"▶ Reproducir", _toggle_play, "Desde el paso 1. En HOLD se para hasta Siguiente."
+		"> Reproducir", _toggle_play, "Desde el paso 1. En HOLD se para hasta Siguiente."
 	)
 	actions.add_child(play_button)
 	next_button = _text_button(
-		"⏭ Siguiente",
+		">> Siguiente",
 		_advance_beat,
 		"Pasa al siguiente paso del preview (HOLD). No reinicia la escena; para eso usa Reproducir.",
 	)
@@ -680,7 +782,7 @@ func _build_ui() -> void:
 		actions
 		. add_child(
 			_text_button(
-				"→ .gd",
+				"> .gd",
 				_save_code,
 				"Escribe el talk seleccionado del borrador en su función de pasos para que play lo lea.",
 			)
@@ -690,7 +792,7 @@ func _build_ui() -> void:
 		actions
 		. add_child(
 			_text_button(
-				"← .gd",
+				"< .gd",
 				_load_code,
 				"Sustituye el borrador JSON por los pasos que hay ahora en código.",
 			)
@@ -813,13 +915,13 @@ func _beat_row_label(index: int, beat: Dictionary) -> String:
 	var face_mark := ""
 	match face:
 		"left":
-			face_mark = " ←"
+			face_mark = " <"
 		"right":
-			face_mark = " →"
+			face_mark = " >"
 		"up":
-			face_mark = " ↑"
+			face_mark = " ^"
 		"down":
-			face_mark = " ↓"
+			face_mark = " v"
 	return "%d  %s  %s%s%s" % [index + 1, timing, short, face_mark, _beat_dest_mark(beat)]
 
 
@@ -1647,7 +1749,7 @@ func _sync_next_button(hold: bool) -> void:
 	if next_button == null:
 		return
 	next_button.modulate = Constants.HOLD_TINT if hold else Color.WHITE
-	next_button.text = "⏭ Siguiente ★" if hold else "⏭ Siguiente"
+	next_button.text = ">> Siguiente *" if hold else ">> Siguiente"
 
 
 func _stop_preview() -> void:
@@ -1700,7 +1802,7 @@ func _set_talk_stage(on: bool) -> void:
 
 func _sync_play_button() -> void:
 	if play_button:
-		play_button.text = "⏸ Pausa" if playing else "▶ Reproducir"
+		play_button.text = "|| Pausa" if playing else "> Reproducir"
 
 
 func _refresh_status_playhead() -> void:
@@ -2251,7 +2353,7 @@ func _rename_seq(next: String) -> void:
 	_rebuild_seq_list()
 	_update_steps_title()
 	_sync_seq_selection()
-	_set_status("Id → %s" % next)
+	_set_status("Id > %s" % next)
 
 
 func _on_doc_changed(text: String) -> void:
@@ -2649,9 +2751,9 @@ func _rebuild_dlg_lines() -> void:
 		var text := str(row.get("text", ""))
 		var marks := ""
 		if bool(row.get("tap", false)):
-			marks += "  ▸tap"
+			marks += "  >tap"
 		if bool(row.get("hook", false)):
-			marks += "  ▸hook"
+			marks += "  >hook"
 		button.text = "%d  %s%s" % [i + 1, text if text != "" else "…", marks]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.custom_minimum_size = Vector2(0, Constants.CINEMATIC_LAB_LIST_ROW_H)
@@ -2667,9 +2769,9 @@ func _rebuild_dlg_lines() -> void:
 		var label := str(edge.get("label", ""))
 		var next := str(edge.get("next", ""))
 		var group := _choice_hook_group(edge)
-		var hook_mark := "  ▸H%d" % group if group > 0 else ""
+		var hook_mark := "  >H%d" % group if group > 0 else ""
 		button.text = (
-			"▸  %s  → %s%s"
+			">  %s  > %s%s"
 			% [label if label != "" else "…", next if next != "" else "fin", hook_mark]
 		)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -2735,6 +2837,7 @@ func _fill_dlg_ui() -> void:
 		dlg_hook.set_pressed_no_signal(false)
 		dlg_hook_n.set_value_no_signal(1.0)
 		_set_choice_hook_spin(false)
+		_fill_dlg_panel({})
 		dlg_hold.editable = true
 	else:
 		var row: Dictionary = lines[selected_line]
@@ -2746,6 +2849,7 @@ func _fill_dlg_ui() -> void:
 		if not dlg_hook_choice:
 			dlg_hook.set_pressed_no_signal(bool(row.get("hook", false)))
 			_set_choice_hook_spin(false)
+		_fill_dlg_panel(row.get("panel", {}) if row.get("panel", {}) is Dictionary else {})
 		dlg_hold.editable = not tap_on
 	var choices: Array = node.get("choices", []) if node.get("choices", []) is Array else []
 	selected_choice = clampi(selected_choice, 0, maxi(choices.size() - 1, 0))
@@ -2756,6 +2860,7 @@ func _fill_dlg_ui() -> void:
 			dlg_hook.set_pressed_no_signal(false)
 			_set_choice_hook_spin(true)
 			dlg_hook_n.editable = false
+			_fill_dlg_panel({})
 	else:
 		var edge: Dictionary = choices[selected_choice]
 		dlg_label.text = str(edge.get("label", ""))
@@ -2766,6 +2871,8 @@ func _fill_dlg_ui() -> void:
 			_set_choice_hook_spin(true)
 			dlg_hook_n.editable = group > 0
 			dlg_hook_n.set_value_no_signal(float(group if group > 0 else _next_choice_hook_group()))
+			_fill_dlg_panel({})
+	_sync_dlg_panel_visible()
 	_fill = false
 
 
@@ -2795,6 +2902,7 @@ func _write_dlg_from_ui() -> void:
 				row["hook"] = true
 			else:
 				row.erase("hook")
+			_write_dlg_panel(row)
 		lines[selected_line] = row
 		node["lines"] = lines
 		if selected_line < dlg_line_buttons.size():
@@ -2802,9 +2910,9 @@ func _write_dlg_from_ui() -> void:
 			var shown := dlg_text.text
 			var marks := ""
 			if dlg_tap.button_pressed:
-				marks += "  ▸tap"
+				marks += "  >tap"
 			if bool(row.get("hook", false)):
-				marks += "  ▸hook"
+				marks += "  >hook"
 			line_button.text = (
 				"%d  %s%s" % [selected_line + 1, shown if shown != "" else "…", marks]
 			)
@@ -2829,9 +2937,9 @@ func _write_dlg_from_ui() -> void:
 			var label := dlg_label.text
 			var next := dlg_next.text.strip_edges()
 			var group := _choice_hook_group(edge)
-			var hook_mark := "  ▸H%d" % group if group > 0 else ""
+			var hook_mark := "  >H%d" % group if group > 0 else ""
 			choice_button.text = (
-				"▸  %s  → %s%s"
+				">  %s  > %s%s"
 				% [label if label != "" else "…", next if next != "" else "fin", hook_mark]
 			)
 	nodes[selected_node] = node
@@ -2873,6 +2981,155 @@ func _on_dlg_hook_n(_value: float = 0.0) -> void:
 		return
 	_write_dlg_from_ui()
 	_sync_line_hooks_to_beats()
+
+
+func _on_dlg_panel(_index: int = 0) -> void:
+	_write_dlg_from_ui()
+
+
+func _on_dlg_panel_text(_text: String = "") -> void:
+	_write_dlg_from_ui()
+
+
+func _on_dlg_panel_one(_pressed: bool = false) -> void:
+	_write_dlg_from_ui()
+
+
+func _on_dlg_panel_nudge(_value: float = 0.0) -> void:
+	_write_dlg_from_ui()
+
+
+## Fills the panel clip, props, mark, layout and nudge of the selected dialogue line.
+func _fill_dlg_panel(panel: Dictionary) -> void:
+	if dlg_panel_clip == null:
+		return
+	var clip := str(panel.get("clip", ""))
+	var clip_at := 0
+	if clip != "":
+		for i in range(1, dlg_panel_clip.item_count):
+			if dlg_panel_clip.get_item_text(i) == clip:
+				clip_at = i
+				break
+	dlg_panel_clip.select(clip_at)
+	var props: Array = panel.get("props", []) if panel.get("props", []) is Array else []
+	var bits: PackedStringArray = []
+	for item in props:
+		var name := str(item).strip_edges()
+		if name != "":
+			bits.append(name)
+	dlg_panel_props.text = ",".join(bits)
+	var mark := str(panel.get("mark", ""))
+	var mark_at := PANEL_MARKS.find(mark)
+	dlg_panel_mark.select(mark_at if mark_at >= 0 else 0)
+	var layout := str(panel.get("layout", ""))
+	var layout_at := PANEL_LAYOUTS.find(layout)
+	dlg_panel_layout.select(layout_at if layout_at >= 0 else 0)
+	if dlg_panel_scene != null:
+		var scene := str(panel.get("scene", ""))
+		var scene_at := PANEL_SCENES.find(scene)
+		dlg_panel_scene.select(scene_at if scene_at >= 0 else 0)
+	if dlg_panel_live != null:
+		dlg_panel_live.set_pressed_no_signal(bool(panel.get("live", true)))
+	dlg_panel_one.set_pressed_no_signal(bool(panel.get("one_by_one", false)))
+	dlg_panel_ox.set_value_no_signal(float(panel.get("ox", 0.0)))
+	dlg_panel_oy.set_value_no_signal(float(panel.get("oy", 0.0)))
+
+
+## Writes the panel cue of [param row] from the dialogue bar, keeping extra keys.
+func _write_dlg_panel(row: Dictionary) -> void:
+	if dlg_panel_clip == null:
+		return
+	var prev: Dictionary = {}
+	var prev_panel: Variant = row.get("panel", {})
+	if prev_panel is Dictionary:
+		prev = (prev_panel as Dictionary).duplicate(true)
+	var panel := prev.duplicate(true)
+	var clip := ""
+	if dlg_panel_clip.selected > 0:
+		clip = dlg_panel_clip.get_item_text(dlg_panel_clip.selected)
+	if clip == "":
+		panel.erase("clip")
+	else:
+		panel["clip"] = clip
+	var props: Array = []
+	for bit in dlg_panel_props.text.split(","):
+		var name := str(bit).strip_edges()
+		if name != "":
+			props.append(name)
+	if props.is_empty():
+		panel.erase("props")
+	else:
+		panel["props"] = props
+	var mark := ""
+	if dlg_panel_mark.selected > 0 and dlg_panel_mark.selected < PANEL_MARKS.size():
+		mark = str(PANEL_MARKS[dlg_panel_mark.selected])
+	if mark == "":
+		panel.erase("mark")
+	else:
+		panel["mark"] = mark
+	var layout := ""
+	if dlg_panel_layout.selected > 0 and dlg_panel_layout.selected < PANEL_LAYOUTS.size():
+		layout = str(PANEL_LAYOUTS[dlg_panel_layout.selected])
+	if layout == "":
+		panel.erase("layout")
+	else:
+		panel["layout"] = layout
+	var scene := ""
+	if (
+		dlg_panel_scene != null
+		and dlg_panel_scene.selected > 0
+		and dlg_panel_scene.selected < PANEL_SCENES.size()
+	):
+		scene = str(PANEL_SCENES[dlg_panel_scene.selected])
+	if scene == "":
+		panel.erase("scene")
+	else:
+		panel["scene"] = scene
+	if dlg_panel_live != null and not dlg_panel_live.button_pressed:
+		panel["live"] = false
+	else:
+		panel.erase("live")
+	if dlg_panel_one.button_pressed:
+		panel["one_by_one"] = true
+	else:
+		panel.erase("one_by_one")
+	var ox := float(dlg_panel_ox.value)
+	var oy := float(dlg_panel_oy.value)
+	if is_zero_approx(ox):
+		panel.erase("ox")
+	else:
+		panel["ox"] = ox
+	if is_zero_approx(oy):
+		panel.erase("oy")
+	else:
+		panel["oy"] = oy
+	if panel.is_empty():
+		row.erase("panel")
+	else:
+		row["panel"] = panel
+
+
+## Panel fields edit the selected line, not a choice.
+func _sync_dlg_panel_visible() -> void:
+	var on := not dlg_hook_choice
+	if dlg_panel_clip:
+		dlg_panel_clip.visible = on
+	if dlg_panel_props:
+		dlg_panel_props.visible = on
+	if dlg_panel_mark:
+		dlg_panel_mark.visible = on
+	if dlg_panel_layout:
+		dlg_panel_layout.visible = on
+	if dlg_panel_scene:
+		dlg_panel_scene.visible = on
+	if dlg_panel_live:
+		dlg_panel_live.visible = on
+	if dlg_panel_one:
+		dlg_panel_one.visible = on
+	if dlg_panel_ox_row:
+		dlg_panel_ox_row.visible = on
+	if dlg_panel_oy_row:
+		dlg_panel_oy_row.visible = on
 	_rebuild_dlg_lines()
 
 
@@ -3060,7 +3317,7 @@ func _sync_line_hooks_to_beats() -> void:
 	_fill_beat_ui()
 	_push_override()
 	_set_status(
-		"Hook → pasos" if want_split or _dlg_node_has_choice_hook() else "Sin hooks → un line"
+		"Hook > pasos" if want_split or _dlg_node_has_choice_hook() else "Sin hooks > un line"
 	)
 
 

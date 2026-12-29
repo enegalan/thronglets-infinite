@@ -101,25 +101,6 @@ func _restore_story_corner_glyphs() -> void:
 	add_corner_glyphs(host.story_panel, int(host.story_panel.get_meta("pattern", 0)))
 
 
-## Part-two talks with a picture cue (tree session or line panels) use StoryPanel.
-func _wants_story_panel(modal: Dictionary) -> bool:
-	if modal.is_empty():
-		return false
-	if (
-		modal.has("panel")
-		and modal.panel is Dictionary
-		and not (modal.panel as Dictionary).is_empty()
-	):
-		return true
-	if modal.has("panels") and modal.panels is Array:
-		for cue in modal.panels:
-			if cue is Dictionary and not (cue as Dictionary).is_empty():
-				return true
-	if str(modal.get("tree", "")) != "" and str(modal.get("node", "")) != "":
-		return true
-	return not modal.has("lines")
-
-
 ## Sizes corner glyphs to slot height.
 func fit_corner_glyphs(panel: Control, height: float) -> void:
 	var size := minf(
@@ -321,6 +302,7 @@ func sync_gaze() -> void:
 		elif host.name_edit != null:
 			host.name_edit.visible = false
 	var waiting_tap := bool(sim.modal.get("waiting_tap", false))
+	var awaiting_tap := waiting_tap or sim.modal.has("lines")
 	var typed_full: bool = (
 		host.console_line == "" or host.console_reveal >= host.console_line.length()
 	)
@@ -337,7 +319,7 @@ func sync_gaze() -> void:
 			typed_full = host.console_reveal >= host.console_line.length()
 		var shown: String = host.console_line.substr(0, host.console_reveal)
 		var blink_on := (
-			waiting_tap
+			awaiting_tap
 			and typed_full
 			and int(floor(host.anim_time / Constants.TAP_BLINK_HALF)) % 2 == 0
 		)
@@ -351,7 +333,7 @@ func sync_gaze() -> void:
 			)
 			host.gaze_text.add_theme_color_override("default_color", Constants.CONSOLE_TEXT_INK)
 			_append_talk(shown)
-	_set_tap_prompt(waiting_tap and typed_full)
+	_set_tap_prompt(awaiting_tap and typed_full)
 	if not host.console_glyphs.is_empty():
 		var tick := int(host.anim_time * 1000.0 / Constants.GLYPH_FRAME_MS)
 		var alive: Array[TextureRect] = []
@@ -376,12 +358,18 @@ func sync_gaze() -> void:
 	var event_now := str(sim.modal.get("event", ""))
 	var panel_on := bool(sim.modal.get("panel_on", false))
 	var panel_talk: bool = panel_on or CinematicTalkSteps.talk_uses_panel_id(event_now)
-	var use_panel: bool = sim.part_two and panel_talk and _wants_story_panel(sim.modal)
+	var use_panel: bool = sim.part_two and panel_talk and not sim.modal.is_empty()
 	var panel_now: Dictionary = {}
 	if sim.modal.has("panel") and sim.modal.panel is Dictionary:
 		panel_now = (sim.modal.panel as Dictionary).duplicate(true)
 	else:
 		panel_now = DialogueBook.panel_of(session_now, host.console_reveal, sim.player_name)
+	if bool(sim.modal.get("scene", false)):
+		var subject := int(sim.modal.get("frame_subject", -1))
+		if subject >= 0:
+			var scene_clip := str(sim.cinematic_seq.clip_for(subject))
+			if scene_clip != "":
+				panel_now["clip"] = scene_clip
 	_sync_story_panel(use_panel, panel_now)
 	if host.console_line != "" and host.gaze_text.get_line_count() > 0:
 		host.gaze_text.scroll_to_line(host.gaze_text.get_line_count() - 1)
@@ -560,7 +548,7 @@ func layout_console() -> void:
 	var panel_on := bool(sim.modal.get("panel_on", false))
 	var wood_talk: bool = not sim.part_two or event_now == "unlock_market"
 	var panel_talk: bool = panel_on or CinematicTalkSteps.talk_uses_panel_id(event_now)
-	var part_two: bool = sim.part_two and not wood_talk and _wants_story_panel(sim.modal)
+	var part_two: bool = sim.part_two and not wood_talk and not sim.modal.is_empty()
 	var kind := "panel" if part_two else "split"
 	if host.story_panel != null:
 		host.story_panel.visible = panel_talk and host.gaze_panel.visible

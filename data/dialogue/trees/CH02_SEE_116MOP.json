@@ -9,9 +9,37 @@
   "nodes": {
     "n0": {
       "lines": [
-        {"who": "them", "text": "Desarrollamos la manera de limpiar los desechos tóxicos."},
-        {"who": "them", "text": "Al final, no era tan complicado."},
-        {"who": "them", "text": "Debes emplear esta herramienta donde sea que brote la contaminación. Y para curar tropeles que no se encuentren bien."}
+        {
+          "who": "them",
+          "text": "Desarrollamos la manera de limpiar los desechos tóxicos.",
+          "panel": {
+            "clip": "ThrongA_Happy",
+            "props": [
+              "mop"
+            ]
+          }
+        },
+        {
+          "who": "them",
+          "text": "Al final, no era tan complicado.",
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "props": [
+              "mop"
+            ]
+          }
+        },
+        {
+          "who": "them",
+          "text": "Debes emplear esta herramienta donde sea que brote la contaminación. Y para curar tropeles que no se encuentren bien.",
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "props": [
+              "mop",
+              "goo"
+            ]
+          }
+        }
       ]
     }
   }

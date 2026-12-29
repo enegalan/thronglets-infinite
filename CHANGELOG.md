@@ -5,11 +5,20 @@
 ### 2026-12-29
 
 - VT323 letters use grayscale antialiasing and redraw at the window scale, so small sizes stay readable.
+- Buying a dwelling, chainsaw, theatre, Mine Mark II or fancy dwelling opens only the new-item card. The pickaxe, mine, factory and Factory Mark II buys open the picture-panel talk.
+- LAB ESCENA lists every unlock talk that has a tree, including the market buys, from the same tables play uses.
+- The pickaxe talk shows the four radius arrows one by one. Dialog panel can change the panel layout, that reveal, and the prop position on each line.
+- The first-dwelling talk is a cinematic in LAB ESCENA. Placing a house opens the picture-panel steps, and the dialog panel can change the thronglet clip, the props and the mark on each line.
+- The first neglect death opens the original death talk on the picture panel: the corpse in blood, then a living thronglet beside it, then the living one alone. LAB ESCENA lists that talk, and the dialog panel can change the panel scene and whether the living thronglet is shown.
 - The picture-panel thronglet keeps its feet. The crop no longer cuts the bottom of the sprite.
+- Editing a dialogue line in LAB ESCENA no longer crashes when that line has no panel cue yet.
+- Picture-panel talks have their own clip steps in LAB ESCENA.
+- Thronglet clip steps on the story talks now follow the playthrough strips, including Talk, Happy, Sad, InAwe, Shrug, Think, the side-face talk, FreakOut and the possessed glow. The first mine and the act 3 maw lines stay without a thronglet.
 
 ### 2026-12-28
 
-- Part-two talks letterbox the world. The counters stay off under the bars while the menu stays.
+- Part-two side talks open the picture panel with the thronglet. Buying a dwelling, Mine Mark II or the fancy dwelling no longer plays as a bare console, and the letterbox no longer cuts the counters while the menu stays.
+- The first-dwelling talk matches the original picture: the thronglet talks alone, then the dwelling appears, then the gem with a red down arrow, then the thronglet talks alone again. Each line waits for a tap.
 - Each apple bite restores part of hunger. One bite no longer fills the meter.
 - After the bug unlocks, the colony asks to use it and says a bone makes room for more thronglets. The reminders no longer say that wood is not enough.
 - Thronglets no longer play the mitosis animation when the island has no room for another thronglet.

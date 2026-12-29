@@ -9,14 +9,71 @@
   "nodes": {
     "n0": {
       "lines": [
-        {"who": "them", "text": "Notamos que, a veces, los recursos comienzan a acumularse de formas inoportunas."},
-        {"who": "them", "text": "Entonces, produjimos una nueva herramienta."},
-        {"who": "them", "text": "Te permitirá recoger muchos objetos con una sola acción."},
-        {"who": "them", "text": "... Y ahora nos damos cuenta de que no sabemos dónde podrías poner eso."},
-        {"who": "them", "text": "¿Quizás en el vacío? No parece tener ningún otro fin."},
-        {"who": "them", "text": "Aunque es algo desconcertante..."},
-        {"who": "them", "text": "El vacío es perturbador. Preferimos no fijar la mirada en él."},
-        {"who": "them", "text": "Toma esta herramienta."}
+        {
+          "who": "them",
+          "text": "Notamos que, a veces, los recursos comienzan a acumularse de formas inoportunas.",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Entonces, produjimos una nueva herramienta.",
+          "panel": {
+            "clip": "ThrongA_Happy",
+            "props": [
+              "grab"
+            ]
+          }
+        },
+        {
+          "who": "them",
+          "text": "Te permitirá recoger muchos objetos con una sola acción.",
+          "panel": {
+            "clip": "ThrongA_InAwe",
+            "props": [
+              "grab"
+            ]
+          }
+        },
+        {
+          "who": "them",
+          "text": "... Y ahora nos damos cuenta de que no sabemos dónde podrías poner eso.",
+          "panel": {
+            "clip": "ThrongA_Sad"
+          }
+        },
+        {
+          "who": "them",
+          "text": "¿Quizás en el vacío? No parece tener ningún otro fin.",
+          "panel": {
+            "clip": "ThrongA_Shrug"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Aunque es algo desconcertante...",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "El vacío es perturbador. Preferimos no fijar la mirada en él.",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Toma esta herramienta.",
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "props": [
+              "grab"
+            ]
+          }
+        }
       ]
     }
   }

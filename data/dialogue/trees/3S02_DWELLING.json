@@ -1,0 +1,32 @@
+{
+  "id": "3S02_DWELLING",
+  "source": "3S02_DWELLING",
+  "status": "curated",
+  "start": "n0",
+  "nodes": {
+    "n0": {
+      "lines": [
+        {
+          "who": "them",
+          "text": "Un hogar es un concepto constructivo.",
+          "panel": {"clip": "ThrongA_Talk", "props": ["dwell"]}
+        },
+        {
+          "who": "them",
+          "text": "Ayuda con la estabilidad.",
+          "panel": {"clip": "ThrongA_Default", "props": ["dwell"]}
+        },
+        {
+          "who": "them",
+          "text": "Los conceptos positivos parecen constructivos.",
+          "panel": {"clip": "ThrongA_Talk"}
+        },
+        {
+          "who": "them",
+          "text": "Se siente más... seguro.",
+          "panel": {"clip": "ThrongA_Happy", "props": ["dwell"]}
+        }
+      ]
+    }
+  }
+}

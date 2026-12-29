@@ -18,6 +18,13 @@ func _init() -> void:
 	call_deferred("_run")
 
 
+func _has_clip_step(steps: Array) -> bool:
+	for step in steps:
+		if typeof(step) == TYPE_DICTIONARY and str(step.get("type", "")) == "clip":
+			return true
+	return false
+
+
 func _check(ok: bool, label: String) -> void:
 	if ok:
 		print("PASS  %s" % label)
@@ -83,16 +90,139 @@ func _run() -> void:
 		"market talk uses the wood frame"
 	)
 	_check(CinematicTalkSteps.talk_uses_panel_id("learn_self"), "learn_self uses the picture panel")
+	_check(
+		CinematicTalkSteps.talk_uses_panel_id("story_mine_placed"),
+		"first mine talk uses the picture panel"
+	)
+	_check(
+		CinematicTalkSteps.talk_uses_panel_id("unlock_mine"),
+		"mine unlock talk uses the picture panel"
+	)
+	_check(
+		CinematicTalkSteps.talk_uses_panel_id("unlock_pickaxe"),
+		"pickaxe unlock talk uses the picture panel"
+	)
+	_check(
+		not CinematicTalkSteps.talk_uses_panel_id("unlock_dwelling"),
+		"dwelling buy opens no picture-panel talk"
+	)
+	_check(cfg.sequences.has("story_dwelling_placed"), "from_code has story_dwelling_placed")
+	_check(cfg.sequences.has("unlock_pickaxe"), "from_code has unlock_pickaxe")
+	_check(cfg.sequences.has("unlock_mine"), "from_code has unlock_mine")
+	_check(cfg.sequences.has("unlock_factory"), "from_code has unlock_factory")
+	_check(cfg.sequences.has("unlock_factory2"), "from_code has unlock_factory2")
+	_check(CinematicLabTune.talk_events().has("unlock_pickaxe"), "talk_events has unlock_pickaxe")
+	_check(CinematicLabTune.talk_events().has("neglect"), "talk_events has neglect")
+	_check(cfg.sequences.has("neglect"), "from_code has neglect")
+	_check(CinematicLabTune.is_talk_scene("unlock_pickaxe"), "pickaxe buy is a talk scene")
+	_check(
+		CinematicLabTune.is_talk_scene("unlock_pickaxe", cfg),
+		"lab draft treats the pickaxe buy as a talk scene"
+	)
+	_check(
+		str(CinematicLabTune.beats_of(cfg, "unlock_pickaxe")[0].get("type", "")) == "panel",
+		"pickaxe lab steps open on the picture panel"
+	)
+	_check(
+		_has_clip_step(CinematicTalkSteps.steps_for("unlock_pickaxe")),
+		"pickaxe steps include a clip"
+	)
+	_check(_has_clip_step(CinematicTalkSteps.steps_for("neglect")), "neglect steps include a clip")
+	_check(
+		_has_clip_step(CinematicTalkSteps.steps_for("work_life")), "work_life steps include a clip"
+	)
+	_check(
+		not _has_clip_step(CinematicTalkSteps.steps_for("act3_maw")),
+		"act3_maw original console talk has no thronglet clip"
+	)
+	_check(
+		not _has_clip_step(CinematicTalkSteps.steps_for("story_mine_placed")),
+		"mine placed original console talk has no thronglet clip"
+	)
+	_check(
+		CinematicTalkSteps.func_name("neglect") == "neglect_steps",
+		"neglect can be written back from the lab"
+	)
+	_check(
+		CinematicTalkSteps.steps_for("neglect") != CinematicTalkSteps.steps_for("work_life"),
+		"neglect and work_life do not share a step list"
+	)
+	_check(int(cfg.sequences["unlock_pickaxe"].get("cast", 0)) == 1, "pickaxe unlock cast is 1")
+	var pick_tree: Variant = JSON.parse_string(
+		FileAccess.get_file_as_string("res://data/dialogue/trees/CH02_SEE_105PICKAXE.json")
+	)
+	var pick_ok := false
+	if typeof(pick_tree) == TYPE_DICTIONARY:
+		var pick_nodes: Dictionary = pick_tree.get("nodes", {})
+		var pick_node: Dictionary = pick_nodes.get("n0", {})
+		var pick_lines: Array = pick_node.get("lines", [])
+		if pick_lines.size() >= 3 and pick_lines[2] is Dictionary:
+			var pick_panel: Dictionary = pick_lines[2].get("panel", {})
+			pick_ok = (
+				str(pick_panel.get("layout", "")) == "radius"
+				and bool(pick_panel.get("one_by_one", false))
+			)
+	_check(pick_ok, "pickaxe radius line reveals the arrows one by one")
+	_check(
+		CinematicLabTune.has_staging("story_dwelling_placed"),
+		"first dwelling talk has staging steps"
+	)
+	_check(
+		CinematicTalkSteps.talk_uses_panel_id("story_dwelling_placed"),
+		"first dwelling talk uses the picture panel"
+	)
+	_check(
+		(
+			CinematicTalkSteps.steps_for("story_dwelling_placed").size()
+			== CinematicTalkSteps.dwelling_placed_steps().size()
+		),
+		"story_dwelling_placed has the authored step list"
+	)
+	_check(
+		int(cfg.sequences["story_dwelling_placed"].get("cast", 0)) == 1, "first dwelling cast is 1"
+	)
+	_check(
+		not CinematicTalkSteps.talk_uses_panel_id("unlock_mine2"),
+		"mine II buy opens no picture-panel talk"
+	)
+	_check(
+		CinematicTalkSteps.talk_uses_panel_id("unlock_factory2"),
+		"factory II unlock talk uses the picture panel"
+	)
+	_check(
+		not CinematicLabTune.talk_is_part_two("unlock_dwelling"),
+		"dwelling buy stays off the part-two panel"
+	)
+	_check(
+		not CinematicLabTune.talk_is_part_two("unlock_mine2"),
+		"mine II buy stays off the part-two panel"
+	)
+	_check(
+		CinematicLabTune.talk_is_part_two("unlock_factory2"),
+		"factory II unlock talk stages as part two"
+	)
+	_check(CinematicLabTune.talk_is_part_two("unlock_market"), "market talk stages as part two")
+	_check(
+		not CinematicLabTune.talk_is_part_two("unlock_hammer"),
+		"hammer unlock talk stays early colony"
+	)
+	_check(
+		not CinematicTalkSteps.talk_uses_panel_id("story_hello"),
+		"hello talk stays off the picture panel"
+	)
 	var talk_ids: Array = CinematicLabTune.talk_events()
 	var unique_steps := true
 	for i in talk_ids.size():
+		var left: Array = CinematicTalkSteps.steps_for(str(talk_ids[i]))
+		if left.is_empty():
+			continue
 		for j in range(i + 1, talk_ids.size()):
-			if (
-				CinematicTalkSteps.steps_for(str(talk_ids[i]))
-				== CinematicTalkSteps.steps_for(str(talk_ids[j]))
-			):
+			var right: Array = CinematicTalkSteps.steps_for(str(talk_ids[j]))
+			if right.is_empty():
+				continue
+			if left == right:
 				unique_steps = false
-	_check(unique_steps, "every story talk has its own step list")
+	_check(unique_steps, "every authored story talk has its own step list")
 	_check(
 		(
 			CinematicTalkSteps.steps_for("what_is_care")

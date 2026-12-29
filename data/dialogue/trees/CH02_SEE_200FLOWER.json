@@ -13,7 +13,7 @@
           "who": "them",
           "text": "Podemos ver que, rápidamente, esta tierra se volvió bastante distinta a la anterior.",
           "panel": {
-            "clip": "ThrongA_Sad",
+            "clip": "ThrongA_Talk",
             "scene": "stumps"
           },
           "hold": 3.2,
@@ -41,7 +41,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Talk"
           },
           "hook": true
         },
@@ -49,7 +49,7 @@
           "who": "them",
           "text": "Oye, {name}, ¿te gustaría tener un objeto estético? Para... decoración.",
           "panel": {
-            "clip": "ThrongA_Happy",
+            "clip": "ThrongA_Talk",
             "props": [
               "flower"
             ]
@@ -64,7 +64,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Talk"
           }
         }
       ],
@@ -125,7 +125,7 @@
           "who": "them",
           "text": "Lo añadiremos a tus herramientas de inmediato.",
           "panel": {
-            "clip": "ThrongA_Happy",
+            "clip": "ThrongA_Talk",
             "props": [
               "flower"
             ]

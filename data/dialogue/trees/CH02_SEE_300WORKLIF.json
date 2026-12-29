@@ -6,7 +6,11 @@
   "nodes": {
     "n0": {
       "lines": [
-        {"who": "them", "text": "{name}, ¿podemos hacerte una pregunta?"}
+        {
+          "who": "them",
+          "text": "{name}, ¿podemos hacerte una pregunta?",
+          "panel": {"clip": "ThrongA_Talk"}
+        }
       ],
       "choices": [
         {"label": "No tengo tiempo.", "next": "", "moral": 0},
@@ -16,7 +20,11 @@
     },
     "n_ask": {
       "lines": [
-        {"who": "them", "text": "Descubrimos que tenemos la capacidad de ajustar valores en ciertas estructuras."},
+        {
+          "who": "them",
+          "text": "Descubrimos que tenemos la capacidad de ajustar valores en ciertas estructuras.",
+          "panel": {"clip": "ThrongA_Talk", "props": ["dwell"]}
+        },
         {"who": "them", "text": "En particular para las viviendas."},
         {"who": "them", "text": "Ahora, los trabajadores pasan un tiempo X en las viviendas antes de volver al trabajo."},
         {"who": "them", "text": "Podemos reducir el valor de X."},
@@ -30,7 +38,11 @@
     },
     "n_explain": {
       "lines": [
-        {"who": "them", "text": "Para lo mismo, ¿te gustaría que pasáramos menos tiempo en las viviendas?"},
+        {
+          "who": "them",
+          "text": "Para lo mismo, ¿te gustaría que pasáramos menos tiempo en las viviendas?",
+          "panel": {"clip": "ThrongA_Talk", "props": ["dwell"]}
+        },
         {"who": "them", "text": "Esto debería ayudar con tanto trabajo."}
       ],
       "choices": [
@@ -40,7 +52,11 @@
     },
     "n_less": {
       "lines": [
-        {"who": "them", "text": "¿Más trabajo y menos descanso? ¡Genial!"},
+        {
+          "who": "them",
+          "text": "¿Más trabajo y menos descanso? ¡Genial!",
+          "panel": {"clip": "ThrongA_Happy", "props": ["dwell"]}
+        },
         {"who": "them", "text": "Entendido."}
       ],
       "choices": [
@@ -49,7 +65,11 @@
     },
     "n_keep": {
       "lines": [
-        {"who": "them", "text": "Entendemos."},
+        {
+          "who": "them",
+          "text": "Entendemos.",
+          "panel": {"clip": "ThrongA_Default", "props": ["dwell"]}
+        },
         {"who": "them", "text": "Entendido."}
       ],
       "choices": [

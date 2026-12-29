@@ -544,8 +544,6 @@ func _tick_shot_discovery() -> void:
 		main.ui.visible = true
 	if discovery_phase != 4:
 		main._set_hud_shown(true)
-	if main.hud_top != null and main.focus_viewport.is_talk():
-		main.hud_top.visible = false
 	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 	main.cam_rig.set_zoom(2.0)
 	frames += 1
@@ -700,6 +698,8 @@ func _tick_shot_story() -> void:
 	if main.ui != null:
 		main.ui.visible = true
 	main._set_hud_shown(true)
+	if main.hud_top != null and main.focus_viewport.is_talk():
+		main.hud_top.visible = false
 	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 	main.cam_rig.set_zoom(2.0)
 	frames += 1
@@ -1155,6 +1155,7 @@ func _story_shot_list() -> Array:
 		if not events.has(event):
 			events.append(event)
 	var others := [
+		"unlock_pickaxe",
 		"unlock_mine",
 		"unlock_factory",
 		"unlock_factory2",
@@ -1163,6 +1164,7 @@ func _story_shot_list() -> Array:
 		"goo",
 		"neglect",
 		"unlock_swarm",
+		"work_life",
 	]
 	for event in others:
 		if not events.has(event):
@@ -1325,6 +1327,8 @@ func _tick_story_cine() -> void:
 		phase == "lines"
 		or phase == "choices"
 		or sim.modal.has("ack")
+		or sim.modal.has("lines")
+		or str(sim.modal.get("tree", "")) != ""
 		or bool(sim.modal.get("console_on", false))
 	)
 	if not story_cine_ready:

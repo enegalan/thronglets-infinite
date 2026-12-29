@@ -47,7 +47,6 @@ const MOOD_SAD_CLEAN := 12.0
 ## Fun below this marks the thronglet bored.
 const MOOD_BORED_FUN := 25.0
 
-# TODO: Why is this defined here? And if it's necessary, why are not other constants for other buildings defined here?
 ## Clean restored per second while a thronglet bathes.
 const BATH_CLEAN_RATE := 3.0
 
@@ -82,7 +81,6 @@ const SPAWN_CLEAR := 110.0
 ## Seconds of the monolith spawn animation.
 const MONOLITH_SPAWN_DUR := 1.4
 
-# TODO: We could do a definition file for all these kind of constants
 ## Default playback rate of thronglet and prop clips when no tune overrides it.
 const CLIP_FPS := 8.0
 
@@ -493,7 +491,6 @@ const TALK_OPEN_DELAY := 1.0
 ## Amusement passed to neighbors during play animations.
 const PLAY_AURA_FUN := 6.0
 
-# TODO: Why is this defined here? And if it's necessary, why are not other constants for other actions defined here?
 ## Amusement added when a thronglet strikes a ball.
 const BALL_KICK_FUN := 8.0
 
@@ -4188,6 +4185,18 @@ const WOOD_TALK_CAST := 5
 ## Part-two picture-panel talks stage one thronglet.
 const PANEL_TALK_CAST := 1
 
+## Seconds the picture panel opens before a talk that has no hand-timed steps.
+const PANEL_TALK_OPEN_DUR := 0.55
+
+## Seconds the console waits after that panel opens.
+const PANEL_TALK_CONSOLE_DUR := 0.2
+
+## Seconds a picture-panel talk holds a thronglet clip before the next line.
+const PANEL_TALK_CLIP_DUR := 0.28
+
+## Clip a picture-panel talk uses when a line has no clip yet.
+const PANEL_TALK_CLIP := "ThrongA_Default"
+
 ## Market wood-frame open stages no thronglet.
 const MARKET_TALK_CAST := 0
 
@@ -5232,6 +5241,9 @@ const LINE_HOLD := 0.12
 ## Chain step delay (s) between props, and between radius arrows.
 const CHAIN_STEP := 0.35
 
+## Lab spin range for a picture-panel prop nudge (px).
+const PANEL_NUDGE_MAX := 64.0
+
 ## RAM bar count and rise speed.
 const RAM_BARS := 6
 
@@ -5879,17 +5891,13 @@ const MENU_ICON := {
 
 ## Unlock keys that open a collective gaze talk.
 ## Early-colony bathtub, apple tree, roundabout, hammer and axe open only the card.
+## Market dwelling, chainsaw, theatre, mine II and fancy dwelling also open only the card.
 const UNLOCK_TALK := {
 	"market": "unlock_market",
 	"pickaxe": "unlock_pickaxe",
 	"mine": "unlock_mine",
-	"dwelling": "unlock_dwelling",
 	"factory": "unlock_factory",
-	"chainsaw": "unlock_chainsaw",
-	"theatre": "unlock_theatre",
 	"factory2": "unlock_factory2",
-	"mine2": "unlock_mine2",
-	"fancy": "unlock_fancy",
 	"grabber": "unlock_grabber",
 	"mop": "unlock_mop",
 	"swarm": "unlock_swarm",
@@ -6276,13 +6284,8 @@ const GAZE := {
 	"unlock_market": {"kind": "reflect", "tree": "CH02_SEE_103MARKET", "allow": [0, 1, 2]},
 	"unlock_pickaxe": {"kind": "reflect", "tree": "CH02_SEE_105PICKAXE", "allow": [0, 1, 2]},
 	"unlock_mine": {"kind": "reflect", "tree": "CH02_SEE_114ORE", "allow": [0, 1, 2]},
-	"unlock_dwelling": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
 	"unlock_factory": {"kind": "reflect", "tree": "CH02_SEE_107FACTORY", "allow": [0, 1, 2]},
-	"unlock_chainsaw": {"kind": "reflect", "tree": "CH02_SEE_109CHAINSA", "allow": [0, 1, 2]},
-	"unlock_theatre": {"kind": "reflect", "tree": "CH02_SEE_112THEATRE", "allow": [0, 1, 2]},
 	"unlock_factory2": {"kind": "reflect", "tree": "ITEM_FACTORY2UN", "allow": [0, 1, 2]},
-	"unlock_mine2": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
-	"unlock_fancy": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
 	"unlock_grabber": {"kind": "reflect", "tree": "CH02_SEE_119GRAB", "allow": [0, 1, 2]},
 	"unlock_mop": {"kind": "reflect", "tree": "CH02_SEE_116MOP", "allow": [0, 1, 2]},
 	"unlock_swarm": {"kind": "reflect", "tree": "CH02_SEE_600BONES", "allow": [0, 1, 2]},

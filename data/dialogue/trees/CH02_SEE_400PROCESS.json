@@ -13,7 +13,7 @@
           "who": "them",
           "text": "Tuvimos una epifanía.",
           "panel": {
-            "clip": "ThrongA_InAwe",
+            "clip": "ThrongA_Sad",
             "close": true
           },
           "hold": 3.2,
@@ -95,7 +95,7 @@
           "who": "them",
           "text": "Parece que, como las fábricas están diseñadas para transformar recursos en energía...",
           "panel": {
-            "clip": "ThrongA_Talk",
+            "clip": "Throng_Think_Spritesheet",
             "close": true
           },
           "hold": 3.2,
@@ -108,7 +108,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Talk"
+            "clip": "Throng_Think_Spritesheet"
           },
           "hook": true
         },
@@ -141,7 +141,7 @@
           "who": "them",
           "text": "Del código a la ejecución; de la ejecución al código.",
           "panel": {
-            "clip": "ThrongA_FreakOut",
+            "clip": "ThrongA_Sad",
             "scene": "flying_swarm"
           },
           "hold": 3.2,
@@ -154,7 +154,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Talk"
+            "clip": "ThrongA_InAwe"
           }
         }
       ],

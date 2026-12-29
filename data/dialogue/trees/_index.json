@@ -689,7 +689,7 @@
   {
    "id": "CH02_SEE_105PICKAXE",
    "source": "CH02_SEE_105PICKAXE",
-   "status": "draft",
+   "status": "curated",
    "lines_in": 4,
    "lines_used": 4
   },
@@ -705,7 +705,7 @@
    "source": "CH02_SEE_107FACTORY",
    "status": "curated",
    "lines_in": 3,
-   "lines_used": 5
+   "lines_used": 3
   },
   {
    "id": "CH02_SEE_108FACTORY",
@@ -738,9 +738,9 @@
   {
    "id": "CH02_SEE_114ORE",
    "source": "CH02_SEE_114ORE",
-   "status": "draft",
-   "lines_in": 3,
-   "lines_used": 6
+   "status": "curated",
+   "lines_in": 4,
+   "lines_used": 4
   },
   {
    "id": "CH02_SEE_115POLLUTE",
@@ -844,8 +844,8 @@
    "id": "CH02_SEE_700DEATH",
    "source": "CH02_SEE_700DEATH",
    "status": "curated",
-   "lines_in": 0,
-   "lines_used": 0
+   "lines_in": 65,
+   "lines_used": 44
   },
   {
    "id": "CH02_SEE_PLACEDWELL",
@@ -867,6 +867,34 @@
    "status": "draft",
    "lines_in": 6,
    "lines_used": 9
+  },
+  {
+   "id": "3S02_DWELLING",
+   "source": "3S02_DWELLING",
+   "status": "curated",
+   "lines_in": 4,
+   "lines_used": 4
+  },
+  {
+   "id": "3S02_DWELLING2",
+   "source": "3S02_DWELLING2",
+   "status": "curated",
+   "lines_in": 4,
+   "lines_used": 4
+  },
+  {
+   "id": "3S02_MINE2STRUC",
+   "source": "3S02_MINE2STRUC",
+   "status": "curated",
+   "lines_in": 4,
+   "lines_used": 4
+  },
+  {
+   "id": "ITEM_FACTORY2UN",
+   "source": "ITEM_FACTORY2UN",
+   "status": "curated",
+   "lines_in": 5,
+   "lines_used": 5
   },
   {
    "id": "confirm_bug",

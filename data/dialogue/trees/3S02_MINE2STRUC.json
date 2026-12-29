@@ -1,0 +1,32 @@
+{
+  "id": "3S02_MINE2STRUC",
+  "source": "3S02_MINE2STRUC",
+  "status": "curated",
+  "start": "n0",
+  "nodes": {
+    "n0": {
+      "lines": [
+        {
+          "who": "them",
+          "text": "una mina en las fauces",
+          "panel": {"clip": "ThrongA_Talk", "props": ["mine2"]}
+        },
+        {
+          "who": "them",
+          "text": "mina = agujero, fauces = agujero?",
+          "panel": {"clip": "ThrongA_Talk", "props": ["mine2"]}
+        },
+        {
+          "who": "them",
+          "text": "confunde",
+          "panel": {"clip": "ThrongA_Sad"}
+        },
+        {
+          "who": "them",
+          "text": "un agujero en un agujero",
+          "panel": {"clip": "ThrongA_Default", "props": ["mine2"]}
+        }
+      ]
+    }
+  }
+}

@@ -15,7 +15,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Happy",
+            "clip": "ThrongA_Talk",
             "props": [
               "statue"
             ]
@@ -59,7 +59,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Happy",
+            "clip": "ThrongA_Talk",
             "props": [
               "statue"
             ]
@@ -103,7 +103,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Happy",
+            "clip": "ThrongA_Talk",
             "props": [
               "statue"
             ]
@@ -175,7 +175,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Happy",
+            "clip": "ThrongA_Talk",
             "props": [
               "statue"
             ]

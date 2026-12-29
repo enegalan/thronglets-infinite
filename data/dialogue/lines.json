@@ -2616,7 +2616,7 @@
    "Percibimos que no tienes gran velocidad para romper rocas.",
    "Por ende, esta piqueta fue nuestro primer proyecto de investigación.",
    "En vez de impactar un solo punto, esta herramienta impacta en un radio.",
-   "'De nada.'"
+   "De nada."
   ],
   "CH02_SEE_106MINE": [
    "Ahora podemos entrar a las minas y extraer materia prima.",
@@ -2658,9 +2658,10 @@
    "'Y también sentir menos náuseas.'"
   ],
   "CH02_SEE_114ORE": [
-   "Tal vez hayas visto las erupciones iridiscentes en el terreno.",
-   "Hay que colocar minas en dichos nodos.",
-   "Representan vetas de hardware que podemos aprovechar."
+   "Nuestro siguiente proyecto de investigación nos permite extraer energía de debajo de la tierra.",
+   "Mientras has estado rompiendo rocas para producir minerales...",
+   "Hemos detectado vastas cantidades de energía escondidas debajo.",
+   "Por favor, coloca esto sobre una de las vetas de recursos, para que podamos empezar a automatizar la extracción de minerales."
   ],
   "CH02_SEE_115POLLUTE": [
    "Nuestra tierra resultó dañada por desechos tóxicos.",

@@ -15,7 +15,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Talk"
+            "clip": "ThrongA_Happy"
           }
         }
       ],
@@ -50,7 +50,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Talk"
+            "clip": "ThrongA_Happy"
           }
         }
       ],
@@ -245,7 +245,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Talk"
+            "clip": "ThrongA_Sad"
           }
         }
       ],
@@ -280,7 +280,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Talk"
+            "clip": "Throng_Think_Spritesheet"
           },
           "hook": true
         },

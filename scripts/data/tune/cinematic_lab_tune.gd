@@ -42,6 +42,8 @@ const SEED_DOCS := {
 	"_probe_move": "Probe-only: speaker walks a short beat move then holds.",
 	"story_hello":
 	"Hello: glitch, wood frame, subject still, joiners walk in on clip dests, talk clips, console.",
+	"story_dwelling_placed":
+	"First dwelling: picture panel, talk, dwelling, gem with down mark, then talk.",
 }
 
 
@@ -65,6 +67,9 @@ static func from_code() -> Dictionary:
 		}
 	for event in talk_events():
 		var talk_id := str(event)
+		var beats: Array = CinematicTalkSteps.steps_for(talk_id)
+		if beats.is_empty():
+			beats = dialogue_steps()
 		sequences[talk_id] = {
 			"doc":
 			str(
@@ -72,7 +77,7 @@ static func from_code() -> Dictionary:
 					talk_id, "Story talk. Play reads the authored steps_for list for this event."
 				)
 			),
-			"beats": CinematicTalkSteps.steps_for(talk_id),
+			"beats": beats,
 			"cast": CinematicTalkSteps.cast_for(talk_id),
 			"subject": 0,
 		}
@@ -82,16 +87,36 @@ static func from_code() -> Dictionary:
 	return {"version": Constants.VERSION, "sequences": sequences, "beats": story}
 
 
-## Gaze events that open a story talk (beat events and reminder nags).
+## Gaze events that open a story talk: beats, nags, first-placed buildings, unlock
+## talks, and the other picture-panel talks that have a tree.
 static func talk_events() -> Array:
 	var seen := {}
 	var out: Array = []
 	for beat in Constants.BEATS:
-		_add_event(out, seen, str(beat.get("event", "")))
+		_add_talk(out, seen, str(beat.get("event", "")))
 		for nag in beat.get("nags", []):
 			if nag is Dictionary:
-				_add_event(out, seen, str(nag.get("event", "")))
+				_add_talk(out, seen, str(nag.get("event", "")))
+	for event in Constants.FIRST_PLACED_TALK.values():
+		_add_talk(out, seen, str(event))
+	for event in Constants.UNLOCK_TALK.values():
+		_add_talk(out, seen, str(event))
+	for event in Constants.GAZE.keys():
+		if CinematicTalkSteps.talk_uses_panel_id(str(event)):
+			_add_talk(out, seen, str(event))
 	return out
+
+
+static func _add_talk(out: Array, seen: Dictionary, event: String) -> void:
+	if not _has_tree(event):
+		return
+	_add_event(out, seen, event)
+
+
+static func _has_tree(event: String) -> bool:
+	if event == "" or not Constants.GAZE.has(event):
+		return false
+	return str(Constants.GAZE[event].get("tree", "")) != ""
 
 
 static func _add_event(out: Array, seen: Dictionary, event: String) -> void:
@@ -167,6 +192,22 @@ static func steps_for(id: String) -> Array:
 	return []
 
 
+## True when [param beats] is the console pacing seeded for a talk with no steps.
+static func _is_dialogue_pacing(beats: Array) -> bool:
+	if beats.size() != 3:
+		return false
+	if typeof(beats[0]) != TYPE_DICTIONARY or typeof(beats[1]) != TYPE_DICTIONARY:
+		return false
+	if typeof(beats[2]) != TYPE_DICTIONARY:
+		return false
+	return (
+		str(beats[0].get("type", "")) == "console"
+		and str(beats[1].get("type", "")) == "line"
+		and bool(beats[1].get("loop", false))
+		and str(beats[2].get("type", "")) == "choices"
+	)
+
+
 ## Console pacing for a talk with no authored cinematic steps.
 static func dialogue_steps() -> Array:
 	return [
@@ -190,18 +231,18 @@ static func play_steps(id: String) -> Array:
 
 
 ## True when [param id] is a story-talk scene (typed steps, not a clip-only sequence).
+## Play reads authored steps. The lab draft can seed dialogue pacing for talks with none.
 static func is_talk_scene(id: String, cfg: Dictionary = {}) -> bool:
-	var steps: Array = beats_of(cfg, id) if not cfg.is_empty() else steps_for(id)
+	var steps: Array = beats_of(cfg, id) if not cfg.is_empty() else CinematicTalkSteps.steps_for(id)
 	for step in steps:
 		if str(step.get("type", "clip")) != "clip":
 			return true
-	return id == HELLO_ID or talk_events().has(id)
+	return id == HELLO_ID
 
 
-## True when [param event] is a part-two story talk (CH02 tree).
+## True when [param event] is a part-two talk (picture panel, or the market wood frame).
 static func talk_is_part_two(event: String) -> bool:
-	DialogueBook.ensure()
-	return DialogueBook.tree_id_for(event).begins_with("CH02")
+	return event == "unlock_market" or CinematicTalkSteps.talk_uses_panel_id(event)
 
 
 ## True when play should run the talk cinematic: the scene has a staging step.
@@ -253,7 +294,16 @@ static func _merge_code(cfg: Dictionary) -> Dictionary:
 	for id in seeded.sequences.keys():
 		if not sequences.has(id):
 			sequences[id] = seeded.sequences[id]
-		elif talk_events().has(str(id)) and beats_of({"sequences": sequences}, str(id)).is_empty():
+		elif (
+			talk_events().has(str(id))
+			and (
+				beats_of({"sequences": sequences}, str(id)).is_empty()
+				or (
+					_is_dialogue_pacing(beats_of({"sequences": sequences}, str(id)))
+					and not CinematicTalkSteps.steps_for(str(id)).is_empty()
+				)
+			)
+		):
 			sequences[id] = seeded.sequences[id]
 	cfg["sequences"] = sequences
 	var beats: Array = cfg.get("beats", []) if cfg.get("beats", []) is Array else []

@@ -10,7 +10,7 @@
           "who": "them",
           "text": "Y tú, ¿tienes preguntas para nosotros?",
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Sad"
           },
           "hold": 3.2,
           "tap": true,
@@ -22,7 +22,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Shrug"
           },
           "hook": true
         },
@@ -32,7 +32,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Sad"
           }
         }
       ],
@@ -89,7 +89,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Sad"
           }
         }
       ],
@@ -115,7 +115,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Shrug"
           },
           "hook": true
         },
@@ -125,7 +125,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Sad"
           }
         }
       ],
@@ -156,7 +156,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Shrug"
           },
           "hook": true
         },
@@ -208,7 +208,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Talk"
           },
           "hook": true
         },
@@ -218,7 +218,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Talk"
           },
           "hook": true
         },
@@ -228,7 +228,7 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Talk"
           }
         }
       ],
