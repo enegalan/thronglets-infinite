@@ -305,6 +305,8 @@ func _tick_life(i: int, dt: float, decay: float) -> bool:
 	# A pending split dies once the tutorial leaves its split steps (colony capped at four).
 	if sim.mito_charge[i] > 0.0 and not sim.tutorial.allows_mitosis():
 		sim.mito_charge[i] = 0.0
+	if sim.mito_charge[i] > 0.0 and sim.world_entities._space_blocks_mitosis(i):
+		sim.mito_charge[i] = 0.0
 	if sim.mito_charge[i] > 0.0:
 		# Wait out Lift/DropProp before charging / starting the split.
 		if haul_pose:
@@ -576,7 +578,7 @@ func _tick_busy(i: int, dt: float, hard_unstick: bool) -> bool:
 		and sim.cool[i] <= 0.0
 		and sim.tutorial.allows_mitosis()
 	)
-	if ready:
+	if ready and not sim.world_entities._space_blocks_mitosis(i):
 		# Drop haul before mitosis charge so DropProp plays, then the split.
 		if i < sim.carry.size() and sim.carry[i] != Catalog.CARRY_NONE:
 			sim.world_entities._drop_carried(i)
@@ -590,7 +592,7 @@ func _tick_busy(i: int, dt: float, hard_unstick: bool) -> bool:
 		if sim.mito_charge[i] >= Constants.MITOSIS_CHARGE:
 			_start_mitosis(i)
 			return false
-	else:
+	elif not ready:
 		sim.mito_charge[i] = maxf(0.0, sim.mito_charge[i] - dt * Constants.MITOSIS_CHARGE_DRAIN)
 	return true
 
