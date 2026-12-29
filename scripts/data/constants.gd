@@ -5229,7 +5229,7 @@ const THRONG_CY := 0.72
 ## Seconds the open/close line wipe holds.
 const LINE_HOLD := 0.12
 
-## Chain step delay (s) between props.
+## Chain step delay (s) between props, and between radius arrows.
 const CHAIN_STEP := 0.35
 
 ## RAM bar count and rise speed.

@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://dnardb5fvyvt2" path="res://resources/ui/console/frame_glyph/01.png" id="10_g1"]
 [ext_resource type="Texture2D" uid="uid://dfak0ungsw72o" path="res://resources/ui/console/frame_glyph/02.png" id="11_g2"]
 [ext_resource type="Texture2D" uid="uid://c7al343yka4o4" path="res://resources/ui/console/frame_glyph/03.png" id="12_g3"]
+[ext_resource type="Texture2D" uid="uid://b8spp3dfmaeln" path="res://resources/ui/console/story_panel_arrow.png" id="13_arrow"]
 [ext_resource type="Theme" uid="uid://1viqwsa47v0" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
 
 [sub_resource type="Gradient" id="GradEdge"]
@@ -26,7 +27,6 @@ fill_from = Vector2(0, 0.5)
 fill_to = Vector2(1, 0.5)
 
 [node name="StoryPanel" type="Control" unique_id=1895591449]
-visible = false
 texture_filter = 1
 clip_contents = true
 layout_mode = 3
@@ -38,6 +38,8 @@ mouse_filter = 2
 theme = ExtResource("hud_theme")
 script = ExtResource("1_script")
 metadata/pattern = 0
+metadata/_edit_horizontal_guides_ = [60.0, 54.0, 66.0]
+metadata/_edit_vertical_guides_ = [145.0, 139.0, 151.0, 113.0, 178.0]
 
 [node name="Frame" type="Control" parent="." unique_id=169308754]
 anchors_preset = 0
@@ -275,23 +277,128 @@ stretch_mode = 5
 layout_mode = 0
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -90.0
-offset_top = 10.0
-offset_right = 90.0
-offset_bottom = 50.0
+offset_left = -88.0
+offset_top = 43.0
+offset_right = 92.0
+offset_bottom = 87.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 alignment = 1
 
+[node name="Blood" type="TextureRect" parent="Stage" unique_id=2147001001]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchor_left = 0.36
+anchor_top = 0.58
+anchor_right = 0.64
+anchor_bottom = 0.70
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Corpse" type="TextureRect" parent="Stage" unique_id=2147001002]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchor_left = 0.41
+anchor_top = 0.46
+anchor_right = 0.59
+anchor_bottom = 0.64
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Throng" type="TextureRect" parent="Stage" unique_id=1828136819]
 texture_filter = 1
 layout_mode = 0
-offset_left = 100.0
-offset_top = 70.0
-offset_right = 172.0
-offset_bottom = 142.0
+offset_left = 107.0
+offset_top = 114.0
+offset_right = 179.0
+offset_bottom = 186.0
 mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Radius" type="Control" parent="Stage" unique_id=1838470345]
+z_index = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Up" type="TextureRect" parent="Stage/Radius" unique_id=776518702]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -1.0
+offset_top = 14.0
+offset_right = 7.0
+offset_bottom = 26.0
+grow_horizontal = 2
+rotation = -1.5707964
+pivot_offset = Vector2(6, 9)
+mouse_filter = 2
+texture = ExtResource("13_arrow")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Down" type="TextureRect" parent="Stage/Radius" unique_id=886732310]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -7.0
+offset_top = 84.0
+offset_right = 1.0
+offset_bottom = 96.0
+grow_horizontal = 2
+rotation = 1.5707964
+pivot_offset = Vector2(6, 9)
+mouse_filter = 2
+texture = ExtResource("13_arrow")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Left" type="TextureRect" parent="Stage/Radius" unique_id=1987373299]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -42.0
+offset_top = 46.0
+offset_right = -34.0
+offset_bottom = 58.0
+grow_horizontal = 2
+rotation = 3.1415927
+pivot_offset = Vector2(6, 9)
+mouse_filter = 2
+texture = ExtResource("13_arrow")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Right" type="TextureRect" parent="Stage/Radius" unique_id=2135195133]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 35.0
+offset_top = 52.0
+offset_right = 43.0
+offset_bottom = 64.0
+grow_horizontal = 2
+pivot_offset = Vector2(6, 9)
+mouse_filter = 2
+texture = ExtResource("13_arrow")
 expand_mode = 1
 stretch_mode = 5
 
@@ -335,6 +442,46 @@ anchor_left = 0.5
 anchor_top = 0.58
 anchor_right = 0.5
 anchor_bottom = 0.58
+mouse_filter = 2
+
+[node name="CorpseAlone" type="Control" parent="Stage/Layouts" unique_id=2147001003]
+layout_mode = 1
+anchor_left = 0.41
+anchor_top = 0.46
+anchor_right = 0.59
+anchor_bottom = 0.64
+mouse_filter = 2
+
+[node name="BloodAlone" type="Control" parent="Stage/Layouts" unique_id=2147001004]
+layout_mode = 1
+anchor_left = 0.36
+anchor_top = 0.58
+anchor_right = 0.64
+anchor_bottom = 0.70
+mouse_filter = 2
+
+[node name="CorpseSide" type="Control" parent="Stage/Layouts" unique_id=2147001005]
+layout_mode = 1
+anchor_left = 0.34
+anchor_top = 0.46
+anchor_right = 0.52
+anchor_bottom = 0.64
+mouse_filter = 2
+
+[node name="BloodSide" type="Control" parent="Stage/Layouts" unique_id=2147001006]
+layout_mode = 1
+anchor_left = 0.29
+anchor_top = 0.58
+anchor_right = 0.57
+anchor_bottom = 0.70
+mouse_filter = 2
+
+[node name="ThrongDead" type="Control" parent="Stage/Layouts" unique_id=2147001007]
+layout_mode = 1
+anchor_left = 0.64
+anchor_top = 0.56
+anchor_right = 0.64
+anchor_bottom = 0.56
 mouse_filter = 2
 
 [node name="SceneRoot" type="Control" parent="Stage" unique_id=1930154776]

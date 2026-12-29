@@ -37,6 +37,8 @@ func _run() -> void:
 		"focus_bubble": main.get_node_or_null("UI/Root/FocusOverlay/FocusBubble"),
 		"tutorial_hand": main.get_node_or_null("UI/Root/KitTray/TutorialHand"),
 		"story_dim": main.get_node_or_null("UI/StoryPanelWorldDim"),
+		"story_corpse": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Corpse"),
+		"story_blood": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Blood"),
 		"building_card": main.world_marks_ui.bld_card if main.world_marks_ui else null,
 		"agent_task_row": main.get_node_or_null("UI/Root/AgentTaskPanel/body/TaskRowFood"),
 		"game_over_panel": main.get_node_or_null("UI/Root/PauseMenu/GameOverPanel"),

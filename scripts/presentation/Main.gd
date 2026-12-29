@@ -1218,9 +1218,17 @@ func _sync_tutorial() -> void:
 	if ThrongletSimServer.testing and not live:
 		return
 	var tutorial: SimTutorial = ThrongletSimServer.tutorial
-	var hide: bool = focus_viewport.frame_up() or not tutorial.hud_shown()
+	var sim: ThrongletSim = ThrongletSimServer
+	var talk_event := str(sim.modal.get("event", "")) if not sim.modal.is_empty() else ""
+	# Part-two talks letterbox the world; the counters would sit under the bars.
+	var panel_talk: bool = (
+		focus_viewport.is_talk() and sim.part_two and talk_event != "unlock_market"
+	)
+	var hide: bool = focus_viewport.frame_up() or not tutorial.hud_shown() or panel_talk
 	if hide:
 		_set_hud_shown(false)
+		if panel_talk and game_flow.menu_button != null:
+			game_flow.menu_button.visible = true
 	elif tutorial_hid_hud:
 		_set_hud_shown(true)
 	tutorial_hid_hud = hide

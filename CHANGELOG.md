@@ -5,9 +5,11 @@
 ### 2026-12-29
 
 - VT323 letters use grayscale antialiasing and redraw at the window scale, so small sizes stay readable.
+- The picture-panel thronglet keeps its feet. The crop no longer cuts the bottom of the sprite.
 
 ### 2026-12-28
 
+- Part-two talks letterbox the world. The counters stay off under the bars while the menu stays.
 - Each apple bite restores part of hunger. One bite no longer fills the meter.
 - After the bug unlocks, the colony asks to use it and says a bone makes room for more thronglets. The reminders no longer say that wood is not enough.
 - Thronglets no longer play the mitosis animation when the island has no room for another thronglet.

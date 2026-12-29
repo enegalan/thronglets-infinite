@@ -544,6 +544,8 @@ func _tick_shot_discovery() -> void:
 		main.ui.visible = true
 	if discovery_phase != 4:
 		main._set_hud_shown(true)
+	if main.hud_top != null and main.focus_viewport.is_talk():
+		main.hud_top.visible = false
 	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 	main.cam_rig.set_zoom(2.0)
 	frames += 1
@@ -744,9 +746,11 @@ func _tick_shot_story() -> void:
 func _tick_shot_story_panel() -> void:
 	if main.ui != null:
 		main.ui.visible = true
-	# Full partida view: play HUD stays up; world visible beside the panel.
+	# Full partida view: world visible beside the panel. Counters stay off under the letterbox.
 	# Keep kit FAB hidden like a live part-two talk (HUD show would re-enable it).
 	main._set_hud_shown(true)
+	if main.hud_top != null:
+		main.hud_top.visible = false
 	if main.kit_button != null:
 		main.kit_button.visible = false
 	if main.kit_toolbar != null:
@@ -902,7 +906,7 @@ func _story_panel_shot_list() -> Array:
 		{
 			"id": "dwelling",
 			"panel": {"clip": "ThrongA_Happy", "props": ["dwell"]},
-			"log": ["> Well done, you placed a Dwelling"],
+			"log": ["> Dwellings serve a dual purpose: They both feed and clean Thronglets."],
 			"frames": 1,
 		},
 		{
@@ -918,9 +922,32 @@ func _story_panel_shot_list() -> Array:
 			"frames": 8,
 		},
 		{
+			"id": "pickaxe_radius",
+			"panel":
+			{
+				"clip": "ThrongA_Happy",
+				"props": ["pick"],
+				"layout": "radius",
+				"one_by_one": true,
+			},
+			"log": ["> Instead of hitting one point, this tool hits a radius"],
+			"frames": 8,
+		},
+		{
 			"id": "dead_blood",
-			"panel": {"clip": "ThrongA_Sad", "scene": "dead_blood"},
+			"panel":
+			{
+				"clip": "ThrongA_Sad",
+				"scene": "dead_blood",
+				"layout": "side",
+			},
 			"log": ["> Death is a natural process…"],
+			"frames": 1,
+		},
+		{
+			"id": "dead_blood_alone",
+			"panel": {"scene": "dead_blood", "live": false},
+			"log": ["> ..."],
 			"frames": 1,
 		},
 		{
@@ -1028,6 +1055,8 @@ func _open_story_panel_shot() -> void:
 		main.story_panel.sticky = {}
 		main.story_panel._chain_shown = 0
 		main.story_panel._chain_t = 0.0
+		main.story_panel._radius_shown = 0
+		main.story_panel._radius_t = 0.0
 		main.story_panel._scene_t = 0.0
 		# Skip the open wipe on every beat; only the dedicated open_line shot plays it.
 		main.story_panel._open = true
