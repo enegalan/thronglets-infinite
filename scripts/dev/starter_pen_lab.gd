@@ -143,7 +143,7 @@ func _build_ui() -> void:
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.text = (
 		"Click = poner uno, derecho = quitar. "
-		+ "GUARDAR → starter_pen.json. Vacío en juego = anillo procedural."
+		+ "GUARDAR > starter_pen.json. Vacío en juego = anillo procedural."
 	)
 	rail_box.add_child(hint)
 	for row in [[KIND_TREE, "Árbol"], [KIND_ROCK, "Roca"], [KIND_GATE, "Puerta"]]:

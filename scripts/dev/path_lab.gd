@@ -141,7 +141,7 @@ func handle_click(_shift: bool) -> void:
 		var tid := PathLabTune.type_id(card, diag) if paint_cells.has(key) else "-"
 		_set_status(
 			(
-				"PINTURA %s @ %d,%d → %s"
+				"PINTURA %s @ %d,%d > %s"
 				% ["ON" if paint_cells.has(key) else "OFF", cell.x, cell.y, tid]
 			)
 		)
@@ -166,7 +166,7 @@ func _build_ui() -> void:
 	root.add_child(rail)
 
 	var hint := Label.new()
-	hint.text = "Sendas finas (cardinales) + rellenos (diagonales). Cualquier bloque 2x2 / 2x3 / 2xN / 4x4 adapta esquinas (tile 9 rotado), bordes e interior. Pintura libre a la derecha. GUARDAR → dev/path_lab.json."
+	hint.text = "Sendas finas (cardinales) + rellenos (diagonales). Cualquier bloque 2x2 / 2x3 / 2xN / 4x4 adapta esquinas (tile 9 rotado), bordes e interior. Pintura libre a la derecha. GUARDAR > dev/path_lab.json."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	list.add_child(hint)
 
@@ -313,7 +313,7 @@ func _refresh_type_buttons() -> void:
 		var btn: Button = type_buttons[id]
 		var piece := _piece_for_id(str(id))
 		btn.text = "%s  [%s]" % [PathLabTune.label_for_id(str(id)), piece]
-		btn.tooltip_text = "%s → %s" % [id, piece]
+		btn.tooltip_text = "%s > %s" % [id, piece]
 		btn.modulate = Color(1.2, 1.05, 0.7) if str(id) == selected_id else Color.WHITE
 
 
