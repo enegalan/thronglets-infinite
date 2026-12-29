@@ -1195,7 +1195,7 @@ func _is_mine_node(kind: int) -> bool:
 
 ## Campaign spacing check so scatter does not stack props on adjacent feature cells.
 func _feature_crowded(x: float, y: float, kind: int) -> bool:
-	if _is_mine_node(kind):
+	if _is_mine_node(kind) or kind == Catalog.FEAT_MONOLITH:
 		return false
 	var cell = sim.spatial._cell_vec(x, y)
 	var reach = (

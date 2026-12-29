@@ -1015,6 +1015,9 @@ const MONOLITH_ALT_Y0 := 150.0
 ## Fallback monolith y spacing per tier.
 const MONOLITH_ALT_Y_STEP := 20.0
 
+## Cell radius searched when the monolith's preferred and fallback tiles are taken.
+const MONOLITH_PLACE_R := 8
+
 ## Monolith feature hit points.
 const MONOLITH_HP := 4
 

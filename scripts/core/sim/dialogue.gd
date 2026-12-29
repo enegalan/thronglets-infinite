@@ -2108,16 +2108,11 @@ func _ensure_monolith(tier: int) -> void:
 		return
 	if tier == 1 and bool(sim.unlocks.get("bug", false)):
 		return
-	var x = Constants.MONOLITH_X0 + float(tier) * Constants.MONOLITH_X_STEP
-	var y = Constants.MONOLITH_Y
-	if sim.collision._blocked(x, y):
-		x = Constants.MONOLITH_ALT_X
-		y = Constants.MONOLITH_ALT_Y0 + float(tier) * Constants.MONOLITH_ALT_Y_STEP
-	var feat = sim.world_entities._add_feature(
-		Catalog.FEAT_MONOLITH, x, y, Constants.MONOLITH_HP, tier
-	)
+	var feat := _place_monolith(tier)
 	if feat.is_empty():
 		return
+	var x := float(feat.x)
+	var y := float(feat.y)
 	sim.monolith_tier_spawned[tier] = true
 	feat.spawn_progress = 0.0
 	feat.spawn_dur = Constants.MONOLITH_SPAWN_DUR
@@ -2151,6 +2146,45 @@ func _ensure_monolith(tier: int) -> void:
 		}
 		sim.frozen = true
 		_begin_gaze()
+
+
+## Places a monolith on the preferred tile, the fallback, or a nearby free cell.
+func _place_monolith(tier: int) -> Dictionary:
+	var spots: Array[Vector2] = [
+		Vector2(
+			Constants.MONOLITH_X0 + float(tier) * Constants.MONOLITH_X_STEP, Constants.MONOLITH_Y
+		),
+		Vector2(
+			Constants.MONOLITH_ALT_X,
+			Constants.MONOLITH_ALT_Y0 + float(tier) * Constants.MONOLITH_ALT_Y_STEP
+		),
+	]
+	for at in spots:
+		var feat: Dictionary = _try_monolith_at(at.x, at.y, tier)
+		if not feat.is_empty():
+			return feat
+	var origin: Vector2 = spots[0]
+	var cell: Vector2i = sim.spatial._cell_vec(origin.x, origin.y)
+	for reach in range(1, Constants.MONOLITH_PLACE_R + 1):
+		for oy in range(-reach, reach + 1):
+			for ox in range(-reach, reach + 1):
+				if maxi(absi(ox), absi(oy)) != reach:
+					continue
+				var wx := float((cell.x + ox) * Constants.TILE + Constants.HALF_TILE)
+				var wy := float((cell.y + oy) * Constants.TILE + Constants.HALF_TILE)
+				var feat: Dictionary = _try_monolith_at(wx, wy, tier)
+				if not feat.is_empty():
+					return feat
+	return {}
+
+
+## Adds a monolith on [param x],[param y] when the tile holds and the footprint is free.
+func _try_monolith_at(x: float, y: float, tier: int) -> Dictionary:
+	if not sim.collision._tile_holds(x, y):
+		return {}
+	return sim.world_entities._add_feature(
+		Catalog.FEAT_MONOLITH, x, y, Constants.MONOLITH_HP, tier, false, false
+	)
 
 
 ## Agent contact grants the bug tool, triggers glitch beat, and removes the monolith.

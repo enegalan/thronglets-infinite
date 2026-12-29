@@ -12,6 +12,7 @@
 - After the bug unlocks, the colony asks to use it and says a bone makes room for more thronglets. The reminders no longer say that wood is not enough.
 - Thronglets no longer play the mitosis animation when the island has no room for another thronglet.
 - Buying something from the market closes its window.
+- The first monolith still rises when trees sit near its tile. The colony can reach the bug and grow the island again.
 
 ### 2026-12-26
 

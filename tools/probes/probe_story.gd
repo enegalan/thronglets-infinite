@@ -40,6 +40,7 @@ func _run() -> void:
 	_check_hello_cinematic(sim)
 	_check_subject_default_clip(sim)
 	_check_nags(sim)
+	_check_monolith_crowd(sim)
 	_check_walk(sim)
 	_check_save(sim)
 	_check_last_reply(sim)
@@ -344,6 +345,36 @@ func _check_nags(sim) -> void:
 		)
 	if sim.story.beat_id() != "collect":
 		errors.append("bones did not pass (at %s)" % sim.story.beat_id())
+
+
+## The tier-1 monolith still appears when scatter trees sit two cells from its tile.
+func _check_monolith_crowd(sim) -> void:
+	_clear(sim)
+	sim.unlocks["bug"] = false
+	for feat in sim.features:
+		if not feat.dead and int(feat.kind) == Catalog.FEAT_MONOLITH:
+			sim.world_entities._kill_feature(feat)
+	sim.monolith_tier_spawned.clear()
+	var at: Vector2 = Catalog.snap_world(
+		Constants.MONOLITH_X0 + Constants.MONOLITH_X_STEP, Constants.MONOLITH_Y
+	)
+	var cell: Vector2i = sim.spatial._cell_vec(at.x, at.y)
+	for oy in range(-Constants.PROP_CROWD_REACH, Constants.PROP_CROWD_REACH + 1):
+		for ox in range(-Constants.PROP_CROWD_REACH, Constants.PROP_CROWD_REACH + 1):
+			if ox == 0 and oy == 0:
+				continue
+			var wx := float((cell.x + ox) * Constants.TILE + Constants.HALF_TILE)
+			var wy := float((cell.y + oy) * Constants.TILE + Constants.HALF_TILE)
+			sim.world_entities._add_feature(Catalog.FEAT_TREE, wx, wy, 1, 0, false, false)
+	sim.dialogue._ensure_monolith(1)
+	var spawned := false
+	for feat in sim.features:
+		if not feat.dead and int(feat.kind) == Catalog.FEAT_MONOLITH:
+			spawned = true
+			break
+	if not spawned or not bool(sim.monolith_tier_spawned.get(1, false)):
+		errors.append("monolith did not spawn beside nearby trees")
+	_clear(sim)
 
 
 ## Walks every beat from the first: nothing opens before its condition, then its talk
