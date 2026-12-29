@@ -60,9 +60,11 @@ const BATH_MIN_STAY := 8.0
 ## Seconds of the bath enter animation before the soak loop.
 const BATH_ENTER_T := 1.2
 
-# TODO: This constant is defined in another file too, so we could do a definition file for all these kind of constants
 ## Bites a dropped apple lasts before it is gone.
 const APPLE_BITES := 3
+
+## Fed points restored by one apple bite (percent of NEED_MAX).
+const APPLE_BITE_FED := 33.0
 
 ## Times the swarm bug tool can be used before it is spent.
 const SWARM_USES := 3

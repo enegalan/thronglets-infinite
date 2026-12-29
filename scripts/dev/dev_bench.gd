@@ -2450,10 +2450,10 @@ func _tick_effect(dt: float) -> void:
 			effect_pulse += step
 			if effect_pulse >= float(tune.bite):
 				effect_pulse = 0.0
-				effect_fed = float(tune.fed)
+				effect_fed = minf(Constants.NEED_MAX, effect_fed + float(tune.fed))
 				effect_t = 0.0
 			elif (
-				effect_fed >= float(tune.fed) - Constants.NEED_EPS
+				effect_fed >= Constants.NEED_MAX - Constants.NEED_EPS
 				and effect_t > Constants.EAT_REFILL_DELAY
 			):
 				effect_fed = Constants.DEV_BENCH_NEED_LOW

@@ -2800,7 +2800,10 @@ func _tick_shot_apple() -> void:
 			if not save_shot(main.get_viewport(), "res://shots/apple_bites_01b_biting.png"):
 				main.get_tree().quit(1)
 				return
-		if bites == 2 and apple_a >= 0 and sim.fed[apple_a] >= 95.0:
+		if bites == 2 and apple_a >= 0:
+			# A may still be hungry after a partial bite; park A so B can take the next one.
+			sim.fed[apple_a] = Constants.NEED_MAX
+			sim.hungry_t[apple_a] = 0.0
 			if frames <= 1:
 				frames = 2
 			frames += 1
@@ -2843,13 +2846,17 @@ func _tick_shot_apple() -> void:
 			int(apple.get("bites_left", Constants.APPLE_BITES)) if not apple.is_empty() else -1
 		)
 		if bites == 1:
+			# B may still be hungry after a partial bite; hold the last bite for the next phase.
+			if apple_b >= 0:
+				sim.fed[apple_b] = Constants.NEED_MAX
+				sim.hungry_t[apple_b] = 0.0
 			frames += 1
 			if frames < 20:
 				return
 			apple_phase = 3
 			frames = 0
 			apple_wait = 0
-			# B is full after second bite; make B hungry again so it can finish the apple
+			# make B hungry again so it can finish the apple
 			if apple_b >= 0:
 				sim.fed[apple_b] = 15.0
 				sim.hungry_t[apple_b] = 6.0

@@ -26,7 +26,7 @@ const DEFAULTS := {
 	"feat:curer": {"radius": 28.0, "limit": 3.0, "fed": 1.5, "clean": 5.0, "fun": 0.0, "buff": 0.0},
 	"feat:fire": {"radius": 28.0, "clean": 8.0},
 	"aura:ball": {"radius": 28.0, "limit": 2.0, "fun": 20.0},
-	"act:eat": {"bite": 0.45, "fed": Constants.NEED_MAX},
+	"act:eat": {"bite": 0.45, "fed": Constants.APPLE_BITE_FED},
 	"act:bath":
 	{
 		"clean": Constants.BATH_CLEAN_RATE,
@@ -563,7 +563,7 @@ static func _apply_in(id: String, key: String) -> String:
 				"bite":
 					return "ThrongletSimServer.agent_tick._seek_food: per-bite progress threshold before a bite is consumed."
 				"fed":
-					return "ThrongletSimServer.agent_tick._seek_food: fed[i] = value after each apple bite (3 bites per apple)."
+					return "ThrongletSimServer.agent_tick._chew_apple: fed points added by each apple bite (APPLE_BITE_FED)."
 		"act:bath":
 			match key:
 				"clean":

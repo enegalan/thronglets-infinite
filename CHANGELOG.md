@@ -8,6 +8,7 @@
 
 ### 2026-12-28
 
+- Each apple bite restores part of hunger. One bite no longer fills the meter.
 - After the bug unlocks, the colony asks to use it and says a bone makes room for more thronglets. The reminders no longer say that wood is not enough.
 
 ### 2026-12-26

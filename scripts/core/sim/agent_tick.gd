@@ -817,7 +817,7 @@ func _claimed_apple(i: int) -> Dictionary:
 	return it
 
 
-## Bite animation that refills fed and may despawn the apple when bites are exhausted.
+## Bite animation that restores fed and may despawn the apple when bites are exhausted.
 func _chew_apple(i: int, apple: Dictionary, dt: float) -> void:
 	# Eat while biting; on bite land return to idle (video: Happy stand, not Celebrate/Rotund).
 	sim.act[i] = sim.ACT_EAT
@@ -831,7 +831,7 @@ func _chew_apple(i: int, apple: Dictionary, dt: float) -> void:
 	apple.bite = 0.0
 	var left = int(apple.get("bites_left", 1)) - 1
 	apple.bites_left = left
-	sim.fed[i] = Constants.NEED_MAX
+	sim.fed[i] = minf(Constants.NEED_MAX, sim.fed[i] + Constants.APPLE_BITE_FED)
 	sim.act[i] = 0
 	sim.act_t[i] = 0.0
 	sim.sfx_queue.append("apple")
