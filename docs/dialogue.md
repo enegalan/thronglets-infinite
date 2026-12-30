@@ -10,7 +10,7 @@ Story order, talks, and the cinematic lab are in [`.agents/skills/story-dialogue
 | --- | --- |
 | `data/dialogue/lines.json` | Named string tables. `LineBook` loads `tables`. |
 | `data/dialogue/trees/<id>.json` | One talk tree. |
-| `data/dialogue/trees/_index.json` | Tree ids, source table, status, part splits. |
+| `data/dialogue/trees/_index.json` | Tree ids, original extract id, status, part splits. |
 | `data/dialogue/goals/<id>.json` | One campaign HUD goal. |
 | `data/dialogue/goals/_index.json` | Goal ids in HUD priority order. First match wins. |
 | `data/dialogue/profanity.txt` | Banned player names. |
@@ -22,7 +22,7 @@ Loaders: `scripts/data/line_book.gd`, `scripts/data/dialogue/dialogue_book.gd`, 
 
 Root object: `{ "tables": { "<TABLE>": [ "line", ... ] } }`.
 
-A table is an ordered pool. `LineBook.row(table, index)` returns one row. `LineBook.lines_for(event)` uses `Constants.GAZE[event].tree`, then `LineBook.POOL`.
+A table is an ordered pool. `LineBook.row(table, index)` returns one row. `LineBook.lines(table)` returns every non-empty row. Talk text lives on the tree files.
 
 Tokens:
 
@@ -36,7 +36,6 @@ Goal tables:
 | --- | --- |
 | `GOALS.ACT1` | Original early-colony banners. Tutorial, story beats, and grow/escape campaign goals. |
 | `GOALS.ACT2` | Original part-two banners. Story beat `questions` uses row 0. |
-| `GOALS.ACT3` | Original later banners. Unused by the current HUD ladder. |
 | `GOALS` | Campaign banners with no matching ACT row (egg, build, chop, market, factory, theatre, sandbox, free play). |
 
 Prefer an existing `GOALS.ACT1` / `GOALS.ACT2` row when the banner is the same beat. HUD code uppercases those rows (`trim_suffix(".").to_upper()`).
@@ -45,14 +44,14 @@ Prefer an existing `GOALS.ACT1` / `GOALS.ACT2` row when the banner is the same b
 
 | Row | Text | Who shows it |
 | --- | --- | --- |
-| 3 | Cuida a los tropeles. | Tutorial care; `grow_first` |
-| 4 | 'Ayúdalos a escapar. ' | Tutorial escape (quotes stripped) |
-| 5 | Multiplica a los tropeles. | Grow goals and pop milestones |
-| 7 | Toca el monolito. | Story beat `bug`, until the monolith is touched |
-| 8 | Usa la anomalía. | Story beat `bones` |
-| 11 | Ayúdalos a escapar. | Land milestone `escape` |
+| 0 | Cuida a los tropeles. | Tutorial care; `grow_first` |
+| 1 | 'Ayúdalos a escapar. ' | Tutorial escape (quotes stripped) |
+| 2 | Multiplica a los tropeles. | Grow goals and pop milestones |
+| 3 | Toca el monolito. | Story beat `bug`, until the monolith is touched |
+| 4 | Usa la anomalía. | Story beat `bones` |
+| 5 | Ayúdalos a escapar. | Land milestone `escape` |
 
-Other tables the game speaks: `SYS.MESSAGES` (tutorial signs), `SYS.PASSIVEDIALOGUE.CH1` (early barks), `SYS.EMAUGS` (discoveries), `SYS.MARKET`, plus the talk tables named like the trees.
+Other tables the game speaks: `SYS.MESSAGES` (tutorial signs), `SYS.PASSIVEDIALOGUE.CH1` (early barks), `SYS.EMAUGS` (discoveries), `SYS.MARKET`, `SYS.ITEMS`, `SYS.SETTINGS`, `SYS.GAME_INTRO`, and `SUB_SEQ_*`.
 
 ## Talk trees
 
@@ -105,7 +104,7 @@ A node with no choices ends the talk after its lines.
 
 To add a tree: write `data/dialogue/trees/<id>.json`, add the id to `trees/_index.json`, point `Constants.GAZE` at it, and open it from a story beat or gaze event. Keep `_index.json` in sync.
 
-`trees/_index.json` lists `tables` (`id`, `source`, `status`, extract counts), `skipped`, and `parts` for trees split across files (`CH02_SEE_100ECON__p0`, …).
+`trees/_index.json` lists `tables` (`id`, `source`, `status`, extract counts), `skipped`, and `parts` for trees split across files.
 
 ## HUD goals
 

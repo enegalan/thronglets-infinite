@@ -481,8 +481,6 @@ static func steps_for(id: String) -> Array:
 			return goo_steps()
 		"work_life":
 			return work_life_steps()
-		"act3_maw":
-			return act3_maw_steps()
 		"story_mine_placed":
 			return story_mine_placed_steps()
 		"story_factory_placed":
@@ -529,8 +527,6 @@ static func talk_uses_panel_id(id: String) -> bool:
 			"story_no_lumber",
 			"story_careful",
 			"tool",
-			"bones",
-			"ambient",
 			"unlock_axe",
 			"unlock_hammer",
 			"unlock_bathtub",
@@ -597,8 +593,6 @@ static func func_name(id: String) -> String:
 			return "goo_steps"
 		"work_life":
 			return "work_life_steps"
-		"act3_maw":
-			return "act3_maw_steps"
 		"story_mine_placed":
 			return "story_mine_placed_steps"
 		"story_factory_placed":
@@ -1997,11 +1991,6 @@ static func goo_steps() -> Array:
 ## Work-life talk: picture-panel steps built from that talk's tree.
 static func work_life_steps() -> Array:
 	return panel_talk_steps("work_life")
-
-
-## Act 3 maw talk: picture-panel steps built from that talk's tree.
-static func act3_maw_steps() -> Array:
-	return panel_talk_steps("act3_maw")
 
 
 ## First mine placed: picture-panel steps built from that talk's tree.

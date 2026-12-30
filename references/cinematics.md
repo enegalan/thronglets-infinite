@@ -41,12 +41,12 @@ Reminders fire only while their beat is waiting. Using the bug on time skips `st
 | Collect | `CH01_S08_020COLLECT` | 31:22–32:10, on the bridge | Wood frame, bridge and cube | They understand what to do; they must change format and grow. | Cancelled. No bridge. Peak 40 opens part two with no talk. |
 | Econ | `CH02_SEE_100ECON` | 33:00–35:36 | Picture panel: thronglet, RAM bars, gem, hammer ▸ ore, dwelling | Quest progressed. RAM, gems as energy, break rocks, gem count is the new goal. | Cancelled. Part two starts with the market. |
 | Power | `CH02_S02_010MINE` | 74:40–76:16, grey mountain in the wood frame | Wood frame close-up of the mountain, then console | Celebrate progress. Queries keep returning the word power; help refine it. | Cancelled. No `power_mountain`. The power beat waits, then playstyle. |
-| INT3 | `CH02_S03_030INT3` | Never in this playthrough | — | Another questions talk. | Tree kept. No beat opens it. |
+| INT3 | `CH02_S03_030INT3` | Never in this playthrough | — | Another questions talk. | Cancelled. No beat opens it. |
 | Bones layer | `CH02_SEE_600BONES` | 51:45–54:02, after the swarm unlock talk in the main playthrough | Picture panel: bones, black world, ghost | A bone layer under the mountains. Explore? | Cancelled. Swarm unlock opens `ITEM_SUPERBUGUN` only. |
 
 ## Original panel talks this game opens with a step list from the tree
 
-The original staged these in the picture panel. Here they open on that panel. Each has its own `CinematicTalkSteps` list: a `clip` step before every living line, matching the thronglet clip in the playthrough strip for that line. LAB ESCENA Pasos edits those clips. `→ .gd` writes the list into that talk's function. The first mine placed and the act 3 maw lines play on the console in the original, with no picture panel and no thronglet, so those talks have no clip step.
+The original staged these in the picture panel. Here they open on that panel. Each has its own `CinematicTalkSteps` list: a `clip` step before every living line, matching the thronglet clip in the playthrough strip for that line. LAB ESCENA Pasos edits those clips. `→ .gd` writes the list into that talk's function. The first mine placed plays on the console in the original, with no picture panel and no thronglet, so that talk has no clip step.
 
 | Event | Tree | When it appears here | Original | What it is for | Panel here |
 | --- | --- | --- | --- | --- | --- |

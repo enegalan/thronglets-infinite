@@ -1,31 +1,6 @@
 class_name LineBook
 extends RefCounted
 
-## Each key is one situation. The value is that situation's variant pool,
-## not the whole localization dump.
-const POOL := {
-	"unlock_axe": "3S02_AXETOOL",
-	"unlock_hammer": "3S02_HAMMER",
-	"unlock_bathtub": "3S02_BATHTUB",
-	"unlock_apple_tree": "3S02_APPLETREE",
-	"unlock_roundabout": "3S02_ROUNDABOUT",
-	"unlock_pickaxe": "3S02_PICKAXE",
-	"unlock_mine": "3S02_MINESTRUCT",
-	"unlock_dwelling": "3S02_DWELLING",
-	"unlock_factory": "3S02_FACTORY",
-	"unlock_chainsaw": "3S02_CHAINSAW",
-	"unlock_theatre": "3S02_THEATRE",
-	"unlock_factory2": "3S02_FACTORY2",
-	"unlock_mine2": "3S02_MINE2STRUC",
-	"unlock_fancy": "3S02_DWELLING2",
-	"bug": "3S02_BUGTOOL",
-	"unlock_grabber": "3S02_GRABBER",
-	"unlock_mop": "3S02_MOPTOOL",
-	"unlock_swarm": "3S02_SUPERBUG",
-	"monolith_appear": "3S02_MONOLITH_APPEAR",
-	"shot_check": "3S02_THRONGLET",
-}
-
 ## Parsed lines.json table cache keyed by localization id.
 static var tables := {}
 ## True after lines.json has been loaded into tables.
@@ -49,15 +24,10 @@ static func ensure() -> void:
 	tables = raw
 
 
-## Returns all non-empty variant strings for an event or gaze tree.
-static func lines_for(event: String) -> Array:
+## Returns all non-empty strings in a named localization table.
+static func lines(table: String) -> Array:
 	ensure()
-	var key := ""
-	if Constants.GAZE.has(event):
-		key = str(Constants.GAZE[event].get("tree", ""))
-	if key == "" or not tables.has(key):
-		key = str(POOL.get(event, ""))
-	var rows = tables.get(key, [])
+	var rows = tables.get(table, [])
 	if typeof(rows) != TYPE_ARRAY:
 		return []
 	var out: Array = []
@@ -66,14 +36,6 @@ static func lines_for(event: String) -> Array:
 		if text != "":
 			out.append(text)
 	return out
-
-
-## Returns the first variant line for an event, if any.
-static func line_for(event: String) -> String:
-	var rows := lines_for(event)
-	if rows.is_empty():
-		return ""
-	return str(rows[0])
 
 
 ## Fetches one indexed row from a named localization table.

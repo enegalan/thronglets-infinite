@@ -504,6 +504,8 @@ func _check_monolith_talk_after_touch(sim) -> void:
 		errors.append("monolith appear did not glitch the screen")
 	if str(sim.modal.get("event", "")) == "monolith_appear":
 		errors.append("testing opened the monolith appear cinematic")
+	if not LineBook.lines("3S02_MONOLITH_APPEAR").is_empty():
+		errors.append("3S02_MONOLITH_APPEAR is still a spoken table")
 	sim.story.tick(1.0)
 	if sim.story.beat_id() != "bug":
 		errors.append(

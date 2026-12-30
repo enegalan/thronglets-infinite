@@ -3334,7 +3334,7 @@ const STEPS := [
 	{
 		"id": "wants_play",
 		"wait": "tap",
-		"line": ["SYS.MESSAGES", 22],
+		"line": ["SYS.MESSAGES", 9],
 		"scene": "tutorial_ask",
 		"still": true,
 		"frame": true,
@@ -3365,7 +3365,7 @@ const STEPS := [
 	{
 		"id": "needs_clean",
 		"wait": "tap",
-		"line": ["SYS.MESSAGES", 15],
+		"line": ["SYS.MESSAGES", 7],
 		"scene": "tutorial_ask",
 		"still": true,
 		"frame": true,
@@ -3396,8 +3396,8 @@ const STEPS := [
 		"subject": "first",
 	},
 	## Signs at the bottom of the screen, without frame and with the HUD hidden.
-	{"id": "needs_info", "wait": "tap", "line": ["SYS.MESSAGES", 63], "subject": "first"},
-	{"id": "try_tap", "wait": "tap", "line": ["SYS.MESSAGES", 64], "subject": "first"},
+	{"id": "needs_info", "wait": "tap", "line": ["SYS.MESSAGES", 17], "subject": "first"},
+	{"id": "try_tap", "wait": "tap", "line": ["SYS.MESSAGES", 18], "subject": "first"},
 	## The hand taps the thronglet until the player does.
 	{"id": "tap_subject", "wait": "tapped", "hand": "tap", "subject": "first"},
 	## The needs card shows for about 3 s; then the goal comes in.
@@ -3410,7 +3410,7 @@ const STEPS := [
 		"id": "oh_look",
 		"still": "all",
 		"wait": "tap",
-		"line": ["SYS.MESSAGES", 7],
+		"line": ["SYS.MESSAGES", 5],
 		"frame": true,
 		"subject": "first",
 	},
@@ -3418,7 +3418,7 @@ const STEPS := [
 		"id": "became_two",
 		"still": "all",
 		"wait": "tap",
-		"line": ["SYS.MESSAGES", 8],
+		"line": ["SYS.MESSAGES", 6],
 		"frame": true,
 		"subject": "first",
 	},
@@ -3426,7 +3426,7 @@ const STEPS := [
 		"id": "reproduce",
 		"still": "all",
 		"wait": "tap",
-		"line": ["SYS.MESSAGES", 42],
+		"line": ["SYS.MESSAGES", 11],
 		"frame": true,
 		"subject": "first",
 	},
@@ -3434,14 +3434,14 @@ const STEPS := [
 	{
 		"id": "accept",
 		"wait": "accepted",
-		"panel": ["SYS.MESSAGES", 45],
+		"panel": ["SYS.MESSAGES", 12],
 		"hud": false,
 		"subject": "first",
 	},
 	## Free play; later mitoses are normal until there are four thronglets.
 	{
 		"id": "grow",
-		"goal_row": ["GOALS.ACT1", 3],
+		"goal_row": ["GOALS.ACT1", 0],
 		"wait": "living",
 		"count": 4,
 		"hud": true,
@@ -3452,28 +3452,28 @@ const STEPS := [
 	{
 		"id": "now_four",
 		"wait": "tap",
-		"line": ["SYS.MESSAGES", 50],
+		"line": ["SYS.MESSAGES", 16],
 		"hud": false,
 		"subject": "first",
 	},
 	{
 		"id": "learn",
 		"wait": "tap",
-		"line": ["SYS.MESSAGES", 46],
+		"line": ["SYS.MESSAGES", 13],
 		"hud": false,
 		"subject": "first",
 	},
 	{
 		"id": "and_you",
 		"wait": "tap",
-		"line": ["SYS.MESSAGES", 37],
+		"line": ["SYS.MESSAGES", 10],
 		"hud": false,
 		"subject": "first",
 	},
 	## Free play, then two short glitches.
 	{
 		"id": "calm",
-		"goal_row": ["GOALS.ACT1", 3],
+		"goal_row": ["GOALS.ACT1", 0],
 		"wait": "time",
 		"time": 9.0,
 		"hud": true,
@@ -3482,7 +3482,7 @@ const STEPS := [
 	},
 	{
 		"id": "glitch_one",
-		"goal_row": ["GOALS.ACT1", 3],
+		"goal_row": ["GOALS.ACT1", 0],
 		"wait": "time",
 		"time": 6.0,
 		"glitch": 0.5,
@@ -3492,7 +3492,7 @@ const STEPS := [
 	},
 	{
 		"id": "glitch_two",
-		"goal_row": ["GOALS.ACT1", 3],
+		"goal_row": ["GOALS.ACT1", 0],
 		"wait": "time",
 		"time": 3.5,
 		"glitch": 0.45,
@@ -3503,7 +3503,7 @@ const STEPS := [
 	## The kit goes first, then the whole HUD; every thronglet stands scared.
 	{
 		"id": "kit_gone",
-		"goal_row": ["GOALS.ACT1", 3],
+		"goal_row": ["GOALS.ACT1", 0],
 		"wait": "time",
 		"time": 1.2,
 		"hud": true,
@@ -3514,7 +3514,7 @@ const STEPS := [
 	{
 		"id": "trapped",
 		"wait": "tap",
-		"line": ["SYS.MESSAGES", 47],
+		"line": ["SYS.MESSAGES", 14],
 		"hud": false,
 		"subject": "first",
 		"scene": "tutorial_fear",
@@ -3523,7 +3523,7 @@ const STEPS := [
 	{
 		"id": "first_fear",
 		"wait": "tap",
-		"line": ["SYS.MESSAGES", 72],
+		"line": ["SYS.MESSAGES", 20],
 		"hud": false,
 		"subject": "first",
 		"scene": "tutorial_fear",
@@ -3532,7 +3532,7 @@ const STEPS := [
 	{
 		"id": "help_them",
 		"wait": "tap",
-		"line": ["SYS.MESSAGES", 48],
+		"line": ["SYS.MESSAGES", 15],
 		"hud": false,
 		"subject": "first",
 		"scene": "tutorial_fear",
@@ -3546,7 +3546,7 @@ const STEPS := [
 		"wait": "pen_open",
 		"hud": true,
 		"goal": true,
-		"goal_row": ["GOALS.ACT1", 4],
+		"goal_row": ["GOALS.ACT1", 1],
 		"camera": "gate",
 		"bursts": [0.1, 0.35, 0.9, 1.3],
 		"hand": "pinch",
@@ -3560,21 +3560,21 @@ const STEPS := [
 		"wait": "escaped",
 		"hud": true,
 		"goal": true,
-		"goal_row": ["GOALS.ACT1", 4],
+		"goal_row": ["GOALS.ACT1", 1],
 		"subject": "first",
 	},
 	## The wider world signs; then the camera is free and the tutorial ends.
 	{
 		"id": "wider",
 		"wait": "tap",
-		"line": ["SYS.MESSAGES", 21],
+		"line": ["SYS.MESSAGES", 8],
 		"hud": false,
 		"subject": "first",
 	},
 	{
 		"id": "zoom_pan",
 		"wait": "tap",
-		"line": ["SYS.MESSAGES", 71],
+		"line": ["SYS.MESSAGES", 19],
 		"hud": false,
 		"subject": "first",
 	},
@@ -3684,7 +3684,7 @@ const BEATS := [
 		"event": "story_monolith",
 		"when": "unlocked",
 		"kind": "bug",
-		"goal": ["GOALS.ACT1", 7],
+		"goal": ["GOALS.ACT1", 3],
 	},
 	{
 		"id": "bones",
@@ -3698,7 +3698,7 @@ const BEATS := [
 			{"event": "story_careful", "t": Constants.NAG_T * 3.0},
 		],
 		"skip": Constants.SKIP_T,
-		"goal": ["GOALS.ACT1", 8],
+		"goal": ["GOALS.ACT1", 4],
 	},
 	{
 		"id": "collect",
@@ -3844,9 +3844,9 @@ const TUB_ENTER_LIFT := 11.0
 ## Rows of PASSIVE_TABLE spoken at each early-colony stage: before the hammer, from the
 ## hammer until the axe, then until part two. Rows not listed are never spoken.
 const PASSIVE_ROWS := [
-	[10, 12, 8, 11, 22, 21, 20],
-	[18, 6, 4, 5, 3, 23, 7, 9],
-	[27, 26, 29, 14, 16, 15, 2],
+	[8, 10, 6, 9, 17, 16, 15],
+	[14, 4, 2, 3, 1, 18, 5, 7],
+	[20, 19, 21, 11, 13, 12, 0],
 ]
 
 ## How many unowned offers the market card shows at once.
@@ -5573,13 +5573,13 @@ const YES_ROW := 3
 const NO_ROW := 4
 
 ## SYS.MENUS rows for the wipe title, body, and only button.
-const TITLE_ROW := 9
+const TITLE_ROW := 0
 
 ## SYS.MENUS row of the game-over body text.
-const BODY_ROW := 10
+const BODY_ROW := 1
 
 ## SYS.MENUS row of the game-over only button.
-const OOPS_ROW := 11
+const OOPS_ROW := 2
 
 ## Pooled one-shot SFX players (max overlapping SFX).
 const SFX_POOL_SIZE := 8
@@ -5736,10 +5736,10 @@ const UNLOCK_CARD_TITLE_ROW := 0
 const UNLOCK_CARD_BUTTON_ROW := 1
 
 ## UNLOCK_CARD_TABLE row of the glitched card button.
-const UNLOCK_CARD_GLITCH_BUTTON_ROW := 15
+const UNLOCK_CARD_GLITCH_BUTTON_ROW := 13
 
 ## SYS.MARKET row for an empty offer slot.
-const MARKET_EMPTY_ROW := 32
+const MARKET_EMPTY_ROW := 14
 
 ## Catalog tables keyed by identity ids.
 
@@ -5931,21 +5931,21 @@ const UNLOCK_CARD := {
 		"icon": Catalog.ICON_BUG,
 		"glitch": true,
 	},
-	"pickaxe": {"head": 37, "blurb": 38, "icon": Catalog.ICON_PICK},
-	"mine": {"head": 20, "blurb": 21, "icon": Catalog.ICON_MINE},
-	"dwelling": {"head": 18, "blurb": 19, "icon": Catalog.ICON_DWELL},
-	"factory": {"head": 16, "blurb": 17, "icon": Catalog.ICON_FACTORY},
-	"chainsaw": {"head": 40, "blurb": 39, "icon": Catalog.ICON_SAW},
-	"grabber": {"head": 52, "blurb": 53, "icon": Catalog.ICON_GRAB},
-	"mop": {"head": 23, "blurb": 24, "icon": Catalog.ICON_MOP},
-	"theatre": {"head": 22, "blurb": 25, "icon": Catalog.ICON_THEATRE},
-	"flower": {"head": 45, "blurb": 46, "icon": Catalog.ICON_FLOWER},
-	"sculpture_wood": {"head": 49, "blurb": 51, "icon": Catalog.ICON_WOOD_STATUE},
-	"sculpture_bone": {"head": 50, "blurb": 51, "icon": Catalog.ICON_STATUE},
-	"swarm": {"head": 41, "blurb": 42, "icon": Catalog.ICON_SWARM},
-	"factory2": {"head": 26, "blurb": 27, "icon": Catalog.ICON_FACTORY2},
-	"mine2": {"head": 31, "blurb": 34, "icon": Catalog.ICON_MINE2},
-	"fancy": {"head": 32, "blurb": 33, "icon": Catalog.ICON_FANCY},
+	"pickaxe": {"head": 30, "blurb": 31, "icon": Catalog.ICON_PICK},
+	"mine": {"head": 18, "blurb": 19, "icon": Catalog.ICON_MINE},
+	"dwelling": {"head": 16, "blurb": 17, "icon": Catalog.ICON_DWELL},
+	"factory": {"head": 14, "blurb": 15, "icon": Catalog.ICON_FACTORY},
+	"chainsaw": {"head": 33, "blurb": 32, "icon": Catalog.ICON_SAW},
+	"grabber": {"head": 41, "blurb": 42, "icon": Catalog.ICON_GRAB},
+	"mop": {"head": 21, "blurb": 22, "icon": Catalog.ICON_MOP},
+	"theatre": {"head": 20, "blurb": 23, "icon": Catalog.ICON_THEATRE},
+	"flower": {"head": 36, "blurb": 37, "icon": Catalog.ICON_FLOWER},
+	"sculpture_wood": {"head": 38, "blurb": 40, "icon": Catalog.ICON_WOOD_STATUE},
+	"sculpture_bone": {"head": 39, "blurb": 40, "icon": Catalog.ICON_STATUE},
+	"swarm": {"head": 34, "blurb": 35, "icon": Catalog.ICON_SWARM},
+	"factory2": {"head": 24, "blurb": 25, "icon": Catalog.ICON_FACTORY2},
+	"mine2": {"head": 26, "blurb": 29, "icon": Catalog.ICON_MINE2},
+	"fancy": {"head": 27, "blurb": 28, "icon": Catalog.ICON_FANCY},
 }
 
 ## Toolbar metadata rows mapping tool ids to labels, icons, and hints.
@@ -6271,25 +6271,24 @@ const TOOL_DROPS := {
 
 ## Gem shop offers in run order. name_row/desc_row index SYS.MARKET lines.
 const MARKET := {
-	"pickaxe": {"cost": 15, "name_row": 14, "desc_row": 33, "icon": Catalog.ICON_PICK},
-	"mine": {"cost": 50, "name_row": 16, "desc_row": 34, "icon": Catalog.ICON_MINE},
-	"dwelling": {"cost": 200, "name_row": 6, "desc_row": 35, "icon": Catalog.ICON_DWELL},
-	"factory": {"cost": 300, "name_row": 10, "desc_row": 11, "icon": Catalog.ICON_FACTORY},
-	"chainsaw": {"cost": 400, "name_row": 2, "desc_row": 36, "icon": Catalog.ICON_SAW},
-	"theatre": {"cost": 1000, "name_row": 22, "desc_row": 23, "icon": Catalog.ICON_THEATRE},
-	"factory2": {"cost": 5000, "name_row": 28, "desc_row": 29, "icon": Catalog.ICON_FACTORY2},
-	"mine2": {"cost": 120000, "name_row": 18, "desc_row": 19, "icon": Catalog.ICON_MINE2},
-	"fancy": {"cost": 200000, "name_row": 8, "desc_row": 9, "icon": Catalog.ICON_FANCY},
+	"pickaxe": {"cost": 15, "name_row": 6, "desc_row": 15, "icon": Catalog.ICON_PICK},
+	"mine": {"cost": 50, "name_row": 7, "desc_row": 16, "icon": Catalog.ICON_MINE},
+	"dwelling": {"cost": 200, "name_row": 1, "desc_row": 17, "icon": Catalog.ICON_DWELL},
+	"factory": {"cost": 300, "name_row": 4, "desc_row": 5, "icon": Catalog.ICON_FACTORY},
+	"chainsaw": {"cost": 400, "name_row": 0, "desc_row": 18, "icon": Catalog.ICON_SAW},
+	"theatre": {"cost": 1000, "name_row": 10, "desc_row": 11, "icon": Catalog.ICON_THEATRE},
+	"factory2": {"cost": 5000, "name_row": 12, "desc_row": 13, "icon": Catalog.ICON_FACTORY2},
+	"mine2": {"cost": 120000, "name_row": 8, "desc_row": 9, "icon": Catalog.ICON_MINE2},
+	"fancy": {"cost": 200000, "name_row": 2, "desc_row": 3, "icon": Catalog.ICON_FANCY},
 }
 
 ## Talk events point at DialogueBook trees. allow gates confirm actions by final choice index.
 const GAZE := {
 	"unlock_axe": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
-	"unlock_hammer": {"kind": "reflect", "tree": "CH02_SEE_101BREAK", "allow": [0, 1, 2]},
-	"ambient": {"kind": "reflect", "tree": "CH01.RECAP", "allow": [0, 1, 2]},
+	"unlock_hammer": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
 	"unlock_bathtub": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
 	"unlock_apple_tree": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
-	"unlock_roundabout": {"kind": "reflect", "tree": "CH02_SEE_104RNDABT", "allow": [0, 1, 2]},
+	"unlock_roundabout": {"kind": "reflect", "tree": "", "allow": [0, 1, 2]},
 	"unlock_market": {"kind": "reflect", "tree": "CH02_SEE_103MARKET", "allow": [0, 1, 2]},
 	"unlock_pickaxe": {"kind": "reflect", "tree": "CH02_SEE_105PICKAXE", "allow": [0, 1, 2]},
 	"unlock_mine": {"kind": "reflect", "tree": "CH02_SEE_114ORE", "allow": [0, 1, 2]},
@@ -6301,14 +6300,12 @@ const GAZE := {
 	"neglect": {"kind": "reflect", "tree": "CH02_SEE_700DEATH", "allow": [0, 1, 2]},
 	"tool": {"kind": "reflect", "tree": "CH01_S07_030CARELES", "allow": [0, 1, 2]},
 	"bug": {"kind": "confirm", "tree": "confirm_bug", "allow": [0, 1]},
-	"bones": {"kind": "reflect", "tree": "CH01_S07_010BONES", "allow": [0, 1, 2]},
 	"goo": {"kind": "reflect", "tree": "CH02_SEE_115POLLUTE", "allow": [0, 1, 2]},
 	"burn": {"kind": "confirm", "tree": "confirm_burn", "allow": [0, 1]},
 	"learn_self": {"kind": "reflect", "tree": "CH02_S03_010INT1", "allow": [0, 1, 2]},
 	"what_is_care": {"kind": "reflect", "tree": "CH01_S06_WHATISLOVE", "allow": [0, 1, 2]},
 	"work_life": {"kind": "reflect", "tree": "CH02_SEE_300WORKLIF", "allow": [0, 1, 2]},
 	"monolith_appear": {"kind": "reflect", "tree": "", "allow": [0]},
-	"act3_maw": {"kind": "reflect", "tree": "ACT3_S020_GAPINGMAW", "allow": [0, 1, 2]},
 	# The story after the tutorial (Constants.BEATS), and talks a first building opens.
 	"story_hello": {"kind": "reflect", "tree": "CH01_S03_010HELLO", "allow": [0, 1, 2]},
 	"story_monolith": {"kind": "reflect", "tree": "CH01_S06_010MLTH1", "allow": [0, 1, 2]},
@@ -6350,54 +6347,54 @@ const AUG_CODES: Array[String] = ["VOL", "EFF", "CAR", "INQ", "PRO", "CRE"]
 ## take the colour of that code.
 const ENTRIES := {
 	# A thronglet dies, by cause.
-	"starve": {"row": 247, "aug": "VOL"},
-	"void": {"row": 250, "aug": "VOL"},
-	"rock_kill": {"row": 232, "aug": "VOL"},
-	"axe_kill": {"row": 226, "aug": "VOL"},
-	"deflesh": {"row": 235, "aug": "VOL"},
-	"pollution_death": {"row": 520, "aug": "VOL"},
-	"all_deaths": {"row": 198, "aug": "VOL"},
-	"trapped": {"row": 432, "aug": "VOL"},
-	"tools_deadly": {"row": 496, "aug": "VOL"},
-	"dirty_kills": {"row": 307, "aug": "VOL"},
+	"starve": {"row": 28, "aug": "VOL"},
+	"void": {"row": 29, "aug": "VOL"},
+	"rock_kill": {"row": 26, "aug": "VOL"},
+	"axe_kill": {"row": 25, "aug": "VOL"},
+	"deflesh": {"row": 27, "aug": "VOL"},
+	"pollution_death": {"row": 44, "aug": "VOL"},
+	"all_deaths": {"row": 19, "aug": "VOL"},
+	"trapped": {"row": 38, "aug": "VOL"},
+	"tools_deadly": {"row": 43, "aug": "VOL"},
+	"dirty_kills": {"row": 33, "aug": "VOL"},
 	# Milestones.
-	"deaths_many": {"row": 6, "aug": "INQ"},
-	"population_many": {"row": 32, "aug": "INQ"},
-	"trees_chopped_many": {"row": 220, "aug": "INQ"},
-	"rubbish_void": {"row": 51, "aug": "INQ"},
-	"polluted_many": {"row": 11, "aug": "EFF"},
-	"expansion": {"row": 14, "aug": "INQ"},
-	"land_exploited": {"row": 436, "aug": "PRO"},
-	"rocks_yield": {"row": 440, "aug": "PRO"},
-	"env_repair": {"row": 468, "aug": "CAR"},
+	"deaths_many": {"row": 5, "aug": "INQ"},
+	"population_many": {"row": 12, "aug": "INQ"},
+	"trees_chopped_many": {"row": 23, "aug": "INQ"},
+	"rubbish_void": {"row": 18, "aug": "INQ"},
+	"polluted_many": {"row": 8, "aug": "EFF"},
+	"expansion": {"row": 9, "aug": "INQ"},
+	"land_exploited": {"row": 39, "aug": "PRO"},
+	"rocks_yield": {"row": 40, "aug": "PRO"},
+	"env_repair": {"row": 41, "aug": "CAR"},
 	# How the player answers.
 	"wants_help": {"row": 0, "aug": "CAR"},
-	"changes_course": {"row": 5, "aug": "INQ"},
+	"changes_course": {"row": 4, "aug": "INQ"},
 	"unsure": {"row": 1, "aug": "INQ"},
 	# Player taste, counted.
-	"likes_apples": {"row": 7, "aug": "CAR"},
-	"likes_balls": {"row": 9, "aug": "CRE"},
-	"likes_hammer": {"row": 319, "aug": "PRO"},
-	"decorations_many": {"row": 202, "aug": "CRE"},
+	"likes_apples": {"row": 6, "aug": "CAR"},
+	"likes_balls": {"row": 7, "aug": "CRE"},
+	"likes_hammer": {"row": 34, "aug": "PRO"},
+	"decorations_many": {"row": 22, "aug": "CRE"},
 	# A finished sculpture, by its material.
-	"wood_elegant": {"row": 38, "aug": "CRE"},
-	"sculpt_ivory": {"row": 39, "aug": "VOL"},
+	"wood_elegant": {"row": 15, "aug": "CRE"},
+	"sculpt_ivory": {"row": 16, "aug": "VOL"},
 	# Dialogue choices.
-	"love_makes_love": {"row": 391, "aug": "CRE"},
-	"love_transaction": {"row": 396, "aug": "EFF"},
-	"people_are_love": {"row": 388, "aug": "CRE"},
-	"care_always": {"row": 19, "aug": "CAR"},
+	"love_makes_love": {"row": 36, "aug": "CRE"},
+	"love_transaction": {"row": 37, "aug": "EFF"},
+	"people_are_love": {"row": 35, "aug": "CRE"},
+	"care_always": {"row": 10, "aug": "CAR"},
 	"life_precious": {"row": 2, "aug": "CAR"},
 	"progress_priority": {"row": 3, "aug": "PRO"},
-	"life_expendable": {"row": 31, "aug": "EFF"},
-	"death_remembered": {"row": 283, "aug": "INQ"},
-	"death_complicated": {"row": 289, "aug": "INQ"},
-	"rest_is_weak": {"row": 36, "aug": "EFF"},
-	"health_first": {"row": 280, "aug": "CAR"},
-	"player_curious": {"row": 199, "aug": "CRE"},
-	"player_rude": {"row": 200, "aug": "VOL"},
-	"churn_corpses": {"row": 37, "aug": "EFF"},
-	"work_balance": {"row": 488, "aug": "CAR"},
-	"trees_beautiful": {"row": 50, "aug": "CRE"},
-	"strange_journey": {"row": 222, "aug": "INQ"},
+	"life_expendable": {"row": 11, "aug": "EFF"},
+	"death_remembered": {"row": 31, "aug": "INQ"},
+	"death_complicated": {"row": 32, "aug": "INQ"},
+	"rest_is_weak": {"row": 13, "aug": "EFF"},
+	"health_first": {"row": 30, "aug": "CAR"},
+	"player_curious": {"row": 20, "aug": "CRE"},
+	"player_rude": {"row": 21, "aug": "VOL"},
+	"churn_corpses": {"row": 14, "aug": "EFF"},
+	"work_balance": {"row": 42, "aug": "CAR"},
+	"trees_beautiful": {"row": 17, "aug": "CRE"},
+	"strange_journey": {"row": 24, "aug": "INQ"},
 }

@@ -156,10 +156,6 @@ func _run() -> void:
 		_has_clip_step(CinematicTalkSteps.steps_for("work_life")), "work_life steps include a clip"
 	)
 	_check(
-		not _has_clip_step(CinematicTalkSteps.steps_for("act3_maw")),
-		"act3_maw original console talk has no thronglet clip"
-	)
-	_check(
 		not _has_clip_step(CinematicTalkSteps.steps_for("story_mine_placed")),
 		"mine placed original console talk has no thronglet clip"
 	)

@@ -454,11 +454,11 @@ func submit_name(raw: String) -> void:
 	sim.modal["draft"] = called
 	var notice = ""
 	if called == "":
-		notice = LineBook.row("SYS.NOTIFICATIONS", 54)
+		notice = LineBook.row("SYS.NOTIFICATIONS", 0)
 	elif not _name_chars_ok(called):
-		notice = LineBook.row("SYS.MENUS", 27)
+		notice = LineBook.row("SYS.MENUS", 4)
 	elif _name_banned(called):
-		notice = LineBook.row("SYS.MENUS", 23)
+		notice = LineBook.row("SYS.MENUS", 3)
 	if notice != "":
 		sim.modal["log"] = ["> " + LineBook.row("SYS.PLAYERINPUT", 0), "> " + notice]
 		sim.modal["seq"] = int(sim.modal.get("seq", 1)) + 1
@@ -890,7 +890,7 @@ func _set_line_panel(at: int) -> void:
 		sim.modal["panel"] = (cue as Dictionary).duplicate(true)
 
 
-## Steps through non-branching LineBook gaze scripts and applies ethics on the final line.
+## Steps through non-branching talk lines and applies ethics on the final line.
 func _advance_lines() -> void:
 	var lines: Array = sim.modal.get("lines", [])
 	var at = int(sim.modal.get("line", 0)) + 1
@@ -937,10 +937,7 @@ func _open_talk_modal(event: String, action: Dictionary, tree_override: String =
 		_open_tree_modal(event, action, opened)
 		return
 	if not confirm:
-		# A talk with no choices plays its tree's lines; the table rows are the fallback.
 		var lines: Array = DialogueBook.lines_of(opened) if not opened.is_empty() else []
-		if lines.is_empty():
-			lines = LineBook.lines_for(event)
 		if not lines.is_empty():
 			var panels: Array = DialogueBook.line_panels_of(opened) if not opened.is_empty() else []
 			sim.modal = {

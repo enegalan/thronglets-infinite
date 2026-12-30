@@ -360,8 +360,8 @@ func _care_steps(subject: int) -> void:
 	sim.tutorial.tick(Constants.SCENE_EXIT_READ_T)
 	_check(sim.tutorial.step_id() == "wants_play", "dismissed ask_play → wants_play")
 	_check(
-		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 22),
-		"wants_play shows SYS.MESSAGES 22 ('%s')" % sim.tutorial.line()
+		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 9),
+		"wants_play shows SYS.MESSAGES 9 ('%s')" % sim.tutorial.line()
 	)
 	_check(sim.tutorial.leaves_current_scene(), "wants_play leaves before play")
 	_hold_scene()
@@ -382,8 +382,8 @@ func _care_steps(subject: int) -> void:
 	_check(sim.tutorial.bubble_icon() == Catalog.ICON_SPONGE, "ask_clean shows the sponge bubble")
 	sim.tutorial.tap_bubble()
 	_check(
-		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 15),
-		"needs_clean shows SYS.MESSAGES 15 ('%s')" % sim.tutorial.line()
+		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 7),
+		"needs_clean shows SYS.MESSAGES 7 ('%s')" % sim.tutorial.line()
 	)
 	_check(sim.tutorial.leaves_current_scene(), "needs_clean leaves before clean")
 	_hold_scene()
@@ -413,13 +413,13 @@ func _needs_steps(subject: int) -> void:
 	_check(not sim.tutorial.shows_frame(), "needs_info has no frame (bottom sign)")
 	_check(not sim.tutorial.hud_shown(), "needs_info hides the HUD")
 	_check(
-		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 63),
-		"needs_info shows SYS.MESSAGES 63 ('%s')" % sim.tutorial.line()
+		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 17),
+		"needs_info shows SYS.MESSAGES 17 ('%s')" % sim.tutorial.line()
 	)
 	sim.tutorial.tap()
 	_check(
-		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 64).replace("\\n", "\n").strip_edges(),
-		"try_tap shows SYS.MESSAGES 64 ('%s')" % sim.tutorial.line()
+		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 18).replace("\\n", "\n").strip_edges(),
+		"try_tap shows SYS.MESSAGES 18 ('%s')" % sim.tutorial.line()
 	)
 	sim.tutorial.tap()
 	_check(sim.tutorial.step_id() == "tap_subject", "tap → tap_subject")
@@ -459,7 +459,7 @@ func _mitosis_steps(subject: int) -> void:
 		not sim.tutorial.line().ends_with("\n") and not "\\n" in sim.tutorial.line(),
 		"signs show no escaped or trailing line break"
 	)
-	for row in [7, 8, 42]:
+	for row in [5, 6, 11]:
 		_check(
 			(
 				sim.tutorial.line()
@@ -470,8 +470,8 @@ func _mitosis_steps(subject: int) -> void:
 		sim.tutorial.tap()
 	_check(sim.tutorial.step_id() == "accept", "signs → accept")
 	_check(
-		sim.tutorial.panel_line() == LineBook.row("SYS.MESSAGES", 45),
-		"accept asks SYS.MESSAGES 45 ('%s')" % sim.tutorial.panel_line()
+		sim.tutorial.panel_line() == LineBook.row("SYS.MESSAGES", 12),
+		"accept asks SYS.MESSAGES 12 ('%s')" % sim.tutorial.panel_line()
 	)
 	_check(not sim.tutorial.hud_shown(), "HUD hidden while the panel is up")
 	sim.tutorial.tap()
@@ -492,7 +492,7 @@ func _four_steps(subject: int) -> void:
 	sim.tutorial.tick(0.0)
 	sim.living = real
 	_check(sim.tutorial.step_id() == "now_four", "four thronglets → now_four")
-	for row in [50, 46, 37]:
+	for row in [16, 13, 10]:
 		_check(
 			(
 				sim.tutorial.line()
@@ -522,7 +522,7 @@ func _four_steps(subject: int) -> void:
 		if i != subject and sim.state[i] == Catalog.ST_LIVING:
 			other = i
 			break
-	for row in [47, 72, 48]:
+	for row in [14, 20, 15]:
 		_check(
 			(
 				sim.tutorial.line()
@@ -602,7 +602,7 @@ func _escape_steps(subject: int) -> void:
 	sim.tutorial.tick(0.0)
 	_check(sim.tutorial.step_id() == "wider", "a thronglet out → wider")
 	_check(pen.lure(subject) == Vector2.ZERO, "escaped thronglets stop heading for the gap")
-	for row in [21, 71]:
+	for row in [8, 19]:
 		_check(
 			(
 				sim.tutorial.line()

@@ -1572,8 +1572,8 @@ func _check_factory_fill(errors: Array) -> void:
 
 ## Smoke assertion for DOS intro copy, tutorial signs, and opening count mark.
 func _check_opening(errors: Array) -> void:
-	var dos = LineBook.row("SYS.GAME_INTRO", 3)
-	var clean = LineBook.row("SYS.MESSAGES", 15)
+	var dos = LineBook.row("SYS.GAME_INTRO", 0)
+	var clean = LineBook.row("SYS.MESSAGES", 7)
 	var crt = LineBook.row("SYS.SETTINGS", 14)
 	print("OPENING DOS " + dos.replace("\\n", " | "))
 	print("OPENING CLEAN " + clean)
@@ -1721,8 +1721,8 @@ func _run_checks() -> void:
 	DialogueBook.ensure()
 	if not DialogueBook.trees.has("CH02_S03_010INT1"):
 		errors.append("dialogue tree CH02_S03_010INT1 missing")
-	if not DialogueBook.trees.has("ACT3_S020_GAPINGMAW"):
-		errors.append("dialogue tree ACT3_S020_GAPINGMAW missing")
+	if not DialogueBook.trees.has("CH01_S03_010HELLO"):
+		errors.append("dialogue tree CH01_S03_010HELLO missing")
 	var sample: Dictionary = DialogueBook.open_session("learn_self")
 	if sample.is_empty() or not str(DialogueBook.log_text(sample)).begins_with(">"):
 		errors.append("learn_self terminal log missing")
@@ -1792,7 +1792,7 @@ func _run_checks() -> void:
 		while not sim.modal.is_empty() and talk_guard < Constants.MODAL_GUARD:
 			sim.dialogue.choose(0)
 			talk_guard += 1
-		if LineBook.lines_for("learn_self").is_empty():
+		if DialogueBook.lines_of(DialogueBook.open_session("learn_self")).is_empty():
 			errors.append("learn_self lines missing")
 		if sim.dialogue._ethics_choice("learn_self") == -1:
 			errors.append("learn_self ethics missing")

@@ -1547,7 +1547,7 @@ func _tick_shot_bld_info() -> void:
 						}
 					)
 				)
-			var talk_rows := [15, 18]
+			var talk_rows := [12, 14]
 			for k in mini(sim.dev.shot_talkers.size(), talk_rows.size()):
 				var talker: int = sim.dev.shot_talkers[k]
 				(
@@ -4042,7 +4042,7 @@ func build_asset_shot() -> void:
 	quote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	quote.custom_minimum_size = Vector2(540, 70)
 	quote.add_theme_font_size_override("font_size", 16)
-	var line := LineBook.line_for("shot_check")
+	var line := LineBook.row("SYS.MESSAGES", 0)
 	quote.text = line if line != "" else "SIN LÍNEA"
 	margin.add_child(quote)
 	root.add_child(panel)

@@ -124,7 +124,7 @@ func show_dos() -> void:
 
 ## Resets DOS typewriter text from line book content.
 func open_dos() -> void:
-	dos_full = LineBook.row("SYS.GAME_INTRO", 3).replace("\\n", "\n")
+	dos_full = LineBook.row("SYS.GAME_INTRO", 0).replace("\\n", "\n")
 	dos_full = dos_full.replace("\\\\", "\\").replace("\\\\", "\\")
 	dos_shown = 0
 	dos_hold = 0.0
