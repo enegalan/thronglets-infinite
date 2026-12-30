@@ -238,7 +238,6 @@ func sync_gaze() -> void:
 		_set_tap_prompt(false)
 		return
 	var event := str(sim.modal.event)
-	var scene_phase := str(sim.modal.get("phase", ""))
 	if bool(sim.modal.get("scene", false)) and not bool(sim.modal.get("console_on", false)):
 		host.gaze_panel.visible = false
 		_set_tap_prompt(false)

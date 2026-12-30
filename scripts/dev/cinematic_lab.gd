@@ -1460,7 +1460,6 @@ func _push_override() -> void:
 func _spawn_agents() -> void:
 	_clear_agents()
 	var sim = ThrongletSimServer
-	var origin: Vector2 = Catalog.cell_world(Constants.STAGE_CELL)
 	var talk := _is_talk_scene()
 	var cast_n := _talk_cast() if talk else 1 + Constants.SWARM_OFFSETS.size()
 	var subject_i := _talk_subject() if talk else 0
