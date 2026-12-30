@@ -4,7 +4,7 @@
   "status": "curated",
   "start": "n0",
   "lines_in": 10,
-  "lines_used": 4,
+  "lines_used": 5,
   "part": null,
   "nodes": {
     "n0": {
@@ -13,43 +13,28 @@
           "who": "them",
           "text": "Gracias, {name}.",
           "panel": {
-            "clip": "ThrongA_Happy",
-            "props": [
-              "factory"
-            ]
+            "clip": "ThrongA_Happy"
           }
         },
         {
           "who": "them",
           "text": "Nos ayudaste a completar un bucle de extracción de energía.",
           "panel": {
-            "clip": "ThrongA_Talk",
-            "props": [
-              "factory",
-              "ore",
-              "gem"
-            ],
-            "chain": true
+            "clip": "ThrongA_Talk"
           }
         },
         {
           "who": "them",
           "text": "Necesitamos seguir explotando recursos.",
           "panel": {
-            "clip": "ThrongA_Sad",
-            "props": [
-              "ore"
-            ]
+            "clip": "ThrongA_Sad"
           }
         },
         {
           "who": "them",
           "text": "Con más energía, llega mayor entendimiento.",
           "panel": {
-            "clip": "ThrongA_Talk",
-            "props": [
-              "gem"
-            ]
+            "clip": "ThrongA_Sad"
           }
         },
         {

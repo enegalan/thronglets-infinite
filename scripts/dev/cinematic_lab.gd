@@ -29,6 +29,7 @@ const PANEL_SCENES := [
 	"log_bone",
 	"portrait",
 	"tuckersoft",
+	"factory_cycle",
 ]
 const PANEL_SCENE_LABELS := [
 	"escena —",
@@ -41,6 +42,7 @@ const PANEL_SCENE_LABELS := [
 	"tronco",
 	"retrato",
 	"logo",
+	"ciclo",
 ]
 ## Full-height rail so scene/step lists stay visible; short bar for edit + play.
 const LAYOUT := {
@@ -1406,6 +1408,17 @@ func _write_beat_from_ui() -> void:
 		beat["force"] = float(force_spin.value)
 	elif kind == "frame" or kind == "panel":
 		beat["on"] = frame_on.button_pressed
+		if kind == "panel" and typeof(beats[selected_beat]) == TYPE_DICTIONARY:
+			var prev_panel: Dictionary = beats[selected_beat]
+			if str(prev_panel.get("type", "")) == "panel":
+				for key in ["clip", "scene", "one_by_one", "shown", "live", "props", "layout"]:
+					if prev_panel.has(key):
+						beat[key] = prev_panel[key]
+	elif kind == "console":
+		if typeof(beats[selected_beat]) == TYPE_DICTIONARY:
+			var prev_console: Dictionary = beats[selected_beat]
+			if str(prev_console.get("type", "")) == "console" and prev_console.has("on"):
+				beat["on"] = bool(prev_console.get("on", true))
 	elif kind == "sign":
 		if line_edit.text.strip_edges() != "":
 			beat["text"] = line_edit.text.strip_edges()
@@ -1418,6 +1431,8 @@ func _write_beat_from_ui() -> void:
 			if str(prev_line.get("type", "")) == "line":
 				if bool(prev_line.get("loop", false)):
 					beat["loop"] = true
+				if bool(prev_line.get("fresh", false)):
+					beat["fresh"] = true
 				var line_node := str(prev_line.get("node", "")).strip_edges()
 				if line_node != "":
 					beat["node"] = line_node

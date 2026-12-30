@@ -4200,6 +4200,15 @@ const PANEL_TALK_CLIP_DUR := 0.28
 ## Clip a picture-panel talk uses when a line has no clip yet.
 const PANEL_TALK_CLIP := "ThrongA_Default"
 
+## Seconds the first-factory talk holds the dwelling while the console stays up.
+const FACTORY_PLACED_DWELL_HOLD := 0.4
+
+## Seconds the first-factory talk holds the full dwelling/mine/factory cycle.
+const FACTORY_PLACED_CYCLE_HOLD := 2.8
+
+## Seconds the first-factory panel stays closed before the last line.
+const FACTORY_PLACED_CLOSE_HOLD := 0.45
+
 ## Market wood-frame open stages no thronglet.
 const MARKET_TALK_CAST := 0
 

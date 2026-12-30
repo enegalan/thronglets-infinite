@@ -55,6 +55,8 @@ const SEED_DOCS := {
 	"monolith_appear": "Monolith rise: wood frame, gather around the stone, no console.",
 	"story_dwelling_placed":
 	"First dwelling: picture panel, talk, dwelling, gem with down mark, then talk.",
+	"story_factory_placed":
+	"First factory: thronglet lines, dwelling, silent mine/factory cycle, then the last line.",
 }
 
 
@@ -581,11 +583,24 @@ static func _normalize_beat(raw: Dictionary) -> Dictionary:
 				"on": bool(raw.get("on", true)),
 			}
 		"panel":
-			return {
+			var panel := {
 				"type": "panel",
 				"dur": float(raw.get("dur", 0.4)),
 				"on": bool(raw.get("on", true)),
 			}
+			for key in ["clip", "scene", "layout"]:
+				var text := str(raw.get(key, "")).strip_edges()
+				if text != "":
+					panel[key] = text
+			if raw.has("one_by_one"):
+				panel["one_by_one"] = bool(raw.get("one_by_one", false))
+			if raw.has("shown"):
+				panel["shown"] = int(raw.get("shown", 0))
+			if raw.has("live"):
+				panel["live"] = bool(raw.get("live", true))
+			if raw.has("props") and raw.props is Array:
+				panel["props"] = (raw.props as Array).duplicate()
+			return panel
 		"sign":
 			var sign := {"type": "sign", "dur": float(raw.get("dur", Constants.CARE_SIGN_HOLD))}
 			var sign_text := str(raw.get("text", "")).strip_edges()
@@ -593,7 +608,10 @@ static func _normalize_beat(raw: Dictionary) -> Dictionary:
 				sign["text"] = sign_text
 			return sign
 		"console":
-			return {"type": "console", "dur": float(raw.get("dur", 0.0))}
+			var console := {"type": "console", "dur": float(raw.get("dur", 0.0))}
+			if raw.has("on"):
+				console["on"] = bool(raw.get("on", true))
+			return console
 		"line":
 			var line := {
 				"type": "line",
@@ -605,6 +623,8 @@ static func _normalize_beat(raw: Dictionary) -> Dictionary:
 				line["text"] = text
 			if bool(raw.get("loop", false)):
 				line["loop"] = true
+			if bool(raw.get("fresh", false)):
+				line["fresh"] = true
 			var line_node := str(raw.get("node", "")).strip_edges()
 			if line_node != "":
 				line["node"] = line_node

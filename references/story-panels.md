@@ -33,7 +33,7 @@ Kinds of picture:
 - **A close-up:** the same thronglet drawn about twice as big, for a strong line ([p088-21](video-frames/story-panels/p088-21_close_up.jpg)). The factory buy close-up is 46:18, after the factory icon on 46:12–46:15.
 - **An object over its head:** a gem, a ball, a dwelling, a statue, a bomb ([p034-24](video-frames/story-panels/p034-24_gem.jpg), [p034-59](video-frames/story-panels/p034-59_ball.jpg), [p065-38](video-frames/story-panels/p065-38_statue.jpg)).
 - **A chain with ▸ arrows,** built one item at a time: hammer ▸ rock ▸ ore ▸ gem ([p034-53](video-frames/story-panels/p034-53_hammer_rock_ore_gem.jpg)).
-- **A mark on an object:** a red ↓ beside a gem when gems are spent ([p043-56](video-frames/story-panels/p043-56_gem_down.jpg)), a red ✕ on a tool ([p044-27](video-frames/story-panels/p044-27_axe_cross.jpg)), a ◂ arrow between two buildings ([p046-41](video-frames/story-panels/p046-41_replace_building.jpg)).
+- **A mark on an object:** a red ↓ beside a gem when gems are spent ([p043-56](video-frames/story-panels/p043-56_gem_down.jpg)), a red ✕ on a tool ([p044-27](video-frames/story-panels/p044-27_axe_cross.jpg)), cycle arrows around the dwelling, mine and factory on the first factory placed talk ([p046-41](video-frames/story-panels/p046-41_replace_building.jpg)).
 - **A scene:** a dead thronglet in blood beside a live one ([p041-33](video-frames/story-panels/p041-33_dead_blood.jpg)); stumps around it ([p059-21](video-frames/story-panels/p059-21_stumps.jpg)); a log and a bone for "wood or bones?" ([p062-43](video-frames/story-panels/p062-43_log_bone.jpg)).
 - **Animated groups:** green bars rising like memory ([p034-05](video-frames/story-panels/p034-05_ram_bars.jpg)); thronglets flying across in a rainbow glitch ([p074-03](video-frames/story-panels/p074-03_flying_swarm.jpg)).
 - **Glitch:** grey and pink bars across the picture ([p092-10](video-frames/story-panels/p092-10_glitch.jpg)).
@@ -61,7 +61,9 @@ Kinds of picture:
 | 44:27 | Tool with red ✕ | – | – | – |
 | 46:12 | Factory over Talk | `As factories refine ore into gems automatically` | `CH02_SEE_107FACTORY` | `unlock_factory` |
 | 46:18 | Close-up Happy | `We're feeling quite clever about this` | `CH02_SEE_107FACTORY` | `unlock_factory` |
-| 46:41 | Building ◂ building | – | – | – |
+| 46:28 | Thronglet | `Thank you, TapGameplay` / energy loop / keep exploiting / greater understanding | `CH02_SEE_108FACTORY` | `story_factory_placed`, first factory placed |
+| 46:41 | Dwelling, then mine and factory with cycle arrows; console hidden | – | `CH02_SEE_108FACTORY` | `story_factory_placed`, first factory placed |
+| 46:47 | Thronglet | `We anticipate with eagerness our next steps.` | `CH02_SEE_108FACTORY` | `story_factory_placed`, first factory placed |
 | 47:12 | Thronglet | `Do you have any questions for us?` | `CH02_S03_010INT1` | `learn_self`, beat `questions` (first factory) |
 | 47:53 | The creator's portrait | `This software was authored by "Colin Ritman"` | `CH02_S03_010INT1` | `learn_self`, beat `questions` (first factory) |
 | 47:58 | `TUCKERSOFT` | `This software was produced by a company called Tuckersoft` | `CH02_S03_010INT1` | `learn_self`, beat `questions` (first factory) |

@@ -238,9 +238,17 @@ func sync_gaze() -> void:
 		_set_tap_prompt(false)
 		return
 	var event := str(sim.modal.event)
-	if bool(sim.modal.get("scene", false)) and not bool(sim.modal.get("console_on", false)):
+	var scene_on := bool(sim.modal.get("scene", false))
+	var console_on := bool(sim.modal.get("console_on", false))
+	var panel_on := bool(sim.modal.get("panel_on", false))
+	if scene_on and not console_on and not panel_on:
 		host.gaze_panel.visible = false
+		if host.gaze_log != null:
+			host.gaze_log.visible = false
+		if host.gaze_box != null:
+			host.gaze_box.visible = false
 		_set_tap_prompt(false)
+		_sync_story_panel(false, {})
 		return
 	var seq := int(sim.modal.get("seq", 1))
 	if event != host.shown_event or seq != host.shown_seq:
@@ -355,8 +363,11 @@ func sync_gaze() -> void:
 		"seq": int(sim.modal.get("seq", 1)),
 	}
 	var event_now := str(sim.modal.get("event", ""))
-	var panel_on := bool(sim.modal.get("panel_on", false))
-	var panel_talk: bool = panel_on or CinematicTalkSteps.talk_uses_panel_id(event_now)
+	var panel_on_now := bool(sim.modal.get("panel_on", false))
+	var scene_talk := bool(sim.modal.get("scene", false))
+	var panel_talk: bool = (
+		panel_on_now or (not scene_talk and CinematicTalkSteps.talk_uses_panel_id(event_now))
+	)
 	var use_panel: bool = sim.part_two and panel_talk and not sim.modal.is_empty()
 	var panel_now: Dictionary = {}
 	if sim.modal.has("panel") and sim.modal.panel is Dictionary:
@@ -370,6 +381,13 @@ func sync_gaze() -> void:
 			if scene_clip != "":
 				panel_now["clip"] = scene_clip
 	_sync_story_panel(use_panel, panel_now)
+	var show_console: bool = (
+		not bool(sim.modal.get("scene", false)) or bool(sim.modal.get("console_on", false))
+	)
+	if host.gaze_log != null:
+		host.gaze_log.visible = show_console
+	if host.gaze_box != null and not show_console:
+		host.gaze_box.visible = false
 	if host.console_line != "" and host.gaze_text.get_line_count() > 0:
 		host.gaze_text.scroll_to_line(host.gaze_text.get_line_count() - 1)
 
@@ -546,7 +564,10 @@ func layout_console() -> void:
 	var event_now := str(sim.modal.get("event", ""))
 	var panel_on := bool(sim.modal.get("panel_on", false))
 	var wood_talk: bool = not sim.part_two or event_now == "unlock_market"
-	var panel_talk: bool = panel_on or CinematicTalkSteps.talk_uses_panel_id(event_now)
+	var scene_talk := bool(sim.modal.get("scene", false))
+	var panel_talk: bool = (
+		panel_on or (not scene_talk and CinematicTalkSteps.talk_uses_panel_id(event_now))
+	)
 	var part_two: bool = sim.part_two and not wood_talk and not sim.modal.is_empty()
 	var kind := "panel" if part_two else "split"
 	if host.story_panel != null:

@@ -202,6 +202,44 @@ func _run() -> void:
 		int(cfg.sequences["story_dwelling_placed"].get("cast", 0)) == 1, "first dwelling cast is 1"
 	)
 	_check(
+		(
+			CinematicTalkSteps.steps_for("story_factory_placed").size()
+			== CinematicTalkSteps.story_factory_placed_steps().size()
+		),
+		"story_factory_placed has the authored step list"
+	)
+	_check(
+		(
+			CinematicTalkSteps.story_factory_placed_steps()
+			!= CinematicTalkSteps.panel_talk_steps("story_factory_placed")
+		),
+		"story_factory_placed does not reuse the generated panel-talk list"
+	)
+	var factory_play: Array = CinematicLabTune.play_steps("story_factory_placed")
+	var factory_cycle_cue := false
+	var factory_console_off := false
+	var factory_fresh := false
+	for raw_step in factory_play:
+		if typeof(raw_step) != TYPE_DICTIONARY:
+			continue
+		var factory_step: Dictionary = raw_step
+		if (
+			str(factory_step.get("type", "")) == "panel"
+			and str(factory_step.get("scene", "")) == "factory_cycle"
+		):
+			factory_cycle_cue = true
+		if (
+			str(factory_step.get("type", "")) == "console"
+			and factory_step.has("on")
+			and not bool(factory_step.get("on", true))
+		):
+			factory_console_off = true
+		if str(factory_step.get("type", "")) == "line" and bool(factory_step.get("fresh", false)):
+			factory_fresh = true
+	_check(factory_cycle_cue, "play keeps the factory_cycle panel cue")
+	_check(factory_console_off, "play keeps the silent factory console step")
+	_check(factory_fresh, "play keeps the last factory line on a fresh console page")
+	_check(
 		not CinematicTalkSteps.talk_uses_panel_id("unlock_mine2"),
 		"mine II buy opens no picture-panel talk"
 	)

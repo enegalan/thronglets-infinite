@@ -1998,9 +1998,115 @@ static func story_mine_placed_steps() -> Array:
 	return panel_talk_steps("story_mine_placed")
 
 
-## First factory placed: picture-panel steps built from that talk's tree.
+## First factory placed: thronglet lines, then the silent building cycle, then the last line.
 static func story_factory_placed_steps() -> Array:
-	return panel_talk_steps("story_factory_placed")
+	return [
+		{"type": "panel", "dur": Constants.PANEL_TALK_OPEN_DUR, "on": true},
+		{
+			"type": "clip",
+			"clip": "ThrongA_Happy",
+			"dur": Constants.PANEL_TALK_CLIP_DUR,
+			"who": 0,
+			"tracks": [{"who": 0, "clip": "ThrongA_Happy"}]
+		},
+		{"type": "console", "dur": Constants.PANEL_TALK_CONSOLE_DUR},
+		{
+			"type": "line",
+			"cps": Constants.DEFAULT_LINE_CPS,
+			"dur": Constants.DEFAULT_LINE_HOLD,
+			"node": "n0"
+		},
+		{
+			"type": "clip",
+			"clip": "ThrongA_Talk",
+			"dur": Constants.PANEL_TALK_CLIP_DUR,
+			"who": 0,
+			"tracks": [{"who": 0, "clip": "ThrongA_Talk"}]
+		},
+		{
+			"type": "line",
+			"cps": Constants.DEFAULT_LINE_CPS,
+			"dur": Constants.DEFAULT_LINE_HOLD,
+			"node": "n0"
+		},
+		{
+			"type": "clip",
+			"clip": "ThrongA_Sad",
+			"dur": Constants.PANEL_TALK_CLIP_DUR,
+			"who": 0,
+			"tracks": [{"who": 0, "clip": "ThrongA_Sad"}]
+		},
+		{
+			"type": "line",
+			"cps": Constants.DEFAULT_LINE_CPS,
+			"dur": Constants.DEFAULT_LINE_HOLD,
+			"node": "n0"
+		},
+		{
+			"type": "clip",
+			"clip": "ThrongA_Sad",
+			"dur": Constants.PANEL_TALK_CLIP_DUR,
+			"who": 0,
+			"tracks": [{"who": 0, "clip": "ThrongA_Sad"}]
+		},
+		{
+			"type": "line",
+			"cps": Constants.DEFAULT_LINE_CPS,
+			"dur": Constants.DEFAULT_LINE_HOLD,
+			"node": "n0"
+		},
+		{
+			"type": "clip",
+			"clip": "ThrongA_Happy",
+			"dur": Constants.PANEL_TALK_CLIP_DUR,
+			"who": 0,
+			"tracks": [{"who": 0, "clip": "ThrongA_Happy"}]
+		},
+		{
+			"type": "panel",
+			"dur": Constants.FACTORY_PLACED_DWELL_HOLD,
+			"on": true,
+			"clip": "ThrongA_Happy",
+			"scene": "factory_cycle",
+			"layout": "cycle",
+			"shown": 1
+		},
+		{"type": "console", "dur": 0.2, "on": false},
+		{
+			"type": "panel",
+			"dur": 0.05,
+			"on": true,
+			"clip": "ThrongA_Happy",
+			"scene": "factory_cycle",
+			"layout": "cycle",
+			"one_by_one": true
+		},
+		{"type": "wait", "dur": Constants.CHAIN_STEP * 5.0 + Constants.FACTORY_PLACED_CYCLE_HOLD},
+		{"type": "panel", "dur": Constants.FACTORY_PLACED_CLOSE_HOLD, "on": false},
+		{"type": "panel", "dur": Constants.PANEL_TALK_OPEN_DUR, "on": true},
+		{
+			"type": "clip",
+			"clip": "ThrongA_Talk",
+			"dur": Constants.PANEL_TALK_CLIP_DUR,
+			"who": 0,
+			"tracks": [{"who": 0, "clip": "ThrongA_Talk"}]
+		},
+		{"type": "console", "dur": 0.0},
+		{
+			"type": "line",
+			"cps": Constants.DEFAULT_LINE_CPS,
+			"dur": Constants.DEFAULT_LINE_HOLD,
+			"node": "n0",
+			"fresh": true
+		},
+		{
+			"type": "clip",
+			"clip": "ThrongA_Happy",
+			"dur": 0.4,
+			"who": 0,
+			"tracks": [{"who": 0, "clip": "ThrongA_Happy"}]
+		},
+	]
 
 
 ## First theatre placed: picture-panel steps built from that talk's tree.

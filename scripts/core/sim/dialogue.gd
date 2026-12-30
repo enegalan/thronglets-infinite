@@ -1070,15 +1070,27 @@ func _scene_enter() -> void:
 			sim.modal["frame_on"] = bool(step.get("on", true))
 			sim.modal["phase"] = "frame"
 		"panel":
-			sim.modal["panel_on"] = bool(step.get("on", true))
+			var panel_up := bool(step.get("on", true))
+			sim.modal["panel_on"] = panel_up
 			sim.modal["frame_on"] = false
 			sim.modal["phase"] = "panel"
+			if not panel_up:
+				sim.modal.erase("panel")
+			else:
+				var cue := {}
+				for key in ["clip", "scene", "one_by_one", "shown", "live", "props", "layout"]:
+					if step.has(key):
+						cue[key] = step[key]
+				if cue.is_empty():
+					sim.modal.erase("panel")
+				else:
+					sim.modal["panel"] = cue
 		"sign":
 			sim.modal["console_on"] = true
 			sim.modal["sign"] = str(step.get("text", "")).strip_edges()
 			sim.modal["phase"] = "sign"
 		"console":
-			sim.modal["console_on"] = true
+			sim.modal["console_on"] = bool(step.get("on", true))
 			sim.modal["phase"] = "console"
 			if float(step.get("dur", 0.0)) <= 0.0:
 				_scene_advance()
@@ -1540,6 +1552,8 @@ func _scene_show_next_line() -> void:
 		_scene_advance()
 		return
 	var log: Array = sim.modal.log if sim.modal.log is Array else []
+	if bool(step.get("fresh", false)):
+		log = []
 	log.append(str(pending.pop_front()))
 	sim.modal["log"] = log
 	sim.modal["pending"] = pending

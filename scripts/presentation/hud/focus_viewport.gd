@@ -136,7 +136,11 @@ func sync_focus(delta: float) -> void:
 	var event = str(sim.modal.get("event", "")) if not sim.modal.is_empty() else ""
 	var talk: bool = is_talk()
 	var scene_on := bool(sim.modal.get("scene", false)) if not sim.modal.is_empty() else false
-	var scene_intro: bool = scene_on and not bool(sim.modal.get("console_on", false))
+	var scene_intro: bool = (
+		scene_on
+		and not bool(sim.modal.get("console_on", false))
+		and not bool(sim.modal.get("panel_on", false))
+	)
 	var talk_console: bool = talk and not scene_intro
 	## Picture-panel talks hide the wood frame. The market talk keeps it.
 	var wood_talk: bool = not sim.part_two or event == "unlock_market"
