@@ -1022,6 +1022,18 @@ func _story_panel_shot_list() -> Array:
 			"log": ["> flickering in and out of existence…"],
 			"frames": 6,
 		},
+		{
+			"id": "factory_cycle",
+			"panel":
+			{
+				"clip": "ThrongA_Happy",
+				"scene": "factory_cycle",
+				"layout": "cycle",
+				"one_by_one": true
+			},
+			"log": ["> You have helped us form a complete loop of energy extraction."],
+			"frames": 10,
+		},
 	]
 
 
@@ -1057,6 +1069,8 @@ func _open_story_panel_shot() -> void:
 		main.story_panel._chain_t = 0.0
 		main.story_panel._radius_shown = 0
 		main.story_panel._radius_t = 0.0
+		main.story_panel._cycle_shown = 0
+		main.story_panel._cycle_t = 0.0
 		main.story_panel._scene_t = 0.0
 		# Skip the open wipe on every beat; only the dedicated open_line shot plays it.
 		main.story_panel._open = true

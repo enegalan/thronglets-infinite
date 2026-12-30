@@ -39,6 +39,15 @@ func _run() -> void:
 		"story_dim": main.get_node_or_null("UI/StoryPanelWorldDim"),
 		"story_corpse": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Corpse"),
 		"story_blood": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Blood"),
+		"story_cycle": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Cycle"),
+		"story_cycle_dwell": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Cycle/Dwell"),
+		"story_cycle_mine": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Cycle/Mine"),
+		"story_cycle_factory":
+		main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Cycle/Factory"),
+		"story_cycle_throng":
+		main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Layouts/ThrongCycle"),
+		"story_cycle_down":
+		main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Cycle/ArrowDown"),
 		"building_card": main.world_marks_ui.bld_card if main.world_marks_ui else null,
 		"agent_task_row": main.get_node_or_null("UI/Root/AgentTaskPanel/body/TaskRowFood"),
 		"game_over_panel": main.get_node_or_null("UI/Root/PauseMenu/GameOverPanel"),
