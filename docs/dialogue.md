@@ -10,7 +10,6 @@ Story order, talks, and the cinematic lab are in [`.agents/skills/story-dialogue
 | --- | --- |
 | `data/dialogue/lines.json` | Named string tables. `LineBook` loads `tables`. |
 | `data/dialogue/trees/<id>.json` | One talk tree. |
-| `data/dialogue/trees/_index.json` | Tree ids, original extract id, status, part splits. |
 | `data/dialogue/goals/<id>.json` | One campaign HUD goal. |
 | `data/dialogue/goals/_index.json` | Goal ids in HUD priority order. First match wins. |
 | `data/dialogue/profanity.txt` | Banned player names. |
@@ -102,9 +101,7 @@ Node `choices[]`:
 
 A node with no choices ends the talk after its lines.
 
-To add a tree: write `data/dialogue/trees/<id>.json`, add the id to `trees/_index.json`, point `Constants.GAZE` at it, and open it from a story beat or gaze event. Keep `_index.json` in sync.
-
-`trees/_index.json` lists `tables` (`id`, `source`, `status`, extract counts), `skipped`, and `parts` for trees split across files.
+To add a tree: write `data/dialogue/trees/<id>.json`, point `Constants.GAZE` at it, and open it from a story beat or gaze event. `DialogueBook` loads every `.json` in that folder.
 
 ## HUD goals
 

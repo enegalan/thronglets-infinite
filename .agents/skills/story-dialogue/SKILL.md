@@ -33,7 +33,7 @@ A tree has `id` and `nodes`. A node has `lines` (`text`, `who`, optional `hold`,
 - Glyphs in lines are `{heart}`, `{bug}`, `{gem}`, … from `Constants.BARK_GLYPH` and `Constants.TALK_GLYPH`.
 - A `"learn"` on a choice calls `sim.discoveries.learn`.
 
-Keep `_index.json` in sync when adding a tree id.
+`DialogueBook` loads every `data/dialogue/trees/<id>.json`. Point `Constants.GAZE` at the new tree id.
 
 ## HUD goals
 

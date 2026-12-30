@@ -5,14 +5,10 @@ extends RefCounted
 const Catalog := preload("res://scripts/data/catalog.gd")
 ## Folder holding branching dialogue tree JSON files.
 const TREE_DIR := "res://data/dialogue/trees"
-## Manifest listing discoverable dialogue tree ids.
-const INDEX_PATH := "res://data/dialogue/trees/_index.json"
 
 ## Loaded dialogue tree dictionaries keyed by tree id.
 static var trees := {}
-## Parsed _index.json metadata for dialogue assets.
-static var index := {}
-## True after dialogue trees and index have been scanned.
+## True after dialogue trees have been scanned.
 static var ready := false
 ## Tree ids eligible for ambient popup dialogue rotation.
 static var ambient_ids: Array = []
@@ -53,19 +49,14 @@ static func ensure() -> void:
 		return
 	ready = true
 	trees = {}
-	index = {}
 	ambient_ids = []
-	if FileAccess.file_exists(INDEX_PATH):
-		var raw = JSON.parse_string(FileAccess.get_file_as_string(INDEX_PATH))
-		if typeof(raw) == TYPE_DICTIONARY:
-			index = raw
 	var dir := DirAccess.open(TREE_DIR)
 	if dir == null:
 		return
 	dir.list_dir_begin()
 	var name := dir.get_next()
 	while name != "":
-		if not dir.current_is_dir() and name.ends_with(".json") and name != "_index.json":
+		if not dir.current_is_dir() and name.ends_with(".json"):
 			var path := TREE_DIR + "/" + name
 			var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 			if typeof(parsed) == TYPE_DICTIONARY and str(parsed.get("id", "")) != "":
