@@ -62,6 +62,7 @@ const STEP_LABELS := {
 	"choices": "opciones",
 	"choice": "opción",
 	"wait": "espera",
+	"rise": "subida",
 	"sign": "cartel",
 	"panel": "panel",
 }

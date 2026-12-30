@@ -9,6 +9,7 @@ const ThrongAnimFrames := preload("res://scripts/presentation/anim/throng_anim_f
 const DrawContext := preload("res://scripts/presentation/world/draw_context.gd")
 const IsoDraw := preload("res://scripts/presentation/world/iso_draw.gd")
 const WorldDrawer := preload("res://scripts/presentation/world/world_drawer.gd")
+const MonolithProp := preload("res://scripts/presentation/props/monolith_prop.gd")
 
 ## Items that keep a shadow while resting on the ground. Every other item casts one only
 ## while airborne (a log flying out of a chop, a dropped bone).
@@ -919,6 +920,7 @@ func sync() -> void:
 	drawer.paint_props(draws)
 	drawer.write_void_draws(void_back_draws)
 	drawer.write_shadow_draws(shadow_draws)
+	_sync_focus_monoliths(time_pre)
 
 
 ## Caches default crowd animation frames once.
@@ -1118,11 +1120,48 @@ func push_corpse_blood(
 	)
 
 
+## Draws the rising monolith inside the wood-frame hole.
+func _sync_focus_monoliths(t: float) -> void:
+	var sim: ThrongletSim = ThrongletSimServer
+	var show := (
+		host.focus_root != null
+		and not sim.modal.is_empty()
+		and str(sim.modal.get("event", "")) == "monolith_appear"
+	)
+	var seen := {}
+	if show:
+		for feat in sim.features:
+			if feat.dead or int(feat.kind) != Catalog.FEAT_MONOLITH:
+				continue
+			var id := int(feat.id)
+			seen[id] = true
+			var world_pos := (
+				Vector2(float(feat.x), float(feat.y))
+				+ Catalog.feature_draw_off(Catalog.FEAT_MONOLITH)
+			)
+			var node: Node2D = host._focus_monoliths.get(id)
+			if node == null:
+				node = MonolithProp.new()
+				host.focus_root.add_child(node)
+				host._focus_monoliths[id] = node
+			node.position = cam_rig.to_iso(world_pos)
+			node.visible = true
+			if node.has_method("sync_state"):
+				node.sync_state(feat, t)
+	for id in host._focus_monoliths.keys():
+		if seen.has(id):
+			continue
+		var node: Node2D = host._focus_monoliths[id]
+		if node != null and is_instance_valid(node):
+			node.queue_free()
+		host._focus_monoliths.erase(id)
+
+
 ## Creates or updates a monolith prop node.
 func sync_monolith(id: int, world_pos: Vector2, feat: Dictionary, t: float) -> void:
 	var node: Node2D = host._monoliths.get(id)
 	if node == null:
-		node = (load("res://scripts/presentation/props/monolith_prop.gd") as GDScript).new()
+		node = MonolithProp.new()
 		host.world_layer.add_child(node)
 		host._monoliths[id] = node
 	node.position = cam_rig.to_iso(world_pos)

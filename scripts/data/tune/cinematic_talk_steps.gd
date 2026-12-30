@@ -431,6 +431,8 @@ static func steps_for(id: String) -> Array:
 			return hello_steps()
 		"what_is_care":
 			return care_steps()
+		"monolith_appear":
+			return monolith_appear_steps()
 		"story_monolith":
 			return monolith_steps()
 		"story_bug_hint":
@@ -500,6 +502,8 @@ static func cast_for(id: String) -> int:
 			return Constants.CARE_CAST
 		"unlock_market":
 			return Constants.MARKET_TALK_CAST
+		"monolith_appear":
+			return Constants.MONOLITH_APPEAR_CAST
 		"story_hello", "story_monolith", "story_bug_hint", "story_no_lumber", "story_careful":
 			return Constants.WOOD_TALK_CAST
 		_:
@@ -543,6 +547,8 @@ static func func_name(id: String) -> String:
 			return "hello_steps"
 		"what_is_care":
 			return "care_steps"
+		"monolith_appear":
+			return "monolith_appear_steps"
 		"story_monolith":
 			return "monolith_steps"
 		"story_bug_hint":
@@ -717,6 +723,49 @@ static func care_steps() -> Array:
 		{"type": "line", "cps": 17.0, "dur": 3.2, "node": "n_surv"},
 		{"type": "line", "cps": 17.0, "dur": 3.2, "node": "n_surv"},
 		{"type": "choices"},
+	]
+
+
+## Monolith rise: wood frame, gather, the stone comes up, no console.
+static func monolith_appear_steps() -> Array:
+	return [
+		{"type": "frame", "dur": 0.5, "on": true},
+		{
+			"type": "clip",
+			"clip": "ThrongA_Sad",
+			"dur": 1.6,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "ThrongA_Sad", "dest": [-40.0, 8.0], "face": "right"},
+				{"who": 1, "clip": "ThrongA_Sad", "dest": [40.0, 8.0], "face": "left"},
+				{"who": 2, "clip": "ThrongA_Sad", "dest": [-24.0, 28.0], "face": "up"},
+				{"who": 3, "clip": "ThrongA_Sad", "dest": [24.0, 28.0], "face": "up"},
+				{"who": 4, "clip": "ThrongA_Sad", "dest": [-48.0, -8.0], "face": "right"},
+				{"who": 5, "clip": "ThrongA_Sad", "dest": [48.0, -8.0], "face": "left"},
+				{"who": 6, "clip": "ThrongA_Sad", "dest": [-16.0, -28.0], "face": "down"},
+				{"who": 7, "clip": "ThrongA_Sad", "dest": [16.0, -28.0], "face": "down"}
+			]
+		},
+		{
+			"type": "clip",
+			"clip": "ThrongA_PuppyDogEyes",
+			"dur": 0.35,
+			"who": 0,
+			"tracks":
+			[
+				{"who": 0, "clip": "ThrongA_PuppyDogEyes", "face": "right"},
+				{"who": 1, "clip": "ThrongA_PuppyDogEyes", "face": "left"},
+				{"who": 2, "clip": "ThrongA_PuppyDogEyes", "face": "up"},
+				{"who": 3, "clip": "ThrongA_PuppyDogEyes", "face": "up"},
+				{"who": 4, "clip": "ThrongA_PuppyDogEyes", "face": "right"},
+				{"who": 5, "clip": "ThrongA_PuppyDogEyes", "face": "left"},
+				{"who": 6, "clip": "ThrongA_PuppyDogEyes", "face": "down"},
+				{"who": 7, "clip": "ThrongA_PuppyDogEyes", "face": "down"}
+			]
+		},
+		{"type": "rise", "dur": 2.2},
+		{"type": "frame", "dur": 0.45, "on": false}
 	]
 
 

@@ -11,7 +11,17 @@ const PREVIEW_ID := "_lab_preview"
 const HELLO_ID := "story_hello"
 ## Step kinds a scene can hold.
 const STEP_TYPES := [
-	"clip", "glitch", "frame", "console", "line", "choices", "choice", "wait", "sign", "panel"
+	"clip",
+	"glitch",
+	"frame",
+	"console",
+	"line",
+	"choices",
+	"choice",
+	"wait",
+	"rise",
+	"sign",
+	"panel"
 ]
 ## Code defaults, or the lab draft while LAB ESCENA is open. Empty until reload_live().
 static var live: Dictionary = {}
@@ -42,6 +52,7 @@ const SEED_DOCS := {
 	"_probe_move": "Probe-only: speaker walks a short beat move then holds.",
 	"story_hello":
 	"Hello: glitch, wood frame, subject still, joiners walk in on clip dests, talk clips, console.",
+	"monolith_appear": "Monolith rise: wood frame, gather around the stone, no console.",
 	"story_dwelling_placed":
 	"First dwelling: picture panel, talk, dwelling, gem with down mark, then talk.",
 }
@@ -88,7 +99,7 @@ static func from_code() -> Dictionary:
 
 
 ## Gaze events that open a story talk: beats, nags, first-placed buildings, unlock
-## talks, and the other picture-panel talks that have a tree.
+## talks, picture-panel talks that have a tree, and GAZE scenes with authored steps.
 static func talk_events() -> Array:
 	var seen := {}
 	var out: Array = []
@@ -104,11 +115,16 @@ static func talk_events() -> Array:
 	for event in Constants.GAZE.keys():
 		if CinematicTalkSteps.talk_uses_panel_id(str(event)):
 			_add_talk(out, seen, str(event))
+	for event in Constants.GAZE.keys():
+		if not CinematicTalkSteps.steps_for(str(event)).is_empty():
+			_add_talk(out, seen, str(event))
 	return out
 
 
 static func _add_talk(out: Array, seen: Dictionary, event: String) -> void:
-	if not _has_tree(event):
+	if event == "" or not Constants.GAZE.has(event):
+		return
+	if not _has_tree(event) and CinematicTalkSteps.steps_for(event).is_empty():
 		return
 	_add_event(out, seen, event)
 
@@ -613,6 +629,8 @@ static func _normalize_beat(raw: Dictionary) -> Dictionary:
 			if choice_node != "":
 				choice["node"] = choice_node
 			return choice
+		"rise":
+			return {"type": "rise", "dur": float(raw.get("dur", 2.2))}
 		_:
 			return {"type": "wait", "dur": float(raw.get("dur", 1.0))}
 

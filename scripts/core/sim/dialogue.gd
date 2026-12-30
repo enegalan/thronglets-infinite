@@ -28,7 +28,7 @@ func tick(delta: float) -> void:
 	var step := _scene_step()
 	var kind := str(step.get("type", ""))
 	match kind:
-		"glitch", "frame", "console", "wait", "panel", "sign":
+		"glitch", "frame", "console", "wait", "rise", "panel", "sign":
 			if held >= float(step.get("dur", 0.0)):
 				if kind == "sign":
 					sim.modal.erase("sign")
@@ -1025,7 +1025,6 @@ func _begin_scene(event: String, rows: Array) -> void:
 	if subject_i >= 0 and subject_i < cast_ids.size():
 		subject = int(cast_ids[subject_i])
 	sim.modal["frame_subject"] = subject
-	_fit_scene_stage(event, subject)
 	var frame_at := _talk_frame_at(event)
 	if frame_at != Vector2.INF:
 		sim.modal["frame_at"] = frame_at
@@ -1033,6 +1032,7 @@ func _begin_scene(event: String, rows: Array) -> void:
 		sim.spatial.explore_rect(
 			Rect2(frame_at - Vector2(span, span), Vector2(span * 2.0, span * 2.0))
 		)
+	_fit_scene_stage(event, subject)
 	sim.sfx_queue.append("talk")
 	_scene_enter()
 
@@ -1097,6 +1097,9 @@ func _scene_enter() -> void:
 			_scene_enter_choice(step)
 		"wait":
 			sim.modal["phase"] = "wait"
+		"rise":
+			sim.modal["phase"] = "rise"
+			_begin_monolith_rise()
 		"clip":
 			sim.modal["phase"] = "clip"
 			_scene_play_clip(step)
@@ -1164,8 +1167,24 @@ func _scene_resolve_clip(step: Dictionary) -> Dictionary:
 	return beat
 
 
+## World origin clip dests offset from: the boxed point, or the staged subject.
+func _scene_dest_origin() -> Vector2:
+	var framed: Variant = sim.modal.get("frame_at", Vector2.INF)
+	if framed is Vector2 and framed != Vector2.INF:
+		return framed
+	var subject := int(sim.modal.get("frame_subject", -1))
+	if subject >= 0 and subject < sim.slot_count:
+		return Vector2(sim.pos_x[subject], sim.pos_y[subject])
+	return Vector2.ZERO
+
+
 ## Moves the subject onto land that can hold every dest of [param event].
 func _fit_scene_stage(event: String, subject: int) -> void:
+	if sim.modal.has("frame_at"):
+		var framed: Variant = sim.modal.get("frame_at")
+		if framed is Vector2:
+			_explore_scene_origin(framed)
+			return
 	if subject < 0 or subject >= sim.slot_count:
 		return
 	var dests := _scene_dest_offs(event)
@@ -1304,10 +1323,7 @@ func _scene_bind_dest(track: Dictionary, slot: int) -> void:
 	if typeof(dest_raw) != TYPE_ARRAY or (dest_raw as Array).size() < 2:
 		return
 	var dest := Vector2(float(dest_raw[0]), float(dest_raw[1]))
-	var subject := int(sim.modal.get("frame_subject", -1))
-	var origin := Vector2.ZERO
-	if subject >= 0 and subject < sim.slot_count:
-		origin = Vector2(sim.pos_x[subject], sim.pos_y[subject])
+	var origin := _scene_dest_origin()
 	var here := Vector2.ZERO
 	if slot >= 0 and slot < sim.slot_count:
 		here = Vector2(sim.pos_x[slot], sim.pos_y[slot])
@@ -1333,10 +1349,7 @@ func _scene_place_dests(step: Dictionary) -> void:
 	var tracks_raw: Variant = beat.get("tracks", [])
 	if typeof(tracks_raw) != TYPE_ARRAY:
 		return
-	var subject := int(sim.modal.get("frame_subject", -1))
-	var origin := Vector2.ZERO
-	if subject >= 0 and subject < sim.slot_count:
-		origin = Vector2(sim.pos_x[subject], sim.pos_y[subject])
+	var origin := _scene_dest_origin()
 	for item in tracks_raw:
 		if typeof(item) != TYPE_DICTIONARY:
 			continue
@@ -1652,6 +1665,9 @@ func _scene_jump_node_line() -> bool:
 
 ## Shows choices, or the last-reply ack, once every queued line has typed.
 func _scene_finish_lines() -> void:
+	if str(sim.modal.get("event", "")) == "monolith_appear":
+		_end_monolith_appear()
+		return
 	sim.modal["pending"] = []
 	sim.modal.erase("waiting_tap")
 	sim.modal.erase("line_fallback")
@@ -1810,6 +1826,8 @@ func _talk_focus() -> Vector2:
 
 ## World point the wood frame boxes, or INF when the talk follows the cast.
 func _talk_frame_at(event: String) -> Vector2:
+	if event == "monolith_appear":
+		return _live_monolith()
 	if event == "unlock_market":
 		for b in sim.buildings:
 			if not b.dead and int(b.kind) == Catalog.BLD_MARKET:
@@ -2253,17 +2271,12 @@ func _ensure_monolith(tier: int) -> void:
 	var feat := _place_monolith(tier)
 	if feat.is_empty():
 		return
-	var x := float(feat.x)
-	var y := float(feat.y)
 	sim.monolith_tier_spawned[tier] = true
 	feat.spawn_progress = 0.0
 	feat.spawn_dur = Constants.MONOLITH_SPAWN_DUR
 	feat.age = 0.0
 	feat.triggered = false
 	feat.particle_t = 0.0
-	sim.sfx_queue.append("monolith_in")
-	sim.sfx_queue.append("monolith_reveal")
-	sim.glitch_t = maxf(sim.glitch_t, Constants.MONOLITH_APPEAR_GLITCH_T)
 	# Cinematic reveal so the player doesn't miss it.
 	if (
 		not sim.testing
@@ -2272,23 +2285,41 @@ func _ensure_monolith(tier: int) -> void:
 		and bool(sim.unlocks.get("monolith_reveal_cinematic", true))
 	):
 		sim.unlocks["monolith_reveal_cinematic"] = false
-		var lines: Array = LineBook.lines_for("monolith_appear")
-		if lines.is_empty():
-			lines = ["Un monolito emerge del suelo..."]
+		feat.rising = false
 		sim.modal = {
 			"event": "monolith_appear",
 			"action": {},
-			"lines": lines,
-			"line": 0,
-			"log": ["> " + str(lines[0])],
-			"seq": 1,
 			"tree": "",
 			"node": "",
-			"focus_x": x,
-			"focus_y": y,
 		}
-		sim.frozen = true
-		_begin_gaze()
+		_begin_scene("monolith_appear", [])
+		return
+	sim.sfx_queue.append("monolith_in")
+	sim.sfx_queue.append("monolith_reveal")
+	sim.glitch_t = maxf(sim.glitch_t, Constants.MONOLITH_APPEAR_GLITCH_T)
+
+
+## Starts the rise once the gather clip has finished.
+func _begin_monolith_rise() -> void:
+	if bool(sim.modal.get("rising", false)):
+		return
+	sim.modal["rising"] = true
+	sim.sfx_queue.append("monolith_in")
+	sim.sfx_queue.append("monolith_reveal")
+	sim.glitch_t = maxf(sim.glitch_t, Constants.MONOLITH_APPEAR_GLITCH_T)
+	for feat in sim.features:
+		if feat.dead or int(feat.kind) != Catalog.FEAT_MONOLITH:
+			continue
+		feat.rising = true
+
+
+## Closes the rise cinematic and returns the colony to play.
+func _end_monolith_appear() -> void:
+	sim.modal = {}
+	sim.frozen = false
+	_clear_scene_clip()
+	_restore_gaze()
+	_open_next_talk()
 
 
 ## Places a monolith on the preferred tile, the fallback, or a nearby free cell.

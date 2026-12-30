@@ -43,6 +43,7 @@ func _run() -> void:
 	_check_nags(sim)
 	_check_monolith_crowd(sim)
 	_check_monolith_talk_after_touch(sim)
+	_check_monolith_appear_cinematic(sim)
 	_check_walk(sim)
 	_check_save(sim)
 	_check_last_reply(sim)
@@ -501,6 +502,8 @@ func _check_monolith_talk_after_touch(sim) -> void:
 	sim.dialogue._ensure_monolith(1)
 	if sim.glitch_t <= 0.0:
 		errors.append("monolith appear did not glitch the screen")
+	if str(sim.modal.get("event", "")) == "monolith_appear":
+		errors.append("testing opened the monolith appear cinematic")
 	sim.story.tick(1.0)
 	if sim.story.beat_id() != "bug":
 		errors.append(
@@ -529,6 +532,52 @@ func _check_monolith_talk_after_touch(sim) -> void:
 	_clear(sim)
 	sim.unlocks["bug"] = false
 	sim.story.reset()
+
+
+## Play opens the rise as a wood-frame scene with no console, then returns to play.
+func _check_monolith_appear_cinematic(sim) -> void:
+	_clear(sim)
+	sim.testing = false
+	sim.unlocks["bug"] = false
+	sim.unlocks["monolith_reveal_cinematic"] = true
+	sim.glitch_t = 0.0
+	for feat in sim.features:
+		if not feat.dead and int(feat.kind) == Catalog.FEAT_MONOLITH:
+			sim.world_entities._kill_feature(feat)
+	sim.monolith_tier_spawned.clear()
+	sim.dialogue._ensure_monolith(1)
+	if str(sim.modal.get("event", "")) != "monolith_appear":
+		errors.append("monolith appear cinematic did not open (%s)" % sim.modal.get("event", ""))
+		sim.testing = true
+		_clear(sim)
+		return
+	if not bool(sim.modal.get("scene", false)):
+		errors.append("monolith appear did not start a scene")
+	if sim.modal.has("lines") or bool(sim.modal.get("console_on", false)):
+		errors.append("monolith appear opened a console")
+	var guard := 0
+	while not sim.modal.is_empty() and guard < 400:
+		sim.cinematic_seq.tick(0.05)
+		sim.dialogue.tick(0.05)
+		sim.world_tick._tick_monoliths(0.05)
+		guard += 1
+	if not sim.modal.is_empty():
+		errors.append("monolith appear cinematic did not close")
+	if sim.frozen:
+		errors.append("monolith appear left the colony frozen")
+	var risen := false
+	for feat in sim.features:
+		if (
+			not feat.dead
+			and int(feat.kind) == Catalog.FEAT_MONOLITH
+			and float(feat.get("spawn_progress", 0.0)) >= 1.0
+		):
+			risen = true
+			break
+	if not risen:
+		errors.append("monolith did not finish rising after the appear cinematic")
+	sim.testing = true
+	_clear(sim)
 
 
 ## Walks every beat from the first: nothing opens before its condition, then its talk

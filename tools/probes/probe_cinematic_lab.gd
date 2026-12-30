@@ -40,6 +40,20 @@ func _run() -> void:
 	_check(cfg.has("beats"), "from_code has story beats")
 	_check(cfg.sequences.has("tutorial_ask"), "from_code has tutorial_ask")
 	_check(cfg.sequences.has(CinematicLabTune.HELLO_ID), "from_code has story_hello")
+	_check(cfg.sequences.has("monolith_appear"), "from_code has monolith_appear")
+	_check(
+		(
+			CinematicLabTune.play_steps("monolith_appear").size()
+			== CinematicTalkSteps.monolith_appear_steps().size()
+		),
+		"play reads monolith_appear from code"
+	)
+	var play_appear_rise := false
+	for step in CinematicLabTune.play_steps("monolith_appear"):
+		if typeof(step) == TYPE_DICTIONARY and str(step.get("type", "")) == "rise":
+			play_appear_rise = true
+			break
+	_check(play_appear_rise, "play keeps the monolith appear rise step")
 	var hello: Array = CinematicLabTune.beats_of(cfg, CinematicLabTune.HELLO_ID)
 	var hello_n := CinematicTalkSteps.hello_steps().size()
 	_check(hello.size() == hello_n, "story_hello has the authored step list")
@@ -118,6 +132,11 @@ func _run() -> void:
 	)
 	_check(CinematicLabTune.talk_events().has("unlock_pickaxe"), "talk_events has unlock_pickaxe")
 	_check(CinematicLabTune.talk_events().has("neglect"), "talk_events has neglect")
+	_check(CinematicLabTune.talk_events().has("monolith_appear"), "talk_events has monolith_appear")
+	_check(
+		not CinematicLabTune.talk_events().has("unlock_axe"),
+		"talk_events skips treeless unlock cards"
+	)
 	_check(cfg.sequences.has("neglect"), "from_code has neglect")
 	_check(CinematicLabTune.is_talk_scene("unlock_pickaxe"), "pickaxe buy is a talk scene")
 	_check(
@@ -234,6 +253,33 @@ func _run() -> void:
 			!= CinematicTalkSteps.steps_for("story_monolith")
 		),
 		"care and monolith do not share a step list"
+	)
+	var appear: Array = CinematicTalkSteps.steps_for("monolith_appear")
+	var appear_has_line := false
+	var appear_has_frame := false
+	var appear_has_rise := false
+	var appear_has_wait := false
+	for step in appear:
+		if typeof(step) != TYPE_DICTIONARY:
+			continue
+		var kind := str(step.get("type", ""))
+		if kind == "line" or kind == "console":
+			appear_has_line = true
+		if kind == "frame":
+			appear_has_frame = true
+		if kind == "rise":
+			appear_has_rise = true
+		if kind == "wait":
+			appear_has_wait = true
+	_check(
+		not appear.is_empty() and appear_has_frame, "monolith appear has its own wood-frame steps"
+	)
+	_check(not appear_has_line, "monolith appear has no console lines")
+	_check(appear_has_rise, "monolith appear starts the stone on a rise step")
+	_check(not appear_has_wait, "monolith appear does not hide the rise on a wait")
+	_check(
+		appear != CinematicTalkSteps.steps_for("story_monolith"),
+		"monolith appear and the monolith talk do not share a step list"
 	)
 	_check(
 		CinematicTalkSteps.steps_for("learn_self") != CinematicTalkSteps.steps_for("story_flower"),

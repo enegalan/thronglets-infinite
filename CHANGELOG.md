@@ -5,6 +5,7 @@
 ### 2026-12-30
 
 - Unlocking the swarm opens a picture-panel talk: a more efficient tool, radial effects, the bug now covering a radius, then mass defleshing.
+- The monolith rise is a wood-frame gather with no console text.
 
 ### 2026-12-29
 

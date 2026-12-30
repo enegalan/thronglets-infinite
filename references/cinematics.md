@@ -8,12 +8,13 @@ Play reads `Constants.BEATS` and `CinematicTalkSteps`. Frame folders: [hello-con
 
 ## Story talk cinematics in this game
 
-Sixteen talks. Each has its own steps. Story order after the tutorial.
+Seventeen staged scenes. Each has its own steps. Story order after the tutorial.
 
 | Event | Tree | Staging | When it appears here | Original | What it is for |
 | --- | --- | --- | --- | --- | --- |
 | `story_hello` | `CH01_S03_010HELLO` | Wood frame, 5 thronglets, glitch, console | 40 s after the hammer unlocks. Closing it grants the axe. | 11:19–12:24, after the hammer | First console contact. `ERROR 0B`, `printf("hola??")`, they ask for help and say the creator left the bug. |
 | `what_is_care` | `CH01_S06_WHATISLOVE` | Wood frame, 1 thronglet, wood sign | First tree chopped, then 40 s | 15:42–16:55 | They ask what care and love are. The player defines concern, love, or survival. |
+| `monolith_appear` | — | Wood frame, 8 thronglets, no console | Peak 40 after care | 19:07–19:21 | They gather while the stone rises. The frame closes, then the goal is touch the monolith. |
 | `story_monolith` | `CH01_S06_010MLTH1` | Wood frame, 5 in a row | After the player touches the tier-1 monolith and the bug unlocks | 20:04–20:53 | They found a hidden help from the creator and ask the player to look. |
 | `story_bug_hint` | `CH01_S06_015HINT` | Wood frame, 5 | 150 s after the bug unlocks, if the bug is still unused | Reminder. This playthrough used the bug at once, so it did not open. | They have the bug; use it. |
 | `story_no_lumber` | `CH01_S07_020NOLUMBE` | Wood frame, 5 | 300 s after the bug unlocks, if the bug is still unused | Reminder. Same as above. | A corpse is lost; a bone remains. Use the bug. |

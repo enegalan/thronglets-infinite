@@ -1301,6 +1301,31 @@ func _open_story_cine() -> void:
 				break
 		if not has_mono:
 			_ensure_cine_monolith()
+	if event == "monolith_appear":
+		for feat in sim.features:
+			if not feat.dead and int(feat.kind) == Catalog.FEAT_MONOLITH:
+				sim.world_entities._kill_feature(feat)
+		sim.monolith_tier_spawned.clear()
+		sim.unlocks["bug"] = false
+		sim.unlocks["monolith_reveal_cinematic"] = true
+		_ensure_cine_monolith()
+		var appear_feat := {}
+		for feat in sim.features:
+			if not feat.dead and int(feat.kind) == Catalog.FEAT_MONOLITH:
+				appear_feat = feat
+				break
+		if appear_feat.is_empty():
+			print("SHOT STORY FAIL monolith appear had no stone")
+			main.get_tree().quit(1)
+			return
+		appear_feat.spawn_progress = 0.0
+		appear_feat.spawn_dur = Constants.MONOLITH_SPAWN_DUR
+		appear_feat.rising = false
+		sim.monolith_tier_spawned[1] = true
+		sim.modal = {"event": "monolith_appear", "action": {}, "tree": "", "node": ""}
+		sim.dialogue._begin_scene("monolith_appear", [])
+		story_cine_ready = false
+		return
 	sim.dialogue._open_talk_modal(event, {})
 	story_cine_ready = false
 
@@ -1310,6 +1335,8 @@ func _tick_story_cine() -> void:
 	sim.cinematic_seq.tick(1.0 / 30.0)
 	sim.dialogue.tick(1.0 / 30.0)
 	var event := str(story_cine[story_cine_at])
+	if event == "monolith_appear":
+		sim.world_tick._tick_monoliths(1.0 / 30.0)
 	if float(sim.glitch_t) > 0.0:
 		sim.glitch_t = maxf(0.0, float(sim.glitch_t) - 1.0 / 30.0)
 	main.console_ui.sync_gaze()
@@ -1332,7 +1359,19 @@ func _tick_story_cine() -> void:
 		or bool(sim.modal.get("console_on", false))
 	)
 	if not story_cine_ready:
-		if (not console_up or not typed or not glitch_ok) and frames < 1200:
+		if event == "monolith_appear":
+			var risen := false
+			for feat in sim.features:
+				if (
+					not feat.dead
+					and int(feat.kind) == Catalog.FEAT_MONOLITH
+					and float(feat.get("spawn_progress", 0.0)) >= 1.0
+				):
+					risen = true
+					break
+			if (not risen or not bool(sim.modal.get("frame_on", false))) and frames < 1200:
+				return
+		elif (not console_up or not typed or not glitch_ok) and frames < 1200:
 			return
 		story_cine_ready = true
 		frames = 0

@@ -151,6 +151,8 @@ func _tick_monoliths(dt: float) -> void:
 			feat.spawn_progress = 1.0
 		if not feat.has("spawn_dur"):
 			feat.spawn_dur = Constants.MONOLITH_SPAWN_DUR
+		if feat.has("rising") and not bool(feat.rising):
+			continue
 		feat.age = float(feat.get("age", 0.0)) + dt
 		var dur = maxf(0.01, float(feat.spawn_dur))
 		feat.spawn_progress = minf(1.0, float(feat.spawn_progress) + dt / dur)

@@ -134,7 +134,6 @@ func sync_focus(delta: float) -> void:
 		_hide_bubble()
 		return
 	var event = str(sim.modal.get("event", "")) if not sim.modal.is_empty() else ""
-	var monolith_reveal = event == "monolith_appear"
 	var talk: bool = is_talk()
 	var scene_on := bool(sim.modal.get("scene", false)) if not sim.modal.is_empty() else false
 	var scene_intro: bool = scene_on and not bool(sim.modal.get("console_on", false))
@@ -161,7 +160,7 @@ func sync_focus(delta: float) -> void:
 		grow_t = CinematicLabTune.frame_dur(event)
 	frame_k = FrameMorph.step(frame_k, framed, delta, grow_t)
 	var show: bool = talk_console or frame_k > 0.0
-	var show_focus_overlay = show and not monolith_reveal and not part_two_talk
+	var show_focus_overlay = show and not part_two_talk
 	if show and not host.focus_on:
 		host.focus_on = true
 	if not show and host.focus_on:
@@ -181,11 +180,6 @@ func sync_focus(delta: float) -> void:
 	if not show:
 		_set_letterbox(false)
 		return
-	if monolith_reveal:
-		_set_letterbox(false)
-		_apply_layout_rect(host.gaze_panel, host.talk_console_rect)
-		on_layout_console.call()
-		return
 	if part_two_talk:
 		var panel_guide: Control = host.talk_panel_rect
 		if panel_guide == null:
@@ -204,6 +198,8 @@ func sync_focus(delta: float) -> void:
 	var zoom = Constants.FOCUS_ZOOM
 	if event == "unlock_market":
 		zoom = Constants.MARKET_FOCUS_ZOOM
+	elif event == "monolith_appear":
+		zoom = Constants.MONOLITH_FOCUS_ZOOM
 	var subject = talk_iso()
 	var anchor = talk_world()
 	if not talk and not egg.is_empty():
@@ -469,6 +465,8 @@ func talk_iso() -> Vector2:
 	var lift := Constants.TALK_FOCUS_LIFT
 	if not sim.modal.is_empty() and str(sim.modal.get("event", "")) == "unlock_market":
 		lift = Constants.MARKET_FOCUS_LIFT
+	elif not sim.modal.is_empty() and str(sim.modal.get("event", "")) == "monolith_appear":
+		lift = Constants.MONOLITH_FOCUS_LIFT
 	at.y -= lift
 	return at
 

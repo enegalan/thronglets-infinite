@@ -129,6 +129,8 @@ var hand_vel_init := false
 var _prop_bands: Array = []
 ## Live monolith Sprite2D or Node2D instances keyed by feature id.
 var _monoliths := {}
+## Focus-hole copies of the rising monolith, keyed by feature id.
+var _focus_monoliths := {}
 ## Busy-state building Sprite2D overlays keyed by building id.
 var _building_active_sprites := {}
 ## Semi-transparent Sprite2D preview while placing a structure.
@@ -676,23 +678,8 @@ func _process(delta: float) -> void:
 	var _typing := _focus is LineEdit or _focus is TextEdit
 	cam_rig.move(delta, _typing, false)
 	media.sync_zoom_audio(cam_rig.zoom_level)
-	# TODO: Condition looks hacky: str(sim.modal.get("event", "")) == "monolith_appear"
-	# Cinematic focus (e.g. monolith appearance)
-	if (
-		not sim.modal.is_empty()
-		and str(sim.modal.get("event", "")) == "monolith_appear"
-		and sim.modal.has("focus_x")
-	):
-		cam_rig.clear_pan_goal()
-		var focus_at := cam_rig.to_iso(
-			Vector2(
-				float(sim.modal.get("focus_x", Constants.WORLD_HOME.x)),
-				float(sim.modal.get("focus_y", Constants.WORLD_HOME.y))
-			)
-		)
-		camera.position = camera.position.lerp(focus_at, Constants.CINEMATIC_FOCUS_LERP)
 	# Follow selected thronglet continuously until clicked elsewhere
-	elif selected >= 0 and not cam_rig.locked:
+	if selected >= 0 and not cam_rig.locked:
 		if (
 			selected < sim.slot_count
 			and sim.state[selected] == Catalog.ST_LIVING
@@ -788,6 +775,11 @@ func _clear_world_sprite_registry() -> void:
 		if node != null and is_instance_valid(node):
 			node.queue_free()
 	_monoliths.clear()
+	for id in _focus_monoliths.keys():
+		var focus_node: Node2D = _focus_monoliths[id]
+		if focus_node != null and is_instance_valid(focus_node):
+			focus_node.queue_free()
+	_focus_monoliths.clear()
 	for id in _building_active_sprites.keys():
 		var node: Sprite2D = _building_active_sprites[id]
 		if node != null and is_instance_valid(node):
@@ -1383,6 +1375,10 @@ func hide_play_view_for_bench() -> void:
 	for id in _monoliths.keys():
 		var node: Node2D = _monoliths[id]
 		node.visible = false
+	for id in _focus_monoliths.keys():
+		var focus_node: Node2D = _focus_monoliths[id]
+		if focus_node != null and is_instance_valid(focus_node):
+			focus_node.visible = false
 
 
 ## Clear dev paint state, restore HUD, and return to title after the dev bench closes.
