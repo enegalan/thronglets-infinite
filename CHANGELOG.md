@@ -64,7 +64,7 @@
 ### 2026-12-23
 
 - Agreeing to help in the first talk teaches `>> data == {name} quiere ayudar`.
-- The discovery window shows over the talk wood frame, as in the reference.
+- The discovery window shows over the talk wood frame.
 - The discovery window and its aug burst use the colour of the discovery's value code. The hello line `quiere ayudar` is pink.
 - The kit item row draws one wood rim around the whole tray. Each icon sits in an inner slot without that rim.
 - Kit tabs use the same wood rim: the open tab has a dark fill, the others a light fill. A tab with a new item shows the "!" badge.
@@ -147,7 +147,7 @@
 - Grabbing a thronglet no longer draws a giant walk sprite on top: FX (hand, bubbles, fire, …) were restored after the throng extras that had overwritten those atlas cells.
 - Thronglet body clips share one foot baseline in the atlas (no more floating FreakOut / clipped walks); hop clips keep their air. Re-home with `python3 tools/home_throng_atlas.py`.
 - Thronglet animations follow situation pools (idle / mood / peer talk-sing / console stare / possessed / celebrate / panic) with a tiered `_frame` selector; Unity panic, carry, mood-walk, puppy, and awe sheets are packed into the atlas and wired.
-- Post-feed `Rotund` and eat→`Celebrate` cheer removed: playthrough frames show Happy stand after a bite ([68:03](references/video-frames/t068-03.jpg)), not a fat walk or cheer hop. Unlock celebrate is `sim.cinematic_seq.start("unlock_celebrate")`. Dense eat/wash frames added under `references/video-frames/`.
+- Post-feed `Rotund` and eat→`Celebrate` cheer removed: playthrough frames show Happy stand after a bite, not a fat walk or cheer hop. Unlock celebrate is `sim.cinematic_seq.start("unlock_celebrate")`.
 - `ACT_WASH` is no longer sticky after scrub ends (was looping `Happy` forever).
 - Full situation wiring audit vs playthrough: `_begin_gaze` no longer forces `glitch_t` (POSSESSED was firing on every talk; inject frames stay Default). Dead `cheer_t` body path removed; Celebrate/Panic pools trimmed to live clips.
 - Ball play no longer pops a giant thronglet: pack-extra clips (`Happy_Walk`, `FreakOut`, carry, …) were missing from `ThrongTune.SCALE` and drew at 1.0 instead of 0.4. Check with `--shot-ball` → `shots/ball_kick_scale.png`.
@@ -266,7 +266,6 @@
 - Mines and the market have their own ambience. Singing, splashes, and the rest of the original effects are in the bank. Thronglets also play the extra original clips, including the bored kick.
 - The anomaly is a pile with a ray above it, instead of one picture swapping for the other.
 - Thronglets use their original sprites and stand on their feet. Kicking a rock, the fire, and the hand no longer include a piece of another sprite.
-- The art the game builds from is stored with the game. The reference dump is only there to copy from, and can go when the game is finished.
 - The title opens a development bench for placing props and nudging each animation. Scale, position, and rotation can apply to the frame you see, or to every frame. Those notes stay out of the repository.
 - Title menu letters stay dark on the wood.
 
@@ -465,7 +464,7 @@
 ### What's Changed
 
 * Update CHANGELOG for v3.8.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/121
-* chore(refs): add intro tutorial video references for issue #4 by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/118
+* chore(refs): add intro tutorial
 * chore: set application version to 3.8.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/123
 
 **Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v3.8.0...v3.8.5
