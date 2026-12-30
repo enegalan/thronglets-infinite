@@ -268,15 +268,6 @@ func _check_hello_cinematic(sim) -> void:
 			errors.append("story_monolith skipped the second console line")
 	sim.testing = true
 	_clear(sim)
-	for cancelled in ["story_collect", "story_bones", "story_econ", "story_power"]:
-		if Constants.GAZE.has(cancelled):
-			errors.append("%s is still wired" % cancelled)
-		for b in Constants.BEATS:
-			if str(b.get("event", "")) == cancelled:
-				errors.append("beat %s still opens %s" % [b.id, cancelled])
-			for nag in b.get("nags", []):
-				if str(nag.get("event", "")) == cancelled:
-					errors.append("beat %s still nags %s" % [b.id, cancelled])
 
 
 ## Scene talks keep their live pose across save, and dests stay on inland land.

@@ -13,13 +13,13 @@ Each talk folder has `strips/` tiled from the playthrough window. Each cinematic
 | `what_is_care` | 15:42–16:55 | 1 | [what_is_care/strips/](what_is_care/strips/) | Frame grows. One thronglet walks in and turns to the camera. The speaker talks through the love branch, then turns sad on the last love line. |
 | `story_monolith` | 20:04–20:53 | 5 | [story_monolith/strips/](story_monolith/strips/) | Frame grows on five thronglets. First line Happy, then Talk. The bug lines go Happy, FreakOut, Talk, Happy. |
 
-Reminder talks (`story_bug_hint`, `story_no_lumber`, `story_careful`) did not open in this playthrough: the player used the bug at once. Each still has its own step list. `story_bones` (21:04–21:50) stays cancelled. The original collect talk (`story_collect`, 31:22–32:10, bridge and cube) stays cancelled: this game has no bridge, and peak 40 opens part two with no talk.
+Reminder talks (`story_bug_hint`, `story_no_lumber`, `story_careful`) did not open in this playthrough: the player used the bug at once. Each still has its own step list.
 
 ## Part two
 
 | Event | Window | Staging | Strips | Picture |
 | --- | --- | --- | --- | --- |
-| `unlock_market` | 37:13–37:33 | Wood frame on the market, no thronglet | [unlock_market/strips/](unlock_market/strips/) | Market stall. Opens after the stall is placed; `story_econ` stays cancelled. |
+| `unlock_market` | 37:13–37:33 | Wood frame on the market, no thronglet | [unlock_market/strips/](unlock_market/strips/) | Market stall. Opens after the stall is placed. |
 | `learn_self` | 47:10–48:40 | Picture panel | [learn_self/strips/](learn_self/strips/) | Questions thronglet, then portrait / logo |
 | `story_flower` | 59:10–60:23 | Picture panel | [story_flower/strips/](story_flower/strips/) | Stumps, then flower |
 | `story_trees` | 61:02–61:48 | Picture panel | [story_trees/strips/](story_trees/strips/) | Cosmetic thronglet |
