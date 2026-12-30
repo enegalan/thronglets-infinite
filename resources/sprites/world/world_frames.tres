@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="WorldFrameTable" format=3]
+[gd_resource type="Resource" script_class="WorldFrameTable" format=3 uid="uid://ds6oak8188jwb"]
 
-[ext_resource type="Script" path="res://scripts/data/world_frame_table.gd" id="1_table"]
-[ext_resource type="Script" path="res://scripts/data/world_clip.gd" id="2_clip"]
+[ext_resource type="Script" uid="uid://35jcfaffkq3k" path="res://scripts/data/world_frame_table.gd" id="1_table"]
+[ext_resource type="Script" uid="uid://cat7qqcda0gvp" path="res://scripts/data/world_clip.gd" id="2_clip"]
 
 [sub_resource type="Resource" id="clip_24"]
 script = ExtResource("2_clip")
