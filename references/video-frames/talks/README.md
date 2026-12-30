@@ -43,7 +43,7 @@ The other part-two talks this game opens now have the same kind of strip. Clip s
 | `unlock_grabber` | 44:26–44:58 | Picture panel | [unlock_grabber/strips/](unlock_grabber/strips/) |
 | `unlock_factory` | 46:06–46:22 | Picture panel | [unlock_factory/strips/](unlock_factory/strips/) |
 | `story_factory_placed` | 46:28–46:52 | Picture panel | [story_factory_placed/strips/](story_factory_placed/strips/) |
-| `unlock_swarm` | 51:38–54:18 | Picture panel | [unlock_swarm/strips/](unlock_swarm/strips/) |
+| `unlock_swarm` | 51:38–51:44 | Picture panel | [unlock_swarm/strips/](unlock_swarm/strips/) |
 | `goo` | 59:58–60:22 | Picture panel, land first, then thronglet | [goo/strips/](goo/strips/) |
 | `unlock_mop` | 60:28–60:42 | Picture panel | [unlock_mop/strips/](unlock_mop/strips/) |
 | `story_theatre` | 62:08–62:24 | Picture panel; original line opens the statue talk | [story_theatre/strips/](story_theatre/strips/) |

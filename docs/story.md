@@ -60,7 +60,7 @@ The cycle the player walks, mixed with placement talks:
 
 - Market, pickaxe, mine, dwelling, factory.
 - First factory: **do you have questions?** (`learn_self`). Learn, the creator, Tuckersoft, the portrait and the logo.
-- The swarm, if the bug is used three times: bones under the mountain, a dark world, a failed civilization.
+- The swarm, if the bug is used three times: a more efficient tool, the bug now covering a radius.
 - Forty trees: the land is no longer the same. They offer a useless flower.
 - First decoration: they liked making something with no use. They ask about art.
 - Theatre, if bought and placed.
@@ -115,7 +115,7 @@ The console asks for **space and judgment**:
 
 ### Act 4. Memory of the dead
 
-`story_process` already asked whether the factory can take remains. The swarm already spoke of bones and a failed civilization. That thread can serve **memory**:
+`story_process` already asked whether the factory can take remains. That thread can serve **memory**:
 
 - An ossuary, an archive, or a monument that is not the art sculpture.
 - A talk when many corpses lie: recycle them, bury them, name them?

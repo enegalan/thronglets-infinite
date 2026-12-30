@@ -2,6 +2,10 @@
 
 ## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v4.6.5...HEAD)
 
+### 2026-12-30
+
+- Unlocking the swarm opens a picture-panel talk: a more efficient tool, radial effects, the bug now covering a radius, then mass defleshing.
+
 ### 2026-12-29
 
 - VT323 letters use grayscale antialiasing and redraw at the window scale, so small sizes stay readable.

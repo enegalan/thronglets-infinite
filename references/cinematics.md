@@ -41,6 +41,7 @@ Reminders fire only while their beat is waiting. Using the bug on time skips `st
 | Econ | `CH02_SEE_100ECON` | 33:00–35:36 | Picture panel: thronglet, RAM bars, gem, hammer ▸ ore, dwelling | Quest progressed. RAM, gems as energy, break rocks, gem count is the new goal. | Cancelled. Part two starts with the market. |
 | Power | `CH02_S02_010MINE` | 74:40–76:16, grey mountain in the wood frame | Wood frame close-up of the mountain, then console | Celebrate progress. Queries keep returning the word power; help refine it. | Cancelled. No `power_mountain`. The power beat waits, then playstyle. |
 | INT3 | `CH02_S03_030INT3` | Never in this playthrough | — | Another questions talk. | Tree kept. No beat opens it. |
+| Bones layer | `CH02_SEE_600BONES` | 51:45–54:02, after the swarm unlock talk in the main playthrough | Picture panel: bones, black world, ghost | A bone layer under the mountains. Explore? | Cancelled. Swarm unlock opens `ITEM_SUPERBUGUN` only. |
 
 ## Original panel talks this game opens with a step list from the tree
 
@@ -52,7 +53,7 @@ The original staged these in the picture panel. Here they open on that panel. Ea
 | `neglect` | `CH02_SEE_700DEATH` | A thronglet dies of neglect | 41:33–43:15, corpse in blood, then a living thronglet beside it, then the living one alone | What is death? Grief, or a natural process that ends in being remembered. | Yes: corpse alone, then corpse and living, then living alone |
 | `unlock_factory` | `CH02_SEE_107FACTORY` | Buying the factory | 46:08 Talk alone; 46:11 factory over InAwe; 46:16 close-up Sad | Factories turn ore into gems. | Yes: Talk, factory InAwe, close-up Sad |
 | `story_factory_placed` | `CH02_SEE_108FACTORY` | First factory placed in part two | First factory (`story-panels.md`) | Energy loop complete; keep extracting. | Yes: factory, ore and gem |
-| `unlock_swarm` | `CH02_SEE_600BONES` | Swarm unlock (3 bug uses in part two) | 51:45–54:02, bones, black world, ghost | A bone layer under the mountains. Explore? | Yes |
+| `unlock_swarm` | `ITEM_SUPERBUGUN` | Swarm unlock (3 bug uses in part two) | 51:38–51:44, Talk then Happy; card after the talk | A more efficient tool: the bug now covers a radius. | Yes: Talk, Talk, Talk, Happy |
 | `story_mine_placed` | `CH02_SEE_120MINE2` | First mine placed in part two | 40:10–40:16, console only, no picture panel and no thronglet | An operating mine. | Panel stays, thronglet hidden: the original has no clip |
 | `story_theatre` | `CH02_SEE_113THEATRE` | First theatre placed in part two | 62:09. In the original this line opens the statue talk. | No more roundabouts; theatres for reflection. | Yes |
 | `unlock_grabber` | `CH02_SEE_119GRAB` | 12 trees chopped | 44:27 area, resources piling up | A tool that picks many things at once. | Yes: Talk, Happy, InAwe, Sad, Shrug, Talk |

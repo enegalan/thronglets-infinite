@@ -6288,7 +6288,7 @@ const GAZE := {
 	"unlock_factory2": {"kind": "reflect", "tree": "ITEM_FACTORY2UN", "allow": [0, 1, 2]},
 	"unlock_grabber": {"kind": "reflect", "tree": "CH02_SEE_119GRAB", "allow": [0, 1, 2]},
 	"unlock_mop": {"kind": "reflect", "tree": "CH02_SEE_116MOP", "allow": [0, 1, 2]},
-	"unlock_swarm": {"kind": "reflect", "tree": "CH02_SEE_600BONES", "allow": [0, 1, 2]},
+	"unlock_swarm": {"kind": "reflect", "tree": "ITEM_SUPERBUGUN", "allow": [0, 1, 2]},
 	"neglect": {"kind": "reflect", "tree": "CH02_SEE_700DEATH", "allow": [0, 1, 2]},
 	"tool": {"kind": "reflect", "tree": "CH01_S07_030CARELES", "allow": [0, 1, 2]},
 	"bug": {"kind": "confirm", "tree": "confirm_bug", "allow": [0, 1]},

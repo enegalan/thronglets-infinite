@@ -111,6 +111,11 @@ func _run() -> void:
 	_check(cfg.sequences.has("unlock_mine"), "from_code has unlock_mine")
 	_check(cfg.sequences.has("unlock_factory"), "from_code has unlock_factory")
 	_check(cfg.sequences.has("unlock_factory2"), "from_code has unlock_factory2")
+	_check(cfg.sequences.has("unlock_swarm"), "from_code has unlock_swarm")
+	_check(
+		str(Constants.GAZE["unlock_swarm"].get("tree", "")) == "ITEM_SUPERBUGUN",
+		"swarm unlock opens ITEM_SUPERBUGUN"
+	)
 	_check(CinematicLabTune.talk_events().has("unlock_pickaxe"), "talk_events has unlock_pickaxe")
 	_check(CinematicLabTune.talk_events().has("neglect"), "talk_events has neglect")
 	_check(cfg.sequences.has("neglect"), "from_code has neglect")

@@ -1,0 +1,55 @@
+{
+  "id": "ITEM_SUPERBUGUN",
+  "source": "ITEM_SUPERBUGUN",
+  "status": "curated",
+  "start": "n0",
+  "lines_in": 4,
+  "lines_used": 4,
+  "part": null,
+  "nodes": {
+    "n0": {
+      "lines": [
+        {
+          "who": "them",
+          "text": "Identificamos la necesidad de una herramienta más eficiente.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Hemos notado la utilidad de las herramientas de efecto radial.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Y expandimos la anomalía para que también cubra un radio.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Ahora puedes disfrutar del descarnado masivo.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Happy"
+          }
+        }
+      ]
+    }
+  }
+}

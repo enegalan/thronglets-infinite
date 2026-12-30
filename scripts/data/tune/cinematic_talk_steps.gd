@@ -1930,7 +1930,7 @@ static func unlock_mop_steps() -> Array:
 	return panel_talk_steps("unlock_mop")
 
 
-## Swarm unlock: picture-panel steps built from that talk's tree.
+## Swarm unlock: picture-panel steps built from that talk's tree. Talk, then Happy.
 static func unlock_swarm_steps() -> Array:
 	return panel_talk_steps("unlock_swarm")
 
