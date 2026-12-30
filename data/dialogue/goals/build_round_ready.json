@@ -1,5 +1,6 @@
 {
   "id": "build_round_ready",
+  "order": 12,
   "when": {
     "unlock": "roundabout",
     "building_missing": "roundabout",

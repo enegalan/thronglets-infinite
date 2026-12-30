@@ -1,5 +1,6 @@
 {
   "id": "buy_factory2",
+  "order": 32,
   "when": {
     "part_two": true,
     "unlock_missing": "factory2"

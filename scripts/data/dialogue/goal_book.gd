@@ -3,8 +3,6 @@ extends RefCounted
 
 ## Folder of HUD goal JSON files, one goal per file.
 const GOAL_DIR := "res://data/dialogue/goals"
-## Ordered goal ids; the first matching goal is the HUD banner.
-const INDEX_PATH := "res://data/dialogue/goals/_index.json"
 
 const ProgressionManager := preload("res://scripts/core/sim/progression_manager.gd")
 
@@ -22,33 +20,29 @@ static func reload_goals() -> void:
 	ensure()
 
 
-## Scans goal JSON files and the ordered index.
+## Scans goal JSON files and sorts them by each file's `order`.
 static func ensure() -> void:
 	if ready:
 		return
 	ready = true
 	goals = {}
 	order = []
-	if FileAccess.file_exists(INDEX_PATH):
-		var raw = JSON.parse_string(FileAccess.get_file_as_string(INDEX_PATH))
-		if typeof(raw) == TYPE_DICTIONARY:
-			for item in raw.get("goals", []):
-				order.append(str(item))
 	var dir := DirAccess.open(GOAL_DIR)
 	if dir == null:
 		return
 	dir.list_dir_begin()
 	var name := dir.get_next()
 	while name != "":
-		if not dir.current_is_dir() and name.ends_with(".json") and name != "_index.json":
+		if not dir.current_is_dir() and name.ends_with(".json"):
 			var parsed = JSON.parse_string(FileAccess.get_file_as_string(GOAL_DIR + "/" + name))
 			if typeof(parsed) == TYPE_DICTIONARY and str(parsed.get("id", "")) != "":
 				goals[str(parsed.id)] = parsed
 		name = dir.get_next()
 	dir.list_dir_end()
-	if order.is_empty():
-		for id in goals.keys():
-			order.append(str(id))
+	var ids: Array = goals.keys()
+	ids.sort_custom(func(a, b) -> bool: return int(goals[a]["order"]) < int(goals[b]["order"]))
+	for id in ids:
+		order.append(str(id))
 
 
 ## First matching campaign goal banner, or empty when none apply.

@@ -1,5 +1,6 @@
 {
   "id": "theatre_wood_ready",
+  "order": 28,
   "when": {
     "part_two": true,
     "building_missing": "theatre",

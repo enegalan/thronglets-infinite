@@ -1,5 +1,6 @@
 {
   "id": "grow_apple",
+  "order": 6,
   "when": {
     "unlock_missing": "apple_tree"
   },

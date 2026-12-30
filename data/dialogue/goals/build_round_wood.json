@@ -1,5 +1,6 @@
 {
   "id": "build_round_wood",
+  "order": 11,
   "when": {
     "unlock": "roundabout",
     "building_missing": "roundabout",

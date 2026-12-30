@@ -1,5 +1,6 @@
 {
   "id": "grow_collect",
+  "order": 17,
   "when": {
     "part_two": false
   },

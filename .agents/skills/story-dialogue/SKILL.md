@@ -16,7 +16,7 @@ Early-colony talks use the wood frame (`scenes/hud/FocusOverlay.tscn`, inner chr
 | Beat order, `when`, `wait`, `nags`, `then`, `goal` | `Constants.BEATS` |
 | Event → tree | `Constants.GAZE` |
 | Tree nodes, choices, `learn` / `moral` / `sculpture` | `data/dialogue/trees/<id>.json` |
-| HUD goal order, `when`, `line`, `fill` | `data/dialogue/goals/<id>.json` |
+| HUD goal `order`, `when`, `line`, `fill` | `data/dialogue/goals/<id>.json` |
 | Hello and other talk typed steps | `CinematicTalkSteps` (`hello_steps()`, `care_steps()`, `market_steps()`, `steps_for(id)`) |
 | Other clip scenes | `ThrongCinematics.SEQUENCES` |
 | Player-act notes | `sim.story.note(key)` |
@@ -37,7 +37,7 @@ A tree has `id` and `nodes`. A node has `lines` (`text`, `who`, optional `hold`,
 
 ## HUD goals
 
-`sim.dialogue.goal_line()` still prefers the tutorial, sandbox, then a story beat. After that, `GoalBook` walks `data/dialogue/goals/_index.json` and returns the first goal whose `when` matches. Prefer an existing `GOALS.ACT1` / `GOALS.ACT2` row when the banner is the same beat; otherwise use the `GOALS` table. Keep `_index.json` in sync when adding a goal id.
+`sim.dialogue.goal_line()` still prefers the tutorial, sandbox, then a story beat. After that, `GoalBook` sorts the goal files by `order` and returns the first goal whose `when` matches. Prefer an existing `GOALS.ACT1` / `GOALS.ACT2` row when the banner is the same beat; otherwise use the `GOALS` table. Give each new goal a unique `order`.
 
 ## Cinematic lab vs play
 

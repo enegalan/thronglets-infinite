@@ -1,5 +1,6 @@
 {
   "id": "grow_bathtub",
+  "order": 2,
   "when": {
     "unlock_missing": "bathtub"
   },

@@ -156,7 +156,7 @@ A new game runs the intro tutorial: a list of steps in `Constants.STEPS` (`scrip
 - Yes/No panel: `scripts/presentation/hud/accept_panel.gd`.
 - Held poses / scene motion: `tutorial_*` sequences in `ThrongCinematics` (`scripts/data/throng_cinematics.gd`). Optional beat `move: [dx, dy]` walks at `MOVE_SPEED`, or `BUFF_SPEED` when `run` is true; `dur` is max beat time (or HOLD when 0), not travel time.
 
-Texts come from `data/dialogue/lines.json` through `LineBook`. Campaign HUD goals are `data/dialogue/goals/` (order in `_index.json`); after changing them, run `probe_goals.gd`. To try a step without playing up to it, call `ThrongletSimServer.tutorial.start_at("<step id>")`. After changing steps, run `probe_intro_tutorial.gd`; the smoke run (`--smoke`) also walks every step. To see it, `--shot-tutorial` plays the whole tutorial in real time with the HUD, acting like a player, and saves a screenshot per step plus frame series of the animations under `shots/tutorial/`.
+Texts come from `data/dialogue/lines.json` through `LineBook`. Campaign HUD goals are `data/dialogue/goals/` (priority in each file's `order`); after changing them, run `probe_goals.gd`. To try a step without playing up to it, call `ThrongletSimServer.tutorial.start_at("<step id>")`. After changing steps, run `probe_intro_tutorial.gd`; the smoke run (`--smoke`) also walks every step. To see it, `--shot-tutorial` plays the whole tutorial in real time with the HUD, acting like a player, and saves a screenshot per step plus frame series of the animations under `shots/tutorial/`.
 
 ## Story after the tutorial
 

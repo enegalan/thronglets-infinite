@@ -1,5 +1,6 @@
 {
   "id": "clear_stump",
+  "order": 16,
   "when": {
     "unlock": "axe",
     "stumps_cleared": 0

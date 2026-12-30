@@ -39,23 +39,40 @@ func _run() -> void:
 	quit(1)
 
 
-## Every indexed goal file exists, and its line row is in lines.json.
+## Every goal file has a unique order, GoalBook walks that order, and each line row is in lines.json.
 func _check_files() -> void:
 	GoalBook.reload_goals()
 	if GoalBook.order.is_empty():
-		errors.append("goal index is empty")
+		errors.append("goal order is empty")
 		return
+	var seen := {}
+	var prev := -1
 	for id in GoalBook.order:
 		if not GoalBook.goals.has(id):
 			errors.append("goal %s missing" % id)
 			continue
 		var goal: Dictionary = GoalBook.goals[id]
+		if not goal.has("order"):
+			errors.append("goal %s has no order" % id)
+			continue
+		var rank := int(goal.order)
+		if seen.has(rank):
+			errors.append("goal %s order %s already used by %s" % [id, rank, seen[rank]])
+		seen[rank] = id
+		if rank < prev:
+			errors.append("goal %s order %s is out of sequence" % [id, rank])
+		prev = rank
 		var line_ref = goal.get("line", [])
 		if typeof(line_ref) != TYPE_ARRAY or line_ref.size() < 2:
 			errors.append("goal %s has no line" % id)
 			continue
 		if LineBook.row(str(line_ref[0]), int(line_ref[1])) == "":
 			errors.append("goal %s line %s[%s] empty" % [id, line_ref[0], line_ref[1]])
+	for id in GoalBook.goals:
+		if not GoalBook.order.has(str(id)):
+			errors.append("goal %s missing from sorted order" % id)
+	if str(GoalBook.order.back()) != "free":
+		errors.append("last goal is '%s'" % GoalBook.order.back())
 
 
 ## Campaign banners follow the unlock and building ladder.

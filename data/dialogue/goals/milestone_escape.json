@@ -1,5 +1,6 @@
 {
   "id": "milestone_escape",
+  "order": 36,
   "when": {
     "milestone": "escape"
   },

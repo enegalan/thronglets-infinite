@@ -1,5 +1,6 @@
 {
   "id": "build_apple",
+  "order": 9,
   "when": {
     "unlock": "apple_tree",
     "building_missing": "apple_tree"

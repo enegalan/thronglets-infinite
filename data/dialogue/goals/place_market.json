@@ -1,5 +1,6 @@
 {
   "id": "place_market",
+  "order": 20,
   "when": {
     "part_two": true,
     "building_missing": "market"

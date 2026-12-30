@@ -1,5 +1,6 @@
 {
   "id": "factory_free",
+  "order": 25,
   "when": {
     "part_two": true,
     "factory_missing": true,

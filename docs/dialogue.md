@@ -11,7 +11,6 @@ Story order, talks, and the cinematic lab are in [`.agents/skills/story-dialogue
 | `data/dialogue/lines.json` | Named string tables. `LineBook` loads `tables`. |
 | `data/dialogue/trees/<id>.json` | One talk tree. |
 | `data/dialogue/goals/<id>.json` | One campaign HUD goal. |
-| `data/dialogue/goals/_index.json` | Goal ids in HUD priority order. First match wins. |
 | `data/dialogue/profanity.txt` | Banned player names. |
 | `data/dialogue/name_chars.txt` | Allowed player-name characters. |
 
@@ -110,11 +109,12 @@ To add a tree: write `data/dialogue/trees/<id>.json`, point `Constants.GAZE` at 
 1. Tutorial `goal_text()` (`Constants.STEPS` `goal_row`).
 2. Sandbox: `GOALS` row `SANDBOX  ISLA {tier}`.
 3. Story beat `goal` while that beat waits and the talk is unanswered.
-4. First matching file in `data/dialogue/goals/_index.json`.
+4. First matching goal after sorting files by `order`.
 
 ```json
 {
   "id": "factory_short",
+  "order": 23,
   "when": {
     "part_two": true,
     "factory_missing": true,
@@ -129,7 +129,7 @@ To add a tree: write `data/dialogue/trees/<id>.json`, point `Constants.GAZE` at 
 }
 ```
 
-Goal keys: `id` (file stem), `when`, `line` (`[table, row]`), optional `fill`, optional `upper`.
+Goal keys: `id` (file stem), `order` (HUD priority, lower first), `when`, `line` (`[table, row]`), optional `fill`, optional `upper`.
 
 Empty `when` matches every colony. That is the last goal (`free`).
 
@@ -177,7 +177,7 @@ Need specs:
 
 `{living}`, `{gems}`, and `{tier}` are always replaced, even without `fill`.
 
-To add a goal: write `data/dialogue/goals/<id>.json`, insert the id in `_index.json` at the priority you want, and add any new banner to `lines.json` if no ACT row fits.
+To add a goal: write `data/dialogue/goals/<id>.json` with a unique `order` at the priority you want, and add any new banner to `lines.json` if no ACT row fits.
 
 ## Checks
 

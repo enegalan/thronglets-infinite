@@ -1,5 +1,6 @@
 {
   "id": "milestone_gem_ore",
+  "order": 34,
   "when": {
     "milestone": "gem",
     "ore": true

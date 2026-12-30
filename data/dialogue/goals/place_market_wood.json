@@ -1,5 +1,6 @@
 {
   "id": "place_market_wood",
+  "order": 18,
   "when": {
     "part_two": true,
     "building_missing": "market",

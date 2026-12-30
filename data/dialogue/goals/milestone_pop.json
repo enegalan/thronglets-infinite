@@ -1,5 +1,6 @@
 {
   "id": "milestone_pop",
+  "order": 33,
   "when": {
     "milestone": "pop"
   },
