@@ -23,14 +23,13 @@ Reminder talks (`story_bug_hint`, `story_no_lumber`, `story_careful`) did not op
 | `story_mine_placed` | 40:08–40:16 | Wood frame on the mine, no thronglet | [story_mine_placed/strips/](story_mine_placed/strips/) | Zoom to the placed mine. Console text under the frame. |
 | `learn_self` | 47:10–48:40 | Picture panel | [learn_self/strips/](learn_self/strips/) | Questions thronglet, then portrait / logo |
 | `story_flower` | 59:10–60:23 | Picture panel | [story_flower/strips/](story_flower/strips/) | Stump ring around the thronglet |
-| `story_trees` | 61:02–61:48 | Picture panel | [story_trees/strips/](story_trees/strips/) | Cosmetic thronglet |
 | `story_statue` | 62:08–63:20 | Picture panel | [story_statue/strips/](story_statue/strips/) | Happy, then Talk, then a shrug on the material question |
 | `story_statue_done` | 65:33–66:18 | Picture panel | [story_statue_done/strips/](story_statue_done/strips/) | Statue |
 | `story_assess` | 71:04–72:20 | Picture panel | [story_assess/strips/](story_assess/strips/) | Assessment |
 | `story_process` | 73:46–74:28 | Picture panel | [story_process/strips/](story_process/strips/) | Close-up, then dead thronglets around the living one |
 | `story_playstyle` | 84:38–85:22 | Picture panel | [story_playstyle/strips/](story_playstyle/strips/) | Playstyle thronglet |
 
-`story_power` (74:40–76:16) stays cancelled. The power beat waits, then `story_playstyle` opens.
+The power beat waits, then `story_playstyle` opens.
 
 The other part-two talks this game opens now have the same kind of strip. Clip steps follow the thronglet in those strips.
 

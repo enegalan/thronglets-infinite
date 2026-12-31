@@ -3728,7 +3728,7 @@ const BEATS := [
 	},
 	{
 		"id": "trees",
-		"event": "story_trees",
+		"event": "",
 		"when": "noted",
 		"kind": "decoration",
 		"skip": Constants.SKIP_T,
@@ -6337,7 +6337,6 @@ const GAZE := {
 	"story_factory_placed": {"kind": "reflect", "tree": "CH02_SEE_108FACTORY", "allow": [0, 1, 2]},
 	"story_dwelling_placed": {"kind": "reflect", "tree": "CH02_SEE_102DWELL", "allow": [0, 1, 2]},
 	"story_flower": {"kind": "reflect", "tree": "CH02_SEE_200FLOWER", "allow": [0, 1, 2]},
-	"story_trees": {"kind": "reflect", "tree": "CH02_SEE_201TREES", "allow": [0, 1, 2]},
 	"story_theatre": {"kind": "reflect", "tree": "CH02_SEE_113THEATRE", "allow": [0, 1, 2]},
 	"story_statue": {"kind": "reflect", "tree": "CH02_SEE_500STATUE", "allow": [0, 1, 2]},
 	"story_statue_done": {"kind": "reflect", "tree": "CH02_SEE_501COMPLET", "allow": [0, 1, 2]},

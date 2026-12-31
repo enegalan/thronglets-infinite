@@ -447,8 +447,6 @@ static func steps_for(id: String) -> Array:
 			return learn_self_steps()
 		"story_flower":
 			return flower_steps()
-		"story_trees":
-			return trees_steps()
 		"story_statue":
 			return statue_steps()
 		"story_statue_done":
@@ -566,8 +564,6 @@ static func func_name(id: String) -> String:
 			return "learn_self_steps"
 		"story_flower":
 			return "flower_steps"
-		"story_trees":
-			return "trees_steps"
 		"story_statue":
 			return "statue_steps"
 		"story_statue_done":
@@ -1354,87 +1350,6 @@ static func flower_steps() -> Array:
 			"tracks": [{"who": 0, "clip": "ThrongA_Talk", "once": true}]
 		},
 		{"type": "line", "cps": 18.0, "dur": 3.2, "node": "n_sure"},
-		{"type": "choices"},
-	]
-
-
-## Trees talk: talking thronglet, then happy on the pointless line.
-static func trees_steps() -> Array:
-	return [
-		{"type": "panel", "dur": 0.67, "on": true},
-		{
-			"type": "clip",
-			"clip": "ThrongA_Talk",
-			"dur": 0.4,
-			"who": 0,
-			"tracks": [{"who": 0, "clip": "ThrongA_Talk"}]
-		},
-		{"type": "console", "dur": 0.18},
-		{"type": "line", "cps": 18.0, "dur": 3.2, "node": "n0"},
-		{
-			"type": "clip",
-			"clip": "ThrongA_Happy",
-			"dur": 0.28,
-			"who": 0,
-			"tracks": [{"who": 0, "clip": "ThrongA_Happy"}]
-		},
-		{"type": "line", "cps": 18.0, "dur": 3.2, "node": "n0"},
-		{"type": "choices"},
-		{"type": "choice", "dur": 0.0, "index": 0, "indexes": [0], "node": "n0"},
-		{
-			"type": "clip",
-			"clip": "ThrongA_Talk",
-			"dur": 0.24,
-			"who": 0,
-			"tracks": [{"who": 0, "clip": "ThrongA_Talk"}]
-		},
-		{"type": "line", "cps": 18.0, "dur": 3.2, "node": "n_get"},
-		{"type": "line", "cps": 18.0, "dur": 3.2, "node": "n_get"},
-		{"type": "choices"},
-		{"type": "choice", "dur": 0.0, "index": 1, "indexes": [1], "node": "n_get"},
-		{
-			"type": "clip",
-			"clip": "ThrongA_Talk",
-			"dur": 0.26,
-			"who": 0,
-			"tracks": [{"who": 0, "clip": "ThrongA_Talk"}]
-		},
-		{"type": "line", "cps": 18.0, "dur": 3.2, "node": "n_art"},
-		{
-			"type": "clip",
-			"clip": "ThrongA_Talk",
-			"dur": 0.26,
-			"who": 0,
-			"tracks": [{"who": 0, "clip": "ThrongA_Talk"}]
-		},
-		{"type": "line", "cps": 18.0, "dur": 3.2, "node": "n_art"},
-		{
-			"type": "clip",
-			"clip": "ThrongA_Happy",
-			"dur": 0.26,
-			"who": 0,
-			"tracks": [{"who": 0, "clip": "ThrongA_Happy"}]
-		},
-		{"type": "line", "cps": 18.0, "dur": 3.2, "node": "n_art"},
-		{"type": "choices"},
-		{"type": "choice", "dur": 0.0, "index": 0, "indexes": [0], "node": "n_art"},
-		{
-			"type": "clip",
-			"clip": "ThrongA_Happy",
-			"dur": 0.24,
-			"who": 0,
-			"tracks": [{"who": 0, "clip": "ThrongA_Happy"}]
-		},
-		{"type": "line", "cps": 18.0, "dur": 3.2, "node": "n_tree"},
-		{"type": "choice", "dur": 0.0, "index": 1, "indexes": [1], "node": "n0"},
-		{
-			"type": "clip",
-			"clip": "ThrongA_Sad",
-			"dur": 0.3,
-			"who": 0,
-			"tracks": [{"who": 0, "clip": "ThrongA_Sad"}]
-		},
-		{"type": "line", "cps": 17.0, "dur": 3.2, "loop": true, "node": "n_dislike"},
 		{"type": "choices"},
 	]
 

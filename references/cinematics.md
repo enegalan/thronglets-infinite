@@ -24,7 +24,6 @@ Seventeen staged scenes. Each has its own steps. Story order after the tutorial.
 | `story_dwelling_placed` | `CH02_SEE_102DWELL` | Picture panel; talk, then dwelling, gem with ↓, then talk | First dwelling placed in part two | 43:42–44:05, thronglet alone, then dwelling, gem with ↓, then thronglet alone | Dwellings feed and clean. Buildings cost gems. |
 | `learn_self` | `CH02_S03_010INT1` | Picture panel; portrait and Tuckersoft on the creator lines | 30 s after the first factory | 47:10–48:40 | They ask if the player has questions. Learn, creator, Tuckersoft. |
 | `story_flower` | `CH02_SEE_200FLOWER` | Picture panel; stump ring around the thronglet | 40 trees chopped, then 180 s. Closing it grants the flower. | 59:10–60:23 | The land looks different. They offer a useless cosmetic. |
-| `story_trees` | `CH02_SEE_201TREES` | Picture panel | First decoration placed (flower or sculpture). Skip after 600 s with none. | 61:02–61:48 | They liked making something with no use, and ask about art. |
 | `story_statue` | `CH02_SEE_500STATUE` | Picture panel; log and bone | 60 s after the trees beat. Closing it grants the chosen sculpture. | 62:08–63:20 | They want a less fleeting art. Wood or bones? |
 | `story_statue_done` | `CH02_SEE_501COMPLET` | Picture panel; statue | First sculpture finished. Skip after 600 s. | 65:33–66:18 | Do you enjoy our sculpture? |
 | `story_assess` | `CH02_S03_020INT2` | Picture panel | 180 s after the statue-done beat | 71:04–72:20 | They processed the earlier talk. Every creator instruction points at one solution. Accurate assessment? |
@@ -42,6 +41,7 @@ Reminders fire only while their beat is waiting. Using the bug on time skips `st
 | Collect | `CH01_S08_020COLLECT` | 31:22–32:10, on the bridge | Wood frame, bridge and cube | They understand what to do; they must change format and grow. | Cancelled. No bridge. Peak 40 opens part two with no talk. |
 | Econ | `CH02_SEE_100ECON` | 33:00–35:36 | Picture panel: thronglet, RAM bars, gem, hammer ▸ ore, dwelling | Quest progressed. RAM, gems as energy, break rocks, gem count is the new goal. | Cancelled. Part two starts with the market. |
 | Power | `CH02_S02_010MINE` | 74:40–76:16, grey mountain in the wood frame | Wood frame close-up of the mountain, then console | Celebrate progress. Queries keep returning the word power; help refine it. | Cancelled. No `power_mountain`. The power beat waits, then playstyle. |
+| Trees | `CH02_SEE_201TREES` | 61:02–61:48, first decoration placed | Picture panel | They liked making something with no use, asked about art, and offered an ornamental apple tree. | Cancelled. No ornamental tree. The trees beat waits for the first decoration, then the statue talk. |
 | INT3 | `CH02_S03_030INT3` | Never in this playthrough | — | Another questions talk. | Cancelled. No beat opens it. |
 | Bones layer | `CH02_SEE_600BONES` | 51:45–54:02, after the swarm unlock talk in the main playthrough | Picture panel: bones, black world, ghost | A bone layer under the mountains. Explore? | Cancelled. Swarm unlock opens `ITEM_SUPERBUGUN` only. |
 

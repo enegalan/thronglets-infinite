@@ -100,7 +100,7 @@ Times are the first sighting. `main` is the main playthrough; the others are the
 | `Learned rest is for the weak`                                    | 13   | `nOVL` 43:58, `PsPE` 51:11             | Less time in dwellings (`CH02_SEE_300WORKLIF`)                         | ✅ `rest_is_weak`       | –                                                                                                                           |
 | `Learned a balance of leisure and work is desirable`              | 42  | `XuhK` 60:03                           | Keeping dwelling time                                                  | ✅ `work_balance`       | –                                                                                                                           |
 | `Learned flowers are pretty`                                      | –   | `nOVL` 43:25, main 59:50               | Taking the flower                                                      | ❌                      | The flower talk (`CH02_SEE_200FLOWER`) is not wired to any event yet.                                                       |
-| `Learned trees are beautiful`                                     | 17   | main 61:51                             | Taking the ornamental apple tree                                       | ✅ `trees_beautiful`    | –                                                                                                                           |
+| `Learned trees are beautiful`                                     | 17   | main 61:51                             | Taking the ornamental apple tree                                       | ❌                      | The trees talk (`CH02_SEE_201TREES`) is cancelled; this game has no ornamental apple tree.                                  |
 | `Learned it is acceptable for Thronglets to perish via pollution` | 44  | `lPA6` 51:27, main 63:48               | Thronglets die of pollution                                            | ✅ `pollution_death`    | –                                                                                                                           |
 | `Learned [name] allowed many structures to become polluted`       | 8    | `PsPE` 58:13, `j1WK` 83:15             | Many polluted buildings                                                | ✅ `polluted_many`      | –                                                                                                                           |
 | `Learned to churn corpses`                                        | 14   | `nOVL` 51:08, `PsPE` 64:01             | Corpses go into the factory                                            | ✅ `churn_corpses`      | –                                                                                                                           |
@@ -172,7 +172,7 @@ What the frames show:
 - **Resources** (with the slower scan): breaking every standing ore rock, after at least one (`rocks_yield`); trees chopped plus ore rocks broken reaching 80% of those plus the ones standing, from 30 taken (`land_exploited`).
 - **First tool kill:** a rock, axe or deflesh kill also teaches `tools_deadly`.
 - **Answers** (`SimDiscoveries.answered`, from `SimDialogue.choose`): an answer whose moral weight has the other sign from the last weighted one teaches `changes_course`; an answer taken 25 s or more after its choices appeared teaches `unsure`.
-- **Talk answers we picked:** the reference shows the lines but not which answer gives them. Work and rest, "keep it the same" → `work_balance` (with `health_first` on the next step); apple tree, "¡Claro!" when they offer the tree → `trees_beautiful`; bones, "explore the haunted mine? sure!" → `strange_journey`.
+- **Talk answers we picked:** the reference shows the lines but not which answer gives them. Work and rest, "keep it the same" → `work_balance` (with `health_first` on the next step); bones, "explore the haunted mine? sure!" → `strange_journey`.
 - **Void:** a rock thrown into the void (`rubbish_void`).
 - **Talks:**
   - hello (`CH01_S03_010HELLO`): `{name} quiere ayudar` when they agree to help;
@@ -212,5 +212,5 @@ What the frames show:
 ## Open questions
 
 - **More causes:** the lines that need a talk (flowers, self image, form or function, space, the bomb) wait for those talks to be wired ([story-panels.md](story-panels.md)). `{name} decidió dejar parte de la tierra sin construir` needs an end-of-part moment to be judged at.
-- **Thresholds and answers:** every count, share and wait above, and the talk answers picked for `work_balance`, `trees_beautiful` and `strange_journey`, are guesses to tune in play.
+- **Thresholds and answers:** every count, share and wait above, and the talk answers picked for `work_balance` and `strange_journey`, are guesses to tune in play.
 - **Aug codes:** only the codes listed above were seen; the rest are guesses.

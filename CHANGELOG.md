@@ -2,6 +2,10 @@
 
 ## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v4.6.5...HEAD)
 
+### 2026-12-31
+
+- The first decoration no longer opens the trees talk.
+
 ### 2026-12-30
 
 - The process talk shows dead thronglets around the living one: the first bodies appear together, then the rest fill in, and they stay through the question. The field appears without a glitch.
