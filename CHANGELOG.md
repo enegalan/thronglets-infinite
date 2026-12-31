@@ -2,6 +2,95 @@
 
 ## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v4.6.5...HEAD)
 
+### 2026-12-31
+
+- The monolith rise cinematic finishes even when the gather dests sit across water.
+- Saving and loading during a talk cinematic keeps the dest pose and the current step.
+- The first factory talk waits for a tap on each line, and the cycle picture matches the dwelling, mine and factory corners.
+- The first decoration no longer opens the trees talk.
+- The first theatre talk: the building sits over a happy thronglet, and they say they enjoy the theatres.
+- A picture-panel glitch uses the same screen overlay as the rest of the game.
+
+### 2026-12-30
+
+- The finished-sculpture talk shows the finished wood Y or the finished bone Y over the thronglet, matching the material chosen in the statue talk.
+- The first mine talk boxes the mine in the wood frame, zooms to it, and types the line in the console.
+- The flower talk shows: six flower stumps and the bone pile appear around the thronglet and stay for the whole talk.
+- The first factory talk: the thronglet talks alone, then the dwelling, mine and factory appear with cycle arrows while the console hides, then the last line.
+- The process talk shows dead thronglets around the living one: the first bodies appear together, then the rest fill in, and they stay through the question. The field appears without a glitch.
+- The process-talk corpse field appears once, on the remains line. The bodies no longer hide and fill in a second time.
+- Unlocking the swarm opens a picture-panel talk: a more efficient tool, radial effects, the bug now covering a radius, then mass defleshing.
+- The monolith rise is a wood-frame gather with no console text.
+
+### 2026-12-29
+
+- VT323 letters use grayscale antialiasing and redraw at the window scale, so small sizes stay readable.
+- Buying a dwelling, chainsaw, theatre, Mine Mark II or fancy dwelling opens only the new-item card. The pickaxe, mine, factory and Factory Mark II buys open the picture-panel talk.
+- LAB ESCENA lists every unlock talk that has a tree, including the market buys, from the same tables play uses.
+- The pickaxe talk shows the four radius arrows one by one. Dialog panel can change the panel layout, that reveal, and the prop position on each line.
+- The first-dwelling talk is a cinematic in LAB ESCENA. Placing a house opens the picture-panel steps, and the dialog panel can change the thronglet clip, the props and the mark on each line.
+- The first neglect death opens the original death talk on the picture panel: the corpse in blood, then a living thronglet beside it, then the living one alone. LAB ESCENA lists that talk, and the dialog panel can change the panel scene and whether the living thronglet is shown.
+- The picture-panel thronglet keeps its feet. The crop no longer cuts the bottom of the sprite.
+- Editing a dialogue line in LAB ESCENA no longer crashes when that line has no panel cue yet.
+- Picture-panel talks have their own clip steps in LAB ESCENA.
+- Thronglet clip steps on the story talks now follow the playthrough strips, including Talk, Happy, Sad, InAwe, Shrug, Think, the side-face talk, FreakOut and the possessed glow. The first mine and the act 3 maw lines stay without a thronglet.
+
+### 2026-12-28
+
+- Part-two side talks open the picture panel with the thronglet. Buying a dwelling, Mine Mark II or the fancy dwelling no longer plays as a bare console, and the letterbox no longer cuts the counters while the menu stays.
+- The first-dwelling talk matches the original picture: the thronglet talks alone, then the dwelling appears, then the gem with a red down arrow, then the thronglet talks alone again. Each line waits for a tap.
+- Part two asks to place the market before cracking rocks. The stall appears in the kit with the new-item badge, and leaves the tray once it is placed.
+- The monolith glitches the screen as it rises. The five-thronglet talk waits until the player touches it and the bug unlocks.
+- Talk cinematics keep the cast in place when the game saves. A save no longer lines them up somewhere else on the island.
+- A talk cinematic starts on land that can hold its dests. The subject steps inland when the shore would put actors, ores or rocks off the island.
+- Each apple bite restores part of hunger. One bite no longer fills the meter.
+- After the bug unlocks, the colony asks to use it and says a bone makes room for more thronglets. The reminders no longer say that wood is not enough.
+- The first monolith still rises when trees sit near its tile. The colony can reach the bug and grow the island again.
+- Thronglets no longer play the mitosis animation when the island has no room for another thronglet.
+- Buying something from the market closes its window.
+
+### 2026-12-26
+
+- Each story talk plays its own cinematic steps from the playthrough strips. The market talk boxes the market in a wood frame with no thronglet. The care talk walks one thronglet in, types the player name, and shows the wood sign. The questions talk shows the creator portrait and the Tuckersoft logo.
+- The first bug use no longer opens the bones talk. Part two starts with the market talk. The bones and econ talks stay cancelled.
+- The care talk waits until the first tree is chopped, then 40 s of play. It no longer opens as soon as the hello talk ends.
+- Answering the last care question closes the wood-frame cinematic. The talk no longer stays open after the final reply.
+- `>> data == {name} no se decide` waits until the answers have been on screen for 25 s. Time spent on the talk cinematic or its lines no longer counts.
+- The trapped discovery waits until a thronglet cannot walk out. A gap by trees, rocks or the shore no longer teaches it.
+- The save icon appears next to the menu button when the game saves.
+- Totems and flowers are decoration only. A totem no longer raises fun.
+
+### 2026-12-25
+
+- Thronglets keep their sprite colours. Talk choices no longer rewrite colony rules or body tints.
+- The white HUD lines for game events are gone: no toast for a new game, a failed place, an unlock, or a save.
+- Settings uses the previous Perfect DOS face again.
+
+### 2026-12-24
+
+- Story panel chains use a white triangle sprite between props, matching the original picture.
+- The in-game menu icon stays hidden during the boot animation and the title screen.
+- Video captions stay inside the black contrast plate, including lines that break in two.
+- DOS boot text uses Perfect DOS VGA 437 at its native 16 px size, so the letters stay even and sharp.
+- Player-facing letters now use: VT323 for goals, needs, counters, gems, market title, descriptions and prices, unlock body and Continue, tutorial signs, Yes/No, captions, game-over body, title buttons, kit prices, pollution, prize badges, and building descriptions. Boot, settings, and the video library use Perfect DOS VGA 437. Calistoga stays on the unlock title, market item names, game-over title, and building names, rasterized without antialiasing like the original bitmap.
+- Goal, needs, counter, gem, market title, Yes/No, boot, settings, caption, unlock title, unlock body, Continue, market item names and kit prices sizes have been tuned. Captions sit on a tight black plate, without the thick outline. The prize badge digits have no black shadow now.
+
+### 2026-12-23
+
+- Agreeing to help in the first talk teaches `>> data == {name} quiere ayudar`.
+- The discovery window shows over the talk wood frame.
+- The discovery window and its aug burst use the colour of the discovery's value code. The hello line `quiere ayudar` is pink.
+- The kit item row draws one wood rim around the whole tray. Each icon sits in an inner slot without that rim.
+- Kit tabs use the same wood rim: the open tab has a dark fill, the others a light fill. A tab with a new item shows the "!" badge.
+- Kit tabs sit apart, and the open tab is taller than the others.
+- Kit items line up from the start of the tray. The open tab uses the light frame and the others the dark frame.
+- When the kit tray is wider than its items, the empty space is a dark well, as in the original.
+- The kit tray stays open until the player closes it.
+- Field birds chirp during play.
+- Field music rotates at random among fieldwork and the two MegaFM beds.
+- HUD text uses the same pixel font and nearest textures in the editor as in play.
+- When every thronglet dies, a wipe card appears. ¡Ups! keeps the island and drops a new egg.
+
 ### 2026-12-11
 
 - New intro tutorial ([#4](https://github.com/enegalan/thronglets-infinite/issues/4)):
@@ -72,7 +161,7 @@
 - Grabbing a thronglet no longer draws a giant walk sprite on top: FX (hand, bubbles, fire, …) were restored after the throng extras that had overwritten those atlas cells.
 - Thronglet body clips share one foot baseline in the atlas (no more floating FreakOut / clipped walks); hop clips keep their air. Re-home with `python3 tools/home_throng_atlas.py`.
 - Thronglet animations follow situation pools (idle / mood / peer talk-sing / console stare / possessed / celebrate / panic) with a tiered `_frame` selector; Unity panic, carry, mood-walk, puppy, and awe sheets are packed into the atlas and wired.
-- Post-feed `Rotund` and eat→`Celebrate` cheer removed: playthrough frames show Happy stand after a bite ([68:03](references/video-frames/t068-03.jpg)), not a fat walk or cheer hop. Unlock celebrate is `sim.cinematic_seq.start("unlock_celebrate")`. Dense eat/wash frames added under `references/video-frames/`.
+- Post-feed `Rotund` and eat→`Celebrate` cheer removed: playthrough frames show Happy stand after a bite, not a fat walk or cheer hop. Unlock celebrate is `sim.cinematic_seq.start("unlock_celebrate")`.
 - `ACT_WASH` is no longer sticky after scrub ends (was looping `Happy` forever).
 - Full situation wiring audit vs playthrough: `_begin_gaze` no longer forces `glitch_t` (POSSESSED was firing on every talk; inject frames stay Default). Dead `cheer_t` body path removed; Celebrate/Panic pools trimmed to live clips.
 - Ball play no longer pops a giant thronglet: pack-extra clips (`Happy_Walk`, `FreakOut`, carry, …) were missing from `ThrongTune.SCALE` and drew at 1.0 instead of 0.4. Check with `--shot-ball` → `shots/ball_kick_scale.png`.
@@ -191,7 +280,6 @@
 - Mines and the market have their own ambience. Singing, splashes, and the rest of the original effects are in the bank. Thronglets also play the extra original clips, including the bored kick.
 - The anomaly is a pile with a ray above it, instead of one picture swapping for the other.
 - Thronglets use their original sprites and stand on their feet. Kicking a rock, the fire, and the hand no longer include a piece of another sprite.
-- The art the game builds from is stored with the game. The reference dump is only there to copy from, and can go when the game is finished.
 - The title opens a development bench for placing props and nudging each animation. Scale, position, and rotation can apply to the frame you see, or to every frame. Those notes stay out of the repository.
 - Title menu letters stay dark on the wood.
 
@@ -390,7 +478,7 @@
 ### What's Changed
 
 * Update CHANGELOG for v3.8.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/121
-* chore(refs): add intro tutorial video references for issue #4 by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/118
+* chore(refs): add intro tutorial
 * chore: set application version to 3.8.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/123
 
 **Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v3.8.0...v3.8.5

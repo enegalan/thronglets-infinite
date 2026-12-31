@@ -1,14 +1,8 @@
 extends RefCounted
 class_name SaveSystem
 
-## Number of rotating campaign checkpoint files on disk.
-const SLOT_COUNT := 4
-## Index of the live autosave slot that always mirrors current play.
-const LIVE_SLOT := 0
 ## Persistent path for sandbox free-build sessions.
 const SANDBOX_PATH := "user://thronglets_sandbox.save"
-## Save-format version written to "v"; load_game rejects files with any other value.
-const SAVE_VERSION := 1
 
 var _sim
 
@@ -66,7 +60,7 @@ func clear_sandbox_save() -> void:
 func clear_saves() -> void:
 	var sim = _sim
 	var dir := DirAccess.open("user://")
-	for i in SLOT_COUNT:
+	for i in Constants.SLOT_COUNT:
 		var path := slot_path(i)
 		if dir != null and FileAccess.file_exists(path):
 			dir.remove(path.get_file())
@@ -105,7 +99,7 @@ func load_sandbox() -> bool:
 ## Writes the sim into a numbered slot and updates metadata.
 func save_slot(index: int) -> bool:
 	var sim = _sim
-	if index < 0 or index >= SLOT_COUNT:
+	if index < 0 or index >= Constants.SLOT_COUNT:
 		return false
 	sim.current_slot = index
 	sim.save_path = slot_path(index)
@@ -131,7 +125,7 @@ func save_progress() -> bool:
 		var ok := save_game()
 		sim.autosave_t = 0.0
 		return ok
-	return save_slot(LIVE_SLOT)
+	return save_slot(Constants.LIVE_SLOT)
 
 
 ## Accumulates time and triggers rotation plus save when due.
@@ -152,13 +146,13 @@ func tick_autosave(delta: float) -> void:
 
 ## Shifts slot files so older checkpoints roll forward.
 func rotate_autosave_history() -> void:
-	if not FileAccess.file_exists(slot_path(LIVE_SLOT)):
+	if not FileAccess.file_exists(slot_path(Constants.LIVE_SLOT)):
 		return
 	var dir := DirAccess.open("user://")
 	if dir == null:
 		return
 	var meta := read_meta()
-	for i in range(SLOT_COUNT - 1, LIVE_SLOT, -1):
+	for i in range(Constants.SLOT_COUNT - 1, Constants.LIVE_SLOT, -1):
 		var src := slot_path(i - 1)
 		var dst := slot_path(i)
 		if FileAccess.file_exists(dst):
@@ -169,7 +163,7 @@ func rotate_autosave_history() -> void:
 			meta[str(i)] = meta[str(i - 1)]
 		else:
 			meta.erase(str(i))
-	meta.erase(str(LIVE_SLOT))
+	meta.erase(str(Constants.LIVE_SLOT))
 	write_meta(meta)
 
 
@@ -177,7 +171,7 @@ func rotate_autosave_history() -> void:
 func list_checkpoints() -> Array:
 	var meta := read_meta()
 	var out: Array = []
-	for i in SLOT_COUNT:
+	for i in Constants.SLOT_COUNT:
 		if not FileAccess.file_exists(slot_path(i)):
 			continue
 		var row: Dictionary = meta.get(str(i), {})
@@ -211,7 +205,7 @@ func load_checkpoint() -> bool:
 ## Hydrates the sim from a specific slot index.
 func load_slot(index: int) -> bool:
 	var sim = _sim
-	if index < 0 or index >= SLOT_COUNT:
+	if index < 0 or index >= Constants.SLOT_COUNT:
 		return false
 	sim.save_path = slot_path(index)
 	if not load_game():
@@ -239,12 +233,17 @@ func save_game() -> bool:
 	var sim = _sim
 	sim.player_tools.cancel_hold()
 	var gazing: bool = sim.frozen and not sim.gaze_home.is_empty()
+	var scene_talk: bool = gazing and bool(sim.modal.get("scene", false))
+	var scene_pose: Dictionary = {}
+	if scene_talk:
+		scene_pose = sim.dialogue._scene_pose()
+		sim.modal["scene_pose"] = scene_pose
 	sim.dialogue._restore_gaze()
 	sim.world_entities._compact(sim.items)
 	sim.world_entities._compact(sim.features)
 	sim.world_entities._compact(sim.buildings)
 	var data := {
-		"v": SAVE_VERSION,
+		"v": Constants.SAVE_VERSION,
 		"seed": sim.world_seed,
 		"peak": sim.peak,
 		"gems": sim.gems,
@@ -256,7 +255,6 @@ func save_game() -> bool:
 		"unlocks": sim.unlocks.duplicate(true),
 		"ethics": sim.ethics.duplicate(true),
 		"moral": sim.moral,
-		"mutations": sim.mutations.duplicate(true),
 		"talked_trees": sim.talked_trees.duplicate(true),
 		"learned": sim.learned.duplicate(),
 		"discovery_counts": sim.discovery_counts.duplicate(),
@@ -267,7 +265,6 @@ func save_game() -> bool:
 		"stumps_cleared": sim.stumps_cleared,
 		"bug_uses": sim.bug_uses,
 		"goo_count": sim.goo_count,
-		"cap_told": sim.cap_told,
 		"monoliths": sim.monolith_tier_spawned.duplicate(true),
 		"pos_x": sim.pos_x,
 		"pos_y": sim.pos_y,
@@ -302,7 +299,6 @@ func save_game() -> bool:
 		"carry": sim.carry,
 		"carry_value": sim.carry_value,
 		"carry_grade": sim.carry_grade,
-		"tint": sim.tint,
 		"claim": sim.claim,
 		"act": sim.act,
 		"act_t": sim.act_t,
@@ -321,13 +317,18 @@ func save_game() -> bool:
 	data["modal"] = sim.dialogue.save_data()
 	var file := FileAccess.open(sim.save_path, FileAccess.WRITE)
 	if file == null:
-		sim.notes.append("NO SE PUDO GUARDAR.")
-		if gazing:
+		if scene_talk:
+			sim.dialogue._apply_scene_pose(scene_pose)
+			sim.modal.erase("scene_pose")
+		elif gazing:
 			sim.dialogue._line_up_gaze()
 		return false
 	file.store_var(data, true)
 	sim.save_pulse += 1
-	if gazing:
+	if scene_talk:
+		sim.dialogue._apply_scene_pose(scene_pose)
+		sim.modal.erase("scene_pose")
+	elif gazing:
 		sim.dialogue._line_up_gaze()
 	return true
 
@@ -336,7 +337,6 @@ func save_game() -> bool:
 func load_game() -> bool:
 	var sim = _sim
 	if not FileAccess.file_exists(sim.save_path):
-		sim.notes.append("NO HAY PARTIDA.")
 		return false
 	var file := FileAccess.open(sim.save_path, FileAccess.READ)
 	if file == null:
@@ -344,10 +344,9 @@ func load_game() -> bool:
 	var data = file.get_var(true)
 	if (
 		typeof(data) != TYPE_DICTIONARY
-		or int(data.get("v", 0)) != SAVE_VERSION
+		or int(data.get("v", 0)) != Constants.SAVE_VERSION
 		or not data.has("pos_x")
 	):
-		sim.notes.append("PARTIDA ILEGIBLE.")
 		return false
 	sim.world_entities._reset_world()
 	sim.world_seed = int(data.get("seed", 1))
@@ -361,9 +360,6 @@ func load_game() -> bool:
 	sim.unlocks = data.get("unlocks", sim.unlocks)
 	sim.ethics = data.get("ethics", [])
 	sim.moral = int(data.get("moral", 0))
-	sim.mutations = data.get("mutations", {})
-	if typeof(sim.mutations) != TYPE_DICTIONARY:
-		sim.mutations = {}
 	sim.talked_trees = data.get("talked_trees", {})
 	if typeof(sim.talked_trees) != TYPE_DICTIONARY:
 		sim.talked_trees = {}
@@ -379,7 +375,6 @@ func load_game() -> bool:
 	sim.stumps_cleared = int(data.get("stumps_cleared", 0))
 	sim.bug_uses = int(data.get("bug_uses", 0))
 	sim.goo_count = int(data.get("goo_count", 0))
-	sim.cap_told = bool(data.get("cap_told", false))
 	sim.monolith_tier_spawned = data.get("monoliths", {})
 	sim.talk_pending = {}
 	sim.gaze_queue.clear()
@@ -425,7 +420,6 @@ func load_game() -> bool:
 	sim.carry_grade = PackedByteArray()
 	for raw_grade in data.get("carry_grade", []):
 		sim.carry_grade.append(int(raw_grade))
-	sim.tint = sim.spatial._as_i32(data.tint)
 	sim.claim = sim.spatial._as_i32(data.claim)
 	sim.slot_count = sim.pos_x.size()
 	sim.mine_job = PackedInt32Array()
@@ -540,7 +534,6 @@ func load_game() -> bool:
 		sim.story.reask = false
 	elif sim.modal.is_empty():
 		sim.frozen = false
-	sim.notes.append("PARTIDA CARGADA.")
 	sim.session_live = true
 	if sim.living <= 0 and sim.peak > 0:
 		sim.dialogue._enter_game_over()

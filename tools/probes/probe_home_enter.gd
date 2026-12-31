@@ -1,20 +1,9 @@
 extends SceneTree
 
-## Hungry+bored guests must honor _stay_for (care / short_rest / hard) instead of
+## Hungry+bored guests must honor stay instead of
 ## enter → early NEED_FUN leave → _push_out bounce loops.
 
 const SimScript = preload("res://scripts/core/ThrongletSimServer.gd")
-
-const SEED := 4242
-const DT := 1.0 / 30.0
-## Fed low enough to seek home, fun below NEED_FUN so the old leave fired.
-const FED_LOW := 60.0
-const FUN_LOW := 50.0
-const CLEAN_OK := 95.0
-## Teleport-class jump size (~PUSH_OUT_DIST).
-const JUMP_PX := 18.0
-## Slack under scheduled stay that still counts as honoring the timer.
-const STAY_SLACK := 0.35
 
 
 func _init() -> void:
@@ -26,8 +15,8 @@ func _run() -> void:
 	var sim = SimScript.new()
 	sim.testing = true
 	sim.smoke_hold = true
-	sim.world_seed = SEED
-	seed(SEED)
+	sim.world_seed = Constants.PROBE_HOME_ENTER_SEED
+	seed(Constants.PROBE_HOME_ENTER_SEED)
 	root.add_child(sim)
 	await process_frame
 	await process_frame
@@ -58,19 +47,18 @@ func _run() -> void:
 		quit(1)
 		return
 
-	# Care lengthens home stays; short_rest shortens them (moral dialogue flags).
-	sim.mutations.care = true
-	var want_stay = float(
-		sim.building_sim._stay_for(
-			Catalog.BLD_DWELL, float(sim.building_sim._visit_rule(Catalog.BLD_DWELL).stay)
-		)
-	)
-	if want_stay < SimBuildingSim.VISIT_DWELL_STAY:
-		errors.append("care stay too short=%.2f" % want_stay)
+	var want_stay = float(sim.building_sim._visit_rule(Catalog.BLD_DWELL).stay)
+	if absf(want_stay - Constants.VISIT_DWELL_STAY) > 0.05:
+		errors.append("stay=%.2f want=%.2f" % [want_stay, Constants.VISIT_DWELL_STAY])
 
 	var rim = sim.collision._approach_building(home, -1)
 	var id = sim.world_entities._push_slot(
-		float(rim.x), float(rim.y), FED_LOW, FUN_LOW, CLEAN_OK, 0.0, 0
+		float(rim.x),
+		float(rim.y),
+		Constants.PROBE_HOME_ENTER_FED_LOW,
+		Constants.PROBE_HOME_ENTER_FUN_LOW,
+		Constants.PROBE_HOME_ENTER_CLEAN_OK,
+		0.0
 	)
 	if id < 0:
 		print("PROBE FAIL spawn")
@@ -99,20 +87,22 @@ func _run() -> void:
 	var prev = Vector2(sim.pos_x[id], sim.pos_y[id])
 	var jumps = 0
 	var held = 0.0
-	var frames = int(ceili((want_stay - STAY_SLACK) / DT))
+	var frames = int(
+		ceili((want_stay - Constants.PROBE_HOME_ENTER_STAY_SLACK) / Constants.PROBE_HOME_ENTER_DT)
+	)
 	for _frame in frames:
 		sim.modal = {}
 		sim.talk_pending = {}
 		sim.gaze_queue.clear()
 		sim.frozen = false
 		# After a few ticks fed hits NEED_OK; keep fun low so old leave would fire.
-		sim.fed[id] = Catalog.NEED_OK
-		sim.amused[id] = FUN_LOW
-		sim.clean[id] = CLEAN_OK
-		sim._step(DT)
-		held += DT
+		sim.fed[id] = Constants.NEED_OK
+		sim.amused[id] = Constants.PROBE_HOME_ENTER_FUN_LOW
+		sim.clean[id] = Constants.PROBE_HOME_ENTER_CLEAN_OK
+		sim._step(Constants.PROBE_HOME_ENTER_DT)
+		held += Constants.PROBE_HOME_ENTER_DT
 		var at = Vector2(sim.pos_x[id], sim.pos_y[id])
-		if at.distance_to(prev) >= JUMP_PX:
+		if at.distance_to(prev) >= Constants.PROBE_HOME_ENTER_JUMP_PX:
 			jumps += 1
 		prev = at
 		if not sim.building_sim._is_guest(home, id):
@@ -122,23 +112,12 @@ func _run() -> void:
 	if jumps > 0:
 		errors.append("push_out jumps=%d" % jumps)
 
-	# short_rest must shrink scheduled home stay below the care-only length.
-	sim.mutations.short_rest = true
-	var short_stay = float(
-		sim.building_sim._stay_for(
-			Catalog.BLD_DWELL, float(sim.building_sim._visit_rule(Catalog.BLD_DWELL).stay)
-		)
-	)
-	if short_stay >= want_stay:
-		errors.append("short_rest stay=%.2f not below care=%.2f" % [short_stay, want_stay])
-
 	var ok = errors.is_empty()
 	print(
 		(
-			"PROBE home enter stay=%.2f short=%.2f held=%.2f jumps=%d result=%s%s"
+			"PROBE home enter stay=%.2f held=%.2f jumps=%d result=%s%s"
 			% [
 				want_stay,
-				short_stay,
 				held,
 				jumps,
 				"PASS" if ok else "FAIL",
@@ -151,8 +130,8 @@ func _run() -> void:
 
 func _place(sim, kind: int, around: Vector2) -> Dictionary:
 	for attempt in 64:
-		var px = around.x + float((attempt % 8) - 4) * float(Catalog.TILE)
-		var py = around.y + float(int(attempt / 8) - 3) * float(Catalog.TILE)
+		var px = around.x + float((attempt % 8) - 4) * float(Constants.TILE)
+		var py = around.y + float(int(attempt / 8) - 3) * float(Constants.TILE)
 		var at = Catalog.snap_world(px, py)
 		if sim.building_sim._building_spot_free(-1, at.x, at.y, kind):
 			var b: Dictionary = sim.world_entities._add_building(kind, at.x, at.y)

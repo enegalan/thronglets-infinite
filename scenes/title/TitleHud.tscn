@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://d0u6anv85gnkf" path="res://resources/ui/video/exit.png" id="3_frame"]
 [ext_resource type="Texture2D" uid="uid://bwtb5ymw6m1af" path="res://resources/ui/menu/video.png" id="4_video"]
 [ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/fonts/VT323-Regular.ttf" id="5_font"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_a3kuo"]
 
@@ -38,6 +39,8 @@ texture_margin_right = 17.0
 texture_margin_bottom = 18.0
 
 [node name="TitleHud" type="Control" unique_id=571703984]
+theme = ExtResource("hud_theme")
+texture_filter = 1
 unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 15
@@ -48,6 +51,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="TitleBars" type="Button" parent="." unique_id=1577682075]
+theme_override_fonts/font = ExtResource("5_font")
 unique_name_in_owner = true
 modulate = Color(1.25, 1.05, 0.85, 1)
 layout_mode = 0
@@ -89,7 +93,7 @@ theme_override_colors/font_hover_color = Color(1, 1, 0.96, 1)
 theme_override_colors/font_outline_color = Color(0.14, 0.08, 0.04, 1)
 theme_override_constants/outline_size = 2
 theme_override_fonts/font = ExtResource("5_font")
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 26
 theme_override_styles/normal = SubResource("StyleBoxTexture_e2wbo")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_e2wbo")
 theme_override_styles/hover = SubResource("StyleBoxTexture_e2wbo")
@@ -111,7 +115,7 @@ theme_override_colors/font_hover_color = Color(1, 1, 0.96, 1)
 theme_override_colors/font_outline_color = Color(0.14, 0.08, 0.04, 1)
 theme_override_constants/outline_size = 2
 theme_override_fonts/font = ExtResource("5_font")
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxTexture_dyc6m")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_dyc6m")
 theme_override_styles/hover = SubResource("StyleBoxTexture_dyc6m")
@@ -120,6 +124,7 @@ theme_override_styles/focus = SubResource("StyleBoxTexture_dyc6m")
 text = "Sandbox"
 
 [node name="TitleVideo" type="Button" parent="." unique_id=2138748209]
+theme_override_fonts/font = ExtResource("5_font")
 unique_name_in_owner = true
 layout_mode = 0
 anchor_left = 0.795

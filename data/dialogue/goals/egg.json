@@ -1,0 +1,11 @@
+{
+  "id": "egg",
+  "order": 0,
+  "when": {
+    "egg": true
+  },
+  "line": [
+    "GOALS",
+    0
+  ]
+}

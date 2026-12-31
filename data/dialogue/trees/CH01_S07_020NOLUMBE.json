@@ -6,20 +6,62 @@
   "nodes": {
     "n0": {
       "lines": [
-        {"who": "them", "text": "no más,,, no más"},
-        {"who": "them", "text": "usar {log} no es suficiente"},
-        {"who": "them", "text": "descubrimos una nueva"},
-        {"who": "them", "text": "debes usar {bug} que creador dejó para nosotros"}
+        {
+          "who": "them",
+          "text": "no más,,, no más",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "{skull} da sitio a {thronglet}{thronglet}{thronglet}",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "{skull} queda",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "debes usar {bug} que creador dejó para nosotros",
+          "hold": 3.2,
+          "tap": true
+        }
       ],
       "choices": [
-        {"label": "¿Para qué inventó esto su creador?", "next": "n1", "moral": 1, "mutate": "care"},
-        {"label": "¡No confío en esa cosa!", "next": "n1", "moral": 0, "mutate": ""}
+        {
+          "label": "¿Para qué inventó esto su creador?",
+          "next": "n1",
+          "moral": 1
+        },
+        {
+          "label": "¡No confío en esa cosa!",
+          "next": "n1",
+          "moral": 0
+        }
       ]
     },
     "n1": {
       "lines": [
-        {"who": "them", "text": "{bug} == del creador"},
-        {"who": "them", "text": "esto servir,,, sirve"}
+        {
+          "who": "them",
+          "text": "{bug} == del creador",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "esto servir,,, sirve",
+          "hold": 3.2,
+          "tap": true
+        }
       ]
     }
   },

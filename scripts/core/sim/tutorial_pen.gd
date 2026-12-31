@@ -10,42 +10,6 @@ const StarterPenTune := preload("res://scripts/data/tune/starter_pen_tune.gd")
 ## When res://dev/starter_pen.json has authored points, those mid-relative offsets replace
 ## the procedural rings (edit via DevBench LAB PEN).
 
-## Inner radius of the wall band from the clearing center (world px). The starting island
-## reaches about 170 px, and trees only grow past ThrongletSimServer.SPAWN_CLEAR (110 px).
-const PEN_R := 96.0
-## Width of the wall band (world px).
-const WALL := 28.0
-## World direction of the gate: screen up in the isometric view.
-const GATE_DIR := Vector2(-0.70710678, -0.70710678)
-## Loose rocks in the gate.
-const GATE_ROCKS := 5
-## Angle between gate rocks (rad).
-const GATE_STEP := 0.2
-## Half angle of the gate sector kept free of trees (rad).
-const GATE_HALF := 0.55
-## Distance of gate rocks and trees from the wall's inner edge (world px).
-const RING_OUT := 12.0
-## Angle between ring trees (rad). Tighter than scatter so the clearing reads as closed.
-const TREE_STEP := 0.09
-## Second tree ring outside the first (world px past the inner tree ring).
-const TREE_RING_OUT := 14.0
-## Distance a gate rock must move from its slot to open the gap (world px).
-const OPEN_DIST := 10.0
-## Half angle of the gap the moved rock leaves (rad). Wide enough for a thronglet tile.
-const GAP_HALF := 0.28
-## Distance from the center past which a thronglet has escaped (world px).
-const ESCAPE_R := PEN_R + WALL + 8.0
-## Seconds an escaping thronglet keeps one heading before aiming at the gap again.
-const LURE_T := 0.25
-## Look-ahead for a blocked escape heading (world px).
-const DODGE_LOOK := 10.0
-## Distance from the middle of the gap's inner mouth, where escapers line up (world px).
-const MOUTH_R := PEN_R - 18.0
-## Within this much of the mouth's radius an escaper off the gap's line goes to the mouth.
-const MOUTH_NEAR := 12.0
-## Headings a thronglet walks.
-const AXES := [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]
-
 var sim
 ## Clearing center (world px).
 var mid := Vector2.ZERO
@@ -67,17 +31,16 @@ func _init(sim_ref) -> void:
 
 ## Builds the ring of trees and the rock gate around the clearing and raises the wall.
 func build() -> void:
-	var m: float = sim.island_gen.island_mid()
-	mid = Vector2(m, m)
+	mid = Constants.ISLAND_POS
 	gate.clear()
 	slots.clear()
 	open = false
 	gap = 0.0
-	var base := GATE_DIR.angle()
-	var ring := PEN_R + RING_OUT
-	var tree_r := ring + RING_OUT
+	var base := Constants.GATE_DIR.angle()
+	var ring := Constants.PEN_R + Constants.RING_OUT
+	var tree_r := ring + Constants.RING_OUT
 	# Scatter props on the ring block forced rocks/trees; clear the whole band first.
-	_clear_ring(ring, tree_r + TREE_RING_OUT)
+	_clear_ring(ring, tree_r + Constants.TREE_RING_OUT)
 	var layout: Dictionary = StarterPenTune.load_saved()
 	if StarterPenTune.has_layout(layout):
 		_build_from_layout(layout)
@@ -87,14 +50,14 @@ func build() -> void:
 	else:
 		_place_gate(base, ring)
 		_plant_trees(base, tree_r)
-		_plant_trees(base, tree_r + TREE_RING_OUT)
+		_plant_trees(base, tree_r + Constants.TREE_RING_OUT)
 	walled = true
 
 
 ## Places the procedural gate rocks on the ring around [param base].
 func _place_gate(base: float, ring: float) -> void:
-	for k in GATE_ROCKS:
-		var a := base + (float(k) - float(GATE_ROCKS - 1) * 0.5) * GATE_STEP
+	for k in Constants.GATE_ROCKS:
+		var a := base + (float(k) - float(Constants.GATE_ROCKS - 1) * 0.5) * Constants.GATE_STEP
 		var at := mid + Vector2.from_angle(a) * ring
 		var feat: Dictionary = sim.world_entities._add_pen_feature(Catalog.FEAT_ROCK, at.x, at.y)
 		if feat.is_empty():
@@ -124,10 +87,10 @@ func _build_from_layout(layout: Dictionary) -> void:
 ## Plants one ring of trees, skipping the gate sector. Unrooted + unspaced so the
 ## tutorial pen is not rejected by campaign scatter rules.
 func _plant_trees(base: float, radius: float) -> void:
-	var steps := int(TAU / TREE_STEP)
+	var steps := int(TAU / Constants.TREE_STEP)
 	for k in steps:
-		var a := base + float(k) * TREE_STEP
-		if absf(angle_difference(a, base)) < GATE_HALF:
+		var a := base + float(k) * Constants.TREE_STEP
+		if absf(angle_difference(a, base)) < Constants.GATE_HALF:
 			continue
 		var at := mid + Vector2.from_angle(a) * radius
 		# Bypass near_spawn / inland pad: shore lip tiles are allowed so the ring closes.
@@ -145,9 +108,9 @@ func blocks(px: float, py: float) -> bool:
 		return false
 	var d := Vector2(px, py) - mid
 	var r := d.length()
-	if r < PEN_R or r > PEN_R + WALL:
+	if r < Constants.PEN_R or r > Constants.PEN_R + Constants.WALL:
 		return false
-	return not (open and absf(angle_difference(d.angle(), gap)) < GAP_HALF)
+	return not (open and absf(angle_difference(d.angle(), gap)) < Constants.GAP_HALF)
 
 
 ## Opens the gap once a gate rock is set down away from its slot. Returns true when it
@@ -159,7 +122,9 @@ func check_open() -> bool:
 		var feat: Dictionary = sim.feature_by_id.get(gate[k], {})
 		var moved := feat.is_empty() or bool(feat.dead)
 		if not moved and not bool(feat.get("lifted", false)):
-			moved = Vector2(float(feat.x), float(feat.y)).distance_to(slots[k]) > OPEN_DIST
+			moved = (
+				Vector2(float(feat.x), float(feat.y)).distance_to(slots[k]) > Constants.OPEN_DIST
+			)
 		if moved:
 			open = true
 			gap = (slots[k] - mid).angle()
@@ -176,7 +141,7 @@ func escaped() -> bool:
 	for i in sim.slot_count:
 		if sim.state[i] != Catalog.ST_LIVING:
 			continue
-		if Vector2(sim.pos_x[i], sim.pos_y[i]).distance_to(mid) > ESCAPE_R:
+		if Vector2(sim.pos_x[i], sim.pos_y[i]).distance_to(mid) > Constants.ESCAPE_R:
 			return true
 	return false
 
@@ -188,17 +153,17 @@ func lure(i: int) -> Vector2:
 	if not walled or not open:
 		return Vector2.ZERO
 	var at := Vector2(sim.pos_x[i], sim.pos_y[i])
-	if at.distance_to(mid) > ESCAPE_R:
+	if at.distance_to(mid) > Constants.ESCAPE_R:
 		return Vector2.ZERO
 	var off := absf(angle_difference((at - mid).angle(), gap))
-	var target := mid + Vector2.from_angle(gap) * (ESCAPE_R + RING_OUT)
-	if off > GAP_HALF and at.distance_to(mid) > MOUTH_R - MOUTH_NEAR:
-		target = mid + Vector2.from_angle(gap) * MOUTH_R
+	var target := mid + Vector2.from_angle(gap) * (Constants.ESCAPE_R + Constants.RING_OUT)
+	if off > Constants.GAP_HALF and at.distance_to(mid) > Constants.MOUTH_R - Constants.MOUTH_NEAR:
+		target = mid + Vector2.from_angle(gap) * Constants.MOUTH_R
 	var want := (target - at).normalized()
 	var best := Vector2.ZERO
 	var best_dot := -2.0
-	for dir in AXES:
-		var ahead: Vector2 = at + dir * DODGE_LOOK
+	for dir in Constants.AXES:
+		var ahead: Vector2 = at + dir * Constants.DODGE_LOOK
 		if sim.collision._move_blocked(ahead.x, ahead.y):
 			continue
 		var dot: float = dir.dot(want)
@@ -220,7 +185,7 @@ func gate_rock() -> Dictionary:
 
 ## Middle of the gate (world px), where the camera looks during the reveal.
 func gate_world() -> Vector2:
-	return mid + GATE_DIR * (PEN_R + RING_OUT)
+	return mid + Constants.GATE_DIR * (Constants.PEN_R + Constants.RING_OUT)
 
 
 ## Fields written to the save file.
@@ -249,8 +214,8 @@ func load_data(data: Dictionary, live: bool) -> void:
 ## Removes scatter props on the pen rings so rocks and trees can fill them.
 func _clear_ring(inner_r: float, outer_r: float) -> void:
 	var doomed: Array = []
-	var lo := inner_r - WALL
-	var hi := outer_r + WALL
+	var lo := inner_r - Constants.WALL
+	var hi := outer_r + Constants.WALL
 	for feat in sim.features:
 		if feat.dead:
 			continue

@@ -10,9 +10,9 @@
         {"who": "them", "text": "Libera la energía que contienen los tropeles a tu discreción."}
       ],
       "choices": [
-        {"label": "Necesitamos esa energía.", "next": "", "moral": 0, "mutate": "hard"},
-        {"label": "Solo es material.", "next": "", "moral": -1, "mutate": "numb"},
-        {"label": "No lo haré.", "next": "", "moral": 1, "mutate": "care"}
+        {"label": "Necesitamos esa energía.", "next": "", "moral": 0},
+        {"label": "Solo es material.", "next": "", "moral": -1},
+        {"label": "No lo haré.", "next": "", "moral": 1}
       ]
     }
   }

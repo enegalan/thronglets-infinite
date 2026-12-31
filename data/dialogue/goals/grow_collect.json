@@ -1,0 +1,12 @@
+{
+  "id": "grow_collect",
+  "order": 17,
+  "when": {
+    "part_two": false
+  },
+  "line": [
+    "GOALS.ACT1",
+    2
+  ],
+  "upper": true
+}

@@ -3,46 +3,6 @@ extends RefCounted
 
 ## Smoke shots, factory checks, and automated assertion suite.
 
-## Single-step dt (s) for one-shot deliver / building-tick calls in the factory and mine checks.
-const DELIVER_DT := 0.05
-## Coarse sim step dt (s) for smoke checks (mitosis loop, mine seek, ore deliver, ride).
-const SMOKE_DT := 0.2
-## Per-step dt (s) for the tree-corner and water-cove walk checks.
-const WALK_DT := 0.08
-## Max dialogue choices taken while draining a talk modal before giving up.
-const MODAL_GUARD := 80
-## Max egg steps while waiting for a hatch to finish (well over its ~1 s of stages).
-const HATCH_GUARD := 60
-## Max dialogue choices taken while draining modals after the super-island expansion.
-const MODAL_DRAIN_GUARD := 128
-## Max SMOKE_DT steps to wait for the first mitosis.
-const MITOSIS_MAX_STEPS := 40
-## Maxed need value; forced every step so the first thronglet stays mitosis-ready.
-const NEED_FULL := 100.0
-## Comfortable need level (above Catalog.NEED_OK) for mine-check fixtures.
-const NEED_HEALTHY := 90.0
-## Tolerance (px) for "feature sits on the snap grid".
-const GRID_EPS := 0.01
-## Walk steps toward the blocking tree in the tree-corner check.
-const CORNER_WALK_STEPS := 90
-## Min distance (px) the walker must slide past the tree corner, else "stuck".
-const CORNER_MIN_PROGRESS := 12.0
-## Walk steps toward the water in the water-cove check.
-const COVE_WALK_STEPS := 120
-## Min distance (px) the walker must slide along the water corner, else "stuck".
-const COVE_MIN_PROGRESS := 28.0
-## Slack (px) beyond the ride radius before a rider counts as off the roundabout pad.
-const RIDE_PAD_SLACK := 6.0
-## Second factory for the split check must sit at least this far (px) from the first.
-const FACTORY_SPLIT_MIN_GAP := 160.0
-## Half of Catalog.TILE: offset from a cell's corner to its centre when scanning chunk cells.
-const HALF_TILE := 8
-## Smoke market scan window (px), clear of the tree-corner patch near (140, 140).
-const SMOKE_MARKET_SCAN_MIN := 224
-const SMOKE_MARKET_SCAN_MAX := 480
-## Item physics steps (of WALK_DT) for a pad-shoved item to settle outside the pad.
-const PAD_SHOVE_STEPS := 40
-
 var sim
 
 
@@ -56,16 +16,15 @@ func debug_spawn(amount: int, around: Vector2) -> void:
 	var rx = 360.0 + sqrt(float(maxi(0, amount))) * 8.0
 	var ry = 220.0 + sqrt(float(maxi(0, amount))) * 5.0
 	for _n in amount:
-		if sim.slot_count >= Catalog.MAX_SLOTS:
+		if sim.slot_count >= Constants.MAX_SLOTS:
 			break
 		var x = around.x + randf_range(-rx, rx)
 		var y = around.y + randf_range(-ry, ry)
 		if sim.collision._blocked(x, y):
 			x = around.x + randf_range(-rx * 0.3, rx * 0.3)
 			y = around.y + randf_range(-ry * 0.3, ry * 0.3)
-		sim.world_entities._push_slot(x, y, 80.0, 80.0, 80.0, 8.0, randi() % Catalog.TINTS.size())
+		sim.world_entities._push_slot(x, y, 80.0, 80.0, 80.0, 8.0)
 	sim.spatial._rebuild_hash()
-	sim.notes.append("ENJAMBRE DE PRUEBA: %d" % sim.living)
 
 
 ## Fills the island with buildings, loot, and worn paths to benchmark rendering and pathfinding load.
@@ -73,7 +32,7 @@ func debug_perf_busy(around: Vector2, scale: int = 1) -> Dictionary:
 	# Populate a mid-game-like island so perf measures props/paths/AI seeks, not an empty field.
 	# scale=1 ≈ early mid-game; scale=3+ packs many more props/paths for stress.
 	scale = maxi(1, scale)
-	for info in Catalog.BUILD_INFO.values():
+	for info in Constants.BUILD_INFO.values():
 		sim.unlocks[str(info.unlock)] = true
 	for key in ["axe", "mine", "factory", "factory2", "theatre", "bug"]:
 		sim.unlocks[key] = true
@@ -108,7 +67,7 @@ func debug_perf_busy(around: Vector2, scale: int = 1) -> Dictionary:
 		var kind = int(row[0])
 		var off2: Vector2 = row[1]
 		var at = Catalog.snap_world(around.x + off2.x, around.y + off2.y)
-		if sim.world_entities._try_add_building_near(kind, at.x, at.y):
+		if not sim.world_entities._add_building(kind, at.x, at.y).is_empty():
 			placed_bld += 1
 	var loot: Array = [
 		[Catalog.ITEM_APPLE, 18 * scale],
@@ -136,24 +95,21 @@ func debug_perf_busy(around: Vector2, scale: int = 1) -> Dictionary:
 	for i in range(-path_r, path_r + 1):
 		for cell in [origin + Vector2i(i, 0), origin + Vector2i(0, i)]:
 			var key = "%d,%d" % [cell.x, cell.y]
-			if int(sim.wear.get(key, 0)) < sim.WEAR_NEED:
-				sim.wear[key] = sim.WEAR_NEED
+			if int(sim.wear.get(key, 0)) < Constants.WEAR_NEED:
+				sim.wear[key] = Constants.WEAR_NEED
 				sim.paths._mark_path(cell)
 				placed_path += 1
 		if absi(i) % 3 == 0:
 			for j in range(-side_r, side_r + 1):
 				var side = origin + Vector2i(i, j)
 				var skey = "%d,%d" % [side.x, side.y]
-				if int(sim.wear.get(skey, 0)) < sim.WEAR_NEED:
-					sim.wear[skey] = sim.WEAR_NEED
+				if int(sim.wear.get(skey, 0)) < Constants.WEAR_NEED:
+					sim.wear[skey] = Constants.WEAR_NEED
 					sim.paths._mark_path(side)
 					placed_path += 1
 	sim.world_entities._rebuild_kind_indexes()
 	sim.spatial._rebuild_hash()
 	sim.paint_epoch += 1
-	sim.notes.append(
-		"PERF BUSY x%d: bld=%d item=%d path=%d" % [scale, placed_bld, placed_item, placed_path]
-	)
 	return {"scale": scale, "buildings": placed_bld, "items": placed_item, "paths": placed_path}
 
 
@@ -202,7 +158,7 @@ func _shot_activate_building(b: Dictionary) -> void:
 	var kind = int(b.kind)
 	if kind == Catalog.BLD_DWELL or kind == Catalog.BLD_FANCY or kind == Catalog.BLD_THEATRE:
 		var tid = sim.world_entities._push_slot_quiet(
-			float(b.x) + 400.0, float(b.y) + 400.0, 90.0, 90.0, 90.0, 90.0, 0
+			float(b.x) + 400.0, float(b.y) + 400.0, 90.0, 90.0, 90.0, 90.0
 		)
 		if tid < 0:
 			b.active = true
@@ -225,7 +181,7 @@ func _shot_place_bld_row(kind: int) -> Dictionary:
 	# Left idle | mid active | right goo. Same kind for overlay alignment checks.
 	_clear_shot_props()
 	var size = Catalog.footprint_for_building(kind)
-	var gap = float(size.x + 2) * float(Catalog.TILE)
+	var gap = float(size.x + 2) * float(Constants.TILE)
 	var cy = 256.0
 	var spots = [
 		Catalog.snap_world(256.0 - gap, cy),
@@ -241,8 +197,8 @@ func _shot_place_bld_row(kind: int) -> Dictionary:
 		if b.is_empty():
 			# Nudge a little if bind failed on the first try.
 			for n in 8:
-				var nx = at.x + float((n % 4) - 1) * float(Catalog.TILE)
-				var ny = at.y + float(int(n / 4) - 1) * float(Catalog.TILE)
+				var nx = at.x + float((n % 4) - 1) * float(Constants.TILE)
+				var ny = at.y + float(int(n / 4) - 1) * float(Constants.TILE)
 				_shot_force_pad(kind, nx, ny)
 				b = sim.world_entities._add_building(kind, nx, ny)
 				if not b.is_empty():
@@ -253,7 +209,7 @@ func _shot_place_bld_row(kind: int) -> Dictionary:
 		out[keys[i]] = b
 	_shot_activate_building(out.active)
 	_shot_paint_building_goo(out.goo)
-	var span = gap + float(size.x) * float(Catalog.TILE) * 0.75
+	var span = gap + float(size.x) * float(Constants.TILE) * 0.75
 	sim.dev.shot_focus = out.focus
 	sim.dev.shot_span = maxf(120.0, span)
 	sim.view_rect = Rect2(
@@ -286,7 +242,7 @@ func _prep_shot_bld_info() -> void:
 	sim.dev.shot_factory = int(theatre.id)
 	var throng_at := at + Vector2(60.0, 64.0)
 	sim.dev.shot_throng = sim.world_entities._push_slot(
-		throng_at.x, throng_at.y, 90.0, 90.0, 90.0, 0.0, 0
+		throng_at.x, throng_at.y, 90.0, 90.0, 90.0, 0.0
 	)
 	if sim.dev.shot_throng >= 0:
 		sim.dir_x[sim.dev.shot_throng] = 0.0
@@ -298,7 +254,7 @@ func _prep_shot_bld_info() -> void:
 	for offset in [Vector2(80.0, -20.0), Vector2(90.0, 40.0)]:
 		var talker_at: Vector2 = at + offset
 		var talker: int = sim.world_entities._push_slot(
-			talker_at.x, talker_at.y, 90.0, 90.0, 90.0, 0.0, 0
+			talker_at.x, talker_at.y, 90.0, 90.0, 90.0, 0.0
 		)
 		if talker >= 0:
 			sim.dir_x[talker] = 0.0
@@ -332,7 +288,7 @@ func _prep_shot_outline() -> void:
 	var taken := {}
 	var focus := Vector2(256.0, 256.0)
 	var throng_id: int = sim.world_entities._push_slot(
-		focus.x - 36.0, focus.y + 8.0, 90.0, 90.0, 90.0, 0.0, 0
+		focus.x - 36.0, focus.y + 8.0, 90.0, 90.0, 90.0, 0.0
 	)
 	if throng_id >= 0:
 		sim.dir_x[throng_id] = 1.0
@@ -451,8 +407,8 @@ func _shot_stage_capacity(kind: int, filled: int) -> Dictionary:
 	var b: Dictionary = sim.world_entities._add_building(kind, at.x, at.y)
 	if b.is_empty():
 		for n in 8:
-			var nx := at.x + float((n % 4) - 1) * float(Catalog.TILE)
-			var ny := at.y + float(int(n / 4) - 1) * float(Catalog.TILE)
+			var nx := at.x + float((n % 4) - 1) * float(Constants.TILE)
+			var ny := at.y + float(int(n / 4) - 1) * float(Constants.TILE)
 			_shot_force_pad(kind, nx, ny)
 			b = sim.world_entities._add_building(kind, nx, ny)
 			if not b.is_empty():
@@ -471,7 +427,7 @@ func _shot_stage_capacity(kind: int, filled: int) -> Dictionary:
 		for _i in n:
 			var tid: int = int(
 				sim.world_entities._push_slot_quiet(
-					float(b.x) + 400.0, float(b.y) + 400.0, 90.0, 90.0, 90.0, 90.0, 0
+					float(b.x) + 400.0, float(b.y) + 400.0, 90.0, 90.0, 90.0, 90.0
 				)
 			)
 			if tid < 0:
@@ -571,7 +527,7 @@ func stage_sculpture_build(kind: int, at: Vector2) -> Dictionary:
 		for dx in range(-r, r + 1):
 			for dy in [-r, r]:
 				var p: Vector2 = Catalog.snap_world(
-					at.x + float(dx * Catalog.TILE), at.y + float(dy * Catalog.TILE)
+					at.x + float(dx * Constants.TILE), at.y + float(dy * Constants.TILE)
 				)
 				if site.is_empty() and sim.player_tools.spot_ok(p.x, p.y, -1, -1, kind):
 					site = sim.world_entities._add_building(kind, p.x, p.y)
@@ -580,8 +536,8 @@ func stage_sculpture_build(kind: int, at: Vector2) -> Dictionary:
 	sim.sculpture.start_site(site)
 	var c := Vector2(float(site.x), float(site.y))
 	var item := SimSculpture.material_item(kind)
-	for k in SimSculpture.NEED:
-		var ang := TAU * float(k) / float(SimSculpture.NEED)
+	for k in Constants.SCULPTURE_NEED:
+		var ang := TAU * float(k) / float(Constants.SCULPTURE_NEED)
 		sim.world_entities._add_item(item, c.x + cos(ang) * 70.0, c.y + sin(ang) * 70.0, 1)
 	for k in 6:
 		sim.world_entities._push_slot(
@@ -590,8 +546,7 @@ func stage_sculpture_build(kind: int, at: Vector2) -> Dictionary:
 			95.0,
 			95.0,
 			95.0,
-			5.0,
-			0
+			5.0
 		)
 	sim.modal = {}
 	sim.talk_pending = {}
@@ -612,9 +567,9 @@ func _prep_shot_ghost() -> void:
 	sim.frozen = false
 	var ax = 256.0
 	var ay = 256.0
-	var starve_id = sim.world_entities._push_slot(ax - 48.0, ay, 90.0, 90.0, 90.0, 90.0, 0)
-	var living_id = sim.world_entities._push_slot(ax, ay, 90.0, 90.0, 90.0, 90.0, 1)
-	var crush_id = sim.world_entities._push_slot(ax + 48.0, ay, 90.0, 90.0, 90.0, 90.0, 2)
+	var starve_id = sim.world_entities._push_slot(ax - 48.0, ay, 90.0, 90.0, 90.0, 90.0)
+	var living_id = sim.world_entities._push_slot(ax, ay, 90.0, 90.0, 90.0, 90.0)
+	var crush_id = sim.world_entities._push_slot(ax + 48.0, ay, 90.0, 90.0, 90.0, 90.0)
 	if starve_id >= 0:
 		sim.dir_x[starve_id] = 1.0
 		sim.dir_y[starve_id] = 0.0
@@ -638,7 +593,7 @@ func _prep_shot_ghost() -> void:
 		if str(pop.get("kind", "")) != "ghost":
 			continue
 		pop.t = 1.3
-		pop.life = sim.world_entities.GHOST_POP_LIFE
+		pop.life = Constants.GHOST_POP_LIFE
 		pop.lift = 26.0
 	sim.peak = maxi(sim.peak, 3)
 	sim.dev.shot_focus = Vector2(ax, ay)
@@ -668,9 +623,9 @@ func _prep_shot_blood() -> void:
 	# Left: neglect corpse (no blood). Mid: living. Right: splash-kill corpse + Throng_Prop_Blood_A.
 	var ax = 256.0
 	var ay = 256.0
-	var neglect_id = sim.world_entities._push_slot(ax - 48.0, ay, 90.0, 90.0, 90.0, 90.0, 0)
-	var living_id = sim.world_entities._push_slot(ax, ay, 90.0, 90.0, 90.0, 90.0, 1)
-	var splash_id = sim.world_entities._push_slot(ax + 48.0, ay, 90.0, 90.0, 90.0, 90.0, 2)
+	var neglect_id = sim.world_entities._push_slot(ax - 48.0, ay, 90.0, 90.0, 90.0, 90.0)
+	var living_id = sim.world_entities._push_slot(ax, ay, 90.0, 90.0, 90.0, 90.0)
+	var splash_id = sim.world_entities._push_slot(ax + 48.0, ay, 90.0, 90.0, 90.0, 90.0)
 	if neglect_id >= 0:
 		sim.dir_x[neglect_id] = 1.0
 		sim.dir_y[neglect_id] = 0.0
@@ -715,8 +670,8 @@ func _prep_shot_wash() -> void:
 	# Left: ACT_WASH + bubbles on body. Right: post-wash Happy stand + one CLEAN burst.
 	var ax = 256.0
 	var ay = 256.0
-	var scrub_id = sim.world_entities._push_slot(ax - 36.0, ay, 90.0, 90.0, 20.0, 90.0, 0)
-	var done_id = sim.world_entities._push_slot(ax + 36.0, ay, 90.0, 90.0, 100.0, 90.0, 1)
+	var scrub_id = sim.world_entities._push_slot(ax - 36.0, ay, 90.0, 90.0, 20.0, 90.0)
+	var done_id = sim.world_entities._push_slot(ax + 36.0, ay, 90.0, 90.0, 100.0, 90.0)
 	if scrub_id >= 0:
 		sim.dir_x[scrub_id] = 0.0
 		sim.dir_y[scrub_id] = 0.0
@@ -731,7 +686,7 @@ func _prep_shot_wash() -> void:
 		sim.act[done_id] = 0
 		sim.clean[done_id] = 100.0
 		sim.world_entities._ensure_agent_timers(done_id)
-		sim.cheer_t[done_id] = sim.WASH_FX_LIFE
+		sim.cheer_t[done_id] = Constants.WASH_FX_LIFE
 		sim.player_tools._pop_wash_sparkle(done_id)
 	sim.peak = maxi(sim.peak, 2)
 	sim.dev.shot_focus = Vector2(ax, ay)
@@ -755,9 +710,9 @@ func _prep_shot_ball() -> void:
 	# Right: kick pop of ICON_BALL beside still Happy.
 	var ax = 256.0
 	var ay = 256.0
-	var stand_id = sim.world_entities._push_slot(ax - 48.0, ay, 95.0, 95.0, 95.0, 95.0, 0)
-	var walk_id = sim.world_entities._push_slot(ax, ay, 95.0, 95.0, 95.0, 95.0, 1)
-	var kick_id = sim.world_entities._push_slot(ax + 48.0, ay, 95.0, 95.0, 95.0, 95.0, 2)
+	var stand_id = sim.world_entities._push_slot(ax - 48.0, ay, 95.0, 95.0, 95.0, 95.0)
+	var walk_id = sim.world_entities._push_slot(ax, ay, 95.0, 95.0, 95.0, 95.0)
+	var kick_id = sim.world_entities._push_slot(ax + 48.0, ay, 95.0, 95.0, 95.0, 95.0)
 	var ball = sim.world_entities._add_item(Catalog.ITEM_BALL, ax + 10.0, ay - 8.0, 1)
 	if stand_id >= 0:
 		sim.dir_x[stand_id] = 0.0
@@ -814,8 +769,8 @@ func _prep_shot_dirt() -> void:
 	# Two filthy thronglets at default zoom: left walks, right is held (Default body).
 	var ax = 256.0
 	var ay = 256.0
-	var walk_id = sim.world_entities._push_slot(ax - 28.0, ay, 90.0, 90.0, 0.0, 0.0, 0)
-	var held_id = sim.world_entities._push_slot(ax + 28.0, ay, 90.0, 90.0, 0.0, 0.0, 1)
+	var walk_id = sim.world_entities._push_slot(ax - 28.0, ay, 90.0, 90.0, 0.0, 0.0)
+	var held_id = sim.world_entities._push_slot(ax + 28.0, ay, 90.0, 90.0, 0.0, 0.0)
 	if walk_id >= 0:
 		sim.fed[walk_id] = 90.0
 		sim.amused[walk_id] = 90.0
@@ -865,7 +820,7 @@ func _prep_shot_needs() -> void:
 	# One thronglet with mixed needs so the HUD card matches the video card.
 	var ax = 256.0
 	var ay = 256.0
-	sim.dev.shot_throng = sim.world_entities._push_slot(ax, ay, 18.0, 62.0, 12.0, 0.0, 0)
+	sim.dev.shot_throng = sim.world_entities._push_slot(ax, ay, 18.0, 62.0, 12.0, 0.0)
 	if sim.dev.shot_throng >= 0:
 		# First capture (needs_low) matches video 68:00; second bumps to full cyan.
 		sim.fed[sim.dev.shot_throng] = 18.0
@@ -913,10 +868,10 @@ func _prep_shot_apple() -> void:
 	var apple = sim.world_entities._add_item(Catalog.ITEM_APPLE, ax, ay, 1)
 	apple.air = 0.0
 	apple.fixed = false
-	apple.bites_left = 3
+	apple.bites_left = Constants.APPLE_BITES
 	apple.bite = 0.0
-	var a = sim.world_entities._push_slot(ax - 10.0, ay, 20.0, 80.0, 80.0, 0.0, 0)
-	var b = sim.world_entities._push_slot(ax + 64.0, ay + 8.0, 95.0, 80.0, 80.0, 0.0, 1)
+	var a = sim.world_entities._push_slot(ax - 10.0, ay, 20.0, 80.0, 80.0, 0.0)
+	var b = sim.world_entities._push_slot(ax + 64.0, ay + 8.0, 95.0, 80.0, 80.0, 0.0)
 	# a is very hungry and close -> eats first bite. b is satisfied for now.
 	if a >= 0:
 		sim.fed[a] = 20.0
@@ -957,8 +912,8 @@ func _prep_shot_tutorial() -> void:
 func _prep_shot_cinematic() -> void:
 	_clear_shot_props()
 	var focus = Vector2(256.0, 256.0)
-	var a = sim.world_entities._push_slot(focus.x - 18.0, focus.y, 95.0, 95.0, 95.0, 0.0, 0)
-	var b = sim.world_entities._push_slot(focus.x + 18.0, focus.y, 95.0, 95.0, 95.0, 0.0, 0)
+	var a = sim.world_entities._push_slot(focus.x - 18.0, focus.y, 95.0, 95.0, 95.0, 0.0)
+	var b = sim.world_entities._push_slot(focus.x + 18.0, focus.y, 95.0, 95.0, 95.0, 0.0)
 	for id in [a, b]:
 		if id < 0:
 			continue
@@ -993,7 +948,7 @@ func _prep_shot_carry() -> void:
 	var focus = Vector2(256.0, 256.0)
 	# Ore on the ground in front; thronglet starts empty-handed (idle).
 	sim.world_entities._add_item(Catalog.ITEM_ORE, focus.x + 14.0, focus.y - 6.0, 1)
-	var id = sim.world_entities._push_slot(focus.x, focus.y, 95.0, 95.0, 95.0, 0.0, 0)
+	var id = sim.world_entities._push_slot(focus.x, focus.y, 95.0, 95.0, 95.0, 0.0)
 	if id >= 0:
 		sim.dir_x[id] = 0.0
 		sim.dir_y[id] = 0.0
@@ -1050,7 +1005,7 @@ func _prep_shot_round() -> void:
 		print("SHOT ROUND FAIL no roundabout")
 		return
 	# Idle frame first: carousel planted, nobody near, must stay still.
-	sim.dev.shot_focus = at + Catalog.ROUND_RIDE_OFF
+	sim.dev.shot_focus = at + Constants.ROUND_RIDE_OFF
 	sim.dev.shot_span = 56.0
 	sim.view_rect = Rect2(
 		sim.dev.shot_focus.x - sim.dev.shot_span,
@@ -1105,7 +1060,6 @@ func _prep_shot_world() -> void:
 		{"kind": Catalog.FEAT_SUPER, "ore": 2},
 		{"kind": Catalog.FEAT_NODE, "ore": 1},
 		{"kind": Catalog.FEAT_MNODE, "ore": 1},
-		{"kind": Catalog.FEAT_BIGROCK, "ore": 1},
 		{"kind": Catalog.FEAT_TREE, "ore": 0},
 		{"kind": Catalog.FEAT_STUMP, "ore": 0},
 		{"kind": Catalog.FEAT_MSTUMP, "ore": 0},
@@ -1125,7 +1079,7 @@ func _prep_shot_world() -> void:
 		var at = _shot_spot(taken, size, halo, 40.0, 1)
 		if at.x < 0.0 or _shot_add_feature(kind, at.x, at.y, int(spec.ore)).is_empty():
 			missed.append("feature %s" % kind)
-	sim.dev.shot_throng = sim.world_entities._push_slot(200.0, 300.0, 55.0, 70.0, 8.0, 0.0, 0)
+	sim.dev.shot_throng = sim.world_entities._push_slot(200.0, 300.0, 55.0, 70.0, 8.0, 0.0)
 	if sim.dev.shot_throng >= 0:
 		sim.peak = maxi(sim.peak, 1)
 	for b in sim.buildings:
@@ -1158,7 +1112,6 @@ func _prep_shot_world() -> void:
 	sim.unlocks.bug = true
 	sim.gems = 20
 	sim.unlock_serial += 1
-	sim.notes.clear()
 	sim.sfx_queue.clear()
 	sim.pops.clear()
 	sim.barks.clear()
@@ -1241,7 +1194,7 @@ func _stamp_shot_path() -> int:
 	for i in range(1, 4):
 		cells.append(origin + Vector2i(2, i))
 	for cell in cells:
-		sim.wear["%d,%d" % [cell.x, cell.y]] = sim.WEAR_NEED
+		sim.wear["%d,%d" % [cell.x, cell.y]] = Constants.WEAR_NEED
 		sim.paths._mark_path(cell)
 	sim.dev.shot_path = Catalog.cell_world(origin + Vector2i(3, 1))
 	return cells.size()
@@ -1340,10 +1293,10 @@ func _smoke_find_spot(kind: int, hints: Array) -> Vector2:
 		var at: Vector2 = spot
 		if sim.player_tools.can_place_building(kind, at.x, at.y):
 			return Catalog.snap_world(at.x, at.y)
-	for ly in range(4, Catalog.CHUNK - 4, 2):
-		for lx in range(4, Catalog.CHUNK - 4, 2):
-			var wx = float(lx * Catalog.TILE + HALF_TILE)
-			var wy = float(ly * Catalog.TILE + HALF_TILE)
+	for ly in range(4, Constants.CHUNK - 4, 2):
+		for lx in range(4, Constants.CHUNK - 4, 2):
+			var wx = float(lx * Constants.TILE + Constants.HALF_TILE)
+			var wy = float(ly * Constants.TILE + Constants.HALF_TILE)
 			if sim.player_tools.can_place_building(kind, wx, wy):
 				return Catalog.snap_world(wx, wy)
 	return Vector2.ZERO
@@ -1364,10 +1317,11 @@ func _check_pad_items(errors: Array) -> void:
 	var was_frozen = sim.frozen
 	sim.frozen = false
 	var spot = Vector2.ZERO
-	for ly in range(4, Catalog.CHUNK - 4, 2):
-		for lx in range(4, Catalog.CHUNK - 4, 2):
+	for ly in range(4, Constants.CHUNK - 4, 2):
+		for lx in range(4, Constants.CHUNK - 4, 2):
 			var at = Catalog.snap_world(
-				float(lx * Catalog.TILE + HALF_TILE), float(ly * Catalog.TILE + HALF_TILE)
+				float(lx * Constants.TILE + Constants.HALF_TILE),
+				float(ly * Constants.TILE + Constants.HALF_TILE)
 			)
 			if (
 				spot == Vector2.ZERO
@@ -1389,8 +1343,8 @@ func _check_pad_items(errors: Array) -> void:
 	if statue.is_empty():
 		errors.append("pad over apple not placed")
 	else:
-		for _n in PAD_SHOVE_STEPS:
-			sim.item_physics.tick_items(WALK_DT)
+		for _n in Constants.PAD_SHOVE_STEPS:
+			sim.item_physics.tick_items(Constants.WALK_DT)
 		if apple.dead:
 			errors.append("pad killed apple")
 		elif (
@@ -1430,10 +1384,10 @@ func _check_factory_fill(errors: Array) -> void:
 		if spot != Vector2.ZERO:
 			factory = sim.world_entities._add_building(Catalog.BLD_FACTORY, spot.x, spot.y)
 	if factory.is_empty():
-		for ly in range(3, Catalog.CHUNK - 3):
-			for lx in range(3, Catalog.CHUNK - 3):
-				var wx = float(lx * Catalog.TILE + HALF_TILE)
-				var wy = float(ly * Catalog.TILE + HALF_TILE)
+		for ly in range(3, Constants.CHUNK - 3):
+			for lx in range(3, Constants.CHUNK - 3):
+				var wx = float(lx * Constants.TILE + Constants.HALF_TILE)
+				var wy = float(ly * Constants.TILE + Constants.HALF_TILE)
 				var at = Catalog.snap_world(wx, wy)
 				if not sim.building_sim._building_spot_free(-1, at.x, at.y, Catalog.BLD_FACTORY):
 					continue
@@ -1460,11 +1414,14 @@ func _check_factory_fill(errors: Array) -> void:
 	var cycle = sim.building_sim._factory_cycle_time(Catalog.BLD_FACTORY)
 	# Ring tracks process time, not stock: empty at cycle start, full at the end.
 	sim.world_entities._set_carry(i, Catalog.CARRY_ORE, 1)
-	sim.agent_tick._deliver(i, sim.MOVE_SPEED, DELIVER_DT)
+	sim.agent_tick._deliver(i, Constants.MOVE_SPEED, Constants.DELIVER_DT)
 	if int(factory.get("buffer", 0)) < 1:
 		errors.append("factory fill: deposit failed")
 		return
 	factory.timer = cycle
+	# Save/load recenters nothing; look at the factory so the wedge marks are in view.
+	if main.cam_rig != null:
+		main.cam_rig.focus_world(Vector2(float(factory.x), float(factory.y)))
 	marks.sync_factory_mark(sim)
 	var shown0 = 0
 	for slice in marks.factory_slices:
@@ -1478,11 +1435,11 @@ func _check_factory_fill(errors: Array) -> void:
 	for slice in marks.factory_slices:
 		if slice.visible:
 			shown_mid += 1
-	if shown_mid != sim.FACTORY_WEDGES / 2:
+	if shown_mid != Constants.FACTORY_WEDGES / 2:
 		errors.append(
 			(
 				"factory fill: expected %d slices at mid-cycle got %d"
-				% [sim.FACTORY_WEDGES / 2, shown_mid]
+				% [Constants.FACTORY_WEDGES / 2, shown_mid]
 			)
 		)
 	factory.timer = 0.0
@@ -1491,9 +1448,12 @@ func _check_factory_fill(errors: Array) -> void:
 	for slice in marks.factory_slices:
 		if slice.visible:
 			shown_end += 1
-	if shown_end != sim.FACTORY_WEDGES:
+	if shown_end != Constants.FACTORY_WEDGES:
 		errors.append(
-			"factory fill: expected %d slices at cycle end got %d" % [sim.FACTORY_WEDGES, shown_end]
+			(
+				"factory fill: expected %d slices at cycle end got %d"
+				% [Constants.FACTORY_WEDGES, shown_end]
+			)
 		)
 	print(
 		(
@@ -1510,7 +1470,7 @@ func _check_factory_fill(errors: Array) -> void:
 	# and spend is FIFO.
 	factory.buffer = 0
 	factory.pile = []
-	var deposits = sim.FACTORY_WEDGES + 2
+	var deposits = Constants.FACTORY_WEDGES + 2
 	var want = PackedStringArray()
 	for step in deposits:
 		var grade = Catalog.ORE_GRADE_BASIC + step % Catalog.ORE_GRADE_ULTRA
@@ -1519,7 +1479,7 @@ func _check_factory_fill(errors: Array) -> void:
 		sim.world_entities._set_carry(i, Catalog.CARRY_ORE, 1, true, grade)
 		sim.pos_x[i] = float(factory.x)
 		sim.pos_y[i] = float(factory.y)
-		sim.agent_tick._deliver(i, sim.MOVE_SPEED, DELIVER_DT)
+		sim.agent_tick._deliver(i, Constants.MOVE_SPEED, Constants.DELIVER_DT)
 	var piled: Array = factory.get("pile", [])
 	var order = PackedStringArray()
 	for token in piled:
@@ -1544,21 +1504,24 @@ func _check_factory_fill(errors: Array) -> void:
 	factory.pile = []
 	factory.buffer = 0
 	var added = 0
-	for _step in sim.FACTORY_QUEUE_CAP + 4:
+	for _step in Constants.FACTORY_QUEUE_CAP + 4:
 		added += sim.building_sim._factory_stack(factory, 1)
-	if added != sim.FACTORY_QUEUE_CAP or int(factory.get("buffer", 0)) != sim.FACTORY_QUEUE_CAP:
+	if (
+		added != Constants.FACTORY_QUEUE_CAP
+		or int(factory.get("buffer", 0)) != Constants.FACTORY_QUEUE_CAP
+	):
 		errors.append("factory queue cap %s" % added)
 	if sim.building_sim._factory_stack(factory, 1) != 0:
 		errors.append("factory queue cap overflow")
 	var other := {}
-	for ly in range(3, Catalog.CHUNK - 3):
-		for lx in range(3, Catalog.CHUNK - 3):
-			var wx = float(lx * Catalog.TILE + HALF_TILE)
-			var wy = float(ly * Catalog.TILE + HALF_TILE)
+	for ly in range(3, Constants.CHUNK - 3):
+		for lx in range(3, Constants.CHUNK - 3):
+			var wx = float(lx * Constants.TILE + Constants.HALF_TILE)
+			var wy = float(ly * Constants.TILE + Constants.HALF_TILE)
 			var at = Catalog.snap_world(wx, wy)
 			if (
 				sim.spatial._dist_point(at.x, at.y, float(factory.x), float(factory.y))
-				< FACTORY_SPLIT_MIN_GAP
+				< Constants.FACTORY_SPLIT_MIN_GAP
 			):
 				continue
 			if not sim.building_sim._building_spot_free(-1, at.x, at.y, Catalog.BLD_FACTORY):
@@ -1579,7 +1542,7 @@ func _check_factory_fill(errors: Array) -> void:
 		sim.pos_x[0] = float(factory.x)
 		sim.pos_y[0] = float(factory.y)
 		sim.world_entities._set_carry(0, Catalog.CARRY_ORE, 1)
-		sim.agent_tick._deliver(0, sim.MOVE_SPEED, DELIVER_DT)
+		sim.agent_tick._deliver(0, Constants.MOVE_SPEED, Constants.DELIVER_DT)
 		if int(factory.get("buffer", 0)) != 6:
 			errors.append("factory split filled the loaded queue")
 		if int(sim.factory_haul_bid.get(0, -1)) != int(other.id):
@@ -1595,9 +1558,9 @@ func _check_factory_fill(errors: Array) -> void:
 			sim.pos_x[1] = float(factory.x)
 			sim.pos_y[1] = float(factory.y)
 			sim.world_entities._set_carry(0, Catalog.CARRY_ORE, 1)
-			sim.agent_tick._deliver(0, sim.MOVE_SPEED, DELIVER_DT)
+			sim.agent_tick._deliver(0, Constants.MOVE_SPEED, Constants.DELIVER_DT)
 			sim.world_entities._set_carry(1, Catalog.CARRY_ORE, 1)
-			sim.agent_tick._deliver(1, sim.MOVE_SPEED, DELIVER_DT)
+			sim.agent_tick._deliver(1, Constants.MOVE_SPEED, Constants.DELIVER_DT)
 			var load_a = (
 				int(factory.get("buffer", 0)) + int(sim.factory_inbound.get(int(factory.id), 0))
 			)
@@ -1612,8 +1575,8 @@ func _check_factory_fill(errors: Array) -> void:
 
 ## Smoke assertion for DOS intro copy, tutorial signs, and opening count mark.
 func _check_opening(errors: Array) -> void:
-	var dos = LineBook.row("SYS.GAME_INTRO", 3)
-	var clean = LineBook.row("SYS.MESSAGES", 15)
+	var dos = LineBook.row("SYS.GAME_INTRO", 0)
+	var clean = LineBook.row("SYS.MESSAGES", 7)
 	var crt = LineBook.row("SYS.SETTINGS", 14)
 	print("OPENING DOS " + dos.replace("\\n", " | "))
 	print("OPENING CLEAN " + clean)
@@ -1628,21 +1591,21 @@ func _check_opening(errors: Array) -> void:
 		errors.append("crt label")
 	sim.tutorial.start_at("intro_creature")
 	sim.count_unknown = true
-	for _n in TutorialSteps.STEPS.size():
+	for _n in Constants.STEPS.size():
 		var step: Dictionary = sim.tutorial.step()
 		match str(step.get("wait", "")):
 			"bubble":
 				if sim.tutorial.leaves_current_scene():
 					sim.cinematic_seq.skip_to_hold()
 					sim.tutorial.tap_bubble()
-					sim.tutorial.tick(SimTutorial.SCENE_EXIT_READ_T)
+					sim.tutorial.tick(Constants.SCENE_EXIT_READ_T)
 				else:
 					sim.tutorial.tap_bubble()
 			"tap":
 				if sim.tutorial.leaves_current_scene():
 					sim.cinematic_seq.skip_to_hold()
 					sim.tutorial.tap()
-					sim.tutorial.tick(SimTutorial.SCENE_EXIT_READ_T)
+					sim.tutorial.tick(Constants.SCENE_EXIT_READ_T)
 				else:
 					sim.tutorial.tap()
 			"time":
@@ -1659,9 +1622,50 @@ func _check_opening(errors: Array) -> void:
 ## Steps hatching egg [param egg] until its shell is gone.
 func _finish_hatch(egg: Dictionary) -> void:
 	var guard := 0
-	while not egg.dead and guard < HATCH_GUARD:
-		sim.egg_hatch.tick_egg(egg, WALK_DT)
+	while not egg.dead and guard < Constants.HATCH_GUARD:
+		sim.egg_hatch.tick_egg(egg, Constants.WALK_DT)
 		guard += 1
+
+
+## After a wipe, ¡Ups! keeps the island and a recover egg can hatch.
+func _check_wipe_recover(errors: Array) -> void:
+	var feats := 0
+	for feat in sim.features:
+		if not feat.dead:
+			feats += 1
+	var blds := 0
+	for bld in sim.buildings:
+		if not bld.dead:
+			blds += 1
+	sim.dialogue._recover_from_game_over()
+	if sim.game_over or sim.paused:
+		errors.append("wipe recover stuck")
+	if sim.living != 0:
+		errors.append("wipe recover living %s" % sim.living)
+	var feats_now := 0
+	for feat in sim.features:
+		if not feat.dead:
+			feats_now += 1
+	var blds_now := 0
+	for bld in sim.buildings:
+		if not bld.dead:
+			blds_now += 1
+	if feats_now != feats or blds_now != blds:
+		errors.append("wipe recover reset island")
+	var egg = sim.world_entities._nearest_item(256.0, 256.0, Catalog.ITEM_EGG, 40.0)
+	if egg.is_empty():
+		errors.append("wipe recover no egg")
+		return
+	egg.air = 0.0
+	egg.fall = 0.0
+	egg.wait = 0.0
+	for _n in Constants.EGG_NEED:
+		sim.egg_hatch.tap(egg)
+	_finish_hatch(egg)
+	if sim.living != 1:
+		errors.append("wipe recover hatch living %s" % sim.living)
+	if not egg.dead:
+		errors.append("wipe recover egg remains")
 
 
 ## Smoke assertion for name modal validation, confirm flow, and persistence.
@@ -1720,8 +1724,8 @@ func _run_checks() -> void:
 	DialogueBook.ensure()
 	if not DialogueBook.trees.has("CH02_S03_010INT1"):
 		errors.append("dialogue tree CH02_S03_010INT1 missing")
-	if not DialogueBook.trees.has("ACT3_S020_GAPINGMAW"):
-		errors.append("dialogue tree ACT3_S020_GAPINGMAW missing")
+	if not DialogueBook.trees.has("CH01_S03_010HELLO"):
+		errors.append("dialogue tree CH01_S03_010HELLO missing")
 	var sample: Dictionary = DialogueBook.open_session("learn_self")
 	if sample.is_empty() or not str(DialogueBook.log_text(sample)).begins_with(">"):
 		errors.append("learn_self terminal log missing")
@@ -1741,7 +1745,7 @@ func _run_checks() -> void:
 			errors.append("egg not falling")
 		egg.air = 0.0
 		egg.fall = 0.0
-		for _n in sim.EGG_NEED:
+		for _n in Constants.EGG_NEED:
 			sim.egg_hatch.tap(egg)
 		_finish_hatch(egg)
 		if sim.living != 1:
@@ -1769,29 +1773,29 @@ func _run_checks() -> void:
 	if sim.living < 1:
 		errors.append("no first multi")
 	else:
-		sim.fed[0] = NEED_FULL
-		sim.amused[0] = NEED_FULL
-		sim.clean[0] = NEED_FULL
+		sim.fed[0] = Constants.NEED_MAX
+		sim.amused[0] = Constants.NEED_MAX
+		sim.clean[0] = Constants.NEED_MAX
 		sim.cool[0] = 0.0
 		sim.shake_t[0] = 0.0
 		sim.mito_t[0] = 0.0
 		sim.mito_charge[0] = 0.0
-		for _n in MITOSIS_MAX_STEPS:
-			sim.fed[0] = NEED_FULL
-			sim.amused[0] = NEED_FULL
-			sim.clean[0] = NEED_FULL
+		for _n in Constants.MITOSIS_MAX_STEPS:
+			sim.fed[0] = Constants.NEED_MAX
+			sim.amused[0] = Constants.NEED_MAX
+			sim.clean[0] = Constants.NEED_MAX
 			sim.cool[0] = 0.0
-			sim._step(SMOKE_DT)
+			sim._step(Constants.SMOKE_DT)
 			if sim.living >= 2:
 				break
 		if sim.living < 2:
 			errors.append("mitosis living %s" % sim.living)
 		sim.dialogue._queue_talk("learn_self", {})
 		var talk_guard = 0
-		while not sim.modal.is_empty() and talk_guard < MODAL_GUARD:
+		while not sim.modal.is_empty() and talk_guard < Constants.MODAL_GUARD:
 			sim.dialogue.choose(0)
 			talk_guard += 1
-		if LineBook.lines_for("learn_self").is_empty():
+		if DialogueBook.lines_of(DialogueBook.open_session("learn_self")).is_empty():
 			errors.append("learn_self lines missing")
 		if sim.dialogue._ethics_choice("learn_self") == -1:
 			errors.append("learn_self ethics missing")
@@ -1801,30 +1805,27 @@ func _run_checks() -> void:
 	sim.dialogue._refresh_pop_gates(false)
 	if not sim.modal.is_empty():
 		errors.append("quiet grant opened talk")
-	if not bool(sim.unlocks.axe):
+	if bool(sim.unlocks.axe):
 		errors.append("axe at 6")
-	if bool(sim.unlocks.hammer) or bool(sim.unlocks.bathtub):
-		errors.append("build before tools at 6")
-	sim.trees_chopped = 1
-	sim.dialogue._refresh_pop_gates(false)
-	if not bool(sim.unlocks.hammer):
-		errors.append("hammer after chop")
-	if bool(sim.unlocks.bathtub):
-		errors.append("bathtub before stump")
-	sim.stumps_cleared = 1
+	if bool(sim.unlocks.hammer):
+		errors.append("hammer at 6")
+	sim.living = 6
+	sim.peak = 6
 	sim.dialogue._refresh_pop_gates(false)
 	if not bool(sim.unlocks.bathtub):
-		errors.append("bathtub after stump")
+		errors.append("bathtub at 6")
 	if bool(sim.unlocks.apple_tree):
 		errors.append("apple before tub")
+	sim.living = 12
 	sim.peak = 12
 	sim.dialogue._refresh_pop_gates(false)
 	if bool(sim.unlocks.apple_tree) or bool(sim.unlocks.roundabout):
 		errors.append("care builds from peak")
 	if sim.island_gen.count_mine_nodes(0, 0) < 1:
 		errors.append("home mine nodes missing")
-	if not bool(sim.unlocks.axe):
-		errors.append("axe locked")
+	sim.world_entities._recount()
+	sim.unlocks.axe = true
+	sim.unlocks.hammer = true
 	var tree = {}
 	for feat in sim.features:
 		if not feat.dead and int(feat.kind) == Catalog.FEAT_TREE and int(feat.cx) == 0:
@@ -1850,12 +1851,12 @@ func _run_checks() -> void:
 		sim.player_tools._hammer_feature(tree)
 		if not tree.dead:
 			errors.append("stump remains")
-	sim.world_entities._expand_super_island(false)
+	sim.island_gen.expand_super_island()
 	if not sim.part_two:
 		errors.append("part two not reached")
 	sim.island_gen.shape_island()
 	var drain_i = 0
-	while not sim.modal.is_empty() and drain_i < MODAL_DRAIN_GUARD:
+	while not sim.modal.is_empty() and drain_i < Constants.MODAL_DRAIN_GUARD:
 		sim.dialogue.choose(0)
 		drain_i += 1
 	sim.frozen = false
@@ -1873,7 +1874,7 @@ func _run_checks() -> void:
 		errors.append("no ore node for mine")
 	else:
 		sim.unlocks["mine"] = true
-		# Keep wood outside the 6x5 mine footprint so _item_spot_free passes.
+		# Keep wood outside the 6x5 mine footprint.
 		sim.world_entities._add_item(
 			Catalog.ITEM_WOOD, float(ore_node.x) + 112.0, float(ore_node.y) + 96.0, 1
 		)
@@ -1893,9 +1894,13 @@ func _run_checks() -> void:
 	sim.frozen = false
 	# Pads need clear cells; scan away from the (140, 140) tree-corner patch.
 	var market_hints: Array = []
-	for hy in range(SMOKE_MARKET_SCAN_MIN, SMOKE_MARKET_SCAN_MAX, Catalog.TILE):
-		for hx in range(SMOKE_MARKET_SCAN_MIN, SMOKE_MARKET_SCAN_MAX, Catalog.TILE):
-			market_hints.append(Vector2(hx + HALF_TILE, hy + HALF_TILE))
+	for hy in range(
+		Constants.SMOKE_MARKET_SCAN_MIN, Constants.SMOKE_MARKET_SCAN_MAX, Constants.TILE
+	):
+		for hx in range(
+			Constants.SMOKE_MARKET_SCAN_MIN, Constants.SMOKE_MARKET_SCAN_MAX, Constants.TILE
+		):
+			market_hints.append(Vector2(hx + Constants.HALF_TILE, hy + Constants.HALF_TILE))
 	var market_at = _smoke_find_spot(Catalog.BLD_MARKET, market_hints)
 	if (
 		market_at == Vector2.ZERO
@@ -1922,6 +1927,9 @@ func _run_checks() -> void:
 	):
 		errors.append("tub place for solid")
 	else:
+		sim.living = 10
+		sim.peak = maxi(sim.peak, 10)
+		sim.dialogue._refresh_pop_gates(false)
 		if not bool(sim.unlocks.apple_tree):
 			errors.append("apple after tub")
 		if bool(sim.unlocks.roundabout):
@@ -1949,8 +1957,13 @@ func _run_checks() -> void:
 			or not sim.player_tools.place_building(Catalog.BLD_APPLE, apple_spot.x, apple_spot.y)
 		):
 			errors.append("apple place for unlock")
-		elif not bool(sim.unlocks.roundabout):
-			errors.append("round after apple")
+		else:
+			sim.living = 15
+			sim.peak = maxi(sim.peak, 15)
+			sim.dialogue._refresh_pop_gates(false)
+			if not bool(sim.unlocks.roundabout):
+				errors.append("round after apple")
+			sim.world_entities._recount()
 	var dug = {}
 	for b in sim.buildings:
 		if not b.dead and int(b.kind) == Catalog.BLD_MINE:
@@ -1959,25 +1972,25 @@ func _run_checks() -> void:
 	if dug.is_empty():
 		errors.append("mine missing for ore drop")
 	else:
-		var drop = sim.world_tick._loot_spot(dug)
+		var drop = sim.collision._approach_building(dug, 0)
 		if sim.collision._blocked(drop.x, drop.y):
 			errors.append("ore drop blocked")
 		if int(sim.building_cell.get(sim.spatial._cell_vec(drop.x, drop.y), -1)) == int(dug.id):
 			errors.append("ore drop on mine")
-		var gate = sim.collision._approach_building(dug, 0)
+		var gate = drop
 		if sim.collision._blocked(gate.x, gate.y):
 			errors.append("mine approach blocked")
 		elif sim.state[0] == Catalog.ST_LIVING:
 			var back = Vector2(sim.pos_x[0], sim.pos_y[0])
 			sim.pos_x[0] = gate.x
 			sim.pos_y[0] = gate.y
-			sim.fed[0] = NEED_HEALTHY
-			sim.amused[0] = NEED_HEALTHY
-			sim.clean[0] = NEED_HEALTHY
+			sim.fed[0] = Constants.NEED_HEALTHY
+			sim.amused[0] = Constants.NEED_HEALTHY
+			sim.clean[0] = Constants.NEED_HEALTHY
 			sim.world_entities._set_carry(0, Catalog.CARRY_NONE)
 			sim.act[0] = 0
 			sim.act_t[0] = 0.0
-			sim.agent_tick._seek_mine(0, sim.MOVE_SPEED, SMOKE_DT)
+			sim.agent_tick._seek_mine(0, Constants.MOVE_SPEED, Constants.SMOKE_DT)
 			if int(sim.act[0]) != sim.ACT_WORK:
 				errors.append("mine work not started")
 			else:
@@ -1986,14 +1999,14 @@ func _run_checks() -> void:
 				sim.act[0] = 0
 				sim.act_t[0] = 0.0
 				if (
-					sim.agent_tick._seek_mine(0, sim.MOVE_SPEED, SMOKE_DT)
+					sim.agent_tick._seek_mine(0, Constants.MOVE_SPEED, Constants.SMOKE_DT)
 					or int(sim.act[0]) == sim.ACT_WORK
 				):
 					errors.append("dirty thronglet sought mine")
-				sim.clean[0] = NEED_HEALTHY
+				sim.clean[0] = Constants.NEED_HEALTHY
 				sim.act[0] = 0
 				sim.act_t[0] = 0.0
-				sim.agent_tick._seek_mine(0, sim.MOVE_SPEED, SMOKE_DT)
+				sim.agent_tick._seek_mine(0, Constants.MOVE_SPEED, Constants.SMOKE_DT)
 				if int(sim.act[0]) != sim.ACT_WORK:
 					errors.append("mine work not resumed")
 				# Cap is 2: claim the walk so a third ready thronglet cannot join.
@@ -2006,9 +2019,9 @@ func _run_checks() -> void:
 					var helper_back = Vector2(sim.pos_x[helper], sim.pos_y[helper])
 					sim.pos_x[helper] = gate.x + 6.0
 					sim.pos_y[helper] = gate.y + 6.0
-					sim.fed[helper] = NEED_HEALTHY
-					sim.amused[helper] = NEED_HEALTHY
-					sim.clean[helper] = NEED_HEALTHY
+					sim.fed[helper] = Constants.NEED_HEALTHY
+					sim.amused[helper] = Constants.NEED_HEALTHY
+					sim.clean[helper] = Constants.NEED_HEALTHY
 					sim.world_entities._set_carry(helper, Catalog.CARRY_NONE)
 					sim.agent_tick._set_mine_job(0, int(dug.id))
 					sim.agent_tick._set_mine_job(helper, int(dug.id))
@@ -2022,14 +2035,16 @@ func _run_checks() -> void:
 					if third >= 0:
 						sim.pos_x[third] = gate.x - 10.0
 						sim.pos_y[third] = gate.y - 10.0
-						sim.fed[third] = NEED_HEALTHY
-						sim.amused[third] = NEED_HEALTHY
-						sim.clean[third] = NEED_HEALTHY
+						sim.fed[third] = Constants.NEED_HEALTHY
+						sim.amused[third] = Constants.NEED_HEALTHY
+						sim.clean[third] = Constants.NEED_HEALTHY
 						sim.world_entities._set_carry(third, Catalog.CARRY_NONE)
 						sim.act[third] = 0
 						sim.act_t[third] = 0.0
 						sim.agent_tick._set_mine_job(third, -1)
-						if sim.agent_tick._seek_mine(third, sim.MOVE_SPEED, SMOKE_DT):
+						if sim.agent_tick._seek_mine(
+							third, Constants.MOVE_SPEED, Constants.SMOKE_DT
+						):
 							errors.append("mine over capacity seek")
 						if int(sim.act[third]) == sim.ACT_WORK:
 							errors.append("mine over capacity work")
@@ -2042,7 +2057,7 @@ func _run_checks() -> void:
 					sim.agent_tick._set_mine_job(helper, -1)
 				var stock_before = int(dug.get("buffer", 0))
 				dug.timer = 0.01
-				sim.building_sim._tick_buildings(DELIVER_DT)
+				sim.building_sim._tick_buildings(Constants.DELIVER_DT)
 				if int(sim.act[0]) != sim.ACT_WORK:
 					errors.append("mine worker lost before ore drop")
 				elif int(dug.get("buffer", 0)) <= stock_before:
@@ -2052,10 +2067,10 @@ func _run_checks() -> void:
 					sim.world_entities._add_item(Catalog.ITEM_ORE, drop.x, drop.y, 1)
 					var factory = {}
 					var factory_free = 0
-					for ly in range(3, Catalog.CHUNK - 3):
-						for lx in range(3, Catalog.CHUNK - 3):
-							var wx = float(lx * Catalog.TILE + HALF_TILE)
-							var wy = float(ly * Catalog.TILE + HALF_TILE)
+					for ly in range(3, Constants.CHUNK - 3):
+						for lx in range(3, Constants.CHUNK - 3):
+							var wx = float(lx * Constants.TILE + Constants.HALF_TILE)
+							var wy = float(ly * Constants.TILE + Constants.HALF_TILE)
 							var at = Catalog.snap_world(wx, wy)
 							if not sim.building_sim._building_spot_free(
 								-1, at.x, at.y, Catalog.BLD_FACTORY
@@ -2078,18 +2093,13 @@ func _run_checks() -> void:
 									factory_free,
 									sim.features.size(),
 									sim.world_entities._count_kind_on(0, 0, Catalog.FEAT_TREE),
-									(
-										sim.world_entities._count_kind_on(0, 0, Catalog.FEAT_ROCK)
-										+ sim.world_entities._count_kind_on(
-											0, 0, Catalog.FEAT_BIGROCK
-										)
-									),
+									sim.world_entities._count_kind_on(0, 0, Catalog.FEAT_ROCK),
 								]
 							)
 						)
 					else:
 						var ore_it = sim.agent_tick._nearest_free_item(
-							0, Catalog.ITEM_ORE, Catalog.NEAR_BUILDING
+							0, Catalog.ITEM_ORE, Constants.NEAR_BUILDING
 						)
 						if ore_it.is_empty():
 							errors.append("ore missing for haul")
@@ -2097,14 +2107,14 @@ func _run_checks() -> void:
 							sim.pos_x[0] = float(ore_it.x)
 							sim.pos_y[0] = float(ore_it.y)
 							sim.agent_tick._walk_pickup(
-								0, ore_it, Catalog.CARRY_ORE, sim.MOVE_SPEED, 1.0
+								0, ore_it, Catalog.CARRY_ORE, Constants.MOVE_SPEED, 1.0
 							)
 							if sim.carry[0] != Catalog.CARRY_ORE:
 								errors.append("ore haul pickup")
 							else:
 								sim.pos_x[0] = float(factory.x)
 								sim.pos_y[0] = float(factory.y)
-								sim.agent_tick._deliver(0, sim.MOVE_SPEED, SMOKE_DT)
+								sim.agent_tick._deliver(0, Constants.MOVE_SPEED, Constants.SMOKE_DT)
 								if sim.carry[0] != Catalog.CARRY_NONE:
 									errors.append("ore haul deliver")
 								elif int(factory.get("buffer", 0)) < 1:
@@ -2144,18 +2154,18 @@ func _run_checks() -> void:
 		sim.pos_x[0] = gate.x
 		sim.pos_y[0] = gate.y
 		sim.amused[0] = 40.0
-		sim.agent_tick._do_roundabout_ride(0, round_b, SMOKE_DT)
+		sim.agent_tick._do_roundabout_ride(0, round_b, Constants.SMOKE_DT)
 		var ride_mid = sim.agent_tick._ride_center_of(round_b)
 		if sim.collision._ride_spot_blocked(sim.pos_x[0], sim.pos_y[0], round_b):
 			errors.append("roundabout ride blocked")
 		if (
 			sim.spatial._dist_i(0, ride_mid.x, ride_mid.y)
-			> sim.agent_tick._ride_radius(round_b) + RIDE_PAD_SLACK
+			> sim.agent_tick._ride_radius(round_b) + Constants.RIDE_PAD_SLACK
 		):
 			errors.append("roundabout ride off pad")
 		if sim.agent_tick._ride_building(0).is_empty():
 			errors.append("roundabout lost rider")
-		sim.amused[0] = Catalog.NEED_OK
+		sim.amused[0] = Constants.NEED_OK
 		sim.agent_tick._leave_ride(0, round_b)
 		if not sim.agent_tick._ride_building(0).is_empty():
 			errors.append("roundabout kept rider")
@@ -2241,7 +2251,10 @@ func _run_checks() -> void:
 		if feat.dead:
 			continue
 		var grid = Catalog.snap_world(float(feat.x), float(feat.y))
-		if absf(float(feat.x) - grid.x) > GRID_EPS or absf(float(feat.y) - grid.y) > GRID_EPS:
+		if (
+			absf(float(feat.x) - grid.x) > Constants.GRID_EPS
+			or absf(float(feat.y) - grid.y) > Constants.GRID_EPS
+		):
 			errors.append("feature off grid")
 			break
 	if sim.living >= 1 and sim.state[0] == Catalog.ST_LIVING:
@@ -2272,13 +2285,15 @@ func _run_checks() -> void:
 			sim.dir_y[0] = 1.0
 			var corner_start = Vector2(sim.pos_x[0], sim.pos_y[0])
 			var into_tree = 0
-			for _n in CORNER_WALK_STEPS:
-				sim.agent_move._walk(0, block_at.x, block_at.y, sim.MOVE_SPEED, WALK_DT)
+			for _n in Constants.CORNER_WALK_STEPS:
+				sim.agent_move._walk(
+					0, block_at.x, block_at.y, Constants.MOVE_SPEED, Constants.WALK_DT
+				)
 				if sim.collision._move_blocked(sim.pos_x[0], sim.pos_y[0]):
 					into_tree += 1
 			if (
 				sim.spatial._dist_point(sim.pos_x[0], sim.pos_y[0], corner_start.x, corner_start.y)
-				< CORNER_MIN_PROGRESS
+				< Constants.CORNER_MIN_PROGRESS
 			):
 				errors.append("stuck on tree corner")
 			if into_tree > 0 or sim.collision._move_blocked(sim.pos_x[0], sim.pos_y[0]):
@@ -2305,16 +2320,18 @@ func _run_checks() -> void:
 					cx, cy, Catalog.TILE_WATER if water else Catalog.TILE_GRASS, true
 				)
 		# Start on grass next to the water corner.
-		sim.pos_x[0] = float(cove.x - 1) * Catalog.TILE + Catalog.TILE * 0.5
-		sim.pos_y[0] = float(cove.y - 1) * Catalog.TILE + Catalog.TILE * 0.5
+		sim.pos_x[0] = float(cove.x - 1) * Constants.TILE + Constants.TILE * 0.5
+		sim.pos_y[0] = float(cove.y - 1) * Constants.TILE + Constants.TILE * 0.5
 		sim.dir_x[0] = 1.0
 		sim.dir_y[0] = 1.0
 		var start = Vector2(sim.pos_x[0], sim.pos_y[0])
-		for _n in COVE_WALK_STEPS:
-			sim.agent_move._walk(0, start.x + 96.0, start.y + 96.0, sim.MOVE_SPEED, WALK_DT)
+		for _n in Constants.COVE_WALK_STEPS:
+			sim.agent_move._walk(
+				0, start.x + 96.0, start.y + 96.0, Constants.MOVE_SPEED, Constants.WALK_DT
+			)
 		if (
 			sim.spatial._dist_point(sim.pos_x[0], sim.pos_y[0], start.x, start.y)
-			< COVE_MIN_PROGRESS
+			< Constants.COVE_MIN_PROGRESS
 		):
 			errors.append("stuck in water corner")
 		if sim.collision._tile_at(sim.pos_x[0], sim.pos_y[0]) == Catalog.TILE_WATER:
@@ -2424,6 +2441,8 @@ func _run_checks() -> void:
 		sim.world_entities._deflesh(last_one, false)
 	if not sim.game_over:
 		errors.append("no game over")
+	else:
+		_check_wipe_recover(errors)
 	_check_factory_fill(errors)
 	_check_pad_items(errors)
 	_check_opening(errors)

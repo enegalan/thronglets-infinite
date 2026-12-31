@@ -1,0 +1,65 @@
+{
+  "id": "ITEM_FACTORY2UN",
+  "source": "ITEM_FACTORY2UN",
+  "status": "curated",
+  "start": "n0",
+  "lines_in": 5,
+  "lines_used": 5,
+  "part": null,
+  "nodes": {
+    "n0": {
+      "lines": [
+        {
+          "who": "them",
+          "text": "Analizamos nuestras instalaciones de procesamiento actuales.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Y descubrimos que podemos hacer varias mejoras.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk_OffCenter"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Disfruta esta nueva eficiencia.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Recuerda que el mazo ayudará a eliminar las estructuras viejas.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Deberíamos hacer mejoras siempre que sea posible.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        }
+      ]
+    }
+  }
+}

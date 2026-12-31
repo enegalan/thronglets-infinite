@@ -12,6 +12,7 @@ const PlacementOverlay := preload("res://scripts/presentation/overlays/placement
 const WorldMarks := preload("res://scripts/presentation/hud/world_marks.gd")
 const ConsoleUI := preload("res://scripts/presentation/hud/console_ui.gd")
 const FocusViewport := preload("res://scripts/presentation/hud/focus_viewport.gd")
+const CinematicTalkSteps := preload("res://scripts/data/tune/cinematic_talk_steps.gd")
 const KitToolbar := preload("res://scripts/presentation/kit/kit_toolbar.gd")
 const ToolController := preload("res://scripts/presentation/tools/tool_controller.gd")
 const IsoDraw := preload("res://scripts/presentation/world/iso_draw.gd")
@@ -23,40 +24,6 @@ const TitleScreen := preload("res://scripts/presentation/title/title_screen.gd")
 const SettingsMenu := preload("res://scripts/presentation/settings/settings_menu.gd")
 const VideoLibrary := preload("res://scripts/presentation/settings/video_library.gd")
 const GameFlowUI := preload("res://scripts/presentation/flow/game_flow_ui.gd")
-
-# Camera
-## World point the camera centers on at boot and new game.
-const WORLD_HOME := Vector2(256, 256)
-## Camera zoom applied on new game.
-const START_ZOOM := 2.0
-## Per-frame camera blend toward a cinematic focus point.
-const CINEMATIC_FOCUS_LERP := 0.15
-## Per-frame camera blend while following the selected thronglet.
-const FOLLOW_LERP := 0.12
-## World-space margin around the view marked as explored each frame.
-const EXPLORE_MARGIN := 8.0
-
-# Hand tool
-## Floor on frame delta when measuring hand drag velocity.
-const HAND_VEL_MIN_DELTA := 0.001
-## Blend toward the instantaneous hand velocity each frame.
-const HAND_VEL_SMOOTH := 0.45
-
-# HUD
-## Seconds the save icon stays visible after a save.
-const SAVE_FLASH_TIME := 1.6
-## Seconds each toast message stays on screen.
-const TOAST_TIME := 2.8
-## Tint for the price badge of an unaffordable market offer.
-const UNAFFORDABLE_BADGE_TINT := Color(1.35, 0.35, 0.32, 1.0)
-## Default UI font size for the HUD theme.
-const UI_FONT_SIZE := 16
-## Font color for disabled buttons in the HUD theme.
-const BUTTON_DISABLED_FONT_COLOR := Color(0.55, 0.45, 0.35)
-## Edge inset passed to the console side glyphs.
-const CONSOLE_GLYPH_EDGE := 2.0
-## Frames of the console frame glyph animation (ui/console/frame_glyph/00.png ...).
-const CONSOLE_FRAME_GLYPHS := 7
 
 ## Active Camera2D the rig positions for the main world view.
 var camera: Camera2D
@@ -163,6 +130,8 @@ var hand_vel_init := false
 var _prop_bands: Array = []
 ## Live monolith Sprite2D or Node2D instances keyed by feature id.
 var _monoliths := {}
+## Focus-hole copies of the rising monolith, keyed by feature id.
+var _focus_monoliths := {}
 ## Busy-state building Sprite2D overlays keyed by building id.
 var _building_active_sprites := {}
 ## Semi-transparent Sprite2D preview while placing a structure.
@@ -221,12 +190,6 @@ var market_open := false
 var market_sig := ""
 ## Last narrative event id shown in console or focus dialogue.
 var shown_event := ""
-## Pending HUD toast messages drained one at a time.
-var toast_queue: Array = []
-## Text of the toast currently on screen.
-var toast_msg := ""
-## Seconds remaining before the active toast hides.
-var toast_t := 0.0
 ## Seconds remaining for the save-disk icon pulse after autosave.
 var save_flash_t := 0.0
 ## Last sim save_pulse value consumed for the save icon flash.
@@ -254,8 +217,6 @@ var gem_icon_rect: TextureRect
 var goal_label: Label
 ## Bottom context hint describing the active tool or drag operation.
 var hint: Label
-## Center-top transient message label for sim notes and events.
-var toast: Label
 ## Whether the selected throng need card should stay visible.
 var need_show := false
 ## Seconds since the player last tapped a thronglet (need card slide and fade).
@@ -266,8 +227,8 @@ var need_card: Control
 var need_fills: Array = []
 ## Need type icon TextureRect on the need card.
 var need_icon: TextureRect
-## Full-screen ColorRect for narrative glitch effects.
-var glitch_overlay: ColorRect
+## Full-screen Control for narrative glitch effects.
+var glitch_overlay: Control
 ## ShaderMaterial driving glitch overlay distortion.
 var glitch_mat: ShaderMaterial
 ## Shared Theme applied to HUD root controls and buttons.
@@ -343,6 +304,8 @@ var console_line := ""
 var console_reveal := 0
 ## Dialogue substring already committed to the gaze log.
 var console_shown := ""
+## Fractional characters waiting to be revealed by the hello typewriter.
+var console_type_acc := 0.0
 ## Monotonic dialogue sequence id to ignore stale console callbacks.
 var shown_seq := 0
 ## Full-screen dimmer ColorRect with shader punch-out around focus box.
@@ -363,6 +326,8 @@ var focus_cam_node: Camera2D
 var task_panel: Control
 ## Editor-owned wood frame rect (tutorial signs and talk gaze share it).
 var wood_frame_rect: Control
+## Editor-owned zoomed-camera rect inside the wood frame (FocusOverlay child).
+var focus_hole_rect: Control
 ## Live tutorial sign button laid out in FocusOverlay.tscn.
 var sign_rect: Button
 ## Editor-owned talk console rect (FocusOverlay child).
@@ -508,7 +473,7 @@ func _ready() -> void:
 			media.on_near_spot = cam_rig.near_spot
 		media.get_boot = func(): return boot_seq.boot
 		media.get_logo_started = func(): return boot_seq.logo_started
-	cam_rig.focus_world(WORLD_HOME)
+	cam_rig.focus_world(Constants.WORLD_HOME)
 	if dev_client != null and dev_client.start():
 		return
 	if ThrongletSimServer.testing:
@@ -653,7 +618,6 @@ func _process(delta: float) -> void:
 	_sync_tutorial()
 	kit_toolbar.sync_active_tool()
 	kit_toolbar.tick_cross(delta)
-	kit_toolbar.tick_idle(delta)
 	need_t += delta
 	# Shot passes drive the card themselves, tick by tick.
 	if not _shot_mode():
@@ -664,7 +628,8 @@ func _process(delta: float) -> void:
 		tutorial_hand.sync(delta, not tutorial_hid_hud)
 		# Pause menu (game_flow_ui) sets ThrongletSimServer.paused; hold discovery phase/timer.
 		if not ThrongletSimServer.paused:
-			discovery_window.sync(delta, not tutorial_hid_hud)
+			# Talk frames hide the play HUD; discoveries still show over them. Tutorial HUD hide holds them.
+			discovery_window.sync(delta, ThrongletSimServer.tutorial.hud_shown())
 		accept_panel.sync(delta)
 	# Tutorial play locks keyboard pan/zoom; the dev bench always keeps its camera free.
 	var on_bench: bool = dev_client != null and dev_client.dev_on
@@ -676,7 +641,7 @@ func _process(delta: float) -> void:
 	)
 	if dev_client != null and dev_client.process(delta):
 		return
-	media.sync_music(in_title, cam_rig.camera_biome(is_inside_tree()))
+	media.sync_music(in_title, "field")
 	media.tick_birds(delta)
 	if in_title:
 		title.tick(delta)
@@ -700,6 +665,11 @@ func _process(delta: float) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	game_flow.sync_game_over()
 	if sim.game_over:
+		sim.view_rect = cam_rig.world_view()
+		if dev_client != null:
+			dev_client.tick_shot()
+		world_boot.sync_world(self, cam_rig)
+		world_actor_sync.sync()
 		media.sync_zoom_audio(cam_rig.zoom_level)
 		return
 	if not sim.paused:
@@ -709,23 +679,8 @@ func _process(delta: float) -> void:
 	var _typing := _focus is LineEdit or _focus is TextEdit
 	cam_rig.move(delta, _typing, false)
 	media.sync_zoom_audio(cam_rig.zoom_level)
-	# TODO: Condition looks hacky: str(sim.modal.get("event", "")) == "monolith_appear"
-	# Cinematic focus (e.g. monolith appearance)
-	if (
-		not sim.modal.is_empty()
-		and str(sim.modal.get("event", "")) == "monolith_appear"
-		and sim.modal.has("focus_x")
-	):
-		cam_rig.clear_pan_goal()
-		var focus_at := cam_rig.to_iso(
-			Vector2(
-				float(sim.modal.get("focus_x", WORLD_HOME.x)),
-				float(sim.modal.get("focus_y", WORLD_HOME.y))
-			)
-		)
-		camera.position = camera.position.lerp(focus_at, CINEMATIC_FOCUS_LERP)
 	# Follow selected thronglet continuously until clicked elsewhere
-	elif selected >= 0 and not cam_rig.locked:
+	if selected >= 0 and not cam_rig.locked:
 		if (
 			selected < sim.slot_count
 			and sim.state[selected] == Catalog.ST_LIVING
@@ -734,14 +689,15 @@ func _process(delta: float) -> void:
 			if sim.held_kind != "thronglet" and not hand_pending:
 				cam_rig.clear_pan_goal()
 				camera.position = camera.position.lerp(
-					cam_rig.to_iso(Vector2(sim.pos_x[selected], sim.pos_y[selected])), FOLLOW_LERP
+					cam_rig.to_iso(Vector2(sim.pos_x[selected], sim.pos_y[selected])),
+					Constants.FOLLOW_LERP
 				)
 		else:
 			selected = -1
 			cam_rig.request_zoom_restore()
 	var view := cam_rig.world_view()
 	sim.view_rect = view
-	sim.spatial.explore_rect(view.grow(EXPLORE_MARGIN))
+	sim.spatial.explore_rect(view.grow(Constants.EXPLORE_MARGIN))
 	# Kit-drag sponge/mop still scrub over the world even if a Control was under the press.
 	var scrub_held := (
 		(tool == Catalog.TOOL_SPONGE or tool == Catalog.TOOL_MOP)
@@ -760,7 +716,7 @@ func _process(delta: float) -> void:
 		sponge_last = at
 		# Bubbles + clean gain when agitating; hold still keeps Happy + suds if already washing.
 		var stroke_min := float(
-			EffectTune.get_tune("act:sponge").get("stroke_min", ThrongletSimServer.SCRUB_STROKE_MIN)
+			EffectTune.get_tune("act:sponge").get("stroke_min", Constants.SCRUB_STROKE_MIN)
 		)
 		var rubbing := stroke >= stroke_min
 		if tool == Catalog.TOOL_MOP:
@@ -775,8 +731,8 @@ func _process(delta: float) -> void:
 	if sim.hand_id != -1:
 		var cur_w := cam_rig.pointer_world()
 		if hand_vel_init:
-			var inst_v := (cur_w - hand_last_world) / maxf(delta, HAND_VEL_MIN_DELTA)
-			hand_vel = hand_vel.lerp(inst_v, HAND_VEL_SMOOTH)
+			var inst_v := (cur_w - hand_last_world) / maxf(delta, Constants.HAND_VEL_MIN_DELTA)
+			hand_vel = hand_vel.lerp(inst_v, Constants.HAND_VEL_SMOOTH)
 		else:
 			hand_vel = Vector2.ZERO
 			hand_vel_init = true
@@ -820,6 +776,11 @@ func _clear_world_sprite_registry() -> void:
 		if node != null and is_instance_valid(node):
 			node.queue_free()
 	_monoliths.clear()
+	for id in _focus_monoliths.keys():
+		var focus_node: Node2D = _focus_monoliths[id]
+		if focus_node != null and is_instance_valid(focus_node):
+			focus_node.queue_free()
+	_focus_monoliths.clear()
 	for id in _building_active_sprites.keys():
 		var node: Sprite2D = _building_active_sprites[id]
 		if node != null and is_instance_valid(node):
@@ -827,7 +788,7 @@ func _clear_world_sprite_registry() -> void:
 	_building_active_sprites.clear()
 
 
-## Refresh population, gems, goals, hints, toasts, kit bars, and save flash.
+## Refresh population, gems, goals, hints, kit bars, and save flash.
 func _sync_hud(delta: float) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	if fps_label != null:
@@ -857,7 +818,7 @@ func _sync_hud(delta: float) -> void:
 		]
 	)
 	var info := ""
-	for entry in Catalog.TOOL_INFO:
+	for entry in Constants.TOOL_INFO:
 		if int(entry.tool) == tool:
 			info = str(entry.hint)
 			break
@@ -870,10 +831,10 @@ func _sync_hud(delta: float) -> void:
 		var drag_id := int(kit_drag.get("id", -1))
 		var drag_is_tool := str(kit_drag.get("type", "")) == "tool"
 		if drag_is_tool and drag_id == Catalog.TOOL_MOP:
-			info = "MANTEN Y FROTA PARA LIMPIAR  " + kit_toolbar.kit_drag_label()
+			info = "MANTÉN Y FROTA PARA LIMPIAR  " + kit_toolbar.kit_drag_label()
 		elif drag_is_tool and tool_controller.is_charge_tool(drag_id):
 			if drag_id == Catalog.TOOL_GRAB:
-				info = "MANO  MANTEN SOBRE OBJETOS DEL SUELO"
+				info = "MANO  MANTÉN SOBRE OBJETOS DEL SUELO"
 				if tool_charge > 0.0:
 					info = "MANO  %.0f%%  x%d" % [tool_charge * 100.0, maxi(tool_charge_n, 1)]
 			elif tool_charge > 0.0:
@@ -881,7 +842,7 @@ func _sync_hud(delta: float) -> void:
 				if tool_charge_n > 1:
 					info += "  x%d" % tool_charge_n
 			else:
-				info = "MANTEN SOBRE EL OBJETIVO  " + kit_toolbar.kit_drag_label()
+				info = "MANTÉN SOBRE EL OBJETIVO  " + kit_toolbar.kit_drag_label()
 		else:
 			info = "SUELTA EN LA REJILLA  " + kit_toolbar.kit_drag_label()
 	elif tool_controller.is_charge_tool(tool) and tool_charge > 0.0:
@@ -893,26 +854,13 @@ func _sync_hud(delta: float) -> void:
 	hint.text = info
 	if sim.save_pulse != save_pulse_seen:
 		save_pulse_seen = sim.save_pulse
-		save_flash_t = SAVE_FLASH_TIME
+		save_flash_t = Constants.SAVE_FLASH_TIME
 	if save_flash_t > 0.0:
 		save_flash_t -= delta
 	if save_icon != null:
 		save_icon.visible = (
 			save_flash_t > 0.0 and game_flow.menu_button != null and game_flow.menu_button.visible
 		)
-	for note in sim.spatial.take_notes():
-		# Notes raised while the tutorial hides the HUD are dropped, not shown later.
-		if tutorial_hid_hud:
-			continue
-		toast_queue.append(str(note))
-		media.play("console")
-	if toast_t <= 0.0 and not toast_queue.is_empty():
-		toast_msg = str(toast_queue.pop_front())
-		toast_t = TOAST_TIME
-	if toast_t > 0.0:
-		toast_t -= delta
-	toast.visible = toast_t > 0.0
-	toast.text = toast_msg
 	var kit_sig := hash(ProgressionManager.kit_cost_signature(sim))
 	if bar_serial != kit_sig:
 		bar_serial = kit_sig
@@ -969,7 +917,7 @@ func _sync_cinematic_debug(sim: ThrongletSim) -> void:
 ## Rebuild gem market offer list when panel is open and sim economy changed.
 func _sync_market() -> void:
 	var sim: ThrongletSim = ThrongletSimServer
-	market_panel.visible = market_open and sim.building_sim.has_building_kind(Catalog.BLD_MARKET)
+	market_panel.visible = market_open and sim.building_sim.has_building(Catalog.BLD_MARKET)
 	if not market_panel.visible:
 		return
 	var stock: Array = Catalog.market_stock(sim.unlocks)
@@ -983,14 +931,14 @@ func _sync_market() -> void:
 	for key in stock:
 		market_list.add_child(_market_offer_row(str(key), sim))
 		shown += 1
-	while shown < Catalog.MARKET_VISIBLE:
+	while shown < Constants.MARKET_VISIBLE:
 		market_list.add_child(_market_empty_row())
 		shown += 1
 
 
 ## Duplicates MarketOfferRow.tscn and fills icon/title/price for one stock key.
 func _market_offer_row(key: String, sim: ThrongletSim) -> Control:
-	var row: Dictionary = Catalog.MARKET[key]
+	var row: Dictionary = Constants.MARKET[key]
 	var cost := int(row.cost)
 	var pc: Dictionary = ProgressionCatalog.by_id(key)
 	if not pc.is_empty():
@@ -1013,7 +961,7 @@ func _market_offer_row(key: String, sim: ThrongletSim) -> Control:
 		var badge := price.get_theme_stylebox("panel") as StyleBoxTexture
 		if badge != null:
 			badge = badge.duplicate() as StyleBoxTexture
-			badge.modulate_color = UNAFFORDABLE_BADGE_TINT
+			badge.modulate_color = Constants.UNAFFORDABLE_BADGE_TINT
 			price.add_theme_stylebox_override("panel", badge)
 	var cost_lbl: Label = price.get_node("PriceRow/CostLabel")
 	cost_lbl.text = str(cost)
@@ -1021,7 +969,8 @@ func _market_offer_row(key: String, sim: ThrongletSim) -> Control:
 	slot.pressed.connect(
 		func():
 			if ThrongletSimServer.player_tools.buy(buy_key):
-				market_sig = ""
+				tool_controller.clear_selection()
+				_sync_market()
 	)
 	wrap.get_node("TextCol/NameLabel").text = Catalog.market_title(key)
 	wrap.get_node("TextCol/BlurbLabel").text = Catalog.market_blurb(key)
@@ -1040,21 +989,7 @@ func _market_empty_row() -> Control:
 func _build_ui() -> void:
 	ui = get_node("UI") as CanvasLayer
 	var root: Control = ui.get_node("Root")
-	var theme := Theme.new()
-	var font := ui_assets.ui_font()
-	if font != null:
-		theme.default_font = font
-		theme.default_font_size = UI_FONT_SIZE
-	var panel := ui_assets.panel_style()
-	var slot := ui_assets.slot_style()
-	theme.set_stylebox("panel", "PanelContainer", panel)
-	theme.set_stylebox("normal", "Button", slot)
-	theme.set_stylebox("hover", "Button", slot)
-	theme.set_stylebox("pressed", "Button", slot)
-	theme.set_stylebox("disabled", "Button", slot)
-	theme.set_color("font_color", "Label", Color.WHITE)
-	theme.set_color("font_color", "Button", Color.WHITE)
-	theme.set_color("font_disabled_color", "Button", BUTTON_DISABLED_FONT_COLOR)
+	var theme: Theme = load("res://resources/ui/hud_theme.tres")
 	root.theme = theme
 	ui_theme = theme
 
@@ -1070,7 +1005,6 @@ func _build_ui() -> void:
 
 	fps_label = root.get_node("FpsLabel")
 	cinematic_debug_label = root.get_node("CinematicDebugLabel")
-	toast = root.get_node("Toast")
 	hint = root.get_node("Hint")
 	res_label = root.get_node("ResLabel")
 	save_icon = root.get_node("SaveIcon")
@@ -1122,6 +1056,7 @@ func _build_ui() -> void:
 	focus_cam_node = focus_port.get_node("FocusCam")
 	focus_frame = focus_overlay.get_node("FocusFrame")
 	wood_frame_rect = focus_overlay.get_node("WoodFrameRect")
+	focus_hole_rect = focus_overlay.get_node("WoodFrameRect/FocusHoleRect")
 	sign_rect = focus_overlay.get_node("SignRect")
 	talk_console_rect = focus_overlay.get_node("TalkConsoleRect")
 	talk_panel_rect = focus_overlay.get_node_or_null("TalkPanelRect")
@@ -1129,11 +1064,17 @@ func _build_ui() -> void:
 	letterbox_bottom = focus_overlay.get_node_or_null("LetterboxBottom") as ColorRect
 	# Layout guides are visible in FocusOverlay.tscn for editing; hide in play.
 	# SignRect is the live sign (same node you edit); start hidden until sync shows it.
-	for guide in [wood_frame_rect, talk_console_rect, talk_panel_rect]:
+	for guide in [wood_frame_rect, focus_hole_rect, talk_console_rect, talk_panel_rect]:
 		if guide != null:
 			guide.visible = false
 	if sign_rect != null:
 		sign_rect.visible = false
+	var editor_backdrop := focus_overlay.get_node_or_null("EditorBackdrop") as CanvasItem
+	if editor_backdrop != null:
+		editor_backdrop.visible = false
+	var console_preview := focus_overlay.get_node_or_null("ConsolePreview") as CanvasItem
+	if console_preview != null:
+		console_preview.visible = false
 
 	focus_viewport.build_bubble(
 		focus_overlay, func() -> void: ThrongletSimServer.tutorial.tap_bubble()
@@ -1142,7 +1083,7 @@ func _build_ui() -> void:
 
 	var glyph_atlas := "res://resources/ui/console/frame_glyph/"
 	var glyph_sheets: Array = []
-	for i in CONSOLE_FRAME_GLYPHS:
+	for i in Constants.CONSOLE_FRAME_GLYPHS:
 		glyph_sheets.append("%02d.png" % i)
 	for sheet in glyph_sheets:
 		var glyph_tex := ui_assets.tex(glyph_atlas + sheet)
@@ -1159,15 +1100,13 @@ func _build_ui() -> void:
 		story_panel.setup(self)
 	console_ui.capture_layout()
 	gaze_log.gui_input.connect(console_ui.on_console_input)
-	if gaze_log.get_node_or_null("side_glyph_l") == null:
-		console_ui.add_side_glyphs(gaze_log, CONSOLE_GLYPH_EDGE)
-		console_ui.add_corner_glyphs(gaze_log, 0)
+	console_ui.add_corner_glyphs(gaze_log, 0)
 	var gaze_scroll := gaze_text.get_v_scroll_bar()
 	gaze_scroll.modulate.a = 0.0
 	gaze_scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	world_marks_ui.build_marks()
-	world_marks_ui.bind_glitch(root.get_node("GlitchOverlay"))
+	world_marks_ui.bind_glitch(root.get_node("GlitchOverlay") as Control)
 
 	boot_seq = BootSequence.new()
 	boot_seq.setup(self, media, ui_assets)
@@ -1226,16 +1165,10 @@ func _build_ui() -> void:
 	game_flow.setup(
 		self,
 		media,
-		ui_assets,
-		_sandbox_resize,
-		_enter_loaded_game,
-		_start_new_game,
 		title.show_title,
-		_quit_game,
 		kit_toolbar.cancel_kit_drag,
 		kit_toolbar.set_kit_shown,
 		tool_controller.clear_tool_charge,
-		func(): return tool,
 		func(v: int): tool = v,
 	)
 	game_flow.bind_pause(root.get_node("PauseMenu"))
@@ -1272,18 +1205,30 @@ func _build_ui() -> void:
 ## and brings it back once the frame has shrunk away.
 func _sync_tutorial() -> void:
 	var live := dev_client != null and dev_client.live_shot()
-	if in_title or (ThrongletSimServer.testing and not live):
+	if in_title:
+		_set_hud_shown(false)
+		return
+	if ThrongletSimServer.testing and not live:
 		return
 	var tutorial: SimTutorial = ThrongletSimServer.tutorial
-	var hide: bool = focus_viewport.frame_up() or not tutorial.hud_shown()
+	var sim: ThrongletSim = ThrongletSimServer
+	var talk_event := str(sim.modal.get("event", "")) if not sim.modal.is_empty() else ""
+	# Part-two talks letterbox the world; the counters would sit under the bars.
+	var panel_talk: bool = (
+		focus_viewport.is_talk()
+		and sim.part_two
+		and not CinematicTalkSteps.talk_boxes_building_id(talk_event)
+	)
+	var hide: bool = focus_viewport.frame_up() or not tutorial.hud_shown() or panel_talk
 	if hide:
 		_set_hud_shown(false)
+		if panel_talk and game_flow.menu_button != null:
+			game_flow.menu_button.visible = true
 	elif tutorial_hid_hud:
 		_set_hud_shown(true)
 	tutorial_hid_hud = hide
-	# Part-two picture talks hide the kit FAB; restore via tutorial_hid_kit when they end.
-	var part_two_talk: bool = focus_viewport.is_talk() and ThrongletSimServer.part_two
-	var no_kit: bool = part_two_talk or (not hide and not tutorial.kit_shown())
+	# Story talks hide the kit FAB; restore via tutorial_hid_kit when they end.
+	var no_kit: bool = focus_viewport.is_talk() or (not hide and not tutorial.kit_shown())
 	if no_kit:
 		kit_button.visible = false
 		kit_toolbar.set_kit_shown(false)
@@ -1328,12 +1273,7 @@ func _enter_game() -> void:
 	title.title_root.visible = false
 	ThrongletSimServer.paused = false
 	prefs.apply_show_fps()
-
-
-## Enters a session loaded over the current one (checkpoint after game over).
-func _enter_loaded_game() -> void:
-	_reset_tutorial_marks()
-	_enter_game()
+	_set_hud_shown(true)
 
 
 ## Forgets which tutorial steps already panned the camera or opened the kit, so a
@@ -1352,8 +1292,8 @@ func _reset_camera() -> void:
 	if camera == null or cam_rig == null:
 		return
 	cam_rig.end_drag()
-	cam_rig.set_zoom(START_ZOOM)
-	cam_rig.focus_world(WORLD_HOME)
+	cam_rig.set_zoom(Constants.START_ZOOM)
+	cam_rig.focus_world(Constants.WORLD_HOME)
 
 
 ## Start a fresh sim session, reset camera, and enter gameplay.
@@ -1438,6 +1378,10 @@ func hide_play_view_for_bench() -> void:
 	for id in _monoliths.keys():
 		var node: Node2D = _monoliths[id]
 		node.visible = false
+	for id in _focus_monoliths.keys():
+		var focus_node: Node2D = _focus_monoliths[id]
+		if focus_node != null and is_instance_valid(focus_node):
+			focus_node.visible = false
 
 
 ## Clear dev paint state, restore HUD, and return to title after the dev bench closes.
@@ -1460,7 +1404,7 @@ func _blank_play_ui() -> void:
 	dev_hud_vis.clear()
 	if ui == null or ui.get_child_count() == 0:
 		return
-	var root := ui.get_child(0)
+	var root := ui.get_node("Root")
 	for child in root.get_children():
 		dev_hud_vis[child.get_instance_id()] = child.visible
 		child.visible = false
@@ -1470,7 +1414,7 @@ func _blank_play_ui() -> void:
 func _restore_play_ui() -> void:
 	if ui == null or ui.get_child_count() == 0:
 		return
-	var root := ui.get_child(0)
+	var root := ui.get_node("Root")
 	for child in root.get_children():
 		var id := child.get_instance_id()
 		if dev_hud_vis.has(id):

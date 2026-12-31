@@ -1,0 +1,71 @@
+[gd_scene format=3 uid="uid://cgknrfbtrksu"]
+
+[ext_resource type="Texture2D" uid="uid://id8arrr8gebw" path="res://resources/ui/tooltip/building_card.png" id="1_card"]
+[ext_resource type="Texture2D" uid="uid://dit8asxthc61w" path="res://resources/ui/tooltip/info_icon.png" id="2_info"]
+[ext_resource type="FontFile" uid="uid://7g7n2foleg3o" path="res://resources/fonts/Calistoga-Regular.ttf" id="3_font"]
+[ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/fonts/VT323-Regular.ttf" id="4_body_font"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_card"]
+content_margin_left = 16.0
+content_margin_top = 22.0
+content_margin_right = 16.0
+content_margin_bottom = 14.0
+texture = ExtResource("1_card")
+
+[node name="BuildingCard" type="Control" unique_id=773082674]
+theme = ExtResource("hud_theme")
+visible = false
+z_index = 10
+texture_filter = 1
+custom_minimum_size = Vector2(165, 115)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 165.0
+offset_bottom = 115.0
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=389372179]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_card")
+
+[node name="Col" type="VBoxContainer" parent="Panel" unique_id=1935714393]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Panel/Col" unique_id=1946911525]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.32, 0.08, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="Panel/Col" unique_id=582063326]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.18, 0.18, 0.2, 1)
+theme_override_fonts/font = ExtResource("4_body_font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Icon" type="TextureRect" parent="." unique_id=2096080744]
+z_index = 1
+texture_filter = 1
+layout_mode = 0
+offset_left = 60.5
+offset_top = -24.2
+offset_right = 104.5
+offset_bottom = 19.8
+mouse_filter = 2
+texture = ExtResource("2_info")
+expand_mode = 1
+stretch_mode = 5

@@ -4,43 +4,6 @@ class_name ShotCapture
 ## Shared world mesh/cell sizing used when building shot review boards.
 const WorldBootstrap := preload("res://scripts/presentation/world/world_bootstrap.gd")
 
-## Frames to let the view settle before most shot captures.
-const SETTLE_FRAMES := 8
-## Camera zoom for the live-world dirt shot, close enough to read the dirt.
-const DIRT_WORLD_ZOOM := 3.0
-## Fixed frame dt (s, ~1/60) for manual focus-sync and building ticks during shots.
-const FRAME_DT := 0.016
-## 1 / sqrt(2): iso half-height factor of a square span (half-width uses sqrt(2)).
-const INV_SQRT2 := 0.70710678
-## Frames an apple-bite shot phase may wait before failing.
-const APPLE_TIMEOUT_FRAMES := 1200
-## Lifetime (s) of barks injected for shots; long enough to outlast the capture.
-const SHOT_BARK_T := 30.0
-## Tolerance (rad) on roundabout rider separation vs. PI (riders opposite).
-const ROUND_SEP_TOL := 0.12
-## Frames each dev-bench effect plays before its fx_*.png capture.
-const FX_WAIT_FRAMES := 24
-## Effect ticks run when switching effect, before capture frames start.
-const FX_PREROLL_STEPS := 40
-## Age (s) the factory prize badge is held at for its shot: past the fade-in and gem flash.
-const FACTORY_PRIZE_AGE := 0.35
-## dt (s) per effect pre-roll tick.
-const FX_PREROLL_DT := 0.05
-## Expected Happy_Walk sprite scale in the ball-kick shot.
-const HAPPY_WALK_SCALE := 0.4
-## Tolerance on the Happy_Walk sprite scale check.
-const HAPPY_WALK_SCALE_TOL := 0.01
-## Seconds into the discovery window hold before the capture.
-const DISCOVERY_SETTLE_T := 0.3
-## Discovery strip: frames between samples, samples kept while the line holds, the
-## screen area sampled (top right, 1280x720 px) and samples per sheet row.
-const DISCOVERY_STRIP_EVERY := 2
-const DISCOVERY_STRIP_HOLD_KEEP := 2
-const DISCOVERY_STRIP_AREA := Rect2i(860, 0, 420, 190)
-const DISCOVERY_STRIP_COLS := 6
-## Frames a story talk node rests after its text is typed out, so the buttons lay out.
-const STORY_SETTLE_FRAMES := 6
-
 ## Main scene driving viewport capture and camera framing.
 var main: Node2D
 
@@ -68,7 +31,7 @@ var sign_saved := false
 var path_saved := false
 ## Whether the factory pile and prize badge close-up was captured.
 var factory_saved := false
-## Prize pop spawned for the factory shot, kept at FACTORY_PRIZE_AGE until captured.
+## Prize pop spawned for the factory shot, kept at Constants.FACTORY_PRIZE_AGE until captured.
 var factory_prize: Dictionary = {}
 ## Whether dev-bench FX reference shots all succeeded.
 var fx_saved := false
@@ -121,12 +84,19 @@ var _sculpture_wait := 0
 var bld_info_phase := 0
 ## Discovery window capture step (shot-discovery).
 var discovery_phase := 0
+## Frames spent driving the hello cinematic for the discovery shot.
+var discovery_hello_frames := 0
 ## Discovery strip samples (cropped images) and whether one hold sample was kept.
 var discovery_strip: Array[Image] = []
 var discovery_hold_kept := 0
 ## Story shot queue: one {event, tree, node, dir} per capture, and the next one to take.
 var story_shots: Array = []
 var story_at := -1
+## Authored cinematic opens captured with testing off, one per talk event.
+var story_cine: Array = []
+var story_cine_at := -1
+## True once the current cinematic shot has typed its first console line.
+var story_cine_ready := false
 ## Part-two picture panel strip suite: kinds to capture and current index.
 var story_panel_shots: Array = []
 var story_panel_at := -1
@@ -134,9 +104,11 @@ var story_panel_at := -1
 var story_panel_cells: Array = []
 ## Sub-frame inside an animated story-panel strip.
 var story_panel_frame := 0
+## True after an animated panel strip restarts its reveal once the log has typed.
+var story_panel_armed := false
 ## Market card afford / empty comparison phase.
 var market_phase := 0
-## Unlock card shot index into UNLOCK_CARD_SHOTS.
+## Unlock card shot index into Constants.UNLOCK_CARD_SHOTS.
 var unlock_card_phase := 0
 ## Green tool outlines vs orange building select phase.
 var outline_phase := 0
@@ -254,7 +226,7 @@ func tick_shot() -> void:
 			main.selected_bld = sim.dev.shot_factory
 		var reach: float = float(sim.dev.shot_span)
 		var half_w := reach * sqrt(2.0)
-		var half_h := reach * INV_SQRT2
+		var half_h := reach * Constants.INV_SQRT2
 		var view := main.get_viewport_rect().size
 		var zoom := minf(view.x / (half_w * 2.0 + 64.0), view.y / (half_h * 2.0 + 96.0))
 		if path_saved:
@@ -267,6 +239,7 @@ func tick_shot() -> void:
 		if not dos_saved:
 			if main.ui != null:
 				main.ui.visible = true
+			main._set_hud_shown(false)
 			main.boot_seq.open_dos()
 			main.boot_seq.dos_shown = main.boot_seq.dos_full.length()
 			main.boot_seq.dos_label.text = main.boot_seq.dos_full
@@ -296,7 +269,7 @@ func tick_shot() -> void:
 				main.console_ui.layout_console()
 				if main.gaze_text != null:
 					main.gaze_text.text = "[SHOT] Placeholder console text."
-			if frames < SETTLE_FRAMES:
+			if frames < Constants.SETTLE_FRAMES:
 				return
 			if not save_shot(main.get_viewport(), "res://shots/console.png"):
 				main.get_tree().quit(1)
@@ -314,7 +287,7 @@ func tick_shot() -> void:
 			main.title.fill_title()
 			main.title.title_layout_size = Vector2.ZERO
 			main.title.tick(0.0)
-			if frames < SETTLE_FRAMES:
+			if frames < Constants.SETTLE_FRAMES:
 				return
 			if not save_shot(main.get_viewport(), "res://shots/title.png"):
 				main.get_tree().quit(1)
@@ -335,10 +308,11 @@ func tick_shot() -> void:
 			]
 			var shot_i := mini(frames / 4, settings_shots.size() - 1)
 			var spec: Dictionary = settings_shots[shot_i]
-			main.settings_menu.settings_tab = int(spec.tab)
 			main.prefs.crt_on = true
 			main.prefs.apply_crt()
-			main.settings_menu.fill()
+			if frames % 4 == 1:
+				main.settings_menu.settings_tab = int(spec.tab)
+				main.settings_menu.fill()
 			if frames % 4 != 3:
 				return
 			if not save_shot(main.get_viewport(), str(spec.path)):
@@ -371,7 +345,7 @@ func tick_shot() -> void:
 				main.video_lib.fill()
 			if main.video_lib.video_library != null:
 				main.video_lib.video_library.visible = true
-			if frames < SETTLE_FRAMES:
+			if frames < Constants.SETTLE_FRAMES:
 				return
 			if not save_shot(main.get_viewport(), "res://shots/video_library.png"):
 				main.get_tree().quit(1)
@@ -426,11 +400,11 @@ func tick_shot() -> void:
 					if main.ui != null:
 						main.ui.visible = true
 					main._set_hud_shown(true)
-					main.focus_viewport.sync_focus(FRAME_DT)
+					main.focus_viewport.sync_focus(Constants.SHOT_CAPTURE_FRAME_DT)
 					return
 				if main.focus_hold > 0.0:
-					main.focus_hold = maxf(0.0, main.focus_hold - FRAME_DT)
-					main.focus_viewport.sync_focus(FRAME_DT)
+					main.focus_hold = maxf(0.0, main.focus_hold - Constants.SHOT_CAPTURE_FRAME_DT)
+					main.focus_viewport.sync_focus(Constants.SHOT_CAPTURE_FRAME_DT)
 					return
 				egg_done = true
 				frames = 0
@@ -450,7 +424,7 @@ func tick_shot() -> void:
 						{
 							"id": sim.dev.shot_throng,
 							"icon": Catalog.ICON_APPLE,
-							"t": SHOT_BARK_T,
+							"t": Constants.SHOT_BARK_T,
 							"x": sim.pos_x[sim.dev.shot_throng],
 							"y": sim.pos_y[sim.dev.shot_throng],
 						}
@@ -475,6 +449,8 @@ func tick_shot() -> void:
 			sim.part_two = true
 			sim.gems = 642
 			main._sync_hud(0.0)
+			if frames < 16:
+				return
 			if not save_shot(main.get_viewport(), "res://shots/hud_gem.png"):
 				main.get_tree().quit(1)
 				return
@@ -492,7 +468,7 @@ func tick_shot() -> void:
 						{
 							"id": sim.dev.shot_throng,
 							"icon": Catalog.ICON_APPLE,
-							"t": SHOT_BARK_T,
+							"t": Constants.SHOT_BARK_T,
 							"x": sim.pos_x[sim.dev.shot_throng],
 							"y": sim.pos_y[sim.dev.shot_throng],
 						}
@@ -504,7 +480,7 @@ func tick_shot() -> void:
 				)
 			main.cam_rig.set_zoom(3.0)
 			main.world_marks_ui.sync_marks()
-			if frames < SETTLE_FRAMES:
+			if frames < Constants.SETTLE_FRAMES:
 				return
 			if not save_shot(main.get_viewport(), "res://shots/bubbles_now.png"):
 				main.get_tree().quit(1)
@@ -522,7 +498,7 @@ func tick_shot() -> void:
 				sim.dialogue._pop_prize(float(factory.x), float(factory.y), 1500)
 				factory_prize = sim.pops[sim.pops.size() - 1]
 			# Pins the prize mid-hold: slow shot frames would outlive its short life.
-			factory_prize.t = float(factory_prize.life) - FACTORY_PRIZE_AGE
+			factory_prize.t = float(factory_prize.life) - Constants.FACTORY_PRIZE_AGE
 			main.camera.position = main.cam_rig.to_iso(Vector2(float(factory.x), float(factory.y)))
 			main.cam_rig.set_zoom(4.0)
 			main.world_marks_ui.sync_marks()
@@ -568,13 +544,14 @@ func tick_shot() -> void:
 func _tick_shot_discovery() -> void:
 	if main.ui != null:
 		main.ui.visible = true
-	main._set_hud_shown(true)
+	if discovery_phase != 4:
+		main._set_hud_shown(true)
 	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 	main.cam_rig.set_zoom(2.0)
 	frames += 1
 	var shots := ["res://shots/discovery_harm.png", "res://shots/discovery_glyph.png"]
 	if discovery_phase == 0:
-		if frames < SETTLE_FRAMES:
+		if frames < Constants.SETTLE_FRAMES:
 			return
 		sim.player_name = "Ana"
 		sim.discoveries.learn("starve")
@@ -585,6 +562,9 @@ func _tick_shot_discovery() -> void:
 	if discovery_phase == shots.size() + 1:
 		_tick_discovery_strip()
 		return
+	if discovery_phase == shots.size() + 2:
+		_tick_shot_discovery_hello()
+		return
 	if discovery_phase > shots.size():
 		done = true
 		main.get_tree().quit(0)
@@ -592,7 +572,7 @@ func _tick_shot_discovery() -> void:
 	# The label redraws a frame after its last character: wait a moment into the hold.
 	if (
 		main.discovery_window.phase != DiscoveryWindow.Phase.HOLD
-		or main.discovery_window.phase_t < DISCOVERY_SETTLE_T
+		or main.discovery_window.phase_t < Constants.DISCOVERY_SETTLE_T
 	):
 		return
 	RenderingServer.force_draw()
@@ -606,21 +586,139 @@ func _tick_shot_discovery() -> void:
 		sim.discoveries.learn("deaths_many")
 
 
+## Plays the hello cinematic, agrees to help, and captures the discovery over the wood frame.
+func _tick_shot_discovery_hello() -> void:
+	if discovery_hello_frames == 0:
+		_start_hello_discovery_shot()
+	discovery_hello_frames += 1
+	if discovery_hello_frames > Constants.HELLO_DISCOVERY_TIMEOUT:
+		print("SHOT DISCOVERY FAIL hello cinematic timeout")
+		save_shot(main.get_viewport(), "res://shots/discovery_hello_timeout.png")
+		main.get_tree().quit(1)
+		return
+	if not bool(sim.learned.get("wants_help", false)):
+		for _i in Constants.HELLO_DISCOVERY_TICKS:
+			_drive_hello_discovery()
+			if bool(sim.learned.get("wants_help", false)):
+				break
+		return
+	if not bool(sim.modal.get("scene", false)):
+		print("SHOT DISCOVERY FAIL hello cinematic closed before the discovery hold")
+		save_shot(main.get_viewport(), "res://shots/discovery_hello_fail.png")
+		main.get_tree().quit(1)
+		return
+	if (
+		main.discovery_window.phase != DiscoveryWindow.Phase.HOLD
+		or main.discovery_window.phase_t < Constants.DISCOVERY_SETTLE_T
+	):
+		return
+	RenderingServer.force_draw()
+	var frame_up: bool = main.focus_viewport.frame_up()
+	var scene_on := bool(sim.modal.get("scene", false))
+	var line := str(main.discovery_window.label.get_parsed_text())
+	var box: Rect2 = main.discovery_window.window.get_global_rect()
+	var view: Rect2 = main.get_viewport().get_visible_rect()
+	if not frame_up or not scene_on:
+		print(
+			(
+				"SHOT DISCOVERY FAIL hello window without cinematic frame=%s scene=%s"
+				% [frame_up, scene_on]
+			)
+		)
+		save_shot(main.get_viewport(), "res://shots/discovery_hello_fail.png")
+		main.get_tree().quit(1)
+		return
+	var ink: Color = main.discovery_window.border_ink
+	if (
+		not main.discovery_window.window.visible
+		or line.find("quiere ayudar") < 0
+		or not view.encloses(box)
+		or ink.r < 0.75
+		or ink.b < 0.5
+		or ink.g > ink.b
+	):
+		print(
+			(
+				"SHOT DISCOVERY FAIL hello discovery hidden visible=%s line=%s box=%s ink=%s"
+				% [main.discovery_window.window.visible, line, box, ink]
+			)
+		)
+		save_shot(main.get_viewport(), "res://shots/discovery_hello_fail.png")
+		main.get_tree().quit(1)
+		return
+	if not save_shot(main.get_viewport(), "res://shots/discovery_hello.png"):
+		main.get_tree().quit(1)
+		return
+	print("SHOT DISCOVERY HELLO OK")
+	discovery_phase += 1
+	frames = 0
+
+
+## Opens the hello cinematic with five thronglets and the play HUD rules.
+func _start_hello_discovery_shot() -> void:
+	sim.discoveries.reset()
+	sim.modal = {}
+	sim.talk_pending = {}
+	sim.gaze_queue.clear()
+	sim.frozen = false
+	if sim.tutorial.active():
+		sim.tutorial.finish()
+	sim.player_name = "Ana"
+	sim.testing = false
+	sim.smoke_hold = true
+	var spots := [
+		Vector2(240.0, 240.0),
+		Vector2(200.0, 240.0),
+		Vector2(280.0, 240.0),
+		Vector2(228.0, 208.0),
+		Vector2(252.0, 208.0),
+	]
+	while sim.living < 5:
+		var at: Vector2 = spots[sim.living]
+		sim.world_entities._push_slot(at.x, at.y, 95.0, 95.0, 95.0, 0.0)
+	sim.spatial._rebuild_hash()
+	sim.peak = maxi(sim.peak, sim.living)
+	sim.dialogue._open_talk_modal("story_hello", {})
+
+
+## Advances the hello scene: taps waiting lines and takes the first choice.
+func _drive_hello_discovery() -> void:
+	if sim.modal.is_empty():
+		return
+	sim.cinematic_seq.tick(Constants.HELLO_DISCOVERY_DT)
+	sim.dialogue.tick(Constants.HELLO_DISCOVERY_DT)
+	if bool(sim.modal.get("waiting_tap", false)):
+		sim.dialogue.choose(0)
+		return
+	if str(sim.modal.get("phase", "")) == "choices":
+		sim.dialogue.choose(0)
+
+
 ## Opens every node of every story talk in the console, in story order, and saves one
 ## screenshot per node under shots/story/<order>_<event>/.
 func _tick_shot_story() -> void:
 	if main.ui != null:
 		main.ui.visible = true
 	main._set_hud_shown(true)
+	if main.hud_top != null and main.focus_viewport.is_talk():
+		main.hud_top.visible = false
 	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 	main.cam_rig.set_zoom(2.0)
 	frames += 1
 	if story_at < 0:
-		if frames < SETTLE_FRAMES:
+		if frames < Constants.SETTLE_FRAMES:
 			return
 		if sim.tutorial.active():
 			sim.tutorial.finish()
 		sim.player_name = "Ana"
+		if story_cine_at < 0:
+			story_cine = CinematicLabTune.talk_events()
+			story_cine_at = 0
+			_open_story_cine()
+			return
+		if story_cine_at < story_cine.size():
+			_tick_story_cine()
+			return
 		story_shots = _story_shot_list()
 		story_at = 0
 		_open_story_shot()
@@ -631,7 +729,7 @@ func _tick_shot_story() -> void:
 		done = true
 		main.get_tree().quit(0)
 		return
-	if main.console_reveal < main.console_line.length() or frames < STORY_SETTLE_FRAMES:
+	if main.console_reveal < main.console_line.length() or frames < Constants.STORY_SETTLE_FRAMES:
 		return
 	RenderingServer.force_draw()
 	var shot: Dictionary = story_shots[story_at]
@@ -650,9 +748,11 @@ func _tick_shot_story() -> void:
 func _tick_shot_story_panel() -> void:
 	if main.ui != null:
 		main.ui.visible = true
-	# Full partida view: play HUD stays up; world visible beside the panel.
+	# Full partida view: world visible beside the panel. Counters stay off under the letterbox.
 	# Keep kit FAB hidden like a live part-two talk (HUD show would re-enable it).
 	main._set_hud_shown(true)
+	if main.hud_top != null:
+		main.hud_top.visible = false
 	if main.kit_button != null:
 		main.kit_button.visible = false
 	if main.kit_toolbar != null:
@@ -662,7 +762,7 @@ func _tick_shot_story_panel() -> void:
 	main.cam_rig.set_zoom(2.0)
 	frames += 1
 	if story_panel_at < 0:
-		if frames < SETTLE_FRAMES:
+		if frames < Constants.SETTLE_FRAMES:
 			return
 		if sim.tutorial.active():
 			sim.tutorial.finish()
@@ -681,12 +781,34 @@ func _tick_shot_story_panel() -> void:
 		done = true
 		main.get_tree().quit(0)
 		return
-	if main.console_reveal < main.console_line.length() or frames < STORY_SETTLE_FRAMES:
+	if main.console_reveal < main.console_line.length() or frames < Constants.STORY_SETTLE_FRAMES:
 		return
 	if main.story_panel != null:
 		main.story_panel.visible = true
 	main.gaze_panel.visible = true
 	var shot: Dictionary = story_panel_shots[story_panel_at]
+	# Typing finishes the corpse reveal; restart it so the strip catches the pops.
+	if (
+		str(shot.panel.get("scene", "")) == "corpses"
+		and int(shot.get("frames", 1)) > 1
+		and not story_panel_armed
+		and main.story_panel != null
+	):
+		story_panel_armed = true
+		main.story_panel.sticky = {}
+		main.story_panel._chain_shown = 0
+		main.story_panel._chain_t = 0.0
+		main.story_panel._radius_shown = 0
+		main.story_panel._radius_t = 0.0
+		main.story_panel._cycle_shown = 0
+		main.story_panel._cycle_t = 0.0
+		main.story_panel._stump_shown = 0
+		main.story_panel._stump_t = 0.0
+		main.story_panel._corpse_shown = 0
+		main.story_panel._corpse_t = 0.0
+		main.story_panel._scene_t = 0.0
+		main.story_panel.sync_panel(true, shot.panel, 0.0)
+		return
 	# Typing beats: picture + log only. Choice beats keep the answer column.
 	if not bool(shot.get("choices", false)):
 		_story_panel_hide_choices()
@@ -694,14 +816,14 @@ func _tick_shot_story_panel() -> void:
 	RenderingServer.force_draw()
 	var tex: ViewportTexture = main.get_viewport().get_texture()
 	if tex == null:
-		if frames < STORY_SETTLE_FRAMES + 8:
+		if frames < Constants.STORY_SETTLE_FRAMES + 8:
 			return
 		print("SHOT STORY PANEL FAIL no viewport texture")
 		main.get_tree().quit(1)
 		return
 	var full: Image = tex.get_image()
 	if full == null:
-		if frames < STORY_SETTLE_FRAMES + 8:
+		if frames < Constants.STORY_SETTLE_FRAMES + 8:
 			return
 		print("SHOT STORY PANEL FAIL no image")
 		main.get_tree().quit(1)
@@ -808,7 +930,7 @@ func _story_panel_shot_list() -> Array:
 		{
 			"id": "dwelling",
 			"panel": {"clip": "ThrongA_Happy", "props": ["dwell"]},
-			"log": ["> Well done, you placed a Dwelling"],
+			"log": ["> Dwellings serve a dual purpose: They both feed and clean Thronglets."],
 			"frames": 1,
 		},
 		{
@@ -824,9 +946,32 @@ func _story_panel_shot_list() -> Array:
 			"frames": 8,
 		},
 		{
+			"id": "pickaxe_radius",
+			"panel":
+			{
+				"clip": "ThrongA_Happy",
+				"props": ["pick"],
+				"layout": "radius",
+				"one_by_one": true,
+			},
+			"log": ["> Instead of hitting one point, this tool hits a radius"],
+			"frames": 8,
+		},
+		{
 			"id": "dead_blood",
-			"panel": {"clip": "ThrongA_Sad", "scene": "dead_blood"},
+			"panel":
+			{
+				"clip": "ThrongA_Sad",
+				"scene": "dead_blood",
+				"layout": "side",
+			},
 			"log": ["> Death is a natural process…"],
+			"frames": 1,
+		},
+		{
+			"id": "dead_blood_alone",
+			"panel": {"scene": "dead_blood", "live": false},
+			"log": ["> ..."],
 			"frames": 1,
 		},
 		{
@@ -861,7 +1006,7 @@ func _story_panel_shot_list() -> Array:
 		},
 		{
 			"id": "stumps",
-			"panel": {"clip": "ThrongA_Sad", "scene": "stumps"},
+			"panel": {"clip": "ThrongA_Talk", "scene": "stumps"},
 			"log": ["> We have noticed that this land has swiftly become quite different"],
 			"frames": 1,
 		},
@@ -885,14 +1030,33 @@ func _story_panel_shot_list() -> Array:
 		},
 		{
 			"id": "statue",
+			"material": "bone",
 			"panel": {"clip": "ThrongA_Happy", "props": ["statue"]},
 			"log": ["> Do you enjoy our sculpture"],
 			"frames": 1,
 		},
 		{
-			"id": "flying_swarm",
-			"panel": {"clip": "ThrongA_FreakOut", "scene": "flying_swarm"},
-			"log": ["> From code to execution"],
+			"id": "statue_wood",
+			"material": "wood",
+			"panel": {"clip": "ThrongA_Happy", "props": ["statue"]},
+			"log": ["> Do you enjoy our sculpture"],
+			"frames": 1,
+		},
+		{
+			"id": "corpses",
+			"panel":
+			{
+				"clip": "ThrongA_Sad",
+				"scene": "corpses",
+				"one_by_one": true,
+			},
+			"log": ["> The remains of the deceased."],
+			"frames": 8,
+		},
+		{
+			"id": "glitch",
+			"panel": {"clip": "ThrongA_Talk", "scene": "glitch"},
+			"log": ["> Well, fancy that"],
 			"frames": 8,
 		},
 		{
@@ -900,6 +1064,18 @@ func _story_panel_shot_list() -> Array:
 			"panel": {"clip": "ThrongA_Default_Ghost", "scene": "bones_dark"},
 			"log": ["> flickering in and out of existence…"],
 			"frames": 6,
+		},
+		{
+			"id": "factory_cycle",
+			"panel":
+			{
+				"clip": "ThrongA_Happy",
+				"scene": "factory_cycle",
+				"layout": "cycle",
+				"one_by_one": true
+			},
+			"log": ["> You have helped us form a complete loop of energy extraction."],
+			"frames": 10,
 		},
 	]
 
@@ -909,10 +1085,12 @@ func _open_story_panel_shot() -> void:
 	var shot: Dictionary = story_panel_shots[story_panel_at]
 	sim.part_two = true
 	sim.frozen = true
+	if shot.has("material"):
+		sim.sculpture_material = str(shot.material)
 	var log_lines: Array = shot.get("log", ["> %s" % str(shot.id)])
 	sim.modal = {
-		"event": "story_econ",
-		"tree": "CH02_SEE_100ECON__p0",
+		"event": "learn_self",
+		"tree": "CH02_S03_010INT1",
 		"node": "n0",
 		"log": log_lines,
 		"seq": story_panel_at + 1,
@@ -922,6 +1100,7 @@ func _open_story_panel_shot() -> void:
 	frames = 0
 	story_panel_frame = 0
 	story_panel_cells.clear()
+	story_panel_armed = false
 	# Layout console under TalkPanelRect, then force the picture (tree line may not match).
 	if main.talk_panel_rect != null:
 		main.focus_viewport._apply_layout_rect(main.gaze_panel, main.talk_panel_rect)
@@ -934,6 +1113,14 @@ func _open_story_panel_shot() -> void:
 		main.story_panel.sticky = {}
 		main.story_panel._chain_shown = 0
 		main.story_panel._chain_t = 0.0
+		main.story_panel._radius_shown = 0
+		main.story_panel._radius_t = 0.0
+		main.story_panel._cycle_shown = 0
+		main.story_panel._cycle_t = 0.0
+		main.story_panel._stump_shown = 0
+		main.story_panel._stump_t = 0.0
+		main.story_panel._corpse_shown = 0
+		main.story_panel._corpse_t = 0.0
 		main.story_panel._scene_t = 0.0
 		# Skip the open wipe on every beat; only the dedicated open_line shot plays it.
 		main.story_panel._open = true
@@ -1022,17 +1209,17 @@ func _story_panel_save_strip(cells: Array, path: String) -> bool:
 ## first buildings open, then the other part-two talks the reference plays.
 func _story_shot_list() -> Array:
 	var events: Array = []
-	for b in StoryBeats.BEATS:
+	for b in Constants.BEATS:
 		for nag in b.get("nags", []):
 			if not events.has(str(nag.event)):
 				events.append(str(nag.event))
 		if str(b.event) != "" and not events.has(str(b.event)):
 			events.append(str(b.event))
-	for event in SimPlayerTools.FIRST_PLACED_TALK.values():
+	for event in Constants.FIRST_PLACED_TALK.values():
 		if not events.has(event):
 			events.append(event)
 	var others := [
-		"unlock_bug",
+		"unlock_pickaxe",
 		"unlock_mine",
 		"unlock_factory",
 		"unlock_factory2",
@@ -1041,17 +1228,18 @@ func _story_shot_list() -> Array:
 		"goo",
 		"neglect",
 		"unlock_swarm",
+		"work_life",
 	]
 	for event in others:
 		if not events.has(event):
 			events.append(event)
-	var early_end := StoryBeats.index_of("collect")
-	var early: Array = ["unlock_bug"]
-	for i in early_end + 1:
-		var b: Dictionary = StoryBeats.BEATS[i]
+	var early: Array = []
+	for b in Constants.BEATS:
 		early.append(str(b.event))
 		for nag in b.get("nags", []):
 			early.append(str(nag.event))
+		if str(b.id) == "collect":
+			break
 	var out: Array = []
 	for i in events.size():
 		var event := str(events[i])
@@ -1113,6 +1301,173 @@ func _story_path(via: Dictionary, node: String) -> Array:
 	return path
 
 
+## True when [param at] sits on inland ground with no water or void in [param ring] tiles.
+func _cine_inland(at: Vector2, ring: int) -> bool:
+	if not sim.collision._tile_holds(at.x, at.y):
+		return false
+	for oy in range(-ring, ring + 1):
+		for ox in range(-ring, ring + 1):
+			var tile: int = sim.collision._tile_at(
+				at.x + float(ox * Constants.TILE), at.y + float(oy * Constants.TILE)
+			)
+			if tile == Catalog.TILE_WATER or tile == Catalog.TILE_VOID:
+				return false
+	return true
+
+
+## Places a monolith for the monolith cine shot when the test world has none.
+func _ensure_cine_monolith() -> void:
+	for ring in [6, 3, 1, 0]:
+		for gy in range(6, 30):
+			for gx in range(6, 30):
+				var at := Vector2(
+					float(gx * Constants.TILE + Constants.HALF_TILE),
+					float(gy * Constants.TILE + Constants.HALF_TILE)
+				)
+				if not _cine_inland(at, ring):
+					continue
+				var feat: Dictionary = sim.world_entities._add_feature(
+					Catalog.FEAT_MONOLITH, at.x, at.y, Constants.MONOLITH_HP, 1
+				)
+				if not feat.is_empty():
+					return
+
+
+## Opens the next story talk cinematic with testing off so the authored steps play.
+func _open_story_cine() -> void:
+	var event := str(story_cine[story_cine_at])
+	frames = 0
+	sim.modal = {}
+	sim.talk_pending = {}
+	sim.gaze_queue.clear()
+	sim.testing = false
+	sim.part_two = CinematicLabTune.talk_is_part_two(event)
+	sim.glitch_t = 0.0
+	var need := CinematicLabTune.scene_cast(event)
+	var spots := [
+		Vector2(240.0, 240.0),
+		Vector2(200.0, 240.0),
+		Vector2(280.0, 240.0),
+		Vector2(228.0, 208.0),
+		Vector2(252.0, 208.0),
+	]
+	while sim.living < need:
+		var at: Vector2 = spots[mini(sim.living, spots.size() - 1)]
+		sim.world_entities._push_slot(at.x, at.y, 95.0, 95.0, 95.0, 0.0)
+	sim.spatial._rebuild_hash()
+	if event == "unlock_market" and not sim.building_sim.has_building(Catalog.BLD_MARKET):
+		sim.world_entities._add_building(Catalog.BLD_MARKET, 240.0, 200.0)
+	if event == "story_mine_placed" and not sim.building_sim.has_building(Catalog.BLD_MINE):
+		var mine_at := Vector2(240.0, 200.0)
+		for feat in sim.features:
+			if feat.dead:
+				continue
+			if sim.building_sim._ore_tier(int(feat.kind)) > 0:
+				mine_at = Vector2(float(feat.x), float(feat.y))
+				break
+		sim.world_entities._add_building(Catalog.BLD_MINE, mine_at.x, mine_at.y)
+	if event == "story_monolith":
+		var has_mono := false
+		for feat in sim.features:
+			if not feat.dead and int(feat.kind) == Catalog.FEAT_MONOLITH:
+				has_mono = true
+				break
+		if not has_mono:
+			_ensure_cine_monolith()
+	if event == "monolith_appear":
+		for feat in sim.features:
+			if not feat.dead and int(feat.kind) == Catalog.FEAT_MONOLITH:
+				sim.world_entities._kill_feature(feat)
+		sim.monolith_tier_spawned.clear()
+		sim.unlocks["bug"] = false
+		sim.unlocks["monolith_reveal_cinematic"] = true
+		_ensure_cine_monolith()
+		var appear_feat := {}
+		for feat in sim.features:
+			if not feat.dead and int(feat.kind) == Catalog.FEAT_MONOLITH:
+				appear_feat = feat
+				break
+		if appear_feat.is_empty():
+			print("SHOT STORY FAIL monolith appear had no stone")
+			main.get_tree().quit(1)
+			return
+		appear_feat.spawn_progress = 0.0
+		appear_feat.spawn_dur = Constants.MONOLITH_SPAWN_DUR
+		appear_feat.rising = false
+		sim.monolith_tier_spawned[1] = true
+		sim.modal = {"event": "monolith_appear", "action": {}, "tree": "", "node": ""}
+		sim.dialogue._begin_scene("monolith_appear", [])
+		story_cine_ready = false
+		return
+	sim.dialogue._open_talk_modal(event, {})
+	story_cine_ready = false
+
+
+## Ticks the open talk until the first console line is up, then saves the cinematic still.
+func _tick_story_cine() -> void:
+	sim.cinematic_seq.tick(1.0 / 30.0)
+	sim.dialogue.tick(1.0 / 30.0)
+	var event := str(story_cine[story_cine_at])
+	if event == "monolith_appear":
+		sim.world_tick._tick_monoliths(1.0 / 30.0)
+	if float(sim.glitch_t) > 0.0:
+		sim.glitch_t = maxf(0.0, float(sim.glitch_t) - 1.0 / 30.0)
+	main.console_ui.sync_gaze()
+	main.world_actor_sync.sync()
+	main.focus_viewport.sync_focus(1.0 / 30.0)
+	var phase := str(sim.modal.get("phase", ""))
+	var log_rows: Array = sim.modal.get("log", []) if sim.modal.get("log", []) is Array else []
+	var typed: bool = (
+		not log_rows.is_empty()
+		and main.console_line.length() > 2
+		and main.console_reveal >= main.console_line.length()
+	)
+	var glitch_ok: bool = float(sim.glitch_t) < 0.15
+	var console_up: bool = (
+		phase == "lines"
+		or phase == "choices"
+		or sim.modal.has("ack")
+		or sim.modal.has("lines")
+		or str(sim.modal.get("tree", "")) != ""
+		or bool(sim.modal.get("console_on", false))
+	)
+	if not story_cine_ready:
+		if event == "monolith_appear":
+			var risen := false
+			for feat in sim.features:
+				if (
+					not feat.dead
+					and int(feat.kind) == Catalog.FEAT_MONOLITH
+					and float(feat.get("spawn_progress", 0.0)) >= 1.0
+				):
+					risen = true
+					break
+			if (not risen or not bool(sim.modal.get("frame_on", false))) and frames < 1200:
+				return
+		elif (not console_up or not typed or not glitch_ok) and frames < 1200:
+			return
+		story_cine_ready = true
+		frames = 0
+		return
+	if frames < Constants.STORY_SETTLE_FRAMES:
+		return
+	main.console_ui.sync_gaze()
+	main.world_actor_sync.sync()
+	main.focus_viewport.sync_focus(0.0)
+	RenderingServer.force_draw()
+	var dir := "res://shots/story/_cine"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	if not save_shot(main.get_viewport(), "%s/%02d_%s.png" % [dir, story_cine_at, event]):
+		main.get_tree().quit(1)
+		return
+	story_cine_at += 1
+	sim.testing = true
+	sim.modal = {}
+	sim.frozen = false
+	if story_cine_at < story_cine.size():
+		_open_story_cine()
+
+
 ## Shows the next story shot's node in the console with the log a player sees on the
 ## shortest way there: every earlier line and the answers picked.
 func _open_story_shot() -> void:
@@ -1147,34 +1502,40 @@ func _open_story_shot() -> void:
 func _tick_discovery_strip() -> void:
 	var win: DiscoveryWindow = main.discovery_window
 	if not win.busy():
-		if frames > SETTLE_FRAMES and not discovery_strip.is_empty():
+		if frames > Constants.SETTLE_FRAMES and not discovery_strip.is_empty():
 			if not _save_discovery_strip("res://shots/discovery_strip.png"):
 				main.get_tree().quit(1)
 				return
 			discovery_phase += 1
 		return
 	if win.phase == DiscoveryWindow.Phase.HOLD:
-		if discovery_hold_kept >= DISCOVERY_STRIP_HOLD_KEEP:
+		if discovery_hold_kept >= Constants.DISCOVERY_STRIP_HOLD_KEEP:
 			win.phase_t = maxf(win.phase_t, win.hold_t - 0.05)
 			return
 		discovery_hold_kept += 1
-	elif frames % DISCOVERY_STRIP_EVERY != 0:
+	elif frames % Constants.DISCOVERY_STRIP_EVERY != 0:
 		return
 	RenderingServer.force_draw()
 	var image := main.get_viewport().get_texture().get_image()
 	if image != null:
-		discovery_strip.append(image.get_region(DISCOVERY_STRIP_AREA))
+		discovery_strip.append(image.get_region(Constants.DISCOVERY_STRIP_AREA))
 
 
 ## Lays the strip samples out in rows and saves them to [param path].
 func _save_discovery_strip(path: String) -> bool:
-	var cell := DISCOVERY_STRIP_AREA.size
-	var rows := ceili(float(discovery_strip.size()) / DISCOVERY_STRIP_COLS)
+	var cell := Constants.DISCOVERY_STRIP_AREA.size
+	var rows := ceili(float(discovery_strip.size()) / Constants.DISCOVERY_STRIP_COLS)
 	var sheet := Image.create_empty(
-		cell.x * DISCOVERY_STRIP_COLS, cell.y * rows, false, discovery_strip[0].get_format()
+		cell.x * Constants.DISCOVERY_STRIP_COLS,
+		cell.y * rows,
+		false,
+		discovery_strip[0].get_format()
 	)
 	for i in discovery_strip.size():
-		var at := Vector2i((i % DISCOVERY_STRIP_COLS) * cell.x, (i / DISCOVERY_STRIP_COLS) * cell.y)
+		var at := Vector2i(
+			(i % Constants.DISCOVERY_STRIP_COLS) * cell.x,
+			(i / Constants.DISCOVERY_STRIP_COLS) * cell.y
+		)
 		sheet.blit_rect(discovery_strip[i], Rect2i(Vector2i.ZERO, cell), at)
 	var err := sheet.save_png(path)
 	print(
@@ -1218,7 +1579,7 @@ func _tick_shot_bld_info() -> void:
 			main.selected_bld = sim.dev.shot_factory
 			main.cam_rig.set_zoom(1.0)
 			main.world_marks_ui.sync_marks()
-			if frames < SETTLE_FRAMES:
+			if frames < Constants.SETTLE_FRAMES:
 				return
 			RenderingServer.force_draw()
 			if not save_shot(main.get_viewport(), "res://shots/bld_info_far.png"):
@@ -1231,7 +1592,7 @@ func _tick_shot_bld_info() -> void:
 			main.selected_bld = sim.dev.shot_factory
 			main.cam_rig.set_zoom(3.2)
 			main.world_marks_ui.sync_marks()
-			if frames < SETTLE_FRAMES:
+			if frames < Constants.SETTLE_FRAMES:
 				return
 			RenderingServer.force_draw()
 			if not save_shot(main.get_viewport(), "res://shots/bld_info_near.png"):
@@ -1253,13 +1614,13 @@ func _tick_shot_bld_info() -> void:
 						{
 							"id": sim.dev.shot_throng,
 							"icon": Catalog.ICON_DWELL,
-							"t": SHOT_BARK_T,
+							"t": Constants.SHOT_BARK_T,
 							"x": sim.pos_x[sim.dev.shot_throng],
 							"y": sim.pos_y[sim.dev.shot_throng],
 						}
 					)
 				)
-			var talk_rows := [15, 18]
+			var talk_rows := [12, 14]
 			for k in mini(sim.dev.shot_talkers.size(), talk_rows.size()):
 				var talker: int = sim.dev.shot_talkers[k]
 				(
@@ -1270,7 +1631,7 @@ func _tick_shot_bld_info() -> void:
 							"id": talker,
 							"icon": -1,
 							"text": LineBook.row(Catalog.PASSIVE_TABLE, talk_rows[k]),
-							"t": SHOT_BARK_T,
+							"t": Constants.SHOT_BARK_T,
 							"x": sim.pos_x[talker],
 							"y": sim.pos_y[talker],
 						}
@@ -1285,7 +1646,7 @@ func _tick_shot_bld_info() -> void:
 				else main.cam_rig.to_iso(sim.dev.shot_focus)
 			)
 			main.world_marks_ui.sync_marks()
-			if frames < SETTLE_FRAMES:
+			if frames < Constants.SETTLE_FRAMES:
 				return
 			RenderingServer.force_draw()
 			if not save_shot(main.get_viewport(), "res://shots/bubbles_zoom_mid.png"):
@@ -1300,7 +1661,7 @@ func _tick_shot_bld_info() -> void:
 				main.need_card.visible = false
 			main.cam_rig.set_zoom(1.0)
 			main.world_marks_ui.sync_marks()
-			if frames < SETTLE_FRAMES:
+			if frames < Constants.SETTLE_FRAMES:
 				return
 			RenderingServer.force_draw()
 			if not save_shot(main.get_viewport(), "res://shots/bubbles_zoom_far.png"):
@@ -1315,7 +1676,7 @@ func _tick_shot_bld_info() -> void:
 				main.need_card.visible = false
 			main.cam_rig.set_zoom(3.2)
 			main.world_marks_ui.sync_marks()
-			if frames < SETTLE_FRAMES:
+			if frames < Constants.SETTLE_FRAMES:
 				return
 			RenderingServer.force_draw()
 			if not save_shot(main.get_viewport(), "res://shots/bubbles_zoom_near.png"):
@@ -1435,7 +1796,7 @@ func _tick_shot_market() -> void:
 			frames = 0
 		1:
 			sim.gems = 20
-			for key in Catalog.MARKET.keys():
+			for key in Constants.MARKET.keys():
 				sim.unlocks[str(key)] = false
 			main.selected = -1
 			main.selected_bld = sim.dev.shot_factory
@@ -1471,7 +1832,7 @@ func _tick_shot_market() -> void:
 			frames = 0
 		_:
 			sim.gems = 0
-			for key in Catalog.MARKET.keys():
+			for key in Constants.MARKET.keys():
 				sim.unlocks[str(key)] = true
 			main.selected = -1
 			main.selected_bld = sim.dev.shot_factory
@@ -1490,43 +1851,6 @@ func _tick_shot_market() -> void:
 			main.get_tree().quit(0)
 
 
-## Unlock cards captured by --shot-unlock-card: two plain gifts, the corrupted bug, a
-## market buy.
-const UNLOCK_CARD_SHOTS := [
-	"apple_tree", "flower", "bug", "theatre", "sculpture_wood", "sculpture_bone"
-]
-## Frames each unlock card runs before its capture (the bug card has settled by then).
-const UNLOCK_CARD_SHOT_FRAMES := 150
-## Strip passes after the stills, saved as shots/unlock_card_strip_<key>_open.png and
-## _close.png, frames left to right. [code]open[/code]: 60 fps ticks captured after the
-## card is queued; [code]flashes[/code]: also add the first tick of each kind of glitch of
-## the settled corrupted card; [code]close[/code]: ticks after Continue, which is pressed
-## once the open captures are done; [code]reach[/code]: viewport px left of the card's
-## place the frames keep (the corrupted card shows up stuck to the left).
-const UNLOCK_CARD_STRIPS := [
-	{
-		"key": "apple_tree",
-		"open": [3, 7, 13, 17, 23, 40],
-		"close": [0, 6, 12, 16, 20, 24],
-		"reach": 12,
-	},
-	{
-		"key": "bug",
-		"open": [4, 20, 40, 44, 52, 60, 66, 72, 84, 120],
-		"flashes": true,
-		"close": [0, 6, 12, 16, 20, 24],
-		"reach": 112,
-	},
-]
-## Most ticks a strip pass waits for the glitches of the corrupted card.
-const UNLOCK_CARD_FLASH_WAIT := 900
-## Viewport px kept right of the card's place in strip frames.
-const UNLOCK_CARD_STRIP_REACH_RIGHT := 12
-## Frames per strip row.
-const UNLOCK_CARD_STRIP_COLUMNS := 6
-## Seconds per tick.
-const UNLOCK_CARD_TICK := 1.0 / 60.0
-
 ## Strip pass state: frames captured while opening and closing, ticks since Continue
 ## (-1 before), and the glitch kinds already captured.
 var _strip_open: Array[Image] = []
@@ -1535,8 +1859,8 @@ var _strip_close_t := -1
 var _strip_flashes := {}
 
 
-## Opens each UNLOCK_CARD_SHOTS card over the market colony and saves it, then runs the
-## UNLOCK_CARD_STRIPS passes.
+## Opens each Constants.UNLOCK_CARD_SHOTS card over the market colony and saves it, then runs the
+## Constants.UNLOCK_CARD_STRIPS passes.
 func _tick_shot_unlock_card() -> void:
 	if main.ui != null:
 		main.ui.visible = true
@@ -1545,15 +1869,15 @@ func _tick_shot_unlock_card() -> void:
 	main.prefs.apply_crt()
 	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 	main.cam_rig.set_zoom(1.6)
-	if unlock_card_phase >= UNLOCK_CARD_SHOTS.size():
-		_tick_shot_unlock_strip(unlock_card_phase - UNLOCK_CARD_SHOTS.size())
+	if unlock_card_phase >= Constants.UNLOCK_CARD_SHOTS.size():
+		_tick_shot_unlock_strip(unlock_card_phase - Constants.UNLOCK_CARD_SHOTS.size())
 		return
-	var key := str(UNLOCK_CARD_SHOTS[unlock_card_phase])
+	var key := str(Constants.UNLOCK_CARD_SHOTS[unlock_card_phase])
 	if sim.unlock_cards.is_empty():
 		sim.unlock_cards.append(key)
-	main.unlock_card.sync(UNLOCK_CARD_TICK, true)
+	main.unlock_card.sync(Constants.UNLOCK_CARD_TICK, true)
 	frames += 1
-	if frames < UNLOCK_CARD_SHOT_FRAMES:
+	if frames < Constants.UNLOCK_CARD_SHOT_FRAMES:
 		return
 	RenderingServer.force_draw()
 	if not save_shot(main.get_viewport(), "res://shots/unlock_card_%s.png" % key):
@@ -1568,12 +1892,12 @@ func _tick_shot_unlock_card() -> void:
 ## One tick of strip pass [param idx]: open captures (and glitches), Continue, close
 ## captures, then the two strips.
 func _tick_shot_unlock_strip(idx: int) -> void:
-	if idx >= UNLOCK_CARD_STRIPS.size():
+	if idx >= Constants.UNLOCK_CARD_STRIPS.size():
 		print("SHOT UNLOCK CARD DONE")
 		done = true
 		main.get_tree().quit(0)
 		return
-	var pass_info: Dictionary = UNLOCK_CARD_STRIPS[idx]
+	var pass_info: Dictionary = Constants.UNLOCK_CARD_STRIPS[idx]
 	var card: UnlockCard = main.unlock_card
 	if frames == 0:
 		sim.unlock_cards.append(str(pass_info["key"]))
@@ -1582,19 +1906,19 @@ func _tick_shot_unlock_strip(idx: int) -> void:
 		_strip_close_t = -1
 		_strip_flashes.clear()
 	else:
-		card.sync(UNLOCK_CARD_TICK, true)
+		card.sync(Constants.UNLOCK_CARD_TICK, true)
 	if _strip_close_t < 0:
 		var open_ticks: Array = pass_info["open"]
 		if open_ticks.has(frames):
 			_strip_open.append(_strip_frame(pass_info))
 		var wants_flashes := bool(pass_info.get("flashes", false))
-		var first_tick := card.glitch_flash_t - UNLOCK_CARD_TICK
+		var first_tick := card.glitch_flash_t - Constants.UNLOCK_CARD_TICK
 		if wants_flashes and is_equal_approx(card._flash_left, first_tick):
 			if not _strip_flashes.has(card._flash_stuck):
 				_strip_flashes[card._flash_stuck] = true
 				_strip_open.append(_strip_frame(pass_info))
 		var flashes_done := not wants_flashes or _strip_flashes.size() == 2
-		var waited := frames >= UNLOCK_CARD_FLASH_WAIT
+		var waited := frames >= Constants.UNLOCK_CARD_FLASH_WAIT
 		if frames >= int(open_ticks[-1]) and (flashes_done or waited):
 			card._on_continue()
 			_strip_close_t = 0
@@ -1624,12 +1948,12 @@ func _strip_frame(pass_info: Dictionary) -> Image:
 	var px := float(image.get_width()) / main.get_viewport().get_visible_rect().size.x
 	var home := card.home() + card.get_global_rect().position
 	var left := (home.x - float(pass_info["reach"])) * px
-	var right := (home.x + card.card.size.x + UNLOCK_CARD_STRIP_REACH_RIGHT) * px
+	var right := (home.x + card.card.size.x + Constants.UNLOCK_CARD_STRIP_REACH_RIGHT) * px
 	var rect := Rect2i(int(left), 0, int(right - left), image.get_height())
 	return image.get_region(rect.intersection(Rect2i(Vector2i.ZERO, image.get_size())))
 
 
-## Lays [param images] in rows of UNLOCK_CARD_STRIP_COLUMNS, left to right and top to
+## Lays [param images] in rows of Constants.UNLOCK_CARD_STRIP_COLUMNS, left to right and top to
 ## bottom, with a black gap, and saves them to [param path].
 func _save_strip(images: Array[Image], path: String) -> bool:
 	if images.is_empty():
@@ -1637,7 +1961,7 @@ func _save_strip(images: Array[Image], path: String) -> bool:
 		return false
 	var gap := 4
 	var cell := images[0].get_size() + Vector2i(gap, gap)
-	var cols := mini(images.size(), UNLOCK_CARD_STRIP_COLUMNS)
+	var cols := mini(images.size(), Constants.UNLOCK_CARD_STRIP_COLUMNS)
 	var rows := ceili(float(images.size()) / cols)
 	var strip := Image.create_empty(
 		cell.x * cols - gap, cell.y * rows - gap, false, Image.FORMAT_RGBA8
@@ -1708,16 +2032,6 @@ func _tick_shot_needs() -> void:
 	main.get_tree().quit(0)
 
 
-## Crop size (px) for each cell in a carry animation strip.
-const CARRY_STRIP_CELL := 288
-## Walk frames captured for LiftPropWalk / mito-walk strips.
-const CARRY_WALK_FRAMES := 6
-## Mitosis charge frames captured along the sheet.
-const CARRY_MITO_FRAMES := 8
-## Carry storyboard phase that plays the split sheet, then the two thronglets it leaves.
-const CARRY_SPLIT_PHASE := 7
-
-
 ## Haul storyboard strips: idle, full LiftProp, walk, full DropProp, then mito path.
 func _tick_shot_carry() -> void:
 	if frames == 0 and carry_phase == 0 and carry_frame == 0:
@@ -1744,13 +2058,13 @@ func _tick_shot_carry() -> void:
 	var view := main.get_viewport_rect().size
 	var reach: float = float(sim.dev.shot_span)
 	var half_w := reach * sqrt(2.0)
-	var half_h := reach * INV_SQRT2
+	var half_h := reach * Constants.INV_SQRT2
 	var zoom := minf(view.x / (half_w * 2.0 + 48.0), view.y / (half_h * 2.0 + 64.0))
 	main.cam_rig.set_zoom(clampf(zoom, 4.0, 7.0))
 	var nframes := _carry_shot_nframes(carry_phase)
 	_carry_shot_pose(i, carry_phase, carry_frame, nframes)
 	frames += 1
-	if frames < SETTLE_FRAMES:
+	if frames < Constants.SETTLE_FRAMES:
 		return
 	var clip := ThrongClips.clip_name_at(int(main.anim_frames.frame(i, main.anim_time)))
 	var expect := _carry_shot_expect(carry_phase)
@@ -1771,7 +2085,7 @@ func _tick_shot_carry() -> void:
 			]
 		)
 	)
-	if carry_phase == CARRY_SPLIT_PHASE:
+	if carry_phase == Constants.CARRY_SPLIT_PHASE:
 		_carry_shot_print_split(i)
 	if not _carry_shot_clip_ok(carry_phase, clip):
 		print("SHOT CARRY FAIL phase=%d got '%s' expected '%s'" % [carry_phase, clip, expect])
@@ -1809,7 +2123,7 @@ func _tick_shot_carry() -> void:
 	carry_phase += 1
 	carry_frame = 0
 	frames = 0
-	if carry_phase > CARRY_SPLIT_PHASE:
+	if carry_phase > Constants.CARRY_SPLIT_PHASE:
 		done = true
 		print("SHOT CARRY DONE")
 		main.get_tree().quit(0)
@@ -1844,13 +2158,13 @@ func _tick_shot_cinematic() -> void:
 	var view := main.get_viewport_rect().size
 	var reach: float = float(sim.dev.shot_span)
 	var half_w := reach * sqrt(2.0)
-	var half_h := reach * INV_SQRT2
+	var half_h := reach * Constants.INV_SQRT2
 	var zoom := minf(view.x / (half_w * 2.0 + 48.0), view.y / (half_h * 2.0 + 64.0))
 	main.cam_rig.set_zoom(clampf(zoom, 3.5, 6.5))
 	if not _cinematic_pose(i, cinematic_phase):
 		return
 	frames += 1
-	if frames < SETTLE_FRAMES:
+	if frames < Constants.SETTLE_FRAMES:
 		return
 	var clip := ThrongClips.clip_name_at(int(main.anim_frames.frame(i, main.anim_time)))
 	var expect := _cinematic_expect(cinematic_phase)
@@ -1941,7 +2255,7 @@ func _cinematic_pose(i: int, phase: int) -> bool:
 			if not cinematic_granted:
 				sim.unlocks.erase("shot_cinematic_unlock")
 				sim.cinematic_seq.clear()
-				var ok: bool = bool(sim.dialogue._grant("shot_cinematic_unlock", "", false))
+				var ok: bool = bool(sim.dialogue._grant("shot_cinematic_unlock", false))
 				cinematic_granted = true
 				if not ok or sim.cinematic_seq.seq_id != "unlock_celebrate":
 					print(
@@ -2090,15 +2404,15 @@ func _carry_shot_nframes(phase: int) -> int:
 			# Extra samples so the ore rise reads clearly between LiftProp cells.
 			return maxi(ThrongClips.frame_count("ThrongA_LiftProp") * 2 - 1, 1)
 		2, 4:
-			return CARRY_WALK_FRAMES
+			return Constants.CARRY_WALK_FRAMES
 		3, 5:
 			# Extra samples along DropProp so the ore fall is not a 4-step jump.
 			return maxi(ThrongClips.frame_count("ThrongA_DropProp") * 2, 1)
-		CARRY_SPLIT_PHASE:
+		Constants.CARRY_SPLIT_PHASE:
 			# Every split sheet frame, then one cell after the daughter spawns.
 			return _carry_shot_split_sheet_frames() + 1
 		_:
-			return CARRY_MITO_FRAMES
+			return Constants.CARRY_MITO_FRAMES
 
 
 ## Filename slug for carry storyboard [param phase].
@@ -2116,7 +2430,7 @@ func _carry_shot_slug(phase: int) -> String:
 			return "mito_walk"
 		5:
 			return "mito_drop"
-		CARRY_SPLIT_PHASE:
+		Constants.CARRY_SPLIT_PHASE:
 			return "mito_split"
 		_:
 			return "mito"
@@ -2150,7 +2464,7 @@ func _carry_shot_pose(i: int, phase: int, frame_i: int, nframes: int) -> void:
 			_carry_shot_kill_ground_ore()
 			if int(sim.carry[i]) != Catalog.CARRY_ORE:
 				sim.world_entities._set_carry(i, Catalog.CARRY_ORE, 1)
-			sim.lift_t[i] = sim.LIFT_DUR * (1.0 - along_open)
+			sim.lift_t[i] = Constants.LIFT_DUR * (1.0 - along_open)
 			sim.drop_t[i] = 0.0
 			sim.drop_kind[i] = Catalog.CARRY_NONE
 			sim.drop_spawn[i] = 0
@@ -2177,9 +2491,9 @@ func _carry_shot_pose(i: int, phase: int, frame_i: int, nframes: int) -> void:
 				sim.drop_kind[i] = Catalog.CARRY_ORE
 				sim.drop_value[i] = 1
 				sim.drop_spawn[i] = 0
-				sim.drop_t[i] = sim.DROP_DUR
+				sim.drop_t[i] = Constants.DROP_DUR
 			sim.lift_t[i] = 0.0
-			sim.drop_t[i] = sim.DROP_DUR * (1.0 - along_open)
+			sim.drop_t[i] = Constants.DROP_DUR * (1.0 - along_open)
 			sim.dir_x[i] = 0.0
 			sim.dir_y[i] = 0.0
 		_:
@@ -2192,18 +2506,18 @@ func _carry_shot_pose(i: int, phase: int, frame_i: int, nframes: int) -> void:
 			sim.drop_t[i] = 0.0
 			sim.dir_x[i] = 0.0
 			sim.dir_y[i] = 0.0
-			if phase == CARRY_SPLIT_PHASE:
+			if phase == Constants.CARRY_SPLIT_PHASE:
 				_carry_shot_pose_split(i, frame_i, nframes)
 				return
 			_carry_shot_ensure_ground_ore(i)
 			# Charge must be > 0 for the mitosis sheet (along 0 still needs a tick).
-			sim.mito_charge[i] = sim.MITOSIS_CHARGE * maxf(along_end, 0.02)
+			sim.mito_charge[i] = Constants.MITOSIS_CHARGE * maxf(along_end, 0.02)
 
 
 ## Split sheet frames, from the one MITOSIS_SPLIT_ALONG lands on to the last.
 func _carry_shot_split_sheet_frames() -> int:
 	var n := ThrongClips.frame_count("ThrongA_Mitosis_Spritesheet")
-	return n - int(ThrongletSimServer.MITOSIS_SPLIT_ALONG * float(n))
+	return n - int(Constants.MITOSIS_SPLIT_ALONG * float(n))
 
 
 ## Poses split cell [param frame_i] of [param nframes] for throng [param i]: one cell per split
@@ -2214,13 +2528,13 @@ func _carry_shot_pose_split(i: int, frame_i: int, nframes: int) -> void:
 	if frame_i < nframes - 1:
 		# mito_t that lands in the middle of the wanted sheet frame (inverse of frame_along).
 		var n := float(ThrongClips.frame_count("ThrongA_Mitosis_Spritesheet"))
-		var sheet_i := float(int(ThrongletSimServer.MITOSIS_SPLIT_ALONG * n) + frame_i)
+		var sheet_i := float(int(Constants.MITOSIS_SPLIT_ALONG * n) + frame_i)
 		var along := (sheet_i + 0.5) / n
 		var split_t := (
-			(along - ThrongletSimServer.MITOSIS_SPLIT_ALONG)
-			/ (ThrongAnimFrames.MITOSIS_ALONG_END - ThrongletSimServer.MITOSIS_SPLIT_ALONG)
+			(along - Constants.MITOSIS_SPLIT_ALONG)
+			/ (Constants.MITOSIS_ALONG_END - Constants.MITOSIS_SPLIT_ALONG)
 		)
-		sim.mito_t[i] = sim.MITOSIS_ANIM * (1.0 - clampf(split_t, 0.0, 1.0))
+		sim.mito_t[i] = Constants.MITOSIS_ANIM * (1.0 - clampf(split_t, 0.0, 1.0))
 		return
 	if carry_split_child < 0:
 		var before := {}
@@ -2304,19 +2618,19 @@ func _carry_shot_expect(phase: int) -> String:
 ## Whether [param clip] matches the expected body for carry storyboard [param phase].
 func _carry_shot_clip_ok(phase: int, clip: String) -> bool:
 	if phase == 0:
-		for name in ThrongClips.IDLE_CALM:
+		for name in Constants.IDLE_CALM:
 			if clip == str(name):
 				return true
 		return clip == "ThrongA_Default" or clip == "ThrongA_Happy"
 	# The split strip's last cell is after the spawn: anything but the sheet, and a daughter.
-	if phase == CARRY_SPLIT_PHASE and carry_frame == _carry_shot_nframes(phase) - 1:
+	if phase == Constants.CARRY_SPLIT_PHASE and carry_frame == _carry_shot_nframes(phase) - 1:
 		return carry_split_child >= 0 and clip != _carry_shot_expect(phase)
 	return clip == _carry_shot_expect(phase)
 
 
 ## Center-crop of a viewport image for strip cells.
 func _carry_shot_crop(img: Image) -> Image:
-	var side := mini(CARRY_STRIP_CELL, mini(img.get_width(), img.get_height()))
+	var side := mini(Constants.CARRY_STRIP_CELL, mini(img.get_width(), img.get_height()))
 	var x := int((img.get_width() - side) / 2)
 	var y := int((img.get_height() - side) / 2)
 	return img.get_region(Rect2i(x, y, side, side))
@@ -2378,7 +2692,7 @@ func _tick_shot_round() -> void:
 		for slot_i in 8:
 			var id: int = int(
 				sim.world_entities._push_slot(
-					float(round_b.x) + 24.0, float(round_b.y) + 24.0, 80.0, 20.0, 80.0, 80.0, -1
+					float(round_b.x) + 24.0, float(round_b.y) + 24.0, 80.0, 20.0, 80.0, 80.0
 				)
 			)
 			if id < 0:
@@ -2424,7 +2738,7 @@ func _tick_shot_round() -> void:
 		return
 	var a := int(round_ids[0])
 	var b_id := int(round_ids[1])
-	var mid := Vector2(float(round_b.x), float(round_b.y)) + Catalog.ROUND_RIDE_OFF
+	var mid := Vector2(float(round_b.x), float(round_b.y)) + Constants.ROUND_RIDE_OFF
 	var ang_a = atan2(sim.pos_y[a] - mid.y, sim.pos_x[a] - mid.x)
 	var ang_b = atan2(sim.pos_y[b_id] - mid.y, sim.pos_x[b_id] - mid.x)
 	var sep := absf(fposmod(ang_a - ang_b + PI, TAU) - PI)
@@ -2442,17 +2756,17 @@ func _tick_shot_round() -> void:
 				sim.pos_x[b_id],
 				sim.pos_y[b_id],
 				posmod(
-					int(floor(target / (TAU / float(StructureTextures.ROUND_ANIM_N)))),
-					StructureTextures.ROUND_ANIM_N
+					int(floor(target / (TAU / float(Constants.ROUND_ANIM_N)))),
+					Constants.ROUND_ANIM_N
 				)
 			]
 		)
 	)
-	if absf(sep - PI) > ROUND_SEP_TOL:
+	if absf(sep - PI) > Constants.ROUND_SEP_TOL:
 		print("SHOT ROUND FAIL unsynced sep=%.2f at %d" % [sep, deg])
 		main.get_tree().quit(1)
 		return
-	if gap < Catalog.ROUND_RIDE_RADIUS * 1.5:
+	if gap < Constants.ROUND_RIDE_RADIUS * 1.5:
 		print("SHOT ROUND FAIL clumped gap=%.1f at %d" % [gap, deg])
 		main.get_tree().quit(1)
 		return
@@ -2466,10 +2780,22 @@ func _tick_shot_round() -> void:
 ## Steps dev bench effects and saves each fx_*.png.
 func _tick_shot_fx() -> void:
 	var cases := [
-		{"id": "act:bath", "wait": FX_WAIT_FRAMES, "path": "res://shots/fx_act_bath.png"},
-		{"id": "act:sponge", "wait": FX_WAIT_FRAMES, "path": "res://shots/fx_act_sponge.png"},
-		{"id": "visit:dwell", "wait": FX_WAIT_FRAMES, "path": "res://shots/fx_visit_dwell.png"},
-		{"id": "feat:fire", "wait": FX_WAIT_FRAMES, "path": "res://shots/fx_feat_fire.png"},
+		{"id": "act:bath", "wait": Constants.FX_WAIT_FRAMES, "path": "res://shots/fx_act_bath.png"},
+		{
+			"id": "act:sponge",
+			"wait": Constants.FX_WAIT_FRAMES,
+			"path": "res://shots/fx_act_sponge.png"
+		},
+		{
+			"id": "visit:dwell",
+			"wait": Constants.FX_WAIT_FRAMES,
+			"path": "res://shots/fx_visit_dwell.png"
+		},
+		{
+			"id": "feat:fire",
+			"wait": Constants.FX_WAIT_FRAMES,
+			"path": "res://shots/fx_feat_fire.png"
+		},
 	]
 	if not fx_saved:
 		if not main.dev_client.dev_on:
@@ -2489,8 +2815,8 @@ func _tick_shot_fx() -> void:
 			main.dev_client.dev_bench._select_effect(str(spec.id))
 			main.dev_client.dev_bench.effect_playing = true
 			main.dev_client.dev_bench._sync_effect_play_button()
-			for _i in FX_PREROLL_STEPS:
-				main.dev_client.dev_bench._tick_effect(FX_PREROLL_DT)
+			for _i in Constants.FX_PREROLL_STEPS:
+				main.dev_client.dev_bench._tick_effect(Constants.FX_PREROLL_DT)
 			main.dev_client.dev_bench.effect_t = 2.5
 			frames = 0
 			return
@@ -2604,10 +2930,12 @@ func _tick_shot_apple() -> void:
 		# wait for A to eat first bite
 		apple_wait += 1
 		var apple := _apple_item()
-		var bites := int(apple.get("bites_left", 3)) if not apple.is_empty() else -1
+		var bites := (
+			int(apple.get("bites_left", Constants.APPLE_BITES)) if not apple.is_empty() else -1
+		)
 		# capture mid-bite: sprite should already show the bite being taken
 		if (
-			bites == 3
+			bites == Constants.APPLE_BITES
 			and not apple.is_empty()
 			and float(apple.get("bite", 0.0)) > 0.15
 			and frames == 0
@@ -2616,7 +2944,10 @@ func _tick_shot_apple() -> void:
 			if not save_shot(main.get_viewport(), "res://shots/apple_bites_01b_biting.png"):
 				main.get_tree().quit(1)
 				return
-		if bites == 2 and apple_a >= 0 and sim.fed[apple_a] >= 95.0:
+		if bites == 2 and apple_a >= 0:
+			# A may still be hungry after a partial bite; park A so B can take the next one.
+			sim.fed[apple_a] = Constants.NEED_MAX
+			sim.hungry_t[apple_a] = 0.0
 			if frames <= 1:
 				frames = 2
 			frames += 1
@@ -2639,7 +2970,7 @@ func _tick_shot_apple() -> void:
 				main.get_tree().quit(1)
 				return
 			return
-		if apple_wait > APPLE_TIMEOUT_FRAMES:
+		if apple_wait > Constants.APPLE_TIMEOUT_FRAMES:
 			print(
 				(
 					"SHOT APPLE TIMEOUT phase1 bites=%s fedA=%s"
@@ -2655,15 +2986,21 @@ func _tick_shot_apple() -> void:
 		# B eats second bite
 		apple_wait += 1
 		var apple := _apple_item()
-		var bites := int(apple.get("bites_left", 3)) if not apple.is_empty() else -1
+		var bites := (
+			int(apple.get("bites_left", Constants.APPLE_BITES)) if not apple.is_empty() else -1
+		)
 		if bites == 1:
+			# B may still be hungry after a partial bite; hold the last bite for the next phase.
+			if apple_b >= 0:
+				sim.fed[apple_b] = Constants.NEED_MAX
+				sim.hungry_t[apple_b] = 0.0
 			frames += 1
 			if frames < 20:
 				return
 			apple_phase = 3
 			frames = 0
 			apple_wait = 0
-			# B is full after second bite; make B hungry again so it can finish the apple
+			# make B hungry again so it can finish the apple
 			if apple_b >= 0:
 				sim.fed[apple_b] = 15.0
 				sim.hungry_t[apple_b] = 6.0
@@ -2677,7 +3014,7 @@ func _tick_shot_apple() -> void:
 				main.get_tree().quit(1)
 				return
 			return
-		if apple_wait > APPLE_TIMEOUT_FRAMES:
+		if apple_wait > Constants.APPLE_TIMEOUT_FRAMES:
 			print(
 				(
 					"SHOT APPLE TIMEOUT phase2 bites=%s fedB=%s"
@@ -2705,7 +3042,7 @@ func _tick_shot_apple() -> void:
 			print("SHOT APPLE DONE")
 			main.get_tree().quit(0)
 			return
-		if apple_wait > APPLE_TIMEOUT_FRAMES:
+		if apple_wait > Constants.APPLE_TIMEOUT_FRAMES:
 			print("SHOT APPLE TIMEOUT phase3 gone=%s" % gone)
 			save_shot(main.get_viewport(), "res://shots/apple_bites_timeout_3.png")
 			main.get_tree().quit(1)
@@ -2774,7 +3111,7 @@ func _bld_goo_frame_camera() -> void:
 	var view := main.get_viewport_rect().size
 	var reach: float = float(sim.dev.shot_span)
 	var half_w := reach * sqrt(2.0)
-	var half_h := reach * INV_SQRT2
+	var half_h := reach * Constants.INV_SQRT2
 	var zoom := minf(view.x / (half_w * 2.0 + 64.0), view.y / (half_h * 2.0 + 96.0))
 	main.cam_rig.set_zoom(clampf(zoom, 1.2, 3.5))
 	main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
@@ -2922,7 +3259,7 @@ func _tick_shot_capacity() -> void:
 		main.set_meta("shot_capacity_info", info)
 	_bld_goo_frame_camera()
 	frames += 1
-	if frames < SETTLE_FRAMES:
+	if frames < Constants.SETTLE_FRAMES:
 		return
 	RenderingServer.force_draw()
 	var info_now: Dictionary = main.get_meta("shot_capacity_info", {})
@@ -3003,7 +3340,7 @@ func _tick_shot_bld_goo() -> void:
 	if bld_goo_phase == 1:
 		_bld_goo_frame_camera()
 		frames += 1
-		if frames < SETTLE_FRAMES:
+		if frames < Constants.SETTLE_FRAMES:
 			return
 		var b: Dictionary = sim.building_by_id.get(bld_goo_mop_id, {})
 		if b.is_empty() or not sim.building_sim.building_is_polluted(b):
@@ -3015,7 +3352,7 @@ func _tick_shot_bld_goo() -> void:
 			main.get_tree().quit(1)
 			return
 		sim.dev.harness._shot_mop_building(b)
-		sim.building_sim._tick_buildings(FRAME_DT)
+		sim.building_sim._tick_buildings(Constants.SHOT_CAPTURE_FRAME_DT)
 		if sim.building_sim.building_is_polluted(b):
 			print("SHOT BLD GOO FAIL mop left dwell polluted")
 			main.get_tree().quit(1)
@@ -3028,7 +3365,7 @@ func _tick_shot_bld_goo() -> void:
 	if bld_goo_phase == 2:
 		_bld_goo_frame_camera()
 		frames += 1
-		if frames < SETTLE_FRAMES:
+		if frames < Constants.SETTLE_FRAMES:
 			return
 		RenderingServer.force_draw()
 		if not save_shot(main.get_viewport(), "res://shots/bld_mop_after.png"):
@@ -3050,7 +3387,7 @@ func _tick_shot_bld_goo() -> void:
 				main.get_tree().quit(1)
 				return
 			sim.dev.harness._shot_mop_building(b2)
-			sim.building_sim._tick_buildings(FRAME_DT)
+			sim.building_sim._tick_buildings(Constants.SHOT_CAPTURE_FRAME_DT)
 			if sim.building_sim.building_is_polluted(b2):
 				print("SHOT BLD GOO FAIL mop-loop %s still polluted" % str(spec.name))
 				main.get_tree().quit(1)
@@ -3077,7 +3414,7 @@ func _tick_shot_ghost() -> void:
 		main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 	frames += 1
 	if ghost_phase == 0:
-		if frames < SETTLE_FRAMES:
+		if frames < Constants.SETTLE_FRAMES:
 			return
 		var ghost_n: int = sim.dev.harness._count_kind_pop("ghost")
 		var starve_id := int(sim.get_meta("shot_ghost_starve", -1))
@@ -3146,7 +3483,7 @@ func _tick_shot_sculpture() -> void:
 		main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 	frames += 1
 	main.world_marks_ui.sync_marks()
-	if frames < SETTLE_FRAMES:
+	if frames < Constants.SETTLE_FRAMES:
 		return
 	RenderingServer.force_draw()
 	var path := (
@@ -3175,9 +3512,9 @@ func _tick_shot_sculpture_build() -> void:
 	var stage := SimSculpture.stage(_sculpture_site)
 	if _sculpture_pending == "":
 		var key := ""
-		if stage == SimSculpture.STAGE_SIGN and sim.carry_bone_n > 0:
+		if stage == Constants.STAGE_SIGN and sim.carry_bone_n > 0:
 			key = "carry"
-		elif stage > SimSculpture.STAGE_SIGN:
+		elif stage > Constants.STAGE_SIGN:
 			key = "stage%d" % stage
 		if key != "" and not _sculpture_saved.has(key):
 			_sculpture_saved[key] = true
@@ -3193,7 +3530,7 @@ func _tick_shot_sculpture_build() -> void:
 		if not save_shot(main.get_viewport(), path):
 			main.get_tree().quit(1)
 			return
-		if _sculpture_saved.has("stage%d" % SimSculpture.STAGE_DONE):
+		if _sculpture_saved.has("stage%d" % Constants.STAGE_DONE):
 			done = true
 			print("SHOT SCULPTURE DONE saved=%s" % str(_sculpture_saved.keys()))
 			main.get_tree().quit(0)
@@ -3219,7 +3556,7 @@ func _tick_shot_blood() -> void:
 		main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 	frames += 1
 	if blood_phase == 0:
-		if frames < SETTLE_FRAMES:
+		if frames < Constants.SETTLE_FRAMES:
 			return
 		var blood_n := 0
 		var dead_n := 0
@@ -3273,7 +3610,7 @@ func _tick_shot_wash() -> void:
 				% [
 					float(EffectTune.get_tune("act:sponge").get("scale", 0.0)),
 					float(EffectTune.get_tune("act:wash_sparkle").get("scale", 0.0)),
-					ThrongletSimServer.SCRUB_STROKE_MIN,
+					Constants.SCRUB_STROKE_MIN,
 				]
 			)
 		)
@@ -3285,9 +3622,7 @@ func _tick_shot_wash() -> void:
 	)
 	var stroke := 0.0 if frames <= 1 else scrub_at.distance_to(main.sponge_last)
 	main.sponge_last = scrub_at
-	sim.player_tools.scrub(
-		scrub_at.x, scrub_at.y, stroke, stroke >= ThrongletSimServer.SCRUB_STROKE_MIN
-	)
+	sim.player_tools.scrub(scrub_at.x, scrub_at.y, stroke, stroke >= Constants.SCRUB_STROKE_MIN)
 	for i in sim.slot_count:
 		if sim.state[i] != Catalog.ST_LIVING:
 			continue
@@ -3298,7 +3633,7 @@ func _tick_shot_wash() -> void:
 	for pop in sim.pops:
 		if str(pop.get("kind", "")) == "wash":
 			pop.t = maxf(float(pop.t), 0.55)
-			pop.life = ThrongletSimServer.WASH_FX_LIFE
+			pop.life = Constants.WASH_FX_LIFE
 			pop.lift = 6.0
 	var wash_act := 0
 	for i in sim.slot_count:
@@ -3376,7 +3711,7 @@ func _tick_shot_ball() -> void:
 		return
 	var hw2: int = ThrongClips.frame_at("ThrongA_Happy_Walk", 0)
 	var sc: float = float(main.anim_frames.throng_sprite_scale(hw2))
-	if absf(sc - HAPPY_WALK_SCALE) > HAPPY_WALK_SCALE_TOL:
+	if absf(sc - Constants.HAPPY_WALK_SCALE) > Constants.HAPPY_WALK_SCALE_TOL:
 		print("SHOT BALL FAIL Happy_Walk scale=%.3f expected 0.4" % sc)
 		main.get_tree().quit(1)
 		return
@@ -3401,10 +3736,10 @@ func _tick_shot_dirt() -> void:
 		for i in sim.slot_count:
 			if sim.state[i] == Catalog.ST_LIVING:
 				sim.clean[i] = 0.0
-		main.cam_rig.set_zoom(DIRT_WORLD_ZOOM)
+		main.cam_rig.set_zoom(Constants.DIRT_WORLD_ZOOM)
 		main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 	frames += 1
-	if frames == SETTLE_FRAMES:
+	if frames == Constants.SETTLE_FRAMES:
 		RenderingServer.force_draw()
 		if not save_shot(main.get_viewport(), "res://shots/dirt_in_world.png"):
 			main.get_tree().quit(1)
@@ -3418,7 +3753,7 @@ func _tick_shot_dirt() -> void:
 		main.cam_rig.set_zoom(2.0)
 		main.camera.position = main.cam_rig.to_iso(sim.dev.shot_focus)
 		_build_dirt_screen_board()
-	if frames < SETTLE_FRAMES * 2:
+	if frames < Constants.SETTLE_FRAMES * 2:
 		return
 	var far: bool = main.cam_rig.zoom_level < 2.5
 	print(
@@ -3483,7 +3818,7 @@ func _build_dirt_screen_board() -> void:
 		# One band per sample, bound like a world band: own texture, own dirt mask.
 		var band := MultiMeshInstance2D.new()
 		band.multimesh = main.world_boot.mesh(
-			true, Vector2(WorldBootstrap.WORLD_CELL, WorldBootstrap.WORLD_CELL)
+			true, Vector2(Constants.WORLD_CELL, Constants.WORLD_CELL)
 		)
 		band.z_index = 1
 		root.add_child(band)
@@ -3495,7 +3830,7 @@ func _build_dirt_screen_board() -> void:
 				band.multimesh,
 				[
 					{
-						"p": center + Vector2(0.0, WorldBootstrap.WORLD_CELL * 0.5 * scale),
+						"p": center + Vector2(0.0, Constants.WORLD_CELL * 0.5 * scale),
 						"icon": frame,
 						"tint": Color.WHITE,
 						"scale": scale,
@@ -3568,7 +3903,7 @@ func build_anim_review_shot() -> void:
 	sheet.texture = main.world_drawer.cell_tex(ThrongClips.frame_at("ThrongA_Default", 0))
 	sheet.material = main.world.material
 	sheet.multimesh = main.world_boot.mesh(
-		true, Vector2(WorldBootstrap.WORLD_CELL, WorldBootstrap.WORLD_CELL)
+		true, Vector2(Constants.WORLD_CELL, Constants.WORLD_CELL)
 	)
 	board_vp.add_child(sheet)
 	var labels := CanvasLayer.new()
@@ -3604,7 +3939,7 @@ func build_anim_review_shot() -> void:
 			draws
 			. append(
 				{
-					"p": center + Vector2(0, WorldBootstrap.WORLD_CELL * 0.5 * scale),
+					"p": center + Vector2(0, Constants.WORLD_CELL * 0.5 * scale),
 					"icon": frame,
 					"tint": Color.WHITE,
 					"scale": scale,
@@ -3645,7 +3980,7 @@ func _save_anim_strip_shots() -> bool:
 		["anim_sleep.png", "Throng_Idle_AntennaSpin_EyesClosed_Spritesheet"],
 		["anim_inawe.png", "ThrongA_InAwe"],
 	]
-	var cell := int(WorldBootstrap.WORLD_CELL)
+	var cell := int(Constants.WORLD_CELL)
 	for row in wanted:
 		var path := "res://shots/%s" % str(row[0])
 		var clip := str(row[1])
@@ -3680,7 +4015,7 @@ func build_asset_shot() -> void:
 	sheet.texture = main.world_drawer.cell_tex(ThrongClips.frame_at("ThrongA_Default", 0))
 	sheet.material = main.world.material
 	sheet.multimesh = main.world_boot.mesh(
-		true, Vector2(WorldBootstrap.WORLD_CELL, WorldBootstrap.WORLD_CELL)
+		true, Vector2(Constants.WORLD_CELL, Constants.WORLD_CELL)
 	)
 	board_vp.add_child(sheet)
 	var samples: Array = [
@@ -3748,7 +4083,7 @@ func build_asset_shot() -> void:
 			draws
 			. append(
 				{
-					"p": center + Vector2(0, WorldBootstrap.WORLD_CELL * 0.5 * scale),
+					"p": center + Vector2(0, Constants.WORLD_CELL * 0.5 * scale),
 					"icon": frame,
 					"tint": Color.WHITE,
 					"scale": scale,
@@ -3780,8 +4115,8 @@ func build_asset_shot() -> void:
 	quote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	quote.custom_minimum_size = Vector2(540, 70)
 	quote.add_theme_font_size_override("font_size", 16)
-	var line := LineBook.line_for("shot_check")
-	quote.text = line if line != "" else "SIN LINEA"
+	var line := LineBook.row("SYS.MESSAGES", 0)
+	quote.text = line if line != "" else "SIN LÍNEA"
 	margin.add_child(quote)
 	root.add_child(panel)
 	var faces := ["base", "happy", "cry", "suspicious", "freak", "trance"]

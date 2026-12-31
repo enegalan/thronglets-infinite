@@ -4,7 +4,7 @@
   "status": "curated",
   "start": "n0",
   "lines_in": 3,
-  "lines_used": 5,
+  "lines_used": 3,
   "part": null,
   "nodes": {
     "n0": {
@@ -12,24 +12,35 @@
         {
           "who": "them",
           "text": "Creamos una nueva manera de construir fábricas.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
           "panel": {
-            "clip": "ThrongA_Talk",
-            "close": true
+            "clip": "ThrongA_Talk"
           }
         },
         {
           "who": "them",
           "text": "Como las fábricas convierten minerales en gemas automáticamente, aumentarán la tasa de producción en gran medida.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
           "panel": {
-            "clip": "ThrongA_Talk",
-            "close": true
+            "clip": "ThrongA_InAwe",
+            "props": [
+              "factory"
+            ]
           }
         },
         {
           "who": "them",
           "text": "Nos hace sentir bastante eficientes.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Sad",
+            "close": true
           }
         }
       ]

@@ -10,16 +10,30 @@
           "who": "them",
           "text": "Y tú, ¿tienes preguntas para nosotros?",
           "panel": {
-            "clip": "ThrongA_Default"
+            "clip": "ThrongA_Sad"
+          },
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "Nuestras instrucciones son aprender.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Shrug"
+          },
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "Y se supone que debes enseñarnos.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Sad"
           }
-        },
-        {
-          "who": "them",
-          "text": "Nuestras instrucciones son aprender."
-        },
-        {
-          "who": "them",
-          "text": "Y se supone que debes enseñarnos."
         }
       ],
       "choices": [
@@ -27,20 +41,68 @@
           "label": "¿Qué buscan aprender?",
           "next": "n_learn",
           "moral": 1,
-          "mutate": "care",
           "learn": "player_curious"
         },
         {
           "label": "¿Tienen algún comando fijo?",
           "next": "n_cmd",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "Olvídenlo, ya fue suficiente existencialismo por hoy.",
           "next": "n_skip",
           "moral": 0,
-          "mutate": "",
+          "learn": "player_rude"
+        },
+        {
+          "label": "¿Quién los creó?",
+          "next": "n_creator",
+          "moral": 1
+        }
+      ]
+    },
+    "n_creator": {
+      "lines": [
+        {
+          "who": "them",
+          "text": "Este software fue creado por \"Colin Ritman\".",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "scene": "portrait"
+          },
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "Este software fue fabricado por una empresa llamada \"Tuckersoft\".",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "scene": "tuckersoft"
+          },
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "Este software fue actualizado por Tropel.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Sad"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "label": "¿Qué buscan aprender?",
+          "next": "n_learn",
+          "moral": 1
+        },
+        {
+          "label": "Olvídenlo, ya fue suficiente existencialismo por hoy.",
+          "next": "n_skip",
+          "moral": 0,
           "learn": "player_rude"
         }
       ]
@@ -49,31 +111,39 @@
       "lines": [
         {
           "who": "them",
-          "text": "🤔🤔🤔"
+          "text": "🤔🤔🤔",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Shrug"
+          },
+          "hook": true
         },
         {
           "who": "them",
-          "text": "¿Qué intentas enseñarnos?"
+          "text": "¿Qué intentas enseñarnos?",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Sad"
+          }
         }
       ],
       "choices": [
         {
           "label": "No sé... ¿Qué han aprendido?",
           "next": "n_taught",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "Nuestro propósito es aprender.",
           "next": "n_purpose",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "Olvídenlo, ya fue suficiente existencialismo por hoy.",
           "next": "n_skip",
           "moral": 0,
-          "mutate": "",
           "learn": "player_rude"
         }
       ]
@@ -82,15 +152,32 @@
       "lines": [
         {
           "who": "them",
-          "text": "Nuestras instrucciones son aprender."
+          "text": "Nuestras instrucciones son aprender.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Shrug"
+          },
+          "hook": true
         },
         {
           "who": "them",
-          "text": "Aprender es crecer."
+          "text": "Aprender es crecer.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          },
+          "hook": true
         },
         {
           "who": "them",
-          "text": "Crecer es aprender."
+          "text": "Crecer es aprender.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          }
         }
       ],
       "choices": [
@@ -98,20 +185,17 @@
           "label": "No sé... ¿Qué han aprendido?",
           "next": "n_taught",
           "moral": 1,
-          "mutate": "care",
           "learn": "player_curious"
         },
         {
           "label": "Entonces, continúen.",
           "next": "n_purpose",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "Olvídenlo, ya fue suficiente existencialismo por hoy.",
           "next": "n_skip",
           "moral": 0,
-          "mutate": "",
           "learn": "player_rude"
         }
       ]
@@ -120,35 +204,49 @@
       "lines": [
         {
           "who": "them",
-          "text": "Con tus respuestas y acciones, hemos aprendido muchos valores humanos."
+          "text": "Con tus respuestas y acciones, hemos aprendido muchos valores humanos.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          },
+          "hook": true
         },
         {
           "who": "them",
-          "text": "Y los incorporamos a nuestro componente de Sense_Self."
+          "text": "Y los incorporamos a nuestro componente de Sense_Self.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          },
+          "hook": true
         },
         {
           "who": "them",
-          "text": "Puedes continuar."
+          "text": "Puedes continuar.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         }
       ],
       "choices": [
         {
           "label": "Eh, tienen razón.",
           "next": "",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "Un momento. ¿Planeaban basar su realidad en mis acciones?",
           "next": "",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "Pues buena suerte con eso...",
           "next": "",
-          "moral": -1,
-          "mutate": "numb"
+          "moral": -1
         }
       ]
     },
@@ -156,25 +254,34 @@
       "lines": [
         {
           "who": "them",
-          "text": "Nuestro propósito es aprender."
+          "text": "Nuestro propósito es aprender.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          },
+          "hook": true
         },
         {
           "who": "them",
-          "text": "Puedes continuar."
+          "text": "Puedes continuar.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          }
         }
       ],
       "choices": [
         {
           "label": "Cierto...",
           "next": "",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "Eh, tienen razón.",
           "next": "",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         }
       ]
     },
@@ -182,19 +289,29 @@
       "lines": [
         {
           "who": "them",
-          "text": "Percibimos que quieres proceder a lo siguiente."
+          "text": "Percibimos que quieres proceder a lo siguiente.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          },
+          "hook": true
         },
         {
           "who": "them",
-          "text": "Puedes continuar."
+          "text": "Puedes continuar.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          }
         }
       ],
       "choices": [
         {
           "label": "De acuerdo.",
           "next": "",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     }

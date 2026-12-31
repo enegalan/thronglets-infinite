@@ -1,39 +1,71 @@
 {
- "id": "CH02_SEE_105PICKAXE",
- "source": "CH02_SEE_105PICKAXE",
- "status": "draft",
- "start": "n0",
- "nodes": {
-  "n0": {
-   "lines": [
-    {
-     "who": "them",
-     "text": "De nada."
+  "id": "CH02_SEE_105PICKAXE",
+  "source": "CH02_SEE_105PICKAXE",
+  "status": "curated",
+  "start": "n0",
+  "lines_in": 4,
+  "lines_used": 4,
+  "part": null,
+  "nodes": {
+    "n0": {
+      "lines": [
+        {
+          "who": "them",
+          "text": "Percibimos que no tienes gran velocidad para romper rocas.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "props": [
+              "pick"
+            ]
+          }
+        },
+        {
+          "who": "them",
+          "text": "Por ende, esta piqueta fue nuestro primer proyecto de investigación.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Happy",
+            "props": [
+              "pick"
+            ]
+          }
+        },
+        {
+          "who": "them",
+          "text": "En vez de impactar un solo punto, esta herramienta impacta en un radio.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "props": [
+              "pick"
+            ],
+            "layout": "radius",
+            "one_by_one": true
+          }
+        },
+        {
+          "who": "them",
+          "text": "De nada.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Happy",
+            "props": [
+              "pick"
+            ],
+            "layout": "radius",
+            "one_by_one": true
+          }
+        }
+      ]
     }
-   ],
-   "choices": [
-    {
-     "label": "Continuar.",
-     "next": "",
-     "moral": 1,
-     "mutate": "care"
-    },
-    {
-     "label": "De acuerdo.",
-     "next": "",
-     "moral": 0,
-     "mutate": ""
-    },
-    {
-     "label": "Ya basta.",
-     "next": "",
-     "moral": -1,
-     "mutate": "numb"
-    }
-   ]
   }
- },
- "lines_in": 4,
- "lines_used": 4,
- "part": null
 }

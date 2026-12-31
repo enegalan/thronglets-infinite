@@ -1,0 +1,25 @@
+{
+  "id": "build_tub_wood",
+  "order": 3,
+  "when": {
+    "unlock": "bathtub",
+    "building_missing": "bathtub",
+    "wood_lt": {
+      "wood": "bathtub"
+    }
+  },
+  "line": [
+    "GOALS",
+    17
+  ],
+  "fill": {
+    "have": "wood",
+    "need": {
+      "wood": "bathtub"
+    },
+    "label": [
+      "GOALS",
+      1
+    ]
+  }
+}

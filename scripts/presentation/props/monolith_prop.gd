@@ -3,47 +3,6 @@ extends Node2D
 const MODEL := "res://resources/models/monolith/Monolith_Act1.glb"
 # Same pixels-per-unit as the other props, then fitted so the stack
 # stands a little taller than a house instead of several times one.
-## Orthographic scale tying 3D units to on-island pixel height.
-const PX_PER_UNIT := 52.0 * 0.38
-## SubViewport width for the prerendered monolith billboard.
-const VIEW_W := 96
-## SubViewport height for the prerendered monolith billboard.
-const VIEW_H := 112
-## World Y the mini-scene camera aims at (stack center).
-const LOOK_Y := 1.5
-## Ground plane Y used to align sprite feet in the viewport.
-const GROUND_Y := 0.0
-
-## Ambient light color inside the monolith mini-scene (tuned visually).
-const AMBIENT_COLOR := Color(0.72, 0.74, 0.78)
-## Ambient light energy inside the monolith mini-scene (tuned visually).
-const AMBIENT_ENERGY := 0.85
-## Sun light rotation in degrees (tuned visually).
-const SUN_ROTATION_DEG := Vector3(-42, 28, 0)
-## Sun light energy (tuned visually).
-const SUN_ENERGY := 0.45
-## Model pivot offset so the stack sits on the ground plane (tuned visually).
-const PIVOT_OFFSET := Vector3(0, -0.2, 0)
-## Isometric camera rotation (atan(0.5) pitch, 45 deg yaw) matching the world view.
-const CAM_ROTATION_DEG := Vector3(-26.565, 45.0, 0.0)
-## Camera distance back from the look point along its view axis (world units).
-const CAM_DISTANCE := 8.0
-## Alpha below which material texels are discarded.
-const ALPHA_SCISSOR := 0.4
-
-## Pixels below ground the sprite starts at when spawn_progress is 0.
-const SPAWN_RISE_PX := 56.0
-## Sprite alpha at spawn_progress 0 (ramps linearly to 1).
-const SPAWN_MIN_ALPHA := 0.25
-## Alpha gained between spawn_progress 0 and 1.
-const SPAWN_ALPHA_RAMP := 1.0 - SPAWN_MIN_ALPHA
-
-## GLB byte offset of the JSON chunk length field.
-const GLB_JSON_LEN_AT := 12
-## GLB byte offset where JSON chunk data starts (12-byte header + 8-byte chunk header).
-const GLB_JSON_AT := 20
-## GLB chunk header size (length + type) preceding the BIN chunk data.
-const GLB_CHUNK_HEADER := 8
 
 ## 0–1 emergence from the feature sim; drives rise-in and fade on spawn.
 var spawn_progress := 1.0
@@ -65,7 +24,7 @@ func _ready() -> void:
 	if built == null:
 		return
 	var view := SubViewport.new()
-	view.size = Vector2i(VIEW_W, VIEW_H)
+	view.size = Vector2i(Constants.VIEW_W, Constants.VIEW_H)
 	view.transparent_bg = true
 	view.gui_disable_input = true
 	view.handle_input_locally = false
@@ -78,33 +37,36 @@ func _ready() -> void:
 	world_env.background_mode = Environment.BG_CLEAR_COLOR
 	world_env.background_color = Color(0, 0, 0, 0)
 	world_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	world_env.ambient_light_color = AMBIENT_COLOR
-	world_env.ambient_light_energy = AMBIENT_ENERGY
+	world_env.ambient_light_color = Constants.AMBIENT_COLOR
+	world_env.ambient_light_energy = Constants.AMBIENT_ENERGY
 	env.environment = world_env
 	view.add_child(env)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = SUN_ROTATION_DEG
-	sun.light_energy = SUN_ENERGY
+	sun.rotation_degrees = Constants.SUN_ROTATION_DEG
+	sun.light_energy = Constants.SUN_ENERGY
 	sun.shadow_enabled = false
 	view.add_child(sun)
 	var pivot := Node3D.new()
-	pivot.position = PIVOT_OFFSET
+	pivot.position = Constants.PIVOT_OFFSET
 	view.add_child(pivot)
 	pivot.add_child(built)
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.size = float(VIEW_H) / PX_PER_UNIT
-	cam.rotation_degrees = CAM_ROTATION_DEG
-	var look := Vector3(0, LOOK_Y, 0)
-	cam.position = look + cam.transform.basis.z * CAM_DISTANCE
+	cam.size = float(Constants.VIEW_H) / Constants.PX_PER_UNIT
+	cam.rotation_degrees = Constants.CAM_ROTATION_DEG
+	var look := Vector3(0, Constants.LOOK_Y, 0)
+	cam.position = look + cam.transform.basis.z * Constants.CAM_DISTANCE
 	cam.current = true
 	view.add_child(cam)
 	_sprite = Sprite2D.new()
 	_sprite.texture = view.get_texture()
 	_sprite.centered = false
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var ground := float(VIEW_H) * 0.5 + (LOOK_Y - GROUND_Y) * PX_PER_UNIT
-	_base_offset = Vector2(-float(VIEW_W) * 0.5, -ground)
+	var ground := (
+		float(Constants.VIEW_H) * 0.5
+		+ (Constants.LOOK_Y - Constants.GROUND_Y) * Constants.PX_PER_UNIT
+	)
+	_base_offset = Vector2(-float(Constants.VIEW_W) * 0.5, -ground)
 	_sprite.offset = _base_offset
 	add_child(_sprite)
 	_update_emergence()
@@ -125,23 +87,30 @@ func _update_emergence() -> void:
 	if _sprite == null:
 		return
 	# Vertical emergence: rise up from below ground as spawn progresses.
-	var rise := lerpf(SPAWN_RISE_PX, 0.0, spawn_progress)
+	var rise := lerpf(Constants.SPAWN_RISE_PX, 0.0, spawn_progress)
 	_sprite.offset = _base_offset + Vector2(0, rise)
 	_sprite.modulate = Color(
-		1, 1, 1, clampf(SPAWN_MIN_ALPHA + spawn_progress * SPAWN_ALPHA_RAMP, SPAWN_MIN_ALPHA, 1.0)
+		1,
+		1,
+		1,
+		clampf(
+			Constants.SPAWN_MIN_ALPHA + spawn_progress * Constants.SPAWN_ALPHA_RAMP,
+			Constants.SPAWN_MIN_ALPHA,
+			1.0
+		)
 	)
 
 
 ## Parses embedded GLB bytes into a 3D scene root.
 func _load_model() -> Node3D:
 	var bytes := FileAccess.get_file_as_bytes(MODEL)
-	if bytes.is_empty() or bytes.size() < GLB_JSON_AT:
+	if bytes.is_empty() or bytes.size() < Constants.GLB_JSON_AT:
 		return null
-	var json_len := bytes.decode_u32(GLB_JSON_LEN_AT)
+	var json_len := bytes.decode_u32(Constants.GLB_JSON_LEN_AT)
 	var doc: Dictionary = JSON.parse_string(
-		bytes.slice(GLB_JSON_AT, GLB_JSON_AT + json_len).get_string_from_utf8()
+		bytes.slice(Constants.GLB_JSON_AT, Constants.GLB_JSON_AT + json_len).get_string_from_utf8()
 	)
-	var bin_at := GLB_JSON_AT + json_len + GLB_CHUNK_HEADER
+	var bin_at := Constants.GLB_JSON_AT + json_len + Constants.GLB_CHUNK_HEADER
 	var bin := bytes.slice(bin_at, bytes.size())
 	var views: Array = doc.bufferViews
 	var faces: Array = []
@@ -158,7 +127,7 @@ func _load_model() -> Node3D:
 		mat.albedo_texture = tex
 		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		mat.alpha_scissor_threshold = ALPHA_SCISSOR
+		mat.alpha_scissor_threshold = Constants.ALPHA_SCISSOR
 		mat.metallic = 0.0
 		mat.roughness = 1.0
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED

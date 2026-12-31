@@ -2,8 +2,11 @@
 
 [ext_resource type="Texture2D" uid="uid://cygb6sydbymxj" path="res://resources/ui/hud/pollution_building_1.png" id="1_icon"]
 [ext_resource type="Texture2D" uid="uid://dju8a47h353dq" path="res://resources/ui/hud/pollution_background.png" id="2_bg"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
+[ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/fonts/VT323-Regular.ttf" id="hud_font"]
 
 [node name="PollutionHud" type="Control" unique_id=1860277035]
+theme = ExtResource("hud_theme")
 texture_filter = 1
 layout_mode = 3
 anchors_preset = 4
@@ -36,6 +39,7 @@ texture = ExtResource("2_bg")
 expand_mode = 4
 
 [node name="Count" type="Label" parent="CountBg" unique_id=1625872822]
+theme_override_fonts/font = ExtResource("hud_font")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

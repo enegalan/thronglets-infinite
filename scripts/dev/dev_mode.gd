@@ -8,8 +8,6 @@ extends RefCounted
 const SimHarnessScript := preload("res://scripts/dev/sim_harness.gd")
 const HiddenShotDrawScript := preload("res://scripts/dev/hidden_shot_draw.gd")
 
-## Fixed RNG seed for smoke, shot, and save-perf runs so captures are reproducible.
-const TEST_WORLD_SEED := 12345
 ## Smoke/shot/perf save file kept inside the project so headless CI sandboxes can write.
 const SMOKE_SAVE := "res://shots/thronglets_smoke.save"
 
@@ -46,7 +44,7 @@ var shot_wash := false
 var shot_bld_goo := false
 ## Capture pass highlights selected-building i-tooltip and HUD zoom scale.
 var shot_bld_info := false
-## Capture pass shows the discovery window: a harm line, then a line with a glyph.
+## Capture pass shows the discovery window: a harm line, a glyph line, then hello.
 var shot_discovery := false
 ## Capture pass opens every node of every story talk in the console.
 var shot_story := false
@@ -169,7 +167,7 @@ func configure(sim) -> void:
 		return
 	if shot_mode and not shot_window:
 		sim.add_child(HiddenShotDrawScript.new())
-	sim.world_seed = TEST_WORLD_SEED
+	sim.world_seed = Constants.TEST_WORLD_SEED
 	seed(sim.world_seed)
 	if save_perf_mode:
 		# Keep the real user:// slot path; save-perf loads the player's save.

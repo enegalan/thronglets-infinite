@@ -8,6 +8,23 @@
 [ext_resource type="Texture2D" uid="uid://dd7g1sv6y4ysy" path="res://resources/ui/console/side_glyphs_right_back.png" id="6_side_br"]
 [ext_resource type="Texture2D" uid="uid://b1141hs4o2amd" path="res://resources/ui/console/side_glyphs_left_front.png" id="7_side_fl"]
 [ext_resource type="Texture2D" uid="uid://clonyyu4tyn0a" path="res://resources/ui/console/side_glyphs_right_front.png" id="8_side_fr"]
+[ext_resource type="Texture2D" uid="uid://devn1essbrwpt" path="res://resources/ui/console/frame_glyph/00.png" id="9_g0"]
+[ext_resource type="Texture2D" uid="uid://dnardb5fvyvt2" path="res://resources/ui/console/frame_glyph/01.png" id="10_g1"]
+[ext_resource type="Texture2D" uid="uid://dfak0ungsw72o" path="res://resources/ui/console/frame_glyph/02.png" id="11_g2"]
+[ext_resource type="Texture2D" uid="uid://c7al343yka4o4" path="res://resources/ui/console/frame_glyph/03.png" id="12_g3"]
+[ext_resource type="Texture2D" uid="uid://b8spp3dfmaeln" path="res://resources/ui/console/story_panel_arrow.png" id="13_arrow"]
+[ext_resource type="Texture2D" uid="uid://bq1vc1dusdam6" path="res://resources/sprites/world/thronglet/dead_002/00.png" id="13_xxngi"]
+[ext_resource type="Texture2D" uid="uid://c32w5rabr10ti" path="res://resources/ui/icons/dwell.png" id="14_dwell"]
+[ext_resource type="Texture2D" uid="uid://h7yuj71buc0e" path="res://resources/ui/icons/mine.png" id="15_mine"]
+[ext_resource type="Texture2D" uid="uid://ci7yb84nurr5h" path="res://resources/ui/icons/factory.png" id="16_factory"]
+[ext_resource type="Texture2D" uid="uid://b1evcnw2rplsy" path="res://resources/sprites/world/thronglet/default/00.png" id="17_throng"]
+[ext_resource type="Texture2D" uid="uid://biojvlr2tjiwy" path="res://resources/sprites/world/thronglet/prop_blood_a/00.png" id="19_blood"]
+[ext_resource type="Texture2D" uid="uid://bvwoc88kjgr65" path="res://resources/ui/console/colin_ritman.png" id="20_portrait"]
+[ext_resource type="PackedScene" uid="uid://dyfwudrtgwcbn" path="res://scenes/hud/StoryPanelProp.tscn" id="21_prop"]
+[ext_resource type="Texture2D" uid="uid://brq86obrkcb3i" path="res://resources/sprites/world/props/stump/small.png" id="22_stump"]
+[ext_resource type="Texture2D" uid="uid://cf2gbrh65kacl" path="res://resources/sprites/world/thronglet/bones/00.png" id="23_bone"]
+[ext_resource type="Texture2D" uid="uid://0ff7a2db630a" path="res://resources/structures/theatre.png" id="24_theatre"]
+[ext_resource type="Theme" uid="uid://1viqwsa47v0" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
 
 [sub_resource type="Gradient" id="GradEdge"]
 offsets = PackedFloat32Array(0, 0.15, 0.4, 0.7, 1)
@@ -20,8 +37,28 @@ height = 8
 fill_from = Vector2(0, 0.5)
 fill_to = Vector2(1, 0.5)
 
+[sub_resource type="AtlasTexture" id="AtlasBloodPreview"]
+atlas = ExtResource("19_blood")
+region = Rect2(31, 116, 66, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasCorpsePreview"]
+atlas = ExtResource("13_xxngi")
+region = Rect2(46, 109, 36, 17)
+
+[sub_resource type="AtlasTexture" id="AtlasThrongPreview"]
+atlas = ExtResource("17_throng")
+region = Rect2(35.84, 70.4, 56.32, 57.6)
+
+[sub_resource type="AtlasTexture" id="AtlasStump"]
+atlas = ExtResource("22_stump")
+region = Rect2(56, 114, 16, 14)
+
+[sub_resource type="AtlasTexture" id="AtlasBone"]
+atlas = ExtResource("23_bone")
+region = Rect2(44, 110, 40, 16)
+
 [node name="StoryPanel" type="Control" unique_id=1895591449]
-visible = false
+texture_filter = 1
 clip_contents = true
 layout_mode = 3
 anchor_right = 0.45
@@ -29,8 +66,11 @@ anchor_bottom = 0.62
 offset_right = -2.0
 offset_bottom = -2.0
 mouse_filter = 2
+theme = ExtResource("hud_theme")
 script = ExtResource("1_script")
 metadata/pattern = 0
+metadata/_edit_horizontal_guides_ = [60.0, 54.0, 66.0, 192.0, 126.0]
+metadata/_edit_vertical_guides_ = [145.0, 139.0, 151.0, 113.0, 178.0]
 
 [node name="Frame" type="Control" parent="." unique_id=169308754]
 anchors_preset = 0
@@ -245,12 +285,101 @@ stretch_mode = 1
 flip_h = true
 
 [node name="Dust" type="Control" parent="Stage" unique_id=848340187]
+z_index = 1
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="Star0" type="ColorRect" parent="Stage/Dust" unique_id=2147001200]
+layout_mode = 0
+offset_right = 2.0
+offset_bottom = 2.0
+mouse_filter = 2
+color = Color(0.95, 0.98, 0.92, 0.45)
+
+[node name="Star1" type="ColorRect" parent="Stage/Dust" unique_id=2147001201]
+layout_mode = 0
+offset_left = 53.0
+offset_top = 79.0
+offset_right = 54.0
+offset_bottom = 80.0
+mouse_filter = 2
+color = Color(0.95, 0.98, 0.92, 0.55)
+
+[node name="Star2" type="ColorRect" parent="Stage/Dust" unique_id=2147001202]
+layout_mode = 0
+offset_left = 106.0
+offset_top = 158.0
+offset_right = 107.0
+offset_bottom = 159.0
+mouse_filter = 2
+color = Color(0.95, 0.98, 0.92, 0.65)
+
+[node name="Star3" type="ColorRect" parent="Stage/Dust" unique_id=2147001203]
+layout_mode = 0
+offset_left = 159.0
+offset_top = 237.0
+offset_right = 160.0
+offset_bottom = 238.0
+mouse_filter = 2
+color = Color(0.95, 0.98, 0.92, 0.75)
+
+[node name="Star4" type="ColorRect" parent="Stage/Dust" unique_id=2147001204]
+layout_mode = 0
+offset_left = 212.0
+offset_top = 136.0
+offset_right = 214.0
+offset_bottom = 138.0
+mouse_filter = 2
+color = Color(0.95, 0.98, 0.92, 0.85)
+
+[node name="Star5" type="ColorRect" parent="Stage/Dust" unique_id=2147001205]
+layout_mode = 0
+offset_left = 265.0
+offset_top = 35.0
+offset_right = 266.0
+offset_bottom = 36.0
+mouse_filter = 2
+color = Color(0.95, 0.98, 0.92, 0.45)
+
+[node name="Star6" type="ColorRect" parent="Stage/Dust" unique_id=2147001206]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 114.0
+offset_right = 19.0
+offset_bottom = 115.0
+mouse_filter = 2
+color = Color(0.95, 0.98, 0.92, 0.55)
+
+[node name="Star7" type="ColorRect" parent="Stage/Dust" unique_id=2147001207]
+layout_mode = 0
+offset_left = 71.0
+offset_top = 13.0
+offset_right = 72.0
+offset_bottom = 14.0
+mouse_filter = 2
+color = Color(0.95, 0.98, 0.92, 0.65)
+
+[node name="Star8" type="ColorRect" parent="Stage/Dust" unique_id=2147001208]
+layout_mode = 0
+offset_left = 124.0
+offset_top = 92.0
+offset_right = 126.0
+offset_bottom = 94.0
+mouse_filter = 2
+color = Color(0.95, 0.98, 0.92, 0.75)
+
+[node name="Star9" type="ColorRect" parent="Stage/Dust" unique_id=2147001209]
+layout_mode = 0
+offset_left = 177.0
+offset_top = 171.0
+offset_right = 178.0
+offset_bottom = 172.0
+mouse_filter = 2
+color = Color(0.95, 0.98, 0.92, 0.85)
 
 [node name="FullPicture" type="TextureRect" parent="Stage" unique_id=1735943799]
 visible = false
@@ -261,42 +390,304 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+texture = ExtResource("20_portrait")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Props" type="HBoxContainer" parent="Stage" unique_id=1616454197]
+z_index = 3
 layout_mode = 0
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -90.0
-offset_top = 10.0
-offset_right = 90.0
-offset_bottom = 50.0
+offset_left = -88.0
+offset_top = 43.0
+offset_right = 92.0
+offset_bottom = 87.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 alignment = 1
 
-[node name="Throng" type="TextureRect" parent="Stage" unique_id=1828136819]
+[node name="PreviewProp" parent="Stage/Props" unique_id=2147001210 instance=ExtResource("21_prop")]
+layout_mode = 2
+
+[node name="Statue" type="TextureRect" parent="Stage" unique_id=2147001301]
+visible = false
+z_index = 3
 texture_filter = 1
 layout_mode = 0
-offset_left = 100.0
-offset_top = 70.0
-offset_right = 172.0
-offset_bottom = 142.0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -40.0
+offset_top = 36.0
+offset_right = 40.0
+offset_bottom = 116.0
+grow_horizontal = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Layouts" type="Control" parent="Stage"]
+[node name="Theatre" type="TextureRect" parent="Stage" unique_id=2147001310]
 visible = false
+z_index = 3
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -40.0
+offset_top = 22.0
+offset_right = 40.0
+offset_bottom = 90.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = ExtResource("24_theatre")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Blood" type="TextureRect" parent="Stage" unique_id=2147001001]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.36
+anchor_top = 0.58
+anchor_right = 0.64
+anchor_bottom = 0.7
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasBloodPreview")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="Corpse" type="TextureRect" parent="Stage" unique_id=2147001002]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.41
+anchor_top = 0.46
+anchor_right = 0.59
+anchor_bottom = 0.64
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasCorpsePreview")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Throng" type="TextureRect" parent="Stage" unique_id=1828136819]
+z_index = 2
+texture_filter = 1
+layout_mode = 0
+offset_left = 105.0
+offset_top = 120.384
+offset_right = 177.0
+offset_bottom = 192.384
+mouse_filter = 2
+texture = SubResource("AtlasThrongPreview")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Radius" type="Control" parent="Stage" unique_id=1838470345]
+z_index = 4
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
-[node name="PropsSide" type="Control" parent="Stage/Layouts"]
+[node name="Up" type="TextureRect" parent="Stage/Radius" unique_id=776518702]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -1.0
+offset_top = 14.0
+offset_right = 7.0
+offset_bottom = 26.0
+grow_horizontal = 2
+rotation = -1.5707964
+pivot_offset = Vector2(6, 9)
+mouse_filter = 2
+texture = ExtResource("13_arrow")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Down" type="TextureRect" parent="Stage/Radius" unique_id=886732310]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -7.0
+offset_top = 84.0
+offset_right = 1.0
+offset_bottom = 96.0
+grow_horizontal = 2
+rotation = 1.5707964
+pivot_offset = Vector2(6, 9)
+mouse_filter = 2
+texture = ExtResource("13_arrow")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Left" type="TextureRect" parent="Stage/Radius" unique_id=1987373299]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -42.0
+offset_top = 46.0
+offset_right = -34.0
+offset_bottom = 58.0
+grow_horizontal = 2
+rotation = 3.1415927
+pivot_offset = Vector2(6, 9)
+mouse_filter = 2
+texture = ExtResource("13_arrow")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Right" type="TextureRect" parent="Stage/Radius" unique_id=2135195133]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 35.0
+offset_top = 52.0
+offset_right = 43.0
+offset_bottom = 64.0
+grow_horizontal = 2
+pivot_offset = Vector2(6, 9)
+mouse_filter = 2
+texture = ExtResource("13_arrow")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Cycle" type="Control" parent="Stage" unique_id=2147001100]
+visible = false
+z_index = 3
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Dwell" type="TextureRect" parent="Stage/Cycle" unique_id=2147001101]
+texture_filter = 1
+layout_mode = 0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = -47.199997
+offset_right = 88.0
+offset_bottom = -7.199997
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("14_dwell")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ArrowLeft" type="TextureRect" parent="Stage/Cycle" unique_id=2147001102]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -39.0
+offset_top = 118.0
+offset_right = -31.0
+offset_bottom = 130.0
+grow_horizontal = 2
+rotation = -1.0471976
+pivot_offset = Vector2(6, 9)
+mouse_filter = 2
+texture = ExtResource("13_arrow")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Mine" type="TextureRect" parent="Stage/Cycle" unique_id=2147001103]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -86.0
+offset_top = -48.699997
+offset_right = -44.0
+offset_bottom = -6.699997
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("15_mine")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Factory" type="TextureRect" parent="Stage/Cycle" unique_id=2147001104]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -26.0
+offset_top = 67.0
+offset_right = 26.0
+offset_bottom = 119.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = ExtResource("16_factory")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ArrowRight" type="TextureRect" parent="Stage/Cycle" unique_id=2147001105]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 34.0
+offset_top = 126.0
+offset_right = 42.0
+offset_bottom = 138.0
+grow_horizontal = 2
+rotation = 0.7853982
+pivot_offset = Vector2(6, 9)
+mouse_filter = 2
+texture = ExtResource("13_arrow")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ArrowDown" type="TextureRect" parent="Stage/Cycle" unique_id=2147001106]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -7.0
+offset_top = 152.0
+offset_right = 1.0
+offset_bottom = 164.0
+grow_horizontal = 2
+rotation = 3.1415927
+pivot_offset = Vector2(6, 9)
+mouse_filter = 2
+texture = ExtResource("13_arrow")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Layouts" type="Control" parent="Stage" unique_id=1266823575]
+z_index = 5
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PropsSide" type="Control" parent="Stage/Layouts" unique_id=1785802946]
+visible = false
 layout_mode = 1
 anchor_left = 0.2
 anchor_top = 0.4
@@ -304,15 +695,41 @@ anchor_right = 0.66
 anchor_bottom = 0.58
 mouse_filter = 2
 
-[node name="ThrongSide" type="Control" parent="Stage/Layouts"]
+[node name="Guide" type="ColorRect" parent="Stage/Layouts/PropsSide" unique_id=264884142]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.2, 0.9, 0.85, 0.22)
+
+[node name="ThrongSide" type="Control" parent="Stage/Layouts" unique_id=261315022]
+visible = false
 layout_mode = 1
 anchor_left = 0.83
 anchor_top = 0.49
 anchor_right = 0.83
 anchor_bottom = 0.49
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 6.0
 mouse_filter = 2
 
-[node name="PropsBelow" type="Control" parent="Stage/Layouts"]
+[node name="Guide" type="ColorRect" parent="Stage/Layouts/ThrongSide" unique_id=1302120807]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.95, 0.9, 0.2, 0.7)
+
+[node name="PropsBelow" type="Control" parent="Stage/Layouts" unique_id=1495447514]
+visible = false
 layout_mode = 1
 anchor_left = 0.1
 anchor_top = 0.76
@@ -320,19 +737,578 @@ anchor_right = 0.9
 anchor_bottom = 0.9
 mouse_filter = 2
 
-[node name="ThrongBelow" type="Control" parent="Stage/Layouts"]
+[node name="Guide" type="ColorRect" parent="Stage/Layouts/PropsBelow" unique_id=973590627]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.2, 0.9, 0.85, 0.22)
+
+[node name="ThrongBelow" type="Control" parent="Stage/Layouts" unique_id=108050221]
+visible = false
 layout_mode = 1
 anchor_left = 0.5
 anchor_top = 0.58
 anchor_right = 0.5
 anchor_bottom = 0.58
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 6.0
 mouse_filter = 2
+
+[node name="Guide" type="ColorRect" parent="Stage/Layouts/ThrongBelow" unique_id=1911676794]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.95, 0.9, 0.2, 0.7)
+
+[node name="CorpseAlone" type="Control" parent="Stage/Layouts" unique_id=2147001003]
+visible = false
+layout_mode = 1
+anchor_left = 0.41
+anchor_top = 0.46
+anchor_right = 0.59
+anchor_bottom = 0.64
+mouse_filter = 2
+
+[node name="Guide" type="ColorRect" parent="Stage/Layouts/CorpseAlone" unique_id=387739844]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.9, 0.28, 0.28, 0.22)
+
+[node name="BloodAlone" type="Control" parent="Stage/Layouts" unique_id=2147001004]
+visible = false
+layout_mode = 1
+anchor_left = 0.36
+anchor_top = 0.58
+anchor_right = 0.64
+anchor_bottom = 0.7
+mouse_filter = 2
+
+[node name="Guide" type="ColorRect" parent="Stage/Layouts/BloodAlone" unique_id=80448933]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.7, 0.08, 0.12, 0.28)
+
+[node name="CorpseSide" type="Control" parent="Stage/Layouts" unique_id=2147001005]
+visible = false
+layout_mode = 1
+anchor_left = 0.34
+anchor_top = 0.46
+anchor_right = 0.52
+anchor_bottom = 0.64
+mouse_filter = 2
+
+[node name="Guide" type="ColorRect" parent="Stage/Layouts/CorpseSide" unique_id=1845133786]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.9, 0.28, 0.28, 0.22)
+
+[node name="BloodSide" type="Control" parent="Stage/Layouts" unique_id=2147001006]
+visible = false
+layout_mode = 1
+anchor_left = 0.29
+anchor_top = 0.58
+anchor_right = 0.57
+anchor_bottom = 0.7
+mouse_filter = 2
+
+[node name="Guide" type="ColorRect" parent="Stage/Layouts/BloodSide" unique_id=1846437515]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.7, 0.08, 0.12, 0.28)
+
+[node name="ThrongDead" type="Control" parent="Stage/Layouts" unique_id=2147001007]
+visible = false
+layout_mode = 1
+anchor_left = 0.64
+anchor_top = 0.56
+anchor_right = 0.64
+anchor_bottom = 0.56
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 6.0
+mouse_filter = 2
+
+[node name="Guide" type="ColorRect" parent="Stage/Layouts/ThrongDead" unique_id=42205354]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.95, 0.9, 0.2, 0.7)
+
+[node name="ThrongCycle" type="Control" parent="Stage/Layouts" unique_id=2147001107]
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.46
+anchor_right = 0.5
+anchor_bottom = 0.46
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 6.0
+mouse_filter = 2
+
+[node name="Guide" type="ColorRect" parent="Stage/Layouts/ThrongCycle" unique_id=2045165676]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.95, 0.9, 0.2, 0.7)
+
+[node name="ThrongStumps" type="Control" parent="Stage/Layouts" unique_id=2147001308]
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.56
+anchor_right = 0.5
+anchor_bottom = 0.56
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 6.0
+mouse_filter = 2
+
+[node name="Guide" type="ColorRect" parent="Stage/Layouts/ThrongStumps" unique_id=2147001309]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.95, 0.9, 0.2, 0.7)
+
+[node name="ThrongCorpses" type="Control" parent="Stage/Layouts" unique_id=2147001413]
+visible = false
+layout_mode = 1
+anchor_left = 0.494
+anchor_top = 0.509
+anchor_right = 0.494
+anchor_bottom = 0.509
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 6.0
+mouse_filter = 2
+
+[node name="Guide" type="ColorRect" parent="Stage/Layouts/ThrongCorpses" unique_id=2147001414]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.95, 0.9, 0.2, 0.7)
+
+[node name="Stumps" type="Control" parent="Stage" unique_id=2147001300]
+visible = false
+z_index = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BL" type="TextureRect" parent="Stage/Stumps" unique_id=1076434809]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.226
+anchor_top = 0.805
+anchor_right = 0.226
+anchor_bottom = 0.805
+offset_left = -22.0
+offset_top = -20.0
+offset_right = 22.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasStump")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Left" type="TextureRect" parent="Stage/Stumps" unique_id=2147001302]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.18
+anchor_top = 0.512
+anchor_right = 0.18
+anchor_bottom = 0.512
+offset_left = -22.0
+offset_top = -20.0
+offset_right = 22.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasStump")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Top" type="TextureRect" parent="Stage/Stumps" unique_id=2147001303]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.425
+anchor_top = 0.313
+anchor_right = 0.425
+anchor_bottom = 0.313
+offset_left = -22.0
+offset_top = -20.0
+offset_right = 22.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasStump")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Bone" type="TextureRect" parent="Stage/Stumps" unique_id=2147001304]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.53
+anchor_top = 0.288
+anchor_right = 0.53
+anchor_bottom = 0.288
+offset_left = -16.0
+offset_top = -6.0
+offset_right = 16.0
+offset_bottom = 6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasBone")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Right" type="TextureRect" parent="Stage/Stumps" unique_id=2147001305]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.765
+anchor_top = 0.52
+anchor_right = 0.765
+anchor_bottom = 0.52
+offset_left = -22.0
+offset_top = -20.0
+offset_right = 22.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasStump")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BR" type="TextureRect" parent="Stage/Stumps" unique_id=2147001306]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.691
+anchor_top = 0.689
+anchor_right = 0.691
+anchor_bottom = 0.689
+offset_left = -22.0
+offset_top = -20.0
+offset_right = 22.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasStump")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BC" type="TextureRect" parent="Stage/Stumps" unique_id=2147001307]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.499
+anchor_top = 0.9
+anchor_right = 0.499
+anchor_bottom = 0.9
+offset_left = -22.0
+offset_top = -20.0
+offset_right = 22.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasStump")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Corpses" type="Control" parent="Stage" unique_id=2147001400]
+visible = false
+z_index = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopL" type="TextureRect" parent="Stage/Corpses" unique_id=2147001401]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.464
+anchor_top = 0.27
+anchor_right = 0.464
+anchor_bottom = 0.27
+offset_left = -16.0
+offset_top = -8.0
+offset_right = 16.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasCorpsePreview")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TopR" type="TextureRect" parent="Stage/Corpses" unique_id=2147001402]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.552
+anchor_top = 0.224
+anchor_right = 0.552
+anchor_bottom = 0.224
+offset_left = -16.0
+offset_top = -8.0
+offset_right = 16.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasCorpsePreview")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TopFar" type="TextureRect" parent="Stage/Corpses" unique_id=2147001403]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.682
+anchor_top = 0.32
+anchor_right = 0.682
+anchor_bottom = 0.32
+offset_left = -16.0
+offset_top = -8.0
+offset_right = 16.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasCorpsePreview")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LeftUpper" type="TextureRect" parent="Stage/Corpses" unique_id=2147001404]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.098
+anchor_top = 0.41
+anchor_right = 0.098
+anchor_bottom = 0.41
+offset_left = -16.0
+offset_top = -8.0
+offset_right = 16.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasCorpsePreview")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LeftLower" type="TextureRect" parent="Stage/Corpses" unique_id=2147001405]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.088
+anchor_top = 0.544
+anchor_right = 0.088
+anchor_bottom = 0.544
+offset_left = -16.0
+offset_top = -8.0
+offset_right = 16.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasCorpsePreview")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LeftMid" type="TextureRect" parent="Stage/Corpses" unique_id=2147001406]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.216
+anchor_top = 0.485
+anchor_right = 0.216
+anchor_bottom = 0.485
+offset_left = -16.0
+offset_top = -8.0
+offset_right = 16.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasCorpsePreview")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RightMid" type="TextureRect" parent="Stage/Corpses" unique_id=2147001407]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.834
+anchor_top = 0.48
+anchor_right = 0.834
+anchor_bottom = 0.48
+offset_left = -16.0
+offset_top = -8.0
+offset_right = 16.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasCorpsePreview")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FarRight" type="TextureRect" parent="Stage/Corpses" unique_id=2147001408]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.882
+anchor_top = 0.605
+anchor_right = 0.882
+anchor_bottom = 0.605
+offset_left = -16.0
+offset_top = -8.0
+offset_right = 16.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasCorpsePreview")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LowerRight" type="TextureRect" parent="Stage/Corpses" unique_id=2147001409]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.76
+anchor_top = 0.654
+anchor_right = 0.76
+anchor_bottom = 0.654
+offset_left = -16.0
+offset_top = -8.0
+offset_right = 16.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasCorpsePreview")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BotMid" type="TextureRect" parent="Stage/Corpses" unique_id=2147001410]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.352
+anchor_top = 0.773
+anchor_right = 0.352
+anchor_bottom = 0.773
+offset_left = -16.0
+offset_top = -8.0
+offset_right = 16.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasCorpsePreview")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BotL" type="TextureRect" parent="Stage/Corpses" unique_id=2147001411]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.25
+anchor_top = 0.855
+anchor_right = 0.25
+anchor_bottom = 0.855
+offset_left = -16.0
+offset_top = -8.0
+offset_right = 16.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasCorpsePreview")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BotC" type="TextureRect" parent="Stage/Corpses" unique_id=2147001412]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.498
+anchor_top = 0.849
+anchor_right = 0.498
+anchor_bottom = 0.849
+offset_left = -16.0
+offset_top = -8.0
+offset_right = 16.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasCorpsePreview")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="SceneRoot" type="Control" parent="Stage" unique_id=1930154776]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
 [node name="OpenLine" type="ColorRect" parent="." unique_id=355500459]
@@ -350,3 +1326,59 @@ grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 color = Color(0.95, 0.95, 0.55, 1)
+
+[node name="corner_0" type="TextureRect" parent="." unique_id=315830941]
+self_modulate = Color(0, 1, 0, 1)
+texture_filter = 1
+layout_mode = 0
+mouse_filter = 2
+texture = ExtResource("9_g0")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+flip_v = true
+metadata/corner = 0
+metadata/phase = 0
+
+[node name="corner_1" type="TextureRect" parent="." unique_id=164159488]
+self_modulate = Color(0, 1, 0, 1)
+texture_filter = 1
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+mouse_filter = 2
+texture = ExtResource("10_g1")
+expand_mode = 1
+stretch_mode = 5
+flip_v = true
+metadata/corner = 1
+metadata/phase = 0
+
+[node name="corner_2" type="TextureRect" parent="." unique_id=1029755280]
+self_modulate = Color(0, 1, 0, 1)
+texture_filter = 1
+layout_mode = 0
+anchor_top = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("11_g2")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+metadata/corner = 2
+metadata/phase = 0
+
+[node name="corner_3" type="TextureRect" parent="." unique_id=778281916]
+self_modulate = Color(0, 1, 0, 1)
+texture_filter = 1
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("12_g3")
+expand_mode = 1
+stretch_mode = 5
+metadata/corner = 3
+metadata/phase = 0

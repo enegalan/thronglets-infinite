@@ -8,28 +8,37 @@ const PATH := "res://dev/effect_tune.json"
 const LOOK_KEYS := ["clip", "fx", "lift", "bob", "orbit", "scale", "fx_x", "fx_y"]
 ## Allowed effect hook names selectable in the tune UI.
 const FX_CHOICES := ["none", "spark", "suds", "splash", "aura", "fire", "clean"]
-## Precision that non-whole tune values are snapped to when set, loaded or saved.
-const SNAP_STEP := 0.01
 
-## Rate defaults match ThrongletSimServer / Catalog literals.
+## Rate defaults match Catalog / Constants / TiovivoLabTune where those own the live value.
 const DEFAULTS := {
-	"goo": {"fed": 0.35, "clean": 0.9, "clean_adapt": 0.35},
-	"need": {"ok": 85.0, "hungry": 75.0, "seek": 40.0, "fun": 82.0},
+	"goo": {"fed": 0.35, "clean": 0.9},
+	"need":
+	{
+		"ok": Constants.NEED_OK,
+		"hungry": Constants.NEED_HUNGRY,
+		"seek": Constants.NEED_SEEK,
+		"fun": Constants.NEED_FUN
+	},
 	"visit:dwell": {"cap": 4.0, "stay": 18.0, "cool": 14.0, "fed": 6.0, "clean": 8.0, "fun": 0.0},
 	"visit:fancy": {"cap": 10.0, "stay": 24.0, "cool": 12.0, "fed": 7.0, "clean": 12.0, "fun": 0.0},
 	"visit:theatre":
 	{"cap": 18.0, "stay": 30.0, "cool": 10.0, "fed": 0.0, "clean": 0.0, "fun": 9.0},
-	"feat:totem": {"radius": 32.0, "limit": 4.0, "fun": 4.0, "buff": 0.0},
 	"feat:curer": {"radius": 28.0, "limit": 3.0, "fed": 1.5, "clean": 5.0, "fun": 0.0, "buff": 0.0},
 	"feat:fire": {"radius": 28.0, "clean": 8.0},
 	"aura:ball": {"radius": 28.0, "limit": 2.0, "fun": 20.0},
-	"act:eat": {"bite": 0.45, "fed": 100.0},
-	"act:bath": {"clean": 3.0, "done": 95.0, "min_stay": 8.0, "enter": 1.2},
+	"act:eat": {"bite": 0.45, "fed": Constants.APPLE_BITE_FED},
+	"act:bath":
+	{
+		"clean": Constants.BATH_CLEAN_RATE,
+		"done": Constants.BATH_DONE,
+		"min_stay": Constants.BATH_MIN_STAY,
+		"enter": Constants.BATH_ENTER_T
+	},
 	"act:play": {"fun": 6.0},
 	"act:ball": {"fun": 8.0},
-	"act:round": {"fun": 2.5},
+	"act:round": {"fun": Constants.DEFAULT_RIDE_FUN_RATE},
 	"act:sponge": {"radius": 30.0, "stroke_min": 0.35, "stroke_cap": 6.0, "gain": 1.25},
-	"act:mop": {"radius": 48.0, "clean": 100.0},
+	"act:mop": {"radius": 48.0, "clean": Constants.NEED_MAX},
 	"tool:saw": {"radius": 40.0},
 	"tool:pick": {"radius": 42.0},
 	"tool:hammer": {"radius": 48.0},
@@ -44,14 +53,6 @@ const LOOK := {
 	"visit:dwell": {"clip": "ThrongA_Default", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
 	"visit:fancy": {"clip": "ThrongA_Default", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
 	"visit:theatre":
-	{
-		"clip": "ThrongA_Jump_VariantA_Spritesheet",
-		"fx": "none",
-		"lift": 0.0,
-		"bob": 0.0,
-		"orbit": 0.0
-	},
-	"feat:totem":
 	{
 		"clip": "ThrongA_Jump_VariantA_Spritesheet",
 		"fx": "none",
@@ -229,7 +230,7 @@ static func field_meta(id: String, key: String) -> Dictionary:
 			lo = 0.0
 			hi = 100.0
 			step = 1.0
-		"fed", "fun", "clean", "clean_adapt":
+		"fed", "fun", "clean":
 			if id == "goo":
 				lo = 0.0
 				hi = 5.0
@@ -258,7 +259,7 @@ static func set_num(id: String, key: String, value: float) -> void:
 	if bool(meta.whole):
 		snapped = float(clampi(int(round(value)), int(meta.min), int(meta.max)))
 	else:
-		snapped = snappedf(clampf(value, float(meta.min), float(meta.max)), SNAP_STEP)
+		snapped = snappedf(clampf(value, float(meta.min), float(meta.max)), Constants.TUNE_SNAP)
 	_assign(id, key, snapped)
 
 
@@ -324,21 +325,20 @@ static func save_file() -> String:
 
 ## Internal helper for effect tune tune serialization or bench rows.
 static func _build() -> void:
-	_push("GLOBAL", "goo", "GOO", ["fed", "clean", "clean_adapt"])
+	_push("GLOBAL", "goo", "GOO", ["fed", "clean"])
 	_push("GLOBAL", "need", "NEED", ["ok", "hungry", "seek", "fun"])
 	_push("VISIT", "visit:dwell", "CASA", ["cap", "stay", "cool", "fed", "clean", "fun"])
 	_push("VISIT", "visit:fancy", "CASA FANCY", ["cap", "stay", "cool", "fed", "clean", "fun"])
 	_push("VISIT", "visit:theatre", "TEATRO", ["cap", "stay", "cool", "fed", "clean", "fun"])
-	_push("AURA", "feat:totem", "TOTEM", ["radius", "limit", "fun", "buff"])
-	_push("AURA", "feat:curer", "CURACION", ["radius", "limit", "fed", "clean", "fun", "buff"])
+	_push("AURA", "feat:curer", "CURACIÓN", ["radius", "limit", "fed", "clean", "fun", "buff"])
 	_push("AURA", "feat:fire", "FUEGO", ["radius", "clean"])
-	_push("AURA", "aura:ball", "BALON AURA", ["radius", "limit", "fun"])
+	_push("AURA", "aura:ball", "BALÓN AURA", ["radius", "limit", "fun"])
 	_push("ACTION", "act:eat", "COMER", ["bite", "fed"])
-	_push("ACTION", "act:bath", "BANERA", ["clean", "done", "min_stay", "enter"])
-	_push("ACTION", "act:bath_exit", "SALIDA BANERA", [])
+	_push("ACTION", "act:bath", "BAÑERA", ["clean", "done", "min_stay", "enter"])
+	_push("ACTION", "act:bath_exit", "SALIDA BAÑERA", [])
 	_push("ACTION", "act:wash_sparkle", "CHISPA LAVADO", [])
 	_push("ACTION", "act:play", "JUGAR", ["fun"])
-	_push("ACTION", "act:ball", "PATADA BALON", ["fun"])
+	_push("ACTION", "act:ball", "PATADA BALÓN", ["fun"])
 	_push("ACTION", "act:round", "TIOVIVO", ["fun"])
 	_push("ACTION", "act:sponge", "ESPONJA", ["radius", "stroke_min", "stroke_cap", "gain"])
 	_push("ACTION", "act:mop", "FREGONA", ["radius", "clean"])
@@ -434,14 +434,14 @@ static func _read_value(id: String, key: String, raw):
 	var meta := field_meta(id, key)
 	if bool(meta.whole):
 		return float(clampi(int(round(float(raw))), int(meta.min), int(meta.max)))
-	return snappedf(clampf(float(raw), float(meta.min), float(meta.max)), SNAP_STEP)
+	return snappedf(clampf(float(raw), float(meta.min), float(meta.max)), Constants.TUNE_SNAP)
 
 
 ## Internal helper for effect tune tune serialization or bench rows.
 static func _json_value(key: String, value):
 	if is_str_field(key):
 		return str(value)
-	return snappedf(float(value), SNAP_STEP)
+	return snappedf(float(value), Constants.TUNE_SNAP)
 
 
 ## Internal helper for effect tune tune serialization or bench rows.
@@ -528,29 +528,23 @@ static func _apply_in(id: String, key: String) -> String:
 				"fed":
 					return "ThrongletSimServer.agent_tick._tick_one TILE_GOO block: fed -= 0.35 * dt."
 				"clean":
-					return "ThrongletSimServer.agent_tick._tick_one TILE_GOO block: clean_hit when mutations.adapt is false (currently 0.9)."
-				"clean_adapt":
-					return "ThrongletSimServer.agent_tick._tick_one TILE_GOO block: clean_hit when mutations.adapt is true (currently 0.35)."
+					return "ThrongletSimServer.agent_tick._tick_one TILE_GOO block: clean_hit (currently 0.9)."
 		"need":
 			match key:
 				"ok":
-					return "Catalog.NEED_OK."
+					return "NEED_OK."
 				"hungry":
-					return "Catalog.NEED_HUNGRY."
+					return "NEED_HUNGRY."
 				"seek":
-					return "Catalog.NEED_SEEK."
+					return "NEED_SEEK."
 				"fun":
-					return "Catalog.NEED_FUN."
+					return "NEED_FUN."
 		"visit:dwell":
 			return "ThrongletSimServer.building_sim._visit_rule BLD_DWELL key '%s'." % key
 		"visit:fancy":
 			return "ThrongletSimServer.building_sim._visit_rule BLD_FANCY key '%s'." % key
 		"visit:theatre":
 			return "ThrongletSimServer.building_sim._visit_rule BLD_THEATRE key '%s'." % key
-		"feat:totem":
-			return (
-				"ThrongletSimServer._tick_props FEAT_TOTEM _boost args (%s). fun is rate/sec." % key
-			)
 		"feat:curer":
 			return (
 				"ThrongletSimServer._tick_props FEAT_CURER _boost args (%s). fed/clean are rate/sec."
@@ -569,17 +563,17 @@ static func _apply_in(id: String, key: String) -> String:
 				"bite":
 					return "ThrongletSimServer.agent_tick._seek_food: per-bite progress threshold before a bite is consumed."
 				"fed":
-					return "ThrongletSimServer.agent_tick._seek_food: fed[i] = value after each apple bite (3 bites per apple)."
+					return "ThrongletSimServer.agent_tick._chew_apple: fed points added by each apple bite (APPLE_BITE_FED)."
 		"act:bath":
 			match key:
 				"clean":
-					return "ThrongletSimServer.BATH_CLEAN_RATE used in _do_bath."
+					return "Constants.BATH_CLEAN_RATE used in _do_bath."
 				"done":
-					return "ThrongletSimServer.BATH_DONE."
+					return "Constants.BATH_DONE."
 				"min_stay":
-					return "ThrongletSimServer.BATH_MIN_STAY."
+					return "Constants.BATH_MIN_STAY."
 				"enter":
-					return "ThrongletSimServer.BATH_ENTER_T."
+					return "Constants.BATH_ENTER_T."
 		"act:play":
 			return "ThrongletSimServer.agent_tick._seek_fun: amused += fun * dt near a play building."
 		"act:ball":

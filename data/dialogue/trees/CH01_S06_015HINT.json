@@ -6,19 +6,55 @@
   "nodes": {
     "n0": {
       "lines": [
-        {"who": "them", "text": ",,,"},
-        {"who": "them", "text": "tienes {bug}"},
-        {"who": "them", "text": "usa {bug}"},
-        {"who": "them", "text": "permitir a {thronglet} servir al creador"}
+        {
+          "who": "them",
+          "text": ",,,",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "tienes {bug}",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "usa {bug}",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "permitir a {thronglet} servir al creador",
+          "hold": 3.2,
+          "tap": true
+        }
       ],
       "choices": [
-        {"label": "¡Ya, ya, lo usaré!", "next": "", "moral": 0, "mutate": ""},
-        {"label": "¿Y si el creador tenía sus motivos para esconderla?", "next": "n1", "moral": 1, "mutate": "care"}
+        {
+          "label": "¡Ya, ya, lo usaré!",
+          "next": "",
+          "moral": 0
+        },
+        {
+          "label": "¿Y si el creador tenía sus motivos para esconderla?",
+          "next": "n1",
+          "moral": 1
+        }
       ]
     },
     "n1": {
       "lines": [
-        {"who": "them", "text": "evaluar == plan del creador"}
+        {
+          "who": "them",
+          "text": "evaluar == plan del creador",
+          "hold": 3.2,
+          "tap": true
+        }
       ]
     }
   },

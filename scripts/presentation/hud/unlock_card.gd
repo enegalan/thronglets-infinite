@@ -2,7 +2,7 @@ extends Control
 class_name UnlockCard
 
 ## Parchment "New item!" card shown when the colony unlocks a tool or a building
-## (Catalog.UNLOCK_CARD). One card at a time from the sim's [code]unlock_cards[/code]
+## (Constants.UNLOCK_CARD). One card at a time from the sim's [code]unlock_cards[/code]
 ## queue; it waits while a talk is open. It drops in from above the screen and settles
 ## (exponential ease-out); Continue dips it a little and throws it back up, and only then
 ## the next card, or a waiting talk, follows. The corrupted card (the bug) first shows up

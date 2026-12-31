@@ -12,14 +12,15 @@
 - `scripts/core/` — core logic/autoloads (simulation, global game state).
 - `scripts/presentation/` — rendering, camera, input, UI/HUD/menus, visual props.
 - `scripts/data/` — catalogs, clips, books/dialogue, and static game data.
+  - `scripts/data/constants.gd` — static game values read by sim, presentation, labs, and probes.
   - `scripts/data/tune/` — tuning parameters (animation, effects, props, throng, carousel/tiovivo).
   - `scripts/data/dialogue/` — dialogue data.
 - `scripts/dev/` — development-only tooling, never referenced by core rules (see [Development layer](#development-layer)).
-- `data/` — runtime data files read with `FileAccess` (JSON/TXT), e.g. `biomes.json` and `data/dialogue/` (`trees/`, `lines.json`, `profanity.txt`, `name_chars.txt`).
+- `data/` — runtime data files read with `FileAccess` (JSON/TXT), e.g. `biomes.json` and `data/dialogue/` (`trees/`, `goals/`, `lines.json`, `profanity.txt`, `name_chars.txt`).
 - `resources/` — importable game assets loaded as resources (audio, fonts, shaders, models, video, tiles, structures, world sprites and UI by screen). Its layout and naming rules are in [resources/README.md](resources/README.md).
 - `tools/` — dev utilities (GDScript style and perf scripts).
   - `tools/probes/` — simulation probe/test scripts.
-- `docs/` — documentation (`spec.md`, `CHANGELOG.md`, architecture).
+- `docs/` — documentation (`spec.md`, `dialogue.md`, `CHANGELOG.md`, architecture).
 - `shots/`, `references/` — screenshots and reference material (non-runtime).
 
 ### Data vs. resources
@@ -38,7 +39,7 @@
 
 - New simulation rules: prefer `scripts/core/` (or modules extracted from the sim).
 - New UI/presentation: `scripts/presentation/` (ideally per screen/component).
-- New parameters/data: `scripts/data/` or `data/` depending on whether they are GDScript or data files.
+- New parameters/data: `scripts/data/` or `data/` depending on whether they are GDScript or data files. Shared static game values go in `scripts/data/constants.gd`; identity catalogs, strings, paths and preloads stay with their owner. See [AGENTS.md](AGENTS.md).
 - Avoid adding new logic to the monoliths; extract by domain when touching those areas.
 - Dev/test code (CLI modes, harnesses, benches, debug hotkeys) goes in `scripts/dev/`, not in core or presentation.
 

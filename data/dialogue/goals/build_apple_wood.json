@@ -1,0 +1,25 @@
+{
+  "id": "build_apple_wood",
+  "order": 7,
+  "when": {
+    "unlock": "apple_tree",
+    "building_missing": "apple_tree",
+    "wood_lt": {
+      "wood": "apple_tree"
+    }
+  },
+  "line": [
+    "GOALS",
+    17
+  ],
+  "fill": {
+    "have": "wood",
+    "need": {
+      "wood": "apple_tree"
+    },
+    "label": [
+      "GOALS",
+      2
+    ]
+  }
+}

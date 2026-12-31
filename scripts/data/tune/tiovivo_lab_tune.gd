@@ -5,17 +5,6 @@ class_name TiovivoLabTune
 
 const PATH := "res://dev/tiovivo_lab.json"
 
-## Shipped carousel sprite_dir_offset (tuned empirically).
-const DEFAULT_SPRITE_DIR_OFFSET := 4
-## Shipped carousel min_stay (seconds on the ride before a rider may leave).
-const DEFAULT_MIN_STAY := 8.0
-## Shipped carousel ride_fun_rate (fun gained per second while riding).
-const DEFAULT_RIDE_FUN_RATE := 2.5
-## Shipped carousel ride_done (fun level at which a rider is done).
-const DEFAULT_RIDE_DONE := 95.0
-## Below this, the seat-radius denominator is treated as zero.
-const SEAT_DENOM_EPSILON := 0.0001
-
 ## Internal cache backing tiovivo lab tune tune lookups.
 static var _cache: Dictionary = {}
 ## Internal cache backing tiovivo lab tune tune lookups.
@@ -28,17 +17,17 @@ static func defaults() -> Dictionary:
 		"carousel":
 		{
 			"cell": [8, 16],
-			"center_offset": [Catalog.ROUND_RIDE_OFF.x, Catalog.ROUND_RIDE_OFF.y],
+			"center_offset": [Constants.ROUND_RIDE_OFF.x, Constants.ROUND_RIDE_OFF.y],
 			"seat_spacing": 0.0,
-			"slots": Catalog.ROUND_RIDE_SLOTS,
-			"spin_speed": Catalog.ROUND_SPIN_RATE,
+			"slots": Constants.ROUND_RIDE_SLOTS,
+			"spin_speed": Constants.ROUND_SPIN_RATE,
 			"slot_base_deg": 0.0,
 			"face_mode": "inward",  # inward, outward, tangent, spin
-			"sprite_dir_offset": DEFAULT_SPRITE_DIR_OFFSET,
+			"sprite_dir_offset": Constants.DEFAULT_SPRITE_DIR_OFFSET,
 			"sprite_dir_follow": true,
-			"min_stay": DEFAULT_MIN_STAY,
-			"ride_fun_rate": DEFAULT_RIDE_FUN_RATE,
-			"ride_done": DEFAULT_RIDE_DONE,
+			"min_stay": Constants.DEFAULT_MIN_STAY,
+			"ride_fun_rate": Constants.DEFAULT_RIDE_FUN_RATE,
+			"ride_done": Constants.DEFAULT_RIDE_DONE,
 		},
 		"sync":
 		{
@@ -73,14 +62,18 @@ static func carousel() -> Dictionary:
 	var car: Dictionary = {}
 	if cfg.has("carousel") and typeof(cfg.carousel) == TYPE_DICTIONARY:
 		car = cfg.carousel
-	var off = car.get("center_offset", [Catalog.ROUND_RIDE_OFF.x, Catalog.ROUND_RIDE_OFF.y])
+	var off = car.get("center_offset", [Constants.ROUND_RIDE_OFF.x, Constants.ROUND_RIDE_OFF.y])
 	var offx := (
-		float(off[0]) if typeof(off) == TYPE_ARRAY and off.size() > 0 else Catalog.ROUND_RIDE_OFF.x
+		float(off[0])
+		if typeof(off) == TYPE_ARRAY and off.size() > 0
+		else Constants.ROUND_RIDE_OFF.x
 	)
 	var offy := (
-		float(off[1]) if typeof(off) == TYPE_ARRAY and off.size() > 1 else Catalog.ROUND_RIDE_OFF.y
+		float(off[1])
+		if typeof(off) == TYPE_ARRAY and off.size() > 1
+		else Constants.ROUND_RIDE_OFF.y
 	)
-	var slots_n := maxi(1, int(car.get("slots", Catalog.ROUND_RIDE_SLOTS)))
+	var slots_n := maxi(1, int(car.get("slots", Constants.ROUND_RIDE_SLOTS)))
 	var spacing := float(car.get("seat_spacing", 0.0))
 	if car.has("radius"):
 		# compat: old configs used orbit radius; convert to distance between plazas
@@ -89,14 +82,14 @@ static func carousel() -> Dictionary:
 		"center_offset": Vector2(offx, offy),
 		"seat_spacing": spacing,
 		"slots": slots_n,
-		"spin_speed": float(car.get("spin_speed", Catalog.ROUND_SPIN_RATE)),
+		"spin_speed": float(car.get("spin_speed", Constants.ROUND_SPIN_RATE)),
 		"slot_base_deg": float(car.get("slot_base_deg", 0.0)),
 		"face_mode": str(car.get("face_mode", "inward")),
-		"sprite_dir_offset": int(car.get("sprite_dir_offset", DEFAULT_SPRITE_DIR_OFFSET)),
+		"sprite_dir_offset": int(car.get("sprite_dir_offset", Constants.DEFAULT_SPRITE_DIR_OFFSET)),
 		"sprite_dir_follow": bool(car.get("sprite_dir_follow", true)),
-		"min_stay": float(car.get("min_stay", DEFAULT_MIN_STAY)),
-		"ride_fun_rate": float(car.get("ride_fun_rate", DEFAULT_RIDE_FUN_RATE)),
-		"ride_done": float(car.get("ride_done", DEFAULT_RIDE_DONE)),
+		"min_stay": float(car.get("min_stay", Constants.DEFAULT_MIN_STAY)),
+		"ride_fun_rate": float(car.get("ride_fun_rate", Constants.DEFAULT_RIDE_FUN_RATE)),
+		"ride_done": float(car.get("ride_done", Constants.DEFAULT_RIDE_DONE)),
 	}
 
 
@@ -106,7 +99,7 @@ static func seat_radius(slots_n: int, spacing: float) -> float:
 	if slots_n <= 1:
 		return 0.0
 	var denom := 2.0 * sin(PI / float(slots_n))
-	if absf(denom) < SEAT_DENOM_EPSILON:
+	if absf(denom) < Constants.SEAT_DENOM_EPSILON:
 		return 0.0
 	return spacing / denom
 

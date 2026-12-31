@@ -1,0 +1,12 @@
+{
+  "id": "milestone_escape",
+  "order": 36,
+  "when": {
+    "milestone": "escape"
+  },
+  "line": [
+    "GOALS.ACT1",
+    5
+  ],
+  "upper": true
+}

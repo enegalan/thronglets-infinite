@@ -1,16 +1,22 @@
 {
   "id": "CH02_SEE_114ORE",
   "source": "CH02_SEE_114ORE",
-  "status": "draft",
+  "status": "curated",
   "start": "n0",
+  "lines_in": 4,
+  "lines_used": 4,
+  "part": null,
   "nodes": {
     "n0": {
       "lines": [
         {
           "who": "them",
-          "text": "Tal vez hayas visto las erupciones iridiscentes en el terreno.",
+          "text": "Nuestro siguiente proyecto de investigación nos permite extraer energía de debajo de la tierra.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
           "panel": {
-            "clip": "ThrongA_Default",
+            "clip": "ThrongA_Talk",
             "props": [
               "ore",
               "ore_super",
@@ -23,42 +29,56 @@
         },
         {
           "who": "them",
-          "text": "Hay que colocar minas en dichos nodos.",
+          "text": "Mientras has estado rompiendo rocas para producir minerales...",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
           "panel": {
             "clip": "ThrongA_Talk",
             "props": [
-              "ore"
-            ]
+              "ore",
+              "ore_super",
+              "ore_mega",
+              "ore_ultra"
+            ],
+            "layout": "below"
           }
         },
         {
           "who": "them",
-          "text": "Representan vetas de hardware que podemos aprovechar."
-        }
-      ],
-      "choices": [
-        {
-          "label": "Continuar.",
-          "next": "",
-          "moral": 1,
-          "mutate": "care"
+          "text": "Hemos detectado vastas cantidades de energía escondidas debajo.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "props": [
+              "ore",
+              "ore_super",
+              "ore_mega",
+              "ore_ultra"
+            ],
+            "layout": "below"
+          }
         },
         {
-          "label": "De acuerdo.",
-          "next": "",
-          "moral": 0,
-          "mutate": ""
-        },
-        {
-          "label": "Ya basta.",
-          "next": "",
-          "moral": -1,
-          "mutate": "numb"
+          "who": "them",
+          "text": "Por favor, coloca esto sobre una de las vetas de recursos, para que podamos empezar a automatizar la extracción de minerales.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "props": [
+              "ore",
+              "ore_super",
+              "ore_mega",
+              "ore_ultra"
+            ],
+            "layout": "below"
+          }
         }
       ]
     }
-  },
-  "lines_in": 3,
-  "lines_used": 6,
-  "part": null
+  }
 }

@@ -5,10 +5,6 @@ extends Object
 const BASE := 144
 ## Single sheet frame shown for an unknown clip or an empty pool.
 const FALLBACK_FRAME := 20
-## Upper clamp for frame_along so along = 1.0 stays on the last frame.
-const ALONG_MAX := 0.999
-## Playback rate (frames per second) for clips chosen by pick().
-const POOL_FPS := 8.0
 
 ## Packed-sheet frame ranges keyed by Unity animation clip name.
 const CLIPS := {
@@ -104,106 +100,6 @@ const CLIPS := {
 	"Throng_Walk_Homed_Spritesheet": Vector2i(674, 5),
 }
 
-## Situation pools. Prefer these over ad-hoc Main literals.
-const IDLE_CALM := [
-	"ThrongA_Default",
-	"ThrongA_Default Blink",
-	"ThrongA_Happy",
-	"ThrongA_EarWiggleLow",
-	"Throng_Idle_AntennaSpin_Spritesheet",
-	"Throng_Idle_EyesDirection_Spritesheet",
-	"Throng_Idle_EarsUp",
-	"Throng_Idle_BackTurned",
-	"Throng_Think_Spritesheet",
-]
-
-## Clip names used while a thronglet dozes with eyes closed.
-const IDLE_SLEEP := [
-	"Throng_Idle_AntennaSpin_EyesClosed_Spritesheet",
-]
-
-## Clip names played when amusement is low.
-const MOOD_BORED := [
-	"ThrongA_Bored_KickRock",
-	"ThrongA_Sad",
-]
-
-## Clip names played for sad emotional presentation (low fed/clean).
-const MOOD_SAD := [
-	"ThrongA_Sad",
-]
-
-## Thought-bubble bark: random Sing B–E while the bocadillo is up (not peer duet).
-const BARK_SING := [
-	"Throng_SingB_Spritesheet",
-	"Throng_SingC_Spritesheet",
-	"Throng_SingD_Spritesheet",
-	"Throng_SingE_Spritesheet",
-]
-
-## Sing clips used when two thronglets perform a duet.
-const SING_PEER := [
-	"Throng_Sing_Spritesheet",
-	"Throng_SingB_Spritesheet",
-	"Throng_SingC_Spritesheet",
-	"Throng_SingD_Spritesheet",
-	"Throng_SingE_Spritesheet",
-	"ThrongA_SingToThronglet_Spritesheet2",
-	"ThrongB_SingToThronglet_Spritesheet2",
-	"ThrongC_SingToThronglet_Spritesheet2",
-	"ThrongD_SingToThronglet_Spritesheet2",
-	"ThrongE_SingToThronglet_Spriesheet2",
-]
-
-## Talk clips used for thronglet-to-thronglet conversations.
-const TALK_PEER := [
-	"ThrongA_TalkToOtherThronglet_Spritesheet2",
-	"ThrongB_TalkToOtherThronglet_Spritesheet2",
-	"ThrongC_TalkToOtherThronglet_Spritesheet2",
-	"ThrongD_TalkToOtherThronglet_Spritesheet2",
-	"ThrongE_TalkToOtherThronglet_Spritesheet",
-	"ThrongE_TalkToOtherThronglet_Spritesheet2",
-]
-
-## Talk clips used when addressing the player console.
-const TALK_CONSOLE := [
-	"ThrongA_Talk",
-	"ThrongA_Talk_Blink_Spritesheet",
-	"ThrongA_Talk_EarOffset_Spritesheet",
-	"ThrongA_Talk_EyeRoll_Spritesheet",
-	"ThrongA_Talk_HandsBack_Spritesheet",
-	"ThrongA_Talk_Low_Spritesheet",
-	"ThrongA_Talk_OffCenter",
-	"ThrongA_Talk_ScratchArm_Spritesheet",
-	"ThrongA_Talk_Tall_Spritesheet",
-]
-
-## Reactive talk clips for player prompts and explanations.
-const TALK_REACT := [
-	"ThrongA_LooktAtPlayerHappyNod_Spritesheet",
-	"ThrongA_SkepticalToPlayer_Spritesheet",
-	"ThrongA_AngryAtPlayer_Spritesheet",
-	"ThrongA_DeepThought_Spritesheet",
-	"ThrongA_ImpactfulExplanation_Spritesheet",
-	"ThrongA_Shrug",
-	"ThrongA_InAwe",
-]
-
-## Possessed-state antenna spin and ear raise animations.
-const POSSESSED := [
-	"ThrongA_Possessed_AntennaSpin_Spritesheet",
-	"ThrongA_Possessed_AntennaSpinTalk_Spritesheet",
-	"ThrongA_Possessed_AntennaSpinEar_Spritesheet",
-	"ThrongA_Possessed_EarRaise_Spritesheet",
-]
-
-## Panic clips for danger reactions. FreakOut stays in CLIPS (banked, unused).
-const PANIC := [
-	"ThrongA_PanicRun",
-	"ThrongA_PanicRunFire",
-	"ThrongA_ReactToKill",
-]
-
 ## Packed lookup from absolute frame index to clip name.
 static var _frame_clip: PackedStringArray = PackedStringArray()
 ## Packed lookup from absolute frame index to local clip index.
@@ -235,7 +131,7 @@ static func frame_at(clip: String, tick: int) -> int:
 static func frame_along(clip: String, along: float) -> int:
 	var box: Vector2i = CLIPS.get(clip, Vector2i(FALLBACK_FRAME, 1))
 	var n := maxi(box.y, 1)
-	return box.x + clampi(int(clampf(along, 0.0, ALONG_MAX) * float(n)), 0, n - 1)
+	return box.x + clampi(int(clampf(along, 0.0, Constants.ALONG_MAX) * float(n)), 0, n - 1)
 
 
 ## Chooses a pooled clip frame based on agent index and held time.
@@ -245,7 +141,7 @@ static func pick(pool: Array, index: int, time: float, hold: float) -> int:
 	var which := int(time / hold) + index
 	var name := str(pool[posmod(which, pool.size())])
 	var local := time - float(int(time / hold)) * hold
-	return frame_at(name, int(local * POOL_FPS))
+	return frame_at(name, int(local * Constants.CLIP_FPS))
 
 
 ## Builds reverse maps from absolute frames to clip names.

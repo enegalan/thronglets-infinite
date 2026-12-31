@@ -1,0 +1,12 @@
+{
+  "id": "grow_bathtub",
+  "order": 2,
+  "when": {
+    "unlock_missing": "bathtub"
+  },
+  "line": [
+    "GOALS.ACT1",
+    2
+  ],
+  "upper": true
+}

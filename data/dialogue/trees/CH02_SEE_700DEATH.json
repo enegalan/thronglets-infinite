@@ -3,42 +3,702 @@
   "source": "CH02_SEE_700DEATH",
   "status": "curated",
   "start": "n0",
+  "lines_in": 65,
+  "lines_used": 44,
+  "part": null,
   "nodes": {
     "n0": {
       "lines": [
         {
           "who": "them",
-          "text": "Uno de nosotros ya no responde.",
+          "text": "...",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
           "panel": {
-            "clip": "ThrongA_Default"
+            "scene": "dead_blood",
+            "live": false
           }
         },
         {
           "who": "them",
-          "text": "consulta: qué es == cuidado??"
+          "text": "Descubrimos un concepto para el cual sí tenemos un nombre.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "scene": "dead_blood",
+            "layout": "side"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Pero, aun así, tenemos dificultades en comprender su definición.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "scene": "dead_blood",
+            "layout": "side"
+          }
         }
       ],
       "choices": [
         {
-          "label": "Estar pendiente de cada uno.",
-          "next": "",
-          "moral": 1,
-          "mutate": "care",
-          "learn": "death_remembered"
+          "label": "¿Qué concepto?",
+          "next": "n_dict",
+          "moral": 0
         },
         {
-          "label": "No puedo con tantos.",
-          "next": "",
-          "moral": 0,
-          "mutate": "",
+          "label": "Em, ¿se trata de ese cadáver?",
+          "next": "n_ask",
+          "moral": 0
+        }
+      ]
+    },
+    "n_dict": {
+      "lines": [
+        {
+          "who": "them",
+          "text": "Ahora tenemos acceso a tu diccionario raíz y tenemos una definición para la muerte...",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "scene": "dead_blood",
+            "layout": "side"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Pero necesitamos más.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "scene": "dead_blood",
+            "layout": "side"
+          }
+        },
+        {
+          "who": "them",
+          "text": "¿Podríamos preguntarte... qué es la muerte?",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "scene": "dead_blood",
+            "layout": "side"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "label": "Ah, vaya.",
+          "next": "n_surprise",
+          "moral": 0
+        },
+        {
+          "label": "Eh, supongo que puedo intentarlo.",
+          "next": "n_please",
+          "moral": 0
+        }
+      ]
+    },
+    "n_ask": {
+      "lines": [
+        {
+          "who": "them",
+          "text": "¿Podríamos preguntarte... qué es la muerte?",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "scene": "dead_blood",
+            "layout": "side"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "label": "Ah, vaya.",
+          "next": "n_surprise",
+          "moral": 0
+        },
+        {
+          "label": "Eh, supongo que puedo intentarlo.",
+          "next": "n_please",
+          "moral": 0
+        }
+      ]
+    },
+    "n_surprise": {
+      "lines": [
+        {
+          "who": "them",
+          "text": "¿Te sorprende esa pregunta?",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "scene": "dead_blood",
+            "layout": "side"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Por favor.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "scene": "dead_blood",
+            "layout": "side"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "label": "La muerte es compleja porque se mezcla con el luto...",
+          "next": "n_grief",
+          "moral": 0
+        },
+        {
+          "label": "La muerte es un proceso natural, algo que nos sucede a todos.",
+          "next": "n_natural",
+          "moral": 0
+        }
+      ]
+    },
+    "n_please": {
+      "lines": [
+        {
+          "who": "them",
+          "text": "Por favor.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "scene": "dead_blood",
+            "layout": "side"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "label": "La muerte es compleja porque se mezcla con el luto...",
+          "next": "n_grief",
+          "moral": 0
+        },
+        {
+          "label": "La muerte es un proceso natural, algo que nos sucede a todos.",
+          "next": "n_natural",
+          "moral": 0
+        }
+      ]
+    },
+    "n_grief": {
+      "lines": [
+        {
+          "who": "them",
+          "text": "Continúa...",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "scene": "dead_blood",
+            "layout": "side"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "label": "El luto es el eco que sigue a un amor que ya no encuentra un destino.",
+          "next": "n_grief_echo",
+          "moral": 1
+        },
+        {
+          "label": "El luto es un dolor terrible, profundo y vacío.",
+          "next": "n_grief_pain",
+          "moral": 1
+        }
+      ]
+    },
+    "n_grief_echo": {
+      "lines": [
+        {
+          "who": "them",
+          "text": "Entendemos. Eso debe resultar en que las muertes de los demás sean complicadas.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "scene": "dead_blood",
+            "layout": "side"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Conectaremos \"amor\" y \"muerte\" mediante \"luto\" en nuestros conceptos clave.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "label": "El luto nunca se termina. Simplemente atenúa su eco.",
+          "next": "n_close_grief",
+          "moral": 1,
+          "learn": "death_complicated"
+        }
+      ]
+    },
+    "n_grief_pain": {
+      "lines": [
+        {
+          "who": "them",
+          "text": "Entendemos. Eso debe resultar en que las muertes de los demás sean complicadas.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "scene": "dead_blood",
+            "layout": "side"
+          }
+        },
+        {
+          "who": "them",
+          "text": "¿Pero qué significa eso?",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "label": "Y es algo... mundano. Todos pasan por el luto y el dolor.",
+          "next": "n_close_grief",
+          "moral": 1,
           "learn": "death_complicated"
         },
         {
-          "label": "Era solo un número.",
-          "next": "",
-          "moral": -1,
-          "mutate": "numb",
-          "learn": "life_expendable"
+          "label": "Pero supongo que el dolor recuerda el valor de la persona que se fue.",
+          "next": "n_close_grief",
+          "moral": 1,
+          "learn": "death_complicated"
+        }
+      ]
+    },
+    "n_close_grief": {
+      "lines": [
+        {
+          "who": "them",
+          "text": "Gracias, {name}.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Entonces, si entendemos bien...",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "La muerte es compleja para los humanos debido al \"luto\".",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Que es cuando el amor que tenías por algo o alguien ya no tiene dónde ser recibido.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Así que se internaliza. A este eco se le llama \"luto\", y es un alivio y una pérdida a la vez.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Sad"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Nuestra naturaleza colectiva nos habría dificultado inferir esta información.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Nuestra duda es...",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Sad"
+          }
+        },
+        {
+          "who": "them",
+          "text": "¿Alguien te recordará por algo bueno?",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        }
+      ]
+    },
+    "n_natural": {
+      "lines": [
+        {
+          "who": "them",
+          "text": "Continúa...",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "scene": "dead_blood",
+            "layout": "side"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "label": "Verán, solo podemos tomar prestada la energía del universo.",
+          "next": "n_energy",
+          "moral": 0
+        },
+        {
+          "label": "Así que... solo esperamos que alguien más nos recuerde.",
+          "next": "n_remember",
+          "moral": 1
+        }
+      ]
+    },
+    "n_energy": {
+      "lines": [
+        {
+          "who": "them",
+          "text": "Natural... ¿Puedes darnos más detalles?",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "scene": "dead_blood",
+            "layout": "side"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "label": "Somos animales que se nutren de la tierra hasta que volvemos a ser nutrientes.",
+          "next": "n_close_energy",
+          "moral": 0,
+          "learn": "death_remembered"
+        },
+        {
+          "label": "Somos polvo de estrellas, tierra de tierra, ya saben.",
+          "next": "n_close_energy",
+          "moral": 0,
+          "learn": "death_remembered"
+        }
+      ]
+    },
+    "n_close_energy": {
+      "lines": [
+        {
+          "who": "them",
+          "text": "Gracias, {name}.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Entonces, si entendemos bien...",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "La muerte es un proceso natural. Le sucede a todos los seres vivos.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "La energía fluye hacia adentro con la vida, y hacia fuera con la muerte.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Y eso representa una cierta... elegancia. El ser nutrido y luego ser el nutriente.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Happy"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Nuestra naturaleza colectiva nos habría dificultado inferir esta información.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        }
+      ]
+    },
+    "n_remember": {
+      "lines": [
+        {
+          "who": "them",
+          "text": "¿Pero qué significa eso?",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "scene": "dead_blood",
+            "layout": "side"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "label": "Supongo que esperamos que nuestras acciones dejen huella. Algo positivo.",
+          "next": "n_close_remembered",
+          "moral": 1,
+          "learn": "death_remembered"
+        },
+        {
+          "label": "Creo que el punto de la muerte es que también se trata del amor.",
+          "next": "n_close_love",
+          "moral": 1,
+          "learn": "death_remembered"
+        }
+      ]
+    },
+    "n_close_remembered": {
+      "lines": [
+        {
+          "who": "them",
+          "text": "Gracias, {name}.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Entonces, si entendemos bien...",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "La muerte es un proceso natural. Le sucede a todos los seres vivos.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Solo queda esperar que alguien te recuerde.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Happy"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Y que te recuerden por algo bueno.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Nuestra naturaleza colectiva nos habría dificultado inferir esta información.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Nuestra duda es...",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "¿Alguien te recordará por algo bueno?",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        }
+      ]
+    },
+    "n_close_love": {
+      "lines": [
+        {
+          "who": "them",
+          "text": "Gracias, {name}.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Entonces, si entendemos bien...",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Porque la muerte también se trata del amor. Es la otra cara del mismo concepto.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Solo queda esperar que alguien te recuerde.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Y que te recuerden por algo bueno.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Nuestra naturaleza colectiva nos habría dificultado inferir esta información.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "¿Alguien te recordará por algo bueno?",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         }
       ]
     }

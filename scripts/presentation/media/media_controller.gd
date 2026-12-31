@@ -1,61 +1,6 @@
 extends Node
 class_name MediaController
 
-## Pooled one-shot SFX players (max overlapping SFX).
-const SFX_POOL_SIZE := 8
-## Level treated as silence for fades and zero volume (dB).
-const SILENT_DB := -80.0
-## Seconds to fade music/sting out before a video or SFX-then callback.
-const DUCK_FADE_T := 0.5
-## Music level restored after a non-logo video (dB).
-const MUSIC_RESTORE_DB := -6.0
-## Sting level restored after a non-logo video (dB).
-const STING_RESTORE_DB := -4.0
-## Seconds to fade music/sting back in after a video.
-const RESTORE_FADE_T := 1.0
-## Seconds before the first field bird one-shot.
-const BIRD_FIRST_WAIT := 8.0
-## Random gap range between field bird one-shots (s).
-const BIRD_WAIT_MIN := 7.0
-const BIRD_WAIT_MAX := 14.0
-## Wait before an SFX-then callback when the clip is missing (s).
-const SFX_THEN_DEFAULT_WAIT := 0.35
-## Minimum wait before an SFX-then callback (s).
-const SFX_THEN_MIN_WAIT := 0.1
-## Linear gain floor for world SFX/amb at the widest gameplay zoom.
-const ZOOM_FAR_GAIN := 0.28
-
-## Canvas layer used when the captions layer must be created at runtime.
-const CAPTIONS_LAYER := 1000
-## Caption label z_index within its layer.
-const CAPTION_Z := 90
-## Caption label horizontal inset from screen edges (px).
-const CAPTION_INSET_X := 80
-## Caption label top/bottom offsets from the screen bottom (px).
-const CAPTION_TOP := -160
-const CAPTION_BOTTOM := -48
-## Caption font size and outline width.
-const CAPTION_FONT_SIZE := 28
-const CAPTION_OUTLINE := 6
-## Minimum per-line timing weight so short captions stay readable (chars).
-const CAPTION_MIN_WEIGHT := 24.0
-## Seconds per weight unit when the video length is unknown.
-const CAPTION_SECS_PER_CHAR := 0.08
-## Video length at or below which it is treated as unknown (s).
-const MIN_VIDEO_LENGTH := 0.05
-
-## WAV parsing: minimum file size (canonical 44-byte header).
-const WAV_HEADER_MIN := 44
-## WAV parsing: offset of the first chunk after the RIFF/WAVE header.
-const WAV_FIRST_CHUNK := 12
-## WAV parsing: chunk header size (4-byte id + 4-byte size).
-const WAV_CHUNK_HEADER := 8
-## WAV parsing: fmt field offsets for channels, sample rate and bits per sample.
-const WAV_CHANNELS_AT := 22
-const WAV_RATE_AT := 24
-const WAV_BITS_AT := 34
-## Sample rate used when the WAV header reports none (Hz).
-const WAV_DEFAULT_RATE := 44100
 ## Folder holding every audio clip, sorted into music, ambience, voice, ui and sfx.
 const AUDIO_ROOT := "res://resources/audio"
 
@@ -74,12 +19,14 @@ var amb: AudioStreamPlayer
 var sting: AudioStreamPlayer
 ## Active biome or title key driving sync_music bed selection.
 var music_mode := ""
+## Last field bed file name, skipped on the next random pick when possible.
+var field_music := ""
 ## Audio file name -> res:// path; filled once by _audio_paths.
 var _audio_path_cache := {}
 ## Nearest special spot amb ("mine", "market", "") under the camera.
 var spot_mode := ""
 ## Countdown until the next random field bird one-shot may play.
-var bird_wait := BIRD_FIRST_WAIT
+var bird_wait := Constants.BIRD_FIRST_WAIT
 ## True while logo boot video blocks normal music sync.
 var logo_video_playing := false
 
@@ -96,6 +43,8 @@ var video_library_from_pause := false
 
 ## Bottom-centered subtitle text during sequence videos.
 var captions_label: Label
+## Black plate behind the current caption line.
+var captions_plate: ColorRect
 ## High layer hosting video plate, player, and captions above gameplay.
 var captions_layer: CanvasLayer
 ## User pref: whether LineBook subtitles advance during videos.
@@ -136,6 +85,7 @@ func setup(p_host: Node2D) -> void:
 func build_audio() -> void:
 	music = AudioStreamPlayer.new()
 	music.bus = "Master"
+	music.finished.connect(_on_music_finished)
 	add_child(music)
 	amb = AudioStreamPlayer.new()
 	amb.bus = "Master"
@@ -143,7 +93,7 @@ func build_audio() -> void:
 	sting = AudioStreamPlayer.new()
 	sting.bus = "Master"
 	add_child(sting)
-	for i in SFX_POOL_SIZE:
+	for i in Constants.SFX_POOL_SIZE:
 		var player := AudioStreamPlayer.new()
 		player.bus = "Master"
 		add_child(player)
@@ -268,9 +218,6 @@ func _fill_bank() -> void:
 	sfx_bank["amb_spot_market_lp"] = _clips(PackedStringArray(["amb_spot_market_lp.ogg"]))
 	sfx_bank["amb_spot_mine_lp"] = _clips(PackedStringArray(["amb_spot_mine_lp.wav"]))
 	sfx_bank["amb_spot_pollution"] = _clips(PackedStringArray(["amb_spot_pollution.ogg"]))
-	sfx_bank["ambBed_act1n2_barrenWind"] = _clips(
-		PackedStringArray(["ambBed_act1n2_barrenWind.ogg"])
-	)
 	sfx_bank["ambBed_act1n2_softWindBirds_lp"] = _clips(
 		PackedStringArray(["ambBed_act1n2_softWindBirds_lp.ogg"])
 	)
@@ -283,11 +230,11 @@ func _fill_bank() -> void:
 	# --- Music and stingers ---
 	sfx_bank["music_title"] = _clips(PackedStringArray(["thronglets_title_theme_180bpm_24bar.ogg"]))
 	sfx_bank["music_fieldwork"] = _clips(PackedStringArray(["fieldwork_140bpm_108bar.ogg"]))
-	sfx_bank["music_wasteland_one"] = _clips(PackedStringArray(["wasteland_one_160bpm_134bar.ogg"]))
+	sfx_bank["music_megafm_a"] = _clips(PackedStringArray(["thronglets_megafm_a_140bpm_72bar.ogg"]))
+	sfx_bank["music_megafm_b"] = _clips(PackedStringArray(["thronglets_megafm_b_140bpm_88bar.ogg"]))
 	sfx_bank["music_actii_intro"] = _clips(
 		PackedStringArray(["act_ii_intro_welcome_progress_nobpm_nobar.ogg"])
 	)
-	sfx_bank["music_wasteland_intro"] = _clips(PackedStringArray(["wasteland_intro_oneshot.ogg"]))
 	sfx_bank["music_code_layer_in"] = _clips(PackedStringArray(["code_layer_in_a.ogg"]))
 	sfx_bank["music_code_layer_loop"] = _clips(
 		PackedStringArray(["code_layer_loop_120bpm_23bar.ogg"])
@@ -550,31 +497,34 @@ func build_video() -> void:
 	video_player.set_meta("plate", plate)
 	if not video_player.finished.is_connected(_on_video_finished):
 		video_player.finished.connect(_on_video_finished)
-	captions_label = layer.get_node("CaptionsLabel")
+	captions_plate = layer.get_node("CaptionPlate")
+	captions_label = captions_plate.get_node("CaptionsLabel")
+	plate.visible = false
+	video_player.visible = false
+	captions_plate.visible = false
+	captions_label.visible = false
 
 
 ## Loads VT323 for caption text.
 func _ui_font() -> FontFile:
-	var font := FontFile.new()
-	font.load_dynamic_font("res://resources/fonts/VT323-Regular.ttf")
-	return font
+	return load("res://resources/fonts/VT323-Regular.ttf") as FontFile
 
 
 ## Builds bottom-centered caption label styling.
 func _make_captions_label() -> Label:
 	var label := Label.new()
-	label.z_index = CAPTION_Z
-	label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	label.offset_left = CAPTION_INSET_X
-	label.offset_right = -CAPTION_INSET_X
-	label.offset_top = CAPTION_TOP
-	label.offset_bottom = CAPTION_BOTTOM
+	label.z_index = Constants.CAPTION_Z
+	label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	label.offset_left = Constants.CAPTION_PLATE_PAD
+	label.offset_top = Constants.CAPTION_PLATE_PAD
+	label.offset_right = -Constants.CAPTION_PLATE_PAD
+	label.offset_bottom = -Constants.CAPTION_PLATE_PAD
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_font_override("font", _ui_font())
-	label.add_theme_font_size_override("font_size", CAPTION_FONT_SIZE)
+	label.add_theme_font_size_override("font_size", Constants.CAPTION_FONT_SIZE)
 	label.add_theme_color_override("font_color", Color(1, 1, 1))
 	label.add_theme_color_override("font_outline_color", Color(0, 0, 0))
-	label.add_theme_constant_override("outline_size", CAPTION_OUTLINE)
+	label.add_theme_constant_override("outline_size", Constants.CAPTION_OUTLINE)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -588,11 +538,17 @@ func _ensure_captions_label() -> void:
 		return
 	if captions_layer == null:
 		var new_layer := CanvasLayer.new()
-		new_layer.layer = CAPTIONS_LAYER
+		new_layer.layer = Constants.CAPTIONS_LAYER
 		add_child(new_layer)
 		captions_layer = new_layer
+	captions_plate = ColorRect.new()
+	captions_plate.visible = false
+	captions_plate.z_index = Constants.CAPTION_Z - 1
+	captions_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	captions_plate.color = Color(0, 0, 0, 1)
+	captions_layer.add_child(captions_plate)
 	captions_label = _make_captions_label()
-	captions_layer.add_child(captions_label)
+	captions_plate.add_child(captions_label)
 
 
 ## LineBook table id for a sequence video base name.
@@ -618,6 +574,8 @@ func clear_captions() -> void:
 	if captions_label != null:
 		captions_label.visible = false
 		captions_label.text = ""
+	if captions_plate != null:
+		captions_plate.visible = false
 
 
 ## Loads timed captions for a playing sequence.
@@ -641,7 +599,7 @@ func _show_captions_for(base: String) -> void:
 		if text == "":
 			continue
 		captions_lines.append(text)
-		var weight := maxf(CAPTION_MIN_WEIGHT, float(text.length()))
+		var weight := maxf(Constants.CAPTION_MIN_WEIGHT, float(text.length()))
 		weights.append(weight)
 		total_weight += weight
 	if captions_lines.is_empty() or total_weight <= 0.0:
@@ -649,8 +607,8 @@ func _show_captions_for(base: String) -> void:
 	var duration := 0.0
 	if video_player != null:
 		duration = video_player.get_stream_length()
-	if duration <= MIN_VIDEO_LENGTH:
-		duration = total_weight * CAPTION_SECS_PER_CHAR
+	if duration <= Constants.MIN_VIDEO_LENGTH:
+		duration = total_weight * Constants.CAPTION_SECS_PER_CHAR
 	var cursor := 0.0
 	for weight in weights:
 		cursor += duration * (float(weight) / total_weight)
@@ -672,7 +630,32 @@ func _apply_caption_at(pos: float) -> void:
 	captions_index = idx
 	captions_label.text = str(captions_lines[idx])
 	captions_label.visible = true
-	captions_label.move_to_front()
+	_sync_caption_plate()
+
+
+## Sizes the black caption plate to the current line.
+func _sync_caption_plate() -> void:
+	if captions_plate == null or captions_label == null:
+		return
+	if not captions_label.visible or captions_label.text == "":
+		captions_plate.visible = false
+		return
+	var font: Font = captions_label.get_theme_font("font")
+	var font_size: int = captions_label.get_theme_font_size("font_size")
+	var view: Vector2 = captions_label.get_viewport_rect().size
+	var wrap_w := maxf(1.0, view.x - float(Constants.CAPTION_INSET_X) * 2.0)
+	var text_size: Vector2 = font.get_multiline_string_size(
+		captions_label.text, HORIZONTAL_ALIGNMENT_CENTER, wrap_w, font_size
+	)
+	var plate_size := (
+		text_size + Vector2(Constants.CAPTION_PLATE_PAD, Constants.CAPTION_PLATE_PAD) * 2.0
+	)
+	captions_plate.size = plate_size
+	captions_plate.position = Vector2(
+		(view.x - plate_size.x) * 0.5, view.y - Constants.CAPTION_PLATE_BOTTOM - plate_size.y
+	)
+	captions_plate.visible = true
+	captions_plate.move_to_front()
 
 
 ## Updates captions while video plays.
@@ -699,10 +682,10 @@ func play_video(base: String, from_title: bool, from_library: bool = false) -> b
 		plate.visible = false
 	if music != null:
 		var tween: Tween = create_tween()
-		tween.tween_property(music, "volume_db", SILENT_DB, DUCK_FADE_T)
+		tween.tween_property(music, "volume_db", Constants.SILENT_DB, Constants.DUCK_FADE_T)
 	if sting != null:
 		var tween2: Tween = create_tween()
-		tween2.tween_property(sting, "volume_db", SILENT_DB, DUCK_FADE_T)
+		tween2.tween_property(sting, "volume_db", Constants.SILENT_DB, Constants.DUCK_FADE_T)
 	video_player.play()
 	video_played[base] = true
 	video_from_title = from_title
@@ -726,10 +709,14 @@ func _on_video_finished() -> void:
 	if boot != "logo":
 		if music != null:
 			var tween: Tween = create_tween()
-			tween.tween_property(music, "volume_db", MUSIC_RESTORE_DB, RESTORE_FADE_T)
+			tween.tween_property(
+				music, "volume_db", Constants.MUSIC_RESTORE_DB, Constants.RESTORE_FADE_T
+			)
 		if sting != null:
 			var tween2: Tween = create_tween()
-			tween2.tween_property(sting, "volume_db", STING_RESTORE_DB, RESTORE_FADE_T)
+			tween2.tween_property(
+				sting, "volume_db", Constants.STING_RESTORE_DB, Constants.RESTORE_FADE_T
+			)
 	if boot == "logo":
 		video_player.volume_db = 0.0
 		if on_begin_dos.is_valid():
@@ -797,27 +784,27 @@ func _load_wav(path: String) -> AudioStream:
 		return null
 	var raw := file.get_buffer(file.get_length())
 	file.close()
-	if raw.size() < WAV_HEADER_MIN:
+	if raw.size() < Constants.WAV_HEADER_MIN:
 		return null
 	var data_offset := -1
 	var data_size := 0
-	var cursor := WAV_FIRST_CHUNK
-	while cursor + WAV_CHUNK_HEADER <= raw.size():
+	var cursor := Constants.WAV_FIRST_CHUNK
+	while cursor + Constants.WAV_CHUNK_HEADER <= raw.size():
 		var chunk_id := String(raw.slice(cursor, cursor + 4).get_string_from_ascii())
 		var chunk_size := int(raw.decode_u32(cursor + 4))
 		if chunk_id == "data":
-			data_offset = cursor + WAV_CHUNK_HEADER
+			data_offset = cursor + Constants.WAV_CHUNK_HEADER
 			data_size = chunk_size if chunk_size > 0 else raw.size() - data_offset
 			break
-		cursor += WAV_CHUNK_HEADER + chunk_size + (chunk_size & 1)
+		cursor += Constants.WAV_CHUNK_HEADER + chunk_size + (chunk_size & 1)
 	if data_offset < 0:
 		return null
-	var channels := int(raw.decode_u16(WAV_CHANNELS_AT))
-	var mix_rate := int(raw.decode_u32(WAV_RATE_AT))
-	var bits := int(raw.decode_u16(WAV_BITS_AT))
+	var channels := int(raw.decode_u16(Constants.WAV_CHANNELS_AT))
+	var mix_rate := int(raw.decode_u32(Constants.WAV_RATE_AT))
+	var bits := int(raw.decode_u16(Constants.WAV_BITS_AT))
 	var wav := AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS if bits == 16 else AudioStreamWAV.FORMAT_8_BITS
-	wav.mix_rate = mix_rate if mix_rate > 0 else WAV_DEFAULT_RATE
+	wav.mix_rate = mix_rate if mix_rate > 0 else Constants.WAV_DEFAULT_RATE
 	wav.stereo = channels > 1
 	wav.data = raw.slice(data_offset, mini(data_offset + data_size, raw.size()))
 	return wav
@@ -840,14 +827,14 @@ func play(name: String) -> void:
 func play_sfx_then(name: String, callback: Callable) -> void:
 	if music != null:
 		var music_tween := create_tween()
-		music_tween.tween_property(music, "volume_db", SILENT_DB, DUCK_FADE_T)
+		music_tween.tween_property(music, "volume_db", Constants.SILENT_DB, Constants.DUCK_FADE_T)
 
-	var wait_time := SFX_THEN_DEFAULT_WAIT
+	var wait_time := Constants.SFX_THEN_DEFAULT_WAIT
 	if has_clip(name):
 		play(name)
 		var stream: AudioStream = sfx_bank[name][0]
 		if stream != null:
-			wait_time = maxf(stream.get_length(), SFX_THEN_MIN_WAIT)
+			wait_time = maxf(stream.get_length(), Constants.SFX_THEN_MIN_WAIT)
 	else:
 		play("ui")
 
@@ -881,15 +868,15 @@ func _free_sfx() -> AudioStreamPlayer:
 	return sfx_pool[0] as AudioStreamPlayer
 
 
-## Switches music bed for title or biome mode.
-func sync_music(in_title: bool, camera_biome: String) -> void:
+## Switches music bed for title or field mode.
+func sync_music(in_title: bool, camera_mode: String) -> void:
 	if logo_video_playing:
 		return
 	var mode := "title"
 	if not in_title:
-		mode = camera_biome
+		mode = camera_mode
 		if mode == "":
-			mode = "meadow"
+			mode = "field"
 	if mode == music_mode:
 		_sync_spot_amb(in_title)
 		return
@@ -906,12 +893,25 @@ func _play_biome_bed(mode: String) -> void:
 	if mode == "title":
 		_loop_bed(music, "thronglets_title_theme_180bpm_24bar.ogg")
 		amb.stop()
-	elif mode == "waste":
-		_loop_bed(music, "wasteland_one_160bpm_134bar.ogg")
-		_loop_bed(amb, "ambBed_act1n2_barrenWind.ogg")
 	else:
-		_loop_bed(music, "fieldwork_140bpm_108bar.ogg")
+		_play_field_music()
 		_loop_bed(amb, "ambBed_act1n2_softWindBirds_lp.ogg")
+
+
+## Picks a field bed at random, skipping the last one when possible.
+func _play_field_music() -> void:
+	var choices: Array = Constants.FIELD_MUSIC.duplicate()
+	if field_music != "" and choices.size() > 1:
+		choices.erase(field_music)
+	field_music = str(choices[randi() % choices.size()])
+	_set_bed(music, field_music, false)
+
+
+## Starts the next field bed when the current one ends.
+func _on_music_finished() -> void:
+	if music_mode != "field":
+		return
+	_play_field_music()
 
 
 ## One-shot sting when entering a biome mode.
@@ -941,8 +941,6 @@ func _sync_spot_amb(in_title: bool) -> void:
 		_loop_bed(amb, "amb_spot_market_lp.ogg")
 	elif spot == "pollution":
 		_loop_bed(amb, "amb_spot_pollution.ogg")
-	elif music_mode == "waste":
-		_loop_bed(amb, "ambBed_act1n2_barrenWind.ogg")
 	else:
 		_loop_bed(amb, "ambBed_act1n2_softWindBirds_lp.ogg")
 
@@ -966,6 +964,11 @@ func play_file(file_name: String, looped: bool) -> void:
 
 ## Sets looping stream on a bed player.
 func _loop_bed(player: AudioStreamPlayer, file_name: String) -> void:
+	_set_bed(player, file_name, true)
+
+
+## Sets a bed stream and starts playback.
+func _set_bed(player: AudioStreamPlayer, file_name: String, looped: bool) -> void:
 	var loaded := _load_stream(file_name)
 	if loaded == null:
 		return
@@ -973,7 +976,7 @@ func _loop_bed(player: AudioStreamPlayer, file_name: String) -> void:
 	if loaded is AudioStreamOggVorbis:
 		var ogg := loaded.duplicate() as AudioStreamOggVorbis
 		if ogg != null:
-			ogg.loop = true
+			ogg.loop = looped
 			stream = ogg
 	player.stream = stream
 	player.play()
@@ -986,13 +989,13 @@ func tick_birds(delta: float) -> void:
 	bird_wait -= delta
 	if bird_wait > 0.0:
 		return
-	bird_wait = randf_range(BIRD_WAIT_MIN, BIRD_WAIT_MAX)
+	bird_wait = randf_range(Constants.BIRD_WAIT_MIN, Constants.BIRD_WAIT_MAX)
 	play("bird")
 
 
 ## Maps camera zoom to world-distance gain (close = 1, far = quieter).
 func sync_zoom_audio(zoom: float) -> void:
-	var gain := clampf(zoom / CameraRig.ZOOM_MAX, ZOOM_FAR_GAIN, 1.0)
+	var gain := clampf(zoom / Constants.ZOOM_MAX, Constants.ZOOM_FAR_GAIN, 1.0)
 	if is_equal_approx(gain, zoom_gain):
 		return
 	zoom_gain = gain
@@ -1003,8 +1006,8 @@ func sync_zoom_audio(zoom: float) -> void:
 func _apply_world_volumes() -> void:
 	var s_lin := sfx_vol * zoom_gain
 	var a_lin := music_vol * zoom_gain
-	var sdb := linear_to_db(s_lin) if s_lin > 0.0 else SILENT_DB
-	var adb := linear_to_db(a_lin) if a_lin > 0.0 else SILENT_DB
+	var sdb := linear_to_db(s_lin) if s_lin > 0.0 else Constants.SILENT_DB
+	var adb := linear_to_db(a_lin) if a_lin > 0.0 else Constants.SILENT_DB
 	for raw in sfx_pool:
 		var player := raw as AudioStreamPlayer
 		if player != null:
@@ -1015,8 +1018,8 @@ func _apply_world_volumes() -> void:
 
 ## Applies sfx and music linear volumes to players.
 func apply_volumes() -> void:
-	var sdb := linear_to_db(sfx_vol) if sfx_vol > 0.0 else SILENT_DB
-	var mdb := linear_to_db(music_vol) if music_vol > 0.0 else SILENT_DB
+	var sdb := linear_to_db(sfx_vol) if sfx_vol > 0.0 else Constants.SILENT_DB
+	var mdb := linear_to_db(music_vol) if music_vol > 0.0 else Constants.SILENT_DB
 	_apply_world_volumes()
 	if music != null:
 		music.volume_db = mdb

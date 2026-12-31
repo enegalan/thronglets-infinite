@@ -4,12 +4,11 @@ class_name StarterPenTune
 ## Saved to res://dev/starter_pen.json. Empty lists → TutorialPen uses procedural rings.
 
 const PATH := "res://dev/starter_pen.json"
-const VERSION := 1
 
 
 ## Empty layout shell.
 static func defaults() -> Dictionary:
-	return {"version": VERSION, "trees": [], "rocks": [], "gate": []}
+	return {"version": Constants.VERSION, "trees": [], "rocks": [], "gate": []}
 
 
 ## True when any authored list has points.
@@ -72,7 +71,7 @@ static func _point(raw: Variant) -> Vector2:
 
 static func _normalize(cfg: Dictionary) -> Dictionary:
 	var out := defaults()
-	out.version = int(cfg.get("version", VERSION))
+	out.version = int(cfg.get("version", Constants.VERSION))
 	for key in ["trees", "rocks", "gate"]:
 		var pts: Array = []
 		for p in _points_of(cfg, key):

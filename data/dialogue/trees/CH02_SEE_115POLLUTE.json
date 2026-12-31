@@ -9,12 +9,57 @@
   "nodes": {
     "n0": {
       "lines": [
-        {"who": "them", "text": "Nuestra tierra resultó dañada por desechos tóxicos."},
-        {"who": "them", "text": "Tu diccionario dice que a esto se le llama \"contaminación\"."},
-        {"who": "them", "text": "Es un peligro para nuestro progreso..."},
-        {"who": "them", "text": "¡No lo habíamos anticipado!"},
-        {"who": "them", "text": "Desarrollaremos una solución."},
-        {"who": "them", "text": "Espera."}
+        {
+          "who": "them",
+          "text": "Nuestra tierra resultó dañada por desechos tóxicos.",
+          "panel": {
+            "props": [
+              "goo"
+            ],
+            "live": false
+          }
+        },
+        {
+          "who": "them",
+          "text": "Tu diccionario dice que a esto se le llama \"contaminación\".",
+          "panel": {
+            "props": [
+              "goo"
+            ],
+            "live": false
+          }
+        },
+        {
+          "who": "them",
+          "text": "Es un peligro para nuestro progreso...",
+          "panel": {
+            "clip": "ThrongA_Sad"
+          }
+        },
+        {
+          "who": "them",
+          "text": "¡No lo habíamos anticipado!",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Desarrollaremos una solución.",
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "props": [
+              "mop"
+            ]
+          }
+        },
+        {
+          "who": "them",
+          "text": "Espera.",
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        }
       ]
     }
   }

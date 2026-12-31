@@ -10,8 +10,6 @@ const BIOMES_PATH := "res://data/biomes.json"
 static var _cache: Dictionary = {}
 ## Internal cache mtime of the last loaded lab JSON (-1 = defaults, -2 = live lab).
 static var _cache_mtime: int = -1
-## Sentinel mtime while the DevBench lab drives the cache without writing disk.
-const LIVE_MTIME := -2
 ## Last load_saved outcome: "ok", "missing", or "invalid".
 static var last_load_status := "ok"
 
@@ -93,7 +91,7 @@ static func defaults() -> Dictionary:
 				"want": 3,
 				"place_tries": 400,
 				"mid_min": 58.0,
-				"clear_span": 3,
+				"clear_span": Constants.MINE_CLEAR_SPAN,
 				"building_clear": 10.0,
 				"super_ore": 2,
 			},
@@ -181,7 +179,7 @@ static func invalidate() -> void:
 ## Pushes an in-memory cfg into the runtime cache (lab live edits before save).
 static func apply_live(cfg: Dictionary) -> void:
 	_cache = _normalize(cfg)
-	_cache_mtime = LIVE_MTIME
+	_cache_mtime = Constants.LIVE_MTIME
 
 
 ## True when a lab override file exists on disk.
@@ -208,7 +206,7 @@ static func _deep_merge(base: Variant, over: Variant) -> Variant:
 
 ## Ensures _cache holds the current lab config; returns it without copying.
 static func _ensure_cache() -> Dictionary:
-	if _cache_mtime == LIVE_MTIME and not _cache.is_empty():
+	if _cache_mtime == Constants.LIVE_MTIME and not _cache.is_empty():
 		return _cache
 	if not FileAccess.file_exists(PATH):
 		last_load_status = "missing"
@@ -239,7 +237,7 @@ static func load_saved() -> Dictionary:
 
 ## Clears a live DevBench override so unsaved edits cannot affect gameplay.
 static func clear_live() -> void:
-	if _cache_mtime != LIVE_MTIME:
+	if _cache_mtime != Constants.LIVE_MTIME:
 		return
 	invalidate()
 

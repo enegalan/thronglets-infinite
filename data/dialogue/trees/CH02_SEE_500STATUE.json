@@ -13,36 +13,48 @@
           "who": "them",
           "text": "Disfrutamos mucho de los teatros, {name}.",
           "panel": {
-            "clip": "ThrongA_Default"
-          }
+            "clip": "ThrongA_Happy",
+            "props": [
+              "theatre"
+            ]
+          },
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
         },
         {
           "who": "them",
-          "text": "Pero tenemos la necesidad de consumir una forma de arte menos efímera."
+          "text": "Pero tenemos la necesidad de consumir una forma de arte menos efímera.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          },
+          "hook": true
         },
         {
           "who": "them",
           "text": "Entonces, crearemos una escultura.",
           "panel": {
-            "clip": "ThrongA_Happy",
+            "clip": "ThrongA_Talk",
             "props": [
               "statue"
             ]
-          }
+          },
+          "hold": 3.2,
+          "tap": true
         }
       ],
       "choices": [
         {
           "label": "¡Me encantan las esculturas!",
           "next": "n_must",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "Eh... bien.",
           "next": "n_must",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -50,25 +62,34 @@
       "lines": [
         {
           "who": "them",
-          "text": "Hay que hacerlo. Lo sabemos."
+          "text": "Hay que hacerlo. Lo sabemos.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          },
+          "hook": true
         },
         {
           "who": "them",
-          "text": "Pero queremos que también participes."
+          "text": "Pero queremos que también participes.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         }
       ],
       "choices": [
         {
           "label": "No me necesitan para eso.",
           "next": "n_demand",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "¡Aquí estoy!",
           "next": "n_mat",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         }
       ]
     },
@@ -76,19 +97,33 @@
       "lines": [
         {
           "who": "them",
-          "text": "Exigimos tu opinión."
+          "text": "Exigimos tu opinión.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          },
+          "hook": true
         },
         {
           "who": "them",
-          "text": "¿Qué material debemos usar para esta creación?"
+          "text": "¿Qué material debemos usar para esta creación?",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Shrug"
+          },
+          "hook": true
         },
         {
           "who": "them",
           "text": "¿Madera o huesos?",
           "panel": {
-            "clip": "ThrongA_Talk",
+            "clip": "ThrongA_Shrug",
             "scene": "log_bone"
-          }
+          },
+          "hold": 3.2,
+          "tap": true
         }
       ],
       "choices": [
@@ -96,14 +131,12 @@
           "label": "Usemos madera, de ser posible.",
           "next": "n_wood",
           "moral": 1,
-          "mutate": "care",
           "sculpture": "wood"
         },
         {
           "label": "¡Huesos, huesos, huesos!",
           "next": "n_bones",
           "moral": -1,
-          "mutate": "numb",
           "sculpture": "bone"
         }
       ]
@@ -112,15 +145,23 @@
       "lines": [
         {
           "who": "them",
-          "text": "¿Qué material debemos usar para esta creación?"
+          "text": "¿Qué material debemos usar para esta creación?",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Shrug"
+          },
+          "hook": true
         },
         {
           "who": "them",
           "text": "¿Madera o huesos?",
           "panel": {
-            "clip": "ThrongA_Talk",
+            "clip": "ThrongA_Shrug",
             "scene": "log_bone"
-          }
+          },
+          "hold": 3.2,
+          "tap": true
         }
       ],
       "choices": [
@@ -128,14 +169,12 @@
           "label": "Usemos madera, de ser posible.",
           "next": "n_wood",
           "moral": 1,
-          "mutate": "care",
           "sculpture": "wood"
         },
         {
           "label": "¡Huesos, huesos, huesos!",
           "next": "n_bones",
           "moral": -1,
-          "mutate": "numb",
           "sculpture": "bone"
         }
       ]
@@ -144,7 +183,12 @@
       "lines": [
         {
           "who": "them",
-          "text": "Interesante elección."
+          "text": "Interesante elección.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         }
       ]
     },
@@ -152,21 +196,24 @@
       "lines": [
         {
           "who": "them",
-          "text": "Entendido."
+          "text": "Entendido.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          }
         }
       ],
       "choices": [
         {
           "label": "¡Denme ese marfil de tropeles!",
           "next": "n_pun",
-          "moral": -1,
-          "mutate": "numb"
+          "moral": -1
         },
         {
           "label": "¡Huesa suerte!",
           "next": "n_pun",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -174,21 +221,24 @@
       "lines": [
         {
           "who": "them",
-          "text": "Comprendemos lo que quieres decir."
+          "text": "Comprendemos lo que quieres decir.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          }
         }
       ],
       "choices": [
         {
           "label": "Peroné puedo evitar reírme.",
           "next": "n_cheer",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "¡Hasta los huesos!",
           "next": "n_cheer",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -196,7 +246,12 @@
       "lines": [
         {
           "who": "them",
-          "text": "Registramos tu entusiasmo."
+          "text": "Registramos tu entusiasmo.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default"
+          }
         }
       ]
     }

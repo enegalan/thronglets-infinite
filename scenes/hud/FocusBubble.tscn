@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://bg0a3fyvy485v"]
+
+[ext_resource type="Texture2D" uid="uid://dbq05405ri1ls" path="res://resources/ui/hud/speech_bubble/00.png" id="1_bubble"]
+[ext_resource type="Texture2D" uid="uid://8itu35ehewr1" path="res://resources/ui/tutorial/sign_arrow.png" id="2_arrow"]
+[ext_resource type="Theme" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bubble"]
+resource_local_to_scene = true
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 10.0
+texture = ExtResource("1_bubble")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 12.0
+
+[node name="FocusBubble" type="PanelContainer" unique_id=386367898]
+theme = ExtResource("hud_theme")
+z_index = 31
+texture_filter = 1
+offset_right = 41.0
+offset_bottom = 36.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_bubble")
+
+[node name="Row" type="HBoxContainer" parent="." unique_id=1693412049]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="Glyph" type="TextureRect" parent="Row" unique_id=1328270079]
+texture_filter = 1
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Arrow" type="TextureRect" parent="Row" unique_id=333503753]
+texture_filter = 1
+layout_mode = 2
+size_flags_vertical = 8
+offset_transform_enabled = true
+offset_transform_position = Vector2(0, -4)
+mouse_filter = 2
+texture = ExtResource("2_arrow")
+stretch_mode = 2

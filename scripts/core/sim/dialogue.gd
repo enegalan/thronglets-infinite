@@ -3,188 +3,7 @@ extends RefCounted
 
 ## Talks, gaze, ethics, voice, barks, milestones, and narrative boot hooks.
 
-# --- Thought icons ---
-## Agents within this distance of a fire think about fire (3 tiles).
-const FIRE_FEAR_R := 48.0
-## Penned check runs once every this many frames per agent (staggered by slot).
-const PENNED_CHECK_EVERY := 45
-## Probe distance in each of the 8 directions for the penned check (< one tile).
-const PENNED_PROBE := 14.0
-## Blocked probes (of 8) that count an agent as penned.
-const PENNED_MIN_BLOCKED := 6
-
-# --- Barks ---
-## Max bark bubbles on screen at once (need glyphs plus passive lines).
-const BARKS_MAX := 3
-## Max need-glyph bark bubbles on screen at once.
-const NEED_BARKS_MAX := 2
-## BARK_COOL multiplier when the agent is off screen (retries sooner).
-const BARK_OFFSCREEN_COOL_MUL := 0.5
-## Per-check bark chance for urgent thought icons.
-const BARK_CHANCE_URGENT := 0.0015
-## Per-check bark chance for non-urgent thought icons.
-const BARK_CHANCE := 0.0003
-## Bark bubble life in seconds for urgent icons.
-const BARK_LIFE_URGENT := 1.2
-## Bark bubble life in seconds for non-urgent icons.
-const BARK_LIFE := 1.4
-## Playback rate of Sing clips; a singing bark lasts one full clip.
-const SING_CLIP_FPS := 8.0
-
-# --- Passive lines (early-colony proto-language) ---
-## Min seconds between two passive lines.
-const PASSIVE_WAIT_MIN := 1.0
-## Max seconds between two passive lines.
-const PASSIVE_WAIT_MAX := 2.5
-## Seconds a passive line stays up.
-const PASSIVE_LIFE := 2.5
-## Living agents sampled when looking for a free speaker.
-const PASSIVE_PICK_TRIES := 12
-
-# --- Ambient voice ---
-## Target number of living agents sampled per voice tick.
-const VOICE_SAMPLE_N := 64
-## Clean below this makes a sampled agent count as upset.
-const VOICE_UPSET_CLEAN := 20.0
-## |dir_x| + |dir_y| below this counts as idle.
-const VOICE_IDLE_DIR := 0.01
-## |dir_x| + |dir_y| above this counts as moving fast.
-const VOICE_FAST_DIR := 0.85
-## Min seconds between ambient voice ticks.
-const VOICE_WAIT_MIN := 12.0
-## Max seconds between ambient voice ticks.
-const VOICE_WAIT_MAX := 20.0
-## Chance of the idle "prrr" voice when an idle agent was sampled.
-const VOICE_PRRR_CHANCE := 0.2
-## Fast sampled agents needed before the speed sound may play.
-const VOICE_SPEED_MIN_FAST := 10
-## Chance of the speed sound once VOICE_SPEED_MIN_FAST is exceeded.
-const VOICE_SPEED_CHANCE := 0.35
-
-# --- Naming and ethics ---
-## Max player name length in characters.
-const NAME_MAX_LEN := 24
-## Banned substrings shorter than this are ignored by the profanity filter.
-const NAME_BAN_MIN_LEN := 3
-## Symmetric clamp (-K..K) on the moral score.
-const MORAL_MAX := 5
-
-# --- Pops ---
-## Default floating pop icon life in seconds.
-const POP_LIFE := 0.55
-## Rise speed of detached pop icons (world units per second).
-const POP_RISE_SPEED := 22.0
-## Life of the gem prize badge over a factory that finished a cycle; matches the length
-## of the `show` animation in PrizeBadge.tscn.
-const PRIZE_POP_LIFE := 0.68
-
-# --- Gaze lineup ---
-## Columns in the gaze formation grid.
-const GAZE_COLS := 4
-## Rows in the gaze formation grid.
-const GAZE_ROWS := 2
-## Max agents staged for gaze (GAZE_COLS * GAZE_ROWS); also a perfect clearing score.
-const GAZE_MAX := 8
-## Center column offset of the gaze grid ((GAZE_COLS - 1) / 2).
-const GAZE_COL_CENTER := 1.5
-## Horizontal spacing between gaze columns.
-const GAZE_COL_GAP := 22.0
-## Distance of the first gaze row in front of the focus point.
-const GAZE_ROW_FRONT := 36.0
-## Spacing between gaze rows.
-const GAZE_ROW_GAP := 18.0
-## Fallback clearing seed when the view rect is unknown.
-const GAZE_DEFAULT_CENTER := Vector2(256, 256)
-## Rings in the clearing search around the view center.
-const GAZE_CLEAR_RINGS := 10
-## Rays per ring (after the center) in the clearing search.
-const GAZE_CLEAR_RAYS := 8
-## Radius step between clearing search rings.
-const GAZE_CLEAR_RING_STEP := 28.0
-## Steps walked outward from a blocked gaze grid slot.
-const GAZE_SPOT_STEPS := 24
-## Sideways offset of the left / right probes at each gaze slot step.
-const GAZE_SPOT_SIDE := 14.0
-## Horizontal drift per gaze slot step.
-const GAZE_SPOT_STEP_X := 6.0
-## Vertical drift per gaze slot step.
-const GAZE_SPOT_STEP_Y := 12.0
-## Rings in the fallback gaze spiral.
-const GAZE_SAFE_RINGS := 24
-## Rays per ring in the fallback gaze spiral.
-const GAZE_SAFE_RAYS := 8
-## Radius step between fallback gaze spiral rings.
-const GAZE_SAFE_RING_STEP := 12.0
-## Staged agents closer than this to a point mark it as taken.
-const GAZE_TAKEN_R := 12.0
-
-# --- Iso canopy cover ---
-## Iso projection half-width of one tile in screen px.
-const ISO_HALF_W := 16.0
-## Iso projection half-height of one tile in screen px.
-const ISO_HALF_H := 8.0
-## Half-width of a thronglet body rect in iso space for cover tests.
-const THRONG_BODY_HALF_W := 12.0
-## Height of a thronglet body rect in iso space for cover tests.
-const THRONG_BODY_H := 22.0
-## World distance scanned behind (-x) a gaze point for covering features.
-const COVER_SCAN_BACK_X := 80.0
-## World distance scanned behind (-y) a gaze point for covering features.
-const COVER_SCAN_BACK_Y := 48.0
-## World distance scanned in front (+x, +y) of a gaze point for covering features.
-const COVER_SCAN_FWD := 176.0
-## Canopy rect half-width in iso px for trees and buildings.
-const CANOPY_HALF_W := 32.0
-## Canopy rect height in iso px for trees and buildings.
-const CANOPY_H := 62.0
-## Canopies whose base is this far above the body (iso px) never cover it.
-const CANOPY_BASE_SLACK := 2.0
-## Half-size of the cursor tip rect for axe canopy picking.
-const CURSOR_TIP_HALF := 2.0
-## World distance scanned behind the cursor for canopy picking.
-const AXE_SCAN_BACK := 64.0
-## World distance scanned in front of the cursor for canopy picking.
-const AXE_SCAN_FWD := 96.0
-
-# --- Milestones and goals ---
-## Base population target for extrapolated milestones past the static ladder.
-const MILESTONE_EXTRA_POP_BASE := 40
-## Population added per extrapolated pop milestone.
-const MILESTONE_EXTRA_POP_STEP := 10
-## Base gem target for extrapolated milestones past the static ladder.
-const MILESTONE_EXTRA_GEM_BASE := 20
-## Gems added per extrapolated gem milestone.
-const MILESTONE_EXTRA_GEM_STEP := 25
-## Safety cap on land tiers advanced in one milestone check.
-const MILESTONE_GUARD := 64
-## Peak population that summons the tier-1 monolith.
-const MONOLITH1_PEAK := 25
-## Peak population before the first mitosis goal is considered done.
-const GOAL_FIRST_MITOSIS_PEAK := 2
-## Population goal shown before the axe unlock.
-const GOAL_POP_AXE := 6
-## Early ore deposits seeded on entering part two.
-const PART_TWO_EARLY_ORE := 6
-
-# --- Monolith ---
-## Preferred monolith x for tier 0 (offset by MONOLITH_X_STEP per tier).
-const MONOLITH_X0 := 168.0
-## Preferred monolith x spacing per tier.
-const MONOLITH_X_STEP := 78.0
-## Preferred monolith y.
-const MONOLITH_Y := 168.0
-## Fallback monolith x when the preferred spot is blocked.
-const MONOLITH_ALT_X := 256.0
-## Fallback monolith y for tier 0 (offset by MONOLITH_ALT_Y_STEP per tier).
-const MONOLITH_ALT_Y0 := 150.0
-## Fallback monolith y spacing per tier.
-const MONOLITH_ALT_Y_STEP := 20.0
-## Monolith feature hit points.
-const MONOLITH_HP := 4
-## Seconds of the monolith rise-in animation.
-const MONOLITH_SPAWN_DUR := 1.4
-## Minimum glitch effect time after touching a monolith.
-const MONOLITH_GLITCH_T := 0.75
+const GoalBook := preload("res://scripts/data/dialogue/goal_book.gd")
 
 var sim
 
@@ -192,6 +11,46 @@ var sim
 ## Stores the simulation server used for dialogue side effects.
 func _init(sim_ref) -> void:
 	sim = sim_ref
+
+
+## Advances the open talk's scene steps while a cinematic talk is playing.
+func tick(delta: float) -> void:
+	if sim.modal.is_empty() or not bool(sim.modal.get("scene", false)):
+		return
+	var phase := str(sim.modal.get("phase", ""))
+	if phase == "" or phase == "choices":
+		return
+	sim.modal["phase_t"] = float(sim.modal.get("phase_t", 0.0)) + delta
+	if bool(sim.modal.get("line_fallback", false)):
+		_scene_tick_line({"cps": Constants.DEFAULT_LINE_CPS, "dur": Constants.DEFAULT_LINE_HOLD})
+		return
+	var held := float(sim.modal.phase_t)
+	var step := _scene_step()
+	var kind := str(step.get("type", ""))
+	match kind:
+		"glitch", "frame", "console", "wait", "rise", "panel", "sign":
+			if held >= float(step.get("dur", 0.0)):
+				if kind == "sign":
+					sim.modal.erase("sign")
+					sim.modal["console_on"] = true
+				_scene_advance()
+		"clip":
+			var clip_dur := float(step.get("dur", 0.0))
+			if sim.cinematic_seq.seq_id != sim.cinematic_seq.SCENE_ID:
+				_scene_hold_clip(step)
+			if _scene_clip_moving():
+				if clip_dur <= 0.0 or held < clip_dur:
+					return
+				_scene_place_dests(step)
+				_scene_hold_clip(step)
+			if clip_dur > 0.0 and held >= clip_dur:
+				if float(sim.cinematic_seq.beat().get("dur", 0.0)) > 0.0:
+					_scene_hold_clip(step)
+				_scene_advance()
+		"line":
+			_scene_tick_line(step)
+		_:
+			_scene_advance()
 
 
 ## Whether colony progression unlocked a thought-bubble topic.
@@ -207,11 +66,11 @@ func _thought_icon(i: int) -> int:
 		for feat in sim.fires:
 			if feat.dead or int(feat.kind) != Catalog.FEAT_FIRE:
 				continue
-			if sim.spatial._dist_i(i, float(feat.x), float(feat.y)) < FIRE_FEAR_R:
+			if sim.spatial._dist_i(i, float(feat.x), float(feat.y)) < Constants.NEAR_FIRE_R:
 				return Catalog.ICON_FIRE
-	# Penned check is expensive (8 blocked probes); sample infrequently.
+	# Penned check walks 8 clear-run rays; sample infrequently.
 	sim.world_entities._ensure_agent_timers(i)
-	if posmod(sim.frame_i + i, PENNED_CHECK_EVERY) == 0:
+	if posmod(sim.frame_i + i, Constants.PENNED_CHECK_EVERY) == 0:
 		sim.penned_flag[i] = 1 if _is_penned(i) else 0
 		if sim.penned_flag[i] != 0:
 			sim.discoveries.learn("trapped")
@@ -223,18 +82,18 @@ func _thought_icon(i: int) -> int:
 	# Hidden indoors: no thought bubble while a guest of a visit building.
 	if sim.building_sim.indoors(i):
 		return -1
-	if sim.fed[i] < Catalog.NEED_HUNGRY and _thought_known("apple"):
+	if sim.fed[i] < Constants.NEED_HUNGRY and _thought_known("apple"):
 		return Catalog.ICON_APPLE
 	var in_tub = sim.link_tub[i] >= 0
 	var on_ride = sim.link_ride[i] >= 0
-	if sim.clean[i] < Catalog.NEED_SEEK and not in_tub:
+	if sim.clean[i] < Constants.NEED_SEEK and not in_tub:
 		if _thought_known("dwelling"):
 			return Catalog.ICON_DWELL
 		if _thought_known("bathtub"):
 			return Catalog.ICON_TUB
 		if _thought_known("sponge"):
 			return Catalog.ICON_SPONGE
-	if sim.amused[i] < Catalog.NEED_FUN and not on_ride:
+	if sim.amused[i] < Constants.NEED_FUN and not on_ride:
 		if _thought_known("theatre"):
 			return Catalog.ICON_THEATRE
 		if _thought_known("roundabout"):
@@ -255,9 +114,9 @@ func _thought_icon(i: int) -> int:
 	if doing == sim.ACT_WORK and (_thought_known("mine") or _thought_known("pickaxe")):
 		return Catalog.ICON_ORE
 	var content = (
-		sim.fed[i] >= Catalog.NEED_OK
-		and sim.amused[i] >= Catalog.NEED_OK
-		and sim.clean[i] >= Catalog.NEED_OK
+		sim.fed[i] >= Constants.NEED_OK
+		and sim.amused[i] >= Constants.NEED_OK
+		and sim.clean[i] >= Constants.NEED_OK
 	)
 	if content and sim.building_sim.market_has_stock():
 		return Catalog.ICON_MARKET
@@ -266,49 +125,41 @@ func _thought_icon(i: int) -> int:
 	return -1
 
 
-## Whether an agent is boxed in by blockers (drives trapped thought icon).
+## Whether an agent cannot walk a full clear run in any direction (drives trapped thought icon).
 func _is_penned(i: int) -> bool:
-	var blocked_n = 0
-	for d in [
-		Vector2(1, 0),
-		Vector2(-1, 0),
-		Vector2(0, 1),
-		Vector2(0, -1),
-		Vector2(1, 1),
-		Vector2(1, -1),
-		Vector2(-1, 1),
-		Vector2(-1, -1),
-	]:
-		if sim.collision._move_blocked(
-			sim.pos_x[i] + d.x * PENNED_PROBE, sim.pos_y[i] + d.y * PENNED_PROBE
+	for n in 8:
+		var a := float(n) * TAU * 0.125
+		if (
+			sim.collision._clear_run_at(sim.pos_x[i], sim.pos_y[i], cos(a), sin(a))
+			>= Constants.CLEAR_RUN_MAX
 		):
-			blocked_n += 1
-	return blocked_n >= PENNED_MIN_BLOCKED
+			return false
+	return true
 
 
 ## Rare world bark when urgent thought icons pass caps, cooldown, and visibility.
 func _maybe_bark(i: int) -> void:
-	if sim.barks.size() >= BARKS_MAX or _need_bark_count() >= NEED_BARKS_MAX:
-		sim.bark_cool[i] = Catalog.BARK_COOL
+	if sim.barks.size() >= Constants.BARKS_MAX or _need_bark_count() >= Constants.NEED_BARKS_MAX:
+		sim.bark_cool[i] = Constants.BARK_COOL
 		return
 	if sim.building_sim.indoors(i):
-		sim.bark_cool[i] = Catalog.BARK_COOL
+		sim.bark_cool[i] = Constants.BARK_COOL
 		return
 	if (
 		sim.view_rect.size != Vector2.ZERO
 		and not sim.view_rect.has_point(Vector2(sim.pos_x[i], sim.pos_y[i]))
 	):
-		sim.bark_cool[i] = Catalog.BARK_COOL * BARK_OFFSCREEN_COOL_MUL
+		sim.bark_cool[i] = Constants.BARK_COOL * Constants.BARK_OFFSCREEN_COOL_MUL
 		return
 	for bark in sim.barks:
 		if int(bark.id) == i:
-			sim.bark_cool[i] = Catalog.BARK_COOL
+			sim.bark_cool[i] = Constants.BARK_COOL
 			return
 	var icon = _thought_icon(i)
 	if icon < 0:
-		sim.bark_cool[i] = Catalog.BARK_COOL
+		sim.bark_cool[i] = Constants.BARK_COOL
 		return
-	sim.bark_cool[i] = Catalog.BARK_COOL
+	sim.bark_cool[i] = Constants.BARK_COOL
 	var urgent = (
 		icon == Catalog.ICON_FIRE
 		or icon == Catalog.ICON_APPLE
@@ -322,17 +173,17 @@ func _maybe_bark(i: int) -> void:
 		or icon == Catalog.ICON_THEATRE
 	)
 	if urgent:
-		if randf() > BARK_CHANCE_URGENT:
+		if randf() > Constants.BARK_CHANCE_URGENT:
 			return
-	elif randf() > BARK_CHANCE:
+	elif randf() > Constants.BARK_CHANCE:
 		return
 	var sing = ""
-	var life = BARK_LIFE_URGENT if urgent else BARK_LIFE
-	if bark_can_sing(i) and not ThrongClips.BARK_SING.is_empty():
-		sing = str(ThrongClips.BARK_SING[randi() % ThrongClips.BARK_SING.size()])
+	var life = Constants.BARK_LIFE_URGENT if urgent else Constants.BARK_LIFE
+	if bark_can_sing(i) and not Constants.BARK_SING.is_empty():
+		sing = str(Constants.BARK_SING[randi() % Constants.BARK_SING.size()])
 		# Hold still for exactly one playthrough of the picked Sing clip @ 8fps.
 		var frames_n = maxi(ThrongClips.frame_count(sing), 1)
-		life = float(frames_n) / SING_CLIP_FPS
+		life = float(frames_n) / Constants.CLIP_FPS
 		sim.dir_x[i] = 0.0
 		sim.dir_y[i] = 0.0
 		if i < sim.seek_t.size():
@@ -364,15 +215,24 @@ func _need_bark_count() -> int:
 	return n
 
 
+## Passive lines currently up.
+func _passive_bark_count() -> int:
+	var n := 0
+	for bark in sim.barks:
+		if str(bark.get("text", "")) != "":
+			n += 1
+	return n
+
+
 ## Early-colony stage choosing the passive line pool (index into PASSIVE_ROWS), or -1 when silent.
 func passive_stage() -> int:
 	if sim.sandbox_mode or sim.part_two or sim.tutorial.active():
 		return -1
-	if sim.peak < GOAL_FIRST_MITOSIS_PEAK:
+	if sim.peak < Constants.GOAL_FIRST_MITOSIS_PEAK:
 		return -1
-	if not bool(sim.unlocks.get("axe", false)):
+	if not bool(sim.unlocks.get("hammer", false)):
 		return 0
-	if not sim.building_sim._has_building(Catalog.BLD_ROUND):
+	if not bool(sim.unlocks.get("axe", false)):
 		return 1
 	return 2
 
@@ -384,9 +244,15 @@ func _tick_passive(delta: float) -> void:
 	sim.passive_wait = maxf(0.0, sim.passive_wait - delta)
 	if sim.passive_wait > 0.0:
 		return
-	sim.passive_wait = randf_range(PASSIVE_WAIT_MIN, PASSIVE_WAIT_MAX)
 	var stage := passive_stage()
-	if stage < 0 or sim.barks.size() >= BARKS_MAX:
+	if stage < 0:
+		return
+	var wait: Vector2 = Constants.PASSIVE_WAIT[stage]
+	sim.passive_wait = randf_range(wait.x, wait.y)
+	if (
+		sim.barks.size() >= Constants.BARKS_MAX
+		or _passive_bark_count() >= int(Constants.PASSIVE_LINES_MAX[stage])
+	):
 		return
 	var text := _pick_passive_line(stage)
 	var i := _pick_passive_speaker()
@@ -400,8 +266,8 @@ func _tick_passive(delta: float) -> void:
 				"id": i,
 				"icon": -1,
 				"text": text,
-				"t": PASSIVE_LIFE,
-				"life": PASSIVE_LIFE,
+				"t": Constants.PASSIVE_LIFE,
+				"life": Constants.PASSIVE_LIFE,
 				"x": sim.pos_x[i],
 				"y": sim.pos_y[i],
 				"sing": "",
@@ -416,7 +282,7 @@ func _pick_passive_line(stage: int) -> String:
 	for bark in sim.barks:
 		shown[str(bark.get("text", ""))] = true
 	var free: Array = []
-	for row in Catalog.PASSIVE_ROWS[stage]:
+	for row in Constants.PASSIVE_ROWS[stage]:
 		var text := LineBook.row(Catalog.PASSIVE_TABLE, int(row))
 		if text != "" and not shown.has(text):
 			free.append(text)
@@ -430,7 +296,7 @@ func _pick_passive_speaker() -> int:
 	var n = sim.living_ids.size()
 	if n <= 0:
 		return -1
-	for _k in PASSIVE_PICK_TRIES:
+	for _k in Constants.PASSIVE_PICK_TRIES:
 		var i = int(sim.living_ids[randi() % n])
 		if not bark_can_sing(i) or not bark_of(i).is_empty() or sim.tutorial.holds(i):
 			continue
@@ -496,28 +362,28 @@ func _tick_voice(delta: float) -> void:
 	var fast = 0
 	var n = sim.living_ids.size()
 	# Sample the living list — never scan slot_count (can be 120k).
-	var step = maxi(1, n / VOICE_SAMPLE_N)
+	var step = maxi(1, n / Constants.VOICE_SAMPLE_N)
 	var start = posmod(sim.frame_i, step)
 	for k in range(start, n, step):
 		var i = int(sim.living_ids[k])
 		if i < 0 or i >= sim.slot_count or sim.state[i] != Catalog.ST_LIVING:
 			continue
-		if sim.fed[i] < Catalog.NEED_HUNGRY or sim.clean[i] < VOICE_UPSET_CLEAN:
+		if sim.fed[i] < Constants.NEED_HUNGRY or sim.clean[i] < Constants.VOICE_UPSET_CLEAN:
 			upset = i
 		elif int(sim.act[i]) == sim.ACT_PLAY:
 			sing = i
-		elif absf(sim.dir_x[i]) + absf(sim.dir_y[i]) < VOICE_IDLE_DIR:
+		elif absf(sim.dir_x[i]) + absf(sim.dir_y[i]) < Constants.VOICE_IDLE_DIR:
 			idle = i
-		if absf(sim.dir_x[i]) + absf(sim.dir_y[i]) > VOICE_FAST_DIR:
+		if absf(sim.dir_x[i]) + absf(sim.dir_y[i]) > Constants.VOICE_FAST_DIR:
 			fast += 1
-	sim.voice_wait = randf_range(VOICE_WAIT_MIN, VOICE_WAIT_MAX)
+	sim.voice_wait = randf_range(Constants.VOICE_WAIT_MIN, Constants.VOICE_WAIT_MAX)
 	if upset >= 0:
 		ThrongSfx.upset(sim)
 	elif sing >= 0:
 		ThrongSfx.sing(sim)
-	elif idle >= 0 and randf() < VOICE_PRRR_CHANCE:
+	elif idle >= 0 and randf() < Constants.VOICE_PRRR_CHANCE:
 		ThrongSfx.prrr(sim)
-	if fast > VOICE_SPEED_MIN_FAST and randf() < VOICE_SPEED_CHANCE:
+	if fast > Constants.VOICE_SPEED_MIN_FAST and randf() < Constants.VOICE_SPEED_CHANCE:
 		sim.sfx_queue.append("speed")
 
 
@@ -591,11 +457,11 @@ func submit_name(raw: String) -> void:
 	sim.modal["draft"] = called
 	var notice = ""
 	if called == "":
-		notice = LineBook.row("SYS.NOTIFICATIONS", 54)
+		notice = LineBook.row("SYS.NOTIFICATIONS", 0)
 	elif not _name_chars_ok(called):
-		notice = LineBook.row("SYS.MENUS", 27)
+		notice = LineBook.row("SYS.MENUS", 4)
 	elif _name_banned(called):
-		notice = LineBook.row("SYS.MENUS", 23)
+		notice = LineBook.row("SYS.MENUS", 3)
 	if notice != "":
 		sim.modal["log"] = ["> " + LineBook.row("SYS.PLAYERINPUT", 0), "> " + notice]
 		sim.modal["seq"] = int(sim.modal.get("seq", 1)) + 1
@@ -638,7 +504,7 @@ func _choose_name(index: int) -> void:
 ## Charset and length rules for an acceptable player display name.
 func _name_chars_ok(called: String) -> bool:
 	_ensure_name_rules()
-	if sim._name_chars == "" or called.length() > NAME_MAX_LEN:
+	if sim._name_chars == "" or called.length() > Constants.NAME_MAX_LEN:
 		return false
 	for i in called.length():
 		if not sim._name_chars.contains(called[i]):
@@ -651,7 +517,7 @@ func _name_banned(called: String) -> bool:
 	_ensure_name_rules()
 	var flat = _flat_name(called)
 	for ban in sim._name_bans:
-		if ban.length() >= NAME_BAN_MIN_LEN and flat.contains(ban):
+		if ban.length() >= Constants.NAME_BAN_MIN_LEN and flat.contains(ban):
 			return true
 	return false
 
@@ -677,7 +543,7 @@ func _ensure_name_rules() -> void:
 	if bans != null:
 		while not bans.eof_reached():
 			var line = _flat_name(bans.get_line())
-			if line.length() >= NAME_BAN_MIN_LEN:
+			if line.length() >= Constants.NAME_BAN_MIN_LEN:
 				sim._name_bans.append(line)
 	var chars = FileAccess.open("res://data/dialogue/name_chars.txt", FileAccess.READ)
 	if chars != null:
@@ -694,13 +560,22 @@ func choose(index: int) -> void:
 	if sim.modal.has("lines"):
 		_advance_lines()
 		return
+	if bool(sim.modal.get("waiting_tap", false)):
+		_scene_finish_current_line(_scene_step())
+		return
 	var event = str(sim.modal.event)
-	if not Catalog.GAZE.has(event):
+	if not Constants.GAZE.has(event):
 		return
 	var action: Dictionary = sim.modal.action if sim.modal.action is Dictionary else {}
-	var gaze: Dictionary = Catalog.GAZE[event]
+	var gaze: Dictionary = Constants.GAZE[event]
 	if sim.modal.has("ack"):
 		_close_tree(event, int(sim.modal.ack), str(sim.modal.get("ack_label", "")), action, gaze)
+		return
+	if (
+		bool(sim.modal.get("scene", false))
+		and str(sim.modal.get("phase", "")) != ""
+		and str(sim.modal.get("phase", "")) != "choices"
+	):
 		return
 	if not sim.modal.has("node") or str(sim.modal.get("tree", "")) == "":
 		var opened: Dictionary = DialogueBook.open_session(event)
@@ -723,24 +598,41 @@ func choose(index: int) -> void:
 	var choices: Array = DialogueBook.choices_of(session)
 	if index < 0 or index >= choices.size():
 		return
+	var prev_log: Array = []
+	if sim.modal.log is Array:
+		prev_log = (sim.modal.log as Array).duplicate()
+	var prev_node := str(sim.modal.get("node", ""))
 	var step: Dictionary = DialogueBook.advance(session, index)
 	var edge: Dictionary = step.edge if step.edge is Dictionary else {}
 	sim.modal["log"] = step.session.log
 	sim.modal["node"] = step.session.node
 	sim.modal["seq"] = step.session.seq
 	sim.sfx_queue.append("ui")
+	var pace_scene := bool(sim.modal.get("scene", false)) and str(sim.modal.get("phase", "")) != ""
 	var learn_id := str(edge.get("learn", ""))
 	if learn_id != "":
 		sim.discoveries.learn(learn_id)
 	var now := Time.get_ticks_msec()
-	var waited := float(now - int(sim.modal.get("asked_ms", now))) / 1000.0
+	var waited := 0.0
+	if sim.modal.has("asked_ms"):
+		waited = float(now - int(sim.modal.asked_ms)) / 1000.0
 	sim.discoveries.answered(int(edge.get("moral", 0)), waited)
-	sim.modal["asked_ms"] = now
+	sim.modal.erase("asked_ms")
 	_apply_moral_edge(edge)
 	var material := str(edge.get("sculpture", ""))
 	if material != "":
 		sim.sculpture_material = material
+	if pace_scene:
+		# Set scene_end before pacing: a last choice with no new lines finishes in
+		# _scene_pace_log, and that finish must see the end flag or the talk stays open.
+		if bool(step.done):
+			sim.modal["scene_end"] = index
+			sim.modal["scene_end_label"] = str(edge.get("label", ""))
+			sim.modal["scene_end_node"] = str(step.session.node)
+		_scene_pace_log(prev_log, index, prev_node)
+		return
 	if not bool(step.done):
+		_mark_asked()
 		return
 	var label = str(edge.get("label", ""))
 	if str(step.session.node) != "":
@@ -767,7 +659,16 @@ func load_data(data: Dictionary) -> void:
 	sim.modal = data.duplicate(true)
 	sim.frozen = true
 	_clear_action_motion()
-	_line_up_gaze()
+	if bool(sim.modal.get("scene", false)):
+		_restage_scene_cast()
+		var pose: Variant = sim.modal.get("scene_pose", {})
+		if pose is Dictionary and not (pose as Dictionary).is_empty():
+			_apply_scene_pose(pose)
+		sim.modal.erase("scene_pose")
+	else:
+		_line_up_gaze()
+	if _talk_choices_ready():
+		_mark_asked()
 
 
 ## Ends a tree talk answered with choice [param index]: records the answer, closes the
@@ -779,6 +680,7 @@ func _close_tree(
 	sim.talked_trees[str(sim.modal.tree)] = true
 	sim.modal = {}
 	sim.frozen = false
+	_clear_scene_clip()
 	_restore_gaze()
 	var allow: Array = gaze.get("allow", [])
 	if allow.has(index) and not action.is_empty():
@@ -810,7 +712,7 @@ func _pop(
 	icon: int,
 	sprite_scale: float = 1.0,
 	throng_id: int = -1,
-	life: float = POP_LIFE,
+	life: float = Constants.POP_LIFE,
 	kind: String = ""
 ) -> void:
 	(
@@ -834,7 +736,7 @@ func _pop(
 
 ## Shows a `+[param amount]` gem prize badge, fixed at world point ([param x], [param y]).
 func _pop_prize(x: float, y: float, amount: int) -> void:
-	_pop(x, y, Catalog.ICON_GEM, 1.0, -1, PRIZE_POP_LIFE, "prize")
+	_pop(x, y, Catalog.ICON_GEM, 1.0, -1, Constants.PRIZE_POP_LIFE, "prize")
 	sim.pops[sim.pops.size() - 1]["amount"] = amount
 
 
@@ -847,7 +749,7 @@ func _tick_pops(dt: float, age: bool = true) -> void:
 		if age:
 			pop.t = float(pop.t) - dt
 			if throng_id < 0 and not str(pop.get("kind", "")) in ["deflesh", "prize"]:
-				pop.lift = float(pop.lift) + POP_RISE_SPEED * dt
+				pop.lift = float(pop.lift) + Constants.POP_RISE_SPEED * dt
 		if (
 			float(pop.t) <= 0.0
 			or (
@@ -879,7 +781,15 @@ func _enter_game_over() -> void:
 	sim.gaze_queue.clear()
 	sim.unlock_cards.clear()
 	sim.player_tools.cancel_hold()
-	sim.notes.append("EL ULTIMO MULTI HA MUERTO.")
+
+
+## Clears the wipe lock and drops a recover egg; the island stays as it is.
+func _recover_from_game_over() -> void:
+	if not sim.game_over:
+		return
+	sim.game_over = false
+	sim.paused = false
+	sim.world_entities._spawn_recover_egg()
 
 
 ## Ethics confirm path: sandbox runs tools immediately; campaign may open gaze dialogue first.
@@ -889,13 +799,12 @@ func _confirm(event: String, action: Dictionary) -> void:
 		if not action.is_empty():
 			sim.world_entities._apply_action(action)
 		return
-	if not Catalog.GAZE.has(event):
+	if not Constants.GAZE.has(event):
 		return
 	var prev = _ethics_choice(event)
-	var allow: Array = Catalog.GAZE[event].allow
+	var allow: Array = Constants.GAZE[event].allow
 	if prev != -1 and allow.has(prev):
 		sim.world_entities._apply_action(action)
-		sim.notes.append("EL THRONG LO HA NOTADO.")
 		return
 	_queue_talk(event, action)
 
@@ -909,7 +818,7 @@ func _reflect(event: String) -> void:
 
 ## Serializes gaze events into pending talk, avoiding duplicate modals for the same event.
 func _queue_talk(event: String, action: Dictionary) -> void:
-	if sim.sandbox_mode or sim.game_over or not Catalog.GAZE.has(event):
+	if sim.sandbox_mode or sim.game_over or not Constants.GAZE.has(event):
 		return
 	if _ethics_choice(event) != -1 and action.is_empty():
 		return
@@ -948,7 +857,7 @@ func _open_next_talk() -> void:
 
 ## Delays opening a talk modal by TALK_OPEN_DELAY unless testing skips the wait.
 func _schedule_talk(event: String, action: Dictionary) -> void:
-	var wait = 0.0 if sim.testing else sim.TALK_OPEN_DELAY
+	var wait = 0.0 if sim.testing else Constants.TALK_OPEN_DELAY
 	if wait <= 0.0:
 		_open_talk_modal(event, action)
 		return
@@ -983,7 +892,7 @@ func _set_line_panel(at: int) -> void:
 		sim.modal["panel"] = (cue as Dictionary).duplicate(true)
 
 
-## Steps through non-branching LineBook gaze scripts and applies ethics on the final line.
+## Steps through non-branching talk lines and applies ethics on the final line.
 func _advance_lines() -> void:
 	var lines: Array = sim.modal.get("lines", [])
 	var at = int(sim.modal.get("line", 0)) + 1
@@ -1002,8 +911,9 @@ func _advance_lines() -> void:
 	_set_ethics(event, 0, label)
 	sim.modal = {}
 	sim.frozen = false
+	_clear_scene_clip()
 	_restore_gaze()
-	var allow: Array = Catalog.GAZE[event].get("allow", [])
+	var allow: Array = Constants.GAZE[event].get("allow", [])
 	if allow.has(0) and not action.is_empty():
 		sim.world_entities._apply_action(action)
 	_open_next_talk()
@@ -1011,7 +921,7 @@ func _advance_lines() -> void:
 
 ## Chooses dialogue tree, line script, or confirm tree for an event and enters gaze layout.
 func _open_talk_modal(event: String, action: Dictionary, tree_override: String = "") -> void:
-	var gaze: Dictionary = Catalog.GAZE.get(event, {})
+	var gaze: Dictionary = Constants.GAZE.get(event, {})
 	var confirm = str(gaze.get("kind", "")) == "confirm" or tree_override.begins_with("confirm")
 	var opened: Dictionary = {}
 	if tree_override != "":
@@ -1021,11 +931,15 @@ func _open_talk_modal(event: String, action: Dictionary, tree_override: String =
 	if not opened.is_empty() and not DialogueBook.choices_of(opened).is_empty():
 		_open_tree_modal(event, action, opened)
 		return
+	if (
+		not opened.is_empty()
+		and not sim.testing
+		and (CinematicLabTune.is_talk_scene(event) or CinematicLabTune.force_scene)
+	):
+		_open_tree_modal(event, action, opened)
+		return
 	if not confirm:
-		# A talk with no choices plays its tree's lines; the table rows are the fallback.
 		var lines: Array = DialogueBook.lines_of(opened) if not opened.is_empty() else []
-		if lines.is_empty():
-			lines = LineBook.lines_for(event)
 		if not lines.is_empty():
 			var panels: Array = DialogueBook.line_panels_of(opened) if not opened.is_empty() else []
 			sim.modal = {
@@ -1061,9 +975,766 @@ func _open_tree_modal(event: String, action: Dictionary, opened: Dictionary) -> 
 		"node": opened.node,
 		"log": opened.log,
 		"seq": opened.seq,
-		"asked_ms": Time.get_ticks_msec(),
 	}
+	if not sim.testing and (CinematicLabTune.is_talk_scene(event) or CinematicLabTune.force_scene):
+		_begin_scene(event, opened.log if opened.log is Array else [])
+		return
 	_begin_gaze()
+	_mark_asked()
+
+
+## Starts the hesitate clock now that the current choices can be picked.
+func _mark_asked() -> void:
+	if sim.modal.is_empty():
+		return
+	sim.modal["asked_ms"] = Time.get_ticks_msec()
+
+
+## True when the open talk is waiting on a player choice.
+func _talk_choices_ready() -> bool:
+	if sim.modal.is_empty() or sim.modal.has("ack") or sim.modal.has("lines"):
+		return false
+	if str(sim.modal.get("tree", "")) == "":
+		return false
+	if bool(sim.modal.get("scene", false)):
+		return str(sim.modal.get("phase", "")) == "choices"
+	return true
+
+
+## Starts a story talk cinematic from the scene's typed steps.
+func _begin_scene(event: String, rows: Array) -> void:
+	var steps: Array = CinematicLabTune.play_steps(event)
+	sim.modal["scene"] = true
+	sim.modal["steps"] = steps
+	sim.modal["step_i"] = 0
+	sim.modal["log"] = []
+	sim.modal["pending"] = rows.duplicate()
+	sim.modal["seq"] = 1
+	sim.modal["frame_on"] = false
+	sim.modal["console_on"] = false
+	sim.frozen = true
+	_clear_scene_clip()
+	_clear_action_motion()
+	var cast_n := CinematicLabTune.scene_cast(event)
+	var subject_i := CinematicLabTune.scene_subject(event)
+	var cast_ids: Array = _stage_cast(cast_n)
+	cast_ids.sort()
+	sim.modal["cast_ids"] = cast_ids
+	var subject := -1
+	if subject_i >= 0 and subject_i < cast_ids.size():
+		subject = int(cast_ids[subject_i])
+	sim.modal["frame_subject"] = subject
+	var frame_at := _talk_frame_at(event)
+	if frame_at != Vector2.INF:
+		sim.modal["frame_at"] = frame_at
+		var span := float(Constants.TILE * 16)
+		sim.spatial.explore_rect(
+			Rect2(frame_at - Vector2(span, span), Vector2(span * 2.0, span * 2.0))
+		)
+	_fit_scene_stage(event, subject)
+	sim.sfx_queue.append("talk")
+	_scene_enter()
+
+
+## Current scene step, or empty when the list is done.
+func _scene_step() -> Dictionary:
+	var steps: Array = sim.modal.steps if sim.modal.get("steps", []) is Array else []
+	var i := int(sim.modal.get("step_i", 0))
+	if i < 0 or i >= steps.size() or typeof(steps[i]) != TYPE_DICTIONARY:
+		return {}
+	return steps[i]
+
+
+## Enters the current step: sets phase flags and starts its effect.
+func _scene_enter() -> void:
+	sim.modal["phase_t"] = 0.0
+	var step := _scene_step()
+	var kind := str(step.get("type", ""))
+	if kind == "":
+		if _scene_pending().is_empty():
+			_scene_finish_lines()
+			return
+		_scene_jump_node_line()
+		if str(_scene_step().get("type", "")) == "line":
+			_scene_show_next_line()
+		else:
+			_scene_finish_lines()
+		return
+	match kind:
+		"glitch":
+			sim.glitch_t = float(step.get("force", 0.9))
+			sim.modal["phase"] = (
+				"console_glitch"
+				if bool(sim.modal.get("console_on", false)) or _scene_past_clips()
+				else "glitch"
+			)
+		"frame":
+			sim.modal["frame_on"] = bool(step.get("on", true))
+			sim.modal["phase"] = "frame"
+		"panel":
+			var panel_up := bool(step.get("on", true))
+			sim.modal["panel_on"] = panel_up
+			sim.modal["frame_on"] = false
+			sim.modal["phase"] = "panel"
+			if not panel_up:
+				sim.modal.erase("panel")
+			else:
+				var cue := {}
+				for key in ["clip", "scene", "one_by_one", "shown", "live", "props", "layout"]:
+					if step.has(key):
+						cue[key] = step[key]
+				if cue.is_empty():
+					sim.modal.erase("panel")
+				else:
+					sim.modal["panel"] = cue
+		"sign":
+			sim.modal["console_on"] = true
+			sim.modal["sign"] = str(step.get("text", "")).strip_edges()
+			sim.modal["phase"] = "sign"
+		"console":
+			sim.modal["console_on"] = bool(step.get("on", true))
+			sim.modal["phase"] = "console"
+			if float(step.get("dur", 0.0)) <= 0.0:
+				_scene_advance()
+		"line":
+			sim.modal["console_on"] = true
+			_scene_show_next_line()
+		"choices":
+			sim.modal["console_on"] = true
+			sim.modal.erase("choice_hook")
+			_scene_finish_lines()
+		"choice":
+			sim.modal["console_on"] = true
+			_scene_enter_choice(step)
+		"wait":
+			sim.modal["phase"] = "wait"
+		"rise":
+			sim.modal["phase"] = "rise"
+			_begin_monolith_rise()
+		"clip":
+			sim.modal["phase"] = "clip"
+			_scene_play_clip(step)
+			if float(step.get("dur", 0.0)) <= 0.0:
+				_scene_advance()
+		_:
+			_scene_advance()
+
+
+## True when a clip step has already played, so a later glitch is the console glitch.
+func _scene_past_clips() -> bool:
+	var steps: Array = sim.modal.steps if sim.modal.get("steps", []) is Array else []
+	var i := int(sim.modal.get("step_i", 0))
+	for n in i:
+		if typeof(steps[n]) != TYPE_DICTIONARY:
+			continue
+		if str(steps[n].get("type", "")) == "clip":
+			return true
+	return false
+
+
+## Starts the clip beat of the current talk step.
+func _scene_play_clip(step: Dictionary) -> void:
+	sim.cinematic_seq.start_inline([_scene_resolve_clip(step)], -1)
+
+
+## Keeps [param step] playing after its timed beat ends.
+func _scene_hold_clip(step: Dictionary) -> void:
+	var held_clip: Dictionary = _scene_resolve_clip(step)
+	held_clip["dur"] = 0.0
+	sim.cinematic_seq.start_inline([held_clip], -1)
+
+
+## Maps cast-index clip tracks onto staged slot ids and turns dest into a walk move.
+func _scene_resolve_clip(step: Dictionary) -> Dictionary:
+	var beat: Dictionary = step.duplicate(true)
+	var cast_ids: Array = sim.modal.cast_ids if sim.modal.get("cast_ids", []) is Array else []
+	var tracks_raw: Variant = beat.get("tracks", [])
+	var tracks: Array = []
+	if typeof(tracks_raw) == TYPE_ARRAY:
+		for item in tracks_raw:
+			if typeof(item) == TYPE_DICTIONARY:
+				tracks.append(item)
+	if tracks.is_empty() and not cast_ids.is_empty():
+		var clip := str(beat.get("clip", "ThrongA_Default"))
+		for i in cast_ids.size():
+			tracks.append({"who": i, "clip": clip})
+	if not tracks.is_empty():
+		var resolved: Array = []
+		for item in tracks:
+			if typeof(item) != TYPE_DICTIONARY:
+				continue
+			var track: Dictionary = item.duplicate(true)
+			var idx := int(track.get("who", 0))
+			if idx >= 0 and idx < cast_ids.size():
+				var slot := int(cast_ids[idx])
+				track["who"] = slot
+				_scene_bind_dest(track, slot)
+				resolved.append(track)
+		beat["tracks"] = resolved
+		if not resolved.is_empty():
+			beat["clip"] = str(resolved[0].get("clip", beat.get("clip", "ThrongA_Default")))
+			beat["who"] = resolved[0].get("who", 0)
+		return beat
+	return beat
+
+
+## Holdable world point for a dest offset, snapping inland when the authored spot is water.
+func _scene_dest_goal(origin: Vector2, dest: Vector2) -> Vector2:
+	var goal := origin + dest
+	if sim.collision._tile_holds(goal.x, goal.y):
+		return goal
+	for ring in Constants.SCENE_FIT_RINGS:
+		var rays := 1 if ring == 0 else Constants.SCENE_FIT_RAYS
+		for corner in rays:
+			var ang := float(corner) * TAU / float(maxi(rays, 1))
+			var at := (
+				goal + Vector2(cos(ang), sin(ang)) * float(ring) * Constants.SCENE_FIT_RING_STEP
+			)
+			if sim.collision._tile_holds(at.x, at.y):
+				return at
+	return goal
+
+
+## World origin clip dests offset from: the boxed point, or the staged subject.
+func _scene_dest_origin() -> Vector2:
+	var framed: Variant = sim.modal.get("frame_at", Vector2.INF)
+	if framed is Vector2 and framed != Vector2.INF:
+		return framed
+	var subject := int(sim.modal.get("frame_subject", -1))
+	if subject >= 0 and subject < sim.slot_count:
+		return Vector2(sim.pos_x[subject], sim.pos_y[subject])
+	return Vector2.ZERO
+
+
+## Moves the subject onto land that can hold every dest of [param event].
+func _fit_scene_stage(event: String, subject: int) -> void:
+	if sim.modal.has("frame_at"):
+		var framed: Variant = sim.modal.get("frame_at")
+		if framed is Vector2:
+			_explore_scene_origin(framed)
+			return
+	if subject < 0 or subject >= sim.slot_count:
+		return
+	var dests := _scene_dest_offs(event)
+	var origin := Vector2(sim.pos_x[subject], sim.pos_y[subject])
+	if _scene_origin_ok(origin, dests):
+		_explore_scene_origin(origin)
+		return
+	var fitted := _scene_fit_origin(origin, dests)
+	if fitted == Vector2.INF:
+		_explore_scene_origin(origin)
+		return
+	sim.pos_x[subject] = fitted.x
+	sim.pos_y[subject] = fitted.y
+	sim.spatial._hash_relocate(subject)
+	_explore_scene_origin(fitted)
+
+
+## Dest offsets authored on [param event], including the subject origin.
+func _scene_dest_offs(event: String) -> Array[Vector2]:
+	var offs: Array[Vector2] = [Vector2.ZERO]
+	var seen := {"0.0,0.0": true}
+	for step in CinematicLabTune.play_steps(event):
+		if typeof(step) != TYPE_DICTIONARY:
+			continue
+		var tracks_raw: Variant = step.get("tracks", [])
+		if typeof(tracks_raw) != TYPE_ARRAY:
+			continue
+		for item in tracks_raw:
+			if typeof(item) != TYPE_DICTIONARY:
+				continue
+			var dest_raw: Variant = item.get("dest")
+			if typeof(dest_raw) != TYPE_ARRAY or (dest_raw as Array).size() < 2:
+				continue
+			var dest := Vector2(float(dest_raw[0]), float(dest_raw[1]))
+			var key := "%s,%s" % [dest.x, dest.y]
+			if seen.has(key):
+				continue
+			seen[key] = true
+			offs.append(dest)
+	return offs
+
+
+## True when [param origin] and every dest sit on inland, unblocked ground.
+func _scene_origin_ok(origin: Vector2, dests: Array[Vector2]) -> bool:
+	for dest in dests:
+		var at := origin + dest
+		if not sim.collision._land_inland(at.x, at.y) or sim.collision._blocked(at.x, at.y):
+			return false
+	return true
+
+
+## Nearest origin to [param seed] whose dests fit on land, or INF.
+func _scene_fit_origin(seed: Vector2, dests: Array[Vector2]) -> Vector2:
+	for ring in Constants.SCENE_FIT_RINGS:
+		var rays := 1 if ring == 0 else Constants.SCENE_FIT_RAYS
+		for corner in rays:
+			var ang := float(corner) * TAU / float(maxi(rays, 1))
+			var at := (
+				seed + Vector2(cos(ang), sin(ang)) * float(ring) * Constants.SCENE_FIT_RING_STEP
+			)
+			if _scene_origin_ok(at, dests):
+				return at
+	return Vector2.INF
+
+
+## Reveals the chunk under the talk origin so the wood frame can paint it.
+func _explore_scene_origin(origin: Vector2) -> void:
+	var span := float(Constants.TILE * 16)
+	sim.spatial.explore_rect(Rect2(origin - Vector2(span, span), Vector2(span * 2.0, span * 2.0)))
+
+
+## Snapshot of live scene positions and homes, taken before a save restores homes.
+func _scene_pose() -> Dictionary:
+	var ids: Array = []
+	var xs: Array = []
+	var ys: Array = []
+	var dx: Array = []
+	var dy: Array = []
+	for key in sim.gaze_home.keys():
+		var i := int(key)
+		if i < 0 or i >= sim.slot_count:
+			continue
+		ids.append(i)
+		xs.append(sim.pos_x[i])
+		ys.append(sim.pos_y[i])
+		dx.append(sim.dir_x[i])
+		dy.append(sim.dir_y[i])
+	return {"ids": ids, "x": xs, "y": ys, "dx": dx, "dy": dy, "home": sim.gaze_home.duplicate()}
+
+
+## Puts a scene talk back on the pose captured by [method _scene_pose].
+func _apply_scene_pose(pose: Dictionary) -> void:
+	if pose.is_empty():
+		return
+	var ids: Array = pose.get("ids", [])
+	var xs: Array = pose.get("x", [])
+	var ys: Array = pose.get("y", [])
+	var dx: Array = pose.get("dx", [])
+	var dy: Array = pose.get("dy", [])
+	for n in ids.size():
+		var i := int(ids[n])
+		if i < 0 or i >= sim.slot_count:
+			continue
+		sim.pos_x[i] = float(xs[n])
+		sim.pos_y[i] = float(ys[n])
+		sim.dir_x[i] = float(dx[n])
+		sim.dir_y[i] = float(dy[n])
+		sim.spatial._hash_relocate(i)
+	var home: Variant = pose.get("home", {})
+	sim.gaze_home = home.duplicate() if home is Dictionary else {}
+	_tick_barks(0.0, false)
+
+
+## Rebuilds gaze_home for a restored scene talk without moving the cast.
+func _restage_scene_cast() -> void:
+	_restore_gaze()
+	var ids: Array = sim.modal.cast_ids if sim.modal.get("cast_ids", []) is Array else []
+	if ids.is_empty():
+		_stage_cast(CinematicLabTune.scene_cast(str(sim.modal.get("event", ""))))
+		return
+	for raw in ids:
+		var i := int(raw)
+		if i < 0 or i >= sim.slot_count or sim.state[i] != Catalog.ST_LIVING:
+			continue
+		sim.gaze_home[i] = Vector2(sim.pos_x[i], sim.pos_y[i])
+		sim.dir_x[i] = 0.0
+		sim.dir_y[i] = 1.0
+	_tick_barks(0.0, false)
+
+
+## Converts dest (offset from the subject) into a walk move.
+func _scene_bind_dest(track: Dictionary, slot: int) -> void:
+	if not track.has("dest"):
+		return
+	var dest_raw: Variant = track.get("dest")
+	if typeof(dest_raw) != TYPE_ARRAY or (dest_raw as Array).size() < 2:
+		return
+	var dest := Vector2(float(dest_raw[0]), float(dest_raw[1]))
+	var origin := _scene_dest_origin()
+	var here := Vector2.ZERO
+	if slot >= 0 and slot < sim.slot_count:
+		here = Vector2(sim.pos_x[slot], sim.pos_y[slot])
+	var goal := _scene_dest_goal(origin, dest)
+	var delta := goal - here
+	if delta.length_squared() < 0.0001:
+		track.erase("move")
+		return
+	track["move"] = [delta.x, delta.y]
+
+
+## True when a talk clip is still walking a dest.
+func _scene_clip_moving() -> bool:
+	for i in sim.slot_count:
+		if sim.state[i] == Catalog.ST_LIVING and sim.cinematic_seq.moving(i):
+			return true
+	return false
+
+
+## Places dest tracks on their formation spots (lab seek / instant step finish).
+func _scene_place_dests(step: Dictionary) -> void:
+	var beat := _scene_resolve_clip(step)
+	var tracks_raw: Variant = beat.get("tracks", [])
+	if typeof(tracks_raw) != TYPE_ARRAY:
+		return
+	var origin := _scene_dest_origin()
+	for item in tracks_raw:
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		var track: Dictionary = item
+		if not track.has("dest"):
+			continue
+		var dest_raw: Variant = track.get("dest")
+		if typeof(dest_raw) != TYPE_ARRAY or (dest_raw as Array).size() < 2:
+			continue
+		var slot := int(track.get("who", -1))
+		if slot < 0 or slot >= sim.slot_count:
+			continue
+		var goal := _scene_dest_goal(origin, Vector2(float(dest_raw[0]), float(dest_raw[1])))
+		sim.pos_x[slot] = goal.x
+		sim.pos_y[slot] = goal.y
+		sim.dir_x[slot] = 0.0
+		sim.dir_y[slot] = 1.0
+
+
+## Stops talk-scene clips without touching another cinematic sequence.
+func _clear_scene_clip() -> void:
+	if sim.cinematic_seq.seq_id == sim.cinematic_seq.SCENE_ID:
+		sim.cinematic_seq.clear()
+
+
+## Moves to the next scene step.
+func _scene_advance() -> void:
+	var step_i := int(sim.modal.get("step_i", 0))
+	if CinematicLabTune.preview_last >= 0 and step_i >= CinematicLabTune.preview_last:
+		return
+	sim.modal["step_i"] = step_i + 1
+	if sim.modal.has("choice_hook"):
+		var next := _scene_step()
+		var kind := str(next.get("type", ""))
+		if kind == "" or kind == "line" or kind == "choices":
+			_scene_begin_pending_lines()
+			return
+		if kind == "choice" and not _choice_step_matches(next):
+			_scene_begin_pending_lines()
+			return
+	if _scene_awaiting_choice() and str(_scene_step().get("type", "")) != "choices":
+		_scene_finish_lines()
+		return
+	_scene_enter()
+
+
+## Jumps to the first step of [param kind], or past the end when none remain.
+func _scene_jump(kind: String) -> void:
+	var steps: Array = sim.modal.steps if sim.modal.get("steps", []) is Array else []
+	for i in steps.size():
+		if typeof(steps[i]) == TYPE_DICTIONARY and str(steps[i].get("type", "")) == kind:
+			sim.modal["step_i"] = i
+			sim.modal["phase_t"] = 0.0
+			return
+	sim.modal["step_i"] = steps.size()
+
+
+## After a scene choice, keep the previous log and queue the new rows to type.
+func _scene_pace_log(prev: Array, choice_index: int = -1, choice_node: String = "") -> void:
+	var full: Array = sim.modal.log if sim.modal.log is Array else []
+	var kept: Array = prev.duplicate()
+	var pending: Array = []
+	for i in range(prev.size(), full.size()):
+		var row := str(full[i])
+		if pending.is_empty() and row.begins_with(">>"):
+			kept.append(row)
+		else:
+			pending.append(row)
+	sim.modal["log"] = kept
+	sim.modal["pending"] = pending
+	sim.modal["seq"] = int(sim.modal.get("seq", 1)) + 1
+	sim.modal["choice_hook"] = choice_index
+	sim.modal["choice_node"] = choice_node
+	if _scene_has_choice_hooks() and _scene_jump_matching_choice():
+		_scene_enter()
+		return
+	sim.modal.erase("choice_hook")
+	sim.modal.erase("choice_node")
+	_scene_begin_pending_lines()
+
+
+## Queued console rows still waiting to type.
+func _scene_pending() -> Array:
+	var raw: Variant = sim.modal.get("pending", [])
+	return raw if raw is Array else []
+
+
+## Types queued lines, or finishes the node when none remain.
+func _scene_begin_pending_lines() -> void:
+	sim.modal.erase("choice_hook")
+	sim.modal.erase("choice_node")
+	sim.modal.erase("line_fallback")
+	var pending: Array = _scene_pending()
+	if pending.is_empty():
+		_scene_finish_lines()
+		return
+	if _scene_jump_node_line():
+		_scene_show_next_line()
+		return
+	sim.modal["line_fallback"] = true
+	_scene_show_next_line()
+
+
+## True when this node's lines are done and the player still has to pick an option.
+func _scene_awaiting_choice() -> bool:
+	if sim.modal.has("choice_hook"):
+		return false
+	if not _scene_pending().is_empty():
+		return false
+	var session := {
+		"tree": str(sim.modal.get("tree", "")),
+		"node": str(sim.modal.get("node", "")),
+	}
+	return not DialogueBook.choices_of(session).is_empty()
+
+
+## Jumps to the choice-hook marker for the option just taken.
+func _scene_jump_matching_choice() -> bool:
+	var steps: Array = sim.modal.steps if sim.modal.get("steps", []) is Array else []
+	for i in steps.size():
+		if typeof(steps[i]) != TYPE_DICTIONARY or str(steps[i].get("type", "")) != "choice":
+			continue
+		if not _choice_step_matches(steps[i]):
+			continue
+		sim.modal["step_i"] = i
+		sim.modal["phase_t"] = 0.0
+		return true
+	return false
+
+
+## True when the scene has choice-hook markers after the choices step.
+func _scene_has_choice_hooks() -> bool:
+	var steps: Array = sim.modal.steps if sim.modal.get("steps", []) is Array else []
+	for item in steps:
+		if typeof(item) == TYPE_DICTIONARY and str(item.get("type", "")) == "choice":
+			return true
+	return false
+
+
+## Plays the hooked option's following steps, or skips to the next node's lines.
+func _scene_enter_choice(step: Dictionary) -> void:
+	if not sim.modal.has("choice_hook"):
+		_scene_advance()
+		return
+	if _choice_step_matches(step):
+		_scene_advance()
+		return
+	_scene_begin_pending_lines()
+
+
+## True when [param step] is the hook marker for the choice just taken.
+func _choice_step_matches(step: Dictionary) -> bool:
+	var want_node := str(sim.modal.get("choice_node", ""))
+	var step_node := str(step.get("node", "")).strip_edges()
+	if step_node != "" and want_node != "" and step_node != want_node:
+		return false
+	return _choice_step_has(step, int(sim.modal.get("choice_hook", -1)))
+
+
+## True when [param step] is the hook marker for choice [param want].
+func _choice_step_has(step: Dictionary, want: int) -> bool:
+	var raw: Variant = step.get("indexes", [])
+	if typeof(raw) == TYPE_ARRAY and not (raw as Array).is_empty():
+		for item in raw:
+			if int(item) == want:
+				return true
+		return false
+	return int(step.get("index", -1)) == want
+
+
+## Types the next queued line, or finishes the node when none remain.
+func _scene_show_next_line() -> void:
+	sim.modal.erase("waiting_tap")
+	var step := _scene_step()
+	if bool(sim.modal.get("line_fallback", false)):
+		step = {}
+	var own := str(step.get("text", "")).strip_edges()
+	if own != "":
+		var log_own: Array = sim.modal.log if sim.modal.log is Array else []
+		log_own.append("> %s" % own if not own.begins_with(">") else own)
+		sim.modal["log"] = log_own
+		sim.modal["seq"] = int(sim.modal.get("seq", 1)) + 1
+		sim.modal["phase"] = "lines"
+		sim.modal["phase_t"] = 0.0
+		return
+	var pending: Array = _scene_pending()
+	if pending.is_empty():
+		if bool(sim.modal.get("line_fallback", false)):
+			sim.modal.erase("line_fallback")
+			_scene_finish_lines()
+			return
+		_scene_advance()
+		return
+	var log: Array = sim.modal.log if sim.modal.log is Array else []
+	if bool(step.get("fresh", false)):
+		log = []
+	log.append(str(pending.pop_front()))
+	sim.modal["log"] = log
+	sim.modal["pending"] = pending
+	sim.modal["seq"] = int(sim.modal.get("seq", 1)) + 1
+	sim.modal["phase"] = "lines"
+	sim.modal["phase_t"] = 0.0
+
+
+## Waits for the current line to type, then holds or waits for a tap before advancing.
+func _scene_tick_line(step: Dictionary) -> void:
+	var log: Array = sim.modal.log if sim.modal.log is Array else []
+	var last := str(log[log.size() - 1]) if not log.is_empty() else ""
+	var cps := maxf(1.0, float(step.get("cps", 18.0)))
+	var typed := maxf(0.25, float(last.length()) / cps)
+	var held := float(sim.modal.get("phase_t", 0.0))
+	if held < typed:
+		sim.modal.erase("waiting_tap")
+		return
+	var pending: Array = _scene_pending()
+	var session := {
+		"tree": str(sim.modal.get("tree", "")),
+		"node": str(sim.modal.get("node", "")),
+	}
+	if DialogueBook.line_waits_tap(session, pending.size()):
+		if not bool(sim.modal.get("waiting_tap", false)):
+			sim.modal["waiting_tap"] = true
+		return
+	var pause := float(step.get("dur", Constants.DEFAULT_LINE_HOLD))
+	pause = DialogueBook.line_hold(session, pending.size(), pause)
+	if held < typed + pause:
+		return
+	_scene_finish_current_line(step)
+
+
+## After hold or tap: next pending line when looping, otherwise the next scene step.
+func _scene_finish_current_line(step: Dictionary) -> void:
+	sim.modal.erase("waiting_tap")
+	_hello_restart_after_frown()
+	var pending: Array = _scene_pending()
+	if (
+		_scene_line_loops(step)
+		and str(step.get("text", "")).strip_edges() == ""
+		and not pending.is_empty()
+	):
+		_scene_show_next_line()
+		return
+	if bool(sim.modal.get("line_fallback", false)):
+		sim.modal.erase("line_fallback")
+		_scene_finish_lines()
+		return
+	_scene_advance()
+
+
+## After the hello frown, glitch and keep only the latest player input.
+func _hello_restart_after_frown() -> void:
+	if str(sim.modal.get("tree", "")) != "CH01_S03_010HELLO":
+		return
+	if str(sim.modal.get("node", "")) != "n_again":
+		return
+	var log: Array = sim.modal.log if sim.modal.log is Array else []
+	if log.is_empty() or not str(log[log.size() - 1]).contains("{angry}"):
+		return
+	sim.glitch_t = 0.9
+	var restart: Array = []
+	for row in log:
+		if str(row).begins_with(">>"):
+			restart.append(row)
+	if not restart.is_empty():
+		sim.modal["log"] = [restart[restart.size() - 1]]
+	else:
+		sim.modal["log"] = []
+
+
+## One line step in the scene still walks every pending row; several line steps are one each.
+func _scene_line_loops(step: Dictionary) -> bool:
+	if bool(sim.modal.get("line_fallback", false)):
+		return true
+	if step.has("loop"):
+		return bool(step.get("loop", false))
+	var n := 0
+	var want := str(sim.modal.get("node", ""))
+	var steps: Array = sim.modal.steps if sim.modal.get("steps", []) is Array else []
+	for item in steps:
+		if typeof(item) != TYPE_DICTIONARY or str(item.get("type", "")) != "line":
+			continue
+		if _scene_line_node(item) == want:
+			n += 1
+	return n <= 1
+
+
+## Node that owns a line step. Untagged lines belong to the tree start.
+func _scene_line_node(step: Dictionary) -> String:
+	var owned := str(step.get("node", "")).strip_edges()
+	if owned != "":
+		return owned
+	return _scene_start_node()
+
+
+## Start node of the open talk tree.
+func _scene_start_node() -> String:
+	DialogueBook.ensure()
+	var tree: Dictionary = DialogueBook.trees.get(str(sim.modal.get("tree", "")), {})
+	return str(tree.get("start", "n0"))
+
+
+## Jumps to the first line step of the current dialogue node. False when none exist.
+func _scene_jump_node_line() -> bool:
+	var want := str(sim.modal.get("node", ""))
+	var steps: Array = sim.modal.steps if sim.modal.get("steps", []) is Array else []
+	for i in steps.size():
+		if typeof(steps[i]) != TYPE_DICTIONARY or str(steps[i].get("type", "")) != "line":
+			continue
+		if _scene_line_node(steps[i]) != want:
+			continue
+		sim.modal["step_i"] = i
+		sim.modal["phase_t"] = 0.0
+		return true
+	return false
+
+
+## Shows choices, or the last-reply ack, once every queued line has typed.
+func _scene_finish_lines() -> void:
+	if str(sim.modal.get("event", "")) == "monolith_appear":
+		_end_monolith_appear()
+		return
+	sim.modal["pending"] = []
+	sim.modal.erase("waiting_tap")
+	sim.modal.erase("line_fallback")
+	if sim.modal.has("scene_end"):
+		var index := int(sim.modal.scene_end)
+		var label := str(sim.modal.get("scene_end_label", ""))
+		var node := str(sim.modal.get("scene_end_node", ""))
+		sim.modal.erase("scene_end")
+		sim.modal.erase("scene_end_label")
+		sim.modal.erase("scene_end_node")
+		if node != "":
+			sim.modal["ack"] = index
+			sim.modal["ack_label"] = label
+			sim.modal["seq"] = int(sim.modal.get("seq", 1)) + 1
+			sim.modal["phase"] = "choices"
+			sim.modal["phase_t"] = 0.0
+			sim.modal["console_on"] = true
+			return
+		var event := str(sim.modal.event)
+		var action: Dictionary = sim.modal.action if sim.modal.action is Dictionary else {}
+		var gaze: Dictionary = Constants.GAZE[event]
+		_close_tree(event, index, label, action, gaze)
+		return
+	sim.modal["seq"] = int(sim.modal.get("seq", 1)) + 1
+	sim.modal["phase"] = "choices"
+	sim.modal["phase_t"] = 0.0
+	sim.modal["console_on"] = true
+	_scene_jump("choices")
+	var session := {
+		"tree": str(sim.modal.get("tree", "")),
+		"node": str(sim.modal.get("node", "")),
+	}
+	if DialogueBook.choices_of(session).is_empty():
+		sim.modal["ack"] = 0
+		sim.modal["ack_label"] = ""
+	_mark_asked()
 
 
 ## Increments ambient talk counter when the world can accept background colony chatter.
@@ -1082,7 +1753,7 @@ func _queue_ambient_talk() -> void:
 
 ## Like _schedule_talk but forces a specific dialogue tree id after the standard delay.
 func _schedule_talk_tree(event: String, action: Dictionary, tree_id: String) -> void:
-	var wait = 0.0 if sim.testing else sim.TALK_OPEN_DELAY
+	var wait = 0.0 if sim.testing else Constants.TALK_OPEN_DELAY
 	if wait <= 0.0:
 		_open_talk_modal(event, action, tree_id)
 		return
@@ -1099,8 +1770,39 @@ func _begin_gaze() -> void:
 	sim.sfx_queue.append("talk")
 
 
-## Staggers up to eight living agents into a readable formation facing the dialogue camera.
-func _line_up_gaze() -> void:
+## Picks up to [param limit] living agents for a talk scene and records their homes. Does not move them.
+func _stage_cast(limit: int = Constants.GAZE_MAX) -> Array:
+	_restore_gaze()
+	var focus = _talk_focus()
+	var ids: Array = []
+	for i in sim.slot_count:
+		if sim.state[i] == Catalog.ST_LIVING:
+			ids.append(i)
+	ids.sort_custom(
+		func(a, b):
+			var da = Vector2(sim.pos_x[int(a)], sim.pos_y[int(a)]).distance_squared_to(focus)
+			var db = Vector2(sim.pos_x[int(b)], sim.pos_y[int(b)]).distance_squared_to(focus)
+			return da < db
+	)
+	var cast_ids: Array = []
+	if limit <= 0:
+		_tick_barks(0.0, false)
+		return cast_ids
+	var cap := clampi(limit, 1, Constants.GAZE_MAX)
+	for raw in ids:
+		if cast_ids.size() >= cap:
+			break
+		var i := int(raw)
+		sim.gaze_home[i] = Vector2(sim.pos_x[i], sim.pos_y[i])
+		sim.dir_x[i] = 0.0
+		sim.dir_y[i] = 1.0
+		cast_ids.append(i)
+	_tick_barks(0.0, false)
+	return cast_ids
+
+
+## Staggers up to [param limit] living agents into a readable formation facing the dialogue camera.
+func _line_up_gaze(limit: int = Constants.GAZE_MAX) -> Array:
 	_restore_gaze()
 	var focus = _gaze_clearing()
 	var ids: Array = []
@@ -1114,13 +1816,17 @@ func _line_up_gaze() -> void:
 			return da < db
 	)
 	var placed = 0
+	var cast_ids: Array = []
+	var cap := clampi(limit, 1, Constants.GAZE_MAX)
 	for raw in ids:
-		if placed >= GAZE_MAX:
+		if placed >= cap:
 			break
 		var i = int(raw)
 		var here_x = sim.pos_x[i]
 		var here_y = sim.pos_y[i]
-		var spot = _gaze_spot(focus, placed % GAZE_COLS, int(placed / GAZE_COLS))
+		var spot = _gaze_spot(
+			focus, placed % Constants.GAZE_COLS, int(placed / Constants.GAZE_COLS)
+		)
 		if is_inf(spot.x) or sim.collision._blocked(spot.x, spot.y):
 			spot = _safe_gaze_spot(focus, here_x, here_y)
 		if is_inf(spot.x) or sim.collision._blocked(spot.x, spot.y):
@@ -1130,32 +1836,82 @@ func _line_up_gaze() -> void:
 		sim.dir_x[i] = 0.0
 		sim.dir_y[i] = 1.0
 		sim.gaze_home[i] = Vector2(here_x, here_y)
+		cast_ids.append(i)
 		placed += 1
 	_tick_barks(0.0, false)
+	return cast_ids
 
 
 ## Searches near the view center for open ground that fits the gaze grid without canopy cover.
+## Scene focus: the monolith talk opens on the monolith when it stands.
+func _talk_focus() -> Vector2:
+	var event := str(sim.modal.get("event", ""))
+	var framed := _talk_frame_at(event)
+	if framed != Vector2.INF:
+		return framed
+	var mono := _live_monolith()
+	if event == "story_monolith" and mono != Vector2.INF:
+		return mono
+	return _gaze_clearing()
+
+
+## World point the wood frame boxes, or INF when the talk follows the cast.
+func _talk_frame_at(event: String) -> Vector2:
+	if event == "monolith_appear":
+		return _live_monolith()
+	if event == "unlock_market":
+		return _live_building_at(Catalog.BLD_MARKET)
+	if event == "story_mine_placed":
+		var mine := _live_building_at(Catalog.BLD_MINE)
+		if mine != Vector2.INF:
+			return mine
+		return _live_building_at(Catalog.BLD_MINE2)
+	return Vector2.INF
+
+
+## World point of the first live building of [param kind], or INF.
+func _live_building_at(kind: int) -> Vector2:
+	for b in sim.buildings:
+		if not b.dead and int(b.kind) == kind:
+			var at := Vector2(float(b.x), float(b.y))
+			at += Catalog.footprint_center(Catalog.footprint_for_building(kind))
+			at += Catalog.building_draw_off(kind)
+			return at
+	return Vector2.INF
+
+
+## Living monolith world point, or INF when none stands.
+func _live_monolith() -> Vector2:
+	for feat in sim.features:
+		if feat.dead or int(feat.kind) != Catalog.FEAT_MONOLITH:
+			continue
+		return Vector2(float(feat.x), float(feat.y))
+	return Vector2.INF
+
+
 func _gaze_clearing() -> Vector2:
 	var seed = sim.view_rect.get_center()
 	if sim.view_rect.size == Vector2.ZERO:
-		seed = GAZE_DEFAULT_CENTER
+		seed = Constants.GAZE_DEFAULT_CENTER
 	var best = seed
 	var best_score = -1
-	for ring in GAZE_CLEAR_RINGS:
-		var rays = 1 if ring == 0 else GAZE_CLEAR_RAYS
+	for ring in Constants.GAZE_CLEAR_RINGS:
+		var rays = 1 if ring == 0 else Constants.GAZE_CLEAR_RAYS
 		for corner in rays:
 			var ang = float(corner) * TAU / float(maxi(rays, 1))
-			var at = seed + Vector2(cos(ang), sin(ang)) * float(ring) * GAZE_CLEAR_RING_STEP
+			var at = (
+				seed + Vector2(cos(ang), sin(ang)) * float(ring) * Constants.GAZE_CLEAR_RING_STEP
+			)
 			if sim.collision._blocked(at.x, at.y):
 				continue
 			var score = 0
-			for col in GAZE_COLS:
-				for row in GAZE_ROWS:
+			for col in Constants.GAZE_COLS:
+				for row in Constants.GAZE_ROWS:
 					var probe = (
 						at
 						+ Vector2(
-							(float(col) - GAZE_COL_CENTER) * GAZE_COL_GAP,
-							GAZE_ROW_FRONT + float(row) * GAZE_ROW_GAP
+							(float(col) - Constants.GAZE_COL_CENTER) * Constants.GAZE_COL_GAP,
+							Constants.GAZE_ROW_FRONT + float(row) * Constants.GAZE_ROW_GAP
 						)
 					)
 					if sim.collision._blocked(probe.x, probe.y) or _gaze_covered(probe.x, probe.y):
@@ -1164,7 +1920,7 @@ func _gaze_clearing() -> Vector2:
 			if score > best_score:
 				best_score = score
 				best = at
-				if score >= GAZE_MAX:
+				if score >= Constants.GAZE_MAX:
 					return best
 	return best
 
@@ -1174,18 +1930,21 @@ func _gaze_spot(focus: Vector2, col: int, row: int) -> Vector2:
 	var base = (
 		focus
 		+ Vector2(
-			(float(col) - GAZE_COL_CENTER) * GAZE_COL_GAP,
-			GAZE_ROW_FRONT + float(row) * GAZE_ROW_GAP
+			(float(col) - Constants.GAZE_COL_CENTER) * Constants.GAZE_COL_GAP,
+			Constants.GAZE_ROW_FRONT + float(row) * Constants.GAZE_ROW_GAP
 		)
 	)
 	var fallback = Vector2(INF, INF)
-	for step in GAZE_SPOT_STEPS:
+	for step in Constants.GAZE_SPOT_STEPS:
 		for side in [-1, 0, 1]:
 			var at = (
 				base
 				+ Vector2(
-					float(side) * GAZE_SPOT_SIDE + float(step) * GAZE_SPOT_STEP_X,
-					float(step) * GAZE_SPOT_STEP_Y
+					(
+						float(side) * Constants.GAZE_SPOT_SIDE
+						+ float(step) * Constants.GAZE_SPOT_STEP_X
+					),
+					float(step) * Constants.GAZE_SPOT_STEP_Y
 				)
 			)
 			if sim.collision._blocked(at.x, at.y) or _gaze_taken(at.x, at.y):
@@ -1203,11 +1962,14 @@ func _safe_gaze_spot(focus: Vector2, here_x: float, here_y: float) -> Vector2:
 	for seed in seeds:
 		if not sim.collision._blocked(seed.x, seed.y) and not _gaze_taken(seed.x, seed.y):
 			return seed
-		for ring in GAZE_SAFE_RINGS:
-			var rays = GAZE_SAFE_RAYS
+		for ring in Constants.GAZE_SAFE_RINGS:
+			var rays = Constants.GAZE_SAFE_RAYS
 			for corner in rays:
 				var ang = float(corner) * TAU / float(rays)
-				var at = seed + Vector2(cos(ang), sin(ang)) * float(ring + 1) * GAZE_SAFE_RING_STEP
+				var at = (
+					seed
+					+ Vector2(cos(ang), sin(ang)) * float(ring + 1) * Constants.GAZE_SAFE_RING_STEP
+				)
 				if sim.collision._blocked(at.x, at.y) or _gaze_taken(at.x, at.y):
 					continue
 				return at
@@ -1223,7 +1985,7 @@ func _gaze_taken(x: float, y: float) -> bool:
 			continue
 		if (
 			Vector2(sim.pos_x[i], sim.pos_y[i]).distance_squared_to(at)
-			< GAZE_TAKEN_R * GAZE_TAKEN_R
+			< Constants.GAZE_TAKEN_R * Constants.GAZE_TAKEN_R
 		):
 			return true
 	return false
@@ -1231,18 +1993,24 @@ func _gaze_taken(x: float, y: float) -> bool:
 
 ## Converts world feet to isometric screen space for canopy overlap tests during gaze.
 func _iso_of(x: float, y: float) -> Vector2:
-	var cell = Vector2(x, y) / float(Catalog.TILE) - Vector2(0.5, 0.5)
-	return Vector2(ISO_HALF_W * (1.0 + cell.x - cell.y), ISO_HALF_H * (1.0 + cell.x + cell.y))
+	var cell = Vector2(x, y) / float(Constants.TILE) - Vector2(0.5, 0.5)
+	return Vector2(
+		Constants.ISO_HALF_W * (1.0 + cell.x - cell.y),
+		Constants.ISO_HALF_H * (1.0 + cell.x + cell.y)
+	)
 
 
 ## Whether tree canopies or tall buildings would hide a thronglet standing at world xy in gaze.
 func _gaze_covered(x: float, y: float) -> bool:
 	var me = _iso_of(x, y)
 	var body = Rect2(
-		me.x - THRONG_BODY_HALF_W, me.y - THRONG_BODY_H, THRONG_BODY_HALF_W * 2.0, THRONG_BODY_H
+		me.x - Constants.THRONG_BODY_HALF_W,
+		me.y - Constants.THRONG_BODY_H,
+		Constants.THRONG_BODY_HALF_W * 2.0,
+		Constants.THRONG_BODY_H
 	)
-	var c0 = sim.spatial._cell_vec(x - COVER_SCAN_BACK_X, y - COVER_SCAN_BACK_Y)
-	var c1 = sim.spatial._cell_vec(x + COVER_SCAN_FWD, y + COVER_SCAN_FWD)
+	var c0 = sim.spatial._cell_vec(x - Constants.COVER_SCAN_BACK_X, y - Constants.COVER_SCAN_BACK_Y)
+	var c1 = sim.spatial._cell_vec(x + Constants.COVER_SCAN_FWD, y + Constants.COVER_SCAN_FWD)
 	for cy in range(c0.y, c1.y + 1):
 		for cx in range(c0.x, c1.x + 1):
 			var feat = sim.feature_by_id.get(int(sim.feature_cell.get(Vector2i(cx, cy), -1)), {})
@@ -1250,12 +2018,16 @@ func _gaze_covered(x: float, y: float) -> bool:
 				continue
 			if int(feat.kind) != Catalog.FEAT_TREE:
 				continue
-			if _canopy_hits(me, body, float(feat.x), float(feat.y), CANOPY_HALF_W, CANOPY_H):
+			if _canopy_hits(
+				me, body, float(feat.x), float(feat.y), Constants.CANOPY_HALF_W, Constants.CANOPY_H
+			):
 				return true
 	for b in sim.buildings:
 		if b.dead or bool(b.get("lifted", false)):
 			continue
-		if _canopy_hits(me, body, float(b.x), float(b.y), CANOPY_HALF_W, CANOPY_H):
+		if _canopy_hits(
+			me, body, float(b.x), float(b.y), Constants.CANOPY_HALF_W, Constants.CANOPY_H
+		):
 			return true
 	return false
 
@@ -1265,7 +2037,7 @@ func _canopy_hits(
 	me: Vector2, body: Rect2, x: float, y: float, half_w: float, height: float
 ) -> bool:
 	var base = _iso_of(x, y)
-	if base.y + CANOPY_BASE_SLACK < me.y:
+	if base.y + Constants.CANOPY_BASE_SLACK < me.y:
 		return false
 	var canopy = Rect2(base.x - half_w, base.y - height, half_w * 2.0, height)
 	return canopy.intersects(body)
@@ -1275,15 +2047,15 @@ func _canopy_hits(
 func _canopy_feature_at(x: float, y: float) -> Dictionary:
 	var tip = _iso_of(x, y)
 	var body = Rect2(
-		tip.x - CURSOR_TIP_HALF,
-		tip.y - CURSOR_TIP_HALF,
-		CURSOR_TIP_HALF * 2.0,
-		CURSOR_TIP_HALF * 2.0
+		tip.x - Constants.CURSOR_TIP_HALF,
+		tip.y - Constants.CURSOR_TIP_HALF,
+		Constants.CURSOR_TIP_HALF * 2.0,
+		Constants.CURSOR_TIP_HALF * 2.0
 	)
 	var best = {}
 	var best_base_y = -1.0e9
-	var c0 = sim.spatial._cell_vec(x - AXE_SCAN_BACK, y - AXE_SCAN_BACK)
-	var c1 = sim.spatial._cell_vec(x + AXE_SCAN_FWD, y + AXE_SCAN_FWD)
+	var c0 = sim.spatial._cell_vec(x - Constants.AXE_SCAN_BACK, y - Constants.AXE_SCAN_BACK)
+	var c1 = sim.spatial._cell_vec(x + Constants.AXE_SCAN_FWD, y + Constants.AXE_SCAN_FWD)
 	for cy in range(c0.y, c1.y + 1):
 		for cx in range(c0.x, c1.x + 1):
 			var feat = sim.feature_by_id.get(int(sim.feature_cell.get(Vector2i(cx, cy), -1)), {})
@@ -1291,7 +2063,9 @@ func _canopy_feature_at(x: float, y: float) -> Dictionary:
 				continue
 			if int(feat.kind) != Catalog.FEAT_TREE:
 				continue
-			if not _canopy_hits(tip, body, float(feat.x), float(feat.y), CANOPY_HALF_W, CANOPY_H):
+			if not _canopy_hits(
+				tip, body, float(feat.x), float(feat.y), Constants.CANOPY_HALF_W, Constants.CANOPY_H
+			):
 				continue
 			var base_y = _iso_of(float(feat.x), float(feat.y)).y
 			if base_y >= best_base_y:
@@ -1342,47 +2116,32 @@ func _set_ethics(event: String, index: int, text: String) -> void:
 	sim.ethics.append({"event": event, "choice": index, "text": text})
 
 
-## Applies dialogue edge moral delta and unlocks narrative mutations with HUD notes.
+## Applies dialogue edge moral delta.
 func _apply_moral_edge(edge: Dictionary) -> void:
 	if edge.has("moral"):
-		sim.moral = clampi(sim.moral + int(edge.moral), -MORAL_MAX, MORAL_MAX)
-	var flag = str(edge.get("mutate", ""))
-	if flag != "":
-		sim.mutations[flag] = true
-		if flag == "adapt":
-			sim.notes.append("ALGUNOS NACEN CON TONO MORADO.")
-		elif flag == "numb":
-			sim.notes.append("SUS OJOS SE VUELVEN FRIOS.")
-		elif flag == "hard":
-			sim.notes.append("LA COLONIA SE ENDURECE.")
-		elif flag == "fuel":
-			sim.notes.append("APRENDEN A VER ENERGIA EN TODO.")
-		elif flag == "care":
-			sim.notes.append("RECUERDAN QUE LOS CUIDAS.")
-		elif flag == "short_rest":
-			sim.notes.append("PASAN MENOS TIEMPO EN LAS VIVIENDAS.")
+		sim.moral = clampi(sim.moral + int(edge.moral), -Constants.MORAL_MAX, Constants.MORAL_MAX)
 
 
-## First-time unlock: sets flag, celebrates, may queue unlock talk or append a note.
-func _grant(key: String, message: String = "", talk: bool = true, card: bool = true) -> bool:
+## First-time unlock: sets flag, celebrates, and may queue the unlock talk or card.
+func _grant(key: String, talk: bool = true, card: bool = true) -> bool:
 	if bool(sim.unlocks.get(key, false)):
 		return false
 	sim.unlocks[key] = true
+	sim.tutorial.fresh[key] = true
 	sim.unlock_serial += 1
 	sim.cinematic_seq.start("unlock_celebrate", -1, false)
 	sim.sfx_queue.append("unlock_" + key)
-	var carded := card and queue_unlock_card(key)
-	if talk and Catalog.UNLOCK_TALK.has(key):
-		_queue_talk(str(Catalog.UNLOCK_TALK[key]), {})
-	elif message != "" and not carded:
-		sim.notes.append(message)
+	if card:
+		queue_unlock_card(key)
+	if talk and Constants.UNLOCK_TALK.has(key):
+		_queue_talk(str(Constants.UNLOCK_TALK[key]), {})
 	return true
 
 
 ## Lines up the "New item!" card of [param key]; false when it has none. Test runs skip
 ## it: nobody presses Continue there, and it would hold every talk.
 func queue_unlock_card(key: String) -> bool:
-	if not Catalog.UNLOCK_CARD.has(key) or sim.testing or sim.sandbox_mode:
+	if not Constants.UNLOCK_CARD.has(key) or sim.testing or sim.sandbox_mode:
 		return false
 	if not sim.unlock_cards.has(key):
 		sim.unlock_cards.append(key)
@@ -1415,7 +2174,7 @@ func _milestone_defs() -> Array:
 		{"kind": "escape", "n": 0},
 		{"kind": "pop", "n": 6},
 		{"kind": "pop", "n": 12},
-		{"kind": "pop", "n": MONOLITH1_PEAK},
+		{"kind": "pop", "n": Constants.MONOLITH1_PEAK},
 		{"kind": "gem", "n": 20},
 		{"kind": "pop", "n": 30},
 		{"kind": "gem", "n": 20},
@@ -1431,8 +2190,14 @@ func _milestone_at(tier: int) -> Dictionary:
 		return defs[tier]
 	var n_base = tier - defs.size() + 1
 	if (tier - defs.size()) % 2 == 0:
-		return {"kind": "pop", "n": MILESTONE_EXTRA_POP_BASE + n_base * MILESTONE_EXTRA_POP_STEP}
-	return {"kind": "gem", "n": MILESTONE_EXTRA_GEM_BASE + n_base * MILESTONE_EXTRA_GEM_STEP}
+		return {
+			"kind": "pop",
+			"n": Constants.MILESTONE_EXTRA_POP_BASE + n_base * Constants.MILESTONE_EXTRA_POP_STEP
+		}
+	return {
+		"kind": "gem",
+		"n": Constants.MILESTONE_EXTRA_GEM_BASE + n_base * Constants.MILESTONE_EXTRA_GEM_STEP
+	}
 
 
 ## Tests whether peak population, gem peak, or the escape satisfies one milestone row.
@@ -1455,7 +2220,7 @@ func _check_milestones(announce: bool = true) -> void:
 	if sim.sandbox_mode:
 		return
 	sim.discoveries.check_milestones()
-	if sim.peak >= MONOLITH1_PEAK:
+	if sim.peak >= Constants.MONOLITH1_PEAK and sim.story.passed("care"):
 		var mono1 = false
 		for feat in sim.features:
 			if (
@@ -1476,16 +2241,14 @@ func _check_milestones(announce: bool = true) -> void:
 		_ensure_monolith(1)
 	var grew = false
 	var guard = 0
-	while _milestone_met(_milestone_at(sim.land_tier)) and guard < MILESTONE_GUARD:
+	while _milestone_met(_milestone_at(sim.land_tier)) and guard < Constants.MILESTONE_GUARD:
 		sim.land_tier += 1
 		grew = true
 		guard += 1
 	ProgressionManager.evaluate_unlocks(sim, announce)
 	if not grew:
 		return
-	var added = sim.island_gen.shape_island()
-	if announce and added > 0:
-		sim.notes.append("LA ISLA CRECE.")
+	sim.island_gen.shape_island()
 
 
 ## Single HUD goal string for tutorial beats, milestones, or sandbox build checklist.
@@ -1494,90 +2257,11 @@ func goal_line() -> String:
 	if forced != "":
 		return forced
 	if sim.sandbox_mode:
-		return "SANDBOX  ISLA %d" % sim.land_tier
+		return LineBook.row("GOALS", 16).replace("{tier}", str(sim.land_tier))
 	var told: String = sim.story.goal_text()
 	if told != "":
 		return told
-	if sim.living <= 0 and sim.world_entities._has_egg():
-		return "AYUDA AL HUEVO A ECLOSIONAR"
-	if sim.peak < GOAL_FIRST_MITOSIS_PEAK:
-		return LineBook.row("GOALS.ACT1", 3).trim_suffix(".").to_upper()
-	if not bool(sim.unlocks.get("axe", false)):
-		return "CRECE LA COLONIA  %d/%d" % [mini(sim.peak, GOAL_POP_AXE), GOAL_POP_AXE]
-	if sim.trees_chopped <= 0:
-		return "TALA UN ARBOL CON EL HACHA"
-	if sim.stumps_cleared <= 0:
-		return "QUITA EL TOCON CON EL MARTILLO"
-	if not sim.building_sim._has_building(Catalog.BLD_TUB):
-		return _goal_build("CONSTRUYE UNA BANERA", int(Catalog.BUILD_INFO[Catalog.BLD_TUB].wood))
-	if not sim.building_sim._has_building(Catalog.BLD_APPLE):
-		return _goal_build("PLANTA UN MANZANO", int(Catalog.BUILD_INFO[Catalog.BLD_APPLE].wood))
-	if not sim.building_sim._has_building(Catalog.BLD_ROUND):
-		return _goal_build("COLOCA UN TIOVIVO", int(Catalog.BUILD_INFO[Catalog.BLD_ROUND].wood))
-	if not sim.part_two:
-		var want: int = StoryBeats.COLLECT_PEAK
-		if not bool(sim.monolith_tier_spawned.get(1, false)):
-			want = MONOLITH1_PEAK
-		return "CRECE LA COLONIA  %d/%d" % [mini(sim.peak, want), want]
-	var sand = _sandbox_goal()
-	if sand != "":
-		return sand
-	var step: Dictionary = _milestone_at(sim.land_tier)
-	var kind = str(step.kind)
-	var n = int(step.n)
-	if kind == "pop":
-		return "EXPANDE  %d/%d MULTIS" % [mini(sim.peak, n), n]
-	if kind == "gem":
-		if sim.world_entities.count_item(Catalog.ITEM_ORE) > 0:
-			return "JUNTA ENERGIA  %d/%d  (MARTILLO EN EL MINERAL)" % [mini(sim.gems_peak, n), n]
-		return "JUNTA ENERGIA  %d/%d  (MARTILLO: ROCA → MINERAL)" % [mini(sim.gems_peak, n), n]
-	if kind == "escape":
-		return LineBook.row("GOALS.ACT1", 4)
-	return "EXPANSION LIBRE  %d MULTIS · %d ENERGIA" % [sim.living, sim.gems]
-
-
-## Post-market sandbox build order hints (market, factories, theatre) when milestones are done.
-func _sandbox_goal() -> String:
-	# Building goals only; land growth keeps using milestones forever.
-	if not sim.building_sim._has_building(Catalog.BLD_MARKET):
-		return _goal_build("COLOCA EL MERCADO", int(Catalog.BUILD_INFO[Catalog.BLD_MARKET].wood))
-	if not sim.building_sim._has_factory():
-		return _goal_place("CONSTRUYE UNA FABRICA", "factory")
-	if not bool(sim.unlocks.get("theatre", false)):
-		var need_t = int(Catalog.MARKET.theatre.cost)
-		return "COMPRA EL TEATRO  %d/%d ENERGIA" % [mini(sim.gems, need_t), need_t]
-	if not sim.building_sim._has_building(Catalog.BLD_THEATRE):
-		return _goal_place("CONSTRUYE EL TEATRO", "theatre")
-	if not bool(sim.unlocks.get("factory2", false)):
-		var need_f2 = int(Catalog.MARKET.factory2.cost)
-		return "COMPRA FABRICA II  %d/%d ENERGIA" % [mini(sim.gems, need_f2), need_f2]
-	return ""
-
-
-## Formats a wood-gathering sub-goal before a named construction step.
-func _goal_build(label: String, cost: int) -> String:
-	if cost <= 0:
-		return label
-	var have = sim.world_entities.count_item(Catalog.ITEM_WOOD)
-	if have < cost:
-		return "TALA MADERA  %d/%d  LUEGO %s" % [have, cost, label]
-	return "%s  (%d MADERA)" % [label, cost]
-
-
-## Formats gem or wood placement goals using ProgressionManager costs for an unlock id.
-func _goal_place(label: String, unlock_id: String) -> String:
-	var cost = ProgressionManager.placement_cost(sim, unlock_id)
-	var resource = str(cost.get("resource", ""))
-	var amount = int(cost.get("amount", 0))
-	if amount <= 0 or resource == "":
-		return label
-	if resource == "gem":
-		if sim.gems < amount:
-			return "JUNTA ENERGIA  %d/%d  LUEGO %s" % [sim.gems, amount, label]
-		return "%s  (%d ENERGIA)" % [label, amount]
-	if resource == "wood":
-		return _goal_build(label, amount)
-	return label
+	return GoalBook.line(sim)
 
 
 ## Resolves wood and gem price for placing a building kind in the current mode and unlock state.
@@ -1586,9 +2270,9 @@ func _building_costs(kind: int) -> Dictionary:
 	var gem_cost = 0
 	if sim.sandbox_mode:
 		return {"wood": 0, "gem": 0}
-	if not Catalog.BUILD_INFO.has(kind):
+	if not Constants.BUILD_INFO.has(kind):
 		return {"wood": 0, "gem": 0}
-	var info: Dictionary = Catalog.BUILD_INFO[kind]
+	var info: Dictionary = Constants.BUILD_INFO[kind]
 	wood_cost = int(info.wood)
 	var cost = ProgressionManager.placement_cost(sim, str(info.unlock))
 	if str(cost.get("resource", "")) == "gem":
@@ -1608,16 +2292,14 @@ func _can_afford_building(kind: int) -> bool:
 	return true
 
 
-## Flips campaign to expansion phase, grants market-related unlocks, and seeds surface ore.
-func _enter_part_two(reason: String, talk_market: bool = true) -> void:
+## Flips campaign to expansion phase, grants the market kit item, and seeds surface ore.
+## The market talk waits for SimStory until the stall is placed.
+func _enter_part_two() -> void:
 	var first = not sim.part_two
 	sim.part_two = true
-	_grant("market", "", talk_market)
+	_grant("market", false)
 	if first:
-		sim.world_entities._seed_early_ore(PART_TWO_EARLY_ORE)
-		sim.notes.append("EL MERCADO ESTA LISTO. COMPRA EL PICO ALLI.")
-		if reason != "":
-			sim.notes.append(reason)
+		sim.world_entities._seed_early_ore(Constants.PART_TWO_EARLY_ORE)
 	_check_milestones()
 
 
@@ -1627,23 +2309,15 @@ func _ensure_monolith(tier: int) -> void:
 		return
 	if tier == 1 and bool(sim.unlocks.get("bug", false)):
 		return
-	var x = MONOLITH_X0 + float(tier) * MONOLITH_X_STEP
-	var y = MONOLITH_Y
-	if sim.collision._blocked(x, y):
-		x = MONOLITH_ALT_X
-		y = MONOLITH_ALT_Y0 + float(tier) * MONOLITH_ALT_Y_STEP
-	var feat = sim.world_entities._add_feature(Catalog.FEAT_MONOLITH, x, y, MONOLITH_HP, tier)
+	var feat := _place_monolith(tier)
 	if feat.is_empty():
 		return
 	sim.monolith_tier_spawned[tier] = true
 	feat.spawn_progress = 0.0
-	feat.spawn_dur = MONOLITH_SPAWN_DUR
+	feat.spawn_dur = Constants.MONOLITH_SPAWN_DUR
 	feat.age = 0.0
 	feat.triggered = false
 	feat.particle_t = 0.0
-	sim.notes.append("UN MONOLITO HA APARECIDO.")
-	sim.sfx_queue.append("monolith_in")
-	sim.sfx_queue.append("monolith_reveal")
 	# Cinematic reveal so the player doesn't miss it.
 	if (
 		not sim.testing
@@ -1652,33 +2326,90 @@ func _ensure_monolith(tier: int) -> void:
 		and bool(sim.unlocks.get("monolith_reveal_cinematic", true))
 	):
 		sim.unlocks["monolith_reveal_cinematic"] = false
-		var lines: Array = LineBook.lines_for("monolith_appear")
-		if lines.is_empty():
-			lines = ["Un monolito emerge del suelo..."]
+		feat.rising = false
 		sim.modal = {
 			"event": "monolith_appear",
 			"action": {},
-			"lines": lines,
-			"line": 0,
-			"log": ["> " + str(lines[0])],
-			"seq": 1,
 			"tree": "",
 			"node": "",
-			"focus_x": x,
-			"focus_y": y,
 		}
-		sim.frozen = true
-		_begin_gaze()
+		_begin_scene("monolith_appear", [])
+		return
+	sim.sfx_queue.append("monolith_in")
+	sim.sfx_queue.append("monolith_reveal")
+	sim.glitch_t = maxf(sim.glitch_t, Constants.MONOLITH_APPEAR_GLITCH_T)
 
 
-## Agent contact grants the bug tool, triggers glitch beat, and removes the monolith.
+## Starts the rise once the gather clip has finished.
+func _begin_monolith_rise() -> void:
+	if bool(sim.modal.get("rising", false)):
+		return
+	sim.modal["rising"] = true
+	sim.sfx_queue.append("monolith_in")
+	sim.sfx_queue.append("monolith_reveal")
+	sim.glitch_t = maxf(sim.glitch_t, Constants.MONOLITH_APPEAR_GLITCH_T)
+	for feat in sim.features:
+		if feat.dead or int(feat.kind) != Catalog.FEAT_MONOLITH:
+			continue
+		feat.rising = true
+
+
+## Closes the rise cinematic and returns the colony to play.
+func _end_monolith_appear() -> void:
+	sim.modal = {}
+	sim.frozen = false
+	_clear_scene_clip()
+	_restore_gaze()
+	_open_next_talk()
+
+
+## Places a monolith on the preferred tile, the fallback, or a nearby free cell.
+func _place_monolith(tier: int) -> Dictionary:
+	var spots: Array[Vector2] = [
+		Vector2(
+			Constants.MONOLITH_X0 + float(tier) * Constants.MONOLITH_X_STEP, Constants.MONOLITH_Y
+		),
+		Vector2(
+			Constants.MONOLITH_ALT_X,
+			Constants.MONOLITH_ALT_Y0 + float(tier) * Constants.MONOLITH_ALT_Y_STEP
+		),
+	]
+	for at in spots:
+		var feat: Dictionary = _try_monolith_at(at.x, at.y, tier)
+		if not feat.is_empty():
+			return feat
+	var origin: Vector2 = spots[0]
+	var cell: Vector2i = sim.spatial._cell_vec(origin.x, origin.y)
+	for reach in range(1, Constants.MONOLITH_PLACE_R + 1):
+		for oy in range(-reach, reach + 1):
+			for ox in range(-reach, reach + 1):
+				if maxi(absi(ox), absi(oy)) != reach:
+					continue
+				var wx := float((cell.x + ox) * Constants.TILE + Constants.HALF_TILE)
+				var wy := float((cell.y + oy) * Constants.TILE + Constants.HALF_TILE)
+				var feat: Dictionary = _try_monolith_at(wx, wy, tier)
+				if not feat.is_empty():
+					return feat
+	return {}
+
+
+## Adds a monolith on [param x],[param y] when the tile holds and the footprint is free.
+func _try_monolith_at(x: float, y: float, tier: int) -> Dictionary:
+	if not sim.collision._tile_holds(x, y):
+		return {}
+	return sim.world_entities._add_feature(
+		Catalog.FEAT_MONOLITH, x, y, Constants.MONOLITH_HP, tier, false, false
+	)
+
+
+## Player click grants the bug tool, triggers glitch beat, and removes the monolith.
 func _touch_monolith(feat: Dictionary) -> void:
 	if feat.is_empty() or feat.get("dead", false):
 		return
-	sim.glitch_t = maxf(sim.glitch_t, MONOLITH_GLITCH_T)
+	sim.glitch_t = maxf(sim.glitch_t, Constants.MONOLITH_GLITCH_T)
 	var tier = int(feat.ore)
 	if tier == 1:
-		_grant("bug", "EL MONOLITO ENTREGA EL BICHO. ABRE UN CUERPO Y DEJA HUESO.")
+		_grant("bug")
 	sim.world_entities._kill_feature(feat)
 	sim.sfx_queue.append("monolith")
 
@@ -1690,7 +2421,7 @@ func _unlock_all() -> void:
 		sim.unlocks[key] = true
 	for id in ProgressionCatalog.all_ids():
 		sim.unlocks[str(id)] = true
-	for key in Catalog.MARKET.keys():
+	for key in Constants.MARKET.keys():
 		sim.unlocks[str(key)] = true
 	sim.unlocks["camera"] = true
 	sim.unlocks["flower"] = true

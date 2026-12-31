@@ -13,23 +13,23 @@
           "who": "them",
           "text": "Tuvimos una epifanía.",
           "panel": {
-            "clip": "ThrongA_InAwe",
+            "clip": "ThrongA_Sad",
             "close": true
-          }
+          },
+          "hold": 3.2,
+          "tap": true
         }
       ],
       "choices": [
         {
           "label": "¡Felicidades!",
           "next": "n_idea",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "¿Me gustará?",
           "next": "n_unknown",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -37,7 +37,13 @@
       "lines": [
         {
           "who": "them",
-          "text": "Es desconocido."
+          "text": "Es desconocido.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          },
+          "hook": true
         },
         {
           "who": "them",
@@ -45,29 +51,43 @@
           "panel": {
             "clip": "ThrongA_Talk",
             "close": true
+          },
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "pueden recibir recursos alternativos.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          },
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "Los restos de los fallecidos.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Sad",
+            "scene": "corpses",
+            "one_by_one": true
           }
-        },
-        {
-          "who": "them",
-          "text": "pueden recibir recursos alternativos."
-        },
-        {
-          "who": "them",
-          "text": "Los restos de los fallecidos."
         }
       ],
       "choices": [
         {
           "label": "¿No les incomoda eso?",
           "next": "n_code",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "¿Moler restos de tropeles?",
           "next": "n_code",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -77,31 +97,45 @@
           "who": "them",
           "text": "Parece que, como las fábricas están diseñadas para transformar recursos en energía...",
           "panel": {
-            "clip": "ThrongA_Talk",
+            "clip": "Throng_Think_Spritesheet",
             "close": true
+          },
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "pueden recibir recursos alternativos.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "Throng_Think_Spritesheet"
+          },
+          "hook": true
+        },
+        {
+          "who": "them",
+          "text": "Los restos de los fallecidos.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Sad",
+            "scene": "corpses",
+            "one_by_one": true
           }
-        },
-        {
-          "who": "them",
-          "text": "pueden recibir recursos alternativos."
-        },
-        {
-          "who": "them",
-          "text": "Los restos de los fallecidos."
         }
       ],
       "choices": [
         {
           "label": "¿No les incomoda eso?",
           "next": "n_code",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "¿Moler restos de tropeles?",
           "next": "n_code",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -111,27 +145,34 @@
           "who": "them",
           "text": "Del código a la ejecución; de la ejecución al código.",
           "panel": {
-            "clip": "ThrongA_FreakOut",
-            "scene": "flying_swarm"
-          }
+            "clip": "ThrongA_Sad",
+            "scene": "corpses"
+          },
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
         },
         {
           "who": "them",
-          "text": "¿Te gustaría que habilitemos esta función?"
+          "text": "¿Te gustaría que habilitemos esta función?",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_InAwe",
+            "scene": "corpses"
+          }
         }
       ],
       "choices": [
         {
           "label": "¡Sí, claro!",
           "next": "n_yes",
-          "moral": -1,
-          "mutate": "numb"
+          "moral": -1
         },
         {
           "label": "No, gracias.",
           "next": "",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         }
       ]
     },
@@ -139,7 +180,12 @@
       "lines": [
         {
           "who": "them",
-          "text": "Entendido."
+          "text": "Entendido.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
         }
       ]
     }

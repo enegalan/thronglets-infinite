@@ -12,9 +12,9 @@
         {"who": "them", "text": "pero usó para hacer"}
       ],
       "choices": [
-        {"label": "Fue un accidente. Iré con cuidado.", "next": "", "moral": 1, "mutate": "care", "learn": "life_precious"},
-        {"label": "El progreso se cobra peaje.", "next": "", "moral": 0, "mutate": "hard", "learn": "progress_priority"},
-        {"label": "No pienso en ellos como personas.", "next": "", "moral": -1, "mutate": "numb", "learn": "life_expendable"}
+        {"label": "Fue un accidente. Iré con cuidado.", "next": "", "moral": 1, "learn": "life_precious"},
+        {"label": "El progreso se cobra peaje.", "next": "", "moral": 0, "learn": "progress_priority"},
+        {"label": "No pienso en ellos como personas.", "next": "", "moral": -1, "learn": "life_expendable"}
       ]
     }
   }

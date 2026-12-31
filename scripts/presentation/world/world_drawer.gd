@@ -6,29 +6,6 @@ const WorldBootstrap := preload("res://scripts/presentation/world/world_bootstra
 const IsoDraw := preload("res://scripts/presentation/world/iso_draw.gd")
 const AnimTune := preload("res://scripts/data/tune/anim_tune.gd")
 
-## Tool charge above which the charged target gets an outline.
-const TOOL_CHARGE_VISIBLE := 0.02
-## Sort Y that forces a draw behind every other prop (ore features).
-const SORT_Y_BACK := -1000000.0
-## Outline tint for tool-targetable features.
-const TARGET_OUTLINE_COLOR := Color(0.35, 1.0, 0.45, 1.0)
-## Orange select outline.
-const SELECTED_OUTLINE_COLOR := Color(0.825, 0.542, 0.179, 1.0)
-## World-pixel pad added around an outlined multimesh quad (VeniceSprites thickness=1).
-const OUTLINE_PAD := 1.0
-## Opposite edges that receive OUTLINE_PAD when expanding the quad (left+right / top+bottom).
-const OUTLINE_PAD_AXES := 2.0
-## INSTANCE_CUSTOM.z integer part for green tool outlines (must match thronglet_shader).
-const OUTLINE_MODE_GREEN := 1.0
-## INSTANCE_CUSTOM.z integer part for orange select outlines (must match thronglet_shader).
-const OUTLINE_MODE_ORANGE := 2.0
-## Half-extent factor for bottom-anchoring a centered MultiMesh quad.
-const QUAD_HALF := 0.5
-## First atlas frame that is a tintable prop (lower frames are loose cell textures).
-const PROP_FRAME_FIRST := 24
-## One past the last tintable prop atlas frame.
-const PROP_FRAME_END := 144
-
 ## World-layer host holding multimesh bands, monoliths, and placement ghosts.
 var host: Node2D
 ## Iso draw-at helpers for batched features and overlay pushes.
@@ -135,7 +112,7 @@ func emit_container_run(
 	var cursor := int(host.get(cursor_name))
 	while bands.size() <= cursor:
 		var band := MultiMeshInstance2D.new()
-		band.multimesh = mesh(true, Vector2(WorldBootstrap.WORLD_CELL, WorldBootstrap.WORLD_CELL))
+		band.multimesh = mesh(true, Vector2(Constants.WORLD_CELL, Constants.WORLD_CELL))
 		root.add_child(band)
 		bands.append(band)
 	var band2: MultiMeshInstance2D = bands[cursor]
@@ -258,7 +235,7 @@ func emit_prop_run(order: Array, frame: int, run: Array) -> void:
 func prop_band(index: int) -> MultiMeshInstance2D:
 	while host._prop_bands.size() <= index:
 		var band := MultiMeshInstance2D.new()
-		band.multimesh = mesh(true, Vector2(WorldBootstrap.WORLD_CELL, WorldBootstrap.WORLD_CELL))
+		band.multimesh = mesh(true, Vector2(Constants.WORLD_CELL, Constants.WORLD_CELL))
 		host.world_layer.add_child(band)
 		host._prop_bands.append(band)
 	return host._prop_bands[index]
@@ -268,7 +245,7 @@ func prop_band(index: int) -> MultiMeshInstance2D:
 func write_mesh(mesh: MultiMesh, draws: Array) -> void:
 	var n := draws.size()
 	if mesh.instance_count < n:
-		mesh.instance_count = maxi(WorldBootstrap.MESH_INITIAL_INSTANCES, n)
+		mesh.instance_count = maxi(Constants.MESH_INITIAL_INSTANCES, n)
 	mesh.visible_instance_count = n
 	var xf := Transform2D()
 	var i := 0
@@ -279,22 +256,28 @@ func write_mesh(mesh: MultiMesh, draws: Array) -> void:
 		var icon := int(d.icon)
 		# Loose cell textures always sample frame 0; w=1 applies prop tint.
 		# Cell sprites (throng ghost pops) still need instance alpha.
-		var apply_tint := 0.0 if (icon < PROP_FRAME_FIRST or icon >= PROP_FRAME_END) else 1.0
+		var apply_tint := (
+			0.0 if (icon < Constants.PROP_FRAME_FIRST or icon >= Constants.PROP_FRAME_END) else 1.0
+		)
 		if float(d.tint.a) < 0.999:
 			apply_tint = 1.0
 		var outline_z := 0.0
 		var draw_scale := sprite_scale
-		var center := Vector2(0, -WorldBootstrap.WORLD_CELL * QUAD_HALF * sprite_scale).rotated(rot)
+		var center := (
+			Vector2(0, -Constants.WORLD_CELL * Constants.QUAD_HALF * sprite_scale).rotated(rot)
+		)
 		if d.has("outline"):
 			# 1px: expand quad, remap UV in thronglet_shader, paint edge.
-			var world_size := WorldBootstrap.WORLD_CELL * absf(sprite_scale)
-			var padded_size := world_size + OUTLINE_PAD_AXES * OUTLINE_PAD
-			var border := OUTLINE_PAD / padded_size
+			var world_size := Constants.WORLD_CELL * absf(sprite_scale)
+			var padded_size := world_size + Constants.OUTLINE_PAD_AXES * Constants.OUTLINE_PAD
+			var border := Constants.OUTLINE_PAD / padded_size
 			outline_z = _outline_mode(d["outline"]) + border
-			draw_scale = padded_size / WorldBootstrap.WORLD_CELL
+			draw_scale = padded_size / Constants.WORLD_CELL
 			if sprite_scale < 0.0:
 				draw_scale = -draw_scale
-			center = Vector2(0, -(world_size * QUAD_HALF + OUTLINE_PAD)).rotated(rot)
+			center = (
+				Vector2(0, -(world_size * Constants.QUAD_HALF + Constants.OUTLINE_PAD)).rotated(rot)
+			)
 		xf = Transform2D(rot, Vector2(draw_scale * flip, draw_scale), 0.0, d.p + center)
 		mesh.set_instance_transform_2d(i, xf)
 		mesh.set_instance_custom_data(
@@ -307,7 +290,7 @@ func write_mesh(mesh: MultiMesh, draws: Array) -> void:
 ## Green tool vs orange select packed into INSTANCE_CUSTOM.z (thronglet_shader).
 func _outline_mode(outline: Color) -> float:
 	# Tool green is green-dominant; building select orange is red-dominant.
-	return OUTLINE_MODE_GREEN if outline.g >= outline.r else OUTLINE_MODE_ORANGE
+	return Constants.OUTLINE_MODE_GREEN if outline.g >= outline.r else Constants.OUTLINE_MODE_ORANGE
 
 
 ## Loads and caches a world cell texture by frame.

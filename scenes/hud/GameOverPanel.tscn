@@ -1,0 +1,145 @@
+[gd_scene format=3 uid="uid://ros77ycl2njp"]
+
+[ext_resource type="Script" uid="uid://6rw8fc8esl27" path="res://scripts/presentation/hud/game_over_panel.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://djuf3f42y0ily" path="res://resources/ui/game_over/panel.png" id="2_panel"]
+[ext_resource type="Texture2D" uid="uid://bm4mb4bib1xgh" path="res://resources/ui/tutorial/wood_button.png" id="3_button"]
+[ext_resource type="Texture2D" uid="uid://bmuqjppmaufmu" path="res://resources/ui/tutorial/wood_frame.png" id="4_pic_frame"]
+[ext_resource type="Texture2D" uid="uid://bq1vc1dusdam6" path="res://resources/sprites/world/thronglet/dead_002/00.png" id="5_dead"]
+[ext_resource type="FontFile" uid="uid://7g7n2foleg3o" path="res://resources/fonts/Calistoga-Regular.ttf" id="6_title_font"]
+[ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/fonts/VT323-Regular.ttf" id="7_body_font"]
+[ext_resource type="Theme" uid="uid://1viqwsa47v0" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dead"]
+atlas = ExtResource("5_dead")
+region = Rect2(40, 100, 50, 28)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_oops"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+texture = ExtResource("3_button")
+texture_margin_left = 20.0
+texture_margin_top = 16.0
+texture_margin_right = 20.0
+texture_margin_bottom = 16.0
+
+[node name="GameOverPanel" type="Control" unique_id=1078154820]
+z_index = 45
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("hud_theme")
+script = ExtResource("1_script")
+
+[node name="Center" type="CenterContainer" parent="." unique_id=1288237141]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Card" type="Control" parent="Center" unique_id=1084924998]
+custom_minimum_size = Vector2(230, 168)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Frame" type="TextureRect" parent="Center/Card" unique_id=364799765]
+texture_filter = 1
+layout_mode = 0
+offset_right = 230.0
+offset_bottom = 168.0
+mouse_filter = 2
+texture = ExtResource("2_panel")
+expand_mode = 1
+
+[node name="Title" type="Label" parent="Center/Card" unique_id=512641317]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 12.0
+offset_right = 216.0
+offset_bottom = 38.0
+theme_override_colors/font_color = Color(0.56, 0.19, 0.07, 1)
+theme_override_fonts/font = ExtResource("6_title_font")
+theme_override_font_sizes/font_size = 18
+text = "El juego terminó"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Pic" type="Control" parent="Center/Card" unique_id=728591406]
+anchors_preset = 0
+offset_left = 69.0
+offset_top = 42.0
+offset_right = 161.0
+offset_bottom = 94.0
+mouse_filter = 2
+
+[node name="PicBg" type="ColorRect" parent="Center/Card/Pic" unique_id=1451382361]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 4.0
+offset_right = 80.0
+offset_bottom = 47.0
+mouse_filter = 2
+color = Color(0.2627451, 0.1882353, 0.105882354, 1)
+
+[node name="Dead" type="TextureRect" parent="Center/Card/Pic" unique_id=771117095]
+texture_filter = 1
+layout_mode = 0
+offset_left = 14.0
+offset_top = 10.0
+offset_right = 78.0
+offset_bottom = 42.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_dead")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PicFrame" type="TextureRect" parent="Center/Card/Pic" unique_id=1802370202]
+texture_filter = 1
+layout_mode = 0
+offset_right = 92.0
+offset_bottom = 52.0
+mouse_filter = 2
+texture = ExtResource("4_pic_frame")
+expand_mode = 1
+
+[node name="Body" type="Label" parent="Center/Card" unique_id=471549639]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 98.0
+offset_right = 220.0
+offset_bottom = 116.0
+theme_override_colors/font_color = Color(0.28, 0.14, 0.05, 1)
+theme_override_fonts/font = ExtResource("7_body_font")
+theme_override_font_sizes/font_size = 14
+text = "Todos los tropeles murieron"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Oops" type="Button" parent="Center/Card" unique_id=386396051]
+texture_filter = 1
+layout_mode = 0
+offset_left = 55.0
+offset_top = 122.0
+offset_right = 175.0
+offset_bottom = 154.0
+theme_override_colors/font_color = Color(0.28, 0.14, 0.05, 1)
+theme_override_colors/font_focus_color = Color(0.28, 0.14, 0.05, 1)
+theme_override_colors/font_pressed_color = Color(0.28, 0.14, 0.05, 1)
+theme_override_colors/font_hover_color = Color(0.28, 0.14, 0.05, 1)
+theme_override_fonts/font = ExtResource("7_body_font")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxTexture_oops")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_oops")
+theme_override_styles/hover = SubResource("StyleBoxTexture_oops")
+theme_override_styles/focus = SubResource("StyleBoxTexture_oops")
+text = "¡Ups!"

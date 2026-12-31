@@ -5,32 +5,6 @@ const UIAssets := preload("res://scripts/presentation/ui/ui_assets.gd")
 const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
 const PathLabTune := preload("res://scripts/data/tune/path_lab_tune.gd")
 
-# Path tile source pixels
-## Side length in pixels of one raw path tile.
-const PATH_PX := 16
-## Last pixel index of a raw path tile.
-const PATH_PX_LAST := 15
-## Pixel-space center of a raw path tile.
-const PATH_PX_CENTER := 7.5
-## Path tile PNG pixels per raw tile pixel (the PNGs are stored at 2x).
-const PATH_PNG_SCALE := 2
-## Pixels at or below this alpha are treated as transparent.
-const PATH_ALPHA_CUTOFF := 40.0 / 255.0
-## Fill color used when a path tile has no opaque pixels.
-const PATH_FALLBACK_COLOR := Color(0.47, 0.33, 0.2, 1.0)
-
-# Baked iso diamond
-## Width in pixels of the baked iso path diamond.
-const DIAMOND_W := 36
-## Height in pixels of the baked iso path diamond.
-const DIAMOND_H := 20
-## Horizontal center of the baked diamond.
-const DIAMOND_HALF_W := 18
-## Vertical center of the baked diamond.
-const DIAMOND_HALF_H := 10
-## Sprite scale so neighboring diamonds overlap and cover the shared corner.
-const PATH_SPRITE_OVERLAP := Vector2(1.12, 1.12)
-
 ## Main-world path Sprite2D instances keyed by tile cell.
 var path_nodes := {}
 ## Focus sub-viewport path sprites keyed by tile cell.
@@ -84,7 +58,7 @@ func paint_path_cell(paths: TileMapLayer, cell: Vector2i, tile: int) -> void:
 	sprite.texture = path_iso_tex(PathLabTune.piece_for(card, diag))
 	sprite.position = _cam_rig.to_iso(Catalog.cell_world(cell))
 	# Slight overlap so neighboring diamonds cover the shared corner.
-	sprite.scale = PATH_SPRITE_OVERLAP
+	sprite.scale = Constants.PATH_SPRITE_OVERLAP
 	var alpha := ThrongletSimServer.paths.path_alpha(cell.x, cell.y)
 	sprite.modulate = Color(1.0, 1.0, 1.0, alpha)
 
@@ -102,13 +76,13 @@ func refresh_path_alpha(cell: Vector2i) -> void:
 func path_mask(cell: Vector2i) -> int:
 	var mask := 0
 	if ThrongletSimServer.paths.path_at(cell.x, cell.y - 1):
-		mask |= PathLabTune.N
+		mask |= Constants.N
 	if ThrongletSimServer.paths.path_at(cell.x + 1, cell.y):
-		mask |= PathLabTune.E
+		mask |= Constants.E
 	if ThrongletSimServer.paths.path_at(cell.x, cell.y + 1):
-		mask |= PathLabTune.S
+		mask |= Constants.S
 	if ThrongletSimServer.paths.path_at(cell.x - 1, cell.y):
-		mask |= PathLabTune.W
+		mask |= Constants.W
 	return mask
 
 
@@ -120,13 +94,13 @@ func path_diag(cell: Vector2i) -> int:
 	var w: bool = ThrongletSimServer.paths.path_at(cell.x - 1, cell.y)
 	var diag := 0
 	if n and e and ThrongletSimServer.paths.path_at(cell.x + 1, cell.y - 1):
-		diag |= PathLabTune.NE
+		diag |= Constants.NE
 	if s and e and ThrongletSimServer.paths.path_at(cell.x + 1, cell.y + 1):
-		diag |= PathLabTune.SE
+		diag |= Constants.SE
 	if s and w and ThrongletSimServer.paths.path_at(cell.x - 1, cell.y + 1):
-		diag |= PathLabTune.SW
+		diag |= Constants.SW
 	if n and w and ThrongletSimServer.paths.path_at(cell.x - 1, cell.y - 1):
-		diag |= PathLabTune.NW
+		diag |= Constants.NW
 	return diag
 
 
@@ -136,17 +110,17 @@ func path_fill_color(tile: Image) -> Color:
 	var g := 0.0
 	var b := 0.0
 	var n := 0
-	for y in PATH_PX:
-		for x in PATH_PX:
+	for y in Constants.PATH_PX:
+		for x in Constants.PATH_PX:
 			var color := tile.get_pixel(x, y)
-			if color.a <= PATH_ALPHA_CUTOFF:
+			if color.a <= Constants.PATH_ALPHA_CUTOFF:
 				continue
 			r += color.r
 			g += color.g
 			b += color.b
 			n += 1
 	if n <= 0:
-		return PATH_FALLBACK_COLOR
+		return Constants.PATH_FALLBACK_COLOR
 	var inv := 1.0 / float(n)
 	return Color(r * inv, g * inv, b * inv, 1.0)
 
@@ -162,20 +136,20 @@ func path_iso_tex(piece: String) -> Texture2D:
 	for i in ops.length():
 		tile = path_turn(tile, ops.substr(i, 1))
 	var fill := path_fill_color(tile)
-	var baked := Image.create(DIAMOND_W, DIAMOND_H, false, Image.FORMAT_RGBA8)
+	var baked := Image.create(Constants.DIAMOND_W, Constants.DIAMOND_H, false, Image.FORMAT_RGBA8)
 	baked.fill(Color(0, 0, 0, 0))
-	for py in DIAMOND_H:
-		for px in DIAMOND_W:
-			var dx := px - DIAMOND_HALF_W
-			var dy := py - DIAMOND_HALF_H
+	for py in Constants.DIAMOND_H:
+		for px in Constants.DIAMOND_W:
+			var dx := px - Constants.DIAMOND_HALF_W
+			var dy := py - Constants.DIAMOND_HALF_H
 			var lx := dx * 0.5 + float(dy)
 			var ly := float(dy) - dx * 0.5
-			var sx := int(round(lx + PATH_PX_CENTER))
-			var sy := int(round(ly + PATH_PX_CENTER))
-			if sx < 0 or sy < 0 or sx > PATH_PX_LAST or sy > PATH_PX_LAST:
+			var sx := int(round(lx + Constants.PATH_PX_CENTER))
+			var sy := int(round(ly + Constants.PATH_PX_CENTER))
+			if sx < 0 or sy < 0 or sx > Constants.PATH_PX_LAST or sy > Constants.PATH_PX_LAST:
 				continue
 			var color := tile.get_pixel(sx, sy)
-			if color.a <= PATH_ALPHA_CUTOFF:
+			if color.a <= Constants.PATH_ALPHA_CUTOFF:
 				continue
 			baked.set_pixel(px, py, color)
 	var tex := ImageTexture.create_from_image(baked)
@@ -189,26 +163,28 @@ func path_raw(index: int) -> Image:
 		var tex: Texture2D = _ui_assets.tex("%s/%02d.png" % [PathLabTune.TILES, index])
 		path_pngs[index] = tex.get_image()
 	var png: Image = path_pngs[index]
-	var raw := Image.create(PATH_PX, PATH_PX, false, Image.FORMAT_RGBA8)
-	for y in PATH_PX:
-		for x in PATH_PX:
-			raw.set_pixel(x, y, png.get_pixel(x * PATH_PNG_SCALE, y * PATH_PNG_SCALE))
+	var raw := Image.create(Constants.PATH_PX, Constants.PATH_PX, false, Image.FORMAT_RGBA8)
+	for y in Constants.PATH_PX:
+		for x in Constants.PATH_PX:
+			raw.set_pixel(
+				x, y, png.get_pixel(x * Constants.PATH_PNG_SCALE, y * Constants.PATH_PNG_SCALE)
+			)
 	return raw
 
 
 ## Flips or rotates [param src] per transform op in [param op].
 func path_turn(src: Image, op: String) -> Image:
-	var out := Image.create(PATH_PX, PATH_PX, false, Image.FORMAT_RGBA8)
-	for y in PATH_PX:
-		for x in PATH_PX:
+	var out := Image.create(Constants.PATH_PX, Constants.PATH_PX, false, Image.FORMAT_RGBA8)
+	for y in Constants.PATH_PX:
+		for x in Constants.PATH_PX:
 			var sx := x
 			var sy := y
 			if op == "h":
-				sx = PATH_PX_LAST - x
+				sx = Constants.PATH_PX_LAST - x
 			elif op == "v":
-				sy = PATH_PX_LAST - y
+				sy = Constants.PATH_PX_LAST - y
 			else:
-				sx = PATH_PX_LAST - y
+				sx = Constants.PATH_PX_LAST - y
 				sy = x
 			out.set_pixel(x, y, src.get_pixel(sx, sy))
 	return out

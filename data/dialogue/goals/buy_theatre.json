@@ -1,0 +1,19 @@
+{
+  "id": "buy_theatre",
+  "order": 26,
+  "when": {
+    "part_two": true,
+    "unlock_missing": "theatre"
+  },
+  "line": [
+    "GOALS",
+    10
+  ],
+  "fill": {
+    "have": "gems",
+    "need": {
+      "market": "theatre"
+    },
+    "cap": true
+  }
+}

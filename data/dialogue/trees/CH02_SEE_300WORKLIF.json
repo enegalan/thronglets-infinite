@@ -6,54 +6,74 @@
   "nodes": {
     "n0": {
       "lines": [
-        {"who": "them", "text": "{name}, ¿podemos hacerte una pregunta?"}
+        {
+          "who": "them",
+          "text": "{name}, ¿podemos hacerte una pregunta?",
+          "panel": {"clip": "ThrongA_Talk"}
+        }
       ],
       "choices": [
-        {"label": "No tengo tiempo.", "next": "", "moral": 0, "mutate": ""},
-        {"label": "¿Ajá?", "next": "n_ask", "moral": 0, "mutate": ""},
-        {"label": "Genial. ¿Es todo?", "next": "n_ask", "moral": 0, "mutate": ""}
+        {"label": "No tengo tiempo.", "next": "", "moral": 0},
+        {"label": "¿Ajá?", "next": "n_ask", "moral": 0},
+        {"label": "Genial. ¿Es todo?", "next": "n_ask", "moral": 0}
       ]
     },
     "n_ask": {
       "lines": [
-        {"who": "them", "text": "Descubrimos que tenemos la capacidad de ajustar valores en ciertas estructuras."},
+        {
+          "who": "them",
+          "text": "Descubrimos que tenemos la capacidad de ajustar valores en ciertas estructuras.",
+          "panel": {"clip": "ThrongA_Talk", "props": ["dwell"]}
+        },
         {"who": "them", "text": "En particular para las viviendas."},
         {"who": "them", "text": "Ahora, los trabajadores pasan un tiempo X en las viviendas antes de volver al trabajo."},
         {"who": "them", "text": "Podemos reducir el valor de X."},
         {"who": "them", "text": "¿Qué preferirías?"}
       ],
       "choices": [
-        {"label": "Sí, menos tiempo en las viviendas.", "next": "n_less", "moral": 0, "mutate": ""},
-        {"label": "Creo que hay que mantenerlo igual.", "next": "n_keep", "moral": 0, "mutate": "", "learn": "work_balance"},
-        {"label": "Eh, ¿qué significa eso?", "next": "n_explain", "moral": 0, "mutate": ""}
+        {"label": "Sí, menos tiempo en las viviendas.", "next": "n_less", "moral": 0},
+        {"label": "Creo que hay que mantenerlo igual.", "next": "n_keep", "moral": 0, "learn": "work_balance"},
+        {"label": "Eh, ¿qué significa eso?", "next": "n_explain", "moral": 0}
       ]
     },
     "n_explain": {
       "lines": [
-        {"who": "them", "text": "Para lo mismo, ¿te gustaría que pasáramos menos tiempo en las viviendas?"},
+        {
+          "who": "them",
+          "text": "Para lo mismo, ¿te gustaría que pasáramos menos tiempo en las viviendas?",
+          "panel": {"clip": "ThrongA_Talk", "props": ["dwell"]}
+        },
         {"who": "them", "text": "Esto debería ayudar con tanto trabajo."}
       ],
       "choices": [
-        {"label": "Sí, menos tiempo en las viviendas.", "next": "n_less", "moral": 0, "mutate": ""},
-        {"label": "Creo que hay que mantenerlo igual.", "next": "n_keep", "moral": 0, "mutate": "", "learn": "work_balance"}
+        {"label": "Sí, menos tiempo en las viviendas.", "next": "n_less", "moral": 0},
+        {"label": "Creo que hay que mantenerlo igual.", "next": "n_keep", "moral": 0, "learn": "work_balance"}
       ]
     },
     "n_less": {
       "lines": [
-        {"who": "them", "text": "¿Más trabajo y menos descanso? ¡Genial!"},
+        {
+          "who": "them",
+          "text": "¿Más trabajo y menos descanso? ¡Genial!",
+          "panel": {"clip": "ThrongA_Happy", "props": ["dwell"]}
+        },
         {"who": "them", "text": "Entendido."}
       ],
       "choices": [
-        {"label": "Adelante.", "next": "", "moral": -1, "mutate": "short_rest", "learn": "rest_is_weak"}
+        {"label": "Adelante.", "next": "", "moral": -1, "learn": "rest_is_weak"}
       ]
     },
     "n_keep": {
       "lines": [
-        {"who": "them", "text": "Entendemos."},
+        {
+          "who": "them",
+          "text": "Entendemos.",
+          "panel": {"clip": "ThrongA_Default", "props": ["dwell"]}
+        },
         {"who": "them", "text": "Entendido."}
       ],
       "choices": [
-        {"label": "Que descansen.", "next": "", "moral": 1, "mutate": "care", "learn": "health_first"}
+        {"label": "Que descansen.", "next": "", "moral": 1, "learn": "health_first"}
       ]
     }
   }

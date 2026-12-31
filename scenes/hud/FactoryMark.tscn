@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" uid="uid://cyifqm21ii24l" path="res://resources/ui/hud/factory_frame.png" id="1_frame"]
+[ext_resource type="Script" path="res://scripts/presentation/hud/factory_mark.gd" id="2_mark"]
+
+[node name="FactoryMark" type="Node2D"]
+z_index = 6
+texture_filter = 1
+script = ExtResource("2_mark")
+preview_wedges = 4
+
+[node name="Frame" type="Sprite2D" parent="."]
+visible = false
+scale = Vector2(0.55, 0.55)
+texture_filter = 1
+texture = ExtResource("1_frame")
+centered = true
+
+[node name="Slices" type="Node2D" parent="."]
+
+[node name="SliceTemplate" type="Sprite2D" parent="Slices"]
+visible = false
+scale = Vector2(0.6195, 0.6195)
+texture_filter = 1
+centered = true

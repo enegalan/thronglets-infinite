@@ -108,7 +108,9 @@ const SEQUENCES := {
 ## Beat list for [param id], or empty if unknown.
 static func beats_for(id: String) -> Array:
 	if lab_override.has(id):
-		return lab_override[id]
+		return CinematicLabTune.clip_beats(lab_override[id])
+	if CinematicLabTune.has_saved_seq(id):
+		return CinematicLabTune.clip_beats(CinematicLabTune.saved_beats(id))
 	if not SEQUENCES.has(id):
 		return []
 	return SEQUENCES[id]

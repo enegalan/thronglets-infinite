@@ -4,16 +4,61 @@
   "status": "curated",
   "start": "n0",
   "lines_in": 10,
-  "lines_used": 4,
+  "lines_used": 5,
   "part": null,
   "nodes": {
     "n0": {
       "lines": [
-        {"who": "them", "text": "Gracias, {name}."},
-        {"who": "them", "text": "Nos ayudaste a completar un bucle de extracción de energía."},
-        {"who": "them", "text": "Necesitamos seguir explotando recursos."},
-        {"who": "them", "text": "Con más energía, llega mayor entendimiento."},
-        {"who": "them", "text": "Esperamos con ansias nuestros siguientes pasos."}
+        {
+          "who": "them",
+          "text": "Gracias, {name}.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Happy"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Nos ayudaste a completar un bucle de extracción de energía.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Talk"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Necesitamos seguir explotando recursos.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Sad"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Con más energía, llega mayor entendimiento.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Sad"
+          }
+        },
+        {
+          "who": "them",
+          "text": "Esperamos con ansias nuestros siguientes pasos.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
+          "panel": {
+            "clip": "ThrongA_Happy"
+          }
+        }
       ]
     }
   }

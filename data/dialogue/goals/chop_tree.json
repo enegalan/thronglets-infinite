@@ -1,0 +1,12 @@
+{
+  "id": "chop_tree",
+  "order": 15,
+  "when": {
+    "unlock": "axe",
+    "trees_chopped": 0
+  },
+  "line": [
+    "GOALS",
+    4
+  ]
+}

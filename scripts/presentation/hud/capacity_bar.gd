@@ -4,8 +4,6 @@ class_name CapacityBar
 ## Runtime grows bar width with capacity, lays out fixed-width segments, toggles LLENO.
 ## World-parented so camera zoom scales the bar with buildings (same relative size at any zoom).
 
-const SEG_MAX := 18
-
 @export var seg_gap := 1.0
 @export var cyan := Color(4.0 / 255.0, 185.0 / 255.0, 235.0 / 255.0)
 @export var red := Color(0.95, 0.28, 0.28)
@@ -59,7 +57,7 @@ func _ready() -> void:
 	custom_minimum_size = _bar_size
 	if Engine.is_editor_hint():
 		return
-	_ensure_fills(SEG_MAX)
+	_ensure_fills(Constants.SEG_MAX)
 	clear()
 
 
@@ -104,7 +102,7 @@ func show_at(tip: Vector2, filled: int, capacity: int, is_full: bool, zoom: floa
 
 
 func _width_for_capacity(capacity: int) -> int:
-	var slot_cap := clampi(capacity, 1, SEG_MAX)
+	var slot_cap := clampi(capacity, 1, Constants.SEG_MAX)
 	var gap := maxi(0, int(round(seg_gap)))
 	var inner := slot_cap * _seg_w + maxi(0, slot_cap - 1) * gap
 	return _pad.x + _pad.z + inner
@@ -123,7 +121,7 @@ func _ensure_fills(count: int) -> void:
 
 
 func _layout_fills(filled: int, capacity: int, is_full: bool) -> void:
-	var slot_cap := mini(capacity, SEG_MAX)
+	var slot_cap := mini(capacity, Constants.SEG_MAX)
 	var n := mini(filled, slot_cap)
 	var gap := maxi(0, int(round(seg_gap)))
 	_bar_size = Vector2(_width_for_capacity(slot_cap), _bar_h)

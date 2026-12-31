@@ -13,23 +13,24 @@
           "who": "them",
           "text": "Podemos ver que, rápidamente, esta tierra se volvió bastante distinta a la anterior.",
           "panel": {
-            "clip": "ThrongA_Sad",
-            "scene": "stumps"
-          }
+            "clip": "ThrongA_Talk",
+            "scene": "stumps",
+            "one_by_one": true
+          },
+          "hold": 3.2,
+          "tap": true
         }
       ],
       "choices": [
         {
           "label": "¡Es porque la estamos llenando de edificios!",
           "next": "n_apt",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "Menos verde, supongo.",
           "next": "n_apt",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -37,35 +38,47 @@
       "lines": [
         {
           "who": "them",
-          "text": "Una observación astuta."
+          "text": "Una observación astuta.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "scene": "stumps"
+          },
+          "hook": true
         },
         {
           "who": "them",
           "text": "Oye, {name}, ¿te gustaría tener un objeto estético? Para... decoración.",
           "panel": {
-            "clip": "ThrongA_Happy",
-            "props": [
-              "flower"
-            ]
-          }
+            "clip": "ThrongA_Talk",
+            "scene": "stumps"
+          },
+          "hold": 3.2,
+          "tap": true,
+          "hook": true
         },
         {
           "who": "them",
-          "text": "No servirá de nada."
+          "text": "No servirá de nada.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Talk",
+            "scene": "stumps"
+          }
         }
       ],
       "choices": [
         {
           "label": "¡Claro!",
           "next": "n_add",
-          "moral": 1,
-          "mutate": "care"
+          "moral": 1
         },
         {
           "label": "Solo quiero cosas útiles.",
           "next": "n_sure",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -73,21 +86,25 @@
       "lines": [
         {
           "who": "them",
-          "text": "¿En verdad?"
+          "text": "¿En verdad?",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default",
+            "scene": "stumps"
+          }
         }
       ],
       "choices": [
         {
           "label": "Sí.",
           "next": "n_ok",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         },
         {
           "label": "Bueno, está bien. Solo uno.",
           "next": "n_add",
-          "moral": 0,
-          "mutate": ""
+          "moral": 0
         }
       ]
     },
@@ -95,7 +112,13 @@
       "lines": [
         {
           "who": "them",
-          "text": "De acuerdo."
+          "text": "De acuerdo.",
+          "hold": 3.2,
+          "tap": true,
+          "panel": {
+            "clip": "ThrongA_Default",
+            "scene": "stumps"
+          }
         }
       ]
     },
@@ -105,11 +128,11 @@
           "who": "them",
           "text": "Lo añadiremos a tus herramientas de inmediato.",
           "panel": {
-            "clip": "ThrongA_Happy",
-            "props": [
-              "flower"
-            ]
-          }
+            "clip": "ThrongA_Talk",
+            "scene": "stumps"
+          },
+          "hold": 3.2,
+          "tap": true
         }
       ]
     }

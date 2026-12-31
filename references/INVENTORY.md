@@ -26,7 +26,9 @@ Last audited against code: 2026-12-13.
 | `thronglet-anims/` | Doc mirror of throng strips | `ThrongClips` / `world_iso` pack | [x] |
 | `thronglet-animations.md` | Situation → clip map (issue #37) | `ThrongAnimFrames` + `throng_cinematics.gd` | [x] |
 | `video-frames/` | Playthrough stills | Evidence only | — |
-| `video-frames/intro-tutorial/` | Intro stills / strips / clips (issue #4) | `TutorialSteps` + `TutorialHand` + cinematics | see §1 |
+| `video-frames/intro-tutorial/` | Intro stills / strips / clips (issue #4) | `Constants.STEPS` + `TutorialHand` + cinematics | see §1 |
+| `cinematics.md` | Our cinematics vs the original, when they appear, what they say | `CinematicTalkSteps` + `Constants.BEATS` + `ThrongCinematics.SEQUENCES` | register |
+| `docs/story.md` | Story we tell, current horizon, proposed later acts after playstyle | `Constants.BEATS` + talks | story |
 | `video-gaps.md` | Gaps narrative + long checklist | This inventory | — |
 | `ASSETS_INVENTORY.md` | Per-file anim / audio / video / FX / buildings | `resources/` + code usage | markable |
 | `video-src/` | Source playthrough mp4 | Evidence only | — |
@@ -35,7 +37,7 @@ Last audited against code: 2026-12-13.
 
 ## 1. Intro tutorial (1:05–6:00)
 
-Refs: [`video-frames/intro-tutorial/`](video-frames/intro-tutorial/). Code: `tutorial_steps.gd`, `tutorial_hand.gd`, `tutorial.gd`.
+Refs: [`video-frames/intro-tutorial/`](video-frames/intro-tutorial/). Code: `constants.gd` (`STEPS`), `tutorial_hand.gd`, `tutorial.gd`.
 
 ### Beats
 
@@ -62,7 +64,7 @@ Refs: [`video-frames/intro-tutorial/`](video-frames/intro-tutorial/). Code: `tut
 - [x] Glitch bursts, kit/HUD hide, trapped / fear / help-them-out signs (~5:17)
 - [x] Goal `HELP THEM ESCAPE`, camera reveal, rock pinch, escape (~5:38)
 - [x] Wider world / zoom-pan signs (~5:50)
-- [x] Post-tutorial grow goal — `goal_line()` → `CRECE LA COLONIA n/6` (Spanish stand-in for `GROW THRONGLET NUMBERS` / `GOALS.ACT1` “Multiplica…”)
+- [x] Post-tutorial grow goal — `goal_line()` → `GOALS.ACT1` “Multiplica a los tropeles.” (`GROW THRONGLET NUMBERS`)
 
 ### Visual / timing polish
 
@@ -83,7 +85,7 @@ Refs: [`video-frames/intro-tutorial/`](video-frames/intro-tutorial/). Code: `tut
 - [x] Charge arc + green target outline — `PlacementOverlay` / charge ring; area tools + hammer/axe/pick/saw/grab
 - [x] Green reach ellipse + in-range outlines — same overlay; sponge excluded on purpose (scrub, not radius tool); apple/ball are drops
 - [x] `Learned discovery` window + moral-choice knowledge lines (`>> data == ♥…`) — `DiscoveryWindow` / `SimDiscoveries`; see [learned-discovery.md](learned-discovery.md)
-- [x] Unlock parchment card `New Item!` (picture, text, `Continue` / `&&continue`) — `UnlockCard` (`scenes/hud/UnlockCard.tscn`), texts from `SYS.ITEMS`, `Catalog.UNLOCK_CARD`
+- [x] Unlock parchment card `New Item!` (picture, text, `Continue` / `&&continue`) — `UnlockCard` (`scenes/hud/UnlockCard.tscn`), texts from `SYS.ITEMS`, `Constants.UNLOCK_CARD`
   - [x] Card order / copy table in video-gaps (APPLE TREE → … → MOP; cannon cancelled)
   - [x] BUG card uses `&&continue`, shows up stuck and glitched, then drops into the middle
 - [x] Market parchment layout (`MarketPanel` / offer rows; cart + orange select on building)
@@ -116,7 +118,7 @@ Refs: [`video-frames/intro-tutorial/`](video-frames/intro-tutorial/). Code: `tut
 | orbital cannon | [c] | Cancelled for Infinite |
 | endgame uplink / void / captcha / report | [c] | Cancelled |
 
-- [x] Unlock-card presentation for gifts and market buys (`Catalog.UNLOCK_CARD`)
+- [x] Unlock-card presentation for gifts and market buys (`Constants.UNLOCK_CARD`)
 - [x] Infinite cost multipliers intentional — `costMultiplier` / `baseGemCost` in `ProgressionCatalog` + `ProgressionManager.placement_cost`
 
 ---
@@ -130,7 +132,7 @@ Copy into `resources/` only when needed. Never load `references/` at runtime.
 | Family | Ref | Copied / packed | Selected in play |
 | ------ | --: | --------------: | ---------------: |
 | Throng anim strips | 110 | 99 in `ThrongClips` | 72 (+ eggs) |
-| Audio | 372 | 340 in `resources/audio/` | all 340 banked (`_fill_loose_clips`); 32 ref-only |
+| Audio | 372 | 339 in `resources/audio/` | all 339 banked (`_fill_loose_clips`); 33 ref-only |
 | Video | 9 | 8 `.ogv` (+ logo) | SEQ 1–8 in video library; ConsoleText still ref-only |
 | FX sheets | 25 | cropped to `sprites/world/fx` | soap/splash/fire/glitch/shadow in; dust still open |
 | Buildings | — | PNGs in `structures/` | listed in assets inventory |
@@ -142,7 +144,7 @@ Copy into `resources/` only when needed. Never load `references/` at runtime.
 | FX soap/splash/fire/glitch/shadow | [x] — rock dust still [ ] |
 | CAPTCHA / Maw / Act3 / portal | [c] |
 | Venice splash → boot/title | [x] |
-| Fonts (VT323, aline, PerfectDOS, Calistoga) | [x] — UI uses aline + PerfectDOS; Calistoga (`resources/fonts/Calistoga-Regular.ttf`, OFL) is the unlock card title |
+| Fonts (VT323, Calistoga, Perfect DOS VGA 437) | [x] — VT323 is the original pixel face for goals, needs, counters, gems, market title/description/price, unlock body and Continue, signs, Yes/No, captions, game-over body, title buttons, kit prices, and console/speech. Perfect DOS VGA 437 is the original DOS face for boot, settings, and the video library. Calistoga stays on unlock title, market item names, game-over title, and building names, without antialiasing. Goal, needs, counters, gems, market title, Yes/No, boot, settings, captions, unlock card, market names and kit prices use the sizes measured on the original frames |
 | `SEQ_*` Unity timelines → simplified `cinematic_seq` | [~] — beats/holds ship; full Unity SEQ player [c] |
 | Theatre body masks / `Rotund` | [ ] packed, unwired — theatre guests hide indoors; Rotund open if post-feed wanted — [`ASSETS_INVENTORY.md`](ASSETS_INVENTORY.md) |
 
