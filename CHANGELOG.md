@@ -4,6 +4,7 @@
 
 ### 2026-12-31
 
+- A picture-panel glitch uses the same screen overlay as the rest of the game.
 - The first theatre talk: the building sits over a happy thronglet, and they say they enjoy the theatres.
 - The first decoration no longer opens the trees talk.
 

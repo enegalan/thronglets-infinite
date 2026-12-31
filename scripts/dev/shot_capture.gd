@@ -1054,6 +1054,12 @@ func _story_panel_shot_list() -> Array:
 			"frames": 8,
 		},
 		{
+			"id": "glitch",
+			"panel": {"clip": "ThrongA_Talk", "scene": "glitch"},
+			"log": ["> Well, fancy that"],
+			"frames": 8,
+		},
+		{
 			"id": "bones_dark",
 			"panel": {"clip": "ThrongA_Default_Ghost", "scene": "bones_dark"},
 			"log": ["> flickering in and out of existence…"],

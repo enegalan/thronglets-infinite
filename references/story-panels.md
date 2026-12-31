@@ -36,7 +36,7 @@ Kinds of picture:
 - **A mark on an object:** a red ↓ beside a gem when gems are spent ([p043-56](video-frames/story-panels/p043-56_gem_down.jpg)), a red ✕ on a tool ([p044-27](video-frames/story-panels/p044-27_axe_cross.jpg)), cycle arrows around the dwelling, mine and factory on the first factory placed talk ([p046-41](video-frames/story-panels/p046-41_replace_building.jpg)).
 - **A scene:** a dead thronglet in blood beside a live one ([p041-33](video-frames/story-panels/p041-33_dead_blood.jpg)); stumps around it ([p059-21](video-frames/story-panels/p059-21_stumps.jpg)); a log and a bone for "wood or bones?" ([p062-43](video-frames/story-panels/p062-43_log_bone.jpg)); dead thronglets around a sad living one ([p074-03](video-frames/story-panels/p074-03_flying_swarm.jpg)).
 - **Animated groups:** green bars rising like memory ([p034-05](video-frames/story-panels/p034-05_ram_bars.jpg)).
-- **Glitch:** grey and pink bars across the picture ([p092-10](video-frames/story-panels/p092-10_glitch.jpg)).
+- **Glitch:** the screen GlitchOverlay tears the picture, with grey and pink slices ([p092-10](video-frames/story-panels/p092-10_glitch.jpg)).
 - **Full pictures:** the creator's pixel portrait and the `TUCKERSOFT` logo ([p047-53](video-frames/story-panels/p047-53_portrait.jpg), [p047-58](video-frames/story-panels/p047-58_tuckersoft.jpg)).
 
 ## Scenes in order

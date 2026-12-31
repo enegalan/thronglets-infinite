@@ -22,6 +22,7 @@ class_name StoryPanel
 ## the living thronglet is hidden, and CorpseSide/BloodSide with ThrongDead when it
 ## stands beside them.
 ## [code]props[/code] [code]theatre[/code] draws Stage/Theatre, the building sprite, over the thronglet.
+## [code]scene[/code] [code]glitch[/code] holds the shared screen GlitchOverlay.
 
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const ThrongClips := preload("res://scripts/data/throng_clips.gd")
@@ -134,6 +135,8 @@ var _corpse_shown := 0
 var _corpse_t := 0.0
 ## Scene animation time (s).
 var _scene_t := 0.0
+## True while this panel is holding sim.glitch_t for the shared screen overlay.
+var _held_glitch := false
 ## Full-screen black overlay for bones_dark (owned by host.ui).
 var _world_dim: ColorRect
 ## Cached stage nodes.
@@ -496,6 +499,7 @@ func sync_panel(active: bool, panel: Dictionary, delta: float) -> void:
 			_open = false
 		visible = false
 		_set_world_dim(false)
+		_sync_screen_glitch(false)
 		return
 	if not _open:
 		_open = true
@@ -559,6 +563,7 @@ func _apply(panel: Dictionary, delta: float) -> void:
 	_tick_dust(delta)
 	var scene := str(panel.get("scene", ""))
 	_set_world_dim(scene == "bones_dark")
+	_sync_screen_glitch(scene == "glitch")
 	_clear_scene()
 	_backdrop.color = _backdrop_default
 	_full.visible = false
@@ -578,8 +583,6 @@ func _apply(panel: Dictionary, delta: float) -> void:
 			_draw_ram_bars()
 		"corpses":
 			pass
-		"glitch":
-			_draw_glitch()
 		"dead_blood":
 			pass
 		"stumps":
@@ -1119,14 +1122,19 @@ func _draw_ram_bars() -> void:
 		_scene_root.add_child(bar)
 
 
-func _draw_glitch() -> void:
-	for i in 8:
-		var bar := ColorRect.new()
-		var y := fmod(_scene_t * 90.0 + float(i) * 17.0, maxf(_stage.size.y, 1.0))
-		bar.color = Color(0.75, 0.2, 0.55, 0.55) if i % 2 == 0 else Color(0.55, 0.55, 0.6, 0.5)
-		bar.position = Vector2(0, y)
-		bar.size = Vector2(_stage.size.x, 6.0 + float(i % 3) * 3.0)
-		_scene_root.add_child(bar)
+## Holds the shared GlitchOverlay while the panel scene is glitch.
+func _sync_screen_glitch(on: bool) -> void:
+	var sim: ThrongletSim = ThrongletSimServer
+	if on:
+		sim.glitch_t = maxf(sim.glitch_t, Constants.GLITCH_FULL_T)
+		_held_glitch = true
+	elif _held_glitch:
+		sim.glitch_t = 0.0
+		_held_glitch = false
+	else:
+		return
+	if host != null and host.world_marks_ui != null:
+		host.world_marks_ui.sync_glitch(0.0)
 
 
 func _hide_dead() -> void:
