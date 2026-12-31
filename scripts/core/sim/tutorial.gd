@@ -13,6 +13,10 @@ const FIRST_SPLIT_STEP := "care"
 ## Last step in which thronglets may split: the colony grows to four, then waits for the
 ## end of the tutorial (a charging thronglet stands still and would stall the escape).
 const LAST_SPLIT_STEP := "grow"
+## Step from which tapping a thronglet may select, focus the camera and show needs.
+const FIRST_TAP_STEP := "tap_subject"
+## Step from which a loose rock may be grabbed and moved.
+const FIRST_ROCK_STEP := "escape_goal"
 
 var sim
 
@@ -228,6 +232,20 @@ func allows_mitosis() -> bool:
 		step_i >= Catalog.index_of(Constants.STEPS, FIRST_SPLIT_STEP)
 		and step_i <= Catalog.index_of(Constants.STEPS, LAST_SPLIT_STEP)
 	)
+
+
+## True outside the tutorial, and from the tap-the-thronglet step onward.
+func allows_throng_tap() -> bool:
+	if not active():
+		return true
+	return step_i >= Catalog.index_of(Constants.STEPS, FIRST_TAP_STEP)
+
+
+## True outside the tutorial, and from the move-a-gate-rock step onward.
+func allows_rock_move() -> bool:
+	if not active():
+		return true
+	return step_i >= Catalog.index_of(Constants.STEPS, FIRST_ROCK_STEP)
 
 
 ## True while the tutorial runs and the colony already holds the four of its last split

@@ -3,11 +3,16 @@ render_mode unshaded, blend_mix;
 
 // Expands the quad by outline_width px, remaps UVs, then paints outline where
 // the texel is clear but a neighbor is opaque.
+// Fragment COLOR already holds TEXTURE * modulate; keep modulate in a varying
+// so the remapped body sample is not multiplied by the unpadded UV sample.
 uniform vec4 outline_color : source_color = vec4(0.825, 0.542, 0.179, 1.0);
 uniform float outline_width = 1.0;
 uniform bool enable_outline = false;
 
+varying vec4 canvas_modulate;
+
 void vertex() {
+	canvas_modulate = COLOR;
 	if (enable_outline && outline_width > 0.0) {
 		vec2 expand = sign(VERTEX.xy) * outline_width;
 		if (abs(VERTEX.x) < 0.001) {
@@ -26,7 +31,7 @@ void fragment() {
 		if (tex.a < 0.15) {
 			discard;
 		}
-		COLOR = tex * COLOR;
+		COLOR = tex * canvas_modulate;
 	} else {
 		vec2 tex_px = TEXTURE_PIXEL_SIZE;
 		vec2 tex_size = vec2(1.0) / tex_px;
@@ -84,7 +89,7 @@ void fragment() {
 			}
 		} else {
 			vec4 tex = texture(TEXTURE, tex_uv);
-			COLOR = tex * COLOR;
+			COLOR = tex * canvas_modulate;
 		}
 	}
 }

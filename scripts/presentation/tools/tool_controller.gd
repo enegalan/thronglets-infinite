@@ -218,15 +218,15 @@ func select_thronglet(tid: int) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	if tid < 0 or tid >= sim.slot_count or sim.state[tid] != Catalog.ST_LIVING:
 		return
+	if not sim.tutorial.allows_throng_tap():
+		return
 	host.market_open = false
 	host.market_sig = ""
 	host.selected = tid
 	host.selected_bld = -1
 	host.need_t = 0.0
 	sim.tutorial.notify_by(tid, "tapped")
-	# The tutorial camera stays put: no follow zoom on a tap.
-	if host.cam_rig.locked:
-		return
+	host.cam_rig.remember_lock_pose()
 	host.cam_rig.clear_pan_goal()
 	host.cam_rig.request_zoom_in()
 
@@ -247,6 +247,7 @@ func select_building(bid: int) -> void:
 	host.market_sig = ""
 	host.selected = -1
 	host.selected_bld = bid
+	host.cam_rig.remember_lock_pose()
 	host.cam_rig.request_focus_world(Vector2(float(bld.x), float(bld.y)))
 	if had_throng:
 		host.cam_rig.request_zoom_restore()
@@ -263,6 +264,7 @@ func open_market(bid: int) -> void:
 	host.selected_bld = bid
 	host.market_open = true
 	host.market_sig = ""
+	host.cam_rig.remember_lock_pose()
 	host.cam_rig.request_focus_world(Vector2(float(bld.x), float(bld.y)))
 
 
@@ -273,8 +275,15 @@ func clear_selection() -> void:
 	host.selected_bld = -1
 	host.market_open = false
 	host.market_sig = ""
+	if not had_focus:
+		# An empty click must not cancel a locked return pan already in flight.
+		if not (host.cam_rig.locked and host.cam_rig.lock_returning):
+			host.cam_rig.clear_pan_goal()
+		return
 	host.cam_rig.clear_pan_goal()
-	if had_focus:
+	if host.cam_rig.locked:
+		host.cam_rig.restore_lock_pose()
+	else:
 		host.cam_rig.request_zoom_restore()
 
 

@@ -219,7 +219,7 @@ var goal_label: Label
 var hint: Label
 ## Whether the selected throng need card should stay visible.
 var need_show := false
-## Seconds since the player last tapped a thronglet (need card slide and fade).
+## Seconds since the player last tapped a thronglet (need card slide in).
 var need_t := 0.0
 ## Floating need summary card built by world marks.
 var need_card: Control
@@ -633,12 +633,18 @@ func _process(delta: float) -> void:
 		accept_panel.sync(delta)
 	# Tutorial play locks keyboard pan/zoom; the dev bench always keeps its camera free.
 	var on_bench: bool = dev_client != null and dev_client.dev_on
+	var was_locked: bool = cam_rig.locked
 	cam_rig.locked = (
 		not in_title
 		and not on_bench
 		and not ThrongletSimServer.sandbox_mode
 		and ThrongletSimServer.tutorial.active()
 	)
+	if was_locked and not cam_rig.locked:
+		if in_title:
+			cam_rig.snap_lock_pose()
+		else:
+			cam_rig.forget_lock_pose()
 	if dev_client != null and dev_client.process(delta):
 		return
 	media.sync_music(in_title, "field")
@@ -652,11 +658,14 @@ func _process(delta: float) -> void:
 			placement_overlay.charge_ring.visible = false
 		if placement_overlay.charge_area != null:
 			placement_overlay.charge_area.visible = false
-		if need_show:
+		if need_show or selected >= 0 or selected_bld >= 0:
 			if selected >= 0 or selected_bld >= 0:
 				selected = -1
 				selected_bld = -1
-				cam_rig.request_zoom_restore()
+				if cam_rig.locked:
+					cam_rig.restore_lock_pose()
+				else:
+					cam_rig.request_zoom_restore()
 			world_marks_ui.sync_need_bars()
 		world_marks_ui.hide_marks()
 		if dev_client != null:
@@ -665,6 +674,9 @@ func _process(delta: float) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	game_flow.sync_game_over()
 	if sim.game_over:
+		if selected >= 0 or selected_bld >= 0 or market_open:
+			tool_controller.clear_selection()
+		world_marks_ui.sync_need_bars()
 		sim.view_rect = cam_rig.world_view()
 		if dev_client != null:
 			dev_client.tick_shot()
@@ -679,14 +691,19 @@ func _process(delta: float) -> void:
 	var _typing := _focus is LineEdit or _focus is TextEdit
 	cam_rig.move(delta, _typing, false)
 	media.sync_zoom_audio(cam_rig.zoom_level)
-	# Follow selected thronglet continuously until clicked elsewhere
-	if selected >= 0 and not cam_rig.locked:
+	# Follow selected thronglet continuously until clicked elsewhere.
+	# Tutorial lock still allows this follow; player pan/zoom stay blocked.
+	if selected >= 0:
 		if (
 			selected < sim.slot_count
 			and sim.state[selected] == Catalog.ST_LIVING
 			and not sim.building_sim.indoors(selected)
 		):
-			if sim.held_kind != "thronglet" and not hand_pending:
+			if (
+				sim.held_kind != "thronglet"
+				and not hand_pending
+				and not (cam_rig.locked and cam_rig.pan_goal_active)
+			):
 				cam_rig.clear_pan_goal()
 				camera.position = camera.position.lerp(
 					cam_rig.to_iso(Vector2(sim.pos_x[selected], sim.pos_y[selected])),
@@ -694,7 +711,10 @@ func _process(delta: float) -> void:
 				)
 		else:
 			selected = -1
-			cam_rig.request_zoom_restore()
+			if cam_rig.locked:
+				cam_rig.restore_lock_pose()
+			else:
+				cam_rig.request_zoom_restore()
 	var view := cam_rig.world_view()
 	sim.view_rect = view
 	sim.spatial.explore_rect(view.grow(Constants.EXPLORE_MARGIN))
@@ -1239,7 +1259,15 @@ func _sync_tutorial() -> void:
 	var look: Vector2 = tutorial.camera_world()
 	if look != Vector2.INF and camera_moved_for != tutorial.step_id():
 		camera_moved_for = tutorial.step_id()
+		# Drop follow so the gate pan stays the tutorial view after it lands.
+		selected = -1
+		selected_bld = -1
+		market_open = false
+		cam_rig.forget_lock_pose()
+		cam_rig.clear_pan_goal()
 		cam_rig.request_focus_world(look)
+		# Leaving a later focus must return to the gate, not the pre-reveal pose.
+		cam_rig.set_lock_pose(cam_rig.to_iso(look), cam_rig.zoom_level)
 	if not hide and tutorial.opens_kit() and kit_opened_for != tutorial.step_id():
 		kit_opened_for = tutorial.step_id()
 		kit_toolbar.set_open(true)
