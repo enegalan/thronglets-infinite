@@ -111,7 +111,7 @@ The talks above now play in order through `SimStory` and `Constants.BEATS` (see 
 ```
 
 - `clip`: thronglet clip from `ThrongClips`. During a talk scene the panel follows the current Pasos `clip` step; this cue seeds that step. `close` doubles its size.
-- `props`: icon names (`gem`, `hammer`, `apple`, `ore`, `ore_super`, `ore_mega`, `ore_ultra`, `mine`, `factory`, `grab`, `mop`, `pick`, `saw`, …) in a row over its head.
+- `props`: icon names (`gem`, `hammer`, `apple`, `ore`, `ore_super`, `ore_mega`, `ore_ultra`, `mine`, `factory`, `grab`, `mop`, `pick`, `saw`, …) in a row over its head. `statue` draws the finished wood Y or the finished bone Y to match the sculpture that was chosen or built.
 - `layout`: `side` puts the props on the left and the thronglet on the right; `below` puts the props in a row under the thronglet; `radius` keeps the props over the head and shows the four radius arrows. The spots are the `Stage/Layouts` and `Stage/Radius` nodes of `StoryPanel.tscn`.
 - `ox` / `oy`: pixel nudge of the props and the radius arrows on that line.
 - `chain`: props appear one by one with ▸ arrows.

@@ -4,6 +4,7 @@
 
 ### 2026-12-30
 
+- The finished-sculpture talk shows the finished wood Y or the finished bone Y over the thronglet, matching the material chosen in the statue talk.
 - The flower talk shows: six flower stumps and the bone pile appear around the thronglet and stay for the whole talk.
 - The first mine talk boxes the mine in the wood frame, zooms to it, and types the line in the console.
 - The first factory talk: the thronglet talks alone, then the dwelling, mine and factory appear with cycle arrows while the console hides, then the last line.

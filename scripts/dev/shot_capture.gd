@@ -1006,6 +1006,14 @@ func _story_panel_shot_list() -> Array:
 		},
 		{
 			"id": "statue",
+			"material": "bone",
+			"panel": {"clip": "ThrongA_Happy", "props": ["statue"]},
+			"log": ["> Do you enjoy our sculpture"],
+			"frames": 1,
+		},
+		{
+			"id": "statue_wood",
+			"material": "wood",
 			"panel": {"clip": "ThrongA_Happy", "props": ["statue"]},
 			"log": ["> Do you enjoy our sculpture"],
 			"frames": 1,
@@ -1042,6 +1050,8 @@ func _open_story_panel_shot() -> void:
 	var shot: Dictionary = story_panel_shots[story_panel_at]
 	sim.part_two = true
 	sim.frozen = true
+	if shot.has("material"):
+		sim.sculpture_material = str(shot.material)
 	var log_lines: Array = shot.get("log", ["> %s" % str(shot.id)])
 	sim.modal = {
 		"event": "learn_self",

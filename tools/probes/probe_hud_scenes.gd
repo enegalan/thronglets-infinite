@@ -49,6 +49,7 @@ func _run() -> void:
 		"story_cycle_down":
 		main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Cycle/ArrowDown"),
 		"story_stumps": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Stumps"),
+		"story_statue": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Statue"),
 		"story_stump_bl": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Stumps/BL"),
 		"story_stump_bone": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Stumps/Bone"),
 		"story_stump_throng":
@@ -72,9 +73,32 @@ func _run() -> void:
 	if save_icon != null and ui_root != null:
 		if save_icon.anchor_left < 0.99 or save_icon.position.x < ui_root.size.x * 0.5:
 			failed.append("save_icon_not_right")
+	var sim = root.get_node_or_null("ThrongletSimServer")
+	if main.story_panel != null and main.kit_toolbar != null and sim != null:
+		var saved_material := str(sim.sculpture_material)
+		sim.sculpture_material = "bone"
+		var bone_tex: Texture2D = main.story_panel._prop_tex("statue")
+		if _statue_sheet(bone_tex) != "res://resources/structures/statue/03.png":
+			failed.append("statue_prop_bone")
+		sim.sculpture_material = "wood"
+		var wood_tex: Texture2D = main.story_panel._prop_tex("statue")
+		if _statue_sheet(wood_tex) != "res://resources/structures/wood/03.png":
+			failed.append("statue_prop_wood")
+		if bone_tex == wood_tex:
+			failed.append("statue_prop_same")
+		sim.sculpture_material = saved_material
+	else:
+		failed.append("story_panel_prop")
 	if not failed.is_empty():
 		push_error("probe_hud_scenes FAIL missing=%s" % ",".join(failed))
 		quit(1)
 		return
 	print("PROBE HUD SCENES OK nodes=%d" % checks.size())
 	quit(0)
+
+
+## Resource path of a sculpture sheet, including a cropped AtlasTexture.
+func _statue_sheet(tex: Texture2D) -> String:
+	if tex is AtlasTexture and (tex as AtlasTexture).atlas != null:
+		return str((tex as AtlasTexture).atlas.resource_path)
+	return str(tex.resource_path) if tex != null else ""

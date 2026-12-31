@@ -411,6 +411,22 @@ alignment = 1
 [node name="PreviewProp" parent="Stage/Props" unique_id=2147001210 instance=ExtResource("21_prop")]
 layout_mode = 2
 
+[node name="Statue" type="TextureRect" parent="Stage" unique_id=2147001301]
+visible = false
+z_index = 3
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -40.0
+offset_top = 36.0
+offset_right = 40.0
+offset_bottom = 116.0
+grow_horizontal = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Blood" type="TextureRect" parent="Stage" unique_id=2147001001]
 visible = false
 texture_filter = 1

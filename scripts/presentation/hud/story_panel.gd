@@ -130,6 +130,7 @@ var _world_dim: ColorRect
 @onready var _radius: Control = $Stage/Radius
 @onready var _cycle: Control = $Stage/Cycle
 @onready var _stumps: Control = $Stage/Stumps
+@onready var _statue: TextureRect = $Stage/Statue
 ## Scene-authored Backdrop color (restored after dead_blood etc.).
 var _backdrop_default: Color = Color(0.035, 0.075, 0.075, 0.94)
 ## Dust speck rects and their drift speeds.
@@ -159,6 +160,8 @@ func _ready() -> void:
 			_cycle.visible = false
 		if _stumps != null:
 			_stumps.visible = false
+		if _statue != null:
+			_statue.visible = false
 		if _layouts != null:
 			_layouts.visible = false
 		set_process(false)
@@ -521,6 +524,7 @@ func _apply(panel: Dictionary, delta: float) -> void:
 	_full.visible = false
 	_throng.visible = true
 	_props.visible = true
+	_hide_statue()
 	_hide_dead()
 	match scene:
 		"portrait":
@@ -560,6 +564,7 @@ func _apply(panel: Dictionary, delta: float) -> void:
 func _show_full(path: String) -> void:
 	_throng.visible = false
 	_hide_dead()
+	_hide_statue()
 	_props.visible = false
 	if _radius != null:
 		_radius.visible = false
@@ -690,6 +695,9 @@ func _draw_props(panel: Dictionary, delta: float) -> void:
 	for i in n:
 		if chain and i > 0:
 			_props.add_child(ARROW_SCENE.instantiate())
+		if str(props[i]).to_lower() == "statue":
+			_show_statue()
+			continue
 		var prop: Control = PROP_SCENE.instantiate()
 		(prop.get_node("Icon") as TextureRect).texture = _prop_tex(str(props[i]))
 		var badge: Label = prop.get_node("Badge")
@@ -856,6 +864,60 @@ func _set_box(node: Control, box: Array[float]) -> void:
 	node.offset_bottom = box[7]
 
 
+## True when the statue talk chose wood, or a finished wood sculpture stands.
+func _statue_wood() -> bool:
+	var material := str(ThrongletSimServer.sculpture_material)
+	if material == "wood":
+		return true
+	if material == "bone":
+		return false
+	for b in ThrongletSimServer.buildings:
+		if bool(b.get("dead", false)) or not SimSculpture.is_sculpture(int(b.kind)):
+			continue
+		if not SimSculpture.is_done(b):
+			continue
+		return int(b.kind) == Catalog.BLD_WOOD
+	return false
+
+
+## Finished wood or bone Y, cropped to the figure.
+func _statue_tex() -> Texture2D:
+	if host == null or host.structure_tex == null:
+		return null
+	var kind := Catalog.BLD_WOOD if _statue_wood() else Catalog.BLD_STATUE
+	return _statue_atlas(host.structure_tex.structure_anim_texture(kind, Constants.STAGE_DONE))
+
+
+## Crops a 128 sculpture sheet to its opaque figure.
+func _statue_atlas(tex: Texture2D) -> Texture2D:
+	if tex == null:
+		return null
+	var img := tex.get_image()
+	if img == null:
+		return tex
+	var used := img.get_used_rect()
+	if used.size.x < 2 or used.size.y < 2:
+		return tex
+	var atlas := AtlasTexture.new()
+	atlas.atlas = tex
+	atlas.region = used
+	return atlas
+
+
+## Shows the finished sculpture over the thronglet.
+func _show_statue() -> void:
+	if _statue == null:
+		return
+	_statue.texture = _statue_tex()
+	_statue.visible = _statue.texture != null
+
+
+## Hides the finished-sculpture picture.
+func _hide_statue() -> void:
+	if _statue != null:
+		_statue.visible = false
+
+
 func _prop_tex(name: String) -> Texture2D:
 	if host == null:
 		return null
@@ -911,7 +973,7 @@ func _prop_tex(name: String) -> Texture2D:
 		"theatre":
 			return host.kit_toolbar.icon_tex(Catalog.ICON_THEATRE)
 		"statue":
-			return host.kit_toolbar.icon_tex(Catalog.ICON_STATUE)
+			return _statue_tex()
 		"axe":
 			return host.kit_toolbar.icon_tex(Catalog.ICON_AXE)
 		"wood":
