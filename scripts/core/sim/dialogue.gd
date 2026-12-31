@@ -39,7 +39,10 @@ func tick(delta: float) -> void:
 			if sim.cinematic_seq.seq_id != sim.cinematic_seq.SCENE_ID:
 				_scene_hold_clip(step)
 			if _scene_clip_moving():
-				return
+				if clip_dur <= 0.0 or held < clip_dur:
+					return
+				_scene_place_dests(step)
+				_scene_hold_clip(step)
 			if clip_dur > 0.0 and held >= clip_dur:
 				if float(sim.cinematic_seq.beat().get("dur", 0.0)) > 0.0:
 					_scene_hold_clip(step)
@@ -658,13 +661,12 @@ func load_data(data: Dictionary) -> void:
 	_clear_action_motion()
 	if bool(sim.modal.get("scene", false)):
 		_restage_scene_cast()
+		var pose: Variant = sim.modal.get("scene_pose", {})
+		if pose is Dictionary and not (pose as Dictionary).is_empty():
+			_apply_scene_pose(pose)
+		sim.modal.erase("scene_pose")
 	else:
 		_line_up_gaze()
-	if bool(sim.modal.get("scene", false)):
-		var phase := str(sim.modal.get("phase", ""))
-		if phase != "" and phase != "lines" and phase != "choices":
-			_scene_jump_node_line()
-			_scene_show_next_line()
 	if _talk_choices_ready():
 		_mark_asked()
 
@@ -1176,6 +1178,23 @@ func _scene_resolve_clip(step: Dictionary) -> Dictionary:
 	return beat
 
 
+## Holdable world point for a dest offset, snapping inland when the authored spot is water.
+func _scene_dest_goal(origin: Vector2, dest: Vector2) -> Vector2:
+	var goal := origin + dest
+	if sim.collision._tile_holds(goal.x, goal.y):
+		return goal
+	for ring in Constants.SCENE_FIT_RINGS:
+		var rays := 1 if ring == 0 else Constants.SCENE_FIT_RAYS
+		for corner in rays:
+			var ang := float(corner) * TAU / float(maxi(rays, 1))
+			var at := (
+				goal + Vector2(cos(ang), sin(ang)) * float(ring) * Constants.SCENE_FIT_RING_STEP
+			)
+			if sim.collision._tile_holds(at.x, at.y):
+				return at
+	return goal
+
+
 ## World origin clip dests offset from: the boxed point, or the staged subject.
 func _scene_dest_origin() -> Vector2:
 	var framed: Variant = sim.modal.get("frame_at", Vector2.INF)
@@ -1336,7 +1355,7 @@ func _scene_bind_dest(track: Dictionary, slot: int) -> void:
 	var here := Vector2.ZERO
 	if slot >= 0 and slot < sim.slot_count:
 		here = Vector2(sim.pos_x[slot], sim.pos_y[slot])
-	var goal := origin + dest
+	var goal := _scene_dest_goal(origin, dest)
 	var delta := goal - here
 	if delta.length_squared() < 0.0001:
 		track.erase("move")
@@ -1371,8 +1390,9 @@ func _scene_place_dests(step: Dictionary) -> void:
 		var slot := int(track.get("who", -1))
 		if slot < 0 or slot >= sim.slot_count:
 			continue
-		sim.pos_x[slot] = origin.x + float(dest_raw[0])
-		sim.pos_y[slot] = origin.y + float(dest_raw[1])
+		var goal := _scene_dest_goal(origin, Vector2(float(dest_raw[0]), float(dest_raw[1])))
+		sim.pos_x[slot] = goal.x
+		sim.pos_y[slot] = goal.y
 		sim.dir_x[slot] = 0.0
 		sim.dir_y[slot] = 1.0
 

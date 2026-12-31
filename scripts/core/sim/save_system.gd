@@ -237,6 +237,7 @@ func save_game() -> bool:
 	var scene_pose: Dictionary = {}
 	if scene_talk:
 		scene_pose = sim.dialogue._scene_pose()
+		sim.modal["scene_pose"] = scene_pose
 	sim.dialogue._restore_gaze()
 	sim.world_entities._compact(sim.items)
 	sim.world_entities._compact(sim.features)
@@ -318,6 +319,7 @@ func save_game() -> bool:
 	if file == null:
 		if scene_talk:
 			sim.dialogue._apply_scene_pose(scene_pose)
+			sim.modal.erase("scene_pose")
 		elif gazing:
 			sim.dialogue._line_up_gaze()
 		return false
@@ -325,6 +327,7 @@ func save_game() -> bool:
 	sim.save_pulse += 1
 	if scene_talk:
 		sim.dialogue._apply_scene_pose(scene_pose)
+		sim.modal.erase("scene_pose")
 	elif gazing:
 		sim.dialogue._line_up_gaze()
 	return true

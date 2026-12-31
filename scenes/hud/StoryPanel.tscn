@@ -69,7 +69,7 @@ mouse_filter = 2
 theme = ExtResource("hud_theme")
 script = ExtResource("1_script")
 metadata/pattern = 0
-metadata/_edit_horizontal_guides_ = [60.0, 54.0, 66.0, 192.0]
+metadata/_edit_horizontal_guides_ = [60.0, 54.0, 66.0, 192.0, 126.0]
 metadata/_edit_vertical_guides_ = [145.0, 139.0, 151.0, 113.0, 178.0]
 
 [node name="Frame" type="Control" parent="." unique_id=169308754]
@@ -490,7 +490,6 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Radius" type="Control" parent="Stage" unique_id=1838470345]
-visible = false
 z_index = 4
 layout_mode = 1
 anchors_preset = 15
@@ -583,9 +582,9 @@ texture_filter = 1
 layout_mode = 0
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 39.0
+offset_left = 48.0
 offset_top = -47.199997
-offset_right = 79.0
+offset_right = 88.0
 offset_bottom = -7.199997
 grow_vertical = 0
 mouse_filter = 2
@@ -598,10 +597,10 @@ texture_filter = 1
 layout_mode = 0
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -49.0
-offset_top = 119.0
-offset_right = -41.0
-offset_bottom = 131.0
+offset_left = -39.0
+offset_top = 118.0
+offset_right = -31.0
+offset_bottom = 130.0
 grow_horizontal = 2
 rotation = -1.0471976
 pivot_offset = Vector2(6, 9)
@@ -611,21 +610,6 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Mine" type="TextureRect" parent="Stage/Cycle" unique_id=2147001103]
-texture_filter = 1
-layout_mode = 0
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -26.0
-offset_top = 64.0
-offset_right = 26.0
-offset_bottom = 116.0
-grow_horizontal = 2
-mouse_filter = 2
-texture = ExtResource("15_mine")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Factory" type="TextureRect" parent="Stage/Cycle" unique_id=2147001104]
 texture_filter = 1
 layout_mode = 0
 anchor_left = 1.0
@@ -638,6 +622,21 @@ offset_right = -44.0
 offset_bottom = -6.699997
 grow_horizontal = 0
 grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("15_mine")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Factory" type="TextureRect" parent="Stage/Cycle" unique_id=2147001104]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -26.0
+offset_top = 67.0
+offset_right = 26.0
+offset_bottom = 119.0
+grow_horizontal = 2
 mouse_filter = 2
 texture = ExtResource("16_factory")
 expand_mode = 1
@@ -666,9 +665,9 @@ layout_mode = 0
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -7.0
-offset_top = 189.0
+offset_top = 152.0
 offset_right = 1.0
-offset_bottom = 201.0
+offset_bottom = 164.0
 grow_horizontal = 2
 rotation = 3.1415927
 pivot_offset = Vector2(6, 9)
@@ -916,6 +915,29 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.95, 0.9, 0.2, 0.7)
 
+[node name="ThrongCorpses" type="Control" parent="Stage/Layouts" unique_id=2147001413]
+visible = false
+layout_mode = 1
+anchor_left = 0.494
+anchor_top = 0.509
+anchor_right = 0.494
+anchor_bottom = 0.509
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 6.0
+mouse_filter = 2
+
+[node name="Guide" type="ColorRect" parent="Stage/Layouts/ThrongCorpses" unique_id=2147001414]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.95, 0.9, 0.2, 0.7)
+
 [node name="Stumps" type="Control" parent="Stage" unique_id=2147001300]
 visible = false
 z_index = 1
@@ -927,7 +949,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="BL" type="TextureRect" parent="Stage/Stumps" unique_id=2147001301]
+[node name="BL" type="TextureRect" parent="Stage/Stumps" unique_id=1076434809]
 texture_filter = 1
 layout_mode = 0
 anchor_left = 0.226
@@ -984,9 +1006,9 @@ stretch_mode = 5
 [node name="Bone" type="TextureRect" parent="Stage/Stumps" unique_id=2147001304]
 texture_filter = 1
 layout_mode = 0
-anchor_left = 0.530
+anchor_left = 0.53
 anchor_top = 0.288
-anchor_right = 0.530
+anchor_right = 0.53
 anchor_bottom = 0.288
 offset_left = -16.0
 offset_top = -6.0
@@ -1039,9 +1061,9 @@ stretch_mode = 5
 texture_filter = 1
 layout_mode = 0
 anchor_left = 0.499
-anchor_top = 0.90
+anchor_top = 0.9
 anchor_right = 0.499
-anchor_bottom = 0.90
+anchor_bottom = 0.9
 offset_left = -22.0
 offset_top = -20.0
 offset_right = 22.0
@@ -1068,9 +1090,9 @@ mouse_filter = 2
 texture_filter = 1
 layout_mode = 0
 anchor_left = 0.464
-anchor_top = 0.270
+anchor_top = 0.27
 anchor_right = 0.464
-anchor_bottom = 0.270
+anchor_bottom = 0.27
 offset_left = -16.0
 offset_top = -8.0
 offset_right = 16.0
@@ -1104,9 +1126,9 @@ stretch_mode = 5
 texture_filter = 1
 layout_mode = 0
 anchor_left = 0.682
-anchor_top = 0.320
+anchor_top = 0.32
 anchor_right = 0.682
-anchor_bottom = 0.320
+anchor_bottom = 0.32
 offset_left = -16.0
 offset_top = -8.0
 offset_right = 16.0
@@ -1122,9 +1144,9 @@ stretch_mode = 5
 texture_filter = 1
 layout_mode = 0
 anchor_left = 0.098
-anchor_top = 0.410
+anchor_top = 0.41
 anchor_right = 0.098
-anchor_bottom = 0.410
+anchor_bottom = 0.41
 offset_left = -16.0
 offset_top = -8.0
 offset_right = 16.0
@@ -1176,9 +1198,9 @@ stretch_mode = 5
 texture_filter = 1
 layout_mode = 0
 anchor_left = 0.834
-anchor_top = 0.480
+anchor_top = 0.48
 anchor_right = 0.834
-anchor_bottom = 0.480
+anchor_bottom = 0.48
 offset_left = -16.0
 offset_top = -8.0
 offset_right = 16.0
@@ -1211,9 +1233,9 @@ stretch_mode = 5
 [node name="LowerRight" type="TextureRect" parent="Stage/Corpses" unique_id=2147001409]
 texture_filter = 1
 layout_mode = 0
-anchor_left = 0.760
+anchor_left = 0.76
 anchor_top = 0.654
-anchor_right = 0.760
+anchor_right = 0.76
 anchor_bottom = 0.654
 offset_left = -16.0
 offset_top = -8.0
@@ -1247,9 +1269,9 @@ stretch_mode = 5
 [node name="BotL" type="TextureRect" parent="Stage/Corpses" unique_id=2147001411]
 texture_filter = 1
 layout_mode = 0
-anchor_left = 0.250
+anchor_left = 0.25
 anchor_top = 0.855
-anchor_right = 0.250
+anchor_right = 0.25
 anchor_bottom = 0.855
 offset_left = -16.0
 offset_top = -8.0
@@ -1279,29 +1301,6 @@ mouse_filter = 2
 texture = SubResource("AtlasCorpsePreview")
 expand_mode = 1
 stretch_mode = 5
-
-[node name="ThrongCorpses" type="Control" parent="Stage/Layouts" unique_id=2147001413]
-visible = false
-layout_mode = 1
-anchor_left = 0.494
-anchor_top = 0.509
-anchor_right = 0.494
-anchor_bottom = 0.509
-offset_left = -6.0
-offset_top = -6.0
-offset_right = 6.0
-offset_bottom = 6.0
-mouse_filter = 2
-
-[node name="Guide" type="ColorRect" parent="Stage/Layouts/ThrongCorpses" unique_id=2147001414]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.95, 0.9, 0.2, 0.7)
 
 [node name="SceneRoot" type="Control" parent="Stage" unique_id=1930154776]
 layout_mode = 1

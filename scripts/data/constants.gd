@@ -4200,7 +4200,7 @@ const PANEL_TALK_CLIP_DUR := 0.28
 ## Clip a picture-panel talk uses when a line has no clip yet.
 const PANEL_TALK_CLIP := "ThrongA_Default"
 
-## Seconds the first-factory talk holds the dwelling while the console stays up.
+## Seconds the first-factory talk holds the dwelling after the console hides.
 const FACTORY_PLACED_DWELL_HOLD := 0.4
 
 ## Seconds the first-factory talk holds the full dwelling/mine/factory cycle.

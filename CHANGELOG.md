@@ -4,6 +4,9 @@
 
 ### 2026-12-31
 
+- The monolith rise cinematic finishes even when the gather dests sit across water.
+- Saving and loading during a talk cinematic keeps the dest pose and the current step.
+- The first factory talk waits for a tap on each line, and the cycle picture matches the dwelling, mine and factory corners.
 - The first decoration no longer opens the trees talk.
 - The first theatre talk: the building sits over a happy thronglet, and they say they enjoy the theatres.
 - A picture-panel glitch uses the same screen overlay as the rest of the game.

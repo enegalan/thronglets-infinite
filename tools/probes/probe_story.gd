@@ -44,6 +44,7 @@ func _run() -> void:
 	_check_monolith_crowd(sim)
 	_check_monolith_talk_after_touch(sim)
 	_check_monolith_appear_cinematic(sim)
+	await _check_monolith_appear_fallback_seed()
 	_check_walk(sim)
 	_check_save(sim)
 	_check_last_reply(sim)
@@ -301,6 +302,13 @@ func _check_scene_stage_and_save(sim) -> void:
 	sim.dialogue.tick(0.6)
 	sim.cinematic_seq.tick(0.4)
 	var live := Vector2(sim.pos_x[subject], sim.pos_y[subject]) if subject >= 0 else Vector2.ZERO
+	var dests := {}
+	var ids: Array = sim.modal.cast_ids if sim.modal.get("cast_ids", []) is Array else []
+	for raw in ids:
+		var slot := int(raw)
+		dests[slot] = Vector2(sim.pos_x[slot], sim.pos_y[slot])
+	var phase_at_save := str(sim.modal.get("phase", ""))
+	var step_at_save := int(sim.modal.get("step_i", 0))
 	sim.save_path = SAVE_PATH
 	if not sim.save_system.save_game():
 		errors.append("scene talk save failed")
@@ -310,6 +318,30 @@ func _check_scene_stage_and_save(sim) -> void:
 			errors.append("saving a scene talk moved the subject from %s to %s" % [live, after])
 		elif sim.gaze_home.is_empty():
 			errors.append("saving a scene talk dropped the staged cast")
+		elif not sim.save_system.load_game():
+			errors.append("scene talk load failed")
+		else:
+			if str(sim.modal.get("phase", "")) != phase_at_save:
+				errors.append(
+					(
+						"scene talk load changed phase from %s to %s"
+						% [phase_at_save, sim.modal.get("phase", "")]
+					)
+				)
+			if int(sim.modal.get("step_i", 0)) != step_at_save:
+				errors.append(
+					(
+						"scene talk load changed step from %d to %s"
+						% [step_at_save, sim.modal.get("step_i", "?")]
+					)
+				)
+			for raw in ids:
+				var slot := int(raw)
+				var want: Vector2 = dests[slot]
+				var got := Vector2(sim.pos_x[slot], sim.pos_y[slot])
+				if got.distance_to(want) > 0.5:
+					errors.append("scene talk load moved cast %d from %s to %s" % [slot, want, got])
+					break
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 	sim.dialogue._restore_gaze()
 	_clear(sim)
@@ -571,6 +603,48 @@ func _check_monolith_appear_cinematic(sim) -> void:
 		errors.append("monolith did not finish rising after the appear cinematic")
 	sim.testing = true
 	_clear(sim)
+
+
+## Appear still finishes when the preferred monolith tile does not hold.
+func _check_monolith_appear_fallback_seed() -> void:
+	var sim = SimScript.new()
+	sim.testing = true
+	sim.smoke_hold = true
+	sim.world_seed = 4242
+	seed(4242)
+	root.add_child(sim)
+	await sim.get_tree().process_frame
+	await sim.get_tree().process_frame
+	sim.testing = true
+	sim.smoke_hold = true
+	if not sim.chunks.has("0,0"):
+		sim.world_entities._bootstrap_new()
+	if sim.tutorial.active():
+		sim.tutorial.finish()
+	_clear(sim)
+	while sim.living < 8:
+		sim.world_entities._push_slot(220.0 + sim.living * 10.0, 250.0, 95.0, 95.0, 95.0, 0.0)
+	sim.spatial._rebuild_hash()
+	sim.testing = false
+	sim.unlocks["bug"] = false
+	sim.unlocks["monolith_reveal_cinematic"] = true
+	for feat in sim.features:
+		if not feat.dead and int(feat.kind) == Catalog.FEAT_MONOLITH:
+			sim.world_entities._kill_feature(feat)
+	sim.monolith_tier_spawned.clear()
+	sim.dialogue._ensure_monolith(1)
+	var guard := 0
+	while not sim.modal.is_empty() and guard < 400:
+		sim.cinematic_seq.tick(0.05)
+		sim.dialogue.tick(0.05)
+		sim.world_tick._tick_monoliths(0.05)
+		guard += 1
+	if not sim.modal.is_empty():
+		errors.append("fallback-seed monolith appear cinematic did not close")
+	if sim.frozen:
+		errors.append("fallback-seed monolith appear left the colony frozen")
+	sim.queue_free()
+	await sim.get_tree().process_frame
 
 
 ## Walks every beat from the first: nothing opens before its condition, then its talk

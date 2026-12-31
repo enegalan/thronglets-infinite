@@ -1654,6 +1654,8 @@ func _finish_talk_step_now() -> void:
 		"clip":
 			sim.dialogue._scene_place_dests(step)
 			sim.dialogue._scene_hold_clip(step)
+		"panel":
+			sim.dialogue._scene_enter()
 		"console", "choices", "choice":
 			sim.modal["console_on"] = true
 		"line":

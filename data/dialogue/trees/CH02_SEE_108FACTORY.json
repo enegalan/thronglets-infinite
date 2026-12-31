@@ -12,6 +12,9 @@
         {
           "who": "them",
           "text": "Gracias, {name}.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
           "panel": {
             "clip": "ThrongA_Happy"
           }
@@ -19,6 +22,9 @@
         {
           "who": "them",
           "text": "Nos ayudaste a completar un bucle de extracción de energía.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
           "panel": {
             "clip": "ThrongA_Talk"
           }
@@ -26,6 +32,9 @@
         {
           "who": "them",
           "text": "Necesitamos seguir explotando recursos.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
           "panel": {
             "clip": "ThrongA_Sad"
           }
@@ -33,6 +42,9 @@
         {
           "who": "them",
           "text": "Con más energía, llega mayor entendimiento.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
           "panel": {
             "clip": "ThrongA_Sad"
           }
@@ -40,6 +52,9 @@
         {
           "who": "them",
           "text": "Esperamos con ansias nuestros siguientes pasos.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
           "panel": {
             "clip": "ThrongA_Happy"
           }

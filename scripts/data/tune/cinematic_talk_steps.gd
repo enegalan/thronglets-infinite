@@ -1999,6 +1999,7 @@ static func story_factory_placed_steps() -> Array:
 			"who": 0,
 			"tracks": [{"who": 0, "clip": "ThrongA_Happy"}]
 		},
+		{"type": "console", "dur": 0.0, "on": false},
 		{
 			"type": "panel",
 			"dur": Constants.FACTORY_PLACED_DWELL_HOLD,
@@ -2008,7 +2009,6 @@ static func story_factory_placed_steps() -> Array:
 			"layout": "cycle",
 			"shown": 1
 		},
-		{"type": "console", "dur": 0.2, "on": false},
 		{
 			"type": "panel",
 			"dur": 0.05,

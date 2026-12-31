@@ -34,8 +34,11 @@ static func ensure() -> void:
 	var name := dir.get_next()
 	while name != "":
 		if not dir.current_is_dir() and name.ends_with(".json"):
-			var parsed = JSON.parse_string(FileAccess.get_file_as_string(GOAL_DIR + "/" + name))
-			if typeof(parsed) == TYPE_DICTIONARY and str(parsed.get("id", "")) != "":
+			var path := GOAL_DIR + "/" + name
+			var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if typeof(parsed) != TYPE_DICTIONARY or str(parsed.get("id", "")) == "":
+				push_error("goal file failed to load: %s" % path)
+			else:
 				goals[str(parsed.id)] = parsed
 		name = dir.get_next()
 	dir.list_dir_end()

@@ -59,7 +59,9 @@ static func ensure() -> void:
 		if not dir.current_is_dir() and name.ends_with(".json"):
 			var path := TREE_DIR + "/" + name
 			var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
-			if typeof(parsed) == TYPE_DICTIONARY and str(parsed.get("id", "")) != "":
+			if typeof(parsed) != TYPE_DICTIONARY or str(parsed.get("id", "")) == "":
+				push_error("dialogue tree failed to load: %s" % path)
+			else:
 				var tid := str(parsed.id)
 				trees[tid] = parsed
 				if str(parsed.get("status", "draft")) != "skipped":

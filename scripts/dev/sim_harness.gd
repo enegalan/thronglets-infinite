@@ -1419,6 +1419,9 @@ func _check_factory_fill(errors: Array) -> void:
 		errors.append("factory fill: deposit failed")
 		return
 	factory.timer = cycle
+	# Save/load recenters nothing; look at the factory so the wedge marks are in view.
+	if main.cam_rig != null:
+		main.cam_rig.focus_world(Vector2(float(factory.x), float(factory.y)))
 	marks.sync_factory_mark(sim)
 	var shown0 = 0
 	for slice in marks.factory_slices:
