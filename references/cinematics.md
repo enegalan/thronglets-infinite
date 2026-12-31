@@ -58,7 +58,7 @@ The original staged these in the picture panel. Here they open on that panel. Ea
 | `unlock_swarm` | `ITEM_SUPERBUGUN` | Swarm unlock (3 bug uses in part two) | 51:38–51:44, Talk then Happy; card after the talk | A more efficient tool: the bug now covers a radius. | Yes: Talk, Talk, Talk, Happy |
 | `story_theatre` | `CH02_SEE_113THEATRE` | First theatre placed in part two | 62:09. In the original this line opens the statue talk. | They enjoy the theatres. The theatre building sits over the thronglet. | Yes: theatre over Happy |
 | `unlock_grabber` | `CH02_SEE_119GRAB` | 12 trees chopped | 44:27 area, resources piling up | A tool that picks many things at once. | Yes: Talk, Happy, InAwe, Sad, Shrug, Talk |
-| `unlock_mop` | `CH02_SEE_116MOP` | Pollution grants the mop | 60:21 card; 60:30 line | Clean toxic waste in a radius. | Yes: mop |
+| `unlock_mop` | `CH02_SEE_116MOP` | Pollution grants the mop | 60:21 card; 60:30 line | Clean toxic waste in a radius. | Yes: Happy, then Talk |
 | `goo` | `CH02_SEE_115POLLUTE` | First goo, with the mop grant | After factories spill waste | The land is hurt. This is pollution. | Yes: goo, then mop |
 | `unlock_factory2` | `ITEM_FACTORY2UN` | Buying Factory Mark II | 72:40–72:52, clip changes, no props | Processing upgrades. | Yes: Talk, side face, Talk, Talk, Talk |
 | `unlock_pickaxe` | `CH02_SEE_105PICKAXE` | Buying the pickaxe | 37:40–37:53, pick, then four radius arrows | Rock breaking is slow; the pickaxe hits a radius. | Yes: pick, then radius arrows one by one |
