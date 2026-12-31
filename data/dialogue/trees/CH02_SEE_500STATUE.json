@@ -13,7 +13,10 @@
           "who": "them",
           "text": "Disfrutamos mucho de los teatros, {name}.",
           "panel": {
-            "clip": "ThrongA_Happy"
+            "clip": "ThrongA_Happy",
+            "props": [
+              "theatre"
+            ]
           },
           "hold": 3.2,
           "tap": true,

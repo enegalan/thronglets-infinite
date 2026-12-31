@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" uid="uid://dyfwudrtgwcbn" path="res://scenes/hud/StoryPanelProp.tscn" id="21_prop"]
 [ext_resource type="Texture2D" uid="uid://brq86obrkcb3i" path="res://resources/sprites/world/props/stump/small.png" id="22_stump"]
 [ext_resource type="Texture2D" uid="uid://cf2gbrh65kacl" path="res://resources/sprites/world/thronglet/bones/00.png" id="23_bone"]
+[ext_resource type="Texture2D" uid="uid://0ff7a2db630a" path="res://resources/structures/theatre.png" id="24_theatre"]
 [ext_resource type="Theme" uid="uid://1viqwsa47v0" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
 
 [sub_resource type="Gradient" id="GradEdge"]
@@ -424,6 +425,23 @@ offset_right = 40.0
 offset_bottom = 116.0
 grow_horizontal = 2
 mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Theatre" type="TextureRect" parent="Stage" unique_id=2147001310]
+visible = false
+z_index = 3
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -40.0
+offset_top = 22.0
+offset_right = 40.0
+offset_bottom = 90.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = ExtResource("24_theatre")
 expand_mode = 1
 stretch_mode = 5
 

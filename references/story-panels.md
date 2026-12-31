@@ -75,7 +75,7 @@ Kinds of picture:
 | 59:13 | Stumps around the thronglet, then a bone | `We have noticed that this land has swiftly become quite different` | `CH02_SEE_200FLOWER` | `story_flower` (40 trees chopped); unlocks the flower |
 | 60:09 | Thronglet; wooden frame of the flower field slides off | – | `CH02_SEE_200FLOWER` | `story_flower` (40 trees chopped); unlocks the flower |
 | 61:05 | Thronglet | `We hope you are enjoying the cosmetic…` / `an apple tree that drops no fruit?` | `CH02_SEE_201TREES` | Cancelled |
-| 62:09 | Theatre | `We enjoy our theatres very much` | `CH02_SEE_113THEATRE`? | `story_theatre` (first theatre); in the reference this line opens `CH02_SEE_500STATUE` |
+| 62:09 | Theatre building over the thronglet | `We enjoy our theatres very much` | `CH02_SEE_500STATUE` | `story_theatre` (first theatre) and the opening of `story_statue` |
 | 62:43 | Log and bone | `From which material should we construct our installation? Wood or bones?` | `CH02_SEE_500STATUE` | `story_statue`; unlocks the sculpture |
 | 65:38 | Statue | `Do you enjoy our sculpture` | `CH02_SEE_501COMPLET` | `story_statue_done` (first sculpture finished) |
 | 71:07 | Thronglet | `Do you feel this is an accurate assessment of your behaviour?` | `CH02_S03_020INT2` | `story_assess` |
@@ -120,6 +120,7 @@ The talks above now play in order through `SimStory` and `Constants.BEATS` (see 
 - `scene`: `ram_bars`, `corpses`, `glitch`, `bones_dark`, `dead_blood`, `stumps`, `log_bone`, `portrait`, `tuckersoft`, `factory_cycle`.
 - `live`: `false` hides the living thronglet. `corpse`: `true` keeps the dead thronglet and blood under another scene.
 - `dead_blood` draws `Stage/Corpse` and `Stage/Blood` from `StoryPanel.tscn`.
+- `theatre` draws `Stage/Theatre`, the theatre building, over the thronglet.
 - A line with no `panel` keeps the last picture (`DialogueBook.panel_of`).
 
 **3. Full pictures:** `resources/ui/console/colin_ritman.png` and `tuckersoft.png` (cropped from the Unity Misc atlas).

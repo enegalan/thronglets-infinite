@@ -21,6 +21,7 @@ class_name StoryPanel
 ## Corpse and blood spots are [code]Stage/Layouts[/code] CorpseAlone/BloodAlone when
 ## the living thronglet is hidden, and CorpseSide/BloodSide with ThrongDead when it
 ## stands beside them.
+## [code]props[/code] [code]theatre[/code] draws Stage/Theatre, the building sprite, over the thronglet.
 
 const ThrongletSim := preload("res://scripts/core/ThrongletSimServer.gd")
 const ThrongClips := preload("res://scripts/data/throng_clips.gd")
@@ -154,6 +155,7 @@ var _world_dim: ColorRect
 @onready var _stumps: Control = $Stage/Stumps
 @onready var _corpses: Control = $Stage/Corpses
 @onready var _statue: TextureRect = $Stage/Statue
+@onready var _theatre: TextureRect = $Stage/Theatre
 ## Scene-authored Backdrop color (restored after dead_blood etc.).
 var _backdrop_default: Color = Color(0.035, 0.075, 0.075, 0.94)
 ## Dust speck rects and their drift speeds.
@@ -185,6 +187,8 @@ func _ready() -> void:
 			_stumps.visible = false
 		if _statue != null:
 			_statue.visible = false
+		if _theatre != null:
+			_theatre.visible = false
 		if _corpses != null:
 			_corpses.visible = false
 		if _layouts != null:
@@ -561,6 +565,7 @@ func _apply(panel: Dictionary, delta: float) -> void:
 	_throng.visible = true
 	_props.visible = true
 	_hide_statue()
+	_hide_theatre()
 	_hide_dead()
 	match scene:
 		"portrait":
@@ -602,6 +607,7 @@ func _show_full(path: String) -> void:
 	_throng.visible = false
 	_hide_dead()
 	_hide_statue()
+	_hide_theatre()
 	_props.visible = false
 	if _radius != null:
 		_radius.visible = false
@@ -740,6 +746,9 @@ func _draw_props(panel: Dictionary, delta: float) -> void:
 			_props.add_child(ARROW_SCENE.instantiate())
 		if str(props[i]).to_lower() == "statue":
 			_show_statue()
+			continue
+		if str(props[i]).to_lower() == "theatre":
+			_show_theatre()
 			continue
 		var prop: Control = PROP_SCENE.instantiate()
 		(prop.get_node("Icon") as TextureRect).texture = _prop_tex(str(props[i]))
@@ -975,6 +984,27 @@ func _show_statue() -> void:
 func _hide_statue() -> void:
 	if _statue != null:
 		_statue.visible = false
+
+
+## Theatre building cropped to the figure.
+func _theatre_tex() -> Texture2D:
+	if host == null or host.structure_tex == null:
+		return _theatre.texture if _theatre != null else null
+	return _statue_atlas(host.structure_tex.idle_structure_texture(Catalog.BLD_THEATRE))
+
+
+## Shows the theatre building over the thronglet.
+func _show_theatre() -> void:
+	if _theatre == null:
+		return
+	_theatre.texture = _theatre_tex()
+	_theatre.visible = _theatre.texture != null
+
+
+## Hides the theatre building picture.
+func _hide_theatre() -> void:
+	if _theatre != null:
+		_theatre.visible = false
 
 
 func _prop_tex(name: String) -> Texture2D:

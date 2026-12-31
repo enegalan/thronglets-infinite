@@ -2046,7 +2046,7 @@ static func story_factory_placed_steps() -> Array:
 	]
 
 
-## First theatre placed: picture-panel steps built from that talk's tree.
+## First theatre placed: picture-panel steps built from that talk's tree. Theatre over Happy.
 static func story_theatre_steps() -> Array:
 	return panel_talk_steps("story_theatre")
 

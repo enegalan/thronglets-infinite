@@ -4,37 +4,22 @@
   "status": "curated",
   "start": "n0",
   "lines_in": 4,
-  "lines_used": 2,
+  "lines_used": 1,
   "part": null,
   "nodes": {
     "n0": {
       "lines": [
         {
           "who": "them",
-          "text": "Ah, sí.",
+          "text": "Disfrutamos mucho de los teatros, {name}.",
+          "hold": 3.2,
+          "tap": true,
+          "hook": true,
           "panel": {
-            "clip": "ThrongA_Happy"
-          }
-        },
-        {
-          "who": "them",
-          "text": "¡No más carruseles!",
-          "panel": {
-            "clip": "ThrongA_Talk"
-          }
-        },
-        {
-          "who": "them",
-          "text": "Ahora, podemos hacer autorreflexiones en el contexto de nuestro mundo mediante simulaciones complejas y un poco de engaño.",
-          "panel": {
-            "clip": "ThrongA_Talk"
-          }
-        },
-        {
-          "who": "them",
-          "text": "Y también sentir menos náuseas.",
-          "panel": {
-            "clip": "ThrongA_Talk"
+            "clip": "ThrongA_Happy",
+            "props": [
+              "theatre"
+            ]
           }
         }
       ]

@@ -50,6 +50,7 @@ func _run() -> void:
 		main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Cycle/ArrowDown"),
 		"story_stumps": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Stumps"),
 		"story_statue": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Statue"),
+		"story_theatre": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Theatre"),
 		"story_stump_bl": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Stumps/BL"),
 		"story_stump_bone": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Stumps/Bone"),
 		"story_stump_throng":

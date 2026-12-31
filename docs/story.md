@@ -62,7 +62,7 @@ The cycle the player walks, mixed with placement talks:
 - First factory: **do you have questions?** (`learn_self`). Learn, the creator, Tuckersoft, the portrait and the logo.
 - The swarm, if the bug is used three times: a more efficient tool, the bug now covering a radius.
 - Forty trees: the land is no longer the same. They offer a useless flower.
-- Theatre, if bought and placed.
+- Theatre, if bought and placed: they enjoy the theatres.
 - Sculpture: wood or bones. Then they ask if the player enjoys the work.
 - **Assessment** (`story_assess`). They processed what came before. Is the portrait of the player accurate?
 - A corpse and a factory: **process remains** (`story_process`).

@@ -45,7 +45,7 @@ The other part-two talks this game opens now have the same kind of strip. Clip s
 | `unlock_swarm` | 51:38–51:44 | Picture panel | [unlock_swarm/strips/](unlock_swarm/strips/) |
 | `goo` | 59:58–60:22 | Picture panel, land first, then thronglet | [goo/strips/](goo/strips/) |
 | `unlock_mop` | 60:28–60:42 | Picture panel | [unlock_mop/strips/](unlock_mop/strips/) |
-| `story_theatre` | 62:08–62:24 | Picture panel; original line opens the statue talk | [story_theatre/strips/](story_theatre/strips/) |
+| `story_theatre` | 62:08–62:24 | Picture panel; theatre building over the thronglet; original line opens the statue talk | [story_theatre/strips/](story_theatre/strips/) |
 | `unlock_factory2` | 72:38–72:56 | Picture panel | [unlock_factory2/strips/](unlock_factory2/strips/) |
 
 `work_life` did not open in this playthrough. `act3_maw` lines around 99:32–100:00 play on the console with no picture panel and no thronglet; [act3_maw/strips/](act3_maw/strips/) records that window.
