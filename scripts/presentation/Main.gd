@@ -674,7 +674,8 @@ func _process(delta: float) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	game_flow.sync_game_over()
 	if sim.game_over:
-		selected = -1
+		if selected >= 0 or selected_bld >= 0 or market_open:
+			tool_controller.clear_selection()
 		world_marks_ui.sync_need_bars()
 		sim.view_rect = cam_rig.world_view()
 		if dev_client != null:
@@ -1265,6 +1266,8 @@ func _sync_tutorial() -> void:
 		cam_rig.forget_lock_pose()
 		cam_rig.clear_pan_goal()
 		cam_rig.request_focus_world(look)
+		# Leaving a later focus must return to the gate, not the pre-reveal pose.
+		cam_rig.set_lock_pose(cam_rig.to_iso(look), cam_rig.zoom_level)
 	if not hide and tutorial.opens_kit() and kit_opened_for != tutorial.step_id():
 		kit_opened_for = tutorial.step_id()
 		kit_toolbar.set_open(true)

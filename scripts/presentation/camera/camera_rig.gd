@@ -163,6 +163,14 @@ func remember_lock_pose() -> void:
 	lock_restore_zoom = zoom_level
 
 
+## Sets the locked restore target to a scripted camera pose.
+func set_lock_pose(iso: Vector2, zoom: float) -> void:
+	if not locked:
+		return
+	lock_restore_iso = iso
+	lock_restore_zoom = zoom
+
+
 ## Drops a saved tutorial camera without moving the view.
 func forget_lock_pose() -> void:
 	lock_restore_iso = Vector2.INF
