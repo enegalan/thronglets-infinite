@@ -21,6 +21,8 @@
 [ext_resource type="Texture2D" uid="uid://biojvlr2tjiwy" path="res://resources/sprites/world/thronglet/prop_blood_a/00.png" id="19_blood"]
 [ext_resource type="Texture2D" uid="uid://bvwoc88kjgr65" path="res://resources/ui/console/colin_ritman.png" id="20_portrait"]
 [ext_resource type="PackedScene" uid="uid://dyfwudrtgwcbn" path="res://scenes/hud/StoryPanelProp.tscn" id="21_prop"]
+[ext_resource type="Texture2D" uid="uid://brq86obrkcb3i" path="res://resources/sprites/world/props/stump/small.png" id="22_stump"]
+[ext_resource type="Texture2D" uid="uid://cf2gbrh65kacl" path="res://resources/sprites/world/thronglet/bones/00.png" id="23_bone"]
 [ext_resource type="Theme" uid="uid://1viqwsa47v0" path="res://resources/ui/hud_theme.tres" id="hud_theme"]
 
 [sub_resource type="Gradient" id="GradEdge"]
@@ -45,6 +47,15 @@ region = Rect2(46, 109, 36, 17)
 [sub_resource type="AtlasTexture" id="AtlasThrongPreview"]
 atlas = ExtResource("17_throng")
 region = Rect2(35.84, 70.4, 56.32, 57.6)
+
+[sub_resource type="AtlasTexture" id="AtlasStump"]
+atlas = ExtResource("22_stump")
+region = Rect2(56, 114, 16, 14)
+
+[sub_resource type="AtlasTexture" id="AtlasBone"]
+atlas = ExtResource("23_bone")
+region = Rect2(44, 110, 40, 16)
+
 
 [node name="StoryPanel" type="Control" unique_id=1895591449]
 texture_filter = 1
@@ -848,6 +859,166 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.95, 0.9, 0.2, 0.7)
+
+[node name="ThrongStumps" type="Control" parent="Stage/Layouts" unique_id=2147001308]
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.56
+anchor_right = 0.5
+anchor_bottom = 0.56
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 6.0
+mouse_filter = 2
+
+[node name="Guide" type="ColorRect" parent="Stage/Layouts/ThrongStumps" unique_id=2147001309]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.95, 0.9, 0.2, 0.7)
+
+[node name="Stumps" type="Control" parent="Stage" unique_id=2147001300]
+visible = false
+z_index = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BL" type="TextureRect" parent="Stage/Stumps" unique_id=2147001301]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.226
+anchor_top = 0.805
+anchor_right = 0.226
+anchor_bottom = 0.805
+offset_left = -22.0
+offset_top = -20.0
+offset_right = 22.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasStump")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Left" type="TextureRect" parent="Stage/Stumps" unique_id=2147001302]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.18
+anchor_top = 0.512
+anchor_right = 0.18
+anchor_bottom = 0.512
+offset_left = -22.0
+offset_top = -20.0
+offset_right = 22.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasStump")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Top" type="TextureRect" parent="Stage/Stumps" unique_id=2147001303]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.425
+anchor_top = 0.313
+anchor_right = 0.425
+anchor_bottom = 0.313
+offset_left = -22.0
+offset_top = -20.0
+offset_right = 22.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasStump")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Bone" type="TextureRect" parent="Stage/Stumps" unique_id=2147001304]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.530
+anchor_top = 0.288
+anchor_right = 0.530
+anchor_bottom = 0.288
+offset_left = -16.0
+offset_top = -6.0
+offset_right = 16.0
+offset_bottom = 6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasBone")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Right" type="TextureRect" parent="Stage/Stumps" unique_id=2147001305]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.765
+anchor_top = 0.52
+anchor_right = 0.765
+anchor_bottom = 0.52
+offset_left = -22.0
+offset_top = -20.0
+offset_right = 22.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasStump")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BR" type="TextureRect" parent="Stage/Stumps" unique_id=2147001306]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.691
+anchor_top = 0.689
+anchor_right = 0.691
+anchor_bottom = 0.689
+offset_left = -22.0
+offset_top = -20.0
+offset_right = 22.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasStump")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BC" type="TextureRect" parent="Stage/Stumps" unique_id=2147001307]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.499
+anchor_top = 0.90
+anchor_right = 0.499
+anchor_bottom = 0.90
+offset_left = -22.0
+offset_top = -20.0
+offset_right = 22.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasStump")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="SceneRoot" type="Control" parent="Stage" unique_id=1930154776]
 layout_mode = 1

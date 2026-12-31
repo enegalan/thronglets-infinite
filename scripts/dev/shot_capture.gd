@@ -982,7 +982,7 @@ func _story_panel_shot_list() -> Array:
 		},
 		{
 			"id": "stumps",
-			"panel": {"clip": "ThrongA_Sad", "scene": "stumps"},
+			"panel": {"clip": "ThrongA_Talk", "scene": "stumps"},
 			"log": ["> We have noticed that this land has swiftly become quite different"],
 			"frames": 1,
 		},
@@ -1071,6 +1071,8 @@ func _open_story_panel_shot() -> void:
 		main.story_panel._radius_t = 0.0
 		main.story_panel._cycle_shown = 0
 		main.story_panel._cycle_t = 0.0
+		main.story_panel._stump_shown = 0
+		main.story_panel._stump_t = 0.0
 		main.story_panel._scene_t = 0.0
 		# Skip the open wipe on every beat; only the dedicated open_line shot plays it.
 		main.story_panel._open = true

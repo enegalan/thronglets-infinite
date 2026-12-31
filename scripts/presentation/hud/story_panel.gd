@@ -12,6 +12,8 @@ class_name StoryPanel
 ## [code]ox[/code] and [code]oy[/code] nudge the props and the radius arrows (px).
 ## [code]scene[/code] [code]factory_cycle[/code] shows Stage/Cycle; [code]shown[/code] keeps the
 ## first N pieces, and [code]one_by_one[/code] reveals the rest.
+## [code]scene[/code] [code]stumps[/code] shows Stage/Stumps; [code]one_by_one[/code] reveals
+## the six stumps and the bone in the original order.
 ## [code]live[/code] false hides the living thronglet. [code]scene[/code] [code]dead_blood[/code]
 ## shows the corpse and blood; [code]corpse[/code] keeps them under another scene.
 ## Corpse and blood spots are [code]Stage/Layouts[/code] CorpseAlone/BloodAlone when
@@ -33,6 +35,8 @@ const MARK_GLYPHS := {"cross": "✕", "swap": "◂"}
 const RADIUS_ARROWS := ["Up", "Right", "Down", "Left"]
 ## Factory-cycle reveal order in StoryPanel.tscn Stage/Cycle.
 const CYCLE_BITS := ["Dwell", "ArrowLeft", "Mine", "Factory", "ArrowRight", "ArrowDown"]
+## Stump-scene reveal order in StoryPanel.tscn Stage/Stumps (original 59:14–59:17).
+const STUMP_BITS := ["BL", "Left", "Top", "Bone", "Right", "BR", "BC"]
 ## Full-picture paths for portrait / logo scenes.
 const PORTRAIT := "res://resources/ui/console/colin_ritman.png"
 const TUCKERSOFT := "res://resources/ui/console/tuckersoft.png"
@@ -62,9 +66,18 @@ const THRONG_SPOT_BOX := 32.0
 @export_range(0.1, 0.55, 0.01) var edge_glow_width: float = 0.42
 ## Least gap kept between the thronglet and the stage edges (px).
 @export var throng_inset := Vector2(4.0, 8.0)
-## Editor-only composition: talk, side, below, radius, portrait, tuckersoft, dead, dead_side, or cycle.
+## Editor-only composition: talk, side, below, radius, portrait, tuckersoft, dead, dead_side, cycle, or stumps.
 @export_enum(
-	"talk", "side", "below", "radius", "portrait", "tuckersoft", "dead", "dead_side", "cycle"
+	"talk",
+	"side",
+	"below",
+	"radius",
+	"portrait",
+	"tuckersoft",
+	"dead",
+	"dead_side",
+	"cycle",
+	"stumps"
 )
 var editor_preview := "talk":
 	set(value):
@@ -92,6 +105,10 @@ var _radius_t := 0.0
 var _cycle_shown := 0
 ## Factory-cycle reveal timer (s).
 var _cycle_t := 0.0
+## Stump-scene pieces already shown.
+var _stump_shown := 0
+## Stump-scene reveal timer (s).
+var _stump_t := 0.0
 ## Scene animation time (s).
 var _scene_t := 0.0
 ## Full-screen black overlay for bones_dark (owned by host.ui).
@@ -112,6 +129,7 @@ var _world_dim: ColorRect
 @onready var _layouts: Control = $Stage/Layouts
 @onready var _radius: Control = $Stage/Radius
 @onready var _cycle: Control = $Stage/Cycle
+@onready var _stumps: Control = $Stage/Stumps
 ## Scene-authored Backdrop color (restored after dead_blood etc.).
 var _backdrop_default: Color = Color(0.035, 0.075, 0.075, 0.94)
 ## Dust speck rects and their drift speeds.
@@ -139,6 +157,8 @@ func _ready() -> void:
 			_full.visible = false
 		if _cycle != null:
 			_cycle.visible = false
+		if _stumps != null:
+			_stumps.visible = false
 		if _layouts != null:
 			_layouts.visible = false
 		set_process(false)
@@ -196,6 +216,8 @@ func _editor_panel() -> Dictionary:
 			return {"scene": "dead_blood", "layout": "side"}
 		"cycle":
 			return {"scene": "factory_cycle", "layout": "cycle"}
+		"stumps":
+			return {"scene": "stumps"}
 		_:
 			return {}
 
@@ -365,6 +387,13 @@ func _apply_editor_view() -> void:
 		_blood.visible = (view == "dead" or view == "dead_side") and _blood.texture != null
 	if _cycle != null:
 		_cycle.visible = view == "cycle"
+	if _stumps != null:
+		_stumps.visible = view == "stumps"
+		if view == "stumps":
+			for bit_name in STUMP_BITS:
+				var bit := _stumps.get_node_or_null(bit_name) as CanvasItem
+				if bit != null:
+					bit.visible = true
 	if _radius != null:
 		_radius.visible = view == "radius"
 	if _props != null:
@@ -455,6 +484,8 @@ func sync_panel(active: bool, panel: Dictionary, delta: float) -> void:
 			_radius_t = 0.0
 			_cycle_shown = _cycle_start_shown(sticky)
 			_cycle_t = 0.0
+			_stump_shown = _stump_start_shown(sticky)
+			_stump_t = 0.0
 			_scene_t = 0.0
 	_apply(sticky, delta)
 
@@ -507,7 +538,7 @@ func _apply(panel: Dictionary, delta: float) -> void:
 		"dead_blood":
 			pass
 		"stumps":
-			_draw_stumps()
+			pass
 		"log_bone":
 			_draw_log_bone()
 		"bones_dark":
@@ -521,6 +552,7 @@ func _apply(panel: Dictionary, delta: float) -> void:
 	_draw_props(panel, delta)
 	_draw_radius(panel, delta)
 	_draw_factory_cycle(panel, delta)
+	_draw_stumps(panel, delta)
 	if scene == "dead_blood" or bool(panel.get("corpse", false)):
 		_draw_dead_blood(panel)
 
@@ -533,6 +565,8 @@ func _show_full(path: String) -> void:
 		_radius.visible = false
 	if _cycle != null:
 		_cycle.visible = false
+	if _stumps != null:
+		_stumps.visible = false
 	_full.visible = true
 	_full.texture = host.ui_assets.tex(path) if host != null else null
 
@@ -565,6 +599,10 @@ func _draw_throng(panel: Dictionary) -> void:
 	_throng.anchor_bottom = 0.0
 	var centre := Vector2(_stage.size.x * 0.5, _stage.size.y * Constants.THRONG_CY)
 	var spot := _layout_spot("Throng", str(panel.get("layout", "")))
+	if str(panel.get("scene", "")) == "stumps" and _layouts != null:
+		var stump_spot := _layouts.get_node_or_null("ThrongStumps") as Control
+		if stump_spot != null:
+			spot = stump_spot
 	if _dead_beside(panel) and _layouts != null:
 		var dead_spot := _layouts.get_node_or_null("ThrongDead") as Control
 		if dead_spot != null:
@@ -681,6 +719,22 @@ func _radius_reveals(panel: Dictionary) -> bool:
 ## True when [param panel] reveals the factory-cycle buildings and arrows one at a time.
 func _cycle_reveals(panel: Dictionary) -> bool:
 	return str(panel.get("scene", "")) == "factory_cycle" and bool(panel.get("one_by_one", false))
+
+
+## True when [param panel] reveals the stump scene pieces one at a time.
+func _stump_reveals(panel: Dictionary) -> bool:
+	return str(panel.get("scene", "")) == "stumps" and bool(panel.get("one_by_one", false))
+
+
+## How many stump-scene pieces to show when the cue first applies.
+func _stump_start_shown(panel: Dictionary) -> int:
+	if str(panel.get("scene", "")) != "stumps":
+		return 0
+	if panel.has("shown"):
+		return clampi(int(panel.get("shown", 0)), 0, STUMP_BITS.size())
+	if _stump_reveals(panel):
+		return 1
+	return STUMP_BITS.size()
 
 
 ## How many factory-cycle pieces to show when the cue first applies.
@@ -1016,9 +1070,33 @@ func _frame_tex(frame: int) -> Texture2D:
 	return tex
 
 
-func _draw_stumps() -> void:
-	_place_prop_scene("stump", Vector2(0.28, 0.7))
-	_place_prop_scene("stump", Vector2(0.72, 0.68))
+## Shows the stump ring from Stage/Stumps, one piece at a time when the cue asks.
+func _draw_stumps(panel: Dictionary, delta: float) -> void:
+	if _stumps == null:
+		return
+	var on := str(panel.get("scene", "")) == "stumps"
+	_stumps.visible = on
+	if on:
+		_props.visible = false
+	if not on:
+		_stump_shown = 0
+		_stump_t = 0.0
+		return
+	if panel.has("shown") and not _stump_reveals(panel):
+		_stump_shown = clampi(int(panel.get("shown", 0)), 0, STUMP_BITS.size())
+		_stump_t = 0.0
+	elif not _stump_reveals(panel):
+		_stump_shown = STUMP_BITS.size()
+		_stump_t = 0.0
+	else:
+		_stump_t += delta
+		while _stump_shown < STUMP_BITS.size() and _stump_t >= Constants.CHAIN_STEP:
+			_stump_t -= Constants.CHAIN_STEP
+			_stump_shown += 1
+	for i in STUMP_BITS.size():
+		var bit := _stumps.get_node_or_null(STUMP_BITS[i]) as CanvasItem
+		if bit != null:
+			bit.visible = i < _stump_shown
 
 
 func _draw_log_bone() -> void:

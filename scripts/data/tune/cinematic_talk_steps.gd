@@ -1303,7 +1303,7 @@ static func learn_self_steps() -> Array:
 	]
 
 
-## Flower talk: panel opens dark, then the talking thronglet on the stumps.
+## Flower talk: panel opens, then the talking thronglet as the stumps appear around it.
 static func flower_steps() -> Array:
 	return [
 		{"type": "panel", "dur": 0.67, "on": true},

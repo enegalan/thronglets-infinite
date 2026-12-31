@@ -22,7 +22,7 @@ Reminder talks (`story_bug_hint`, `story_no_lumber`, `story_careful`) did not op
 | `unlock_market` | 37:13–37:33 | Wood frame on the market, no thronglet | [unlock_market/strips/](unlock_market/strips/) | Market stall. Opens after the stall is placed. |
 | `story_mine_placed` | 40:08–40:16 | Wood frame on the mine, no thronglet | [story_mine_placed/strips/](story_mine_placed/strips/) | Zoom to the placed mine. Console text under the frame. |
 | `learn_self` | 47:10–48:40 | Picture panel | [learn_self/strips/](learn_self/strips/) | Questions thronglet, then portrait / logo |
-| `story_flower` | 59:10–60:23 | Picture panel | [story_flower/strips/](story_flower/strips/) | Stumps, then flower |
+| `story_flower` | 59:10–60:23 | Picture panel | [story_flower/strips/](story_flower/strips/) | Stump ring around the thronglet |
 | `story_trees` | 61:02–61:48 | Picture panel | [story_trees/strips/](story_trees/strips/) | Cosmetic thronglet |
 | `story_statue` | 62:08–63:20 | Picture panel | [story_statue/strips/](story_statue/strips/) | Happy, then Talk, then a shrug on the material question |
 | `story_statue_done` | 65:33–66:18 | Picture panel | [story_statue_done/strips/](story_statue_done/strips/) | Statue |

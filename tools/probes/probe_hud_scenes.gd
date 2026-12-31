@@ -48,6 +48,11 @@ func _run() -> void:
 		main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Layouts/ThrongCycle"),
 		"story_cycle_down":
 		main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Cycle/ArrowDown"),
+		"story_stumps": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Stumps"),
+		"story_stump_bl": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Stumps/BL"),
+		"story_stump_bone": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Stumps/Bone"),
+		"story_stump_throng":
+		main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Layouts/ThrongStumps"),
 		"building_card": main.world_marks_ui.bld_card if main.world_marks_ui else null,
 		"agent_task_row": main.get_node_or_null("UI/Root/AgentTaskPanel/body/TaskRowFood"),
 		"game_over_panel": main.get_node_or_null("UI/Root/PauseMenu/GameOverPanel"),

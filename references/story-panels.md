@@ -72,8 +72,8 @@ Kinds of picture:
 | 51:45 | Thronglet | `we have made a discovery… a failed civilisation` | `CH02_SEE_600BONES` | Cancelled. Not the swarm unlock. |
 | 53:30 | Ghostly thronglet, world black | `flickering in and out of existence…` | `CH02_SEE_600BONES` | Cancelled |
 | 54:02 | Thronglet | `print( Hello World )` / `grandfather paradox` | `CH02_SEE_600BONES` | Cancelled |
-| 59:13 | Stumps | `We have noticed that this land has swiftly become quite different` | `CH02_SEE_200FLOWER` | `story_flower` (40 trees chopped); unlocks the flower |
-| 60:09 | Flower | – | `CH02_SEE_200FLOWER` | `story_flower` (40 trees chopped); unlocks the flower |
+| 59:13 | Stumps around the thronglet, then a bone | `We have noticed that this land has swiftly become quite different` | `CH02_SEE_200FLOWER` | `story_flower` (40 trees chopped); unlocks the flower |
+| 60:09 | Thronglet; wooden frame of the flower field slides off | – | `CH02_SEE_200FLOWER` | `story_flower` (40 trees chopped); unlocks the flower |
 | 61:05 | Thronglet | `We hope you are enjoying the cosmetic…` / `an apple tree that drops no fruit?` | `CH02_SEE_201TREES` | `story_trees` (first decoration placed) |
 | 62:09 | Theatre | `We enjoy our theatres very much` | `CH02_SEE_113THEATRE`? | `story_theatre` (first theatre); in the reference this line opens `CH02_SEE_500STATUE` |
 | 62:43 | Log and bone | `From which material should we construct our installation? Wood or bones?` | `CH02_SEE_500STATUE` | `story_statue`; unlocks the sculpture |
