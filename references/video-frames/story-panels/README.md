@@ -5,7 +5,7 @@ Crops of the reference picture panel from [thronglets_playthrough.mp4](../../vid
 - Root `pMMM-SS_*.jpg`: one still per picture kind (366×248), named by playthrough time.
 - `strips/`: filmstrips for parity with `--shot-story-panel`.
   - `ref_kinds.jpg` — static kinds in story order.
-  - `open_line.jpg`, `ram_bars.jpg`, `chain_hammer_ore_gem.jpg`, `flying_swarm.jpg`, `bones_dark.jpg` — short animated beats.
+  - `open_line.jpg`, `ram_bars.jpg`, `chain_hammer_ore_gem.jpg`, `flying_swarm.jpg`, `bones_dark.jpg` — short animated beats. The 74:03 beat is the corpse field.
 
 Regenerate strips:
 

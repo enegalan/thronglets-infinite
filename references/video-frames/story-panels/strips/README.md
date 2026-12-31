@@ -23,6 +23,6 @@ Panel-only strips:
 | `open_line.jpg` | Panel open wipe |
 | `ram_bars.jpg` | Rising green bars |
 | `chain_hammer_ore_gem.jpg` | Hammer ▸ rock ▸ ore ▸ gem |
-| `flying_swarm.jpg` | Rainbow thronglet swarm |
+| `flying_swarm.jpg` | Dead thronglets around the living one |
 | `bones_dark.jpg` | Dark bones overlay |
 | `ref_kinds.jpg` | Static kinds master strip |

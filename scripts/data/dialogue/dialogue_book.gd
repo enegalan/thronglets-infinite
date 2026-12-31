@@ -204,25 +204,44 @@ static func _display_text(text: String, player_name: String) -> String:
 
 
 ## Characters in the addressed transcript before the current node's colony lines.
+## Cinematic talks append those lines one at a time, so the log tail may hold
+## only the first N lines of the node.
 static func _node_reveal_prefix(session: Dictionary, player_name: String) -> int:
 	var log_rows: Array = session.get("log", [])
 	if typeof(log_rows) != TYPE_ARRAY or log_rows.is_empty():
 		return 0
 	var node_lines: Array = lines_of(session)
-	if node_lines.is_empty() or log_rows.size() < node_lines.size():
+	if node_lines.is_empty():
 		return 0
-	var start := log_rows.size() - node_lines.size()
-	for i in node_lines.size():
-		var expected := "> %s" % str(node_lines[i])
-		if str(log_rows[start + i]) != expected:
-			return 0
+	var matched := 0
+	var max_n := mini(log_rows.size(), node_lines.size())
+	for n in range(max_n, 0, -1):
+		var start_n := log_rows.size() - n
+		var ok := true
+		for i in n:
+			var expected := "> %s" % str(node_lines[i])
+			if str(log_rows[start_n + i]) != expected:
+				ok = false
+				break
+		if ok:
+			matched = n
+			break
+	if matched == 0:
+		return _log_reveal_len(log_rows, player_name)
+	var start := log_rows.size() - matched
+	var prefix := _log_reveal_len(log_rows.slice(0, start), player_name)
+	if start > 0:
+		prefix += 1
+	return prefix
+
+
+## Display length of [param log_rows] joined like [method log_text].
+static func _log_reveal_len(log_rows: Array, player_name: String) -> int:
 	var prefix := 0
-	for i in start:
+	for i in log_rows.size():
 		if i > 0:
 			prefix += 1
 		prefix += _display_text(str(log_rows[i]), player_name).length()
-	if start > 0:
-		prefix += 1
 	return prefix
 
 

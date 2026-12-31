@@ -72,7 +72,9 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Talk"
+            "clip": "ThrongA_Sad",
+            "scene": "corpses",
+            "one_by_one": true
           }
         }
       ],
@@ -118,7 +120,9 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_Talk"
+            "clip": "ThrongA_Sad",
+            "scene": "corpses",
+            "one_by_one": true
           }
         }
       ],
@@ -142,7 +146,7 @@
           "text": "Del código a la ejecución; de la ejecución al código.",
           "panel": {
             "clip": "ThrongA_Sad",
-            "scene": "flying_swarm"
+            "scene": "corpses"
           },
           "hold": 3.2,
           "tap": true,
@@ -154,7 +158,8 @@
           "hold": 3.2,
           "tap": true,
           "panel": {
-            "clip": "ThrongA_InAwe"
+            "clip": "ThrongA_InAwe",
+            "scene": "corpses"
           }
         }
       ],

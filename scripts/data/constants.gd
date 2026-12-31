@@ -5265,8 +5265,11 @@ const RAM_BARS := 6
 ## Story-panel RAM bar rise speed.
 const RAM_RISE := 0.55
 
-## Flying swarm count.
-const SWARM_N := 5
+## Corpse bodies shown together when the process-talk field starts (74:01.90).
+const CORPSE_FIRST := 4
+
+## Delay (s) between each later corpse in the process talk.
+const CORPSE_STEP := 0.07
 
 ## Editor canvas matching the game viewport.
 const EDITOR_SIZE := Vector2(640, 360)

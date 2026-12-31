@@ -34,8 +34,8 @@ Kinds of picture:
 - **An object over its head:** a gem, a ball, a dwelling, a statue, a bomb ([p034-24](video-frames/story-panels/p034-24_gem.jpg), [p034-59](video-frames/story-panels/p034-59_ball.jpg), [p065-38](video-frames/story-panels/p065-38_statue.jpg)).
 - **A chain with ▸ arrows,** built one item at a time: hammer ▸ rock ▸ ore ▸ gem ([p034-53](video-frames/story-panels/p034-53_hammer_rock_ore_gem.jpg)).
 - **A mark on an object:** a red ↓ beside a gem when gems are spent ([p043-56](video-frames/story-panels/p043-56_gem_down.jpg)), a red ✕ on a tool ([p044-27](video-frames/story-panels/p044-27_axe_cross.jpg)), cycle arrows around the dwelling, mine and factory on the first factory placed talk ([p046-41](video-frames/story-panels/p046-41_replace_building.jpg)).
-- **A scene:** a dead thronglet in blood beside a live one ([p041-33](video-frames/story-panels/p041-33_dead_blood.jpg)); stumps around it ([p059-21](video-frames/story-panels/p059-21_stumps.jpg)); a log and a bone for "wood or bones?" ([p062-43](video-frames/story-panels/p062-43_log_bone.jpg)).
-- **Animated groups:** green bars rising like memory ([p034-05](video-frames/story-panels/p034-05_ram_bars.jpg)); thronglets flying across in a rainbow glitch ([p074-03](video-frames/story-panels/p074-03_flying_swarm.jpg)).
+- **A scene:** a dead thronglet in blood beside a live one ([p041-33](video-frames/story-panels/p041-33_dead_blood.jpg)); stumps around it ([p059-21](video-frames/story-panels/p059-21_stumps.jpg)); a log and a bone for "wood or bones?" ([p062-43](video-frames/story-panels/p062-43_log_bone.jpg)); dead thronglets around a sad living one ([p074-03](video-frames/story-panels/p074-03_flying_swarm.jpg)).
+- **Animated groups:** green bars rising like memory ([p034-05](video-frames/story-panels/p034-05_ram_bars.jpg)).
 - **Glitch:** grey and pink bars across the picture ([p092-10](video-frames/story-panels/p092-10_glitch.jpg)).
 - **Full pictures:** the creator's pixel portrait and the `TUCKERSOFT` logo ([p047-53](video-frames/story-panels/p047-53_portrait.jpg), [p047-58](video-frames/story-panels/p047-58_tuckersoft.jpg)).
 
@@ -80,7 +80,7 @@ Kinds of picture:
 | 65:38 | Statue | `Do you enjoy our sculpture` | `CH02_SEE_501COMPLET` | `story_statue_done` (first sculpture finished) |
 | 71:07 | Thronglet | `Do you feel this is an accurate assessment of your behaviour?` | `CH02_S03_020INT2` | `story_assess` |
 | 73:51 | Close-up | `We have had an epiphany… factories… the remains of the deceased` | `CH02_SEE_400PROCESS` | `story_process` (a corpse and a factory) |
-| 74:03 | Flying thronglets, rainbow glitch | `From code to execution` | `CH02_SEE_400PROCESS` | `story_process` (a corpse and a factory) |
+| 74:03 | Dead thronglets around a sad living one | `The remains of the deceased` | `CH02_SEE_400PROCESS` | `story_process` (a corpse and a factory) |
 | 84:42 | Thronglet | `What motivates your choices?` / form or function | `CH02_020PLAYSTY` | `story_playstyle` |
 | 87:43 | Bomb | `We have anticipated…` | `CH02_S04_010TNT` | Out of scope: this game has no TNT or nuke |
 | 88:21 | Close-up | `Ineffective!` / `Did we break it?` | `CH02_S05_010EXPLOSI` | Out of scope: this game has no TNT or nuke |
@@ -117,7 +117,7 @@ The talks above now play in order through `SimStory` and `Constants.BEATS` (see 
 - `chain`: props appear one by one with ▸ arrows.
 - `one_by_one`: props appear one by one, without arrows. On a `radius` line the four arrows appear one by one.
 - `mark`: `down` / `cross` / `swap` on the last prop.
-- `scene`: `ram_bars`, `flying_swarm`, `glitch`, `bones_dark`, `dead_blood`, `stumps`, `log_bone`, `portrait`, `tuckersoft`.
+- `scene`: `ram_bars`, `corpses`, `glitch`, `bones_dark`, `dead_blood`, `stumps`, `log_bone`, `portrait`, `tuckersoft`, `factory_cycle`.
 - `live`: `false` hides the living thronglet. `corpse`: `true` keeps the dead thronglet and blood under another scene.
 - `dead_blood` draws `Stage/Corpse` and `Stage/Blood` from `StoryPanel.tscn`.
 - A line with no `panel` keeps the last picture (`DialogueBook.panel_of`).

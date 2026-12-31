@@ -1767,7 +1767,7 @@ static func assess_steps() -> Array:
 	]
 
 
-## Process talk: close-up epiphany, then the flying swarm on the code lines.
+## Process talk: close-up epiphany, then the corpse field on the remains line.
 static func process_steps() -> Array:
 	return [
 		{"type": "panel", "dur": 0.67, "on": true},
@@ -1793,10 +1793,10 @@ static func process_steps() -> Array:
 		{"type": "line", "cps": 15.0, "dur": 3.2, "node": "n_idea"},
 		{
 			"type": "clip",
-			"clip": "ThrongA_Talk",
+			"clip": "ThrongA_Sad",
 			"dur": 0.28,
 			"who": 0,
-			"tracks": [{"who": 0, "clip": "ThrongA_Talk"}]
+			"tracks": [{"who": 0, "clip": "ThrongA_Sad"}]
 		},
 		{"type": "line", "cps": 15.0, "dur": 3.2, "node": "n_idea"},
 		{"type": "choices"},
@@ -1808,7 +1808,17 @@ static func process_steps() -> Array:
 			"who": 0,
 			"tracks": [{"who": 0, "clip": "ThrongA_Default"}]
 		},
-		{"type": "line", "cps": 16.0, "dur": 3.2, "loop": true, "node": "n_unknown"},
+		{"type": "line", "cps": 16.0, "dur": 3.2, "node": "n_unknown"},
+		{"type": "line", "cps": 16.0, "dur": 3.2, "node": "n_unknown"},
+		{"type": "line", "cps": 16.0, "dur": 3.2, "node": "n_unknown"},
+		{
+			"type": "clip",
+			"clip": "ThrongA_Sad",
+			"dur": 0.28,
+			"who": 0,
+			"tracks": [{"who": 0, "clip": "ThrongA_Sad"}]
+		},
+		{"type": "line", "cps": 16.0, "dur": 3.2, "node": "n_unknown"},
 		{"type": "choices"},
 		{"type": "choice", "dur": 0.0, "index": 0, "indexes": [0, 1], "node": "n_unknown"},
 		{

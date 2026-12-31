@@ -4,6 +4,8 @@
 
 ### 2026-12-30
 
+- The process talk shows dead thronglets around the living one: the first bodies appear together, then the rest fill in, and they stay through the question. The field appears without a glitch.
+- The process-talk corpse field appears once, on the remains line. The bodies no longer hide and fill in a second time.
 - The finished-sculpture talk shows the finished wood Y or the finished bone Y over the thronglet, matching the material chosen in the statue talk.
 - The flower talk shows: six flower stumps and the bone pile appear around the thronglet and stay for the whole talk.
 - The first mine talk boxes the mine in the wood frame, zooms to it, and types the line in the console.

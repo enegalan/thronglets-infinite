@@ -28,7 +28,7 @@ Seventeen staged scenes. Each has its own steps. Story order after the tutorial.
 | `story_statue` | `CH02_SEE_500STATUE` | Picture panel; log and bone | 60 s after the trees beat. Closing it grants the chosen sculpture. | 62:08–63:20 | They want a less fleeting art. Wood or bones? |
 | `story_statue_done` | `CH02_SEE_501COMPLET` | Picture panel; statue | First sculpture finished. Skip after 600 s. | 65:33–66:18 | Do you enjoy our sculpture? |
 | `story_assess` | `CH02_S03_020INT2` | Picture panel | 180 s after the statue-done beat | 71:04–72:20 | They processed the earlier talk. Every creator instruction points at one solution. Accurate assessment? |
-| `story_process` | `CH02_SEE_400PROCESS` | Picture panel; close-up, then flying swarm | A corpse and a factory, then 60 s | 73:46–74:28 | Factories can take the remains of the dead. Enable that? |
+| `story_process` | `CH02_SEE_400PROCESS` | Picture panel; close-up, then dead thronglets around the living one | A corpse and a factory, then 60 s | 73:46–74:28 | Factories can take the remains of the dead. Enable that? |
 | `story_playstyle` | `CH02_020PLAYSTY` | Picture panel | After process: the power beat waits 180 s with no talk, then this waits 180 s | 84:38–85:22 | What motivates your builds: form, or function? |
 
 Reminders fire only while their beat is waiting. Using the bug on time skips `story_bug_hint`, `story_no_lumber`, and `story_careful`. After 600 s without using the bug, the bones beat passes.

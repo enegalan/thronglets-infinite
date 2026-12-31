@@ -14,6 +14,8 @@ class_name StoryPanel
 ## first N pieces, and [code]one_by_one[/code] reveals the rest.
 ## [code]scene[/code] [code]stumps[/code] shows Stage/Stumps; [code]one_by_one[/code] reveals
 ## the six stumps and the bone in the original order.
+## [code]scene[/code] [code]corpses[/code] shows Stage/Corpses; [code]one_by_one[/code] reveals
+## the dead thronglets in the original order.
 ## [code]live[/code] false hides the living thronglet. [code]scene[/code] [code]dead_blood[/code]
 ## shows the corpse and blood; [code]corpse[/code] keeps them under another scene.
 ## Corpse and blood spots are [code]Stage/Layouts[/code] CorpseAlone/BloodAlone when
@@ -37,6 +39,21 @@ const RADIUS_ARROWS := ["Up", "Right", "Down", "Left"]
 const CYCLE_BITS := ["Dwell", "ArrowLeft", "Mine", "Factory", "ArrowRight", "ArrowDown"]
 ## Stump-scene reveal order in StoryPanel.tscn Stage/Stumps (original 59:14–59:17).
 const STUMP_BITS := ["BL", "Left", "Top", "Bone", "Right", "BR", "BC"]
+## Corpse-scene reveal order in StoryPanel.tscn Stage/Corpses (original 74:01–74:03).
+const CORPSE_BITS := [
+	"TopL",
+	"TopR",
+	"TopFar",
+	"LeftUpper",
+	"LeftLower",
+	"LeftMid",
+	"RightMid",
+	"FarRight",
+	"LowerRight",
+	"BotMid",
+	"BotL",
+	"BotC",
+]
 ## Full-picture paths for portrait / logo scenes.
 const PORTRAIT := "res://resources/ui/console/colin_ritman.png"
 const TUCKERSOFT := "res://resources/ui/console/tuckersoft.png"
@@ -66,7 +83,7 @@ const THRONG_SPOT_BOX := 32.0
 @export_range(0.1, 0.55, 0.01) var edge_glow_width: float = 0.42
 ## Least gap kept between the thronglet and the stage edges (px).
 @export var throng_inset := Vector2(4.0, 8.0)
-## Editor-only composition: talk, side, below, radius, portrait, tuckersoft, dead, dead_side, cycle, or stumps.
+## Editor-only composition: talk, side, below, radius, portrait, tuckersoft, dead, dead_side, cycle, stumps, or corpses.
 @export_enum(
 	"talk",
 	"side",
@@ -77,7 +94,8 @@ const THRONG_SPOT_BOX := 32.0
 	"dead",
 	"dead_side",
 	"cycle",
-	"stumps"
+	"stumps",
+	"corpses"
 )
 var editor_preview := "talk":
 	set(value):
@@ -109,6 +127,10 @@ var _cycle_t := 0.0
 var _stump_shown := 0
 ## Stump-scene reveal timer (s).
 var _stump_t := 0.0
+## Corpse-scene bodies already shown.
+var _corpse_shown := 0
+## Corpse-scene reveal timer (s).
+var _corpse_t := 0.0
 ## Scene animation time (s).
 var _scene_t := 0.0
 ## Full-screen black overlay for bones_dark (owned by host.ui).
@@ -130,6 +152,7 @@ var _world_dim: ColorRect
 @onready var _radius: Control = $Stage/Radius
 @onready var _cycle: Control = $Stage/Cycle
 @onready var _stumps: Control = $Stage/Stumps
+@onready var _corpses: Control = $Stage/Corpses
 @onready var _statue: TextureRect = $Stage/Statue
 ## Scene-authored Backdrop color (restored after dead_blood etc.).
 var _backdrop_default: Color = Color(0.035, 0.075, 0.075, 0.94)
@@ -162,6 +185,8 @@ func _ready() -> void:
 			_stumps.visible = false
 		if _statue != null:
 			_statue.visible = false
+		if _corpses != null:
+			_corpses.visible = false
 		if _layouts != null:
 			_layouts.visible = false
 		set_process(false)
@@ -221,6 +246,8 @@ func _editor_panel() -> Dictionary:
 			return {"scene": "factory_cycle", "layout": "cycle"}
 		"stumps":
 			return {"scene": "stumps"}
+		"corpses":
+			return {"scene": "corpses"}
 		_:
 			return {}
 
@@ -397,6 +424,13 @@ func _apply_editor_view() -> void:
 				var bit := _stumps.get_node_or_null(bit_name) as CanvasItem
 				if bit != null:
 					bit.visible = true
+	if _corpses != null:
+		_corpses.visible = view == "corpses"
+		if view == "corpses":
+			for bit_name in CORPSE_BITS:
+				var bit := _corpses.get_node_or_null(bit_name) as CanvasItem
+				if bit != null:
+					bit.visible = true
 	if _radius != null:
 		_radius.visible = view == "radius"
 	if _props != null:
@@ -489,6 +523,8 @@ func sync_panel(active: bool, panel: Dictionary, delta: float) -> void:
 			_cycle_t = 0.0
 			_stump_shown = _stump_start_shown(sticky)
 			_stump_t = 0.0
+			_corpse_shown = _corpse_start_shown(sticky)
+			_corpse_t = 0.0
 			_scene_t = 0.0
 	_apply(sticky, delta)
 
@@ -535,8 +571,8 @@ func _apply(panel: Dictionary, delta: float) -> void:
 			return
 		"ram_bars":
 			_draw_ram_bars()
-		"flying_swarm":
-			_draw_swarm()
+		"corpses":
+			pass
 		"glitch":
 			_draw_glitch()
 		"dead_blood":
@@ -557,6 +593,7 @@ func _apply(panel: Dictionary, delta: float) -> void:
 	_draw_radius(panel, delta)
 	_draw_factory_cycle(panel, delta)
 	_draw_stumps(panel, delta)
+	_draw_corpses(panel, delta)
 	if scene == "dead_blood" or bool(panel.get("corpse", false)):
 		_draw_dead_blood(panel)
 
@@ -572,6 +609,8 @@ func _show_full(path: String) -> void:
 		_cycle.visible = false
 	if _stumps != null:
 		_stumps.visible = false
+	if _corpses != null:
+		_corpses.visible = false
 	_full.visible = true
 	_full.texture = host.ui_assets.tex(path) if host != null else null
 
@@ -608,6 +647,10 @@ func _draw_throng(panel: Dictionary) -> void:
 		var stump_spot := _layouts.get_node_or_null("ThrongStumps") as Control
 		if stump_spot != null:
 			spot = stump_spot
+	if str(panel.get("scene", "")) == "corpses" and _layouts != null:
+		var corpse_spot := _layouts.get_node_or_null("ThrongCorpses") as Control
+		if corpse_spot != null:
+			spot = corpse_spot
 	if _dead_beside(panel) and _layouts != null:
 		var dead_spot := _layouts.get_node_or_null("ThrongDead") as Control
 		if dead_spot != null:
@@ -727,6 +770,22 @@ func _radius_reveals(panel: Dictionary) -> bool:
 ## True when [param panel] reveals the factory-cycle buildings and arrows one at a time.
 func _cycle_reveals(panel: Dictionary) -> bool:
 	return str(panel.get("scene", "")) == "factory_cycle" and bool(panel.get("one_by_one", false))
+
+
+## True when [param panel] reveals the corpse field one body at a time.
+func _corpse_reveals(panel: Dictionary) -> bool:
+	return str(panel.get("scene", "")) == "corpses" and bool(panel.get("one_by_one", false))
+
+
+## How many corpse-scene bodies to show when the cue first applies.
+func _corpse_start_shown(panel: Dictionary) -> int:
+	if str(panel.get("scene", "")) != "corpses":
+		return 0
+	if panel.has("shown"):
+		return clampi(int(panel.get("shown", 0)), 0, CORPSE_BITS.size())
+	if _corpse_reveals(panel):
+		return mini(Constants.CORPSE_FIRST, CORPSE_BITS.size())
+	return CORPSE_BITS.size()
 
 
 ## True when [param panel] reveals the stump scene pieces one at a time.
@@ -1030,24 +1089,6 @@ func _draw_ram_bars() -> void:
 		_scene_root.add_child(bar)
 
 
-func _draw_swarm() -> void:
-	for i in Constants.SWARM_N:
-		var spr := TextureRect.new()
-		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		spr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		spr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		spr.custom_minimum_size = Vector2(40, 40)
-		spr.size = Vector2(40, 40)
-		var swarm_tex: Texture2D = null
-		if host != null and host.world_drawer != null:
-			swarm_tex = host.world_drawer.cell_tex(ThrongClips.frame_at("ThrongA_PanicRun", i % 4))
-		spr.texture = _throng_atlas(swarm_tex)
-		var along := fmod(_scene_t * 0.55 + float(i) * 0.18, 1.0)
-		spr.position = Vector2(lerpf(-40.0, _stage.size.x + 10.0, along), 30.0 + float(i) * 18.0)
-		spr.modulate = Color.from_hsv(fmod(along + float(i) * 0.1, 1.0), 0.7, 1.0)
-		_scene_root.add_child(spr)
-
-
 func _draw_glitch() -> void:
 	for i in 8:
 		var bar := ColorRect.new()
@@ -1159,6 +1200,35 @@ func _draw_stumps(panel: Dictionary, delta: float) -> void:
 		var bit := _stumps.get_node_or_null(STUMP_BITS[i]) as CanvasItem
 		if bit != null:
 			bit.visible = i < _stump_shown
+
+
+## Shows the dead thronglets from Stage/Corpses, filling in when the cue asks.
+func _draw_corpses(panel: Dictionary, delta: float) -> void:
+	if _corpses == null:
+		return
+	var on := str(panel.get("scene", "")) == "corpses"
+	_corpses.visible = on
+	if on:
+		_props.visible = false
+	if not on:
+		_corpse_shown = 0
+		_corpse_t = 0.0
+		return
+	if panel.has("shown") and not _corpse_reveals(panel):
+		_corpse_shown = clampi(int(panel.get("shown", 0)), 0, CORPSE_BITS.size())
+		_corpse_t = 0.0
+	elif not _corpse_reveals(panel):
+		_corpse_shown = CORPSE_BITS.size()
+		_corpse_t = 0.0
+	else:
+		_corpse_t += delta
+		while _corpse_shown < CORPSE_BITS.size() and _corpse_t >= Constants.CORPSE_STEP:
+			_corpse_t -= Constants.CORPSE_STEP
+			_corpse_shown += 1
+	for i in CORPSE_BITS.size():
+		var bit := _corpses.get_node_or_null(CORPSE_BITS[i]) as CanvasItem
+		if bit != null:
+			bit.visible = i < _corpse_shown
 
 
 func _draw_log_bone() -> void:

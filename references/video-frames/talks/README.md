@@ -27,7 +27,7 @@ Reminder talks (`story_bug_hint`, `story_no_lumber`, `story_careful`) did not op
 | `story_statue` | 62:08–63:20 | Picture panel | [story_statue/strips/](story_statue/strips/) | Happy, then Talk, then a shrug on the material question |
 | `story_statue_done` | 65:33–66:18 | Picture panel | [story_statue_done/strips/](story_statue_done/strips/) | Statue |
 | `story_assess` | 71:04–72:20 | Picture panel | [story_assess/strips/](story_assess/strips/) | Assessment |
-| `story_process` | 73:46–74:28 | Picture panel | [story_process/strips/](story_process/strips/) | Close-up, then flying swarm |
+| `story_process` | 73:46–74:28 | Picture panel | [story_process/strips/](story_process/strips/) | Close-up, then dead thronglets around the living one |
 | `story_playstyle` | 84:38–85:22 | Picture panel | [story_playstyle/strips/](story_playstyle/strips/) | Playstyle thronglet |
 
 `story_power` (74:40–76:16) stays cancelled. The power beat waits, then `story_playstyle` opens.

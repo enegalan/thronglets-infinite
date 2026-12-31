@@ -54,6 +54,11 @@ func _run() -> void:
 		"story_stump_bone": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Stumps/Bone"),
 		"story_stump_throng":
 		main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Layouts/ThrongStumps"),
+		"story_corpses": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Corpses"),
+		"story_corpse_topl": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Corpses/TopL"),
+		"story_corpse_botc": main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Corpses/BotC"),
+		"story_corpse_throng":
+		main.get_node_or_null("UI/Root/Console/StoryPanel/Stage/Layouts/ThrongCorpses"),
 		"building_card": main.world_marks_ui.bld_card if main.world_marks_ui else null,
 		"agent_task_row": main.get_node_or_null("UI/Root/AgentTaskPanel/body/TaskRowFood"),
 		"game_over_panel": main.get_node_or_null("UI/Root/PauseMenu/GameOverPanel"),

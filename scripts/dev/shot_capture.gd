@@ -104,6 +104,8 @@ var story_panel_at := -1
 var story_panel_cells: Array = []
 ## Sub-frame inside an animated story-panel strip.
 var story_panel_frame := 0
+## True after an animated panel strip restarts its reveal once the log has typed.
+var story_panel_armed := false
 ## Market card afford / empty comparison phase.
 var market_phase := 0
 ## Unlock card shot index into Constants.UNLOCK_CARD_SHOTS.
@@ -785,6 +787,28 @@ func _tick_shot_story_panel() -> void:
 		main.story_panel.visible = true
 	main.gaze_panel.visible = true
 	var shot: Dictionary = story_panel_shots[story_panel_at]
+	# Typing finishes the corpse reveal; restart it so the strip catches the pops.
+	if (
+		str(shot.panel.get("scene", "")) == "corpses"
+		and int(shot.get("frames", 1)) > 1
+		and not story_panel_armed
+		and main.story_panel != null
+	):
+		story_panel_armed = true
+		main.story_panel.sticky = {}
+		main.story_panel._chain_shown = 0
+		main.story_panel._chain_t = 0.0
+		main.story_panel._radius_shown = 0
+		main.story_panel._radius_t = 0.0
+		main.story_panel._cycle_shown = 0
+		main.story_panel._cycle_t = 0.0
+		main.story_panel._stump_shown = 0
+		main.story_panel._stump_t = 0.0
+		main.story_panel._corpse_shown = 0
+		main.story_panel._corpse_t = 0.0
+		main.story_panel._scene_t = 0.0
+		main.story_panel.sync_panel(true, shot.panel, 0.0)
+		return
 	# Typing beats: picture + log only. Choice beats keep the answer column.
 	if not bool(shot.get("choices", false)):
 		_story_panel_hide_choices()
@@ -1019,9 +1043,14 @@ func _story_panel_shot_list() -> Array:
 			"frames": 1,
 		},
 		{
-			"id": "flying_swarm",
-			"panel": {"clip": "ThrongA_FreakOut", "scene": "flying_swarm"},
-			"log": ["> From code to execution"],
+			"id": "corpses",
+			"panel":
+			{
+				"clip": "ThrongA_Sad",
+				"scene": "corpses",
+				"one_by_one": true,
+			},
+			"log": ["> The remains of the deceased."],
 			"frames": 8,
 		},
 		{
@@ -1065,6 +1094,7 @@ func _open_story_panel_shot() -> void:
 	frames = 0
 	story_panel_frame = 0
 	story_panel_cells.clear()
+	story_panel_armed = false
 	# Layout console under TalkPanelRect, then force the picture (tree line may not match).
 	if main.talk_panel_rect != null:
 		main.focus_viewport._apply_layout_rect(main.gaze_panel, main.talk_panel_rect)
@@ -1083,6 +1113,8 @@ func _open_story_panel_shot() -> void:
 		main.story_panel._cycle_t = 0.0
 		main.story_panel._stump_shown = 0
 		main.story_panel._stump_t = 0.0
+		main.story_panel._corpse_shown = 0
+		main.story_panel._corpse_t = 0.0
 		main.story_panel._scene_t = 0.0
 		# Skip the open wipe on every beat; only the dedicated open_line shot plays it.
 		main.story_panel._open = true

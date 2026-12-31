@@ -85,7 +85,7 @@ Node `lines[]`:
 | `hold` | Seconds this line stays up. Else the console fallback. |
 | `tap` | Wait for a player tap. |
 | `hook` | Line hook: expand this node's lines into one Pasos `line` each so clip beats can sit between them. |
-| `panel` | Part-two picture. Sticky until the next line with a `panel`. Keys: `clip`, `props`, `scene`, `close`, `chain`, `one_by_one`, `mark`, `layout`. See [references/story-panels.md](../references/story-panels.md). |
+| `panel` | Part-two picture. Sticky until the next line with a `panel`. Keys: `clip`, `props`, `scene`, `close`, `chain`, `one_by_one`, `mark`, `layout`. See [references/story-panels.md](../references/story-panels.md). `scene` `corpses` shows the dead thronglets of the process talk. |
 
 Node `choices[]`:
 
