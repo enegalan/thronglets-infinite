@@ -188,12 +188,12 @@ func _ready() -> void:
 			_cycle.visible = false
 		if _stumps != null:
 			_stumps.visible = false
+		if _corpses != null:
+			_corpses.visible = false
 		if _statue != null:
 			_statue.visible = false
 		if _theatre != null:
 			_theatre.visible = false
-		if _corpses != null:
-			_corpses.visible = false
 		if _layouts != null:
 			_layouts.visible = false
 		set_process(false)
@@ -784,6 +784,11 @@ func _cycle_reveals(panel: Dictionary) -> bool:
 	return str(panel.get("scene", "")) == "factory_cycle" and bool(panel.get("one_by_one", false))
 
 
+## True when [param panel] reveals the stump scene pieces one at a time.
+func _stump_reveals(panel: Dictionary) -> bool:
+	return str(panel.get("scene", "")) == "stumps" and bool(panel.get("one_by_one", false))
+
+
 ## True when [param panel] reveals the corpse field one body at a time.
 func _corpse_reveals(panel: Dictionary) -> bool:
 	return str(panel.get("scene", "")) == "corpses" and bool(panel.get("one_by_one", false))
@@ -798,11 +803,6 @@ func _corpse_start_shown(panel: Dictionary) -> int:
 	if _corpse_reveals(panel):
 		return mini(Constants.CORPSE_FIRST, CORPSE_BITS.size())
 	return CORPSE_BITS.size()
-
-
-## True when [param panel] reveals the stump scene pieces one at a time.
-func _stump_reveals(panel: Dictionary) -> bool:
-	return str(panel.get("scene", "")) == "stumps" and bool(panel.get("one_by_one", false))
 
 
 ## How many stump-scene pieces to show when the cue first applies.

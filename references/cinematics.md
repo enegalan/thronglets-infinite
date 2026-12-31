@@ -47,7 +47,7 @@ Reminders fire only while their beat is waiting. Using the bug on time skips `st
 
 ## Original panel talks this game opens with a step list from the tree
 
-The original staged these in the picture panel. Here they open on that panel. Each has its own `CinematicTalkSteps` list: a `clip` step before every living line, matching the thronglet clip in the playthrough strip for that line. LAB ESCENA Pasos edits those clips. `→ .gd` writes the list into that talk's function. 
+The original staged these in the picture panel. Here they open on that panel. Each has its own `CinematicTalkSteps` list: a `clip` step before every living line, matching the thronglet clip in the playthrough strip for that line. LAB ESCENA Pasos edits those clips. `→ .gd` writes the list into that talk's function.
 
 | Event | Tree | When it appears here | Original | What it is for | Panel here |
 | --- | --- | --- | --- | --- | --- |
