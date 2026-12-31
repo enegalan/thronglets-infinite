@@ -275,12 +275,16 @@ func clear_selection() -> void:
 	host.selected_bld = -1
 	host.market_open = false
 	host.market_sig = ""
+	if not had_focus:
+		# An empty click must not cancel a locked return pan already in flight.
+		if not (host.cam_rig.locked and host.cam_rig.lock_returning):
+			host.cam_rig.clear_pan_goal()
+		return
 	host.cam_rig.clear_pan_goal()
-	if had_focus:
-		if host.cam_rig.locked:
-			host.cam_rig.restore_lock_pose()
-		else:
-			host.cam_rig.request_zoom_restore()
+	if host.cam_rig.locked:
+		host.cam_rig.restore_lock_pose()
+	else:
+		host.cam_rig.request_zoom_restore()
 
 
 ## Whether the tool uses hold-to-charge.

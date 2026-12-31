@@ -641,7 +641,10 @@ func _process(delta: float) -> void:
 		and ThrongletSimServer.tutorial.active()
 	)
 	if was_locked and not cam_rig.locked:
-		cam_rig.forget_lock_pose()
+		if in_title:
+			cam_rig.snap_lock_pose()
+		else:
+			cam_rig.forget_lock_pose()
 	if dev_client != null and dev_client.process(delta):
 		return
 	media.sync_music(in_title, "field")
@@ -655,7 +658,7 @@ func _process(delta: float) -> void:
 			placement_overlay.charge_ring.visible = false
 		if placement_overlay.charge_area != null:
 			placement_overlay.charge_area.visible = false
-		if need_show:
+		if need_show or selected >= 0 or selected_bld >= 0:
 			if selected >= 0 or selected_bld >= 0:
 				selected = -1
 				selected_bld = -1
@@ -671,6 +674,8 @@ func _process(delta: float) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	game_flow.sync_game_over()
 	if sim.game_over:
+		selected = -1
+		world_marks_ui.sync_need_bars()
 		sim.view_rect = cam_rig.world_view()
 		if dev_client != null:
 			dev_client.tick_shot()
@@ -1253,6 +1258,12 @@ func _sync_tutorial() -> void:
 	var look: Vector2 = tutorial.camera_world()
 	if look != Vector2.INF and camera_moved_for != tutorial.step_id():
 		camera_moved_for = tutorial.step_id()
+		# Drop follow so the gate pan stays the tutorial view after it lands.
+		selected = -1
+		selected_bld = -1
+		market_open = false
+		cam_rig.forget_lock_pose()
+		cam_rig.clear_pan_goal()
 		cam_rig.request_focus_world(look)
 	if not hide and tutorial.opens_kit() and kit_opened_for != tutorial.step_id():
 		kit_opened_for = tutorial.step_id()

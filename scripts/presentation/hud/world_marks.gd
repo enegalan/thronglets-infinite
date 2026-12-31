@@ -569,6 +569,7 @@ func sync_need_bars() -> void:
 		host.selected >= 0
 		and host.selected < sim.slot_count
 		and sim.state[host.selected] == Catalog.ST_LIVING
+		and not host.tutorial_hid_hud
 	)
 	host.need_show = show
 	if host.need_card != null:

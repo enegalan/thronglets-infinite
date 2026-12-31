@@ -17,6 +17,8 @@ var locked := false
 var lock_restore_iso := Vector2.INF
 ## Zoom saved with [member lock_restore_iso].
 var lock_restore_zoom := -1.0
+## True while a locked restore pan is still moving toward [member lock_restore_iso].
+var lock_returning := false
 ## When true, wheel zoom uses [constant Constants.ZOOM_ABS_MIN] (island lab wide preview).
 var lab_zoom_mode := false
 ## Target iso position while animating a select pan.
@@ -130,6 +132,7 @@ func clear_zoom_anim() -> void:
 ## Cancels an in-flight select pan without changing camera position.
 func clear_pan_goal() -> void:
 	pan_goal_active = false
+	lock_returning = false
 
 
 ## World-space HUD scale so overlays stay readable: smaller when zoomed in, larger when zoomed out.
@@ -164,16 +167,31 @@ func remember_lock_pose() -> void:
 func forget_lock_pose() -> void:
 	lock_restore_iso = Vector2.INF
 	lock_restore_zoom = -1.0
+	lock_returning = false
+
+
+## Snaps to the saved tutorial camera, then drops the save.
+func snap_lock_pose() -> void:
+	if lock_restore_iso.x == INF:
+		return
+	_camera.position = lock_restore_iso
+	if lock_restore_zoom > 0.0:
+		zoom_level = lock_restore_zoom
+		clear_zoom_anim()
+		_apply_zoom()
+	clear_pan_goal()
+	forget_lock_pose()
+	_snap()
 
 
 ## Pans and zooms back to the tutorial camera saved by [method remember_lock_pose].
+## The saved pose stays until the return pan completes or a snap restore runs.
 func restore_lock_pose() -> void:
 	if lock_restore_iso.x == INF:
 		request_zoom_restore()
 		return
 	var iso := lock_restore_iso
 	var saved_zoom := lock_restore_zoom
-	forget_lock_pose()
 	if saved_zoom > 0.0:
 		zoom_restore = saved_zoom
 	request_zoom_restore()
@@ -182,8 +200,10 @@ func restore_lock_pose() -> void:
 	if _pan_pos.distance_to(pan_goal) <= Constants.PAN_SNAP_EPS:
 		_camera.position = pan_goal
 		clear_pan_goal()
+		forget_lock_pose()
 		_snap()
 		return
+	lock_returning = true
 	pan_goal_active = true
 
 
@@ -243,7 +263,10 @@ func move(delta: float, typing: bool, dev_on: bool) -> void:
 		if _pan_pos.distance_to(pan_goal) <= Constants.PAN_SNAP_EPS:
 			_pan_pos = pan_goal
 			_camera.position = pan_goal
+			var returning := lock_returning
 			clear_pan_goal()
+			if returning:
+				forget_lock_pose()
 		else:
 			_camera.position = _pan_pos
 	if zoom_goal > 0.0:
