@@ -3400,7 +3400,7 @@ const STEPS := [
 	{"id": "try_tap", "wait": "tap", "line": ["SYS.MESSAGES", 18], "subject": "first"},
 	## The hand taps the thronglet until the player does.
 	{"id": "tap_subject", "wait": "tapped", "hand": "tap", "subject": "first"},
-	## The needs card shows for about 3 s; then the goal comes in.
+	## Hold after the tap so the needs card can be read; then the goal comes in.
 	{"id": "needs_seen", "wait": "time", "time": 3.2, "subject": "first"},
 	## Free play with the goal until the first mitosis starts charging.
 	{"id": "care", "wait": "charging", "hud": true, "goal": true, "subject": "first"},
@@ -5434,10 +5434,7 @@ const CAP_LIFT := 64.0
 ## Capacity bar tip offset from the mark anchor (px).
 const CAP_BAR_Y := -2.0
 
-## Seconds the need card stays up after a thronglet is tapped (video 3:32.9 to 3:35.8).
-const NEED_CARD_T := 3.0
-
-## Seconds the need card takes to slide in from, or out to, the screen's left edge.
+## Seconds the need card takes to slide in from the screen's left edge.
 const NEED_SLIDE_T := 0.13
 
 ## Need level below which its gauge turns red (video 68:00).

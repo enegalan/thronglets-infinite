@@ -1095,6 +1095,8 @@ func grab_at(x: float, y: float) -> bool:
 	if not feat.is_empty():
 		if not sim.world_entities._feature_movable(feat):
 			return false
+		if not sim.tutorial.allows_rock_move():
+			return false
 		sim.held_kind = "rock"
 		sim.held_ref = int(feat.id)
 		sim.held_x = float(feat.x)

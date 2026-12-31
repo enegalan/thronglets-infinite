@@ -571,13 +571,11 @@ func sync_need_bars() -> void:
 		and sim.state[host.selected] == Catalog.ST_LIVING
 	)
 	host.need_show = show
-	var t: float = host.need_t
-	show = show and t < Constants.NEED_CARD_T + Constants.NEED_SLIDE_T
 	if host.need_card != null:
 		host.need_card.visible = show
 	if not show:
 		return
-	_slide_need_card(t)
+	_slide_need_card(host.need_t)
 	var amounts := [sim.fed[host.selected], sim.amused[host.selected], sim.clean[host.selected]]
 	for i in 3:
 		var fill: NinePatchRect = host.need_fills[i]
@@ -596,15 +594,12 @@ func sync_need_bars() -> void:
 			fill.modulate = Constants.GAUGE_CYAN
 
 
-## Slides the need card in from the left edge, then out after Constants.NEED_CARD_T, [param t]
-## seconds after the tap.
+## Slides the need card in from the left edge, [param t] seconds after the tap.
 func _slide_need_card(t: float) -> void:
 	var card: Control = host.need_card
 	var rest := float(card.get_meta("rest_x"))
 	var away := -card.size.x * card.scale.x
 	var k := minf(t / Constants.NEED_SLIDE_T, 1.0)
-	if t > Constants.NEED_CARD_T:
-		k = 1.0 - minf((t - Constants.NEED_CARD_T) / Constants.NEED_SLIDE_T, 1.0)
 	var width := card.offset_right - card.offset_left
 	card.offset_left = lerpf(away, rest, k)
 	card.offset_right = card.offset_left + width

@@ -13,6 +13,10 @@ var zoom_goal := -1.0
 var zoom_restore := -1.0
 ## When true, the player cannot zoom or pan (intro tutorial); scripted pans still run.
 var locked := false
+## Iso pose saved when a locked select-focus starts, so exit can restore it.
+var lock_restore_iso := Vector2.INF
+## Zoom saved with [member lock_restore_iso].
+var lock_restore_zoom := -1.0
 ## When true, wheel zoom uses [constant Constants.ZOOM_ABS_MIN] (island lab wide preview).
 var lab_zoom_mode := false
 ## Target iso position while animating a select pan.
@@ -146,6 +150,41 @@ func request_zoom_in(level: float = Constants.SELECT_ZOOM) -> void:
 		clear_zoom_goal()
 		return
 	zoom_goal = target
+
+
+## Saves the current locked camera the first time a select focus starts.
+func remember_lock_pose() -> void:
+	if not locked or lock_restore_iso.x != INF:
+		return
+	lock_restore_iso = _camera.position
+	lock_restore_zoom = zoom_level
+
+
+## Drops a saved tutorial camera without moving the view.
+func forget_lock_pose() -> void:
+	lock_restore_iso = Vector2.INF
+	lock_restore_zoom = -1.0
+
+
+## Pans and zooms back to the tutorial camera saved by [method remember_lock_pose].
+func restore_lock_pose() -> void:
+	if lock_restore_iso.x == INF:
+		request_zoom_restore()
+		return
+	var iso := lock_restore_iso
+	var saved_zoom := lock_restore_zoom
+	forget_lock_pose()
+	if saved_zoom > 0.0:
+		zoom_restore = saved_zoom
+	request_zoom_restore()
+	pan_goal = iso
+	_pan_pos = _camera.position
+	if _pan_pos.distance_to(pan_goal) <= Constants.PAN_SNAP_EPS:
+		_camera.position = pan_goal
+		clear_pan_goal()
+		_snap()
+		return
+	pan_goal_active = true
 
 
 ## Smoothly returns to the zoom saved before the last select zoom-in.

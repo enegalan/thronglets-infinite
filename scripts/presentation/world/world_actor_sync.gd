@@ -750,9 +750,7 @@ func sync() -> void:
 			var throng_at = pos if riding else pos + throng_off
 			var throng_sort_y = sort_y if not is_nan(sort_y) else cam_rig.to_iso(pos).y
 			throng_sort_y += Constants.THRONG_OVER_HAUL
-			var throng_outline = Color.TRANSPARENT
-			if host.outlined_throng_ids.has(i):
-				throng_outline = Constants.TARGET_OUTLINE_COLOR
+			var throng_outline = _throng_outline_color(i)
 			iso.push_iso(
 				draws,
 				throng_at,
@@ -1002,9 +1000,7 @@ func push_throng_crowd_draws(
 		var throng_look = host.anim_frames.throng_sprite_look(frame)
 		var throng_scale = float(throng_look.scale)
 		var throng_at: Vector2 = pos if riding else pos + throng_look.off
-		var throng_outline = (
-			Constants.TARGET_OUTLINE_COLOR if host.outlined_throng_ids.has(i) else Color.TRANSPARENT
-		)
+		var throng_outline = _throng_outline_color(i)
 		if is_nan(sort_y):
 			sort_y = host.cam_rig.to_iso(pos).y + Constants.THRONG_OVER_HAUL
 		else:
@@ -1169,6 +1165,15 @@ func sync_monolith(id: int, world_pos: Vector2, feat: Dictionary, t: float) -> v
 	node.set_meta("seen", true)
 	if node.has_method("sync_state"):
 		node.sync_state(feat, t)
+
+
+## Orange for the selected thronglet, green for tool-target outlines.
+func _throng_outline_color(i: int) -> Color:
+	if int(host.selected) == i:
+		return Constants.SELECTED_OUTLINE_COLOR
+	if host.outlined_throng_ids.has(i):
+		return Constants.TARGET_OUTLINE_COLOR
+	return Color.TRANSPARENT
 
 
 ## Orange for selected buildings, green for tool-target outlines.

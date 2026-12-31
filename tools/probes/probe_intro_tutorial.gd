@@ -412,6 +412,16 @@ func _needs_steps(subject: int) -> void:
 	_check(sim.tutorial.step_id() == "needs_info", "happy timer → needs_info")
 	_check(not sim.tutorial.shows_frame(), "needs_info has no frame (bottom sign)")
 	_check(not sim.tutorial.hud_shown(), "needs_info hides the HUD")
+	_check(not sim.tutorial.allows_throng_tap(), "needs_info still blocks tapping a thronglet")
+	_check(not sim.tutorial.allows_rock_move(), "needs_info still blocks moving a rock")
+	var blocked_rock: Dictionary = sim.tutorial.pen.gate_rock()
+	_check(not blocked_rock.is_empty(), "pen has a gate rock before the escape")
+	if not blocked_rock.is_empty():
+		sim.player_tools.grab_at(float(blocked_rock.x), float(blocked_rock.y))
+	_check(sim.held_kind != "rock", "grabbing a gate rock is blocked before escape_goal")
+	_check(not bool(blocked_rock.get("lifted", false)), "a blocked grab leaves the gate rock down")
+	if sim.player_tools.is_holding():
+		sim.player_tools.cancel_hold()
 	_check(
 		sim.tutorial.line() == LineBook.row("SYS.MESSAGES", 17),
 		"needs_info shows SYS.MESSAGES 17 ('%s')" % sim.tutorial.line()
@@ -424,6 +434,8 @@ func _needs_steps(subject: int) -> void:
 	sim.tutorial.tap()
 	_check(sim.tutorial.step_id() == "tap_subject", "tap → tap_subject")
 	_check(sim.tutorial.hud_shown(), "tap_subject shows the HUD")
+	_check(sim.tutorial.allows_throng_tap(), "tap_subject allows tapping a thronglet")
+	_check(not sim.tutorial.allows_rock_move(), "tap_subject still blocks moving a rock")
 	_check(str(sim.tutorial.step().get("hand", "")) == "tap", "tap_subject shows the tap hand")
 	sim.tutorial.tap()
 	_check(sim.tutorial.step_id() == "tap_subject", "a sign tap does not tap the thronglet")
@@ -555,6 +567,18 @@ func _escape_steps(subject: int) -> void:
 	_check(pen.walled and pen.gate.size() >= 3, "gate has %d loose rocks" % pen.gate.size())
 	var rock: Dictionary = pen.gate_rock()
 	_check(sim.world_entities._feature_movable(rock), "gate rocks can be grabbed")
+	_check(sim.tutorial.allows_rock_move(), "escape_goal allows moving a gate rock")
+	_check(
+		(
+			not rock.is_empty()
+			and sim.player_tools.grab_at(float(rock.x), float(rock.y))
+			and sim.held_kind == "rock"
+		),
+		"escape_goal lets the player grab a gate rock"
+	)
+	if sim.player_tools.is_holding():
+		sim.player_tools.cancel_hold()
+	_check(sim.held_kind == "", "cancel puts the gate rock back")
 	var side := pen.mid + Vector2(1, -1).normalized() * (Constants.PEN_R + 4.0)
 	_check(sim.collision._move_blocked(side.x, side.y), "wall band blocks the thronglets")
 	var inside := pen.mid + Vector2(Constants.PEN_R * 0.5, 0)

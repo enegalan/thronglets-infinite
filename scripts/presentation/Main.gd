@@ -219,7 +219,7 @@ var goal_label: Label
 var hint: Label
 ## Whether the selected throng need card should stay visible.
 var need_show := false
-## Seconds since the player last tapped a thronglet (need card slide and fade).
+## Seconds since the player last tapped a thronglet (need card slide in).
 var need_t := 0.0
 ## Floating need summary card built by world marks.
 var need_card: Control
@@ -633,12 +633,15 @@ func _process(delta: float) -> void:
 		accept_panel.sync(delta)
 	# Tutorial play locks keyboard pan/zoom; the dev bench always keeps its camera free.
 	var on_bench: bool = dev_client != null and dev_client.dev_on
+	var was_locked: bool = cam_rig.locked
 	cam_rig.locked = (
 		not in_title
 		and not on_bench
 		and not ThrongletSimServer.sandbox_mode
 		and ThrongletSimServer.tutorial.active()
 	)
+	if was_locked and not cam_rig.locked:
+		cam_rig.forget_lock_pose()
 	if dev_client != null and dev_client.process(delta):
 		return
 	media.sync_music(in_title, "field")
@@ -656,7 +659,10 @@ func _process(delta: float) -> void:
 			if selected >= 0 or selected_bld >= 0:
 				selected = -1
 				selected_bld = -1
-				cam_rig.request_zoom_restore()
+				if cam_rig.locked:
+					cam_rig.restore_lock_pose()
+				else:
+					cam_rig.request_zoom_restore()
 			world_marks_ui.sync_need_bars()
 		world_marks_ui.hide_marks()
 		if dev_client != null:
@@ -679,14 +685,19 @@ func _process(delta: float) -> void:
 	var _typing := _focus is LineEdit or _focus is TextEdit
 	cam_rig.move(delta, _typing, false)
 	media.sync_zoom_audio(cam_rig.zoom_level)
-	# Follow selected thronglet continuously until clicked elsewhere
-	if selected >= 0 and not cam_rig.locked:
+	# Follow selected thronglet continuously until clicked elsewhere.
+	# Tutorial lock still allows this follow; player pan/zoom stay blocked.
+	if selected >= 0:
 		if (
 			selected < sim.slot_count
 			and sim.state[selected] == Catalog.ST_LIVING
 			and not sim.building_sim.indoors(selected)
 		):
-			if sim.held_kind != "thronglet" and not hand_pending:
+			if (
+				sim.held_kind != "thronglet"
+				and not hand_pending
+				and not (cam_rig.locked and cam_rig.pan_goal_active)
+			):
 				cam_rig.clear_pan_goal()
 				camera.position = camera.position.lerp(
 					cam_rig.to_iso(Vector2(sim.pos_x[selected], sim.pos_y[selected])),
@@ -694,7 +705,10 @@ func _process(delta: float) -> void:
 				)
 		else:
 			selected = -1
-			cam_rig.request_zoom_restore()
+			if cam_rig.locked:
+				cam_rig.restore_lock_pose()
+			else:
+				cam_rig.request_zoom_restore()
 	var view := cam_rig.world_view()
 	sim.view_rect = view
 	sim.spatial.explore_rect(view.grow(Constants.EXPLORE_MARGIN))
