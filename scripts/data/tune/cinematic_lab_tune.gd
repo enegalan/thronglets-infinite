@@ -53,6 +53,8 @@ const SEED_DOCS := {
 	"story_hello":
 	"Hello: glitch, wood frame, subject still, joiners walk in on clip dests, talk clips, console.",
 	"monolith_appear": "Monolith rise: wood frame, gather around the stone, no console.",
+	"unlock_market": "Market: wood frame on the stall, no thronglet, console.",
+	"story_mine_placed": "First mine: wood frame zooms to the mine, no thronglet, console.",
 	"story_dwelling_placed":
 	"First dwelling: picture panel, talk, dwelling, gem with down mark, then talk.",
 	"story_factory_placed":
@@ -258,9 +260,12 @@ static func is_talk_scene(id: String, cfg: Dictionary = {}) -> bool:
 	return id == HELLO_ID
 
 
-## True when [param event] is a part-two talk (picture panel, or the market wood frame).
+## True when [param event] is a part-two talk (picture panel, or a building wood frame).
 static func talk_is_part_two(event: String) -> bool:
-	return event == "unlock_market" or CinematicTalkSteps.talk_uses_panel_id(event)
+	return (
+		CinematicTalkSteps.talk_boxes_building_id(event)
+		or CinematicTalkSteps.talk_uses_panel_id(event)
+	)
 
 
 ## True when play should run the talk cinematic: the scene has a staging step.

@@ -1586,6 +1586,10 @@ func _start_talk_preview(from_beat: int = 0, only_step: bool = false) -> void:
 		event = CinematicLabTune.HELLO_ID
 	# Early talks use the wood frame; part-two talks use the picture panel.
 	sim.part_two = CinematicLabTune.talk_is_part_two(event)
+	if event == "unlock_market" and not sim.building_sim.has_building(Catalog.BLD_MARKET):
+		sim.world_entities._add_building(Catalog.BLD_MARKET, 240.0, 200.0)
+	if event == "story_mine_placed" and not sim.building_sim.has_building(Catalog.BLD_MINE):
+		sim.world_entities._add_building(Catalog.BLD_MINE, 240.0, 200.0)
 	var beats := _beats()
 	var target := clampi(from_beat, 0, maxi(beats.size() - 1, 0))
 	preview_one = only_step

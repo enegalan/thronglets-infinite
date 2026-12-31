@@ -69,7 +69,7 @@ The cycle the player walks, mixed with placement talks:
 - A corpse and a factory: **process remains** (`story_process`).
 - A wait. Then **form or function** (`story_playstyle`). What drives the player's builds.
 
-Side talks that also open on the picture panel: pickaxe bought, mine bought, neglect death, first dwelling placed, factory bought, grabber, mop, pollution, factory II, work-life with three houses. Each has its own clip steps in LAB ESCENA, matched to the playthrough strips. The first mine placed stays on the panel with the mine and no thronglet, because the original line is console-only. The neglect talk asks what death is: the corpse lies in blood, a living thronglet joins it, then the living one stays alone. Buying a dwelling, chainsaw, theatre, mine II or fancy dwelling opens only the new-item card.
+Side talks that also open on the picture panel: pickaxe bought, mine bought, neglect death, first dwelling placed, factory bought, grabber, mop, pollution, factory II, work-life with three houses. Each has its own clip steps in LAB ESCENA, matched to the playthrough strips. The first mine placed boxes the mine in the wood frame, zooms to it, and types the line in the console. The neglect talk asks what death is: the corpse lies in blood, a living thronglet joins it, then the living one stays alone. Buying a dwelling, chainsaw, theatre, mine II or fancy dwelling opens only the new-item card.
 
 **In game.**
 

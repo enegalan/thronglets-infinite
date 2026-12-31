@@ -96,6 +96,7 @@ func _run() -> void:
 	_check(int(cfg.sequences["what_is_care"].get("cast", 0)) == 1, "care cast is 1")
 	_check(int(cfg.sequences["story_monolith"].get("cast", 0)) == 5, "monolith cast is 5")
 	_check(int(cfg.sequences["unlock_market"].get("cast", 0)) == 0, "market wood cast is 0")
+	_check(int(cfg.sequences["story_mine_placed"].get("cast", 0)) == 0, "mine wood cast is 0")
 	_check(
 		not CinematicTalkSteps.talk_uses_panel_id("what_is_care"), "care talk uses the wood frame"
 	)
@@ -105,8 +106,12 @@ func _run() -> void:
 	)
 	_check(CinematicTalkSteps.talk_uses_panel_id("learn_self"), "learn_self uses the picture panel")
 	_check(
-		CinematicTalkSteps.talk_uses_panel_id("story_mine_placed"),
-		"first mine talk uses the picture panel"
+		not CinematicTalkSteps.talk_uses_panel_id("story_mine_placed"),
+		"first mine talk uses the wood frame"
+	)
+	_check(
+		CinematicTalkSteps.talk_boxes_building_id("story_mine_placed"),
+		"first mine talk boxes the mine"
 	)
 	_check(
 		CinematicTalkSteps.talk_uses_panel_id("unlock_mine"),
@@ -158,6 +163,10 @@ func _run() -> void:
 	_check(
 		not _has_clip_step(CinematicTalkSteps.steps_for("story_mine_placed")),
 		"mine placed original console talk has no thronglet clip"
+	)
+	_check(
+		str(CinematicTalkSteps.steps_for("story_mine_placed")[0].get("type", "")) == "frame",
+		"first mine talk opens on the wood frame"
 	)
 	_check(
 		CinematicTalkSteps.func_name("neglect") == "neglect_steps",
@@ -260,6 +269,10 @@ func _run() -> void:
 		"factory II unlock talk stages as part two"
 	)
 	_check(CinematicLabTune.talk_is_part_two("unlock_market"), "market talk stages as part two")
+	_check(
+		CinematicLabTune.talk_is_part_two("story_mine_placed"),
+		"mine placed talk stages as part two"
+	)
 	_check(
 		not CinematicLabTune.talk_is_part_two("unlock_hammer"),
 		"hammer unlock talk stays early colony"

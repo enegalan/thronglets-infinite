@@ -20,6 +20,7 @@ Seventeen staged scenes. Each has its own steps. Story order after the tutorial.
 | `story_no_lumber` | `CH01_S07_020NOLUMBE` | Wood frame, 5 | 300 s after the bug unlocks, if the bug is still unused | Reminder. Same as above. | A corpse is lost; a bone remains. Use the bug. |
 | `story_careful` | `CH01_S07_040CAREFUL` | Wood frame, 5 | 450 s after the bug unlocks, if the bug is still unused | Reminder. Same as above. | The player named death, then refused the bug; stick to wood. |
 | `unlock_market` | `CH02_SEE_103MARKET` | Wood frame on the market, no thronglet | After the player places the market (part two starts at peak 40, 60 s wait, no collect talk) | 37:13–37:33 | The market turns energy into new items. Click the building to see the next item and its gem cost. |
+| `story_mine_placed` | `CH02_SEE_120MINE2` | Wood frame on the mine, no thronglet | First mine placed in part two | 40:08–40:16, wood frame zooms to the mine, console text | An operating mine. |
 | `story_dwelling_placed` | `CH02_SEE_102DWELL` | Picture panel; talk, then dwelling, gem with ↓, then talk | First dwelling placed in part two | 43:42–44:05, thronglet alone, then dwelling, gem with ↓, then thronglet alone | Dwellings feed and clean. Buildings cost gems. |
 | `learn_self` | `CH02_S03_010INT1` | Picture panel; portrait and Tuckersoft on the creator lines | 30 s after the first factory | 47:10–48:40 | They ask if the player has questions. Learn, creator, Tuckersoft. |
 | `story_flower` | `CH02_SEE_200FLOWER` | Picture panel; stumps, then flower | 40 trees chopped, then 180 s. Closing it grants the flower. | 59:10–60:23 | The land looks different. They offer a useless cosmetic. |
@@ -46,7 +47,7 @@ Reminders fire only while their beat is waiting. Using the bug on time skips `st
 
 ## Original panel talks this game opens with a step list from the tree
 
-The original staged these in the picture panel. Here they open on that panel. Each has its own `CinematicTalkSteps` list: a `clip` step before every living line, matching the thronglet clip in the playthrough strip for that line. LAB ESCENA Pasos edits those clips. `→ .gd` writes the list into that talk's function. The first mine placed plays on the console in the original, with no picture panel and no thronglet, so that talk has no clip step.
+The original staged these in the picture panel. Here they open on that panel. Each has its own `CinematicTalkSteps` list: a `clip` step before every living line, matching the thronglet clip in the playthrough strip for that line. LAB ESCENA Pasos edits those clips. `→ .gd` writes the list into that talk's function. 
 
 | Event | Tree | When it appears here | Original | What it is for | Panel here |
 | --- | --- | --- | --- | --- | --- |
@@ -55,7 +56,6 @@ The original staged these in the picture panel. Here they open on that panel. Ea
 | `unlock_factory` | `CH02_SEE_107FACTORY` | Buying the factory | 46:08 Talk alone; 46:11 factory over InAwe; 46:16 close-up Sad | Factories turn ore into gems. | Yes: Talk, factory InAwe, close-up Sad |
 | `story_factory_placed` | `CH02_SEE_108FACTORY` | First factory placed in part two | 46:28–46:52, thronglet alone, then dwelling, mine and factory with cycle arrows, console hidden, then the last line | Energy loop complete; keep extracting. | Yes: thronglet alone, then dwelling, mine and factory with cycle arrows |
 | `unlock_swarm` | `ITEM_SUPERBUGUN` | Swarm unlock (3 bug uses in part two) | 51:38–51:44, Talk then Happy; card after the talk | A more efficient tool: the bug now covers a radius. | Yes: Talk, Talk, Talk, Happy |
-| `story_mine_placed` | `CH02_SEE_120MINE2` | First mine placed in part two | 40:10–40:16, console only, no picture panel and no thronglet | An operating mine. | Panel stays, thronglet hidden: the original has no clip |
 | `story_theatre` | `CH02_SEE_113THEATRE` | First theatre placed in part two | 62:09. In the original this line opens the statue talk. | No more roundabouts; theatres for reflection. | Yes |
 | `unlock_grabber` | `CH02_SEE_119GRAB` | 12 trees chopped | 44:27 area, resources piling up | A tool that picks many things at once. | Yes: Talk, Happy, InAwe, Sad, Shrug, Talk |
 | `unlock_mop` | `CH02_SEE_116MOP` | Pollution grants the mop | 60:21 card; 60:30 line | Clean toxic waste in a radius. | Yes: mop |

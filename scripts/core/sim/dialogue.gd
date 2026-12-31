@@ -1840,13 +1840,23 @@ func _talk_frame_at(event: String) -> Vector2:
 	if event == "monolith_appear":
 		return _live_monolith()
 	if event == "unlock_market":
-		for b in sim.buildings:
-			if not b.dead and int(b.kind) == Catalog.BLD_MARKET:
-				var at := Vector2(float(b.x), float(b.y))
-				at += Catalog.footprint_center(Catalog.footprint_for_building(Catalog.BLD_MARKET))
-				at += Catalog.building_draw_off(Catalog.BLD_MARKET)
-				return at
-		return Vector2.INF
+		return _live_building_at(Catalog.BLD_MARKET)
+	if event == "story_mine_placed":
+		var mine := _live_building_at(Catalog.BLD_MINE)
+		if mine != Vector2.INF:
+			return mine
+		return _live_building_at(Catalog.BLD_MINE2)
+	return Vector2.INF
+
+
+## World point of the first live building of [param kind], or INF.
+func _live_building_at(kind: int) -> Vector2:
+	for b in sim.buildings:
+		if not b.dead and int(b.kind) == kind:
+			var at := Vector2(float(b.x), float(b.y))
+			at += Catalog.footprint_center(Catalog.footprint_for_building(kind))
+			at += Catalog.building_draw_off(kind)
+			return at
 	return Vector2.INF
 
 

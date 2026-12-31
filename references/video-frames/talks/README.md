@@ -20,6 +20,7 @@ Reminder talks (`story_bug_hint`, `story_no_lumber`, `story_careful`) did not op
 | Event | Window | Staging | Strips | Picture |
 | --- | --- | --- | --- | --- |
 | `unlock_market` | 37:13–37:33 | Wood frame on the market, no thronglet | [unlock_market/strips/](unlock_market/strips/) | Market stall. Opens after the stall is placed. |
+| `story_mine_placed` | 40:08–40:16 | Wood frame on the mine, no thronglet | [story_mine_placed/strips/](story_mine_placed/strips/) | Zoom to the placed mine. Console text under the frame. |
 | `learn_self` | 47:10–48:40 | Picture panel | [learn_self/strips/](learn_self/strips/) | Questions thronglet, then portrait / logo |
 | `story_flower` | 59:10–60:23 | Picture panel | [story_flower/strips/](story_flower/strips/) | Stumps, then flower |
 | `story_trees` | 61:02–61:48 | Picture panel | [story_trees/strips/](story_trees/strips/) | Cosmetic thronglet |
@@ -37,7 +38,6 @@ The other part-two talks this game opens now have the same kind of strip. Clip s
 | --- | --- | --- | --- |
 | `unlock_pickaxe` | 37:38–37:56 | Picture panel | [unlock_pickaxe/strips/](unlock_pickaxe/strips/) |
 | `unlock_mine` | 39:20–39:36 | Picture panel | [unlock_mine/strips/](unlock_mine/strips/) |
-| `story_mine_placed` | 40:10–40:16 | Console only, no thronglet | [story_mine_placed/strips/](story_mine_placed/strips/) |
 | `neglect` | 41:32–43:10 | Picture panel, corpse then living | [neglect/strips/](neglect/strips/) |
 | `story_dwelling_placed` | 43:40–44:06 | Picture panel | [story_dwelling_placed/strips/](story_dwelling_placed/strips/) |
 | `unlock_grabber` | 44:26–44:58 | Picture panel | [unlock_grabber/strips/](unlock_grabber/strips/) |

@@ -1307,6 +1307,15 @@ func _open_story_cine() -> void:
 	sim.spatial._rebuild_hash()
 	if event == "unlock_market" and not sim.building_sim.has_building(Catalog.BLD_MARKET):
 		sim.world_entities._add_building(Catalog.BLD_MARKET, 240.0, 200.0)
+	if event == "story_mine_placed" and not sim.building_sim.has_building(Catalog.BLD_MINE):
+		var mine_at := Vector2(240.0, 200.0)
+		for feat in sim.features:
+			if feat.dead:
+				continue
+			if sim.building_sim._ore_tier(int(feat.kind)) > 0:
+				mine_at = Vector2(float(feat.x), float(feat.y))
+				break
+		sim.world_entities._add_building(Catalog.BLD_MINE, mine_at.x, mine_at.y)
 	if event == "story_monolith":
 		var has_mono := false
 		for feat in sim.features:

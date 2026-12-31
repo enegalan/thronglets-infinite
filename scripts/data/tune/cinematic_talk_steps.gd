@@ -500,6 +500,8 @@ static func cast_for(id: String) -> int:
 			return Constants.CARE_CAST
 		"unlock_market":
 			return Constants.MARKET_TALK_CAST
+		"story_mine_placed":
+			return Constants.MINE_TALK_CAST
 		"monolith_appear":
 			return Constants.MONOLITH_APPEAR_CAST
 		"story_hello", "story_monolith", "story_bug_hint", "story_no_lumber", "story_careful":
@@ -508,10 +510,15 @@ static func cast_for(id: String) -> int:
 			return Constants.TALK_CAST
 
 
+## True when a part-two talk boxes a building in the wood frame, with no staged thronglet.
+static func talk_boxes_building_id(id: String) -> bool:
+	return id == "unlock_market" or id == "story_mine_placed"
+
+
 ## True when [param id] opens on the part-two picture panel.
-## Early-colony talks and the market stay on the wood frame.
+## Early-colony talks, the market, and the first mine stay on the wood frame.
 static func talk_uses_panel_id(id: String) -> bool:
-	if id == "" or id == "unlock_market" or id == "monolith_appear":
+	if id == "" or id == "monolith_appear" or talk_boxes_building_id(id):
 		return false
 	if not Constants.GAZE.has(id):
 		return false
@@ -1993,9 +2000,14 @@ static func work_life_steps() -> Array:
 	return panel_talk_steps("work_life")
 
 
-## First mine placed: picture-panel steps built from that talk's tree.
+## First mine placed: wood frame on the mine, no thronglet, console line.
 static func story_mine_placed_steps() -> Array:
-	return panel_talk_steps("story_mine_placed")
+	return [
+		{"type": "frame", "dur": 0.5, "on": true},
+		{"type": "console", "dur": 0.35},
+		{"type": "line", "cps": 18.0, "dur": 3.2, "node": "n0"},
+		{"type": "choices"},
+	]
 
 
 ## First factory placed: thronglet lines, then the silent building cycle, then the last line.

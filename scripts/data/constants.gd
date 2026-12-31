@@ -4212,6 +4212,9 @@ const FACTORY_PLACED_CLOSE_HOLD := 0.45
 ## Market wood-frame open stages no thronglet.
 const MARKET_TALK_CAST := 0
 
+## First-mine wood-frame open stages no thronglet.
+const MINE_TALK_CAST := 0
+
 ## Seconds the care wood sign stays up (reference 15:52–15:56).
 const CARE_SIGN_HOLD := 4.5
 
@@ -5527,6 +5530,9 @@ const FOCUS_ZOOM := 4.0
 ## Focus zoom that fits the market stall in the wood frame.
 const MARKET_FOCUS_ZOOM := 2.2
 
+## Focus zoom that fits the placed mine in the wood frame.
+const MINE_FOCUS_ZOOM := 2.1
+
 ## Focus zoom that fits the rising monolith in the wood frame.
 const MONOLITH_FOCUS_ZOOM := 2.2
 
@@ -5538,6 +5544,9 @@ const TALK_FOCUS_LIFT := 14.0
 
 ## Screen lift that keeps the market roof inside the wood-frame hole (px).
 const MARKET_FOCUS_LIFT := 18.0
+
+## Screen lift that keeps the mine mound above the console in the wood-frame hole (px).
+const MINE_FOCUS_LIFT := -16.0
 
 ## Screen lift that keeps the monolith stack inside the wood-frame hole (px).
 const MONOLITH_FOCUS_LIFT := 28.0

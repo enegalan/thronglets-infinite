@@ -6,6 +6,7 @@ const CameraRig := preload("res://scripts/presentation/camera/camera_rig.gd")
 const AnimTune := preload("res://scripts/data/tune/anim_tune.gd")
 const FrameMorph := preload("res://scripts/presentation/hud/frame_morph.gd")
 const CinematicLabTune := preload("res://scripts/data/tune/cinematic_lab_tune.gd")
+const CinematicTalkSteps := preload("res://scripts/data/tune/cinematic_talk_steps.gd")
 
 ## Main host owning focus layers, gaze console, tutorial sign, and anim time.
 var host: Node2D
@@ -142,8 +143,8 @@ func sync_focus(delta: float) -> void:
 		and not bool(sim.modal.get("panel_on", false))
 	)
 	var talk_console: bool = talk and not scene_intro
-	## Picture-panel talks hide the wood frame. The market talk keeps it.
-	var wood_talk: bool = not sim.part_two or event == "unlock_market"
+	## Picture-panel talks hide the wood frame. Building talks keep it.
+	var wood_talk: bool = not sim.part_two or CinematicTalkSteps.talk_boxes_building_id(event)
 	var part_two_talk: bool = talk and sim.part_two and not wood_talk
 	var egg = starter_egg()
 	var falling = not egg.is_empty() and float(egg.get("air", 0.0)) > 0.0
@@ -202,6 +203,8 @@ func sync_focus(delta: float) -> void:
 	var zoom = Constants.FOCUS_ZOOM
 	if event == "unlock_market":
 		zoom = Constants.MARKET_FOCUS_ZOOM
+	elif event == "story_mine_placed":
+		zoom = Constants.MINE_FOCUS_ZOOM
 	elif event == "monolith_appear":
 		zoom = Constants.MONOLITH_FOCUS_ZOOM
 	var subject = talk_iso()
@@ -469,6 +472,8 @@ func talk_iso() -> Vector2:
 	var lift := Constants.TALK_FOCUS_LIFT
 	if not sim.modal.is_empty() and str(sim.modal.get("event", "")) == "unlock_market":
 		lift = Constants.MARKET_FOCUS_LIFT
+	elif not sim.modal.is_empty() and str(sim.modal.get("event", "")) == "story_mine_placed":
+		lift = Constants.MINE_FOCUS_LIFT
 	elif not sim.modal.is_empty() and str(sim.modal.get("event", "")) == "monolith_appear":
 		lift = Constants.MONOLITH_FOCUS_LIFT
 	at.y -= lift
@@ -548,7 +553,7 @@ func focus_draws() -> Array:
 	for feat in sim.features:
 		if feat.dead or bool(feat.get("lifted", false)):
 			continue
-		if talk and talk_hides_feat(int(feat.kind)):
+		if talk and talk_hides_feat(int(feat.kind), str(sim.modal.get("event", ""))):
 			continue
 		var p = Vector2(float(feat.x), float(feat.y))
 		if int(feat.kind) == Catalog.FEAT_MONOLITH:
@@ -663,9 +668,7 @@ func focus_draws() -> Array:
 	for b in sim.buildings:
 		if b.dead or bool(b.get("lifted", false)):
 			continue
-		if talk and int(b.kind) != Catalog.BLD_MARKET:
-			continue
-		if talk and str(sim.modal.get("event", "")) != "unlock_market":
+		if talk and not CinematicTalkSteps.talk_boxes_building_id(str(sim.modal.get("event", ""))):
 			continue
 		var p3 = Vector2(float(b.x), float(b.y))
 		var b_kind = int(b.kind)
@@ -701,7 +704,7 @@ func focus_draws() -> Array:
 		if sim.held_kind == "thronglet" and i == sim.held_ref:
 			continue
 		if talk and not sim.gaze_home.has(i):
-			if str(sim.modal.get("event", "")) != "unlock_market":
+			if not CinematicTalkSteps.talk_boxes_building_id(str(sim.modal.get("event", ""))):
 				continue
 		var pos = Vector2(sim.pos_x[i], sim.pos_y[i])
 		if not focus_sees(pos, 0.0):
@@ -731,5 +734,8 @@ func focus_draws() -> Array:
 
 
 ## Feature kinds hidden during gaze talk mode.
-func talk_hides_feat(kind: int) -> bool:
+## Building-box talks keep the land around the stall or the mine.
+func talk_hides_feat(kind: int, event: String = "") -> bool:
+	if CinematicTalkSteps.talk_boxes_building_id(event):
+		return kind == Catalog.FEAT_MONOLITH
 	return kind == Catalog.FEAT_TREE or kind == Catalog.FEAT_MONOLITH or kind == Catalog.FEAT_TOTEM

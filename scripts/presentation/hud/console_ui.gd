@@ -563,7 +563,7 @@ func layout_console() -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	var event_now := str(sim.modal.get("event", ""))
 	var panel_on := bool(sim.modal.get("panel_on", false))
-	var wood_talk: bool = not sim.part_two or event_now == "unlock_market"
+	var wood_talk: bool = not sim.part_two or CinematicTalkSteps.talk_boxes_building_id(event_now)
 	var scene_talk := bool(sim.modal.get("scene", false))
 	var panel_talk: bool = (
 		panel_on or (not scene_talk and CinematicTalkSteps.talk_uses_panel_id(event_now))

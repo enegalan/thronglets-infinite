@@ -8,13 +8,7 @@
       "lines": [
         {
           "who": "them",
-          "text": "¡Felicidades! Una mina operativa.",
-          "panel": {
-            "props": [
-              "mine"
-            ],
-            "live": false
-          }
+          "text": "¡Felicidades! Una mina operativa."
         }
       ],
       "choices": [

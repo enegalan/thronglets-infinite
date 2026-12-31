@@ -12,6 +12,7 @@ const PlacementOverlay := preload("res://scripts/presentation/overlays/placement
 const WorldMarks := preload("res://scripts/presentation/hud/world_marks.gd")
 const ConsoleUI := preload("res://scripts/presentation/hud/console_ui.gd")
 const FocusViewport := preload("res://scripts/presentation/hud/focus_viewport.gd")
+const CinematicTalkSteps := preload("res://scripts/data/tune/cinematic_talk_steps.gd")
 const KitToolbar := preload("res://scripts/presentation/kit/kit_toolbar.gd")
 const ToolController := preload("res://scripts/presentation/tools/tool_controller.gd")
 const IsoDraw := preload("res://scripts/presentation/world/iso_draw.gd")
@@ -1214,7 +1215,9 @@ func _sync_tutorial() -> void:
 	var talk_event := str(sim.modal.get("event", "")) if not sim.modal.is_empty() else ""
 	# Part-two talks letterbox the world; the counters would sit under the bars.
 	var panel_talk: bool = (
-		focus_viewport.is_talk() and sim.part_two and talk_event != "unlock_market"
+		focus_viewport.is_talk()
+		and sim.part_two
+		and not CinematicTalkSteps.talk_boxes_building_id(talk_event)
 	)
 	var hide: bool = focus_viewport.frame_up() or not tutorial.hud_shown() or panel_talk
 	if hide:

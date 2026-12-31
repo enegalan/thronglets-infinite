@@ -5,7 +5,7 @@ How the reference stages its talks after the early colony, and what this game ne
 ## Decisions
 
 - **No acts, no bridge, no gift, no ending.** Scenes that only exist for them are listed as out of scope.
-- **The wood frame stays for the early colony.** In the reference every talk before ~33 min plays in the wood frame, with the console under it. Most part-two talks play in the picture panel. The market talk boxes the market in a wood frame with no thronglet. `story_power` stays cancelled.
+- **The wood frame stays for the early colony.** In the reference every talk before ~33 min plays in the wood frame, with the console under it. Most part-two talks play in the picture panel. The market talk boxes the market in a wood frame with no thronglet. The first mine placed boxes the mine the same way, zooms to it, and types the line in the console.
 
 ## Sources
 
