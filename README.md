@@ -4,8 +4,8 @@
 <b>Thronglets: Infinite</b>
 <br clear="left">
 </div>
-
-<p align="center">
+<br>
+<p>
   <a href="https://github.com/enegalan/thronglets-infinite/releases"><img src="https://img.shields.io/github/v/release/enegalan/thronglets-infinite" alt="Release"></a>
   <a href="https://godotengine.org"><img src="https://img.shields.io/badge/Godot-4.7-478cbf?logo=godotengine&logoColor=white" alt="Godot 4.7"></a>
   <a href="https://github.com/enegalan/thronglets-infinite/actions/workflows/gdscript-style.yml"><img src="https://github.com/enegalan/thronglets-infinite/actions/workflows/gdscript-style.yml/badge.svg" alt="GDScript style"></a>
