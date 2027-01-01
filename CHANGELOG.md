@@ -9,6 +9,11 @@
 - The hello talk plays the talk-open clip only.
 - Opening the dialogue console plays the code-layer sting and loop; closing it plays the exit sting.
 - Field music sits under tool hits. Colony chatter plays quieter and less often, so chopping and mining stay audible.
+- Pickaxe, chainsaw, grabber, and ore-pile holds keep charging while the pointer moves, so the hit clips play.
+- Hammer, axe, pickaxe, and chainsaw play their hit clip when the strike sprite reaches the bottom.
+- Hammer and pickaxe hit the drawn rock or stump sprite, so aiming at the prop starts the strike and plays the clip.
+- Hammer and pickaxe only break the visible prop pixels, so empty space around a stump or rock no longer smashes a distant target outside the tool area.
+- The hammer shows its radius only while aiming at an ore pile. Taking it out no longer draws an area around rocks, stumps, or buildings.
 
 ### 2026-12-31
 

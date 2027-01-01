@@ -13,6 +13,16 @@ var pick_raise := 0.0
 var pick_swing_t := -1.0
 ## Elapsed saw cut time; negative while the cut strip is idle.
 var saw_cut_t := -1.0
+## Tool waiting to land its hit on the strike-bottom frame; -1 when idle.
+var pending_strike_tool := -1
+## World X of the pending strike.
+var pending_strike_x := 0.0
+## World Y of the pending strike.
+var pending_strike_y := 0.0
+## Seconds the axe/hammer bottom pose has been held; negative while idle.
+var strike_hold_t := -1.0
+## Tool whose bottom pose is being held after a hit.
+var strike_hold_tool := -1
 
 
 ## Attaches the presentation host that owns camera and input state.
@@ -53,15 +63,26 @@ func tool_anim_active(tool_id: int) -> bool:
 		return tool_has_affect_target(tool_id)
 	if tool_id == Catalog.TOOL_PICK:
 		# Raise only over a diggable target; swing only after a real dig.
-		return (pick_raise > 0.01 and tool_has_affect_target(tool_id)) or pick_swing_t >= 0.0
+		return (
+			(pick_raise > 0.01 and tool_has_affect_target(tool_id))
+			or pick_swing_t >= 0.0
+			or (strike_hold_t >= 0.0 and strike_hold_tool == tool_id)
+		)
 	if tool_id == Catalog.TOOL_MOP:
 		return host.sponge_tracking and tool_has_affect_target(tool_id)
 	if tool_id == Catalog.TOOL_AXE or tool_id == Catalog.TOOL_HAMMER:
 		# Charge progress means the tool is locked onto a real chop/break target.
-		return charge_tool_id() == tool_id and host.tool_charge > 0.0
+		return (
+			(charge_tool_id() == tool_id and host.tool_charge > 0.0)
+			or (strike_hold_t >= 0.0 and strike_hold_tool == tool_id)
+		)
 	if tool_id == Catalog.TOOL_SAW:
 		# Smoke loop while held over trees/throngs; cut strip after a real clear-cut.
-		return saw_cut_t >= 0.0 or (charge_tool_id() == tool_id and tool_has_affect_target(tool_id))
+		return (
+			saw_cut_t >= 0.0
+			or (charge_tool_id() == tool_id and tool_has_affect_target(tool_id))
+			or (strike_hold_t >= 0.0 and strike_hold_tool == tool_id)
+		)
 	if tool_id == Catalog.TOOL_BUG or tool_id == Catalog.TOOL_SWARM:
 		return tool_has_affect_target(tool_id)
 	return false
@@ -78,7 +99,7 @@ func tool_anim_icon_path(tool_id: int, frame_i: int) -> String:
 		Catalog.TOOL_PICK:
 			name = "pick/bar"
 		Catalog.TOOL_SAW:
-			name = "saw/bar" if saw_cut_t >= 0.0 else "saw/bar_run"
+			name = "saw/bar" if _saw_cut_pose() else "saw/bar_run"
 		Catalog.TOOL_MOP:
 			name = "mop/bar"
 		Catalog.TOOL_BUG:
@@ -104,8 +125,8 @@ func tool_anim_world_frame(tool_id: int, anim_time: float) -> int:
 		Catalog.TOOL_PICK:
 			start = AssetFrames.TOOL_PICK
 		Catalog.TOOL_SAW:
-			start = AssetFrames.TOOL_SAW if saw_cut_t >= 0.0 else AssetFrames.TOOL_SAW_RUN
-			count = AssetFrames.TOOL_SAW_N if saw_cut_t >= 0.0 else AssetFrames.TOOL_SAW_RUN_N
+			start = AssetFrames.TOOL_SAW if _saw_cut_pose() else AssetFrames.TOOL_SAW_RUN
+			count = AssetFrames.TOOL_SAW_N if _saw_cut_pose() else AssetFrames.TOOL_SAW_RUN_N
 		Catalog.TOOL_MOP:
 			start = AssetFrames.TOOL_MOP
 		Catalog.TOOL_BUG:
@@ -124,14 +145,27 @@ func tool_anim_frame_index(tool_id: int, anim_time: float) -> int:
 		return _pick_frame_index()
 	if tool_id == Catalog.TOOL_SAW:
 		return _saw_frame_index(anim_time)
+	if tool_id == Catalog.TOOL_AXE or tool_id == Catalog.TOOL_HAMMER:
+		return _strike_frame_index(tool_id)
 	if not tool_anim_active(tool_id):
 		return 0
 	var frames := AssetFrames.HAND_N if tool_id == Catalog.TOOL_GRAB else 4
 	return int(anim_time * Constants.TOOL_ANIM_FPS) % frames
 
 
+## Axe/hammer strip follows charge, then holds the bottom frame through the hit.
+func _strike_frame_index(tool_id: int) -> int:
+	if strike_hold_t >= 0.0 and strike_hold_tool == tool_id:
+		return Constants.TOOL_STRIKE_FRAME
+	if not tool_anim_active(tool_id):
+		return 0
+	return mini(Constants.TOOL_STRIKE_FRAME, int(host.tool_charge * 4.0))
+
+
 ## Pick strip index from raise ease and swing progress.
 func _pick_frame_index() -> int:
+	if strike_hold_t >= 0.0 and strike_hold_tool == Catalog.TOOL_PICK:
+		return Constants.TOOL_STRIKE_FRAME
 	if pick_swing_t >= 0.0:
 		var u := clampf(pick_swing_t / Constants.PICK_SWING_SEC, 0.0, 1.0)
 		return Constants.PICK_FRAME_SWING_A if u < 0.5 else Constants.PICK_FRAME_SWING_B
@@ -142,8 +176,15 @@ func _pick_frame_index() -> int:
 	return Constants.PICK_FRAME_IDLE if pick_raise < 0.5 else Constants.PICK_FRAME_RAISED
 
 
+## True while the chainsaw cut strip or its bottom-pose hold is showing.
+func _saw_cut_pose() -> bool:
+	return saw_cut_t >= 0.0 or (strike_hold_t >= 0.0 and strike_hold_tool == Catalog.TOOL_SAW)
+
+
 ## Saw strip: cut one-shot, else looping smoke while affecting.
 func _saw_frame_index(anim_time: float) -> int:
+	if strike_hold_t >= 0.0 and strike_hold_tool == Catalog.TOOL_SAW:
+		return Constants.TOOL_STRIKE_FRAME
 	if saw_cut_t >= 0.0:
 		var u := clampf(saw_cut_t / Constants.SAW_CUT_SEC, 0.0, 0.999)
 		return mini(3, int(u * AssetFrames.TOOL_SAW_N))
@@ -155,14 +196,22 @@ func _saw_frame_index(anim_time: float) -> int:
 ## Advances pick raise/swing and saw cut / smoke state.
 func tick_tool_anims(delta: float) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
+	if strike_hold_t >= 0.0:
+		strike_hold_t += delta
+		if strike_hold_t >= Constants.TOOL_STRIKE_HOLD_SEC:
+			strike_hold_t = -1.0
+			strike_hold_tool = -1
 	if pick_swing_t >= 0.0:
 		pick_swing_t += delta
-		if pick_swing_t >= Constants.PICK_SWING_SEC:
-			pick_swing_t = -1.0
 	if saw_cut_t >= 0.0:
 		saw_cut_t += delta
-		if saw_cut_t >= Constants.SAW_CUT_SEC:
-			saw_cut_t = -1.0
+	_try_land_strike()
+	if pick_swing_t >= Constants.PICK_SWING_SEC:
+		_land_pending_strike()
+		pick_swing_t = -1.0
+	if saw_cut_t >= Constants.SAW_CUT_SEC:
+		_land_pending_strike()
+		saw_cut_t = -1.0
 	var holding_pick := held_tool_id() == Catalog.TOOL_PICK
 	if not holding_pick or sim.frozen or sim.paused:
 		if pick_swing_t < 0.0:
@@ -173,6 +222,42 @@ func tick_tool_anims(delta: float) -> void:
 		pick_raise = minf(1.0, pick_raise + delta / Constants.PICK_RAISE_SEC)
 	else:
 		pick_raise = maxf(0.0, pick_raise - delta / Constants.PICK_RAISE_SEC)
+
+
+## Queues a hit to land when the strip reaches the strike-bottom frame.
+func _arm_strike(tool_id: int, x: float, y: float) -> void:
+	pending_strike_tool = tool_id
+	pending_strike_x = x
+	pending_strike_y = y
+
+
+## Fires the pending hit once the strip is on the bottom frame.
+func _try_land_strike() -> void:
+	if pending_strike_tool < 0:
+		return
+	if tool_anim_frame_index(pending_strike_tool, host.anim_time) < Constants.TOOL_STRIKE_FRAME:
+		return
+	_land_pending_strike()
+
+
+## Applies the pending tool hit and clears the wait.
+func _land_pending_strike() -> void:
+	if pending_strike_tool < 0:
+		return
+	var sim: ThrongletSim = ThrongletSimServer
+	if sim.frozen:
+		pending_strike_tool = -1
+		return
+	var landed := pending_strike_tool
+	sim.player_tools.use_tool(landed, pending_strike_x, pending_strike_y)
+	pending_strike_tool = -1
+	_start_strike_hold(landed)
+
+
+## Holds the strike-bottom pose so the hit clip matches the sprite.
+func _start_strike_hold(tool_id: int) -> void:
+	strike_hold_t = 0.0
+	strike_hold_tool = tool_id
 
 
 ## Starts the pick swing strip after a successful dig only.
@@ -361,9 +446,17 @@ func tick_tool_charge(delta: float) -> void:
 		return
 	if used == Catalog.TOOL_PICK:
 		start_pick_swing()
+		_arm_strike(used, float(target.x), float(target.y))
+		clear_tool_charge()
+		return
 	if used == Catalog.TOOL_SAW:
 		start_saw_cut()
+		_arm_strike(used, float(target.x), float(target.y))
+		clear_tool_charge()
+		return
 	sim.player_tools.use_tool(used, float(target.x), float(target.y))
+	if used == Catalog.TOOL_AXE or used == Catalog.TOOL_HAMMER:
+		_start_strike_hold(used)
 	clear_tool_charge()
 
 

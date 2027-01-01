@@ -6,6 +6,8 @@ extends RefCounted
 const GoalBook := preload("res://scripts/data/dialogue/goal_book.gd")
 
 var sim
+## Cached opaque pixel bounds keyed by image path, or "fire" for the flame union.
+var _opaque_boxes := {}
 
 
 ## Stores the simulation server used for dialogue side effects.
@@ -2042,6 +2044,142 @@ func _canopy_hits(
 		return false
 	var canopy = Rect2(base.x - half_w, base.y - height, half_w * 2.0, height)
 	return canopy.intersects(body)
+
+
+## Atlas frame used to draw [param kind], matching world presentation.
+func _prop_draw_frame(kind: int, ore: int) -> int:
+	if kind == Catalog.FEAT_FIRE:
+		return AssetFrames.FIRE
+	return Catalog.prop_frame(Catalog.icon_for_feature(kind, ore))
+
+
+## World anchor of the drawn sprite for [param feat], matching [method IsoDraw.feature_draw_at].
+func _prop_draw_foot(feat: Dictionary) -> Vector2:
+	var kind = int(feat.kind)
+	var ore = int(feat.get("ore", 0))
+	var size := Catalog.footprint_for_feature(kind)
+	var scale := Catalog.feature_sprite_scale(kind, ore)
+	var frame := _prop_draw_frame(kind, ore)
+	var extra := Vector2.ZERO
+	if kind == Catalog.FEAT_SUPER:
+		extra = Constants.SUPER_DRAW_EXTRA
+	elif kind == Catalog.FEAT_FLOWER:
+		extra = Constants.FLOWER_DRAW_EXTRA
+	return (
+		Vector2(float(feat.x), float(feat.y))
+		+ Catalog.footprint_center(size)
+		+ Catalog.pad_nudge(frame, scale, size)
+		+ Catalog.feature_draw_off(kind, ore)
+		+ extra
+	)
+
+
+## Opaque pixel box of [param path], cached after the first load.
+func _image_opaque_box(path: String) -> Rect2i:
+	if _opaque_boxes.has(path):
+		return _opaque_boxes[path]
+	var box := Rect2i()
+	if path != "":
+		var img := Image.load_from_file(ProjectSettings.globalize_path(path))
+		if img != null and not img.is_empty():
+			box = _opaque_box_of(img)
+	_opaque_boxes[path] = box
+	return box
+
+
+## Bounding box of pixels whose alpha is at least [constant Constants.PROP_HIT_ALPHA].
+func _opaque_box_of(img: Image) -> Rect2i:
+	var w := img.get_width()
+	var h := img.get_height()
+	var min_x := w
+	var min_y := h
+	var max_x := -1
+	var max_y := -1
+	for py in h:
+		for px in w:
+			if img.get_pixel(px, py).a < Constants.PROP_HIT_ALPHA:
+				continue
+			min_x = mini(min_x, px)
+			min_y = mini(min_y, py)
+			max_x = maxi(max_x, px)
+			max_y = maxi(max_y, py)
+	if max_x < 0:
+		return Rect2i()
+	return Rect2i(min_x, min_y, max_x - min_x + 1, max_y - min_y + 1)
+
+
+## Opaque sprite box of [param feat] in 128×128 pixel space.
+func _prop_opaque_box(feat: Dictionary) -> Rect2i:
+	var kind = int(feat.kind)
+	if kind == Catalog.FEAT_FIRE:
+		if _opaque_boxes.has("fire"):
+			return _opaque_boxes["fire"]
+		var union := Rect2i()
+		var any := false
+		for k in AssetFrames.FIRE_N:
+			var fire_box := _image_opaque_box(
+				WorldFrameTable.shared().path_of(AssetFrames.FIRE + k)
+			)
+			if fire_box.size.x <= 0:
+				continue
+			union = fire_box if not any else union.merge(fire_box)
+			any = true
+		_opaque_boxes["fire"] = union
+		return union
+	var ore = int(feat.get("ore", 0))
+	var frame := _prop_draw_frame(kind, ore)
+	return _image_opaque_box(WorldFrameTable.shared().path_of(frame))
+
+
+## Whether the visible pixels of [param feat] cover the iso cursor tip.
+func _prop_sprite_covers(x: float, y: float, feat: Dictionary) -> bool:
+	if feat.is_empty() or feat.dead or bool(feat.get("lifted", false)):
+		return false
+	var tip = _iso_of(x, y)
+	var body = Rect2(
+		tip.x - Constants.CURSOR_TIP_HALF,
+		tip.y - Constants.CURSOR_TIP_HALF,
+		Constants.CURSOR_TIP_HALF * 2.0,
+		Constants.CURSOR_TIP_HALF * 2.0
+	)
+	var kind = int(feat.kind)
+	var ore = int(feat.get("ore", 0))
+	var box := _prop_opaque_box(feat)
+	if box.size.x <= 0 or box.size.y <= 0:
+		return false
+	var scale := Catalog.feature_sprite_scale(kind, ore)
+	var size_px = Constants.WORLD_CELL * scale
+	var foot := _prop_draw_foot(feat)
+	var base = _iso_of(foot.x, foot.y)
+	if base.y + Constants.CANOPY_BASE_SLACK < tip.y:
+		return false
+	var sprite = Rect2(
+		base.x - size_px * 0.5 + float(box.position.x) * scale,
+		base.y - size_px + float(box.position.y) * scale,
+		float(box.size.x) * scale,
+		float(box.size.y) * scale
+	)
+	return sprite.intersects(body)
+
+
+## Picks the highest non-tree feature whose drawn sprite covers the cursor.
+func _prop_feature_at(x: float, y: float) -> Dictionary:
+	var best = {}
+	var best_base_y = -1.0e9
+	var c0 = sim.spatial._cell_vec(x - Constants.PROP_SPRITE_SCAN, y - Constants.PROP_SPRITE_SCAN)
+	var c1 = sim.spatial._cell_vec(x + Constants.PROP_SPRITE_SCAN, y + Constants.PROP_SPRITE_SCAN)
+	for cy in range(c0.y, c1.y + 1):
+		for cx in range(c0.x, c1.x + 1):
+			var feat = sim.feature_by_id.get(int(sim.feature_cell.get(Vector2i(cx, cy), -1)), {})
+			if feat.is_empty() or int(feat.kind) == Catalog.FEAT_TREE:
+				continue
+			if not _prop_sprite_covers(x, y, feat):
+				continue
+			var base_y = _iso_of(float(feat.x), float(feat.y)).y
+			if base_y >= best_base_y:
+				best_base_y = base_y
+				best = feat
+	return best
 
 
 ## Picks the highest tree whose canopy covers the iso point under the cursor.

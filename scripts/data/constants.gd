@@ -150,6 +150,9 @@ const PROBE_MITOSIS_STILL_SEED := 4242
 ## Fixed world / RNG seed so the probe is reproducible.
 const PROBE_DISCOVERIES_SEED := 4242
 
+## Fixed world / RNG seed so the tool-hit probe is reproducible.
+const PROBE_TOOL_HIT_SEED := 4243
+
 ## Fixed world / RNG seed so the probe is reproducible.
 const PROBE_VISIT_CAPACITY_SEED := 4242
 
@@ -957,6 +960,12 @@ const AXE_SCAN_BACK := 64.0
 
 ## World distance scanned in front of the cursor for canopy picking.
 const AXE_SCAN_FWD := 96.0
+
+## World distance scanned around the cursor for drawn prop sprite picking.
+const PROP_SPRITE_SCAN := 192.0
+
+## Minimum pixel alpha treated as solid when hit-testing a drawn prop sprite.
+const PROP_HIT_ALPHA := 0.03
 
 ## Base population target for extrapolated milestones past the static ladder.
 const MILESTONE_EXTRA_POP_BASE := 40
@@ -4593,8 +4602,14 @@ const EGG_HIT_BELOW := 3.0
 ## Egg screen hitbox: extent above the base, negative = up (px).
 const EGG_HIT_ABOVE := -18.0
 
-## Loop fps for axe/hammer/saw/mop/bug/swarm use strips.
+## Loop fps for saw/mop/bug/swarm use strips.
 const TOOL_ANIM_FPS := 10.0
+
+## Strip frame where axe, hammer, pick, and saw reach the strike bottom.
+const TOOL_STRIKE_FRAME := 3
+
+## Seconds to keep the strike-bottom pose after the hit lands.
+const TOOL_STRIKE_HOLD_SEC := 0.12
 
 ## Seconds to ease the pick from idle into the raised pose.
 const PICK_RAISE_SEC := 0.28
