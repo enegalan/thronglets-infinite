@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dyfwudrtgwcbn"]
 
-[ext_resource type="Texture2D" uid="uid://b2iue2cwcvnie" path="res://resources/ui/icons/small/hammer.png" id="1_hammer"]
+[ext_resource type="Texture2D" uid="uid://b2iue2cwcvnie" path="res://resources/sprites/world/tools/hammer/icon_small.png" id="1_hammer"]
 [ext_resource type="Texture2D" uid="uid://b1ptb8sei0mc1" path="res://resources/ui/console/story_panel_mark_down.png" id="2_mark_down"]
 [ext_resource type="FontFile" uid="uid://daustgphjwo4j" path="res://resources/fonts/VT323-Regular.ttf" id="hud_font"]
 [ext_resource type="Theme" uid="uid://1viqwsa47v0" path="res://resources/ui/hud_theme.tres" id="hud_theme"]

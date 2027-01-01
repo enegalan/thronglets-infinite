@@ -165,8 +165,8 @@ func _sync_carry_icon(tool_id: int) -> void:
 		return
 	var entry: Dictionary = kit.tool_entry(tool_id) if kit != null else {}
 	var icon_id := int(entry.get("icon", -1))
-	if icon_id >= 0 and host.anim_frames != null and host.world_drawer != null:
-		var frame: int = host.anim_frames.prop_frame(icon_id)
+	if icon_id >= 0 and host.world_drawer != null:
+		var frame: int = Catalog.prop_frame(icon_id)
 		icon.texture = host.world_drawer.cell_tex(frame)
 	elif kit != null and icon_id >= 0:
 		icon.texture = kit.icon_tex(icon_id)

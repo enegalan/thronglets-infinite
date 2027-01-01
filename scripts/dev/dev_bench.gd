@@ -1018,7 +1018,7 @@ func _anchor(row: Dictionary, origin: Vector2, tune: Dictionary, frame: int) -> 
 	return (
 		origin
 		+ Catalog.footprint_center(size)
-		+ main.iso_draw.pad_nudge(frame, float(tune.scale), size)
+		+ Catalog.pad_nudge(frame, float(tune.scale), size)
 		+ extra
 	)
 
@@ -1031,19 +1031,19 @@ func _frame_of(row: Dictionary) -> int:
 	if str(row.group) == "feature":
 		var frame: int = main.anim_frames.feature_frame(kind, time, ore)
 		if frame < 0:
-			frame = main.anim_frames.prop_frame(Catalog.icon_for_feature(kind, ore))
+			frame = Catalog.prop_frame(Catalog.icon_for_feature(kind, ore))
 		return frame
 	if str(row.group) == "item":
 		if kind == Catalog.ITEM_EGG:
 			return AnimTune.sheet_frame(
 				"egg", posmod(int(time * Constants.EGG_FPS), Constants.EGG_FRAMES)
 			)
-		return main.anim_frames.prop_frame(Catalog.icon_for_item(kind))
+		return Catalog.prop_frame(Catalog.icon_for_item(kind))
 	if kind == Catalog.BLD_ROUND:
 		return posmod(int(time * Constants.ROUND_FPS), Constants.ROUND_ANIM_N)
 	if kind == Catalog.BLD_FLOWER:
 		return posmod(int(time * Constants.FLOWER_FPS), Constants.FLOWER_ANIM_N)
-	return main.anim_frames.prop_frame(int(row.icon))
+	return Catalog.prop_frame(int(row.icon))
 
 
 ## Borrows or creates a pooled Node2D for a placed uid.
@@ -1101,14 +1101,14 @@ func _paint_active_building(
 	if tex == null:
 		return
 	# Active offset is independent of the idle/default offset.
-	var frame: int = main.anim_frames.prop_frame(Catalog.icon_for_building(kind))
+	var frame: int = Catalog.prop_frame(Catalog.icon_for_building(kind))
 	var size: Vector2i = tune.get("footprint", Vector2i(1, 1))
 	var sprite_scale := float(tune.scale)
 	var active_off: Vector2 = tune.active_offset if tune.has("active_offset") else Vector2.ZERO
 	var at: Vector2 = (
 		origin
 		+ Catalog.footprint_center(size)
-		+ main.iso_draw.pad_nudge(frame, sprite_scale, size)
+		+ Catalog.pad_nudge(frame, sprite_scale, size)
 		+ active_off
 	)
 	var screen_p: Vector2 = main.cam_rig.to_iso(at)
@@ -3468,14 +3468,14 @@ func _paint_idle_structure(
 	var tex: Texture2D = main.structure_tex.idle_structure_texture(kind)
 	if tex == null:
 		return
-	var frame: int = main.anim_frames.prop_frame(Catalog.icon_for_building(kind))
+	var frame: int = Catalog.prop_frame(Catalog.icon_for_building(kind))
 	var size: Vector2i = tune.get("footprint", Vector2i(1, 1))
 	var sprite_scale := float(tune.scale)
 	var extra: Vector2 = tune.offset if tune.has("offset") else Vector2.ZERO
 	var at: Vector2 = (
 		origin
 		+ Catalog.footprint_center(size)
-		+ main.iso_draw.pad_nudge(frame, sprite_scale, size)
+		+ Catalog.pad_nudge(frame, sprite_scale, size)
 		+ extra
 	)
 	var tint := Color(1, 1, 1, alpha)
@@ -3523,7 +3523,7 @@ func _paint_structure_anim(
 		tex = main.structure_tex.idle_structure_texture(kind)
 	if tex == null:
 		return
-	var frame: int = main.anim_frames.prop_frame(Catalog.icon_for_building(kind))
+	var frame: int = Catalog.prop_frame(Catalog.icon_for_building(kind))
 	var size: Vector2i = tune.get("footprint", Vector2i(1, 1))
 	var sprite_scale := float(tune.scale)
 	if kind == Catalog.BLD_ROUND:
@@ -3532,7 +3532,7 @@ func _paint_structure_anim(
 	var at: Vector2 = (
 		origin
 		+ Catalog.footprint_center(size)
-		+ main.iso_draw.pad_nudge(frame, sprite_scale, size)
+		+ Catalog.pad_nudge(frame, sprite_scale, size)
 		+ extra
 	)
 	if kind == Catalog.BLD_ROUND:

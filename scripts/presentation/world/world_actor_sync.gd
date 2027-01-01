@@ -106,9 +106,7 @@ func sync() -> void:
 			var feat_off = Vector2.ZERO
 			var feat_rot = 0.0
 			if feat_frame < 0:
-				feat_frame = host.anim_frames.prop_frame(
-					Catalog.icon_for_feature(feat_kind, int(feat.ore))
-				)
+				feat_frame = Catalog.prop_frame(Catalog.icon_for_feature(feat_kind, int(feat.ore)))
 			elif not feat_anim.is_empty():
 				var feat_tune_id = str(feat_anim.get("id", ""))
 				var feat_idx = int(feat_anim.get("idx", 0))
@@ -156,7 +154,7 @@ func sync() -> void:
 					AssetFrames.SHADOW_ITEM,
 					Catalog.item_shadow_scale(int(it.kind))
 				)
-			var item_frame = host.anim_frames.prop_frame(Catalog.icon_for_item_entry(it))
+			var item_frame = Catalog.prop_frame(Catalog.icon_for_item_entry(it))
 			var item_scale = Catalog.item_sprite_scale(int(it.kind))
 			var item_outline = (
 				Constants.TARGET_OUTLINE_COLOR
@@ -301,9 +299,7 @@ func sync() -> void:
 		var b_kind = int(b.kind)
 		var draw_at = iso.building_draw_at(b_kind, p3)
 		if view.has_point(p3) or view.has_point(draw_at):
-			var b_lift = 0.0
 			var b_tint = Color.WHITE
-			var b_frame = host.anim_frames.prop_frame(Catalog.icon_for_building(b_kind))
 			var b_off = Vector2.ZERO
 			var b_rot = 0.0
 			var anim_idx = -1
@@ -326,14 +322,8 @@ func sync() -> void:
 				b_rot = AnimTune.frame_rot("round", anim_idx)
 			elif SimSculpture.is_sculpture(b_kind):
 				anim_idx = SimSculpture.stage(b)
-			if bool(b.get("active", false)) and b_kind != Catalog.BLD_APPLE:
-				if b_kind == Catalog.BLD_TUB:
-					b_tint = Constants.TUB_ACTIVE_TINT
-				elif b_kind != Catalog.BLD_ROUND and not Catalog.building_has_active(b_kind):
-					b_lift = (
-						absf(sin(time_pre * Constants.BUILDING_BOB_RATE + float(b.id)))
-						* Constants.BUILDING_BOB_AMP
-					)
+			if bool(b.get("active", false)) and b_kind == Catalog.BLD_TUB:
+				b_tint = Constants.TUB_ACTIVE_TINT
 			var b_scale = Catalog.building_sprite_scale(b_kind)
 			if b_kind == Catalog.BLD_ROUND and anim_idx >= 0:
 				b_scale *= AnimTune.frame_scale("round", anim_idx)
@@ -375,20 +365,6 @@ func sync() -> void:
 				)
 			else:
 				hide_active_building_sprite(int(b.id))
-				var bid = int(b.id)
-				var b_outline = _building_outline_color(bid)
-				iso.push_iso(
-					draws,
-					draw_at,
-					b_frame,
-					b_tint,
-					b_lift,
-					b_scale,
-					b_sort_y,
-					b_outline,
-					b_off,
-					b_rot
-				)
 			if b_kind == Catalog.BLD_TUB or b_kind == Catalog.BLD_ROUND:
 				iso.push_shadow(
 					shadow_draws,
@@ -412,7 +388,7 @@ func sync() -> void:
 					iso.push_iso(
 						draws,
 						Vector2(float(b.x), float(b.y)) + Constants.APPLE_SPOTS[slot],
-						host.anim_frames.prop_frame(Catalog.ICON_APPLE),
+						Catalog.prop_frame(Catalog.ICON_APPLE),
 						Color.WHITE,
 						Constants.APPLE_LIFTS[slot],
 						Catalog.item_sprite_scale(Catalog.ITEM_APPLE) * grown,
@@ -422,7 +398,7 @@ func sync() -> void:
 	var free_at = cam_rig.pointer_world()
 	var hand: Dictionary = sim.player_tools.hand_item()
 	if not hand.is_empty():
-		var hand_frame = host.anim_frames.prop_frame(Catalog.icon_for_item_entry(hand))
+		var hand_frame = Catalog.prop_frame(Catalog.icon_for_item_entry(hand))
 		var hand_scale = Catalog.item_sprite_scale(int(hand.kind))
 		var hand_off = Vector2.ZERO
 		var hand_rot = 0.0
@@ -474,7 +450,7 @@ func sync() -> void:
 			var scooped = sim.item_by_id.get(int(raw), {})
 			if scooped.is_empty() or scooped.dead:
 				continue
-			var scooped_frame = host.anim_frames.prop_frame(Catalog.icon_for_item_entry(scooped))
+			var scooped_frame = Catalog.prop_frame(Catalog.icon_for_item_entry(scooped))
 			var scooped_scale = Catalog.item_sprite_scale(int(scooped.kind))
 			var scooped_off = Vector2.ZERO
 			var scooped_rot = 0.0
@@ -513,9 +489,7 @@ func sync() -> void:
 				iso.push_iso(
 					draws,
 					iso.feature_draw_at(int(rock.kind), grid_at, int(rock.ore)),
-					host.anim_frames.prop_frame(
-						Catalog.icon_for_feature(int(rock.kind), int(rock.ore))
-					),
+					Catalog.prop_frame(Catalog.icon_for_feature(int(rock.kind), int(rock.ore))),
 					Constants.HELD_GHOST_TINT,
 					Constants.ROCK_DROP_AIR,
 					Catalog.feature_sprite_scale(int(rock.kind), int(rock.ore))
@@ -527,7 +501,7 @@ func sync() -> void:
 						{
 							"p": host.get_global_mouse_position(),
 							"icon":
-							host.anim_frames.prop_frame(
+							Catalog.prop_frame(
 								Catalog.icon_for_feature(int(rock.kind), int(rock.ore))
 							),
 							"tint": Color.WHITE,
@@ -544,30 +518,28 @@ func sync() -> void:
 				var carried_sort_y = NAN
 				if carried_kind == Catalog.BLD_MINE or carried_kind == Catalog.BLD_MINE2:
 					carried_sort_y = Constants.SORT_Y_BACK
-				iso.push_iso(
-					draws,
+				sync_held_building_sprite(
+					carried_kind,
 					iso.building_draw_at(carried_kind, grid_at),
-					host.anim_frames.prop_frame(Catalog.icon_for_building(carried_kind)),
-					Constants.HELD_GHOST_TINT,
-					Constants.HELD_DROP_LIFT,
 					carried_scale,
-					carried_sort_y
+					Constants.HELD_GHOST_TINT,
+					carried_sort_y,
+					Constants.HELD_DROP_LIFT
 				)
 			else:
-				(
-					draws
-					. append(
-						{
-							"p": host.get_global_mouse_position(),
-							"icon":
-							host.anim_frames.prop_frame(Catalog.icon_for_building(carried_kind)),
-							"tint": Color.WHITE,
-							"scale": carried_scale,
-						}
-					)
+				sync_held_building_sprite(
+					carried_kind,
+					Vector2.ZERO,
+					carried_scale,
+					Color.WHITE,
+					NAN,
+					0.0,
+					host.get_global_mouse_position()
 				)
 	drag_front.clear()
 	hide_place_ghost_sprite()
+	if sim.held_kind != "building" or sim.building_by_id.get(sim.held_ref, {}).is_empty():
+		hide_held_building_sprite()
 	if not host.kit_drag.is_empty():
 		var ghost = Constants.KIT_GHOST_TINT
 		var drag_icon = host.kit_toolbar.kit_drag_icon()
@@ -595,11 +567,11 @@ func sync() -> void:
 					and sync_place_ghost_sprite(ghost_kind, grid_at, ghost_scale, ghost)
 				):
 					pass
-				else:
+				elif ghost_kind < 0:
 					iso.push_iso(
 						drag_front,
 						iso.building_draw_at(ghost_kind, grid_at),
-						host.anim_frames.prop_frame(drag_icon),
+						Catalog.prop_frame(drag_icon),
 						ghost,
 						Constants.HELD_DROP_LIFT,
 						ghost_scale,
@@ -607,10 +579,32 @@ func sync() -> void:
 					)
 			else:
 				var drag_scale = 1.0
-				var drag_frame = host.anim_frames.prop_frame(drag_icon) if drag_icon >= 0 else -1
+				var drag_frame = Catalog.prop_frame(drag_icon) if drag_icon >= 0 else -1
 				var drag_rot = 0.0
 				var drag_off = Vector2.ZERO
-				if str(host.kit_drag.get("type", "")) == "tool":
+				if (
+					str(host.kit_drag.get("type", "")) == "build"
+					or (
+						str(host.kit_drag.get("type", "")) == "prop"
+						and str(host.kit_drag.get("prop", "")) == "flower"
+					)
+				):
+					var drag_kind := (
+						int(host.kit_drag.get("id", -1))
+						if str(host.kit_drag.get("type", "")) == "build"
+						else Catalog.BLD_FLOWER
+					)
+					sync_held_building_sprite(
+						drag_kind,
+						Vector2.ZERO,
+						Catalog.building_sprite_scale(drag_kind),
+						ghost,
+						NAN,
+						0.0,
+						host.get_global_mouse_position()
+					)
+					drag_frame = -1
+				elif str(host.kit_drag.get("type", "")) == "tool":
 					var tid = int(host.kit_drag.get("id", -1))
 					drag_scale = Catalog.tool_sprite_scale(tid)
 					if tid == Catalog.TOOL_GRAB:
@@ -638,8 +632,6 @@ func sync() -> void:
 						elif use_frame >= 0 and tid == Catalog.TOOL_PICK:
 							# Raised/idle pick pose still comes from the strip.
 							drag_frame = use_frame
-				elif str(host.kit_drag.get("type", "")) == "build":
-					drag_scale = Catalog.building_sprite_scale(int(host.kit_drag.get("id", -1)))
 				if drag_frame >= 0:
 					var drag_draw = {
 						"p":
@@ -792,7 +784,7 @@ func sync() -> void:
 				iso.push_iso(
 					draws,
 					pos,
-					host.anim_frames.prop_frame(carry_icon),
+					Catalog.prop_frame(carry_icon),
 					Color.WHITE,
 					haul_lift,
 					carry_scale,
@@ -1023,7 +1015,7 @@ func push_throng_crowd_draws(
 				iso.push_iso(
 					draws,
 					pos,
-					host.anim_frames.prop_frame(carry_icon),
+					Catalog.prop_frame(carry_icon),
 					Color.WHITE,
 					haul_lift,
 					carry_scale,
@@ -1262,11 +1254,7 @@ func _apply_building_outline(id: int, body: Sprite2D, outline: Color, sprite_sca
 
 ## Preview placement as a structure Sprite2D.
 func sync_place_ghost_sprite(kind: int, origin: Vector2, sprite_scale: float, tint: Color) -> bool:
-	var tex: Texture2D = null
-	if kind == Catalog.BLD_FLOWER or kind == Catalog.BLD_ROUND:
-		tex = host.structure_tex.structure_anim_texture(kind, 0)
-	if tex == null:
-		tex = host.structure_tex.idle_structure_texture(kind)
+	var tex: Texture2D = host.structure_tex.preview_structure_texture(kind)
 	if tex == null:
 		hide_place_ghost_sprite()
 		return false
@@ -1295,3 +1283,93 @@ func hide_place_ghost_sprite() -> void:
 		return
 	host._place_ghost_sprite.visible = false
 	host._place_ghost_sprite.set_meta("seen", false)
+
+
+## Draws a held or dragged building from resources/structures.
+func sync_held_building_sprite(
+	kind: int,
+	draw_at: Vector2,
+	sprite_scale: float,
+	tint: Color,
+	sort_y: float,
+	lift: float,
+	screen_pos: Vector2 = Vector2.INF
+) -> void:
+	var tex: Texture2D = host.structure_tex.preview_structure_texture(kind)
+	if tex == null:
+		hide_held_building_sprite()
+		return
+	if host._held_building_sprite == null or not is_instance_valid(host._held_building_sprite):
+		host._held_building_sprite = Sprite2D.new()
+		host._held_building_sprite.centered = true
+		host._held_building_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		host.world_layer.add_child(host._held_building_sprite)
+	host._held_building_sprite.texture = tex
+	host._held_building_sprite.scale = Vector2(sprite_scale, sprite_scale)
+	host._held_building_sprite.modulate = tint
+	var screen_p := screen_pos
+	if screen_pos == Vector2.INF:
+		screen_p = cam_rig.to_iso(draw_at)
+		screen_p.y -= lift
+	host._held_building_sprite.position = (
+		screen_p + host.structure_tex.structure_sprite_lift(tex, sprite_scale)
+	)
+	var sy := sort_y if not is_nan(sort_y) else screen_p.y
+	host._held_building_sprite.set_meta("sy", sy)
+	host._held_building_sprite.visible = true
+	host._held_building_sprite.set_meta("seen", true)
+
+
+## Hides the held-building Sprite2D.
+func hide_held_building_sprite() -> void:
+	if host._held_building_sprite == null or not is_instance_valid(host._held_building_sprite):
+		host._held_building_sprite = null
+		return
+	host._held_building_sprite.visible = false
+	host._held_building_sprite.set_meta("seen", false)
+
+
+## Draws boxed buildings in the wood-frame hole from resources/structures.
+func sync_focus_buildings(show_buildings: bool) -> void:
+	var sim: ThrongletSim = ThrongletSimServer
+	var seen := {}
+	if host.focus_root != null and show_buildings:
+		for b in sim.buildings:
+			if b.dead or bool(b.get("lifted", false)):
+				continue
+			var kind := int(b.kind)
+			var origin := Vector2(float(b.x), float(b.y))
+			var draw_at: Vector2 = iso.building_draw_at(kind, origin)
+			var tex: Texture2D = host.structure_tex.preview_structure_texture(kind)
+			if tex == null:
+				continue
+			var id := int(b.id)
+			seen[id] = true
+			var node: Sprite2D = host._focus_building_sprites.get(id)
+			if node == null or not is_instance_valid(node):
+				node = Sprite2D.new()
+				node.centered = true
+				node.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				host.focus_root.add_child(node)
+				host._focus_building_sprites[id] = node
+			var sprite_scale := Catalog.building_sprite_scale(kind)
+			node.texture = tex
+			node.scale = Vector2(sprite_scale, sprite_scale)
+			node.modulate = Color.WHITE
+			var screen_p: Vector2 = cam_rig.to_iso(draw_at)
+			node.position = screen_p + host.structure_tex.structure_sprite_lift(tex, sprite_scale)
+			var sy := (
+				Constants.SORT_Y_BACK
+				if kind == Catalog.BLD_MINE or kind == Catalog.BLD_MINE2
+				else screen_p.y
+			)
+			node.set_meta("sy", sy)
+			node.visible = true
+			node.set_meta("seen", true)
+	for id in host._focus_building_sprites.keys():
+		if seen.has(id):
+			continue
+		var stale: Sprite2D = host._focus_building_sprites[id]
+		if stale != null and is_instance_valid(stale):
+			stale.queue_free()
+		host._focus_building_sprites.erase(id)

@@ -409,14 +409,14 @@ func _push_feat(kind_id: int, world_xy: Vector2) -> void:
 	if main.anim_frames != null:
 		frame = main.anim_frames.feature_frame(kind_id, 0.0, 0)
 		if frame < 0:
-			frame = main.anim_frames.prop_frame(Catalog.icon_for_feature(kind_id, 0))
+			frame = Catalog.prop_frame(Catalog.icon_for_feature(kind_id, 0))
 	if frame < 0:
 		frame = Catalog.icon_for_feature(kind_id, 0)
 	if frame < 0 or main.iso_draw == null:
 		return
 	var size: Vector2i = tune.get("footprint", Vector2i(1, 1))
 	var world: Vector2 = (
-		at + Catalog.footprint_center(size) + main.iso_draw.pad_nudge(frame, scale, size) + offset
+		at + Catalog.footprint_center(size) + Catalog.pad_nudge(frame, scale, size) + offset
 	)
 	main.iso_draw.push_iso(_preview_draws, world, frame, Color.WHITE, 0.0, scale)
 	var last: Dictionary = _preview_draws[_preview_draws.size() - 1]

@@ -19,126 +19,6 @@ var _shadow_offs := PackedVector2Array()
 ## Rotations in degrees matching [member _shadow_scales].
 var _shadow_rots := PackedFloat32Array()
 
-## Prop atlas frame id to art-center offset for pad_nudge footprint alignment.
-const CENTER := {
-	24: Vector2(6.7, 6.7),
-	25: Vector2(22.5, 22.5),
-	26: Vector2(26.0, 26.0),
-	27: Vector2(6.7, 6.7),
-	28: Vector2(30.8, 30.8),
-	29: Vector2(20.5, 20.5),
-	30: Vector2(29.7, 29.7),
-	31: Vector2(47.4, 47.4),
-	32: Vector2(11.1, 11.1),
-	33: Vector2(28.3, 28.3),
-	34: Vector2(16.6, 16.6),
-	35: Vector2(26.0, 26.0),
-	36: Vector2(38.1, 38.1),
-	37: Vector2(24.5, 24.5),
-	38: Vector2(43.3, 43.3),
-	39: Vector2(45.4, 45.4),
-	40: Vector2(37.6, 37.6),
-	41: Vector2(36.2, 36.2),
-	42: Vector2(45.6, 45.6),
-	43: Vector2(53.8, 53.8),
-	44: Vector2(50.8, 50.8),
-	45: Vector2(36.2, 36.2),
-	46: Vector2(40.0, 40.0),
-	47: Vector2(26.1, 26.1),
-	48: Vector2(16.5, 16.5),
-	49: Vector2(30.0, 30.0),
-	50: Vector2(40.8, 40.8),
-	51: Vector2(16.5, 16.5),
-	52: Vector2(12.5, 12.5),
-	53: Vector2(30.4, 30.4),
-	54: Vector2(30.9, 30.9),
-	55: Vector2(29.6, 29.6),
-	56: Vector2(36.8, 36.8),
-	57: Vector2(25.6, 25.6),
-	58: Vector2(15.8, 15.8),
-	59: Vector2(27.1, 27.1),
-	60: Vector2(23.1, 23.1),
-	61: Vector2(29.7, 29.7),
-	62: Vector2(44.6, 44.6),
-	63: Vector2(28.9, 28.9),
-	64: Vector2(21.5, 21.5),
-	65: Vector2(5.6, 5.6),
-	66: Vector2(3.6, 3.6),
-	67: Vector2(14.5, 14.5),
-	68: Vector2(44.6, 44.6),
-	69: Vector2(29.8, 29.8),
-	70: Vector2(7.4, 7.4),
-	71: Vector2(11.4, 11.4),
-	72: Vector2(35.9, 35.9),
-	73: Vector2(30.2, 30.2),
-	74: Vector2(16.3, 16.3),
-	75: Vector2(16.1, 16.1),
-	76: Vector2(24.4, 24.4),
-	77: Vector2(16.5, 16.5),
-	78: Vector2(21.5, 21.5),
-	79: Vector2(21.7, 21.7),
-	80: Vector2(29.6, 29.6),
-	81: Vector2(21.9, 21.9),
-	82: Vector2(29.7, 29.7),
-	83: Vector2(15.6, 15.6),
-	84: Vector2(15.0, 15.0),
-	85: Vector2(6.7, 6.7),
-	86: Vector2(29.7, 29.7),
-	87: Vector2(21.5, 21.5),
-	88: Vector2(21.7, 21.7),
-	89: Vector2(21.7, 21.7),
-	90: Vector2(21.5, 21.5),
-	91: Vector2(21.3, 21.3),
-	96: Vector2(26.0, 26.0),
-	97: Vector2(30.8, 30.8),
-	98: Vector2(20.5, 20.5),
-	99: Vector2(29.7, 29.7),
-	100: Vector2(47.4, 47.4),
-	101: Vector2(26.0, 26.0),
-	102: Vector2(38.1, 38.1),
-	103: Vector2(24.5, 24.5),
-	104: Vector2(43.3, 43.3),
-	105: Vector2(45.4, 45.4),
-	106: Vector2(37.6, 37.6),
-	107: Vector2(36.2, 36.2),
-	108: Vector2(45.6, 45.6),
-	109: Vector2(53.8, 53.8),
-	110: Vector2(50.8, 50.8),
-	111: Vector2(36.2, 36.2),
-	112: Vector2(40.0, 40.0),
-	113: Vector2(30.0, 30.0),
-	114: Vector2(16.5, 16.5),
-	115: Vector2(16.5, 16.5),
-	116: Vector2(11.4, 11.4),
-	117: Vector2(35.9, 35.9),
-	118: Vector2(30.2, 30.2),
-	119: Vector2(16.3, 16.3),
-	120: Vector2(16.1, 16.1),
-	121: Vector2(24.4, 24.4),
-	122: Vector2(16.5, 16.5),
-	123: Vector2(21.5, 21.5),
-	124: Vector2(21.7, 21.7),
-	125: Vector2(29.6, 29.6),
-	126: Vector2(21.9, 21.9),
-	127: Vector2(29.7, 29.7),
-	128: Vector2(15.6, 15.6),
-	129: Vector2(15.0, 15.0),
-	130: Vector2(6.7, 6.7),
-	131: Vector2(29.7, 29.7),
-	132: Vector2(24.5, 24.5),
-	133: Vector2(24.5, 24.5),
-	134: Vector2(24.5, 24.5),
-	135: Vector2(24.5, 24.5),
-	136: Vector2(24.5, 24.5),
-	137: Vector2(24.5, 24.5),
-	138: Vector2(24.5, 24.5),
-	139: Vector2(24.5, 24.5),
-	140: Vector2(13.4, 13.4),
-	141: Vector2(13.0, 13.0),
-	142: Vector2(13.2, 13.2),
-	143: Vector2(12.2, 12.2),
-}
-
 
 ## Appends one sorted iso draw dict for [param world_pos] and atlas [param frame].
 func push_iso(
@@ -333,7 +213,7 @@ func push_factory_pile(draws: Array, b: Dictionary, at: Vector2) -> void:
 		push_iso(
 			draws,
 			ore_at,
-			host.anim_frames.prop_frame(Catalog.ore_grade_icon(grade)),
+			Catalog.prop_frame(Catalog.ore_grade_icon(grade)),
 			Color.WHITE,
 			float(layer) * Constants.ORE_PILE_LAYER_LIFT,
 			scale,
@@ -341,25 +221,15 @@ func push_factory_pile(draws: Array, b: Dictionary, at: Vector2) -> void:
 		)
 
 
-## Footprint padding offset for atlas [param frame] and [param size].
-func pad_nudge(frame: int, scale: float, size: Vector2i) -> Vector2:
-	var raw: Vector2 = CENTER.get(frame, Vector2.ZERO)
-	var dsy := (raw.x + raw.y) * 0.5
-	var half_h := Constants.PAD_HALF_H_PER_TILE * float(size.x + size.y)
-	if dsy > half_h and dsy > 0.0:
-		raw *= half_h / dsy
-	return raw * scale
-
-
 ## Idle building sprite anchor in world space.
 func building_draw_at(kind: int, origin: Vector2) -> Vector2:
 	var size := Catalog.footprint_for_building(kind)
-	var frame: int = host.anim_frames.prop_frame(Catalog.icon_for_building(kind))
+	var frame: int = Catalog.prop_frame(Catalog.icon_for_building(kind))
 	var scale := Catalog.building_sprite_scale(kind)
 	return (
 		origin
 		+ Catalog.footprint_center(size)
-		+ pad_nudge(frame, scale, size)
+		+ Catalog.pad_nudge(frame, scale, size)
 		+ Catalog.building_draw_off(kind)
 	)
 
@@ -367,12 +237,12 @@ func building_draw_at(kind: int, origin: Vector2) -> Vector2:
 ## Active/working building sprite anchor in world space.
 func building_active_draw_at(kind: int, origin: Vector2) -> Vector2:
 	var size := Catalog.footprint_for_building(kind)
-	var frame: int = host.anim_frames.prop_frame(Catalog.icon_for_building(kind))
+	var frame: int = Catalog.prop_frame(Catalog.icon_for_building(kind))
 	var scale := Catalog.building_sprite_scale(kind)
 	var off := Catalog.active_building_draw_off(kind)
 	if off == Vector2.ZERO:
 		off = Catalog.building_draw_off(kind)
-	return origin + Catalog.footprint_center(size) + pad_nudge(frame, scale, size) + off
+	return origin + Catalog.footprint_center(size) + Catalog.pad_nudge(frame, scale, size) + off
 
 
 ## Feature sprite anchor for [param kind] at [param origin].
@@ -381,7 +251,7 @@ func feature_draw_at(kind: int, origin: Vector2, ore: int = 0) -> Vector2:
 	var frame: int = (
 		AssetFrames.FIRE
 		if kind == Catalog.FEAT_FIRE
-		else host.anim_frames.prop_frame(Catalog.icon_for_feature(kind, ore))
+		else Catalog.prop_frame(Catalog.icon_for_feature(kind, ore))
 	)
 	var scale := Catalog.feature_sprite_scale(kind, ore)
 	var extra := Vector2.ZERO
@@ -392,7 +262,7 @@ func feature_draw_at(kind: int, origin: Vector2, ore: int = 0) -> Vector2:
 	return (
 		origin
 		+ Catalog.footprint_center(size)
-		+ pad_nudge(frame, scale, size)
+		+ Catalog.pad_nudge(frame, scale, size)
 		+ Catalog.feature_draw_off(kind, ore)
 		+ extra
 	)
@@ -403,10 +273,10 @@ func item_draw_at(kind: int, origin: Vector2) -> Vector2:
 	var frame: int = (
 		AnimTune.sheet_frame("egg")
 		if kind == Catalog.ITEM_EGG
-		else host.anim_frames.prop_frame(Catalog.icon_for_item(kind))
+		else Catalog.prop_frame(Catalog.icon_for_item(kind))
 	)
 	var scale := Catalog.item_sprite_scale(kind)
-	return origin + pad_nudge(frame, scale, Vector2i(1, 1)) + Catalog.item_draw_off(kind)
+	return origin + Catalog.pad_nudge(frame, scale, Vector2i(1, 1)) + Catalog.item_draw_off(kind)
 
 
 ## Sort Y one step in front of [param world_center] in iso space.
@@ -457,11 +327,6 @@ func setup(p_host: Node2D, p_cam_rig: CameraRig, p_anim: ThrongAnimFrames) -> vo
 	host = p_host
 	cam_rig = p_cam_rig
 	anim_frames = p_anim
-
-
-## Resolves a catalog icon to a multimesh atlas frame via anim_frames.
-func prop_frame(icon: int) -> int:
-	return anim_frames.prop_frame(icon)
 
 
 ## Returns the looping strip index for a tuned animation id at [param time].

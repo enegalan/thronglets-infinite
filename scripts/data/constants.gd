@@ -4401,7 +4401,7 @@ const BATH_SOAK_FPS := 2.5
 ## Roundabout clip frame count when the clip is missing from ThrongClips.CLIPS.
 const RIDE_DEFAULT_FRAMES := 8
 
-## Atlas frame where large props start (indexed by _BIG rows).
+## Atlas frame where large props start (indexed by Catalog.BIG_PROP_ROW).
 const BIG_PROP_FRAME_BASE := 96
 
 ## Atlas frame where small props start (indexed by icon id).
@@ -4980,7 +4980,7 @@ const ORE_PILE_LAYER_LIFT := 6.0
 ## Sort-Y nudge per layer so lower layers draw in front.
 const ORE_PILE_SORT_STEP := 0.05
 
-## Max art half-height per footprint tile span used to clamp [method pad_nudge].
+## Max art half-height per footprint tile span used to clamp [method Catalog.pad_nudge].
 const PAD_HALF_H_PER_TILE := 4.0
 
 ## Extra draw offset for super-ore features (tuned visually).
@@ -5821,30 +5821,30 @@ const SMALL_ICON := {
 	Catalog.ICON_WOOD: "res://resources/ui/icons/small/wood.png",
 	Catalog.ICON_BONE: "res://resources/ui/icons/small/bone.png",
 	Catalog.ICON_ORE: "res://resources/ui/icons/small/ore.png",
-	Catalog.ICON_APPLE_TREE: "res://resources/ui/icons/small/apple_tree.png",
-	Catalog.ICON_TUB: "res://resources/ui/icons/small/tub.png",
-	Catalog.ICON_ROUND: "res://resources/ui/icons/small/round.png",
-	Catalog.ICON_DWELL: "res://resources/ui/icons/small/dwell.png",
-	Catalog.ICON_FANCY: "res://resources/ui/icons/small/fancy.png",
-	Catalog.ICON_MINE: "res://resources/ui/icons/small/mine.png",
-	Catalog.ICON_MINE2: "res://resources/ui/icons/small/mine2.png",
-	Catalog.ICON_FACTORY: "res://resources/ui/icons/small/factory.png",
-	Catalog.ICON_FACTORY2: "res://resources/ui/icons/small/factory2.png",
-	Catalog.ICON_THEATRE: "res://resources/ui/icons/small/theatre.png",
-	Catalog.ICON_MARKET: "res://resources/ui/icons/small/market.png",
-	Catalog.ICON_FLOWER: "res://resources/ui/icons/small/flower.png",
-	Catalog.ICON_STATUE: "res://resources/ui/icons/small/statue.png",
+	Catalog.ICON_APPLE_TREE: "res://resources/structures/icons/small/apple_tree.png",
+	Catalog.ICON_TUB: "res://resources/structures/icons/small/tub.png",
+	Catalog.ICON_ROUND: "res://resources/structures/icons/small/round.png",
+	Catalog.ICON_DWELL: "res://resources/structures/icons/small/dwell.png",
+	Catalog.ICON_FANCY: "res://resources/structures/icons/small/fancy.png",
+	Catalog.ICON_MINE: "res://resources/structures/icons/small/mine.png",
+	Catalog.ICON_MINE2: "res://resources/structures/icons/small/mine2.png",
+	Catalog.ICON_FACTORY: "res://resources/structures/icons/small/factory.png",
+	Catalog.ICON_FACTORY2: "res://resources/structures/icons/small/factory2.png",
+	Catalog.ICON_THEATRE: "res://resources/structures/icons/small/theatre.png",
+	Catalog.ICON_MARKET: "res://resources/structures/icons/small/market.png",
+	Catalog.ICON_FLOWER: "res://resources/structures/icons/small/flower.png",
+	Catalog.ICON_STATUE: "res://resources/structures/icons/small/statue.png",
 	Catalog.ICON_MONOLITH: "res://resources/ui/icons/small/monolith.png",
 	Catalog.ICON_GOO: "res://resources/ui/icons/small/goo.png",
-	Catalog.ICON_AXE: "res://resources/ui/icons/small/axe.png",
-	Catalog.ICON_HAMMER: "res://resources/ui/icons/small/hammer.png",
-	Catalog.ICON_SPONGE: "res://resources/ui/icons/small/sponge.png",
-	Catalog.ICON_PICK: "res://resources/ui/icons/small/pick.png",
-	Catalog.ICON_BUG: "res://resources/ui/icons/small/bug.png",
-	Catalog.ICON_GRAB: "res://resources/ui/icons/small/grab.png",
-	Catalog.ICON_SAW: "res://resources/ui/icons/small/saw.png",
-	Catalog.ICON_MOP: "res://resources/ui/icons/small/mop.png",
-	Catalog.ICON_SWARM: "res://resources/ui/icons/small/swarm.png",
+	Catalog.ICON_AXE: "res://resources/sprites/world/tools/axe/icon_small.png",
+	Catalog.ICON_HAMMER: "res://resources/sprites/world/tools/hammer/icon_small.png",
+	Catalog.ICON_SPONGE: "res://resources/sprites/world/tools/sponge/icon_small.png",
+	Catalog.ICON_PICK: "res://resources/sprites/world/tools/pick/icon_small.png",
+	Catalog.ICON_BUG: "res://resources/sprites/world/tools/bug/icon_small.png",
+	Catalog.ICON_GRAB: "res://resources/sprites/world/tools/grab/icon_small.png",
+	Catalog.ICON_SAW: "res://resources/sprites/world/tools/saw/icon_small.png",
+	Catalog.ICON_MOP: "res://resources/sprites/world/tools/mop/icon_small.png",
+	Catalog.ICON_SWARM: "res://resources/sprites/world/tools/swarm/icon_small.png",
 	Catalog.ICON_GEM: "res://resources/ui/icons/small/gem.png",
 	Catalog.ICON_EGG: "res://resources/ui/icons/small/egg.png",
 	Catalog.ICON_FX_CHOP: "res://resources/ui/icons/small/fx_chop.png",
@@ -5852,39 +5852,39 @@ const SMALL_ICON := {
 	Catalog.ICON_ORE_MEGA: "res://resources/ui/icons/small/ore_mega.png",
 	Catalog.ICON_ORE_SUPER: "res://resources/ui/icons/small/ore_super.png",
 	Catalog.ICON_ORE_ULTRA: "res://resources/ui/icons/small/ore_ultra.png",
-	Catalog.ICON_WOOD_STATUE: "res://resources/ui/icons/small/wood_statue.png",
+	Catalog.ICON_WOOD_STATUE: "res://resources/structures/icons/small/wood_statue.png",
 	Catalog.ICON_FIRE: "res://resources/ui/icons/small/fire.png",
 	Catalog.ICON_TOTEM: "res://resources/ui/icons/small/totem.png",
 	Catalog.ICON_SUPERBUG: "res://resources/ui/icons/small/superbug.png",
 }
 
-## HQ toolbar glyphs in ui/icons. Missing keys fall back to SMALL_ICON.
+## HQ toolbar glyphs. Tools live with their world sprites; building glyphs live in structures/icons; other glyphs stay in ui/icons. Missing keys fall back to SMALL_ICON.
 const MENU_ICON := {
 	Catalog.ICON_APPLE: "res://resources/ui/icons/apple.png",
 	Catalog.ICON_BALL: "res://resources/ui/icons/ball.png",
-	Catalog.ICON_AXE: "res://resources/ui/icons/axe.png",
-	Catalog.ICON_HAMMER: "res://resources/ui/icons/hammer.png",
-	Catalog.ICON_SPONGE: "res://resources/ui/icons/sponge.png",
-	Catalog.ICON_PICK: "res://resources/ui/icons/pick.png",
-	Catalog.ICON_BUG: "res://resources/ui/icons/bug.png",
-	Catalog.ICON_SAW: "res://resources/ui/icons/saw.png",
-	Catalog.ICON_GRAB: "res://resources/ui/icons/grab.png",
-	Catalog.ICON_MOP: "res://resources/ui/icons/mop.png",
-	Catalog.ICON_SWARM: "res://resources/ui/icons/swarm.png",
-	Catalog.ICON_APPLE_TREE: "res://resources/ui/icons/apple_tree.png",
-	Catalog.ICON_TUB: "res://resources/ui/icons/tub.png",
-	Catalog.ICON_ROUND: "res://resources/ui/icons/round.png",
-	Catalog.ICON_DWELL: "res://resources/ui/icons/dwell.png",
-	Catalog.ICON_FANCY: "res://resources/ui/icons/fancy.png",
-	Catalog.ICON_MINE: "res://resources/ui/icons/mine.png",
-	Catalog.ICON_MINE2: "res://resources/ui/icons/mine2.png",
-	Catalog.ICON_FACTORY: "res://resources/ui/icons/factory.png",
-	Catalog.ICON_FACTORY2: "res://resources/ui/icons/factory2.png",
-	Catalog.ICON_THEATRE: "res://resources/ui/icons/theatre.png",
-	Catalog.ICON_MARKET: "res://resources/ui/icons/market.png",
-	Catalog.ICON_FLOWER: "res://resources/ui/icons/flower.png",
-	Catalog.ICON_STATUE: "res://resources/ui/icons/statue.png",
-	Catalog.ICON_WOOD_STATUE: "res://resources/ui/icons/wood_statue.png",
+	Catalog.ICON_AXE: "res://resources/sprites/world/tools/axe/icon.png",
+	Catalog.ICON_HAMMER: "res://resources/sprites/world/tools/hammer/icon.png",
+	Catalog.ICON_SPONGE: "res://resources/sprites/world/tools/sponge/icon.png",
+	Catalog.ICON_PICK: "res://resources/sprites/world/tools/pick/icon.png",
+	Catalog.ICON_BUG: "res://resources/sprites/world/tools/bug/icon.png",
+	Catalog.ICON_SAW: "res://resources/sprites/world/tools/saw/icon.png",
+	Catalog.ICON_GRAB: "res://resources/sprites/world/tools/grab/icon.png",
+	Catalog.ICON_MOP: "res://resources/sprites/world/tools/mop/icon.png",
+	Catalog.ICON_SWARM: "res://resources/sprites/world/tools/swarm/icon.png",
+	Catalog.ICON_APPLE_TREE: "res://resources/structures/icons/apple_tree.png",
+	Catalog.ICON_TUB: "res://resources/structures/icons/tub.png",
+	Catalog.ICON_ROUND: "res://resources/structures/icons/round.png",
+	Catalog.ICON_DWELL: "res://resources/structures/icons/dwell.png",
+	Catalog.ICON_FANCY: "res://resources/structures/icons/fancy.png",
+	Catalog.ICON_MINE: "res://resources/structures/icons/mine.png",
+	Catalog.ICON_MINE2: "res://resources/structures/icons/mine2.png",
+	Catalog.ICON_FACTORY: "res://resources/structures/icons/factory.png",
+	Catalog.ICON_FACTORY2: "res://resources/structures/icons/factory2.png",
+	Catalog.ICON_THEATRE: "res://resources/structures/icons/theatre.png",
+	Catalog.ICON_MARKET: "res://resources/structures/icons/market.png",
+	Catalog.ICON_FLOWER: "res://resources/structures/flower.png",
+	Catalog.ICON_STATUE: "res://resources/structures/icons/statue.png",
+	Catalog.ICON_WOOD_STATUE: "res://resources/structures/icons/wood_statue.png",
 	Catalog.ICON_FIRE: "res://resources/ui/icons/fire.png",
 }
 

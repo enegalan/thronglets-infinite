@@ -124,6 +124,8 @@ func _on_frame_input(event: InputEvent) -> void:
 func sync_focus(delta: float) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	if sim.game_over:
+		if host.world_actor_sync != null:
+			host.world_actor_sync.sync_focus_buildings(false)
 		host.focus_on = false
 		host.focus_hold = 0.0
 		frame_k = 0.0
@@ -184,6 +186,8 @@ func sync_focus(delta: float) -> void:
 		_hide_bubble()
 	if not show:
 		_set_letterbox(false)
+		if host.world_actor_sync != null:
+			host.world_actor_sync.sync_focus_buildings(false)
 		return
 	if part_two_talk:
 		var panel_guide: Control = host.talk_panel_rect
@@ -192,6 +196,8 @@ func sync_focus(delta: float) -> void:
 		_apply_layout_rect(host.gaze_panel, panel_guide)
 		on_layout_console.call()
 		_set_letterbox(true)
+		if host.world_actor_sync != null:
+			host.world_actor_sync.sync_focus_buildings(false)
 		# Kit hide/restore lives in Main._sync_tutorial (tutorial_hid_kit).
 		return
 	_set_letterbox(false)
@@ -247,6 +253,9 @@ func sync_focus(delta: float) -> void:
 	host.focus_cam_node.zoom = Vector2(zoom, zoom)
 	host.focus_cam_node.position = subject.snapped(Vector2(1.0 / zoom, 1.0 / zoom))
 	paint_focus(anchor)
+	var show_buildings: bool = not talk or CinematicTalkSteps.talk_boxes_building_id(event)
+	if host.world_actor_sync != null:
+		host.world_actor_sync.sync_focus_buildings(show_buildings)
 	on_write_focus_draws.call(focus_draws())
 	on_write_focus_shadows.call(shadow_draws)
 	if not talk and frame_k >= 1.0 and sim.tutorial.bubble_icon() >= 0:
@@ -674,19 +683,6 @@ func focus_draws() -> Array:
 		var b_kind = int(b.kind)
 		var draw_at = on_building_draw_at.call(b_kind, p3)
 		if focus_sees(p3, 0.0) or focus_sees(draw_at, 0.0):
-			var bld_frame = on_prop_frame.call(Catalog.icon_for_building(b_kind))
-			var focus_sort_y = NAN
-			if b_kind == Catalog.BLD_MINE or b_kind == Catalog.BLD_MINE2:
-				focus_sort_y = Constants.SORT_Y_BACK
-			on_push_iso.call(
-				draws,
-				draw_at,
-				bld_frame,
-				Color.WHITE,
-				0.0,
-				Catalog.building_sprite_scale(b_kind),
-				focus_sort_y
-			)
 			if b_kind == Catalog.BLD_TUB or b_kind == Catalog.BLD_ROUND:
 				on_push_shadow.call(
 					shadow_draws,

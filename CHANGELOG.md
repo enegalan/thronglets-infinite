@@ -8,6 +8,9 @@
 - The axe no longer leaves a mountain stump. Mountain, rubble and dirt tiles are gone; the pickaxe still breaks rocks, stumps and ore.
 - Rare healing shrines no longer appear on the island.
 - The jackhammer prop is gone.
+- The swarm toolbar icon is the hive.
+- Each tool keeps its world art, toolbar icon and bar animation in `sprites/world/tools/<tool>/`.
+- Buildings draw only from `resources/structures/`, including when held, previewed or shown in the wood frame. Their toolbar icons live there too.
 - Tapping a thronglet keeps the needs card on screen until that thronglet is no longer selected. The card hides while the tutorial hides the HUD, and again on the wipe screen.
 - Tapping a selectable building keeps the sprite colors and only adds the orange outline. A selected thronglet uses that same orange outline.
 - In the tutorial, tapping a thronglet still zooms and follows it once that tap is taught; leaving that focus returns the camera to the tutorial lock. Player zoom and pan stay blocked. Moving a rock waits until the escape step. The gate reveal keeps the camera on the rocks.

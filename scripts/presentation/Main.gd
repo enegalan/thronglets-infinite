@@ -136,6 +136,10 @@ var _focus_monoliths := {}
 var _building_active_sprites := {}
 ## Semi-transparent Sprite2D preview while placing a structure.
 var _place_ghost_sprite: Sprite2D = null
+## Sprite2D for a held or off-island dragged building.
+var _held_building_sprite: Sprite2D = null
+## Focus-hole building Sprite2D instances keyed by building id.
+var _focus_building_sprites := {}
 ## Per-cell terrain texture cache to avoid repeat tile lookups.
 var _cell_tex_cache := {}
 ## Per-cell dirt tint factors synced with throng cleanliness visuals.
@@ -448,7 +452,7 @@ func _ready() -> void:
 	focus_viewport.on_push_throng_shadow = world_actor_sync.push_throng_shadow
 	focus_viewport.on_feature_draw_at = iso_draw.feature_draw_at
 	focus_viewport.on_feature_anim = anim_frames.feature_anim
-	focus_viewport.on_prop_frame = anim_frames.prop_frame
+	focus_viewport.on_prop_frame = Catalog.prop_frame
 	focus_viewport.on_push_iso = iso_draw.push_iso
 	focus_viewport.on_item_draw_at = iso_draw.item_draw_at
 	focus_viewport.on_egg_anim = anim_frames.egg_anim
@@ -806,6 +810,14 @@ func _clear_world_sprite_registry() -> void:
 		if node != null and is_instance_valid(node):
 			node.queue_free()
 	_building_active_sprites.clear()
+	for id in _focus_building_sprites.keys():
+		var focus_bld: Sprite2D = _focus_building_sprites[id]
+		if focus_bld != null and is_instance_valid(focus_bld):
+			focus_bld.queue_free()
+	_focus_building_sprites.clear()
+	if _held_building_sprite != null and is_instance_valid(_held_building_sprite):
+		_held_building_sprite.queue_free()
+	_held_building_sprite = null
 
 
 ## Refresh population, gems, goals, hints, kit bars, and save flash.

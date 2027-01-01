@@ -74,12 +74,37 @@ func write_layer_draws(root: Node2D, bands: Array, cursor_name: String, draws: A
 	root.visible = used > 0
 
 
-## Uploads focus-root multimesh instances.
+## Uploads focus-root multimesh instances and y-sorts building Sprite2D nodes.
 func write_focus_draws(draws: Array) -> void:
 	if host.focus_root == null:
 		return
+	var live: Array = []
+	for id in host._focus_building_sprites.keys():
+		var node: Sprite2D = host._focus_building_sprites[id]
+		if node == null or not is_instance_valid(node) or not node.visible:
+			continue
+		live.append({"sy": float(node.get_meta("sy", node.position.y)), "node": node})
 	host._focus_band_cursor = 0
-	append_container_frame_runs(host.focus_root, host._focus_bands, "_focus_band_cursor", draws)
+	if live.is_empty():
+		append_container_frame_runs(host.focus_root, host._focus_bands, "_focus_band_cursor", draws)
+	else:
+		live.sort_custom(func(a, b): return float(a.sy) < float(b.sy))
+		var cursor := 0
+		for i in live.size():
+			var chunk: Array = []
+			var sy := float(live[i].sy)
+			while cursor < draws.size() and float(draws[cursor].get("sy", draws[cursor].p.y)) <= sy:
+				chunk.append(draws[cursor])
+				cursor += 1
+			append_container_frame_runs(
+				host.focus_root, host._focus_bands, "_focus_band_cursor", chunk
+			)
+			host.focus_root.move_child(live[i].node, host.focus_root.get_child_count() - 1)
+		var rest: Array = []
+		while cursor < draws.size():
+			rest.append(draws[cursor])
+			cursor += 1
+		append_container_frame_runs(host.focus_root, host._focus_bands, "_focus_band_cursor", rest)
 	for j in range(host._focus_band_cursor, host._focus_bands.size()):
 		write_mesh(host._focus_bands[j].multimesh, [])
 		host._focus_bands[j].visible = false
@@ -172,6 +197,26 @@ func paint_props(draws: Array) -> void:
 						host._place_ghost_sprite.get_meta("sy", host._place_ghost_sprite.position.y)
 					),
 					"node": host._place_ghost_sprite,
+				}
+			)
+		)
+	if (
+		host._held_building_sprite != null
+		and is_instance_valid(host._held_building_sprite)
+		and bool(host._held_building_sprite.get_meta("seen", false))
+	):
+		host._held_building_sprite.set_meta("seen", false)
+		(
+			live
+			. append(
+				{
+					"sy":
+					float(
+						host._held_building_sprite.get_meta(
+							"sy", host._held_building_sprite.position.y
+						)
+					),
+					"node": host._held_building_sprite,
 				}
 			)
 		)

@@ -72,24 +72,24 @@ func tool_anim_icon_path(tool_id: int, frame_i: int) -> String:
 	var name := ""
 	match tool_id:
 		Catalog.TOOL_AXE:
-			name = "axe"
+			name = "axe/bar"
 		Catalog.TOOL_HAMMER:
-			name = "hammer"
+			name = "hammer/bar"
 		Catalog.TOOL_PICK:
-			name = "pick"
+			name = "pick/bar"
 		Catalog.TOOL_SAW:
-			name = "saw" if saw_cut_t >= 0.0 else "saw_run"
+			name = "saw/bar" if saw_cut_t >= 0.0 else "saw/bar_run"
 		Catalog.TOOL_MOP:
-			name = "mop"
+			name = "mop/bar"
 		Catalog.TOOL_BUG:
-			name = "bug"
+			name = "bug/bar"
 		Catalog.TOOL_SWARM:
-			name = "swarm"
+			name = "swarm/bar"
 		Catalog.TOOL_GRAB:
-			name = "hand"
+			name = "hand/bar"
 		_:
 			return ""
-	return "res://resources/ui/icons/tool_anim/%s/%02d.png" % [name, clampi(frame_i, 0, 3)]
+	return "res://resources/sprites/world/tools/%s/%02d.png" % [name, clampi(frame_i, 0, 3)]
 
 
 ## World-cell frame for the tool strip, or -1 when idle/static.
