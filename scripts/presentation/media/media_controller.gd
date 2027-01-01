@@ -725,6 +725,9 @@ func play_video(base: String, from_title: bool, from_library: bool = false) -> b
 	if sting != null:
 		var tween2: Tween = create_tween()
 		tween2.tween_property(sting, "volume_db", Constants.SILENT_DB, Constants.DUCK_FADE_T)
+	if code_loop != null:
+		var tween3: Tween = create_tween()
+		tween3.tween_property(code_loop, "volume_db", Constants.SILENT_DB, Constants.DUCK_FADE_T)
 	video_player.play()
 	video_played[base] = true
 	video_from_title = from_title
@@ -756,6 +759,10 @@ func _on_video_finished() -> void:
 			tween2.tween_property(
 				sting, "volume_db", Constants.STING_RESTORE_DB, Constants.RESTORE_FADE_T
 			)
+		if code_loop != null:
+			var mdb := linear_to_db(music_vol) if music_vol > 0.0 else Constants.SILENT_DB
+			var tween3: Tween = create_tween()
+			tween3.tween_property(code_loop, "volume_db", mdb, Constants.RESTORE_FADE_T)
 	if boot == "logo":
 		video_player.volume_db = 0.0
 		if on_begin_dos.is_valid():

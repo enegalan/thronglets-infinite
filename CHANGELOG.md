@@ -19,6 +19,7 @@
 - Leaving a talk restores the ambient of the current spot, and going to the title from a talk lets the title theme start.
 - Pausing holds a queued tool strike until play resumes. Leaving to the title drops that strike.
 - Zooming during a cutscene no longer brings field music back over the video.
+- Playing a video while the dialogue console is open fades the code-layer loop, then restores it when the clip ends.
 - The hammer shows its radius only while aiming at an ore pile. Taking it out no longer draws an area around rocks, stumps, or buildings.
 
 ### 2026-12-31
