@@ -4,6 +4,7 @@
 
 ### 2027-01-01
 
+- The desktop window uses the thronglet app icon.
 - The market talk wood frame paints the land around the stall wherever it stands, including ground that sits on a neighbouring chunk.
 - Picture-panel talks such as the grabber unlock keep that panel even before part two, so the console no longer shows the editor hammer and radius arrows.
 - Dragging a thronglet waits until the intro tutorial is over. Tapping still works once that tap is taught.
