@@ -153,6 +153,12 @@ const PROBE_DISCOVERIES_SEED := 4242
 ## Fixed world / RNG seed so the tool-hit probe is reproducible.
 const PROBE_TOOL_HIT_SEED := 4243
 
+## Fixed world / RNG seed so the audio-mix probe is reproducible.
+const PROBE_AUDIO_MIX_SEED := 4243
+
+## Fixed world / RNG seed so the tool-strike audio probe is reproducible.
+const PROBE_TOOL_STRIKE_AUDIO_SEED := 4243
+
 ## Fixed world / RNG seed so the probe is reproducible.
 const PROBE_VISIT_CAPACITY_SEED := 4242
 

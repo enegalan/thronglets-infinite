@@ -569,7 +569,7 @@ func _wood_talk(event: String) -> bool:
 		return true
 	if CinematicTalkSteps.talk_uses_panel_id(event):
 		return false
-	return not ThrongletSimServer.part_two
+	return true
 
 
 ## Shows or hides the tap arrow and plays the prompt cue once per wait.

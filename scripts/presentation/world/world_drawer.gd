@@ -85,8 +85,9 @@ func write_focus_draws(draws: Array) -> void:
 			continue
 		live.append({"sy": float(node.get_meta("sy", node.position.y)), "node": node})
 	host._focus_band_cursor = 0
+	var order: Array = []
 	if live.is_empty():
-		append_container_frame_runs(host.focus_root, host._focus_bands, "_focus_band_cursor", draws)
+		_append_focus_runs(order, draws)
 	else:
 		live.sort_custom(func(a, b): return float(a.sy) < float(b.sy))
 		var cursor := 0
@@ -96,18 +97,27 @@ func write_focus_draws(draws: Array) -> void:
 			while cursor < draws.size() and float(draws[cursor].get("sy", draws[cursor].p.y)) <= sy:
 				chunk.append(draws[cursor])
 				cursor += 1
-			append_container_frame_runs(
-				host.focus_root, host._focus_bands, "_focus_band_cursor", chunk
-			)
-			host.focus_root.move_child(live[i].node, host.focus_root.get_child_count() - 1)
+			_append_focus_runs(order, chunk)
+			order.append(live[i].node)
 		var rest: Array = []
 		while cursor < draws.size():
 			rest.append(draws[cursor])
 			cursor += 1
-		append_container_frame_runs(host.focus_root, host._focus_bands, "_focus_band_cursor", rest)
+		_append_focus_runs(order, rest)
 	for j in range(host._focus_band_cursor, host._focus_bands.size()):
 		write_mesh(host._focus_bands[j].multimesh, [])
 		host._focus_bands[j].visible = false
+	for i in order.size():
+		if host.focus_root.get_child(i) != order[i]:
+			host.focus_root.move_child(order[i], i)
+
+
+## Emits focus-root band runs and appends the reused bands to [param order].
+func _append_focus_runs(order: Array, draws: Array) -> void:
+	var before := int(host._focus_band_cursor)
+	append_container_frame_runs(host.focus_root, host._focus_bands, "_focus_band_cursor", draws)
+	for i in range(before, int(host._focus_band_cursor)):
+		order.append(host._focus_bands[i])
 
 
 ## Groups draws by icon into container band runs.
@@ -378,6 +388,4 @@ func bind_band_frame(band: MultiMeshInstance2D, frame: int) -> void:
 		band.set_meta("own_mat", mat)
 	mat.set_shader_parameter("h_frames", 1)
 	mat.set_shader_parameter("v_frames", 1)
-	var dirt := cell_dirt(frame)
-	if dirt != null:
-		mat.set_shader_parameter("dirt_tex", dirt)
+	mat.set_shader_parameter("dirt_tex", cell_dirt(frame))

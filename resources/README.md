@@ -36,7 +36,7 @@ Every asset the game loads at runtime. Copy new art and sound here from `referen
 
 ## World sprites
 
-Every image in `sprites/world/` is a 128×128 PNG drawn bottom-centered. Thronglet frames that can look dirty keep a dirt mask next to them as `<name>_dirt.png` (for example `thronglet/sing_b/00.png` and `00_dirt.png`). Props, tools, effects and shadows have no dirt mask.
+World sprites drawn on the island (`thronglet/`, prop `small.png` / `big.png`, tool `small.png` / `use/` / `run/`, `fx/`, `shadows/`) are 128×128 PNGs drawn bottom-centered. Toolbar pictures under `tools/<tool>/` (`icon.png`, `icon_small.png`, `bar/`) keep their own small sizes; `hammer/icon_small.png` is 16×16. Thronglet frames that can look dirty keep a dirt mask next to them as `<name>_dirt.png` (for example `thronglet/sing_b/00.png` and `00_dirt.png`). Props, tools, effects and shadows have no dirt mask.
 
 - `thronglet/<clip>/`: one folder per thronglet animation.
 - `props/<prop>/`: `small.png` (carried or held), `big.png` (placed in the world) and any extra frames, such as `apple/bitten/` or `egg/hatch/`. Buildings are not stored here.

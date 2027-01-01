@@ -16,6 +16,9 @@
 - Hammer, axe, pickaxe, and chainsaw play their hit clip when the strike sprite reaches the bottom.
 - Hammer and pickaxe hit the drawn rock or stump sprite, so aiming at the prop starts the strike and plays the clip.
 - Hammer and pickaxe only break the visible prop pixels, so empty space around a stump or rock no longer smashes a distant target outside the tool area.
+- Leaving a talk restores the ambient of the current spot, and going to the title from a talk lets the title theme start.
+- Pausing holds a queued tool strike until play resumes. Leaving to the title drops that strike.
+- Zooming during a cutscene no longer brings field music back over the video.
 - The hammer shows its radius only while aiming at an ore pile. Taking it out no longer draws an area around rocks, stumps, or buildings.
 
 ### 2026-12-31

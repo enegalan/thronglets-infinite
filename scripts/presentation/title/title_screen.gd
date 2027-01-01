@@ -97,9 +97,13 @@ func setup(
 func show_title() -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	sim.player_tools.cancel_hold()
+	if host.tool_controller != null:
+		host.tool_controller.cancel_pending_strike()
 	host.in_title = true
 	host._set_hud_shown(false)
 	sim.paused = true
+	if media != null:
+		media.stop_code_layer()
 	host.market_open = false
 	if on_cancel_kit_drag.is_valid():
 		on_cancel_kit_drag.call()

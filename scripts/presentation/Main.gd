@@ -1315,6 +1315,7 @@ func _advance_sign() -> void:
 func _enter_game() -> void:
 	in_title = false
 	title.title_root.visible = false
+	tool_controller.cancel_pending_strike()
 	ThrongletSimServer.paused = false
 	prefs.apply_show_fps()
 	_set_hud_shown(true)

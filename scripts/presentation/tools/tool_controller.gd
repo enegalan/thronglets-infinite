@@ -196,6 +196,8 @@ func _saw_frame_index(anim_time: float) -> int:
 ## Advances pick raise/swing and saw cut / smoke state.
 func tick_tool_anims(delta: float) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
+	if sim.paused:
+		return
 	if strike_hold_t >= 0.0:
 		strike_hold_t += delta
 		if strike_hold_t >= Constants.TOOL_STRIKE_HOLD_SEC:
@@ -231,6 +233,15 @@ func _arm_strike(tool_id: int, x: float, y: float) -> void:
 	pending_strike_y = y
 
 
+## Drops a queued strike and its swing so it cannot land in a later session.
+func cancel_pending_strike() -> void:
+	pending_strike_tool = -1
+	pick_swing_t = -1.0
+	saw_cut_t = -1.0
+	strike_hold_t = -1.0
+	strike_hold_tool = -1
+
+
 ## Fires the pending hit once the strip is on the bottom frame.
 func _try_land_strike() -> void:
 	if pending_strike_tool < 0:
@@ -247,6 +258,8 @@ func _land_pending_strike() -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	if sim.frozen:
 		pending_strike_tool = -1
+		return
+	if sim.paused:
 		return
 	var landed := pending_strike_tool
 	sim.player_tools.use_tool(landed, pending_strike_x, pending_strike_y)

@@ -1170,6 +1170,7 @@ func stop_code_layer() -> void:
 		code_loop.stop()
 	play_file("code_layer_out_a.ogg", false)
 	music_mode = ""
+	spot_mode = ""
 
 
 ## Random bird one-shots in field mode.
@@ -1208,7 +1209,6 @@ func _apply_world_volumes() -> void:
 		fire_loop.volume_db = sdb
 	if camera_loop != null:
 		camera_loop.volume_db = sdb
-	_apply_music_volume()
 
 
 ## Applies sfx and music linear volumes to players.

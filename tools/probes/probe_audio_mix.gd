@@ -1,5 +1,5 @@
 extends SceneTree
-## Campaign mix census: beds, colony SFX rate, and hammer vs Master peak.
+## Seeded colony mix census: beds, colony SFX rate, and hammer vs Master peak.
 ## Run: godot --path . -s res://tools/probes/probe_audio_mix.gd
 
 ## Count of failed assertions this run.
@@ -57,23 +57,47 @@ func _peak_while(secs: float) -> float:
 	return peak
 
 
-## Counts colony one-shots and pool occupancy on the live campaign.
+## Counts colony one-shots and pool occupancy on a seeded colony fixture.
 func _run() -> void:
 	var sim: Node = root.get_node("ThrongletSimServer")
 	sim.testing = true
+	sim.world_seed = Constants.PROBE_AUDIO_MIX_SEED
+	seed(Constants.PROBE_AUDIO_MIX_SEED)
 	var main: Node = load("res://scenes/main/Main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
 	await process_frame
-	sim.save_path = sim.save_system.slot_path(0)
-	_check(sim.save_system.load_game(), "campaign slot 0 loads")
-	main.prefs.load_prefs()
-	main.prefs.apply_all()
+	sim.world_entities._bootstrap_new()
+	if sim.tutorial.active():
+		sim.tutorial.finish()
+	sim.modal = {}
+	sim.talk_pending = {}
+	sim.gaze_queue.clear()
+	sim.frozen = false
+	if sim.dev != null:
+		sim.dev.harness.debug_spawn(8, Constants.ISLAND_POS)
+	_check(sim.living > 0, "seeded colony has living thronglets")
+	for n in 6:
+		sim.world_entities._add_item(
+			Catalog.ITEM_APPLE, Constants.ISLAND_MID + float(n) * 8.0, Constants.ISLAND_MID, 0
+		)
+	for i in sim.slot_count:
+		if sim.state[i] == Catalog.ST_LIVING:
+			sim.fed[i] = 20.0
+	main.media.sfx_vol = 1.0
+	main.media.music_vol = 1.0
+	main.media.apply_volumes()
 	main._reset_world_paint()
 	main._reset_camera()
 	main._enter_game()
 	await process_frame
 	await process_frame
+	var settle_until := Time.get_ticks_msec() + 3000
+	while Time.get_ticks_msec() < settle_until:
+		await process_frame
+	sim.modal = {}
+	sim.talk_pending = {}
+	sim.gaze_queue.clear()
 
 	print(
 		(

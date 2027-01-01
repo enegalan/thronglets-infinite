@@ -8,6 +8,8 @@ const GoalBook := preload("res://scripts/data/dialogue/goal_book.gd")
 var sim
 ## Cached opaque pixel bounds keyed by image path, or "fire" for the flame union.
 var _opaque_boxes := {}
+## Cached source images keyed by image path, used for opaque-pixel hit tests.
+var _opaque_images := {}
 
 
 ## Stores the simulation server used for dialogue side effects.
@@ -2074,15 +2076,27 @@ func _prop_draw_foot(feat: Dictionary) -> Vector2:
 	)
 
 
+## Source image of [param path], cached after the first load.
+func _image_of(path: String) -> Image:
+	if _opaque_images.has(path):
+		return _opaque_images[path]
+	var img: Image = null
+	if path != "":
+		var loaded := Image.load_from_file(ProjectSettings.globalize_path(path))
+		if loaded != null and not loaded.is_empty():
+			img = loaded
+	_opaque_images[path] = img
+	return img
+
+
 ## Opaque pixel box of [param path], cached after the first load.
 func _image_opaque_box(path: String) -> Rect2i:
 	if _opaque_boxes.has(path):
 		return _opaque_boxes[path]
 	var box := Rect2i()
-	if path != "":
-		var img := Image.load_from_file(ProjectSettings.globalize_path(path))
-		if img != null and not img.is_empty():
-			box = _opaque_box_of(img)
+	var img := _image_of(path)
+	if img != null:
+		box = _opaque_box_of(img)
 	_opaque_boxes[path] = box
 	return box
 
@@ -2159,7 +2173,48 @@ func _prop_sprite_covers(x: float, y: float, feat: Dictionary) -> bool:
 		float(box.size.x) * scale,
 		float(box.size.y) * scale
 	)
-	return sprite.intersects(body)
+	if not sprite.intersects(body):
+		return false
+	return _prop_pixel_covers(body, feat, scale, foot)
+
+
+## True when an opaque sprite pixel of [param feat] sits under the cursor tip box.
+func _prop_pixel_covers(body: Rect2, feat: Dictionary, scale: float, foot: Vector2) -> bool:
+	var kind = int(feat.kind)
+	if kind == Catalog.FEAT_FIRE:
+		for k in AssetFrames.FIRE_N:
+			if _image_pixel_covers(
+				body, WorldFrameTable.shared().path_of(AssetFrames.FIRE + k), scale, foot
+			):
+				return true
+		return false
+	var ore = int(feat.get("ore", 0))
+	var frame := _prop_draw_frame(kind, ore)
+	return _image_pixel_covers(body, WorldFrameTable.shared().path_of(frame), scale, foot)
+
+
+## True when [param path] has an opaque pixel under [param body] on the drawn sprite.
+func _image_pixel_covers(body: Rect2, path: String, scale: float, foot: Vector2) -> bool:
+	var img := _image_of(path)
+	if img == null:
+		return false
+	var size_px = Constants.WORLD_CELL * scale
+	var base = _iso_of(foot.x, foot.y)
+	var left: float = float(base.x) - size_px * 0.5
+	var top: float = float(base.y) - size_px
+	var x0 := int(floor(body.position.x))
+	var y0 := int(floor(body.position.y))
+	var x1 := int(ceil(body.end.x))
+	var y1 := int(ceil(body.end.y))
+	for iy in range(y0, y1):
+		for ix in range(x0, x1):
+			var px := int(floor((float(ix) + 0.5 - left) / scale))
+			var py := int(floor((float(iy) + 0.5 - top) / scale))
+			if px < 0 or py < 0 or px >= img.get_width() or py >= img.get_height():
+				continue
+			if img.get_pixel(px, py).a >= Constants.PROP_HIT_ALPHA:
+				return true
+	return false
 
 
 ## Picks the highest non-tree feature whose drawn sprite covers the cursor.

@@ -1,5 +1,5 @@
 extends SceneTree
-## Live-path hammer/pick/axe hold: charge, strike frame, Master peak, kit hit-test.
+## Seeded sandbox hammer/pick/axe hold: charge, strike frame, Master peak, kit hit-test.
 ## Run: godot --path . -s res://tools/probes/probe_tool_strike_audio.gd
 
 ## Count of failed assertions this run.
@@ -202,37 +202,6 @@ func _align(main: Node, world: Vector2) -> void:
 			return
 
 
-## Prints save unlocks without writing the file.
-func _dump_save(path: String) -> void:
-	if not FileAccess.file_exists(path):
-		print("SAVE missing %s" % path)
-		return
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		print("SAVE unreadable %s" % path)
-		return
-	var data = file.get_var(true)
-	file.close()
-	if typeof(data) != TYPE_DICTIONARY:
-		print("SAVE not a dict %s" % path)
-		return
-	var unlocks: Dictionary = data.get("unlocks", {})
-	print(
-		(
-			"SAVE %s sandbox=%s part_two=%s hammer=%s pickaxe=%s axe=%s chainsaw=%s"
-			% [
-				path,
-				str(data.get("sandbox_mode", false)),
-				str(data.get("part_two", false)),
-				str(unlocks.get("hammer", false)),
-				str(unlocks.get("pickaxe", false)),
-				str(unlocks.get("axe", false)),
-				str(unlocks.get("chainsaw", false)),
-			]
-		)
-	)
-
-
 ## Holds [param tool_id] on [param aim] and reports charge, hit clip, and Master peak.
 func _hold(main: Node, tool_id: int, aim: Vector2, sfx_key: String) -> Dictionary:
 	await _align(main, aim)
@@ -269,21 +238,28 @@ func _hold(main: Node, tool_id: int, aim: Vector2, sfx_key: String) -> Dictionar
 	}
 
 
-## Campaign slot hold with kit open: clip decode, kit hit-test, and Master peak on hit.
+## Seeded sandbox hold with kit open: clip decode, kit hit-test, and Master peak on hit.
 func _run() -> void:
-	_dump_save("user://thronglets_slot_0.save")
-	_dump_save("user://thronglets_sandbox.save")
-
 	var sim: Node = root.get_node("ThrongletSimServer")
 	sim.testing = true
+	sim.world_seed = Constants.PROBE_TOOL_STRIKE_AUDIO_SEED
+	seed(Constants.PROBE_TOOL_STRIKE_AUDIO_SEED)
 	var main: Node = load("res://scenes/main/Main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
 	await process_frame
-	sim.save_path = sim.save_system.slot_path(0)
-	_check(sim.save_system.load_game(), "campaign slot 0 loads")
-	main.prefs.load_prefs()
-	main.prefs.apply_all()
+	sim.world_entities._bootstrap_sandbox(Constants.SANDBOX_DEFAULT_TIER)
+	sim.unlocks["hammer"] = true
+	sim.unlocks["pickaxe"] = false
+	sim.unlocks["axe"] = true
+	sim.unlocks["chainsaw"] = false
+	sim.modal = {}
+	sim.talk_pending = {}
+	sim.gaze_queue.clear()
+	sim.frozen = false
+	main.media.sfx_vol = 1.0
+	main.media.music_vol = 1.0
+	main.media.apply_volumes()
 	main._reset_world_paint()
 	main._reset_camera()
 	main._enter_game()
@@ -291,9 +267,20 @@ func _run() -> void:
 	main.kit_toolbar.set_open(true)
 	main.kit_toolbar.rebuild_bars()
 	await process_frame
+	var mid := Vector2(Constants.ISLAND_MID, Constants.ISLAND_MID)
+	_check(sim.player_tools.sandbox_place_prop("rock", mid.x, mid.y), "sandbox places a rock")
+	_check(
+		sim.player_tools.sandbox_place_prop("rock", mid.x + 64.0, mid.y),
+		"sandbox places a second rock"
+	)
+	_check(
+		sim.player_tools.sandbox_place_prop("tree", mid.x + 48.0, mid.y + 32.0),
+		"sandbox places a tree"
+	)
+	await process_frame
 	print(
 		(
-			"CAMPAIGN tutorial=%s rocks=%s trees=%s pick_r=%.1f"
+			"FIXTURE tutorial=%s rocks=%s trees=%s pick_r=%.1f"
 			% [
 				str(sim.tutorial.active()),
 				str(_count_feat(sim, Catalog.FEAT_ROCK)),
@@ -342,8 +329,8 @@ func _run() -> void:
 
 	var rock := _feat(sim, Catalog.FEAT_ROCK)
 	var tree := _feat(sim, Catalog.FEAT_TREE)
-	_check(not rock.is_empty(), "campaign rock is live")
-	_check(not tree.is_empty(), "campaign tree is live")
+	_check(not rock.is_empty(), "fixture rock is live")
+	_check(not tree.is_empty(), "fixture tree is live")
 	var rock_aim := Vector2.ZERO
 	var tree_aim := Vector2.ZERO
 	if not rock.is_empty():
@@ -417,12 +404,12 @@ func _run() -> void:
 				]
 			)
 		)
-		_check(float(axe_hold.max_charge) >= 0.9, "axe charges on the campaign tree")
+		_check(float(axe_hold.max_charge) >= 0.9, "axe charges on the fixture tree")
 		_check(
 			int(tree.get("kind", -1)) == Catalog.FEAT_STUMP,
-			"axe turns the campaign tree into a stump"
+			"axe turns the fixture tree into a stump"
 		)
-		_check(bool(axe_hold.played), "axe clip plays on the campaign tree")
+		_check(bool(axe_hold.played), "axe clip plays on the fixture tree")
 
 	if not tree.is_empty() and int(tree.get("kind", -1)) == Catalog.FEAT_STUMP:
 		var stump_aim := _prop_visual_aim(main, sim, tree)
@@ -447,7 +434,7 @@ func _run() -> void:
 
 	sim.unlocks["pickaxe"] = true
 	var rock2 := _feat(sim, Catalog.FEAT_ROCK)
-	_check(not rock2.is_empty(), "campaign still has a rock for the pick")
+	_check(not rock2.is_empty(), "fixture still has a rock for the pick")
 	if not rock2.is_empty():
 		var pick_aim := _prop_visual_aim(main, sim, rock2)
 		var pick_hold: Dictionary = await _hold(main, Catalog.TOOL_PICK, pick_aim, "pick")
