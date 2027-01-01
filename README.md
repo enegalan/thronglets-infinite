@@ -31,12 +31,12 @@ Needs **Godot 4.7**.
 Clone the project
 
 ```bash
-  git clone https://github.com/enegalan/thronglets-infinite
+git clone https://github.com/enegalan/thronglets-infinite
 ```
 
 Go to the game directory
 ```bash
-  cd thronglets-infinite
+cd thronglets-infinite
 ```
 
 Open the game in Godot Editor
