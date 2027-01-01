@@ -589,10 +589,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			):
 				video_lib.close()
 			elif game_flow.is_pause_open():
-				media.play("ui")
+				media.play("ui_slide")
 				game_flow.close_slots()
 			elif not sim.frozen:
-				media.play("ui")
+				media.play("ui_slide")
 				game_flow.open_menu()
 		else:
 			kit_toolbar.hotkey(event.keycode)
@@ -654,6 +654,7 @@ func _process(delta: float) -> void:
 	media.sync_music(in_title, "field")
 	media.tick_birds(delta)
 	if in_title:
+		media.sync_world_loops(false, false)
 		title.tick(delta)
 		placement_overlay.sync_place_mark()
 		placement_overlay.hide_hitboxes()
@@ -678,6 +679,7 @@ func _process(delta: float) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	game_flow.sync_game_over()
 	if sim.game_over:
+		media.sync_world_loops(not sim.fires.is_empty(), false)
 		if selected >= 0 or selected_bld >= 0 or market_open:
 			tool_controller.clear_selection()
 		world_marks_ui.sync_need_bars()
@@ -694,6 +696,7 @@ func _process(delta: float) -> void:
 	var _focus := get_viewport().gui_get_focus_owner()
 	var _typing := _focus is LineEdit or _focus is TextEdit
 	cam_rig.move(delta, _typing, false)
+	media.sync_world_loops(not sim.fires.is_empty(), cam_rig.panning)
 	media.sync_zoom_audio(cam_rig.zoom_level)
 	# Follow selected thronglet continuously until clicked elsewhere.
 	# Tutorial lock still allows this follow; player pan/zoom stay blocked.
@@ -1001,6 +1004,7 @@ func _market_offer_row(key: String, sim: ThrongletSim) -> Control:
 	slot.pressed.connect(
 		func():
 			if ThrongletSimServer.player_tools.buy(buy_key):
+				media.play("buy")
 				tool_controller.clear_selection()
 				_sync_market()
 	)

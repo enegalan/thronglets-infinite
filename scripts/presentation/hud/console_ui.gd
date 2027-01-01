@@ -224,7 +224,10 @@ func sync_gaze() -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	if sim.game_over or sim.modal.is_empty():
 		if host.shown_event != "":
-			host.media.play("dialogue_out")
+			if not _wood_talk(str(host.shown_event)):
+				host.media.play("dialogue_out")
+			host.media.play("bubble_close")
+		_sync_code_layer(false)
 		host.gaze_panel.visible = false
 		host.shown_event = ""
 		host.shown_seq = 0
@@ -242,6 +245,7 @@ func sync_gaze() -> void:
 	var console_on := bool(sim.modal.get("console_on", false))
 	var panel_on := bool(sim.modal.get("panel_on", false))
 	if scene_on and not console_on and not panel_on:
+		_sync_code_layer(false)
 		host.gaze_panel.visible = false
 		if host.gaze_log != null:
 			host.gaze_log.visible = false
@@ -254,12 +258,16 @@ func sync_gaze() -> void:
 	if event != host.shown_event or seq != host.shown_seq:
 		if event != host.shown_event:
 			if host.shown_event != "":
-				host.media.play("dialogue_out")
-			host.media.play("dialogue_in")
+				if not _wood_talk(str(host.shown_event)):
+					host.media.play("dialogue_out")
+				host.media.play("bubble_close")
+			if not _wood_talk(event):
+				host.media.play("dialogue_in")
 			if host.story_panel != null:
 				host.story_panel.sticky = {}
 		else:
 			host.media.play("console")
+			host.media.play("bubble_next")
 		var session := {
 			"tree": str(sim.modal.get("tree", "")),
 			"node": str(sim.modal.get("node", "")),
@@ -388,6 +396,7 @@ func sync_gaze() -> void:
 		host.gaze_log.visible = show_console
 	if host.gaze_box != null and not show_console:
 		host.gaze_box.visible = false
+	_sync_code_layer(show_console)
 	if host.console_line != "" and host.gaze_text.get_line_count() > 0:
 		host.gaze_text.scroll_to_line(host.gaze_text.get_line_count() - 1)
 
@@ -542,6 +551,27 @@ func _ensure_tap_arrow() -> void:
 		tap_arrow.visible = false
 
 
+## Starts or stops the code-layer bed with the dialogue console.
+func _sync_code_layer(wanted: bool) -> void:
+	if host.media == null:
+		return
+	if wanted:
+		host.media.start_code_layer()
+	else:
+		host.media.stop_code_layer()
+
+
+## True when [param event] uses the wood dialogue frame instead of the picture panel.
+func _wood_talk(event: String) -> bool:
+	if event == "":
+		return false
+	if CinematicTalkSteps.talk_boxes_building_id(event):
+		return true
+	if CinematicTalkSteps.talk_uses_panel_id(event):
+		return false
+	return not ThrongletSimServer.part_two
+
+
 ## Shows or hides the tap arrow and plays the prompt cue once per wait.
 func _set_tap_prompt(on: bool) -> void:
 	_ensure_tap_arrow()
@@ -563,11 +593,11 @@ func layout_console() -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	var event_now := str(sim.modal.get("event", ""))
 	var panel_on := bool(sim.modal.get("panel_on", false))
-	var wood_talk: bool = not sim.part_two or CinematicTalkSteps.talk_boxes_building_id(event_now)
 	var scene_talk := bool(sim.modal.get("scene", false))
 	var panel_talk: bool = (
 		panel_on or (not scene_talk and CinematicTalkSteps.talk_uses_panel_id(event_now))
 	)
+	var wood_talk: bool = not sim.part_two or CinematicTalkSteps.talk_boxes_building_id(event_now)
 	var part_two: bool = sim.part_two and not wood_talk and not sim.modal.is_empty()
 	var kind := "panel" if part_two else "split"
 	if host.story_panel != null:

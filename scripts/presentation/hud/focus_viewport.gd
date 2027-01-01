@@ -14,6 +14,8 @@ var host: Node2D
 var cam_rig: CameraRig
 ## Wood frame grow progress: 0 hidden, 1 full size (FrameMorph).
 var frame_k := 0.0
+## True while the wood dialogue window is wanted, so in/out cues fire once per edge.
+var _wood_sfx_on := false
 ## Tappable tutorial speech bubble over the subject, inside the wood frame.
 var bubble: PanelContainer
 ## Icon glyph inside [member bubble].
@@ -22,6 +24,8 @@ var bubble_glyph: TextureRect
 var bubble_t := -1.0
 ## Icon [member bubble_glyph] shows, or -1.
 var bubble_icon := -1
+## True after the current tutorial bubble has played its open clip.
+var _bubble_sfx_on := false
 ## Sign slide clock (s); -1 while fully hidden. Caps at Constants.SIGN_SLIDE_T while shown.
 var sign_t := -1.0
 ## True while the plank is sliding down off-screen after the last sign.
@@ -107,7 +111,7 @@ func _on_frame_input(event: InputEvent) -> void:
 	if wait == "bubble":
 		if bubble_t >= Constants.BUBBLE_DELAY + Constants.BUBBLE_FLAT_T:
 			host.focus_dim.accept_event()
-			sim.tutorial.tap_bubble()
+			_tap_tutorial_bubble()
 		return
 	if sim.tutorial.waits_tap():
 		host.focus_dim.accept_event()
@@ -124,8 +128,7 @@ func _on_frame_input(event: InputEvent) -> void:
 func sync_focus(delta: float) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	if sim.game_over:
-		if host.world_actor_sync != null:
-			host.world_actor_sync.sync_focus_buildings(false)
+		_sync_wood_sfx(false)
 		host.focus_on = false
 		host.focus_hold = 0.0
 		frame_k = 0.0
@@ -162,6 +165,7 @@ func sync_focus(delta: float) -> void:
 	)
 	if framed and frame_k <= 0.0 and sim.glitch_t > 0.0 and not scene_on:
 		framed = false
+	_sync_wood_sfx(framed or (talk and wood_talk and not scene_intro))
 	var grow_t := Constants.TIME
 	if scene_on:
 		grow_t = CinematicLabTune.frame_dur(event)
@@ -277,6 +281,7 @@ func build_bubble(parent: Control, on_tap: Callable) -> void:
 				or (touch != null and touch.pressed)
 			):
 				bubble.accept_event()
+				_play_ui("bubble_next")
 				on_tap.call()
 	)
 
@@ -293,6 +298,7 @@ func _sync_bubble(delta: float, hole: Rect2, zoom: float) -> void:
 		bubble_icon = icon
 		bubble_glyph.texture = host.world_marks_ui.bark_icon(icon)
 		bubble_t = 0.0
+		_bubble_sfx_on = false
 	bubble_t += delta
 	if bubble_t < Constants.BUBBLE_DELAY:
 		bubble.visible = false
@@ -314,14 +320,41 @@ func _sync_bubble(delta: float, hole: Rect2, zoom: float) -> void:
 		return
 	bubble.mouse_filter = Control.MOUSE_FILTER_STOP if opened else Control.MOUSE_FILTER_IGNORE
 	bubble.visible = true
+	if not _bubble_sfx_on:
+		_bubble_sfx_on = true
+		_play_ui("talk")
 
 
 ## Hides the tutorial bubble and resets its pop-in.
 func _hide_bubble() -> void:
 	bubble_t = -1.0
 	bubble_icon = -1
+	_bubble_sfx_on = false
 	if bubble != null:
 		bubble.visible = false
+
+
+## Plays a one-shot HUD clip when the media controller is bound.
+func _play_ui(name: String) -> void:
+	if host == null or host.media == null:
+		return
+	host.media.play(name)
+
+
+## Advances a tutorial bubble step and plays the tap clip.
+func _tap_tutorial_bubble() -> void:
+	_play_ui("bubble_next")
+	ThrongletSimServer.tutorial.tap_bubble()
+
+
+## Plays the wood-frame in/out clips when the window starts to appear or leave.
+func _sync_wood_sfx(wanted: bool) -> void:
+	if wanted == _wood_sfx_on:
+		return
+	_wood_sfx_on = wanted
+	if host.media == null:
+		return
+	host.media.play("dialogue_in" if wanted else "dialogue_out")
 
 
 ## True while the egg or tutorial wood frame is on screen, growing or shrinking.
@@ -396,8 +429,10 @@ func _sync_sign(talk: bool, delta: float) -> void:
 			var leave_k := clampf(sign_t / Constants.SIGN_SLIDE_T, 0.0, 1.0)
 			sign_leaving = false
 			sign_t = (1.0 - leave_k) * Constants.SIGN_SLIDE_T
+			_play_ui("ui_slide")
 		elif sign_t < 0.0:
 			sign_t = 0.0
+			_play_ui("ui_slide")
 		button.text = text
 		sign_t = minf(sign_t + delta, Constants.SIGN_SLIDE_T)
 		_place_sign(button, (1.0 - _sign_ease(sign_t)) * rise)
@@ -413,6 +448,7 @@ func _sync_sign(talk: bool, delta: float) -> void:
 		sign_leaving = true
 		var enter_k := clampf(sign_t / Constants.SIGN_SLIDE_T, 0.0, 1.0)
 		sign_t = (1.0 - enter_k) * Constants.SIGN_SLIDE_T
+		_play_ui("ui_slide")
 	sign_t += delta
 	var leave_ease := _sign_ease(sign_t)
 	_place_sign(button, leave_ease * rise)

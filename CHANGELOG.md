@@ -2,7 +2,18 @@
 
 ## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v4.7.5...HEAD)
 
+### 2027-01-01
+
+- The camera whoosh plays while WASD or a mouse drag actually moves the view.
+- Wood signs play a slide clip when they rise and when they leave. The tutorial speech bubble plays its open clip, and tapping it plays the advance clip.
+- The hello talk plays the talk-open clip only.
+- Opening the dialogue console plays the code-layer sting and loop; closing it plays the exit sting.
+
 ### 2026-12-31
+
+- Unused kit, market, glitch, talk, unlock, fire, camera, DOS and UI sounds now play at those moments.
+- The wood dialogue frame plays its in and out clips when it opens and closes.
+- Grabbing a rock plays a lift clip, and the rock plays a drop clip when it lands.
 
 - Empty dirt masks are gone. Only thronglet frames that can look dirty keep a `_dirt.png`.
 - The axe no longer leaves a mountain stump. Mountain, rubble and dirt tiles are gone; the pickaxe still breaks rocks, stumps and ore.

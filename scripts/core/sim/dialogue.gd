@@ -189,6 +189,7 @@ func _maybe_bark(i: int) -> void:
 		if i < sim.seek_t.size():
 			sim.seek_t[i] = 0.0
 		ThrongSfx.sing(sim)
+	sim.sfx_queue.append("emoji")
 	(
 		sim
 		. barks
@@ -2131,6 +2132,7 @@ func _grant(key: String, talk: bool = true, card: bool = true) -> bool:
 	sim.unlock_serial += 1
 	sim.cinematic_seq.start("unlock_celebrate", -1, false)
 	sim.sfx_queue.append("unlock_" + key)
+	sim.sfx_queue.append("jump")
 	if card:
 		queue_unlock_card(key)
 	if talk and Constants.UNLOCK_TALK.has(key):

@@ -17,6 +17,14 @@ var music: AudioStreamPlayer
 var amb: AudioStreamPlayer
 ## One-shot stingers and non-looping narrative audio.
 var sting: AudioStreamPlayer
+## Looping fire crackle while any campfire is active.
+var fire_loop: AudioStreamPlayer
+## Looping camera whoosh while WASD or drag pan moves the view.
+var camera_loop: AudioStreamPlayer
+## Looping code-layer bed while the dialogue console is up.
+var code_loop: AudioStreamPlayer
+## True while the code-layer suite owns music.
+var code_layer_on := false
 ## Active biome or title key driving sync_music bed selection.
 var music_mode := ""
 ## Last field bed file name, skipped on the next random pick when possible.
@@ -61,7 +69,6 @@ var sfx_vol := 1.0
 var music_vol := 1.0
 ## Extra 0–1 gain from camera zoom (1 = close-up / current loudness).
 var zoom_gain := 1.0
-
 ## Host callback to enter DOS boot after logo video ends.
 var on_begin_dos: Callable
 ## Host callback to show the title screen after a cinematic ends.
@@ -93,6 +100,9 @@ func build_audio() -> void:
 	sting = AudioStreamPlayer.new()
 	sting.bus = "Master"
 	add_child(sting)
+	fire_loop = _make_loop_player()
+	camera_loop = _make_loop_player()
+	code_loop = _make_loop_player()
 	for i in Constants.SFX_POOL_SIZE:
 		var player := AudioStreamPlayer.new()
 		player.bus = "Master"
@@ -100,6 +110,14 @@ func build_audio() -> void:
 		sfx_pool.append(player)
 	_fill_bank()
 	apply_volumes()
+
+
+## Builds a looping AudioStreamPlayer on the Master bus.
+func _make_loop_player() -> AudioStreamPlayer:
+	var player := AudioStreamPlayer.new()
+	player.bus = "Master"
+	add_child(player)
+	return player
 
 
 ## Populates named SFX banks from audio files.
@@ -173,10 +191,35 @@ func _fill_bank() -> void:
 	sfx_bank["unlock_apple_tree"] = _clips(PackedStringArray(["sfx_tree_apple_unlock.wav"]))
 	sfx_bank["unlock_fire"] = _clips(PackedStringArray(["sfx_fire_unlock.wav"]))
 	sfx_bank["unlock_bug"] = _clips(PackedStringArray(["sfx_ladybug_unlock.wav"]))
-	sfx_bank["ui"] = _clips(PackedStringArray(["ui_click_messy.wav"]))
+	sfx_bank["ui"] = _clips(PackedStringArray(["ui_click_messy.wav", "ui_click_messy_0.wav"]))
 	sfx_bank["locked"] = _clips(PackedStringArray(["ui_tool_unavailable.wav"]))
 	sfx_bank["error"] = _clips(PackedStringArray(["ui_error.wav"]))
 	sfx_bank["talk"] = _clips(PackedStringArray(["sfx_text_bubble_open.wav"]))
+	sfx_bank["bubble_close"] = _clips(PackedStringArray(["sfx_text_bubble_close.wav"]))
+	sfx_bank["bubble_next"] = _clips(PackedStringArray(["sfx_text_bubble_next.wav"]))
+	sfx_bank["buy"] = _clips(PackedStringArray(["sfx_item_buy.wav"]))
+	sfx_bank["tool_grab"] = _clips(PackedStringArray(["sfx_general_tool_grab.wav"]))
+	sfx_bank["mop_grab"] = _clips(PackedStringArray(["sfx_mop_grab_01.wav"]))
+	sfx_bank["bug_grab"] = _clips(PackedStringArray(["sfx_ladybug_grab.wav"]))
+	sfx_bank["statue_select"] = _clips(PackedStringArray(["sfx_sculpture_select.wav"]))
+	sfx_bank["glitch"] = _clips(
+		PackedStringArray(
+			[
+				"thronglet_glitch_a.wav",
+				"thronglet_glitch_b.wav",
+				"thronglet_glitch_c.wav",
+				"thronglet_glitch_d.wav",
+				"thronglet_glitch_e.wav",
+			]
+		)
+	)
+	sfx_bank["emoji"] = _clips(PackedStringArray(["sfx_thronglet_emoji_01.wav"]))
+	sfx_bank["eye_glow"] = _clips(PackedStringArray(["sfx_thronglet_eyeGlow.wav"]))
+	sfx_bank["jump"] = _clips(PackedStringArray(["thronglet_jump_megafm.wav"]))
+	sfx_bank["unlock_glitch"] = _clips(PackedStringArray(["sfx_item_unlock_glitch_layer.wav"]))
+	sfx_bank["ui_slide"] = _clips(PackedStringArray(["ui_slide_a.wav"]))
+	sfx_bank["ui_fm_bump"] = _clips(PackedStringArray(["ui_fm_bump.wav"]))
+	sfx_bank["ui_droplet"] = _clips(PackedStringArray(["ui_droplet_up.wav"]))
 	sfx_bank["bird"] = _clips(_seq("ambScatter_act1n2_bird_", 1, 8))
 	sfx_bank["voice_prrr"] = _clips(_seq("vo_thronglet_prrr_", 1, 13))
 	sfx_bank["voice_sing"] = _clips(_seq("vo_thronglet_sing_", 1, 6))
@@ -188,6 +231,8 @@ func _fill_bank() -> void:
 		PackedStringArray(["ui_console_select.wav", "ui_console_prompt.wav"])
 	)
 	sfx_bank["speed"] = _clips(_seq("sfx_thronglet_speed_run_", 1, 6))
+	sfx_bank["rock_lift"] = _clips(_seq("sfx_superOre_lift_", 1, 6))
+	sfx_bank["rock_drop"] = _clips(_seq("sfx_superOre_drop_", 1, 4))
 	sfx_bank["superore"] = _clips(_seq("sfx_superOre_lift_", 1, 6))
 	sfx_bank["superore"].append_array(_clips(_seq("sfx_superOre_drop_", 1, 4)))
 	sfx_bank["splash"] = _clips(_seq("sfx_water_splash_", 1, 4))
@@ -318,18 +363,12 @@ func _fill_tools_and_misc() -> void:
 	sfx_bank["sfx_general_tool_grab"] = _clips(PackedStringArray(["sfx_general_tool_grab.wav"]))
 	sfx_bank["sfx_general_tool_use"] = _clips(PackedStringArray(["sfx_general_tool_use.wav"]))
 	sfx_bank["sfx_general_unlock"] = _clips(PackedStringArray(["sfx_general_unlock.wav"]))
-	sfx_bank["sfx_glitch_special_dialUp"] = _clips(
-		PackedStringArray(["sfx_glitch_special_dialUp.wav"])
-	)
 	sfx_bank["sfx_grabber_pickUp"] = _clips(PackedStringArray(["sfx_grabber_pickUp.wav"]))
 	sfx_bank["sfx_grabber_release"] = _clips(PackedStringArray(["sfx_grabber_release.wav"]))
 	sfx_bank["sfx_grabber_unlock"] = _clips(PackedStringArray(["sfx_grabber_unlock.wav"]))
 	sfx_bank["sfx_hammer_hit"] = _clips(_seq("sfx_hammer_hit_", 1, 4))
 	sfx_bank["sfx_hammer_unlock"] = _clips(PackedStringArray(["sfx_hammer_unlock.wav"]))
 	sfx_bank["sfx_house_place"] = _clips(_seq("sfx_house_place_", 1, 3))
-	sfx_bank["sfx_intro_linear01_console_st"] = _clips(
-		PackedStringArray(["sfx_intro_linear01_console_st.wav"])
-	)
 	sfx_bank["sfx_item_buy"] = _clips(PackedStringArray(["sfx_item_buy.wav"]))
 	sfx_bank["sfx_item_unlock_glitch_layer"] = _clips(
 		PackedStringArray(["sfx_item_unlock_glitch_layer.wav"])
@@ -865,7 +904,7 @@ func _free_sfx() -> AudioStreamPlayer:
 
 ## Switches music bed for title or field mode.
 func sync_music(in_title: bool, camera_mode: String) -> void:
-	if logo_video_playing:
+	if logo_video_playing or code_layer_on:
 		return
 	var mode := "title"
 	if not in_title:
@@ -964,17 +1003,79 @@ func _loop_bed(player: AudioStreamPlayer, file_name: String) -> void:
 
 ## Sets a bed stream and starts playback.
 func _set_bed(player: AudioStreamPlayer, file_name: String, looped: bool) -> void:
+	var stream := _looped_stream(file_name, looped)
+	if stream == null or player == null:
+		return
+	player.stream = stream
+	player.play()
+
+
+## Duplicates a clip and turns looping on or off for WAV and OGG.
+func _looped_stream(file_name: String, looped: bool) -> AudioStream:
 	var loaded := _load_stream(file_name)
 	if loaded == null:
-		return
-	var stream := loaded
+		return null
 	if loaded is AudioStreamOggVorbis:
 		var ogg := loaded.duplicate() as AudioStreamOggVorbis
 		if ogg != null:
 			ogg.loop = looped
-			stream = ogg
-	player.stream = stream
-	player.play()
+			return ogg
+	if loaded is AudioStreamWAV:
+		var wav := loaded.duplicate() as AudioStreamWAV
+		if wav != null:
+			wav.loop_mode = (
+				AudioStreamWAV.LOOP_FORWARD if looped else AudioStreamWAV.LOOP_DISABLED
+			)
+			if looped:
+				var bytes_per_sample := 2 if wav.format == AudioStreamWAV.FORMAT_16_BITS else 1
+				var channels := 2 if wav.stereo else 1
+				wav.loop_begin = 0
+				wav.loop_end = int(float(wav.data.size()) / float(bytes_per_sample * channels))
+			return wav
+	return loaded
+
+
+## Starts or stops a named looping player.
+func _sync_loop_player(player: AudioStreamPlayer, file_name: String, on: bool) -> void:
+	if player == null:
+		return
+	if not on:
+		if player.playing:
+			player.stop()
+		return
+	if player.playing:
+		return
+	_set_bed(player, file_name, true)
+
+
+## Fire crackle while any campfire exists, and camera whoosh while the view pans.
+func sync_world_loops(any_fire: bool, panning: bool) -> void:
+	_sync_loop_player(fire_loop, "sfx_fire_lp_01.wav", any_fire)
+	_sync_loop_player(camera_loop, "sfx_camera_move_lp.wav", panning)
+
+
+## Starts the console code-layer sting and loop, and holds other music beds.
+func start_code_layer() -> void:
+	if code_layer_on:
+		return
+	code_layer_on = true
+	if music != null:
+		music.stop()
+	if amb != null:
+		amb.stop()
+	play_file("code_layer_in_a.ogg", false)
+	_set_bed(code_loop, "code_layer_loop_120bpm_23bar.ogg", true)
+
+
+## Stops the console code-layer loop and plays the exit sting.
+func stop_code_layer() -> void:
+	if not code_layer_on:
+		return
+	code_layer_on = false
+	if code_loop != null:
+		code_loop.stop()
+	play_file("code_layer_out_a.ogg", false)
+	music_mode = ""
 
 
 ## Random bird one-shots in field mode.
@@ -1009,6 +1110,10 @@ func _apply_world_volumes() -> void:
 			player.volume_db = sdb
 	if amb != null:
 		amb.volume_db = adb
+	if fire_loop != null:
+		fire_loop.volume_db = sdb
+	if camera_loop != null:
+		camera_loop.volume_db = sdb
 
 
 ## Applies sfx and music linear volumes to players.
@@ -1020,6 +1125,8 @@ func apply_volumes() -> void:
 		music.volume_db = mdb
 	if sting != null:
 		sting.volume_db = sdb
+	if code_loop != null:
+		code_loop.volume_db = mdb
 	if video_player != null:
 		video_player.volume_db = mdb
 

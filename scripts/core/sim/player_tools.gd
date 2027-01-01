@@ -1074,6 +1074,7 @@ func grab_at(x: float, y: float) -> bool:
 		feat.lifted = true
 		sim.feat_mesh_epoch += 1
 		sim.world_entities._unbind_feature(feat)
+		sim.sfx_queue.append("rock_lift")
 		return true
 	var it = sim.world_entities._item_at(x, y, Constants.ITEM_PICK_R)
 	if not it.is_empty() and (bool(it.get("fixed", false)) or int(it.kind) == Catalog.ITEM_EGG):

@@ -113,6 +113,7 @@ func _tick_falling_rock(feat: Dictionary, dt: float) -> void:
 	if air <= 0.0:
 		feat.air = 0.0
 		feat.vz = 0.0
+		sim.sfx_queue.append("rock_drop")
 		return
 	feat.vz = vz
 	feat.air = air
