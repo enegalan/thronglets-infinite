@@ -280,6 +280,7 @@ static func apply_progression_hooks(sim, announce: bool = true) -> void:
 static func _on_granted(sim, id: String) -> void:
 	sim.tutorial.fresh[id] = true
 	sim.sfx_queue.append("unlock_" + id)
+	sim.sfx_queue.append("jump")
 	sim.cinematic_seq.start("unlock_celebrate", -1, false)
 	sim.dialogue.queue_unlock_card(id)
 	if Constants.UNLOCK_TALK.has(id):

@@ -8,40 +8,6 @@ const ThrongTune := preload("res://scripts/data/tune/throng_tune.gd")
 const AnimTune := preload("res://scripts/data/tune/anim_tune.gd")
 const TiovivoLabTune := preload("res://scripts/data/tune/tiovivo_lab_tune.gd")
 
-## Catalog icon ids mapped to rows in the large building/prop atlas band.
-const _BIG := {
-	Catalog.ICON_TREE: 0,
-	Catalog.ICON_ROCK: 1,
-	Catalog.ICON_ORE_ROCK: 2,
-	Catalog.ICON_NODE: 3,
-	Catalog.ICON_SUPER: 4,
-	Catalog.ICON_APPLE_TREE: 5,
-	Catalog.ICON_TUB: 6,
-	Catalog.ICON_ROUND: 7,
-	Catalog.ICON_DWELL: 8,
-	Catalog.ICON_FANCY: 9,
-	Catalog.ICON_MINE: 10,
-	Catalog.ICON_MINE2: 11,
-	Catalog.ICON_FACTORY: 12,
-	Catalog.ICON_FACTORY2: 13,
-	Catalog.ICON_THEATRE: 14,
-	Catalog.ICON_MARKET: 15,
-	Catalog.ICON_MONOLITH: 16,
-	Catalog.ICON_STATUE: 17,
-	Catalog.ICON_GOO: 18,
-	Catalog.ICON_ORE_MEGA: 22,
-	Catalog.ICON_ORE_SUPER: 23,
-	Catalog.ICON_ORE_ULTRA: 24,
-	Catalog.ICON_WOOD_STATUE: 25,
-	Catalog.ICON_FIRE: 26,
-	Catalog.ICON_TOTEM: 27,
-	Catalog.ICON_CURER: 28,
-	Catalog.ICON_JACK: 29,
-	Catalog.ICON_SUPERBUG: 30,
-	Catalog.ICON_MSTUMP: 31,
-	Catalog.ICON_MNODE: 32,
-}
-
 
 ## Resolves effect tune clip or returns fallback.
 func effect_look_clip(id: String, fallback: String) -> String:
@@ -445,25 +411,18 @@ func feature_frame(kind: int, time: float, ore: int = 0) -> int:
 	return int(anim.get("frame", -1)) if not anim.is_empty() else -1
 
 
-## Atlas frame for large or small prop [param icon].
-func prop_frame(icon: int) -> int:
-	if _BIG.has(icon):
-		return Constants.BIG_PROP_FRAME_BASE + int(_BIG[icon])
-	return Constants.SMALL_PROP_FRAME_BASE + icon
-
-
 ## Pop-up or prop frame for [param icon].
 func pop_frame(icon: int) -> int:
 	if icon >= ThrongClips.BASE:
 		return icon
-	return prop_frame(icon)
+	return Catalog.prop_frame(icon)
 
 
 ## Bitten-apple frame from item [param it] bites_left.
 func apple_frame(it: Dictionary) -> int:
 	var bites := int(it.get("bites_left", Constants.APPLE_BITES))
 	if bites >= Constants.APPLE_BITES:
-		return prop_frame(Catalog.ICON_APPLE)
+		return Catalog.prop_frame(Catalog.ICON_APPLE)
 	return AnimTune.sheet_frame("apple_bite", clampi(2 - bites, 0, 2))
 
 

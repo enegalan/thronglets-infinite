@@ -136,6 +136,10 @@ var _focus_monoliths := {}
 var _building_active_sprites := {}
 ## Semi-transparent Sprite2D preview while placing a structure.
 var _place_ghost_sprite: Sprite2D = null
+## Sprite2D for a held or off-island dragged building.
+var _held_building_sprite: Sprite2D = null
+## Focus-hole building Sprite2D instances keyed by building id.
+var _focus_building_sprites := {}
 ## Per-cell terrain texture cache to avoid repeat tile lookups.
 var _cell_tex_cache := {}
 ## Per-cell dirt tint factors synced with throng cleanliness visuals.
@@ -448,7 +452,7 @@ func _ready() -> void:
 	focus_viewport.on_push_throng_shadow = world_actor_sync.push_throng_shadow
 	focus_viewport.on_feature_draw_at = iso_draw.feature_draw_at
 	focus_viewport.on_feature_anim = anim_frames.feature_anim
-	focus_viewport.on_prop_frame = anim_frames.prop_frame
+	focus_viewport.on_prop_frame = Catalog.prop_frame
 	focus_viewport.on_push_iso = iso_draw.push_iso
 	focus_viewport.on_item_draw_at = iso_draw.item_draw_at
 	focus_viewport.on_egg_anim = anim_frames.egg_anim
@@ -585,10 +589,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			):
 				video_lib.close()
 			elif game_flow.is_pause_open():
-				media.play("ui")
+				media.play("ui_slide")
 				game_flow.close_slots()
 			elif not sim.frozen:
-				media.play("ui")
+				media.play("ui_slide")
 				game_flow.open_menu()
 		else:
 			kit_toolbar.hotkey(event.keycode)
@@ -650,6 +654,7 @@ func _process(delta: float) -> void:
 	media.sync_music(in_title, "field")
 	media.tick_birds(delta)
 	if in_title:
+		media.sync_world_loops(false, false)
 		title.tick(delta)
 		placement_overlay.sync_place_mark()
 		placement_overlay.hide_hitboxes()
@@ -674,6 +679,7 @@ func _process(delta: float) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	game_flow.sync_game_over()
 	if sim.game_over:
+		media.sync_world_loops(not sim.fires.is_empty(), false)
 		if selected >= 0 or selected_bld >= 0 or market_open:
 			tool_controller.clear_selection()
 		world_marks_ui.sync_need_bars()
@@ -690,6 +696,7 @@ func _process(delta: float) -> void:
 	var _focus := get_viewport().gui_get_focus_owner()
 	var _typing := _focus is LineEdit or _focus is TextEdit
 	cam_rig.move(delta, _typing, false)
+	media.sync_world_loops(not sim.fires.is_empty(), cam_rig.panning)
 	media.sync_zoom_audio(cam_rig.zoom_level)
 	# Follow selected thronglet continuously until clicked elsewhere.
 	# Tutorial lock still allows this follow; player pan/zoom stay blocked.
@@ -806,6 +813,14 @@ func _clear_world_sprite_registry() -> void:
 		if node != null and is_instance_valid(node):
 			node.queue_free()
 	_building_active_sprites.clear()
+	for id in _focus_building_sprites.keys():
+		var focus_bld: Sprite2D = _focus_building_sprites[id]
+		if focus_bld != null and is_instance_valid(focus_bld):
+			focus_bld.queue_free()
+	_focus_building_sprites.clear()
+	if _held_building_sprite != null and is_instance_valid(_held_building_sprite):
+		_held_building_sprite.queue_free()
+	_held_building_sprite = null
 
 
 ## Refresh population, gems, goals, hints, kit bars, and save flash.
@@ -989,6 +1004,7 @@ func _market_offer_row(key: String, sim: ThrongletSim) -> Control:
 	slot.pressed.connect(
 		func():
 			if ThrongletSimServer.player_tools.buy(buy_key):
+				media.play("buy")
 				tool_controller.clear_selection()
 				_sync_market()
 	)
@@ -1299,6 +1315,7 @@ func _advance_sign() -> void:
 func _enter_game() -> void:
 	in_title = false
 	title.title_root.visible = false
+	tool_controller.cancel_pending_strike()
 	ThrongletSimServer.paused = false
 	prefs.apply_show_fps()
 	_set_hud_shown(true)

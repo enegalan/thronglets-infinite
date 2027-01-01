@@ -2,8 +2,39 @@
 
 ## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v4.7.5...HEAD)
 
+### 2027-01-01
+
+- The market talk wood frame paints the land around the stall wherever it stands, including ground that sits on a neighbouring chunk.
+- Picture-panel talks such as the grabber unlock keep that panel even before part two, so the console no longer shows the editor hammer and radius arrows.
+- Dragging a thronglet waits until the intro tutorial is over. Tapping still works once that tap is taught.
+- The camera whoosh plays while WASD or a mouse drag actually moves the view.
+- Wood signs play a slide clip when they rise and when they leave. The tutorial speech bubble plays its open clip, and tapping it plays the advance clip.
+- The hello talk plays the talk-open clip only.
+- Opening the dialogue console plays the code-layer sting and loop; closing it plays the exit sting.
+- Field music sits under tool hits. Colony chatter plays quieter and less often, so chopping and mining stay audible.
+- Pickaxe, chainsaw, grabber, and ore-pile holds keep charging while the pointer moves, so the hit clips play.
+- Hammer, axe, pickaxe, and chainsaw play their hit clip when the strike sprite reaches the bottom.
+- Hammer and pickaxe hit the drawn rock or stump sprite, so aiming at the prop starts the strike and plays the clip.
+- Hammer and pickaxe only break the visible prop pixels, so empty space around a stump or rock no longer smashes a distant target outside the tool area.
+- Leaving a talk restores the ambient of the current spot, and going to the title from a talk lets the title theme start.
+- Pausing holds a queued tool strike until play resumes. Leaving to the title drops that strike.
+- Zooming during a cutscene no longer brings field music back over the video.
+- Playing a video while the dialogue console is open fades the code-layer loop, then restores it when the clip ends.
+- The hammer shows its radius only while aiming at an ore pile. Taking it out no longer draws an area around rocks, stumps, or buildings.
+
 ### 2026-12-31
 
+- Unused kit, market, glitch, talk, unlock, fire, camera, DOS and UI sounds now play at those moments.
+- The wood dialogue frame plays its in and out clips when it opens and closes.
+- Grabbing a rock plays a lift clip, and the rock plays a drop clip when it lands.
+
+- Empty dirt masks are gone. Only thronglet frames that can look dirty keep a `_dirt.png`.
+- The axe no longer leaves a mountain stump. Mountain, rubble and dirt tiles are gone; the pickaxe still breaks rocks, stumps and ore.
+- Rare healing shrines no longer appear on the island.
+- The jackhammer prop is gone.
+- The swarm toolbar icon is the hive.
+- Each tool keeps its world art, toolbar icon and bar animation in `sprites/world/tools/<tool>/`.
+- Buildings draw only from `resources/structures/`, including when held, previewed or shown in the wood frame. Their toolbar icons live there too.
 - Tapping a thronglet keeps the needs card on screen until that thronglet is no longer selected. The card hides while the tutorial hides the HUD, and again on the wipe screen.
 - Tapping a selectable building keeps the sprite colors and only adds the orange outline. A selected thronglet uses that same orange outline.
 - In the tutorial, tapping a thronglet still zooms and follows it once that tap is taught; leaving that focus returns the camera to the tutorial lock. Player zoom and pan stay blocked. Moving a rock waits until the escape step. The gate reveal keeps the camera on the rocks.

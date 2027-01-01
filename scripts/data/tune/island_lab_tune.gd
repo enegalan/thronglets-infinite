@@ -116,8 +116,6 @@ static func _default_biomes() -> Array:
 			"flower": 0.022,
 			"node": 0.0,
 			"super": 0.0,
-			"mountain": 0.0,
-			"rubble": 0.0,
 		},
 		{
 			"id": "grove",
@@ -128,8 +126,6 @@ static func _default_biomes() -> Array:
 			"flower": 0.012,
 			"node": 0.0,
 			"super": 0.0,
-			"mountain": 0.0,
-			"rubble": 0.0,
 		},
 		{
 			"id": "hills",
@@ -140,8 +136,6 @@ static func _default_biomes() -> Array:
 			"flower": 0.005,
 			"node": 0.012,
 			"super": 0.004,
-			"mountain": 0.0,
-			"rubble": 0.0,
 		},
 		{
 			"id": "bloom",
@@ -152,8 +146,6 @@ static func _default_biomes() -> Array:
 			"flower": 0.14,
 			"node": 0.0,
 			"super": 0.0,
-			"mountain": 0.0,
-			"rubble": 0.0,
 		},
 		{
 			"id": "river",
@@ -164,8 +156,6 @@ static func _default_biomes() -> Array:
 			"flower": 0.01,
 			"node": 0.0,
 			"super": 0.0,
-			"mountain": 0.0,
-			"rubble": 0.0,
 		},
 	]
 

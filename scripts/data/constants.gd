@@ -150,6 +150,15 @@ const PROBE_MITOSIS_STILL_SEED := 4242
 ## Fixed world / RNG seed so the probe is reproducible.
 const PROBE_DISCOVERIES_SEED := 4242
 
+## Fixed world / RNG seed so the tool-hit probe is reproducible.
+const PROBE_TOOL_HIT_SEED := 4243
+
+## Fixed world / RNG seed so the audio-mix probe is reproducible.
+const PROBE_AUDIO_MIX_SEED := 4243
+
+## Fixed world / RNG seed so the tool-strike audio probe is reproducible.
+const PROBE_TOOL_STRIKE_AUDIO_SEED := 4243
+
 ## Fixed world / RNG seed so the probe is reproducible.
 const PROBE_VISIT_CAPACITY_SEED := 4242
 
@@ -597,21 +606,6 @@ const FIRE_RADIUS := 28.0
 ## Cleanliness lost per second while inside a campfire's radius.
 const FIRE_SOIL_RATE := 8.0
 
-## Radius of the curer's heal aura; also the range that triggers its heal SFX (px).
-const CURER_RADIUS := 28.0
-
-## Max throngs boosted by one curer per tick.
-const CURER_LIMIT := 3
-
-## Food gained per second from a curer.
-const CURER_FED_RATE := 1.5
-
-## Cleanliness gained per second from a curer.
-const CURER_CLEAN_RATE := 5.0
-
-## Seconds between curer heal sounds while someone is in range.
-const CURER_SND_COOLDOWN := 5.0
-
 ## Downward acceleration of a falling rock (px/s^2). Lands with no bounce.
 const ROCK_GRAVITY := 380.0
 
@@ -687,9 +681,6 @@ const TREES_FOR_GRABBER := 12
 
 ## Minimum ore dropped by a broken rock.
 const ROCK_ORE_MIN := 3
-
-## Hit points of a mountain ore node planted by the pick.
-const MNODE_HP := 3
 
 ## Angle step in radians between scooped entries orbiting the cursor.
 const SCOOP_ORBIT_STEP := 0.85
@@ -975,6 +966,12 @@ const AXE_SCAN_BACK := 64.0
 
 ## World distance scanned in front of the cursor for canopy picking.
 const AXE_SCAN_FWD := 96.0
+
+## World distance scanned around the cursor for drawn prop sprite picking.
+const PROP_SPRITE_SCAN := 192.0
+
+## Minimum pixel alpha treated as solid when hit-testing a drawn prop sprite.
+const PROP_HIT_ALPHA := 0.03
 
 ## Base population target for extrapolated milestones past the static ladder.
 const MILESTONE_EXTRA_POP_BASE := 40
@@ -1420,9 +1417,6 @@ const FEATURE_TOP_H := 16.0
 ## Height of non-tree blocking buildings.
 const BUILDING_TOP_H := 22.0
 
-## Height of mountain/rubble tiles.
-const MOUNTAIN_TOP_H := 16.0
-
 ## Items this far above an obstacle's top_h fly over it.
 const OBSTACLE_TOP_CLEARANCE := 2.0
 
@@ -1797,9 +1791,6 @@ const RARE_FIRE_CUT := 0.014
 
 ## Cumulative cut for a totem.
 const RARE_TOTEM_CUT := 0.017
-
-## Cumulative cut for a curer.
-const RARE_CURER_CUT := 0.020
 
 ## Ore value of a super ore node.
 const ORE_SUPER_VALUE := 3
@@ -4425,7 +4416,7 @@ const BATH_SOAK_FPS := 2.5
 ## Roundabout clip frame count when the clip is missing from ThrongClips.CLIPS.
 const RIDE_DEFAULT_FRAMES := 8
 
-## Atlas frame where large props start (indexed by _BIG rows).
+## Atlas frame where large props start (indexed by Catalog.BIG_PROP_ROW).
 const BIG_PROP_FRAME_BASE := 96
 
 ## Atlas frame where small props start (indexed by icon id).
@@ -4617,8 +4608,14 @@ const EGG_HIT_BELOW := 3.0
 ## Egg screen hitbox: extent above the base, negative = up (px).
 const EGG_HIT_ABOVE := -18.0
 
-## Loop fps for axe/hammer/saw/mop/bug/swarm use strips.
+## Loop fps for saw/mop/bug/swarm use strips.
 const TOOL_ANIM_FPS := 10.0
+
+## Strip frame where axe, hammer, pick, and saw reach the strike bottom.
+const TOOL_STRIKE_FRAME := 3
+
+## Seconds to keep the strike-bottom pose after the hit lands.
+const TOOL_STRIKE_HOLD_SEC := 0.12
 
 ## Seconds to ease the pick from idle into the raised pose.
 const PICK_RAISE_SEC := 0.28
@@ -5004,7 +5001,7 @@ const ORE_PILE_LAYER_LIFT := 6.0
 ## Sort-Y nudge per layer so lower layers draw in front.
 const ORE_PILE_SORT_STEP := 0.05
 
-## Max art half-height per footprint tile span used to clamp [method pad_nudge].
+## Max art half-height per footprint tile span used to clamp [method Catalog.pad_nudge].
 const PAD_HALF_H_PER_TILE := 4.0
 
 ## Extra draw offset for super-ore features (tuned visually).
@@ -5635,6 +5632,65 @@ const SFX_THEN_MIN_WAIT := 0.1
 ## Linear gain floor for world SFX/amb at the widest gameplay zoom.
 const ZOOM_FAR_GAIN := 0.28
 
+## Extra dB on field music so tool hits sit above the bed.
+const MUSIC_FIELD_DB := -10.0
+
+## Extra dB on colony chatter one-shots under the SFX slider.
+const SFX_CHATTER_DB := -8.0
+
+## Seconds a chatter bank waits before the same bank may play again.
+const SFX_CHATTER_GAP := 0.45
+
+## Max overlapping colony chatter one-shots so tool hits keep a free player.
+const SFX_CHATTER_MAX := 3
+
+## Music duck while a tool hit plays (dB).
+const MUSIC_ACTION_DUCK_DB := -6.0
+
+## Seconds to hold the action duck on the music bed.
+const MUSIC_ACTION_DUCK_SEC := 0.22
+
+## Player tool and break banks that stay at the SFX slider and duck music.
+const SFX_ACTION := {
+	"chop": true,
+	"saw": true,
+	"hammer": true,
+	"pick": true,
+	"rock_break": true,
+	"rock_crack": true,
+	"stump": true,
+	"mop": true,
+	"scrub": true,
+	"grab": true,
+	"rock_lift": true,
+	"rock_drop": true,
+}
+
+## Colony and world chatter banks mixed under tool hits.
+const SFX_CHATTER := {
+	"apple": true,
+	"emoji": true,
+	"splash": true,
+	"tub_in": true,
+	"tub_out": true,
+	"ball": true,
+	"wood_grab": true,
+	"wood_drop": true,
+	"bone_grab": true,
+	"bone_drop": true,
+	"bones": true,
+	"mitosis": true,
+	"bird": true,
+	"speed": true,
+	"round_start": true,
+	"glitch": true,
+	"eye_glow": true,
+	"uplink": true,
+	"voice_sing": true,
+	"voice_prrr": true,
+	"voice_upset": true,
+}
+
 ## Field music beds that rotate when a track ends.
 const FIELD_MUSIC := [
 	"fieldwork_140bpm_108bar.ogg",
@@ -5845,30 +5901,30 @@ const SMALL_ICON := {
 	Catalog.ICON_WOOD: "res://resources/ui/icons/small/wood.png",
 	Catalog.ICON_BONE: "res://resources/ui/icons/small/bone.png",
 	Catalog.ICON_ORE: "res://resources/ui/icons/small/ore.png",
-	Catalog.ICON_APPLE_TREE: "res://resources/ui/icons/small/apple_tree.png",
-	Catalog.ICON_TUB: "res://resources/ui/icons/small/tub.png",
-	Catalog.ICON_ROUND: "res://resources/ui/icons/small/round.png",
-	Catalog.ICON_DWELL: "res://resources/ui/icons/small/dwell.png",
-	Catalog.ICON_FANCY: "res://resources/ui/icons/small/fancy.png",
-	Catalog.ICON_MINE: "res://resources/ui/icons/small/mine.png",
-	Catalog.ICON_MINE2: "res://resources/ui/icons/small/mine2.png",
-	Catalog.ICON_FACTORY: "res://resources/ui/icons/small/factory.png",
-	Catalog.ICON_FACTORY2: "res://resources/ui/icons/small/factory2.png",
-	Catalog.ICON_THEATRE: "res://resources/ui/icons/small/theatre.png",
-	Catalog.ICON_MARKET: "res://resources/ui/icons/small/market.png",
-	Catalog.ICON_FLOWER: "res://resources/ui/icons/small/flower.png",
-	Catalog.ICON_STATUE: "res://resources/ui/icons/small/statue.png",
+	Catalog.ICON_APPLE_TREE: "res://resources/structures/icons/small/apple_tree.png",
+	Catalog.ICON_TUB: "res://resources/structures/icons/small/tub.png",
+	Catalog.ICON_ROUND: "res://resources/structures/icons/small/round.png",
+	Catalog.ICON_DWELL: "res://resources/structures/icons/small/dwell.png",
+	Catalog.ICON_FANCY: "res://resources/structures/icons/small/fancy.png",
+	Catalog.ICON_MINE: "res://resources/structures/icons/small/mine.png",
+	Catalog.ICON_MINE2: "res://resources/structures/icons/small/mine2.png",
+	Catalog.ICON_FACTORY: "res://resources/structures/icons/small/factory.png",
+	Catalog.ICON_FACTORY2: "res://resources/structures/icons/small/factory2.png",
+	Catalog.ICON_THEATRE: "res://resources/structures/icons/small/theatre.png",
+	Catalog.ICON_MARKET: "res://resources/structures/icons/small/market.png",
+	Catalog.ICON_FLOWER: "res://resources/structures/icons/small/flower.png",
+	Catalog.ICON_STATUE: "res://resources/structures/icons/small/statue.png",
 	Catalog.ICON_MONOLITH: "res://resources/ui/icons/small/monolith.png",
 	Catalog.ICON_GOO: "res://resources/ui/icons/small/goo.png",
-	Catalog.ICON_AXE: "res://resources/ui/icons/small/axe.png",
-	Catalog.ICON_HAMMER: "res://resources/ui/icons/small/hammer.png",
-	Catalog.ICON_SPONGE: "res://resources/ui/icons/small/sponge.png",
-	Catalog.ICON_PICK: "res://resources/ui/icons/small/pick.png",
-	Catalog.ICON_BUG: "res://resources/ui/icons/small/bug.png",
-	Catalog.ICON_GRAB: "res://resources/ui/icons/small/grab.png",
-	Catalog.ICON_SAW: "res://resources/ui/icons/small/saw.png",
-	Catalog.ICON_MOP: "res://resources/ui/icons/small/mop.png",
-	Catalog.ICON_SWARM: "res://resources/ui/icons/small/swarm.png",
+	Catalog.ICON_AXE: "res://resources/sprites/world/tools/axe/icon_small.png",
+	Catalog.ICON_HAMMER: "res://resources/sprites/world/tools/hammer/icon_small.png",
+	Catalog.ICON_SPONGE: "res://resources/sprites/world/tools/sponge/icon_small.png",
+	Catalog.ICON_PICK: "res://resources/sprites/world/tools/pick/icon_small.png",
+	Catalog.ICON_BUG: "res://resources/sprites/world/tools/bug/icon_small.png",
+	Catalog.ICON_GRAB: "res://resources/sprites/world/tools/grab/icon_small.png",
+	Catalog.ICON_SAW: "res://resources/sprites/world/tools/saw/icon_small.png",
+	Catalog.ICON_MOP: "res://resources/sprites/world/tools/mop/icon_small.png",
+	Catalog.ICON_SWARM: "res://resources/sprites/world/tools/swarm/icon_small.png",
 	Catalog.ICON_GEM: "res://resources/ui/icons/small/gem.png",
 	Catalog.ICON_EGG: "res://resources/ui/icons/small/egg.png",
 	Catalog.ICON_FX_CHOP: "res://resources/ui/icons/small/fx_chop.png",
@@ -5876,43 +5932,39 @@ const SMALL_ICON := {
 	Catalog.ICON_ORE_MEGA: "res://resources/ui/icons/small/ore_mega.png",
 	Catalog.ICON_ORE_SUPER: "res://resources/ui/icons/small/ore_super.png",
 	Catalog.ICON_ORE_ULTRA: "res://resources/ui/icons/small/ore_ultra.png",
-	Catalog.ICON_WOOD_STATUE: "res://resources/ui/icons/small/wood_statue.png",
+	Catalog.ICON_WOOD_STATUE: "res://resources/structures/icons/small/wood_statue.png",
 	Catalog.ICON_FIRE: "res://resources/ui/icons/small/fire.png",
 	Catalog.ICON_TOTEM: "res://resources/ui/icons/small/totem.png",
-	Catalog.ICON_CURER: "res://resources/ui/icons/small/curer.png",
-	Catalog.ICON_JACK: "res://resources/ui/icons/small/jack.png",
 	Catalog.ICON_SUPERBUG: "res://resources/ui/icons/small/superbug.png",
-	Catalog.ICON_MSTUMP: "res://resources/ui/icons/small/mstump.png",
-	Catalog.ICON_MNODE: "res://resources/ui/icons/small/mnode.png",
 }
 
-## HQ toolbar glyphs in ui/icons. Missing keys fall back to SMALL_ICON.
+## HQ toolbar glyphs. Tools live with their world sprites; building glyphs live in structures/icons; other glyphs stay in ui/icons. Missing keys fall back to SMALL_ICON.
 const MENU_ICON := {
 	Catalog.ICON_APPLE: "res://resources/ui/icons/apple.png",
 	Catalog.ICON_BALL: "res://resources/ui/icons/ball.png",
-	Catalog.ICON_AXE: "res://resources/ui/icons/axe.png",
-	Catalog.ICON_HAMMER: "res://resources/ui/icons/hammer.png",
-	Catalog.ICON_SPONGE: "res://resources/ui/icons/sponge.png",
-	Catalog.ICON_PICK: "res://resources/ui/icons/pick.png",
-	Catalog.ICON_BUG: "res://resources/ui/icons/bug.png",
-	Catalog.ICON_SAW: "res://resources/ui/icons/saw.png",
-	Catalog.ICON_GRAB: "res://resources/ui/icons/grab.png",
-	Catalog.ICON_MOP: "res://resources/ui/icons/mop.png",
-	Catalog.ICON_SWARM: "res://resources/ui/icons/swarm.png",
-	Catalog.ICON_APPLE_TREE: "res://resources/ui/icons/apple_tree.png",
-	Catalog.ICON_TUB: "res://resources/ui/icons/tub.png",
-	Catalog.ICON_ROUND: "res://resources/ui/icons/round.png",
-	Catalog.ICON_DWELL: "res://resources/ui/icons/dwell.png",
-	Catalog.ICON_FANCY: "res://resources/ui/icons/fancy.png",
-	Catalog.ICON_MINE: "res://resources/ui/icons/mine.png",
-	Catalog.ICON_MINE2: "res://resources/ui/icons/mine2.png",
-	Catalog.ICON_FACTORY: "res://resources/ui/icons/factory.png",
-	Catalog.ICON_FACTORY2: "res://resources/ui/icons/factory2.png",
-	Catalog.ICON_THEATRE: "res://resources/ui/icons/theatre.png",
-	Catalog.ICON_MARKET: "res://resources/ui/icons/market.png",
-	Catalog.ICON_FLOWER: "res://resources/ui/icons/flower.png",
-	Catalog.ICON_STATUE: "res://resources/ui/icons/statue.png",
-	Catalog.ICON_WOOD_STATUE: "res://resources/ui/icons/wood_statue.png",
+	Catalog.ICON_AXE: "res://resources/sprites/world/tools/axe/icon.png",
+	Catalog.ICON_HAMMER: "res://resources/sprites/world/tools/hammer/icon.png",
+	Catalog.ICON_SPONGE: "res://resources/sprites/world/tools/sponge/icon.png",
+	Catalog.ICON_PICK: "res://resources/sprites/world/tools/pick/icon.png",
+	Catalog.ICON_BUG: "res://resources/sprites/world/tools/bug/icon.png",
+	Catalog.ICON_SAW: "res://resources/sprites/world/tools/saw/icon.png",
+	Catalog.ICON_GRAB: "res://resources/sprites/world/tools/grab/icon.png",
+	Catalog.ICON_MOP: "res://resources/sprites/world/tools/mop/icon.png",
+	Catalog.ICON_SWARM: "res://resources/sprites/world/tools/swarm/icon.png",
+	Catalog.ICON_APPLE_TREE: "res://resources/structures/icons/apple_tree.png",
+	Catalog.ICON_TUB: "res://resources/structures/icons/tub.png",
+	Catalog.ICON_ROUND: "res://resources/structures/icons/round.png",
+	Catalog.ICON_DWELL: "res://resources/structures/icons/dwell.png",
+	Catalog.ICON_FANCY: "res://resources/structures/icons/fancy.png",
+	Catalog.ICON_MINE: "res://resources/structures/icons/mine.png",
+	Catalog.ICON_MINE2: "res://resources/structures/icons/mine2.png",
+	Catalog.ICON_FACTORY: "res://resources/structures/icons/factory.png",
+	Catalog.ICON_FACTORY2: "res://resources/structures/icons/factory2.png",
+	Catalog.ICON_THEATRE: "res://resources/structures/icons/theatre.png",
+	Catalog.ICON_MARKET: "res://resources/structures/icons/market.png",
+	Catalog.ICON_FLOWER: "res://resources/structures/flower.png",
+	Catalog.ICON_STATUE: "res://resources/structures/icons/statue.png",
+	Catalog.ICON_WOOD_STATUE: "res://resources/structures/icons/wood_statue.png",
 	Catalog.ICON_FIRE: "res://resources/ui/icons/fire.png",
 }
 
@@ -6248,9 +6300,6 @@ const FEATURE_INFO := {
 	Catalog.FEAT_ORE_ULTRA: {"icon": Catalog.ICON_ORE_ULTRA, "blocks": true},
 	Catalog.FEAT_FIRE: {"icon": Catalog.ICON_FIRE},
 	Catalog.FEAT_TOTEM: {"icon": Catalog.ICON_TOTEM, "blocks": true},
-	Catalog.FEAT_CURER: {"icon": Catalog.ICON_CURER},
-	Catalog.FEAT_MSTUMP: {"icon": Catalog.ICON_MSTUMP},
-	Catalog.FEAT_MNODE: {"icon": Catalog.ICON_MNODE, "blocks": true},
 }
 
 ## Per-item rules (loose ground items), keyed by ITEM_* kind. Read through the item_* /

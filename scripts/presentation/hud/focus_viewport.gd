@@ -14,6 +14,8 @@ var host: Node2D
 var cam_rig: CameraRig
 ## Wood frame grow progress: 0 hidden, 1 full size (FrameMorph).
 var frame_k := 0.0
+## True while the wood dialogue window is wanted, so in/out cues fire once per edge.
+var _wood_sfx_on := false
 ## Tappable tutorial speech bubble over the subject, inside the wood frame.
 var bubble: PanelContainer
 ## Icon glyph inside [member bubble].
@@ -22,6 +24,8 @@ var bubble_glyph: TextureRect
 var bubble_t := -1.0
 ## Icon [member bubble_glyph] shows, or -1.
 var bubble_icon := -1
+## True after the current tutorial bubble has played its open clip.
+var _bubble_sfx_on := false
 ## Sign slide clock (s); -1 while fully hidden. Caps at Constants.SIGN_SLIDE_T while shown.
 var sign_t := -1.0
 ## True while the plank is sliding down off-screen after the last sign.
@@ -107,7 +111,7 @@ func _on_frame_input(event: InputEvent) -> void:
 	if wait == "bubble":
 		if bubble_t >= Constants.BUBBLE_DELAY + Constants.BUBBLE_FLAT_T:
 			host.focus_dim.accept_event()
-			sim.tutorial.tap_bubble()
+			_tap_tutorial_bubble()
 		return
 	if sim.tutorial.waits_tap():
 		host.focus_dim.accept_event()
@@ -124,6 +128,9 @@ func _on_frame_input(event: InputEvent) -> void:
 func sync_focus(delta: float) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	if sim.game_over:
+		_sync_wood_sfx(false)
+		if host.world_actor_sync != null:
+			host.world_actor_sync.sync_focus_buildings(false)
 		host.focus_on = false
 		host.focus_hold = 0.0
 		frame_k = 0.0
@@ -144,8 +151,13 @@ func sync_focus(delta: float) -> void:
 	)
 	var talk_console: bool = talk and not scene_intro
 	## Picture-panel talks hide the wood frame. Building talks keep it.
-	var wood_talk: bool = not sim.part_two or CinematicTalkSteps.talk_boxes_building_id(event)
-	var part_two_talk: bool = talk and sim.part_two and not wood_talk
+	var picture_talk: bool = (
+		talk
+		and not CinematicTalkSteps.talk_boxes_building_id(event)
+		and (CinematicTalkSteps.talk_uses_panel_id(event) or bool(sim.modal.get("panel_on", false)))
+	)
+	var wood_talk: bool = talk and not picture_talk
+	var part_two_talk: bool = picture_talk
 	var egg = starter_egg()
 	var falling = not egg.is_empty() and float(egg.get("air", 0.0)) > 0.0
 	if falling:
@@ -160,6 +172,7 @@ func sync_focus(delta: float) -> void:
 	)
 	if framed and frame_k <= 0.0 and sim.glitch_t > 0.0 and not scene_on:
 		framed = false
+	_sync_wood_sfx(framed or (talk and wood_talk and not scene_intro))
 	var grow_t := Constants.TIME
 	if scene_on:
 		grow_t = CinematicLabTune.frame_dur(event)
@@ -184,6 +197,8 @@ func sync_focus(delta: float) -> void:
 		_hide_bubble()
 	if not show:
 		_set_letterbox(false)
+		if host.world_actor_sync != null:
+			host.world_actor_sync.sync_focus_buildings(false)
 		return
 	if part_two_talk:
 		var panel_guide: Control = host.talk_panel_rect
@@ -192,6 +207,8 @@ func sync_focus(delta: float) -> void:
 		_apply_layout_rect(host.gaze_panel, panel_guide)
 		on_layout_console.call()
 		_set_letterbox(true)
+		if host.world_actor_sync != null:
+			host.world_actor_sync.sync_focus_buildings(false)
 		# Kit hide/restore lives in Main._sync_tutorial (tutorial_hid_kit).
 		return
 	_set_letterbox(false)
@@ -247,6 +264,9 @@ func sync_focus(delta: float) -> void:
 	host.focus_cam_node.zoom = Vector2(zoom, zoom)
 	host.focus_cam_node.position = subject.snapped(Vector2(1.0 / zoom, 1.0 / zoom))
 	paint_focus(anchor)
+	var show_buildings: bool = not talk or CinematicTalkSteps.talk_boxes_building_id(event)
+	if host.world_actor_sync != null:
+		host.world_actor_sync.sync_focus_buildings(show_buildings)
 	on_write_focus_draws.call(focus_draws())
 	on_write_focus_shadows.call(shadow_draws)
 	if not talk and frame_k >= 1.0 and sim.tutorial.bubble_icon() >= 0:
@@ -268,6 +288,7 @@ func build_bubble(parent: Control, on_tap: Callable) -> void:
 				or (touch != null and touch.pressed)
 			):
 				bubble.accept_event()
+				_play_ui("bubble_next")
 				on_tap.call()
 	)
 
@@ -284,6 +305,7 @@ func _sync_bubble(delta: float, hole: Rect2, zoom: float) -> void:
 		bubble_icon = icon
 		bubble_glyph.texture = host.world_marks_ui.bark_icon(icon)
 		bubble_t = 0.0
+		_bubble_sfx_on = false
 	bubble_t += delta
 	if bubble_t < Constants.BUBBLE_DELAY:
 		bubble.visible = false
@@ -305,14 +327,41 @@ func _sync_bubble(delta: float, hole: Rect2, zoom: float) -> void:
 		return
 	bubble.mouse_filter = Control.MOUSE_FILTER_STOP if opened else Control.MOUSE_FILTER_IGNORE
 	bubble.visible = true
+	if not _bubble_sfx_on:
+		_bubble_sfx_on = true
+		_play_ui("talk")
 
 
 ## Hides the tutorial bubble and resets its pop-in.
 func _hide_bubble() -> void:
 	bubble_t = -1.0
 	bubble_icon = -1
+	_bubble_sfx_on = false
 	if bubble != null:
 		bubble.visible = false
+
+
+## Plays a one-shot HUD clip when the media controller is bound.
+func _play_ui(name: String) -> void:
+	if host == null or host.media == null:
+		return
+	host.media.play(name)
+
+
+## Advances a tutorial bubble step and plays the tap clip.
+func _tap_tutorial_bubble() -> void:
+	_play_ui("bubble_next")
+	ThrongletSimServer.tutorial.tap_bubble()
+
+
+## Plays the wood-frame in/out clips when the window starts to appear or leave.
+func _sync_wood_sfx(wanted: bool) -> void:
+	if wanted == _wood_sfx_on:
+		return
+	_wood_sfx_on = wanted
+	if host.media == null:
+		return
+	host.media.play("dialogue_in" if wanted else "dialogue_out")
 
 
 ## True while the egg or tutorial wood frame is on screen, growing or shrinking.
@@ -387,8 +436,10 @@ func _sync_sign(talk: bool, delta: float) -> void:
 			var leave_k := clampf(sign_t / Constants.SIGN_SLIDE_T, 0.0, 1.0)
 			sign_leaving = false
 			sign_t = (1.0 - leave_k) * Constants.SIGN_SLIDE_T
+			_play_ui("ui_slide")
 		elif sign_t < 0.0:
 			sign_t = 0.0
+			_play_ui("ui_slide")
 		button.text = text
 		sign_t = minf(sign_t + delta, Constants.SIGN_SLIDE_T)
 		_place_sign(button, (1.0 - _sign_ease(sign_t)) * rise)
@@ -404,6 +455,7 @@ func _sync_sign(talk: bool, delta: float) -> void:
 		sign_leaving = true
 		var enter_k := clampf(sign_t / Constants.SIGN_SLIDE_T, 0.0, 1.0)
 		sign_t = (1.0 - enter_k) * Constants.SIGN_SLIDE_T
+		_play_ui("ui_slide")
 	sign_t += delta
 	var leave_ease := _sign_ease(sign_t)
 	_place_sign(button, leave_ease * rise)
@@ -503,14 +555,46 @@ func talk_world() -> Vector2:
 	return sum / float(n)
 
 
-## Paints terrain chunk into the focus tilemap.
+## Paints every shown chunk that overlaps the wood-frame view.
 func paint_focus(anchor: Vector2) -> void:
 	host.focus_tilemap.clear()
 	host.path_overlay.clear_focus_paths()
 	var sim: ThrongletSim = ThrongletSimServer
-	var key: String = sim.spatial.chunk_key_at(anchor.x, anchor.y)
-	if sim.spatial.chunk_shown(key):
-		on_paint_chunk.call(key, false, host.focus_tilemap)
+	var rect := _focus_paint_rect(anchor)
+	sim.spatial.explore_rect(rect)
+	var size := float(Constants.TILE * Constants.CHUNK)
+	var x0 := int(floor(rect.position.x / size))
+	var y0 := int(floor(rect.position.y / size))
+	var x1 := int(floor(rect.end.x / size))
+	var y1 := int(floor(rect.end.y / size))
+	for cy in range(y0, y1 + 1):
+		for cx in range(x0, x1 + 1):
+			var key := "%d,%d" % [cx, cy]
+			if sim.spatial.chunk_shown(key):
+				on_paint_chunk.call(key, false, host.focus_tilemap)
+
+
+## World rectangle covered by the focus camera, padded like the main view paint.
+func _focus_paint_rect(anchor: Vector2) -> Rect2:
+	var zoom: float = host.focus_cam_node.zoom.x
+	var port := Vector2(host.focus_port.size)
+	if zoom <= 0.0 or port.x < 1.0 or port.y < 1.0:
+		var pad := float(Constants.TILE * Constants.CHUNK)
+		return Rect2(anchor - Vector2(pad, pad), Vector2(pad * 2.0, pad * 2.0))
+	var half: Vector2 = port / zoom * 0.5
+	var cam: Vector2 = host.focus_cam_node.position
+	var corners: Array[Vector2] = [
+		host.cam_rig.from_iso(cam + Vector2(-half.x, -half.y)),
+		host.cam_rig.from_iso(cam + Vector2(half.x, -half.y)),
+		host.cam_rig.from_iso(cam + Vector2(-half.x, half.y)),
+		host.cam_rig.from_iso(cam + Vector2(half.x, half.y)),
+	]
+	var lo := corners[0]
+	var hi := corners[0]
+	for corner in corners:
+		lo = lo.min(corner)
+		hi = hi.max(corner)
+	return Rect2(lo, hi - lo).grow(Constants.VIEW_PAINT_MARGIN)
 
 
 ## Whether a world point is inside the focus viewport.
@@ -674,19 +758,6 @@ func focus_draws() -> Array:
 		var b_kind = int(b.kind)
 		var draw_at = on_building_draw_at.call(b_kind, p3)
 		if focus_sees(p3, 0.0) or focus_sees(draw_at, 0.0):
-			var bld_frame = on_prop_frame.call(Catalog.icon_for_building(b_kind))
-			var focus_sort_y = NAN
-			if b_kind == Catalog.BLD_MINE or b_kind == Catalog.BLD_MINE2:
-				focus_sort_y = Constants.SORT_Y_BACK
-			on_push_iso.call(
-				draws,
-				draw_at,
-				bld_frame,
-				Color.WHITE,
-				0.0,
-				Catalog.building_sprite_scale(b_kind),
-				focus_sort_y
-			)
 			if b_kind == Catalog.BLD_TUB or b_kind == Catalog.BLD_ROUND:
 				on_push_shadow.call(
 					shadow_draws,

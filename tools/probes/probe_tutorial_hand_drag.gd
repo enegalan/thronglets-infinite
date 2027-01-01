@@ -80,7 +80,7 @@ func _run() -> void:
 		"hand screen size matches player (%.2f vs %.2f)" % [hand_side, player_side]
 	)
 
-	var want_frame: int = main.anim_frames.prop_frame(Catalog.ICON_APPLE)
+	var want_frame: int = Catalog.prop_frame(Catalog.ICON_APPLE)
 	var hand_tex: Texture2D = hand.icon.texture
 	var cell_tex: Texture2D = main.world_drawer.cell_tex(want_frame)
 	_check(hand_tex != null and cell_tex != null, "textures loaded (frame %d)" % want_frame)

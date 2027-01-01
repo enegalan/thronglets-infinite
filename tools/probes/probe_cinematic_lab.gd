@@ -122,6 +122,10 @@ func _run() -> void:
 		"pickaxe unlock talk uses the picture panel"
 	)
 	_check(
+		CinematicTalkSteps.talk_uses_panel_id("unlock_grabber"),
+		"grabber unlock talk uses the picture panel"
+	)
+	_check(
 		not CinematicTalkSteps.talk_uses_panel_id("unlock_dwelling"),
 		"dwelling buy opens no picture-panel talk"
 	)

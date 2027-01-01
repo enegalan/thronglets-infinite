@@ -29,7 +29,7 @@ Texts come from `data/dialogue/lines.json` via `LineBook`. Template keys are in 
 - Thronglets only split between the first mitosis scene and the colony of four.
 - Opening the gate is the first island milestone. The player-name prompt follows the last sign.
 - Optional cinematic beat `move: [dx, dy]` walks at `MOVE_SPEED`, or `BUFF_SPEED` when `run` is true. `dur` is max beat time (or HOLD when 0), not travel time.
-- Camera is locked during the tutorial and freed at the end. Tapping a thronglet stays blocked until `tap_subject`. After that, a tap may zoom and follow; leaving that focus restores the tutorial camera. Moving a rock stays blocked until `escape_goal`.
+- Camera is locked during the tutorial and freed at the end. Tapping a thronglet stays blocked until `tap_subject`. After that, a tap may zoom and follow; leaving that focus restores the tutorial camera. Dragging a thronglet stays blocked until the tutorial ends. Moving a rock stays blocked until `escape_goal`.
 
 To jump to a step: `ThrongletSimServer.tutorial.start_at("<step id>")`.
 

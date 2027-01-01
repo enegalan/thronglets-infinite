@@ -76,7 +76,7 @@ func toggle_slots() -> void:
 		return
 	if pause_origin_clip_playing():
 		return
-	media.play("ui")
+	media.play("ui_slide")
 	if host.video_lib != null and host.video_lib.from_pause:
 		if host.video_lib.video_library != null and host.video_lib.video_library.visible:
 			host.video_lib.close()

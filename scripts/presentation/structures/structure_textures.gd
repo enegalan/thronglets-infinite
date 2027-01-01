@@ -133,6 +133,20 @@ func structure_anim_path(kind: int, idx: int) -> String:
 	return ""
 
 
+## Idle, flower, roundabout or sculpture-stage sprite used when a building is held or previewed.
+func preview_structure_texture(kind: int) -> Texture2D:
+	if (
+		kind == Catalog.BLD_FLOWER
+		or kind == Catalog.BLD_ROUND
+		or kind == Catalog.BLD_STATUE
+		or kind == Catalog.BLD_WOOD
+	):
+		var anim_tex := structure_anim_texture(kind, 0)
+		if anim_tex != null:
+			return anim_tex
+	return idle_structure_texture(kind)
+
+
 ## Returns one animation frame (round, flower) or sculpture stage, keyed in the anim cache.
 func structure_anim_texture(kind: int, idx: int) -> Texture2D:
 	var key := "%d:%d" % [kind, idx]

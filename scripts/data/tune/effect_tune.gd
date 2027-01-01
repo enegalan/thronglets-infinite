@@ -23,7 +23,6 @@ const DEFAULTS := {
 	"visit:fancy": {"cap": 10.0, "stay": 24.0, "cool": 12.0, "fed": 7.0, "clean": 12.0, "fun": 0.0},
 	"visit:theatre":
 	{"cap": 18.0, "stay": 30.0, "cool": 10.0, "fed": 0.0, "clean": 0.0, "fun": 9.0},
-	"feat:curer": {"radius": 28.0, "limit": 3.0, "fed": 1.5, "clean": 5.0, "fun": 0.0, "buff": 0.0},
 	"feat:fire": {"radius": 28.0, "clean": 8.0},
 	"aura:ball": {"radius": 28.0, "limit": 2.0, "fun": 20.0},
 	"act:eat": {"bite": 0.45, "fed": Constants.APPLE_BITE_FED},
@@ -60,7 +59,6 @@ const LOOK := {
 		"bob": 0.0,
 		"orbit": 0.0
 	},
-	"feat:curer": {"clip": "ThrongA_Happy", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
 	"feat:fire": {"clip": "ThrongA_Sad", "fx": "none", "lift": 0.0, "bob": 0.0, "orbit": 0.0},
 	"aura:ball":
 	{
@@ -330,7 +328,6 @@ static func _build() -> void:
 	_push("VISIT", "visit:dwell", "CASA", ["cap", "stay", "cool", "fed", "clean", "fun"])
 	_push("VISIT", "visit:fancy", "CASA FANCY", ["cap", "stay", "cool", "fed", "clean", "fun"])
 	_push("VISIT", "visit:theatre", "TEATRO", ["cap", "stay", "cool", "fed", "clean", "fun"])
-	_push("AURA", "feat:curer", "CURACIÓN", ["radius", "limit", "fed", "clean", "fun", "buff"])
 	_push("AURA", "feat:fire", "FUEGO", ["radius", "clean"])
 	_push("AURA", "aura:ball", "BALÓN AURA", ["radius", "limit", "fun"])
 	_push("ACTION", "act:eat", "COMER", ["bite", "fed"])
@@ -545,11 +542,6 @@ static func _apply_in(id: String, key: String) -> String:
 			return "ThrongletSimServer.building_sim._visit_rule BLD_FANCY key '%s'." % key
 		"visit:theatre":
 			return "ThrongletSimServer.building_sim._visit_rule BLD_THEATRE key '%s'." % key
-		"feat:curer":
-			return (
-				"ThrongletSimServer._tick_props FEAT_CURER _boost args (%s). fed/clean are rate/sec."
-				% key
-			)
 		"feat:fire":
 			match key:
 				"radius":

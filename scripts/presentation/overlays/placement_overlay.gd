@@ -443,12 +443,6 @@ func sync_charge_mark(delta: float = 0.0) -> void:
 			area_r = Catalog.tool_radius(Catalog.TOOL_SWARM)
 			tx = at.x
 			ty = at.y
-		Catalog.TOOL_HAMMER:
-			# Hammer shows area when smashing ore piles or generally in part_two.
-			if area_r <= 0.0 and sim.part_two:
-				area_r = Catalog.tool_radius(Catalog.TOOL_HAMMER)
-				tx = at.x
-				ty = at.y
 	var center: Vector2 = host.cam_rig.to_iso(Vector2(tx, ty))
 	var show_area: bool = preview_tool != Catalog.TOOL_SPONGE and preview_tool >= 0 and area_r > 0.0
 	# Area tools outline via radius hits; single-target tools (axe/hammer) via charge target.

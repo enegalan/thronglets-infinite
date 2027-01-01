@@ -108,7 +108,7 @@ func bind(root: Control) -> void:
 	var close: TextureButton = root.get_node("SettingsShell/Col/PanelWrap/Close")
 	close.pressed.connect(
 		func() -> void:
-			media.play("ui")
+			media.play("ui_slide")
 			close_menu()
 	)
 	var dim: ColorRect = root.get_node_or_null("Dim")
@@ -170,7 +170,7 @@ func close_menu() -> void:
 ## Dim click closes the open settings shell.
 func _on_dim_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
-		media.play("ui")
+		media.play("ui_slide")
 		close_menu()
 
 

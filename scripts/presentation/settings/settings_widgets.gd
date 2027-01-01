@@ -113,7 +113,7 @@ static func settings_slider_row(
 	minus.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	minus.pressed.connect(
 		func() -> void:
-			media.play("ui")
+			media.play("ui_fm_bump")
 			call.call(clampf(value - Constants.VOLUME_STEP, 0.0, 1.0))
 			if on_refresh.is_valid():
 				on_refresh.call()
@@ -135,7 +135,11 @@ static func settings_slider_row(
 	slider.add_theme_icon_override(
 		"grabber_highlight", ui_assets.tex_rgba("res://resources/ui/settings/slider_thumb.png")
 	)
-	slider.value_changed.connect(func(v: float) -> void: call.call(v))
+	slider.value_changed.connect(
+		func(v: float) -> void:
+			media.play("ui_fm_bump")
+			call.call(v)
+	)
 	row.add_child(slider)
 	var plus := TextureButton.new()
 	plus.texture_normal = ui_assets.tex_rgba("res://resources/ui/settings/slider_plus.png")
@@ -147,7 +151,7 @@ static func settings_slider_row(
 	plus.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	plus.pressed.connect(
 		func() -> void:
-			media.play("ui")
+			media.play("ui_fm_bump")
 			call.call(clampf(value + Constants.VOLUME_STEP, 0.0, 1.0))
 			if on_refresh.is_valid():
 				on_refresh.call()

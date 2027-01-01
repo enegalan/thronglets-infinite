@@ -67,7 +67,7 @@ func _tick_corpses(dt: float) -> void:
 		k += 1
 
 
-## Factory mishap paints nearby grass/dirt with goo tiles once the mop is owned.
+## Factory mishap paints nearby grass/bloom with goo tiles once the mop is owned.
 func _spill_goo(x: float, y: float, amount: int) -> void:
 	# Goo must not grow before the mop, or the player cannot clean it.
 	if not bool(sim.unlocks.get("mop", false)):
@@ -80,13 +80,13 @@ func _spill_goo(x: float, y: float, amount: int) -> void:
 		var gx = x + cos(ang) * dist
 		var gy = y + sin(ang) * dist
 		var tile = sim.collision._tile_at(gx, gy)
-		if tile == Catalog.TILE_GRASS or tile == Catalog.TILE_DIRT or tile == Catalog.TILE_BLOOM:
+		if tile == Catalog.TILE_GRASS or tile == Catalog.TILE_BLOOM:
 			var cell = sim.spatial._cell_vec(gx, gy)
 			sim.collision._set_world_cell(cell.x, cell.y, Catalog.TILE_GOO, false)
 			sim.goo_count += 1
 
 
-## Per-frame aura on fire and curer features: soiling and heal SFX.
+## Per-frame aura on fire features: soiling.
 func _tick_props(dt: float) -> void:
 	for feat in sim.features:
 		if feat.dead:
@@ -99,30 +99,6 @@ func _tick_props(dt: float) -> void:
 				var id = int(raw)
 				if sim.state[id] == Catalog.ST_LIVING:
 					sim.clean[id] = maxf(0.0, sim.clean[id] - Constants.FIRE_SOIL_RATE * dt)
-		elif kind == Catalog.FEAT_CURER:
-			sim.building_sim._boost(
-				float(feat.x),
-				float(feat.y),
-				Constants.CURER_RADIUS,
-				Constants.CURER_LIMIT,
-				Constants.CURER_FED_RATE * dt,
-				Constants.CURER_CLEAN_RATE * dt,
-				0.0,
-				0.0,
-				sim.ACT_BATH
-			)
-			var healed = false
-			for raw in sim.spatial.query_radius(
-				float(feat.x), float(feat.y), Constants.CURER_RADIUS
-			):
-				if sim.state[int(raw)] == Catalog.ST_LIVING:
-					healed = true
-					break
-			if healed:
-				feat.snd = float(feat.get("snd", 0.0)) - dt
-				if float(feat.snd) <= 0.0:
-					feat.snd = Constants.CURER_SND_COOLDOWN
-					sim.sfx_queue.append("heal")
 
 
 ## Integrates a released rock's air with gravity and snaps to rest on the ground.
@@ -137,6 +113,7 @@ func _tick_falling_rock(feat: Dictionary, dt: float) -> void:
 	if air <= 0.0:
 		feat.air = 0.0
 		feat.vz = 0.0
+		sim.sfx_queue.append("rock_drop")
 		return
 	feat.vz = vz
 	feat.air = air

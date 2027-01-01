@@ -206,6 +206,8 @@ func _fill(key: String) -> void:
 	icon.texture = host.ui_assets.tex(path) if path != "" else null
 	glitch_pic.texture = icon.texture
 	_show_broken(glitch)
+	if glitch and host.media != null:
+		host.media.play("unlock_glitch")
 
 
 ## Starts the close; the card leaves the queue once it is off the screen.

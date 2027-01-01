@@ -177,12 +177,7 @@ func mine_spot_ok(cx: int, cy: int, lx: int, ly: int, tiles, mid_min: float) -> 
 			if nx < 0 or ny < 0 or nx >= Constants.CHUNK or ny >= Constants.CHUNK:
 				return false
 			var tile := int(tiles[ny * Constants.CHUNK + nx])
-			if (
-				tile == Catalog.TILE_VOID
-				or tile == Catalog.TILE_WATER
-				or tile == Catalog.TILE_MOUNTAIN
-				or tile == Catalog.TILE_RUBBLE
-			):
+			if tile == Catalog.TILE_VOID or tile == Catalog.TILE_WATER:
 				return false
 			var wx := float((cx * Constants.CHUNK + nx) * Constants.TILE + Constants.HALF_TILE)
 			var wy := float((cy * Constants.CHUNK + ny) * Constants.TILE + Constants.HALF_TILE)
@@ -256,12 +251,12 @@ func ellipse(px: float, py: float, center: Vector2, axis: Vector2, rx: float, ry
 	return u * u + v * v
 
 
-## True for inland grass, dirt, or bloom without blocking props.
+## True for inland grass or bloom without blocking props.
 func open_ground(cx: int, cy: int, lx: int, ly: int) -> bool:
 	if lx < 0 or ly < 0 or lx >= Constants.CHUNK or ly >= Constants.CHUNK:
 		return false
 	var tile := int(sim.chunks[sim.spatial._ck(cx, cy)].tiles[ly * Constants.CHUNK + lx])
-	if tile != Catalog.TILE_GRASS and tile != Catalog.TILE_DIRT and tile != Catalog.TILE_BLOOM:
+	if tile != Catalog.TILE_GRASS and tile != Catalog.TILE_BLOOM:
 		return false
 	var wx := float((cx * Constants.CHUNK + lx) * Constants.TILE + Constants.HALF_TILE)
 	var wy := float((cy * Constants.CHUNK + ly) * Constants.TILE + Constants.HALF_TILE)
@@ -322,11 +317,7 @@ func paint_water(tiles: PackedByteArray, cx: int, cy: int) -> PackedByteArray:
 		for lx in Constants.CHUNK:
 			var idx := ly * Constants.CHUNK + lx
 			var tile := int(tiles[idx])
-			if (
-				tile != Catalog.TILE_GRASS
-				and tile != Catalog.TILE_DIRT
-				and tile != Catalog.TILE_BLOOM
-			):
+			if tile != Catalog.TILE_GRASS and tile != Catalog.TILE_BLOOM:
 				continue
 			var px := float(lx * Constants.TILE + Constants.HALF_TILE)
 			var py := float(ly * Constants.TILE + Constants.HALF_TILE)
@@ -364,7 +355,7 @@ func wet_cell(
 ) -> bool:
 	var idx := ly * Constants.CHUNK + lx
 	var tile := int(tiles[idx])
-	if tile != Catalog.TILE_GRASS and tile != Catalog.TILE_DIRT and tile != Catalog.TILE_BLOOM:
+	if tile != Catalog.TILE_GRASS and tile != Catalog.TILE_BLOOM:
 		return false
 	var px := float(lx * Constants.TILE + Constants.HALF_TILE)
 	var py := float(ly * Constants.TILE + Constants.HALF_TILE)

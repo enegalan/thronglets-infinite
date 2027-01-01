@@ -1018,7 +1018,7 @@ func _anchor(row: Dictionary, origin: Vector2, tune: Dictionary, frame: int) -> 
 	return (
 		origin
 		+ Catalog.footprint_center(size)
-		+ main.iso_draw.pad_nudge(frame, float(tune.scale), size)
+		+ Catalog.pad_nudge(frame, float(tune.scale), size)
 		+ extra
 	)
 
@@ -1031,19 +1031,19 @@ func _frame_of(row: Dictionary) -> int:
 	if str(row.group) == "feature":
 		var frame: int = main.anim_frames.feature_frame(kind, time, ore)
 		if frame < 0:
-			frame = main.anim_frames.prop_frame(Catalog.icon_for_feature(kind, ore))
+			frame = Catalog.prop_frame(Catalog.icon_for_feature(kind, ore))
 		return frame
 	if str(row.group) == "item":
 		if kind == Catalog.ITEM_EGG:
 			return AnimTune.sheet_frame(
 				"egg", posmod(int(time * Constants.EGG_FPS), Constants.EGG_FRAMES)
 			)
-		return main.anim_frames.prop_frame(Catalog.icon_for_item(kind))
+		return Catalog.prop_frame(Catalog.icon_for_item(kind))
 	if kind == Catalog.BLD_ROUND:
 		return posmod(int(time * Constants.ROUND_FPS), Constants.ROUND_ANIM_N)
 	if kind == Catalog.BLD_FLOWER:
 		return posmod(int(time * Constants.FLOWER_FPS), Constants.FLOWER_ANIM_N)
-	return main.anim_frames.prop_frame(int(row.icon))
+	return Catalog.prop_frame(int(row.icon))
 
 
 ## Borrows or creates a pooled Node2D for a placed uid.
@@ -1101,14 +1101,14 @@ func _paint_active_building(
 	if tex == null:
 		return
 	# Active offset is independent of the idle/default offset.
-	var frame: int = main.anim_frames.prop_frame(Catalog.icon_for_building(kind))
+	var frame: int = Catalog.prop_frame(Catalog.icon_for_building(kind))
 	var size: Vector2i = tune.get("footprint", Vector2i(1, 1))
 	var sprite_scale := float(tune.scale)
 	var active_off: Vector2 = tune.active_offset if tune.has("active_offset") else Vector2.ZERO
 	var at: Vector2 = (
 		origin
 		+ Catalog.footprint_center(size)
-		+ main.iso_draw.pad_nudge(frame, sprite_scale, size)
+		+ Catalog.pad_nudge(frame, sprite_scale, size)
 		+ active_off
 	)
 	var screen_p: Vector2 = main.cam_rig.to_iso(at)
@@ -2309,7 +2309,7 @@ func _effect_clip_for(id: String) -> String:
 			return RIDE_CLIP
 		"act:play", "act:ball", "aura:ball":
 			return "ThrongA_Jump_VariantA_Spritesheet"
-		"act:sponge", "feat:curer":
+		"act:sponge":
 			return "ThrongA_Happy"
 		"feat:fire", "goo":
 			return "ThrongA_Sad"
@@ -2334,7 +2334,7 @@ func _effect_reset_needs() -> void:
 			effect_fed = Constants.DEV_BENCH_NEED_LOW
 			effect_fun = Constants.NEED_HIGH
 			effect_clean = Constants.NEED_HIGH
-		"act:bath", "act:sponge", "act:mop", "feat:curer":
+		"act:bath", "act:sponge", "act:mop":
 			effect_fed = Constants.NEED_HIGH
 			effect_fun = Constants.NEED_HIGH
 			effect_clean = Constants.DEV_BENCH_NEED_LOW
@@ -2371,13 +2371,9 @@ func _effect_partner_kind() -> int:
 
 ## World feature kind staged beside certain effects.
 func _effect_partner_feature() -> int:
-	match effect_id:
-		"feat:curer":
-			return Catalog.FEAT_CURER
-		"feat:fire":
-			return Catalog.FEAT_FIRE
-		_:
-			return -1
+	if effect_id == "feat:fire":
+		return Catalog.FEAT_FIRE
+	return -1
 
 
 ## Ensures effect throng instance and partners exist on the pad.
@@ -2435,10 +2431,6 @@ func _tick_effect(dt: float) -> void:
 			effect_clean = minf(Constants.NEED_MAX, effect_clean + float(tune.clean) * step)
 			effect_fun = minf(Constants.NEED_MAX, effect_fun + float(tune.fun) * step)
 		"aura:ball":
-			effect_fun = minf(Constants.NEED_MAX, effect_fun + float(tune.fun) * step)
-		"feat:curer":
-			effect_fed = minf(Constants.NEED_MAX, effect_fed + float(tune.fed) * step)
-			effect_clean = minf(Constants.NEED_MAX, effect_clean + float(tune.clean) * step)
 			effect_fun = minf(Constants.NEED_MAX, effect_fun + float(tune.fun) * step)
 		"feat:fire":
 			effect_clean = maxf(0.0, effect_clean - float(tune.clean) * step)
@@ -3476,14 +3468,14 @@ func _paint_idle_structure(
 	var tex: Texture2D = main.structure_tex.idle_structure_texture(kind)
 	if tex == null:
 		return
-	var frame: int = main.anim_frames.prop_frame(Catalog.icon_for_building(kind))
+	var frame: int = Catalog.prop_frame(Catalog.icon_for_building(kind))
 	var size: Vector2i = tune.get("footprint", Vector2i(1, 1))
 	var sprite_scale := float(tune.scale)
 	var extra: Vector2 = tune.offset if tune.has("offset") else Vector2.ZERO
 	var at: Vector2 = (
 		origin
 		+ Catalog.footprint_center(size)
-		+ main.iso_draw.pad_nudge(frame, sprite_scale, size)
+		+ Catalog.pad_nudge(frame, sprite_scale, size)
 		+ extra
 	)
 	var tint := Color(1, 1, 1, alpha)
@@ -3531,7 +3523,7 @@ func _paint_structure_anim(
 		tex = main.structure_tex.idle_structure_texture(kind)
 	if tex == null:
 		return
-	var frame: int = main.anim_frames.prop_frame(Catalog.icon_for_building(kind))
+	var frame: int = Catalog.prop_frame(Catalog.icon_for_building(kind))
 	var size: Vector2i = tune.get("footprint", Vector2i(1, 1))
 	var sprite_scale := float(tune.scale)
 	if kind == Catalog.BLD_ROUND:
@@ -3540,7 +3532,7 @@ func _paint_structure_anim(
 	var at: Vector2 = (
 		origin
 		+ Catalog.footprint_center(size)
-		+ main.iso_draw.pad_nudge(frame, sprite_scale, size)
+		+ Catalog.pad_nudge(frame, sprite_scale, size)
 		+ extra
 	)
 	if kind == Catalog.BLD_ROUND:

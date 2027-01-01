@@ -1059,10 +1059,8 @@ func _prep_shot_world() -> void:
 	var features_to_place = [
 		{"kind": Catalog.FEAT_SUPER, "ore": 2},
 		{"kind": Catalog.FEAT_NODE, "ore": 1},
-		{"kind": Catalog.FEAT_MNODE, "ore": 1},
 		{"kind": Catalog.FEAT_TREE, "ore": 0},
 		{"kind": Catalog.FEAT_STUMP, "ore": 0},
-		{"kind": Catalog.FEAT_MSTUMP, "ore": 0},
 		{"kind": Catalog.FEAT_ROCK, "ore": 0},
 		{"kind": Catalog.FEAT_ROCK, "ore": 1},
 		{"kind": Catalog.FEAT_ORE_SUPER, "ore": 3},

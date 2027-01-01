@@ -25,12 +25,9 @@ func launch_item(it: Dictionary, air: float, vz: float, vx: float, vy: float) ->
 	it.falling_void = false
 
 
-## True when a point sits inside a blocking tile, feature, or building.
+## True when a point sits inside a blocking feature or building.
 func obstacle_blocked(px: float, py: float) -> bool:
 	var cell: Vector2i = sim.spatial._cell_vec(px, py)
-	var tile: int = sim.collision._tile_at_cell(cell)
-	if tile == Catalog.TILE_MOUNTAIN or tile == Catalog.TILE_RUBBLE:
-		return true
 	if sim.feature_cell.has(cell):
 		var feat = sim.feature_by_id.get(int(sim.feature_cell[cell]), {})
 		if not feat.is_empty() and not feat.dead and Catalog.feature_blocks(int(feat.kind)):
@@ -186,7 +183,7 @@ func tick_items(dt: float) -> void:
 	_resolve_thronglet_item_bumps(phys_items)
 
 
-## Pushes items out of features, buildings, and mountains.
+## Pushes items out of features and buildings.
 func _resolve_item_obstacle_collisions(phys_items: Array) -> void:
 	for it in phys_items:
 		if it.dead:
@@ -266,22 +263,6 @@ func _resolve_item_obstacle_collisions(phys_items: Array) -> void:
 									}
 								)
 							)
-				var tile: int = sim.collision._tile_at_cell(c)
-				if tile == Catalog.TILE_MOUNTAIN or tile == Catalog.TILE_RUBBLE:
-					var cw: Vector2 = sim.world_entities._cell_world(c)
-					(
-						boxes
-						. append(
-							{
-								"cx": cw.x,
-								"cy": cw.y,
-								"hw": float(Constants.TILE) * 0.5,
-								"hh": float(Constants.TILE) * 0.5,
-								"top_h": Constants.MOUNTAIN_TOP_H,
-								"is_tree": false,
-							}
-						)
-					)
 		for box in boxes:
 			var air := float(it.get("air", 0.0))
 			if int(it.kind) == Catalog.ITEM_APPLE and bool(box.is_tree) and air > float(box.top_h):

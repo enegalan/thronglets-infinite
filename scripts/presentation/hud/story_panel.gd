@@ -196,6 +196,11 @@ func _ready() -> void:
 			_theatre.visible = false
 		if _layouts != null:
 			_layouts.visible = false
+		if _radius != null:
+			_radius.visible = false
+		var preview_prop := get_node_or_null("Stage/Props/PreviewProp") as CanvasItem
+		if preview_prop != null:
+			preview_prop.visible = false
 		set_process(false)
 		return
 	if not resized.is_connected(_preview_editor):

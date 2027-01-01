@@ -47,14 +47,20 @@ func _run() -> void:
 		_finish(errors)
 		return
 
+	sim.sfx_queue.clear()
 	if not sim.player_tools.grab_at(float(rock.x), float(rock.y)):
 		errors.append("grab")
 		_finish(errors)
 		return
 	if str(sim.held_kind) != "rock":
 		errors.append("held_kind")
+	if not sim.sfx_queue.has("rock_lift"):
+		errors.append("no lift sfx")
+	if sim.sfx_queue.has("rock_drop"):
+		errors.append("drop sfx on grab")
 
 	var drop_at := Catalog.snap_world(mid.x, mid.y)
+	sim.sfx_queue.clear()
 	sim.player_tools.release_at(drop_at.x, drop_at.y, false)
 	if str(sim.held_kind) != "":
 		errors.append("still held")
@@ -62,6 +68,8 @@ func _run() -> void:
 		errors.append("lifted after drop")
 	if float(rock.get("air", 0.0)) < 8.0:
 		errors.append("no drop air")
+	if sim.sfx_queue.has("rock_drop"):
+		errors.append("drop sfx before land")
 	if sim.state[a] != Catalog.ST_DEAD:
 		errors.append("a not crushed")
 	if sim.state[b] != Catalog.ST_DEAD:
@@ -86,6 +94,8 @@ func _run() -> void:
 		errors.append("did not land")
 	if float(rock.get("vz", 0.0)) != 0.0:
 		errors.append("land vz")
+	if not sim.sfx_queue.has("rock_drop"):
+		errors.append("no drop sfx")
 	if air_min < 0.0:
 		errors.append("air bounced below 0")
 
