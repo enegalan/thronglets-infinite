@@ -129,6 +129,8 @@ func sync_focus(delta: float) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
 	if sim.game_over:
 		_sync_wood_sfx(false)
+		if host.world_actor_sync != null:
+			host.world_actor_sync.sync_focus_buildings(false)
 		host.focus_on = false
 		host.focus_hold = 0.0
 		frame_k = 0.0

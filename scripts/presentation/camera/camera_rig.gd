@@ -29,6 +29,8 @@ var pan_goal_active := false
 var _pan_pos := Vector2.ZERO
 ## True while the player is click-dragging to pan the view.
 var dragging := false
+## True while WASD or drag pan moved the camera this frame.
+var panning := false
 ## Viewport mouse position where the current drag began.
 var drag_from := Vector2.ZERO
 ## Camera position saved at drag start for offset panning.
@@ -250,6 +252,7 @@ func request_focus_world(world_pos: Vector2) -> void:
 
 ## Applies keyboard pan, drag offset, zoom, and snap for this frame.
 func move(delta: float, typing: bool, dev_on: bool) -> void:
+	var before := _camera.position
 	var keys := Vector2.ZERO
 	if not typing and not locked:
 		if Input.is_key_pressed(KEY_A) or (not dev_on and Input.is_key_pressed(KEY_LEFT)):
@@ -286,6 +289,7 @@ func move(delta: float, typing: bool, dev_on: bool) -> void:
 			clear_zoom_goal()
 	_apply_zoom()
 	_snap()
+	panning = (keys != Vector2.ZERO or dragging) and _camera.position != before
 
 
 ## Returns the visible viewport in isometric (camera) space.

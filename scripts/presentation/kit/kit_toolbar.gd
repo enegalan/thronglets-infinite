@@ -487,7 +487,7 @@ func begin_kit_prop_drag(prop: String) -> void:
 func begin_kit_drag(kind: String, id: int) -> void:
 	if ThrongletSimServer.frozen or ThrongletSimServer.paused:
 		return
-	host.media.play("ui")
+	host.media.play(_kit_grab_sfx(kind, id))
 	ThrongletSimServer.player_tools.scrub_used = false
 	host.kit_drag = {"type": kind, "id": id}
 	if kind == "build":
@@ -650,9 +650,20 @@ func replacement_tool_for(tool_id: int) -> int:
 	return -1
 
 
+## Bank key for the kit drag start of [param kind] / [param id].
+func _kit_grab_sfx(kind: String, id: int) -> String:
+	if kind == "tool" and id == Catalog.TOOL_MOP:
+		return "mop_grab"
+	if kind == "tool" and id == Catalog.TOOL_BUG:
+		return "bug_grab"
+	if kind == "build" and (id == Catalog.BLD_WOOD or id == Catalog.BLD_STATUE):
+		return "statue_select"
+	return "tool_grab"
+
+
 ## Opens or closes the kit toolbar panel.
 func toggle_kit() -> void:
-	host.media.play("ui")
+	host.media.play("ui_slide")
 	host.kit_open = not host.kit_open
 	if host.kit_open:
 		rebuild_bars()

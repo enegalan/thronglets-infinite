@@ -173,7 +173,7 @@ func bind(root: Control) -> void:
 			func() -> void:
 				if title_starting:
 					return
-				media.play("ui")
+				media.play("ui_slide")
 				on_fill_settings.call()
 		)
 	title_start.pressed.connect(func() -> void: _begin_start_transition())

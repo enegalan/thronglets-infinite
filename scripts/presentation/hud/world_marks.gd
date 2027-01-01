@@ -65,6 +65,10 @@ var agent_task_title: Label
 var agent_task_rows: Array[Label] = []
 ## Cached textures for speech-bubble bark glyph ids.
 var _bark_tex_cache := {}
+## True while the previous glitch tick still had sim.glitch_t running.
+var _glitch_on := false
+## True while the previous glitch tick was above the possessed threshold.
+var _possessed_on := false
 ## Host hook for idle building sprite anchors on capacity marks.
 var on_building_draw_at: Callable
 ## Host hook for active building anchors when guests occupy visit sites.
@@ -483,9 +487,17 @@ func sync_building_alert(sim: ThrongletSim) -> void:
 ## Steps glitch timer and shader intensity.
 func sync_glitch(delta: float) -> void:
 	var sim: ThrongletSim = ThrongletSimServer
+	var started: bool = sim.glitch_t > 0.0
+	var possessed: bool = sim.glitch_t > Constants.POSSESSED_GLITCH
+	if started and not _glitch_on and host.media != null:
+		host.media.play("glitch")
+	if possessed and not _possessed_on and host.media != null:
+		host.media.play("eye_glow")
 	if sim.glitch_t > 0.0:
 		sim.glitch_t = maxf(0.0, sim.glitch_t - delta)
 	var on: bool = sim.glitch_t > 0.0
+	_glitch_on = on
+	_possessed_on = sim.glitch_t > Constants.POSSESSED_GLITCH
 	if host.glitch_overlay != null:
 		host.glitch_overlay.visible = on
 		if on and host.glitch_mat != null:
@@ -571,7 +583,10 @@ func sync_need_bars() -> void:
 		and sim.state[host.selected] == Catalog.ST_LIVING
 		and not host.tutorial_hid_hud
 	)
+	var was_show: bool = host.need_show
 	host.need_show = show
+	if show and not was_show and host.media != null:
+		host.media.play("ui_droplet")
 	if host.need_card != null:
 		host.need_card.visible = show
 	if not show:
