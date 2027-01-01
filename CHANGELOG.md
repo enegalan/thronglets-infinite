@@ -8,6 +8,7 @@
 - Wood signs play a slide clip when they rise and when they leave. The tutorial speech bubble plays its open clip, and tapping it plays the advance clip.
 - The hello talk plays the talk-open clip only.
 - Opening the dialogue console plays the code-layer sting and loop; closing it plays the exit sting.
+- Field music sits under tool hits. Colony chatter plays quieter and less often, so chopping and mining stay audible.
 
 ### 2026-12-31
 

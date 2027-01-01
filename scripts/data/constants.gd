@@ -5611,6 +5611,65 @@ const SFX_THEN_MIN_WAIT := 0.1
 ## Linear gain floor for world SFX/amb at the widest gameplay zoom.
 const ZOOM_FAR_GAIN := 0.28
 
+## Extra dB on field music so tool hits sit above the bed.
+const MUSIC_FIELD_DB := -10.0
+
+## Extra dB on colony chatter one-shots under the SFX slider.
+const SFX_CHATTER_DB := -8.0
+
+## Seconds a chatter bank waits before the same bank may play again.
+const SFX_CHATTER_GAP := 0.45
+
+## Max overlapping colony chatter one-shots so tool hits keep a free player.
+const SFX_CHATTER_MAX := 3
+
+## Music duck while a tool hit plays (dB).
+const MUSIC_ACTION_DUCK_DB := -6.0
+
+## Seconds to hold the action duck on the music bed.
+const MUSIC_ACTION_DUCK_SEC := 0.22
+
+## Player tool and break banks that stay at the SFX slider and duck music.
+const SFX_ACTION := {
+	"chop": true,
+	"saw": true,
+	"hammer": true,
+	"pick": true,
+	"rock_break": true,
+	"rock_crack": true,
+	"stump": true,
+	"mop": true,
+	"scrub": true,
+	"grab": true,
+	"rock_lift": true,
+	"rock_drop": true,
+}
+
+## Colony and world chatter banks mixed under tool hits.
+const SFX_CHATTER := {
+	"apple": true,
+	"emoji": true,
+	"splash": true,
+	"tub_in": true,
+	"tub_out": true,
+	"ball": true,
+	"wood_grab": true,
+	"wood_drop": true,
+	"bone_grab": true,
+	"bone_drop": true,
+	"bones": true,
+	"mitosis": true,
+	"bird": true,
+	"speed": true,
+	"round_start": true,
+	"glitch": true,
+	"eye_glow": true,
+	"uplink": true,
+	"voice_sing": true,
+	"voice_prrr": true,
+	"voice_upset": true,
+}
+
 ## Field music beds that rotate when a track ends.
 const FIELD_MUSIC := [
 	"fieldwork_140bpm_108bar.ogg",

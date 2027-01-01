@@ -69,6 +69,11 @@ var sfx_vol := 1.0
 var music_vol := 1.0
 ## Extra 0–1 gain from camera zoom (1 = close-up / current loudness).
 var zoom_gain := 1.0
+## Seconds left on the music duck after a tool hit.
+var action_duck_t := 0.0
+## Last play time (msec) keyed by chatter bank name.
+var chatter_last_msec := {}
+
 ## Host callback to enter DOS boot after logo video ends.
 var on_begin_dos: Callable
 ## Host callback to show the title screen after a cinematic ends.
@@ -844,17 +849,83 @@ func _load_wav(path: String) -> AudioStream:
 	return wav
 
 
+## True when [param name] is a player tool or break hit.
+func _is_action_sfx(name: String) -> bool:
+	return Constants.SFX_ACTION.has(name)
+
+
+## True when [param name] is colony or world chatter.
+func _is_chatter_sfx(name: String) -> bool:
+	return Constants.SFX_CHATTER.has(name) or name.begins_with("voice_")
+
+
+## Playback dB for a one-shot bank after the SFX slider, zoom, and mix trim.
+func _sfx_play_db(name: String) -> float:
+	var s_lin := sfx_vol * zoom_gain
+	var base := linear_to_db(s_lin) if s_lin > 0.0 else Constants.SILENT_DB
+	if _is_chatter_sfx(name):
+		return base + Constants.SFX_CHATTER_DB
+	return base
+
+
+## Field music dB after the music slider, field trim, and action duck.
+func _music_play_db() -> float:
+	if music_vol <= 0.0:
+		return Constants.SILENT_DB
+	var db := linear_to_db(music_vol)
+	if music_mode == "field":
+		db += Constants.MUSIC_FIELD_DB
+	if action_duck_t > 0.0:
+		db += Constants.MUSIC_ACTION_DUCK_DB
+	return db
+
+
+## Holds the music duck for a tool hit, then restores the bed.
+func _tick_action_duck(delta: float) -> void:
+	if action_duck_t <= 0.0:
+		return
+	action_duck_t = maxf(0.0, action_duck_t - delta)
+	if action_duck_t <= 0.0:
+		_apply_music_volume()
+
+
+## Writes the current music bed level.
+func _apply_music_volume() -> void:
+	if music != null:
+		music.volume_db = _music_play_db()
+
+
+## Restores the music bed after an action duck.
+func _process(delta: float) -> void:
+	_tick_action_duck(delta)
+
+
 ## Plays one random clip from a named bank.
 func play(name: String) -> void:
 	if name.begins_with("unlock_") and not has_clip(name):
 		name = "unlock"
 	if not has_clip(name):
 		return
+	if _is_chatter_sfx(name):
+		var now := Time.get_ticks_msec()
+		var last := int(chatter_last_msec.get(name, -100000))
+		if now - last < int(Constants.SFX_CHATTER_GAP * 1000.0):
+			return
+		if _playing_chatter() >= Constants.SFX_CHATTER_MAX:
+			return
+		chatter_last_msec[name] = now
 	var clips: Array = sfx_bank[name]
 	var stream: AudioStream = clips[randi() % clips.size()]
-	var player := _free_sfx()
+	var player := _free_sfx(_is_action_sfx(name))
+	if player == null:
+		return
 	player.stream = stream
+	player.set_meta("sfx_key", name)
+	player.volume_db = _sfx_play_db(name)
 	player.play()
+	if _is_action_sfx(name):
+		action_duck_t = Constants.MUSIC_ACTION_DUCK_SEC
+		_apply_music_volume()
 
 
 ## Ducks music, plays SFX, then runs callback.
@@ -893,12 +964,34 @@ func has_clip(name: String) -> bool:
 	return not clips.is_empty()
 
 
-## Returns an idle pooled AudioStreamPlayer.
-func _free_sfx() -> AudioStreamPlayer:
+## Count of pooled players currently sounding colony chatter.
+func _playing_chatter() -> int:
+	var n := 0
+	for raw in sfx_pool:
+		var player := raw as AudioStreamPlayer
+		if (
+			player != null
+			and player.playing
+			and _is_chatter_sfx(str(player.get_meta("sfx_key", "")))
+		):
+			n += 1
+	return n
+
+
+## Returns an idle pooled player, or steals chatter so a tool hit can play.
+func _free_sfx(action: bool) -> AudioStreamPlayer:
 	for raw in sfx_pool:
 		var player := raw as AudioStreamPlayer
 		if player != null and not player.playing:
 			return player
+	if not action:
+		return null
+	for raw in sfx_pool:
+		var busy := raw as AudioStreamPlayer
+		if busy == null:
+			continue
+		if _is_chatter_sfx(str(busy.get_meta("sfx_key", ""))):
+			return busy
 	return sfx_pool[0] as AudioStreamPlayer
 
 
@@ -920,6 +1013,7 @@ func sync_music(in_title: bool, camera_mode: String) -> void:
 	_play_biome_stinger(mode, previous)
 	_sync_spot_amb(in_title)
 	maybe_play_sequence(mode)
+	_apply_music_volume()
 
 
 ## Starts looping music and amb for a mode.
@@ -1107,13 +1201,14 @@ func _apply_world_volumes() -> void:
 	for raw in sfx_pool:
 		var player := raw as AudioStreamPlayer
 		if player != null:
-			player.volume_db = sdb
+			player.volume_db = _sfx_play_db(str(player.get_meta("sfx_key", "")))
 	if amb != null:
 		amb.volume_db = adb
 	if fire_loop != null:
 		fire_loop.volume_db = sdb
 	if camera_loop != null:
 		camera_loop.volume_db = sdb
+	_apply_music_volume()
 
 
 ## Applies sfx and music linear volumes to players.
@@ -1121,8 +1216,7 @@ func apply_volumes() -> void:
 	var sdb := linear_to_db(sfx_vol) if sfx_vol > 0.0 else Constants.SILENT_DB
 	var mdb := linear_to_db(music_vol) if music_vol > 0.0 else Constants.SILENT_DB
 	_apply_world_volumes()
-	if music != null:
-		music.volume_db = mdb
+	_apply_music_volume()
 	if sting != null:
 		sting.volume_db = sdb
 	if code_loop != null:
