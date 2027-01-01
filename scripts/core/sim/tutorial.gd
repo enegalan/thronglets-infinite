@@ -241,6 +241,11 @@ func allows_throng_tap() -> bool:
 	return step_i >= Catalog.index_of(Constants.STEPS, FIRST_TAP_STEP)
 
 
+## True outside the tutorial. Dragging a thronglet waits until the intro is over.
+func allows_throng_drag() -> bool:
+	return not active()
+
+
 ## True outside the tutorial, and from the move-a-gate-rock step onward.
 func allows_rock_move() -> bool:
 	if not active():

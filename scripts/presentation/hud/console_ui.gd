@@ -376,7 +376,7 @@ func sync_gaze() -> void:
 	var panel_talk: bool = (
 		panel_on_now or (not scene_talk and CinematicTalkSteps.talk_uses_panel_id(event_now))
 	)
-	var use_panel: bool = sim.part_two and panel_talk and not sim.modal.is_empty()
+	var use_panel: bool = panel_talk and not sim.modal.is_empty()
 	var panel_now: Dictionary = {}
 	if sim.modal.has("panel") and sim.modal.panel is Dictionary:
 		panel_now = (sim.modal.panel as Dictionary).duplicate(true)
@@ -597,11 +597,10 @@ func layout_console() -> void:
 	var panel_talk: bool = (
 		panel_on or (not scene_talk and CinematicTalkSteps.talk_uses_panel_id(event_now))
 	)
-	var wood_talk: bool = not sim.part_two or CinematicTalkSteps.talk_boxes_building_id(event_now)
-	var part_two: bool = sim.part_two and not wood_talk and not sim.modal.is_empty()
-	var kind := "panel" if part_two else "split"
+	var picture: bool = panel_talk and not sim.modal.is_empty()
+	var kind := "panel" if picture else "split"
 	if host.story_panel != null:
-		host.story_panel.visible = panel_talk and host.gaze_panel.visible
+		host.story_panel.visible = picture and host.gaze_panel.visible
 		if host.story_panel.visible:
 			var story_h: float = maxf(host.story_panel.size.y, 1.0)
 			# Stage swirls/glyphs/fade stay scene-authored (StoryPanel.tscn); corners still animate.

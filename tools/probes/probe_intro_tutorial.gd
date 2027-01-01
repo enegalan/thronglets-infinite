@@ -217,6 +217,16 @@ func _run() -> void:
 	_check(not sim.cinematic_seq.active(), "closing stops the tutorial scene")
 	_check(not sim.tutorial.holds(subject), "subject is free once the tutorial is over")
 	_check(sim.tutorial.hud_shown(), "HUD shown once the tutorial is over")
+	_check(sim.tutorial.allows_throng_drag(), "tutorial end allows dragging a thronglet")
+	# The name prompt freezes the world; the grab check is for the tutorial gate.
+	sim.frozen = false
+	_check(
+		sim.player_tools.grab_thronglet(subject),
+		"the player can grab a thronglet once the tutorial is over"
+	)
+	_check(sim.held_kind == "thronglet", "a grab after the tutorial lifts the thronglet")
+	if sim.player_tools.is_holding():
+		sim.player_tools.cancel_hold()
 	var talk_event := str(sim.talk_pending.get("event", sim.modal.get("event", "")))
 	_check(talk_event == "player_name", "closing asks the player's name ('%s')" % talk_event)
 	_check(not sim.count_unknown, "closing marks the population count as known")
@@ -413,6 +423,12 @@ func _needs_steps(subject: int) -> void:
 	_check(not sim.tutorial.shows_frame(), "needs_info has no frame (bottom sign)")
 	_check(not sim.tutorial.hud_shown(), "needs_info hides the HUD")
 	_check(not sim.tutorial.allows_throng_tap(), "needs_info still blocks tapping a thronglet")
+	_check(not sim.tutorial.allows_throng_drag(), "needs_info still blocks dragging a thronglet")
+	_check(
+		not sim.player_tools.grab_thronglet(subject),
+		"grabbing a thronglet is blocked before the tutorial ends"
+	)
+	_check(sim.held_kind != "thronglet", "a blocked grab leaves the thronglet down")
 	_check(not sim.tutorial.allows_rock_move(), "needs_info still blocks moving a rock")
 	var blocked_rock: Dictionary = sim.tutorial.pen.gate_rock()
 	_check(not blocked_rock.is_empty(), "pen has a gate rock before the escape")
@@ -435,6 +451,7 @@ func _needs_steps(subject: int) -> void:
 	_check(sim.tutorial.step_id() == "tap_subject", "tap → tap_subject")
 	_check(sim.tutorial.hud_shown(), "tap_subject shows the HUD")
 	_check(sim.tutorial.allows_throng_tap(), "tap_subject allows tapping a thronglet")
+	_check(not sim.tutorial.allows_throng_drag(), "tap_subject still blocks dragging a thronglet")
 	_check(not sim.tutorial.allows_rock_move(), "tap_subject still blocks moving a rock")
 	_check(str(sim.tutorial.step().get("hand", "")) == "tap", "tap_subject shows the tap hand")
 	sim.tutorial.tap()
@@ -567,6 +584,7 @@ func _escape_steps(subject: int) -> void:
 	_check(pen.walled and pen.gate.size() >= 3, "gate has %d loose rocks" % pen.gate.size())
 	var rock: Dictionary = pen.gate_rock()
 	_check(sim.world_entities._feature_movable(rock), "gate rocks can be grabbed")
+	_check(not sim.tutorial.allows_throng_drag(), "escape_goal still blocks dragging a thronglet")
 	_check(sim.tutorial.allows_rock_move(), "escape_goal allows moving a gate rock")
 	_check(
 		(

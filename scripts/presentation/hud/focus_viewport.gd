@@ -151,8 +151,13 @@ func sync_focus(delta: float) -> void:
 	)
 	var talk_console: bool = talk and not scene_intro
 	## Picture-panel talks hide the wood frame. Building talks keep it.
-	var wood_talk: bool = not sim.part_two or CinematicTalkSteps.talk_boxes_building_id(event)
-	var part_two_talk: bool = talk and sim.part_two and not wood_talk
+	var picture_talk: bool = (
+		talk
+		and not CinematicTalkSteps.talk_boxes_building_id(event)
+		and (CinematicTalkSteps.talk_uses_panel_id(event) or bool(sim.modal.get("panel_on", false)))
+	)
+	var wood_talk: bool = talk and not picture_talk
+	var part_two_talk: bool = picture_talk
 	var egg = starter_egg()
 	var falling = not egg.is_empty() and float(egg.get("air", 0.0)) > 0.0
 	if falling:
@@ -550,14 +555,46 @@ func talk_world() -> Vector2:
 	return sum / float(n)
 
 
-## Paints terrain chunk into the focus tilemap.
+## Paints every shown chunk that overlaps the wood-frame view.
 func paint_focus(anchor: Vector2) -> void:
 	host.focus_tilemap.clear()
 	host.path_overlay.clear_focus_paths()
 	var sim: ThrongletSim = ThrongletSimServer
-	var key: String = sim.spatial.chunk_key_at(anchor.x, anchor.y)
-	if sim.spatial.chunk_shown(key):
-		on_paint_chunk.call(key, false, host.focus_tilemap)
+	var rect := _focus_paint_rect(anchor)
+	sim.spatial.explore_rect(rect)
+	var size := float(Constants.TILE * Constants.CHUNK)
+	var x0 := int(floor(rect.position.x / size))
+	var y0 := int(floor(rect.position.y / size))
+	var x1 := int(floor(rect.end.x / size))
+	var y1 := int(floor(rect.end.y / size))
+	for cy in range(y0, y1 + 1):
+		for cx in range(x0, x1 + 1):
+			var key := "%d,%d" % [cx, cy]
+			if sim.spatial.chunk_shown(key):
+				on_paint_chunk.call(key, false, host.focus_tilemap)
+
+
+## World rectangle covered by the focus camera, padded like the main view paint.
+func _focus_paint_rect(anchor: Vector2) -> Rect2:
+	var zoom: float = host.focus_cam_node.zoom.x
+	var port := Vector2(host.focus_port.size)
+	if zoom <= 0.0 or port.x < 1.0 or port.y < 1.0:
+		var pad := float(Constants.TILE * Constants.CHUNK)
+		return Rect2(anchor - Vector2(pad, pad), Vector2(pad * 2.0, pad * 2.0))
+	var half: Vector2 = port / zoom * 0.5
+	var cam: Vector2 = host.focus_cam_node.position
+	var corners: Array[Vector2] = [
+		host.cam_rig.from_iso(cam + Vector2(-half.x, -half.y)),
+		host.cam_rig.from_iso(cam + Vector2(half.x, -half.y)),
+		host.cam_rig.from_iso(cam + Vector2(-half.x, half.y)),
+		host.cam_rig.from_iso(cam + Vector2(half.x, half.y)),
+	]
+	var lo := corners[0]
+	var hi := corners[0]
+	for corner in corners:
+		lo = lo.min(corner)
+		hi = hi.max(corner)
+	return Rect2(lo, hi - lo).grow(Constants.VIEW_PAINT_MARGIN)
 
 
 ## Whether a world point is inside the focus viewport.

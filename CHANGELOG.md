@@ -4,6 +4,9 @@
 
 ### 2027-01-01
 
+- The market talk wood frame paints the land around the stall wherever it stands, including ground that sits on a neighbouring chunk.
+- Picture-panel talks such as the grabber unlock keep that panel even before part two, so the console no longer shows the editor hammer and radius arrows.
+- Dragging a thronglet waits until the intro tutorial is over. Tapping still works once that tap is taught.
 - The camera whoosh plays while WASD or a mouse drag actually moves the view.
 - Wood signs play a slide clip when they rise and when they leave. The tutorial speech bubble plays its open clip, and tapping it plays the advance clip.
 - The hello talk plays the talk-open clip only.

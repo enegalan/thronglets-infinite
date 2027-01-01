@@ -991,6 +991,8 @@ func grab_thronglet(id: int) -> bool:
 		return false
 	if sim.building_sim.indoors(id):
 		return false
+	if not sim.tutorial.allows_throng_drag():
+		return false
 	# Haul leaves the hands before the lift — toss immediately (no DropProp while held).
 	sim.world_entities._drop_carried(id, false)
 	sim.held_kind = "thronglet"
