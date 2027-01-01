@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v4.7.5...HEAD)
+## [Unreleased](https://github.com/enegalan/thronglets-infinite/compare/v4.8.0...HEAD)
 
 ### 2027-01-01
 
@@ -25,25 +25,43 @@
 ### 2026-12-31
 
 - Unused kit, market, glitch, talk, unlock, fire, camera, DOS and UI sounds now play at those moments.
+  
 - The wood dialogue frame plays its in and out clips when it opens and closes.
+  
 - Grabbing a rock plays a lift clip, and the rock plays a drop clip when it lands.
-
+  
 - Empty dirt masks are gone. Only thronglet frames that can look dirty keep a `_dirt.png`.
+  
 - The axe no longer leaves a mountain stump. Mountain, rubble and dirt tiles are gone; the pickaxe still breaks rocks, stumps and ore.
+  
 - Rare healing shrines no longer appear on the island.
+  
 - The jackhammer prop is gone.
+  
 - The swarm toolbar icon is the hive.
+  
 - Each tool keeps its world art, toolbar icon and bar animation in `sprites/world/tools/<tool>/`.
+  
 - Buildings draw only from `resources/structures/`, including when held, previewed or shown in the wood frame. Their toolbar icons live there too.
+  
 - Tapping a thronglet keeps the needs card on screen until that thronglet is no longer selected. The card hides while the tutorial hides the HUD, and again on the wipe screen.
+  
 - Tapping a selectable building keeps the sprite colors and only adds the orange outline. A selected thronglet uses that same orange outline.
+  
 - In the tutorial, tapping a thronglet still zooms and follows it once that tap is taught; leaving that focus returns the camera to the tutorial lock. Player zoom and pan stay blocked. Moving a rock waits until the escape step. The gate reveal keeps the camera on the rocks.
+  
 - The monolith rise cinematic finishes even when the gather dests sit across water.
+  
 - Saving and loading during a talk cinematic keeps the dest pose and the current step.
+  
 - The first factory talk waits for a tap on each line, and the cycle picture matches the dwelling, mine and factory corners.
+  
 - The first decoration no longer opens the trees talk.
+  
 - The first theatre talk: the building sits over a happy thronglet, and they say they enjoy the theatres.
+  
 - A picture-panel glitch uses the same screen overlay as the rest of the game.
+  
 
 ### 2026-12-30
 
@@ -346,6 +364,16 @@
 - Eating has its own little animation.
 - Land outside the home island stays hidden until the world opens.
 - First playable version: care for the thronglets, use tools and buildings, and grow the island.
+
+## [v4.8.0](https://github.com/enegalan/thronglets-infinite/compare/v4.7.5...v4.8.0) - 2027-01-01
+
+### What's Changed
+
+* Update CHANGELOG for v4.7.5 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/188
+* feat: add missing SFX by [@enegalan](https://github.com/enegalan) in https://github.com/enegalan/thronglets-infinite/pull/190
+* chore: set application version to 4.8.0 by [@github-actions](https://github.com/github-actions)\[bot\] in https://github.com/enegalan/thronglets-infinite/pull/193
+
+**Full Changelog**: https://github.com/enegalan/thronglets-infinite/compare/v4.7.5...v4.8.0
 
 ## [v4.7.5](https://github.com/enegalan/thronglets-infinite/compare/v4.7.0...v4.7.5) - 2026-12-31
 
