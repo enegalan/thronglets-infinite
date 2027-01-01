@@ -101,12 +101,7 @@ func _ensure_agent_timers(i: int) -> void:
 
 ## Horizontal footprint span used when testing feature footing.
 func _span_for_feature(kind: int) -> Vector2:
-	if (
-		kind == Catalog.FEAT_ROCK
-		or kind == Catalog.FEAT_FLOWER
-		or kind == Catalog.FEAT_STUMP
-		or kind == Catalog.FEAT_MSTUMP
-	):
+	if kind == Catalog.FEAT_ROCK or kind == Catalog.FEAT_FLOWER or kind == Catalog.FEAT_STUMP:
 		return Constants.SMALL_FEATURE_SPAN
 	return Constants.TALL_FEATURE_SPAN
 
@@ -1166,9 +1161,7 @@ func _fill_tiles(cx: int, cy: int, biome: String) -> PackedByteArray:
 	var tiles = PackedByteArray()
 	tiles.resize(Constants.CHUNK * Constants.CHUNK)
 	var base = Catalog.TILE_GRASS
-	if biome == "hills":
-		base = Catalog.TILE_DIRT
-	elif biome == "bloom":
+	if biome == "bloom":
 		base = Catalog.TILE_BLOOM
 	for i in tiles.size():
 		tiles[i] = Catalog.TILE_VOID
@@ -1188,9 +1181,9 @@ func _fill_tiles(cx: int, cy: int, biome: String) -> PackedByteArray:
 	return tiles
 
 
-## Feature kind filter for node, super, and mnode types used in mining placement rules.
+## Feature kind filter for node and super types used in mining placement rules.
 func _is_mine_node(kind: int) -> bool:
-	return kind == Catalog.FEAT_NODE or kind == Catalog.FEAT_SUPER or kind == Catalog.FEAT_MNODE
+	return kind == Catalog.FEAT_NODE or kind == Catalog.FEAT_SUPER
 
 
 ## Campaign spacing check so scatter does not stack props on adjacent feature cells.
@@ -1241,7 +1234,7 @@ func _count_kind_on(cx: int, cy: int, kind: int) -> int:
 	return sim.island_gen.count_kind_on(cx, cy, kind)
 
 
-## Low-rate roll for mega ores, fire, totem, and curer on one tile.
+## Low-rate roll for mega ores, fire, and totem on one tile.
 func _scatter_one(cx: int, cy: int, wx: float, wy: float, lx: int, ly: int) -> void:
 	var roll = sim.spatial._rand(cx, cy, lx, ly, Constants.SALT_RARE_PROP)
 	var allow_ore := int(sim.land_tier) >= 1
@@ -1256,8 +1249,6 @@ func _scatter_one(cx: int, cy: int, wx: float, wy: float, lx: int, ly: int) -> v
 			sim.sfx_queue.append("fire_start")
 	elif roll < Constants.RARE_TOTEM_CUT:
 		_add_feature(Catalog.FEAT_TOTEM, wx, wy, 1, 0, true)
-	elif roll < Constants.RARE_CURER_CUT:
-		_add_feature(Catalog.FEAT_CURER, wx, wy, 1, 0, true)
 
 
 ## Fills a newly revealed chunk with biome-weighted trees, rocks, nodes, and rare props.
@@ -1270,12 +1261,7 @@ func _scatter(cx: int, cy: int, biome: String) -> void:
 	for ly in Constants.CHUNK:
 		for lx in Constants.CHUNK:
 			var tile = int(sim.chunks[ck].tiles[ly * Constants.CHUNK + lx])
-			if (
-				tile == Catalog.TILE_WATER
-				or tile == Catalog.TILE_MOUNTAIN
-				or tile == Catalog.TILE_RUBBLE
-				or tile == Catalog.TILE_VOID
-			):
+			if tile == Catalog.TILE_WATER or tile == Catalog.TILE_VOID:
 				continue
 			var wx = float((cx * Constants.CHUNK + lx) * Constants.TILE + Constants.HALF_TILE)
 			var wy = float((cy * Constants.CHUNK + ly) * Constants.TILE + Constants.HALF_TILE)
@@ -1784,7 +1770,7 @@ func _feature_movable(feat: Dictionary) -> bool:
 ## Marks trees and stumps rooted so they cannot be dragged.
 func _anchor_terrain_feature(feat: Dictionary) -> void:
 	var kind = int(feat.kind)
-	if kind == Catalog.FEAT_TREE or kind == Catalog.FEAT_STUMP or kind == Catalog.FEAT_MSTUMP:
+	if kind == Catalog.FEAT_TREE or kind == Catalog.FEAT_STUMP:
 		feat.rooted = true
 
 

@@ -597,21 +597,6 @@ const FIRE_RADIUS := 28.0
 ## Cleanliness lost per second while inside a campfire's radius.
 const FIRE_SOIL_RATE := 8.0
 
-## Radius of the curer's heal aura; also the range that triggers its heal SFX (px).
-const CURER_RADIUS := 28.0
-
-## Max throngs boosted by one curer per tick.
-const CURER_LIMIT := 3
-
-## Food gained per second from a curer.
-const CURER_FED_RATE := 1.5
-
-## Cleanliness gained per second from a curer.
-const CURER_CLEAN_RATE := 5.0
-
-## Seconds between curer heal sounds while someone is in range.
-const CURER_SND_COOLDOWN := 5.0
-
 ## Downward acceleration of a falling rock (px/s^2). Lands with no bounce.
 const ROCK_GRAVITY := 380.0
 
@@ -687,9 +672,6 @@ const TREES_FOR_GRABBER := 12
 
 ## Minimum ore dropped by a broken rock.
 const ROCK_ORE_MIN := 3
-
-## Hit points of a mountain ore node planted by the pick.
-const MNODE_HP := 3
 
 ## Angle step in radians between scooped entries orbiting the cursor.
 const SCOOP_ORBIT_STEP := 0.85
@@ -1420,9 +1402,6 @@ const FEATURE_TOP_H := 16.0
 ## Height of non-tree blocking buildings.
 const BUILDING_TOP_H := 22.0
 
-## Height of mountain/rubble tiles.
-const MOUNTAIN_TOP_H := 16.0
-
 ## Items this far above an obstacle's top_h fly over it.
 const OBSTACLE_TOP_CLEARANCE := 2.0
 
@@ -1797,9 +1776,6 @@ const RARE_FIRE_CUT := 0.014
 
 ## Cumulative cut for a totem.
 const RARE_TOTEM_CUT := 0.017
-
-## Cumulative cut for a curer.
-const RARE_CURER_CUT := 0.020
 
 ## Ore value of a super ore node.
 const ORE_SUPER_VALUE := 3
@@ -5879,11 +5855,7 @@ const SMALL_ICON := {
 	Catalog.ICON_WOOD_STATUE: "res://resources/ui/icons/small/wood_statue.png",
 	Catalog.ICON_FIRE: "res://resources/ui/icons/small/fire.png",
 	Catalog.ICON_TOTEM: "res://resources/ui/icons/small/totem.png",
-	Catalog.ICON_CURER: "res://resources/ui/icons/small/curer.png",
-	Catalog.ICON_JACK: "res://resources/ui/icons/small/jack.png",
 	Catalog.ICON_SUPERBUG: "res://resources/ui/icons/small/superbug.png",
-	Catalog.ICON_MSTUMP: "res://resources/ui/icons/small/mstump.png",
-	Catalog.ICON_MNODE: "res://resources/ui/icons/small/mnode.png",
 }
 
 ## HQ toolbar glyphs in ui/icons. Missing keys fall back to SMALL_ICON.
@@ -6248,9 +6220,6 @@ const FEATURE_INFO := {
 	Catalog.FEAT_ORE_ULTRA: {"icon": Catalog.ICON_ORE_ULTRA, "blocks": true},
 	Catalog.FEAT_FIRE: {"icon": Catalog.ICON_FIRE},
 	Catalog.FEAT_TOTEM: {"icon": Catalog.ICON_TOTEM, "blocks": true},
-	Catalog.FEAT_CURER: {"icon": Catalog.ICON_CURER},
-	Catalog.FEAT_MSTUMP: {"icon": Catalog.ICON_MSTUMP},
-	Catalog.FEAT_MNODE: {"icon": Catalog.ICON_MNODE, "blocks": true},
 }
 
 ## Per-item rules (loose ground items), keyed by ITEM_* kind. Read through the item_* /

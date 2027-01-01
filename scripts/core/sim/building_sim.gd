@@ -137,7 +137,7 @@ func _mine_stock_cap(b: Dictionary) -> int:
 
 ## Ore feature kind mapped to mine placement tier.
 func _ore_tier(kind: int) -> int:
-	if kind == Catalog.FEAT_NODE or kind == Catalog.FEAT_MNODE:
+	if kind == Catalog.FEAT_NODE:
 		return 1
 	if kind == Catalog.FEAT_SUPER:
 		return 2

@@ -7,9 +7,7 @@
     "ore": 0.012,
     "flower": 0.022,
     "node": 0.0,
-    "super": 0.0,
-    "mountain": 0.0,
-    "rubble": 0.0
+    "super": 0.0
   },
   {
     "id": "grove",
@@ -19,9 +17,7 @@
     "ore": 0.02,
     "flower": 0.012,
     "node": 0.0,
-    "super": 0.0,
-    "mountain": 0.0,
-    "rubble": 0.0
+    "super": 0.0
   },
   {
     "id": "hills",
@@ -31,9 +27,7 @@
     "ore": 0.06,
     "flower": 0.005,
     "node": 0.012,
-    "super": 0.004,
-    "mountain": 0.0,
-    "rubble": 0.0
+    "super": 0.004
   },
   {
     "id": "bloom",
@@ -43,9 +37,7 @@
     "ore": 0.012,
     "flower": 0.14,
     "node": 0.0,
-    "super": 0.0,
-    "mountain": 0.0,
-    "rubble": 0.0
+    "super": 0.0
   },
   {
     "id": "river",
@@ -55,8 +47,6 @@
     "ore": 0.008,
     "flower": 0.01,
     "node": 0.0,
-    "super": 0.0,
-    "mountain": 0.0,
-    "rubble": 0.0
+    "super": 0.0
   }
 ]

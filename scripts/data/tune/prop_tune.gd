@@ -141,19 +141,6 @@ const FEATURE := {
 	{
 		"scale": 0.4,
 	},
-	Catalog.FEAT_CURER:
-	{
-		"scale": 0.3,
-	},
-	Catalog.FEAT_MSTUMP:
-	{
-		"offset": Vector2(-4.0, -4.0),
-	},
-	Catalog.FEAT_MNODE:
-	{
-		"footprint": Vector2i(4, 4),
-		"scale": 0.7,
-	},
 }
 
 ## Loose item tuning, keyed by Catalog.ITEM_* kind. Omitted keys use the [default].
@@ -391,9 +378,6 @@ static func _build() -> void:
 	_feature(Catalog.FEAT_ORE_ULTRA, "MINERAL ULTRA", Catalog.ICON_ORE_ULTRA)
 	_feature(Catalog.FEAT_FIRE, "FUEGO", Catalog.ICON_FIRE)
 	_feature(Catalog.FEAT_TOTEM, "TÓTEM", Catalog.ICON_TOTEM)
-	_feature(Catalog.FEAT_CURER, "CURACIÓN", Catalog.ICON_CURER)
-	_feature(Catalog.FEAT_MSTUMP, "TOCÓN MEGA", Catalog.ICON_MSTUMP)
-	_feature(Catalog.FEAT_MNODE, "NODO MEGA", Catalog.ICON_MNODE)
 	_item(Catalog.ITEM_APPLE, "MANZANA", Catalog.ICON_APPLE)
 	_item(Catalog.ITEM_BALL, "BALÓN", Catalog.ICON_BALL)
 	_item(Catalog.ITEM_WOOD, "MADERA", Catalog.ICON_WOOD)

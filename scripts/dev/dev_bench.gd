@@ -2309,7 +2309,7 @@ func _effect_clip_for(id: String) -> String:
 			return RIDE_CLIP
 		"act:play", "act:ball", "aura:ball":
 			return "ThrongA_Jump_VariantA_Spritesheet"
-		"act:sponge", "feat:curer":
+		"act:sponge":
 			return "ThrongA_Happy"
 		"feat:fire", "goo":
 			return "ThrongA_Sad"
@@ -2334,7 +2334,7 @@ func _effect_reset_needs() -> void:
 			effect_fed = Constants.DEV_BENCH_NEED_LOW
 			effect_fun = Constants.NEED_HIGH
 			effect_clean = Constants.NEED_HIGH
-		"act:bath", "act:sponge", "act:mop", "feat:curer":
+		"act:bath", "act:sponge", "act:mop":
 			effect_fed = Constants.NEED_HIGH
 			effect_fun = Constants.NEED_HIGH
 			effect_clean = Constants.DEV_BENCH_NEED_LOW
@@ -2371,13 +2371,9 @@ func _effect_partner_kind() -> int:
 
 ## World feature kind staged beside certain effects.
 func _effect_partner_feature() -> int:
-	match effect_id:
-		"feat:curer":
-			return Catalog.FEAT_CURER
-		"feat:fire":
-			return Catalog.FEAT_FIRE
-		_:
-			return -1
+	if effect_id == "feat:fire":
+		return Catalog.FEAT_FIRE
+	return -1
 
 
 ## Ensures effect throng instance and partners exist on the pad.
@@ -2435,10 +2431,6 @@ func _tick_effect(dt: float) -> void:
 			effect_clean = minf(Constants.NEED_MAX, effect_clean + float(tune.clean) * step)
 			effect_fun = minf(Constants.NEED_MAX, effect_fun + float(tune.fun) * step)
 		"aura:ball":
-			effect_fun = minf(Constants.NEED_MAX, effect_fun + float(tune.fun) * step)
-		"feat:curer":
-			effect_fed = minf(Constants.NEED_MAX, effect_fed + float(tune.fed) * step)
-			effect_clean = minf(Constants.NEED_MAX, effect_clean + float(tune.clean) * step)
 			effect_fun = minf(Constants.NEED_MAX, effect_fun + float(tune.fun) * step)
 		"feat:fire":
 			effect_clean = maxf(0.0, effect_clean - float(tune.clean) * step)

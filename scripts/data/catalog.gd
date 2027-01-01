@@ -2,14 +2,8 @@ class_name Catalog
 
 ## Terrain tile id for default walkable grass.
 const TILE_GRASS := 0
-## Terrain tile id for worn or bare dirt ground.
-const TILE_DIRT := 1
 ## Terrain tile id for blocked water cells.
 const TILE_WATER := 2
-## Terrain tile id for impassable mountain rock.
-const TILE_MOUNTAIN := 3
-## Terrain tile id for collapse rubble.
-const TILE_RUBBLE := 4
 ## Terrain tile id for pollution goo that needs cleaning.
 const TILE_GOO := 5
 ## Terrain tile id for unrevealed fog-of-war cells.
@@ -61,12 +55,6 @@ const FEAT_ORE_ULTRA := 13
 const FEAT_FIRE := 14
 ## World feature kind id for totem landmarks.
 const FEAT_TOTEM := 15
-## World feature kind id for the curer healing shrine.
-const FEAT_CURER := 16
-## World feature kind id for monolith-tier mutant stumps.
-const FEAT_MSTUMP := 18
-## World feature kind id for monolith-tier mutant nodes.
-const FEAT_MNODE := 19
 
 ## Ore grade of the mixed eruption nodes and ore rocks: the red basic ore.
 const ORE_GRADE_BASIC := 1
@@ -235,16 +223,8 @@ const ICON_WOOD_STATUE := 53
 const ICON_FIRE := 54
 ## Icon id for totem landmark features.
 const ICON_TOTEM := 55
-## Icon id for the curer healing shrine.
-const ICON_CURER := 56
-## Icon id for jack-of-all-trades debug or event markers.
-const ICON_JACK := 57
 ## Icon id for the superbug swarm upgrade.
 const ICON_SUPERBUG := 58
-## Icon id for monolith-tier mutant stumps.
-const ICON_MSTUMP := 61
-## Icon id for monolith-tier mutant ore nodes.
-const ICON_MNODE := 62
 ## Speech-bubble heart (tutorial love bubbles). Only in Constants.BARK_ICON; no small icon.
 const ICON_HEART := 63
 ## Speech-bubble glyphs for passive lines. Only in Constants.BARK_ICON; no small icon.
@@ -550,13 +530,7 @@ static func building_blocks(kind: int) -> bool:
 
 ## Returns whether a terrain tile id is impassable for pathing.
 static func tile_blocks(tile: int) -> bool:
-	return (
-		tile == TILE_WATER
-		or tile == TILE_MOUNTAIN
-		or tile == TILE_RUBBLE
-		or tile == TILE_FOG
-		or tile == TILE_VOID
-	)
+	return tile == TILE_WATER or tile == TILE_FOG or tile == TILE_VOID
 
 
 ## Snaps world X/Y to the center of the nearest iso tile.

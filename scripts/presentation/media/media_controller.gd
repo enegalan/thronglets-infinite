@@ -159,7 +159,6 @@ func _fill_bank() -> void:
 	sfx_bank["crush"] = _clips(PackedStringArray(["thronglet_crush.wav"]))
 	sfx_bank["fire_start"] = _clips(_seq("sfx_fire_start_", 1, 5))
 	sfx_bank["fire_out"] = _clips(_seq("sfx_fire_extinguish_", 1, 5))
-	sfx_bank["heal"] = _clips(_seq("sfx_healerHeart_activate_", 1, 6))
 	sfx_bank["monolith_in"] = _clips(PackedStringArray(["sfx_monolith_appear.wav"]))
 	sfx_bank["monolith"] = _clips(PackedStringArray(["sfx_monolith_interact.wav"]))
 	sfx_bank["unlock"] = _clips(PackedStringArray(["sfx_general_unlock.wav"]))
@@ -327,10 +326,6 @@ func _fill_tools_and_misc() -> void:
 	sfx_bank["sfx_grabber_unlock"] = _clips(PackedStringArray(["sfx_grabber_unlock.wav"]))
 	sfx_bank["sfx_hammer_hit"] = _clips(_seq("sfx_hammer_hit_", 1, 4))
 	sfx_bank["sfx_hammer_unlock"] = _clips(PackedStringArray(["sfx_hammer_unlock.wav"]))
-	sfx_bank["sfx_healerHeart_activate"] = _clips(_seq("sfx_healerHeart_activate_", 1, 6))
-	sfx_bank["sfx_healerHeart_grab"] = _clips(PackedStringArray(["sfx_healerHeart_grab.wav"]))
-	sfx_bank["sfx_healerHeart_place"] = _clips(PackedStringArray(["sfx_healerHeart_place.wav"]))
-	sfx_bank["sfx_healerHeart_unlock"] = _clips(PackedStringArray(["sfx_healerHeart_unlock.wav"]))
 	sfx_bank["sfx_house_place"] = _clips(_seq("sfx_house_place_", 1, 3))
 	sfx_bank["sfx_intro_linear01_console_st"] = _clips(
 		PackedStringArray(["sfx_intro_linear01_console_st.wav"])

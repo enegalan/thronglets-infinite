@@ -1,7 +1,6 @@
 [gd_resource type="TileSet" format=3]
 
 [ext_resource type="Texture2D" path="res://resources/tiles/terrain/grass.png" id="1_07fu3"]
-[ext_resource type="Texture2D" path="res://resources/tiles/terrain/dirt.png" id="2_to3xu"]
 [ext_resource type="Texture2D" path="res://resources/tiles/terrain/grass_b.png" id="3_xcw0k"]
 [ext_resource type="Texture2D" path="res://resources/tiles/terrain/grass_c.png" id="4_jpp2t"]
 [ext_resource type="Texture2D" path="res://resources/tiles/terrain/water/00.png" id="5_n18my"]
@@ -9,8 +8,6 @@
 [ext_resource type="Texture2D" path="res://resources/tiles/terrain/water/02.png" id="7_6xxms"]
 [ext_resource type="Texture2D" path="res://resources/tiles/terrain/water/03.png" id="8_v80sf"]
 [ext_resource type="Texture2D" path="res://resources/tiles/terrain/water.png" id="9_0u08h"]
-[ext_resource type="Texture2D" path="res://resources/tiles/terrain/mountain.png" id="10_1yp51"]
-[ext_resource type="Texture2D" path="res://resources/tiles/terrain/rubble.png" id="11_tqa4y"]
 [ext_resource type="Texture2D" path="res://resources/tiles/terrain/waste/00.png" id="12_kmnlg"]
 [ext_resource type="Texture2D" path="res://resources/tiles/terrain/waste/01.png" id="13_8qn5o"]
 [ext_resource type="Texture2D" path="res://resources/tiles/terrain/goo.png" id="14_kf68a"]
@@ -22,11 +19,6 @@
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_7qyqf"]
 texture = ExtResource("1_07fu3")
-texture_region_size = Vector2i(32, 32)
-0:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fc67w"]
-texture = ExtResource("2_to3xu")
 texture_region_size = Vector2i(32, 32)
 0:0/0 = 0
 
@@ -62,16 +54,6 @@ texture_region_size = Vector2i(32, 32)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_t1v7c"]
 texture = ExtResource("9_0u08h")
-texture_region_size = Vector2i(32, 32)
-0:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rlq2w"]
-texture = ExtResource("10_1yp51")
-texture_region_size = Vector2i(32, 32)
-0:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_v5edh"]
-texture = ExtResource("11_tqa4y")
 texture_region_size = Vector2i(32, 32)
 0:0/0 = 0
 
@@ -120,10 +102,7 @@ tile_shape = 1
 tile_layout = 5
 tile_size = Vector2i(32, 16)
 sources/0 = SubResource("TileSetAtlasSource_7qyqf")
-sources/1 = SubResource("TileSetAtlasSource_fc67w")
 sources/2 = SubResource("TileSetAtlasSource_t1v7c")
-sources/3 = SubResource("TileSetAtlasSource_rlq2w")
-sources/4 = SubResource("TileSetAtlasSource_v5edh")
 sources/5 = SubResource("TileSetAtlasSource_rw4nd")
 sources/9 = SubResource("TileSetAtlasSource_famng")
 sources/10 = SubResource("TileSetAtlasSource_b4htj")

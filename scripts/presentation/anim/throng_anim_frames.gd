@@ -35,11 +35,7 @@ const _BIG := {
 	Catalog.ICON_WOOD_STATUE: 25,
 	Catalog.ICON_FIRE: 26,
 	Catalog.ICON_TOTEM: 27,
-	Catalog.ICON_CURER: 28,
-	Catalog.ICON_JACK: 29,
 	Catalog.ICON_SUPERBUG: 30,
-	Catalog.ICON_MSTUMP: 31,
-	Catalog.ICON_MNODE: 32,
 }
 
 

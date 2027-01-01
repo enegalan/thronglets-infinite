@@ -60,7 +60,7 @@ To stay as close as possible to the official *Black Mirror: Thronglets*, the Pha
    * **Look-at-player frame:** A fixed, fully frontal view for the fourth-wall event.
    * Pixel-art corpse.
 2. **Terrain tileset and real objects:**
-   * Dirt, grass, water, and mountain tiles with autotiling.
+   * Grass and water tiles with autotiling.
    * Sprites for apple trees, standard trees, ore rocks, exploration fog, and purple goo.
 3. **Real building and tool sprites:**
    * Sprites for bathtub, roundabout, dwelling, fancy dwelling, mines I/II, factories I/II, theatre, orbital cannon, and market.

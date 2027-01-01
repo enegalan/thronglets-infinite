@@ -364,7 +364,7 @@ func _base_at(px: float, py: float) -> int:
 	var c = sim.spatial._chunk_at(px, py)
 	var ck = sim.spatial._ck(c.x, c.y)
 	if not sim.chunks.has(ck):
-		return Catalog.TILE_DIRT
+		return Catalog.TILE_GRASS
 	var local = sim.spatial._local_cell(px, py)
 	return int(sim.chunks[ck].base[local.y * Constants.CHUNK + local.x])
 
