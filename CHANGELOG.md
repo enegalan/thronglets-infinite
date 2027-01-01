@@ -4,6 +4,7 @@
 
 ### 2026-12-31
 
+- Empty dirt masks are gone. Only thronglet frames that can look dirty keep a `_dirt.png`.
 - Tapping a thronglet keeps the needs card on screen until that thronglet is no longer selected. The card hides while the tutorial hides the HUD, and again on the wipe screen.
 - Tapping a selectable building keeps the sprite colors and only adds the orange outline. A selected thronglet uses that same orange outline.
 - In the tutorial, tapping a thronglet still zooms and follows it once that tap is taught; leaving that focus returns the camera to the tutorial lock. Player zoom and pan stay blocked. Moving a rock waits until the escape step. The gate reveal keeps the camera on the rocks.

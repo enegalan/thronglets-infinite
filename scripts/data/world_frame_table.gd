@@ -1,7 +1,7 @@
 class_name WorldFrameTable
 extends Resource
-## Every image drawn in the world, keyed by frame id. Each image keeps its dirt mask
-## next to it with DIRT_SUFFIX added to the file name.
+## Every image drawn in the world, keyed by frame id. Thronglet frames that can look
+## dirty keep a mask next to the image with DIRT_SUFFIX added to the file name.
 
 ## The table the game loads.
 const TABLE := "res://resources/sprites/world/world_frames.tres"
